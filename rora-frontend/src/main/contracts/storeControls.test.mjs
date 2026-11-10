@@ -102,6 +102,8 @@ test("the child safety page prohibits CSAE by name and points at an in-app repor
   assert.match(page, /prohibited on Rora without exception/);
   assert.match(page, /report action/, "Play requires an in-app mechanism, named on the page");
   assert.match(page, /report\.cybertip\.org/, "the NCMEC route must be given, not implied");
+  // Owner, 10 Nov 2026: honest about who files. Ships with the automated reporter's switch-on (coord/ncmec-api).
+  assert.match(page, /matches known child sexual abuse material is reported to NCMEC automatically; other confirmed material is reported by a designated person/);
   // It must not claim an appointed contact or a filed certification that
   // nobody has made. Those are owner decisions, recorded in the Phase 7 report.
   assert.ok(!/Child Safety Officer|designated contact is/i.test(page),

@@ -1,9 +1,11 @@
-// AUTOMATED NCMEC CYBERTIPLINE REPORTER (round 2.2.6 S-03), OFF by default. UNVERIFIED AGAINST NCMEC.
+// AUTOMATED NCMEC CYBERTIPLINE REPORTER (round 2.2.6 S-03), OFF by default.
 // ============================================================================
-// Built from NCMEC's public documentation of the CyberTipline Reporting API
-// (https://report.cybertip.org/ispws/documentation/index.html, read 7 Nov 2026). It has not been run against
-// NCMEC: the owner's test credentials do not exist yet. Before production, run it against the test environment and
-// validate the XML against GET /xsd.
+// Built from NCMEC's documentation of the CyberTipline Reporting API
+// (https://report.cybertip.org/ispws/documentation/index.html, page dated 2026-10-07; read 7 and 9 Nov 2026).
+// VERIFIED IN NCMEC's TEST ENVIRONMENT on 9 Nov 2026 with scripts/ncmecTestRun.mjs (Rora's own client and builders):
+// status authenticated; a report without a file finished; a report with one benign generated file finished (upload
+// MD5 matched, fileinfo accepted); a report retracted before finish. Every XML shape this file builds validates against
+// NCMEC's XSD (GET /xsd, 150856 bytes, sha256 1464d613...). Not yet run against PRODUCTION.
 //
 //   production https://report.cybertip.org/ispws    test https://exttest.cybertip.org/ispws    HTTP Basic, HTTPS only
 //   POST /submit   (text/xml <report>)          → <reportResponse> responseCode 0 + reportId
@@ -46,6 +48,12 @@ export const NCMEC_DOCS = "https://report.cybertip.org/ispws/documentation/index
 export const NCMEC_INCIDENT_TYPE = "Child Pornography (possession, manufacture, and distribution)";
 export const NCMEC_REPORTER_EMAIL = "rora-contact@rorasocial.com";
 export const NCMEC_CODES = Object.freeze({ SUCCESS: 0, ALREADY_FINISHED: 5102, ALREADY_RETRACTED: 5101 });
+// The application name NCMEC files the report under (B.1 <platform>, B.5 <espService>; both voluntary).
+export const NCMEC_PLATFORM = "Rora";
+// Every time sent must be in the past by NCMEC's clock (docs §7.3, A-B "must be in the past"). A time taken a moment
+// before the request could read as the future to a server whose clock is slightly behind, so times are kept at least
+// this far behind Rora's own clock.
+export const NCMEC_PAST_MARGIN_MS = 5_000;
 const PHOTODNA_CLASSES = new Set(["A1", "A2", "B1", "B2"]);
 const LEASE_SECONDS = 600;
 // PS-SAFE-API-758 (iMac #2152): a claim the database could not answer is retried (the bytes are still in memory),
@@ -80,20 +88,25 @@ const el = (name, value) => (value == null || value === "" ? "" : `<${name}>${xm
 const HEADER = '<?xml version="1.0" encoding="UTF-8"?>';
 const ROOT_ATTRS = 'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://report.cybertip.org/ispws/xsd"';
 
-/** ISO 8601 with an explicit zone (the docs require +/-hh:mm or Z) and in the past. */
+/** ISO 8601 with an explicit zone (the docs require +/-hh:mm or Z), whole seconds, and safely in the past. */
 export function ncmecDateTime(value, now = new Date()) {
-  const at = new Date(value ?? now);
-  if (!Number.isFinite(at.getTime())) return now.toISOString().replace(/\.\d{3}Z$/, "Z");
-  return new Date(Math.min(at.getTime(), now.getTime())).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const latest = now.getTime() - NCMEC_PAST_MARGIN_MS;
+  const at = new Date(value ?? latest);
+  const ms = Number.isFinite(at.getTime()) ? Math.min(at.getTime(), latest) : latest;
+  return new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
-/** The report, in the documented element order (incidentSummary, reporter, personOrUserReported). */
-export function buildReportXml({ incidentDateTime, reporterEmail = NCMEC_REPORTER_EMAIL, reported = {} }) {
+/**
+ * The report, in the documented element order: incidentSummary (incidentType, platform, incidentDateTime),
+ * reporter, personOrUserReported (espIdentifier, espService, screenName, ipCaptureEvent), additionalInfo.
+ * `additionalInfo` is for the test-environment tool only; production reports never set it.
+ */
+export function buildReportXml({ incidentDateTime, reporterEmail = NCMEC_REPORTER_EMAIL, reported = {}, additionalInfo = null }) {
   const ip = reported.ipAddress ? `<ipCaptureEvent>${el("ipAddress", reported.ipAddress)}${el("eventName", "Upload")}${el("dateTime", reported.ipDateTime)}</ipCaptureEvent>` : "";
   const person = reported.espIdentifier || reported.screenName || ip
-    ? `<personOrUserReported>${el("espIdentifier", reported.espIdentifier)}${el("screenName", reported.screenName)}${ip}</personOrUserReported>` : "";
-  return `${HEADER}<report ${ROOT_ATTRS}><incidentSummary>${el("incidentType", NCMEC_INCIDENT_TYPE)}${el("incidentDateTime", incidentDateTime)}</incidentSummary>`
-    + `<reporter><reportingPerson>${el("email", reporterEmail)}</reportingPerson></reporter>${person}</report>`;
+    ? `<personOrUserReported>${el("espIdentifier", reported.espIdentifier)}${el("espService", NCMEC_PLATFORM)}${el("screenName", reported.screenName)}${ip}</personOrUserReported>` : "";
+  return `${HEADER}<report ${ROOT_ATTRS}><incidentSummary>${el("incidentType", NCMEC_INCIDENT_TYPE)}${el("platform", NCMEC_PLATFORM)}${el("incidentDateTime", incidentDateTime)}</incidentSummary>`
+    + `<reporter><reportingPerson>${el("email", reporterEmail)}</reportingPerson></reporter>${person}${el("additionalInfo", additionalInfo)}</report>`;
 }
 
 /** fileDetails, in the documented element order. Nobody at Rora viewed the file. */
@@ -253,26 +266,52 @@ export function interpretNcmecAnswer({ operation, httpStatus, parsed, reportId =
   return { ok: true, code: NCMEC_CODES.SUCCESS, ...parsed, httpStatus };
 }
 
-/** The HTTP client. Every call answers { ok, code, ... } (a definite answer) or { unknown: true, reason }. */
+// NCMEC asks for the Request-ID response header when a reporter needs help with a request (docs §7.5). It is kept on
+// every answer, in the case's report detail and in the logs; it identifies the request, not a person.
+const REQUEST_ID = /^[A-Za-z0-9._:-]{1,128}$/;
+function requestIdOf(response) {
+  const value = String(response?.headers?.get?.("request-id") || "").trim();
+  return REQUEST_ID.test(value) ? value : null;
+}
+
+/** The HTTP client. Every call answers { ok, code, requestId, ... } (a definite answer) or { unknown: true, reason }. */
 export function createNcmecClient({ base, authorization, fetchImpl = globalThis.fetch, timeoutMs = 30_000 }) {
-  async function call(path, { body, contentType = null, operation, reportId = null }) {
+  async function request(path, { method = "POST", body = undefined, contentType = null }) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const headers = { Authorization: authorization, Accept: "text/xml, application/xml" };
       if (contentType) headers["Content-Type"] = contentType;
-      const response = await fetchImpl(`${base}${path}`, { method: "POST", headers, body, signal: controller.signal, redirect: "error" });
+      const response = await fetchImpl(`${base}${path}`, { method, headers, body, signal: controller.signal, redirect: "error" });
       let parsed = null;
       try { parsed = parseNcmecResponse(await response.text()); } catch { parsed = null; }
-      return interpretNcmecAnswer({ operation, httpStatus: Number(response.status), parsed, reportId });
+      return { httpStatus: Number(response.status), parsed, requestId: requestIdOf(response) };
     } catch (error) {
-      return { unknown: true, reason: error?.name === "AbortError" ? "timeout" : "network_error" };
+      return { failed: error?.name === "AbortError" ? "timeout" : "network_error" };
     } finally {
       clearTimeout(timer);
     }
   }
-  const form = (fields) => new URLSearchParams(fields).toString();
+  async function call(path, { body, contentType = null, operation, reportId = null }) {
+    const r = await request(path, { body, contentType });
+    if (r.failed) return { unknown: true, reason: r.failed, requestId: null };
+    return { ...interpretNcmecAnswer({ operation, httpStatus: r.httpStatus, parsed: r.parsed, reportId }), requestId: r.requestId };
+  }
+  // /finish and /retract take the report id as a multipart form field, exactly as documented (§6.4, §6.5:
+  // curl --form id=...), the same encoding as /upload.
+  const idForm = (reportId) => { const data = new FormData(); data.append("id", String(reportId)); return data; };
   return Object.freeze({
+    /**
+     * GET /status (§7.1): whether Rora reaches NCMEC and the credentials are accepted. The answer's description names
+     * the username and the caller's IP address, so it is never returned or logged; only the code is.
+     */
+    async status() {
+      const r = await request("/status", { method: "GET" });
+      if (r.failed) return { ok: false, unknown: true, reason: r.failed, requestId: null };
+      const known = r.parsed?.root === "reportResponse";
+      return { ok: known && r.httpStatus >= 200 && r.httpStatus < 300 && r.parsed.responseCode === NCMEC_CODES.SUCCESS,
+        code: known ? r.parsed.responseCode : null, httpStatus: r.httpStatus, requestId: r.requestId };
+    },
     submit: (xml) => call("/submit", { body: xml, contentType: "text/xml; charset=utf-8", operation: "submit" }),
     upload(reportId, bytes, { fileName = "evidence.bin", mime = "application/octet-stream" } = {}) {
       const data = new FormData();
@@ -281,8 +320,8 @@ export function createNcmecClient({ base, authorization, fetchImpl = globalThis.
       return call("/upload", { body: data, operation: "upload", reportId });
     },
     fileinfo: (xml, reportId) => call("/fileinfo", { body: xml, contentType: "text/xml; charset=utf-8", operation: "fileinfo", reportId }),
-    finish: (reportId) => call("/finish", { body: form({ id: String(reportId) }), contentType: "application/x-www-form-urlencoded", operation: "finish", reportId }),
-    retract: (reportId) => call("/retract", { body: form({ id: String(reportId) }), contentType: "application/x-www-form-urlencoded", operation: "retract", reportId }),
+    finish: (reportId) => call("/finish", { body: idForm(reportId), operation: "finish", reportId }),
+    retract: (reportId) => call("/retract", { body: idForm(reportId), operation: "retract", reportId }),
   });
 }
 
@@ -360,44 +399,59 @@ export function createNcmecReporter({
     return false;
   }
 
-  async function toManual(caseReference, token, reason, reportId = null) {
-    let retracted = null;
+  // NCMEC's Request-ID for a step, as a detail field (docs §7.5); absent when NCMEC sent none.
+  const rid = (step, answer) => (answer?.requestId ? { [`${step}RequestId`]: answer.requestId } : {});
+
+  async function toManual(caseReference, token, reason, reportId = null, failed = null) {
+    let retracted = null, retract = null;
     if (reportId) {
-      const r = await api.retract(reportId);
-      retracted = r.ok || r.code === NCMEC_CODES.ALREADY_RETRACTED ? "retracted" : r.unknown ? "unknown" : `refused_${r.code ?? r.httpStatus}`;
+      retract = await api.retract(reportId);
+      retracted = retract.ok || retract.code === NCMEC_CODES.ALREADY_RETRACTED ? "retracted" : retract.unknown ? "unknown" : `refused_${retract.code ?? retract.httpStatus}`;
     }
     try {
-      await advance(caseReference, token, "manual", { detail: { failure: reason, ...(retracted ? { retract: retracted } : {}), manualAt: now().toISOString() } });
+      await advance(caseReference, token, "manual", { detail: { failure: reason, ...rid("failure", failed), ...(retracted ? { retract: retracted, ...rid("retract", retract) } : {}), manualAt: now().toISOString() } });
     } catch {
       log.error({ context: "knownContent.ncmec", caseReference, failure: "manual_state_unrecorded" }, "Automated report fell back to manual; state write failed");
     }
-    log.warn({ context: "knownContent.ncmec", caseReference, reason }, "Automated CyberTipline report fell back to manual");
+    log.warn({ context: "knownContent.ncmec", caseReference, reason, requestId: failed?.requestId || null }, "Automated CyberTipline report fell back to manual");
     await deliverManual(caseReference, reason);
     return "manual";
   }
 
+  // Every NCMEC step that answered is logged with its Request-ID (docs §7.5), success or not, so a report can be
+  // traced with NCMEC even when its state could not record the id (PS-MON-API-780, iMac #2352).
+  const stepLog = (caseReference, step, answer, extra = {}) => log.info({ context: "knownContent.ncmec", caseReference, step,
+    ok: answer?.ok === true, ...(answer?.unknown ? { reason: answer.reason } : {}), requestId: answer?.requestId || null, ...extra }, "NCMEC step answered");
+
   async function finish(caseReference, token, reportId) {
+    const uncertain = [];
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const r = await api.finish(reportId);
       if (r.ok || r.code === NCMEC_CODES.ALREADY_FINISHED) {
-        await advance(caseReference, token, "finished", { reportId, detail: { finishedAt: now().toISOString() } });
-        log.warn({ context: "knownContent.ncmec", caseReference, environment: config.environment }, "Automated CyberTipline report finished");
+        await advance(caseReference, token, "finished", { reportId, detail: { finishedAt: now().toISOString(), ...rid("finish", r) } });
+        log.warn({ context: "knownContent.ncmec", caseReference, environment: config.environment, requestId: r.requestId || null }, "Automated CyberTipline report finished");
         return "finished";
       }
-      if (!r.unknown) return toManual(caseReference, token, `finish_refused_${r.code ?? r.httpStatus}`, reportId);
+      if (!r.unknown) return toManual(caseReference, token, `finish_refused_${r.code ?? r.httpStatus}`, reportId, r);
+      // An uncertain answer keeps the report recoverable; its Request-ID is what NCMEC needs to say what happened.
+      uncertain.push({ attempt: attempt + 1, reason: r.reason, httpStatus: r.httpStatus ?? null, requestId: r.requestId || null });
+      stepLog(caseReference, "finish", r, { attempt: attempt + 1 });
       await sleepImpl(1000);
     }
     // The report may have finished: never hand it to the owner as unreported. The lease expires and recovery
-    // finishes it again (5102 then counts as finished).
-    log.error({ context: "knownContent.ncmec", caseReference }, "Automated report finish outcome unknown; recovery retries it");
+    // finishes it again (5102 then counts as finished). The state stays `described` (migration 44 has no same-state
+    // write), so the attempts' Request-IDs live in this log line.
+    log.error({ context: "knownContent.ncmec", caseReference, attempts: uncertain }, "Automated report finish outcome unknown; recovery retries it");
     return "described";
   }
 
   async function describe(caseReference, token, reportId, fileId, facts) {
     const r = await api.fileinfo(buildFileDetailsXml({ reportId, fileId, originalFileName: facts.originalName || null,
-      uploadedToEspTimestamp: facts.uploadedAt || null, publiclyAvailable: facts.publiclyAvailable === true, industryClassification: facts.industryClassification || null }), reportId);
-    if (!r.ok) return toManual(caseReference, token, r.unknown ? "fileinfo_unknown" : `fileinfo_refused_${r.code ?? r.httpStatus}`, reportId);
-    await advance(caseReference, token, "described", { reportId });
+      uploadedToEspTimestamp: facts.uploadedAt ? ncmecDateTime(facts.uploadedAt, now()) : null,
+      publiclyAvailable: facts.publiclyAvailable === true, industryClassification: facts.industryClassification || null }), reportId);
+    if (!r.ok) return toManual(caseReference, token, r.unknown ? "fileinfo_unknown" : `fileinfo_refused_${r.code ?? r.httpStatus}`, reportId, r);
+    stepLog(caseReference, "fileinfo", r);
+    await advance(caseReference, token, "described", { reportId, detail: rid("fileinfo", r) });
     return finish(caseReference, token, reportId);
   }
 
@@ -405,15 +459,17 @@ export function createNcmecReporter({
     try {
       const xml = buildReportXml({ incidentDateTime: ncmecDateTime(facts.occurredAt, now()), reported: facts.reported });
       const opened = await api.submit(xml);
-      if (!opened.ok || !opened.reportId) return toManual(caseReference, token, opened.unknown ? "submit_unknown" : `submit_refused_${opened.code ?? opened.httpStatus}`);
+      if (!opened.ok || !opened.reportId) return toManual(caseReference, token, opened.unknown ? "submit_unknown" : `submit_refused_${opened.code ?? opened.httpStatus}`, null, opened);
       const reportId = String(opened.reportId);
+      stepLog(caseReference, "submit", opened, { reportId });
       await advance(caseReference, token, "opened", { reportId, detail: { openedAt: now().toISOString(), publiclyAvailable: facts.publiclyAvailable === true,
-        ...(facts.industryClassification ? { industryClassification: facts.industryClassification } : {}) } });
+        ...(facts.industryClassification ? { industryClassification: facts.industryClassification } : {}), ...(facts.uploadedAt ? { uploadedAt: facts.uploadedAt } : {}), ...rid("submit", opened) } });
       const md5 = crypto.createHash("md5").update(facts.bytes).digest("hex");
       const up = await api.upload(reportId, facts.bytes, { fileName: facts.fileName, mime: facts.mime });
-      if (!up.ok || !up.fileId) return toManual(caseReference, token, up.unknown ? "upload_unknown" : `upload_refused_${up.code ?? up.httpStatus}`, reportId);
-      if (String(up.hash || "").toLowerCase() !== md5) return toManual(caseReference, token, "upload_hash_mismatch", reportId);
-      await advance(caseReference, token, "uploaded", { reportId, detail: { fileId: String(up.fileId), md5 } });
+      if (!up.ok || !up.fileId) return toManual(caseReference, token, up.unknown ? "upload_unknown" : `upload_refused_${up.code ?? up.httpStatus}`, reportId, up);
+      if (String(up.hash || "").toLowerCase() !== md5) return toManual(caseReference, token, "upload_hash_mismatch", reportId, up);
+      stepLog(caseReference, "upload", up);
+      await advance(caseReference, token, "uploaded", { reportId, detail: { fileId: String(up.fileId), md5, ...rid("upload", up) } });
       return describe(caseReference, token, reportId, String(up.fileId), facts);
     } catch (error) {
       // A state write failed (database): the lease expires and recovery continues from the stored state.
@@ -481,7 +537,8 @@ export function createNcmecReporter({
         try {
           if (state === "claimed") result = await toManual(row.case_reference, token, "recovered_submit_unknown");
           else if (state === "opened") result = await toManual(row.case_reference, token, "recovered_without_bytes", reportId);
-          else if (state === "uploaded") result = await describe(row.case_reference, token, reportId, detail.fileId, { publiclyAvailable: detail.publiclyAvailable === true, industryClassification: detail.industryClassification || null });
+          else if (state === "uploaded") result = await describe(row.case_reference, token, reportId, detail.fileId, { publiclyAvailable: detail.publiclyAvailable === true,
+            industryClassification: detail.industryClassification || null, uploadedAt: detail.uploadedAt || null });
           else if (state === "described") result = await finish(row.case_reference, token, reportId);
         } catch { result = null; }
         if (result === "finished") out.finished += 1; else if (result === "manual") out.manual += 1; else out.pending += 1;
