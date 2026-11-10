@@ -1,0 +1,17 @@
+{
+ "deployment": "108e1616-ca80-46c4-91a8-d2084d550821",
+ "lines": 1386,
+ "levels": {
+  "none": 1,
+  "INFO": 1385
+ },
+ "warnOrError": 0,
+ "ncmecLines": 0,
+ "partlyConfiguredLines": 0,
+ "corsPassive": [
+  "https://www.rorasocial.com -> HTTP/2 401  access-control-allow-origin: https://www.rorasocial.com ",
+  "https://rorasocial.com -> HTTP/2 401  access-control-allow-origin: https://rorasocial.com ",
+  "https://app.rorasocial.com -> HTTP/2 401  access-control-allow-origin: https://app.rorasocial.com"
+ ],
+ "method": "railway logs <deployment> -d -n 5000 (read-only, linked API checkout); raw output in a mode-700 temp dir, deleted; only levels and counts kept. CORS: one unauthenticated GET /rora/main/me per origin with an Origin header; status and the allow-origin header only."
+}

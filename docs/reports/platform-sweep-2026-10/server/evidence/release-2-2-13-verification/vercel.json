@@ -1,0 +1,26 @@
+{
+ "rorasocial.com": {
+  "id": "dpl_631up54bANGLjHi6UbqfgWZQ97Bi",
+  "target": "production",
+  "status": "\u25cf Ready",
+  "created": "Mon Nov 09 2026 18:04:41 GMT-0800 (Pacific Standard Time) [57m ago]"
+ },
+ "app.rorasocial.com": {
+  "id": "dpl_631up54bANGLjHi6UbqfgWZQ97Bi",
+  "target": "production",
+  "status": "\u25cf Ready",
+  "created": "Mon Nov 09 2026 18:04:41 GMT-0800 (Pacific Standard Time) [57m ago]"
+ },
+ "www.rorasocial.com": {
+  "id": "dpl_631up54bANGLjHi6UbqfgWZQ97Bi",
+  "target": "production",
+  "status": "\u25cf Ready",
+  "created": "Mon Nov 09 2026 18:04:41 GMT-0800 (Pacific Standard Time) [57m ago]"
+ },
+ "dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e": {
+  "id": "dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e",
+  "target": "production",
+  "status": "\u25cf Ready",
+  "created": "Sun Nov 08 2026 20:11:56 GMT-0800 (Pacific Standard Time) [23h ago]"
+ }
+}

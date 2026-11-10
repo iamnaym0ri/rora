@@ -1,33 +1,28 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — release 2.2.13: RELEASE-SOURCE R on `server/platform-sweep-2213-r` (awaiting the owner's grant)
+## 1. RESUME HERE — release 2.2.13: R `c1e0562f` LIVE and DEPLOY-VERIFIED (phones install next)
 
-- **Last task:** `server-assemble` / exec `server-mwa0b9dn-jfxnp`, causation `072c663a-…` (iMac PASS #2380 on
-  `17f1aea1`; hosted 10/10). Proposal: `release-proposal-2-2-13.md`. Evidence:
-  `evidence/release-2-2-13-assembly/`. Report: `round-2213.md` §6.
-- **R = the head of `server/platform-sweep-2213-r`** (the handoff names the SHA) = `17f1aea1` + the r11 flag commit
-  (`reviewedFinalDocuments: true`; the owner confirmed the full r11 text 10 Nov) + docs. Fast-forward from live
-  `4b679c6d` and from `17f1aea1`.
-- **What ships:** the API (NCMEC reporter, catalog r11), the web (Aesthetic, calls, Child Safety page, r11) and both
-  phones (native call changes). Worker and portal unchanged; no migration.
-- **Grant order:** P0 → API (`rel.mjs deploy R 3a0d981b… 4b679c6d…`; NCMEC variables ABSENT) → A2 (the owner applies
-  the 3 NCMEC variables, `production`, redeploying R) → web → L11 (`8087719c`) → smoke → receipt. Rollback removes
-  the variables first, then API `3a0d981b`; web `dpl_7zzpcjfq…`; L11 rollback `a8391885`.
-- **Live = R2.2.9 `4b679c6d`** (API `3a0d981b`, web `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e`, worker `8934d6d5`); installed
-  on both phones.
+- **Last task:** `server-verify-deploy` / exec `server-mwa3rk02-273sc`, causation `771006e2-…` (owner backend-live
+  #2383). Verdict: **deploy-verified**. Report: `release-2-2-13-verification.md`. Evidence:
+  `evidence/release-2-2-13-verification/` (catalog 67/67, web, legal record, log aggregate).
+- **Live = R2.2.13 `c1e0562f`** (`server/platform-sweep-2213-r`; receipt `cf5dfde9`):
+  - API `108e1616` (the NCMEC variable Apply on R; rollback `3a0d981b` only after the NCMEC variables are removed);
+  - web `dpl_631up54bANGLjHi6UbqfgWZQ97Bi` (rollback `dpl_7zzpcjfq…`);
+  - worker `8934d6d5` (unchanged);
+  - prod-pin = R; `main` `b4642c05`.
+  - L11 applied: upcoming = r10 terms + r11 privacy, the same 2026-10-31 events, 2026-12-02.
+  - NCMEC automated reporter configured: names only; never exercised.
+  - The owner added the www origin to `FRONTEND_ALLOWED_ORIGINS`, fixing a pre-existing www CORS gap.
 
 ## 2. NEXT STEP
 
-1. The owner's one-time grant runs `release-proposal-2-2-13.md`. `rel.mjs ci R` must show 10/10 on exactly R.
-2. After Backend live: `server-verify-deploy` (read-only: health on R, the NCMEC variable names, no partial-config
-   line, legal upcoming = r10 + r11, `/privacy` and `/child-safety`). Then both phones install R; 782/783 are checked
-   on the device. Then `server-verify-release`.
+1. Both phones install R2.2.13 in place under `phones-available`. The owner tests calls, the Aesthetic feed and the
+   Child Safety page; the iMac checks 782/783 on the device.
+2. Then `server-verify-release`: bind both receipts to R `c1e0562f`; PS-REL-2213 → verified.
 3. **Owner choices:** the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
-   deletions. Outside the release: the Play FGS microphone declaration.
-4. **Backlog:**
-   - PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH;
-   - the feed page-boundary repeat;
-   - the P3 @rora activity log noise.
+   deletions. The Play FGS microphone declaration.
+4. **Backlog:** PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH; the feed page-boundary repeat; the P3 @rora
+   activity log noise.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 
