@@ -140,3 +140,19 @@ test('the chosen camera is kept through camera off/on and the background resume;
   assert.match(read('src/main/messages/vc/components/callScene.css'), /\.call-flip-camera\{[^}]*width:32px;height:32px;flex:0 0 32px/);
   assert.match(read('src/main/messages/vc/components/CallScene.jsx'), /people\.some\(person => person\.isLocal && person\.camOn\)/);
 });
+
+// iMac #2370: PS-FUNC-IOS-782 (own preview "Video unavailable" after a flip) and PS-UX-IOS-783 (fuzzy video).
+test('a restarted camera keeps its tile playing: readiness reads the current stream and rebinds on restarted', () => {
+  const media = read('src/main/messages/vc/components/CallPersonMedia.jsx');
+  assert.match(media, /const current = track\.mediaStreamTrack;\s*\n\s*setPlaying\(node\.readyState >= 2 && !track\.isMuted && !current\?\.muted && current\?\.readyState !== 'ended'\);/);
+  assert.match(media, /track\.on\?\.\('restarted', restarted\)/);
+  assert.match(media, /track\.off\?\.\('restarted', restarted\)/);
+  assert.match(media, /const streamEnded = \(\) => \{ if \(stream === track\.mediaStreamTrack\) unavailable\(\); \};/, 'an old stream ending after a restart is not the video ending');
+});
+
+test('sharp video: every capture asks for 720p and adaptive stream sizes for device pixels', () => {
+  const hook = read('src/main/messages/vc/hooks/useLiveKitRoom.js');
+  assert.match(hook, /const CAMERA_RESOLUTION = Object\.freeze\(\{ width: 1280, height: 720, frameRate: 30 \}\);/);
+  assert.match(hook, /resolution: CAMERA_RESOLUTION \}\);/);
+  assert.match(hook, /adaptiveStream: \{ pixelDensity: 'screen' \},/);
+});

@@ -42,6 +42,13 @@ async page => {
   await flipButton.click();
   await page.waitForFunction(() => document.querySelector('[data-role="call-flip-camera"]')?.getAttribute('aria-label') === 'Switch to the front camera');
   check('flip restarts the live camera on the back camera', await page.evaluate(() => window.fixture.restarts?.at(-1)?.facingMode === 'environment' && window.fixture.state.media.camEnabled));
+  // PS-FUNC-IOS-782 (iMac #2370): after the switch the own preview must keep playing (no 'Video unavailable').
+  await page.waitForTimeout(1500);
+  check('own preview keeps playing after the flip', await page.evaluate(() => {
+    const own = [...document.querySelectorAll('.call-video-grid video')].filter(v => v.srcObject && v.srcObject.getVideoTracks()[0]?.readyState === 'live');
+    return own.length >= 2 && own.every(v => v.classList.contains('is-playing')) && ![...document.querySelectorAll('.call-video-loading')].some(n => /unavailable/i.test(n.textContent));
+  }));
+  check('flip keeps the capture size (720p ideal, not the browser default)', await page.evaluate(() => window.fixture.restarts?.at(-1)?.resolution?.width === 1280 && window.fixture.restarts.at(-1).resolution.height === 720));
   await flipButton.click();
   await page.waitForFunction(() => document.querySelector('[data-role="call-flip-camera"]')?.getAttribute('aria-label') === 'Switch to the back camera');
   check('flip again returns to the front camera', await page.evaluate(() => window.fixture.restarts?.at(-1)?.facingMode === 'user'));

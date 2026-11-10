@@ -3,12 +3,36 @@ export const Track = { Kind: { Audio: 'audio', Video: 'video' }, Source: { Camer
 export const RoomEvent = new Proxy({}, { get: (_, key) => String(key) });
 export const DataPacket_Kind = { RELIABLE: 0 };
 function videoTrack() {
-  const canvas = document.createElement('canvas'); canvas.width = 80; canvas.height = 60;
-  const context = canvas.getContext('2d'); context.fillStyle = '#aaff55'; context.fillRect(0, 0, 80, 60);
-  const stream = canvas.captureStream(1);
-  return { attach(element) { element.srcObject = stream; void element.play().catch(() => {}); return element; },
-    detach(element) { if (element) element.srcObject = null; }, stop() { stream.getTracks().forEach(track => track.stop()); },
-    restartTrack: async options => { (window.fixture.restarts ||= []).push(options); } };
+  // Like LiveKit's LocalVideoTrack: one wrapper; restartTrack swaps the underlying MediaStreamTrack (the old one is
+  // stopped), re-attaches every element and emits 'restarted' (2.2.12: the camera flip).
+  const capture = () => {
+    const canvas = document.createElement('canvas'); canvas.width = 80; canvas.height = 60;
+    const context = canvas.getContext('2d'); context.fillStyle = '#aaff55'; context.fillRect(0, 0, 80, 60);
+    const stream = canvas.captureStream(5);
+    const timer = setInterval(() => { context.fillStyle = context.fillStyle === '#aaff55' ? '#99ee44' : '#aaff55'; context.fillRect(0, 0, 80, 60); }, 100);
+    return { stream, mst: stream.getVideoTracks()[0], timer };
+  };
+  let current = capture();
+  const attached = new Set(), events = new Map();
+  const track = {
+    get mediaStreamTrack() { return current.mst; },
+    get attachedElements() { return [...attached]; },
+    isMuted: false,
+    attach(element) { attached.add(element); element.srcObject = current.stream; void element.play().catch(() => {}); return element; },
+    detach(element) { if (element) { attached.delete(element); element.srcObject = null; } },
+    stop() { clearInterval(current.timer); current.stream.getTracks().forEach(t => t.stop()); },
+    on(event, fn) { if (!events.has(event)) events.set(event, new Set()); events.get(event).add(fn); },
+    off(event, fn) { events.get(event)?.delete(fn); },
+    async restartTrack(options) {
+      (window.fixture.restarts ||= []).push(options);
+      const old = current; current = capture();
+      clearInterval(old.timer); old.stream.getTracks().forEach(t => t.stop());
+      for (const element of attached) { element.srcObject = current.stream; void element.play().catch(() => {}); }
+      events.get('restarted')?.forEach(fn => fn());
+      return track;
+    },
+  };
+  return track;
 }
 export class Room {
   constructor(options) {
