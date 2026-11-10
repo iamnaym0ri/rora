@@ -11,7 +11,10 @@ import { CALL_AUDIO_MESSAGE, callCaptureMessage, configureCallAudio, ensureCallP
 const encoder = new TextEncoder();
 // The camera a call uses: 'user' (front) or 'environment' (back). It stays through camera off/on and the background
 // pause; a new call starts on the front camera (owner, 10 Nov 2026: camera flip button in the call's island).
-const cameraCapture = facing => ({ facingMode: facing === 'environment' ? 'environment' : 'user' });
+// Every capture asks for 720p: a restart with facingMode alone fell back to the browser default (480x640 after a flip,
+// PS-UX-IOS-783, iMac #2370). Phones in portrait return 720x1280.
+const CAMERA_RESOLUTION = Object.freeze({ width: 1280, height: 720, frameRate: 30 });
+const cameraCapture = facing => ({ facingMode: facing === 'environment' ? 'environment' : 'user', resolution: CAMERA_RESOLUTION });
 const decoder = new TextDecoder();
 
 function parseJsonSafe(raw) {
@@ -207,7 +210,9 @@ export default function useLiveKitRoom() {
     connectArgsRef.current = { wsUrl: safeWs, token: safeToken, roomName, micEnabled, camEnabled };
     mediaIntentRef.current = { micEnabled, camEnabled };
     const room = new Room({
-      adaptiveStream: true,
+      // Layers are chosen for the tile's DEVICE pixels: by CSS pixels a 414px tile on a 3x phone screen took the
+      // 120x160-360x640 layers and looked fuzzy on both phones (PS-UX-IOS-783).
+      adaptiveStream: { pixelDensity: 'screen' },
       dynacast: true,
       // Android: WebAudio output is MEDIA playback (music volume), so a call played through it ignored the call volume
       // the phone's buttons set; on the A16 (9 Nov 2026) call volume was 15/15 and media 1/15: "very low despite max".

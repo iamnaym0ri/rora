@@ -27,21 +27,34 @@ export default function CallPersonMedia({ person }) {
     const node = element.current;
     setPlaying(false);
     if (!track || !node) return undefined;
-    const stream = track.mediaStreamTrack;
+    // The SDK track is one wrapper; its MediaStreamTrack is replaced when the camera restarts (the flip button). Every
+    // check reads the CURRENT stream, and the stream listeners move to the new one on 'restarted': the closed-over old
+    // stream (stopped, readyState 'ended') hid a live preview as "Video unavailable" (PS-FUNC-IOS-782, iMac #2370).
+    let stream = null;
     const unavailable = () => setPlaying(false);
-    const available = () => setPlaying(node.readyState >= 2 && !track.isMuted && !stream?.muted && stream?.readyState !== 'ended');
+    const available = () => {
+      const current = track.mediaStreamTrack;
+      setPlaying(node.readyState >= 2 && !track.isMuted && !current?.muted && current?.readyState !== 'ended');
+    };
+    const streamEnded = () => { if (stream === track.mediaStreamTrack) unavailable(); };
+    const bindStream = () => {
+      stream?.removeEventListener('ended', streamEnded); stream?.removeEventListener('mute', unavailable); stream?.removeEventListener('unmute', available);
+      stream = track.mediaStreamTrack;
+      stream?.addEventListener('ended', streamEnded); stream?.addEventListener('mute', unavailable); stream?.addEventListener('unmute', available);
+    };
+    const restarted = () => { bindStream(); available(); };
     const lostEvents = ['waiting', 'stalled', 'error', 'emptied', 'pause'];
     const readyEvents = ['playing', 'loadeddata', 'canplay'];
     lostEvents.forEach(event => node.addEventListener(event, unavailable));
     readyEvents.forEach(event => node.addEventListener(event, available));
-    stream?.addEventListener('ended', unavailable); stream?.addEventListener('mute', unavailable); stream?.addEventListener('unmute', available);
-    track.on?.('muted', unavailable); track.on?.('unmuted', available); track.on?.('ended', unavailable);
+    bindStream();
+    track.on?.('muted', unavailable); track.on?.('unmuted', available); track.on?.('ended', unavailable); track.on?.('restarted', restarted);
     try { track.attach(node); available(); } catch { unavailable(); }
     return () => {
       lostEvents.forEach(event => node.removeEventListener(event, unavailable));
       readyEvents.forEach(event => node.removeEventListener(event, available));
-      stream?.removeEventListener('ended', unavailable); stream?.removeEventListener('mute', unavailable); stream?.removeEventListener('unmute', available);
-      track.off?.('muted', unavailable); track.off?.('unmuted', available); track.off?.('ended', unavailable);
+      stream?.removeEventListener('ended', streamEnded); stream?.removeEventListener('mute', unavailable); stream?.removeEventListener('unmute', available);
+      track.off?.('muted', unavailable); track.off?.('unmuted', available); track.off?.('ended', unavailable); track.off?.('restarted', restarted);
       try { track.detach(node); } catch { /* The disconnected tile keeps its fallback. */ }
     };
   }, [track]);
