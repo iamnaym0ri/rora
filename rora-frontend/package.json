@@ -30,6 +30,8 @@
     "mobile:release:plan": "node scripts/mobile/release.mjs --plan",
     "mobile:verify-artifact": "node scripts/mobile/verifyArtifact.mjs",
     "test:mobile": "node --test src/platform/*.test.mjs scripts/mobile/*.test.mjs",
+    "phone:freeze-check": "node scripts/mobile/phoneFreeze.mjs check",
+    "phone:freeze-record": "node scripts/mobile/phoneFreeze.mjs record",
     "test:account-state": "node --test src/main/contracts/*.test.mjs"
   },
   "dependencies": {
