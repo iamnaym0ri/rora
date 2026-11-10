@@ -35,8 +35,8 @@ Known content `ready`, with the alert route present.
 ## 3. Readiness snapshot (for the owner's beta and store evaluation; names and counts, read-only, 10 Nov ~03:55Z)
 
 **(1) Registers** (open / fixed-unverified):
-- server 27 / 82, android 12 / 55, imac 10 / 41.
-- Open by severity: P0 4, P1 11, P2 24, P3 10.
+- server 25 / 82, android 12 / 55, imac 10 / 41 (after this turn's register updates).
+- Open by severity: P0 4, P1 9, P2 24, P3 10.
 - **Store and legal blockers (P0):**
   - imac 703: Apple sign-in is unavailable while Google and Discord are offered (App Store);
   - android 410: the Play closed test needs the app registration;
