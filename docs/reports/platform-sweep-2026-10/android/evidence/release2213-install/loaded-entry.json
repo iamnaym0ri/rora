@@ -1,0 +1,14 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-10T03:15:19.114Z",
+  "ok": true,
+  "pid": "9202",
+  "value": {
+    "route": "/main/feed",
+    "entry": [
+      "https://localhost/assets/index-DzlDWcR1.js"
+    ],
+    "callScreen": false,
+    "dialogs": 0
+  }
+}

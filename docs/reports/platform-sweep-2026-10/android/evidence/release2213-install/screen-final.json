@@ -1,0 +1,52 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-10T03:16:31.537Z",
+  "ok": true,
+  "pid": "9202",
+  "value": {
+    "route": "/main/feed",
+    "focus": "BUTTON",
+    "mainFeed": true,
+    "aestheticFeed": false,
+    "feedCards": 0,
+    "feedImagesLoaded": 0,
+    "dialogs": 0,
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Open Verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Feed",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Verse Hub",
+        "href": null
+      }
+    ]
+  }
+}

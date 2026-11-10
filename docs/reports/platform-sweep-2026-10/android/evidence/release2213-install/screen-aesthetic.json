@@ -1,0 +1,32 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-10T03:15:55.265Z",
+  "ok": true,
+  "pid": "9202",
+  "value": {
+    "route": "/verse/aesthetics",
+    "focus": "BODY",
+    "mainFeed": false,
+    "aestheticFeed": false,
+    "feedCards": 0,
+    "feedImagesLoaded": 0,
+    "dialogs": 0,
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Search the Aesthetic verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Exit Aesthetic verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Feed",
+        "href": null
+      }
+    ]
+  }
+}

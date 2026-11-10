@@ -1,0 +1,92 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-10T03:15:28.650Z",
+  "ok": true,
+  "pid": "9202",
+  "value": {
+    "route": "/main/verses",
+    "focus": "BUTTON",
+    "mainFeed": false,
+    "aestheticFeed": false,
+    "feedCards": 0,
+    "feedImagesLoaded": 0,
+    "dialogs": 0,
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Open Search your joined verses",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open details for Aesthetic Verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Feed",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Verse Hub",
+        "href": null
+      }
+    ]
+  }
+}

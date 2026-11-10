@@ -1,0 +1,8 @@
+{
+  "base": "bba29c3ac754522faad6f9f3ec275fb33292aa08",
+  "rebuildReason": "Installed owner-direct bundle has r10, no r11; exact release changes shared legal catalog/release and frontend test pin.",
+  "installedBeforeSha256": "8f9e115def18f892b28e7ed90a31ec48efc7e9c27ad947d38e3934ed307c1d97",
+  "frontendTree": "6fd85b5415ff7676d08da61e682a1f1444a005bf",
+  "ref": "server/platform-sweep-2213-r",
+  "release": "c1e0562f607591bb36cc0bd63363f01a8894f86e"
+}

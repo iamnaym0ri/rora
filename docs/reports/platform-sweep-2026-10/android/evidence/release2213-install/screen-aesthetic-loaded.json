@@ -1,0 +1,37 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-10T03:16:08.292Z",
+  "ok": true,
+  "pid": "9202",
+  "value": {
+    "route": "/verse/aesthetics",
+    "focus": "BODY",
+    "mainFeed": false,
+    "aestheticFeed": true,
+    "feedCards": 24,
+    "feedImagesLoaded": 24,
+    "dialogs": 0,
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Search the Aesthetic verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Exit Aesthetic verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open “A mystical arrangement of 'The Green Witch' book with candles and herbs on a dark background.”",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Feed",
+        "href": null
+      }
+    ]
+  }
+}

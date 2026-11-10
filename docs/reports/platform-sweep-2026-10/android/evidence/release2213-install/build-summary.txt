@@ -1,0 +1,6 @@
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+✓ built in 28.98s
+Private-data-plane bundle assertion passed: 69 text assets, 9532498 bytes, 0 forbidden findings.
+BUILD SUCCESSFUL in 59s
+277 actionable tasks: 187 executed, 90 up-to-date
