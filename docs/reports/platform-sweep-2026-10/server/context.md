@@ -1,32 +1,38 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.9: R2.2.9 LIVE and DEPLOY-VERIFIED (phones install next)
+## 1. RESUME HERE — R2.2.9 installed on both phones; release findings PS-REL-2213 (ship 2.2.13 per #2366)
 
-- **Last task:** `server-verify-deploy` / exec `server-mw8xp28y-87guj`, causation `496e7eac-…` (owner backend-live
-  #2335). Verdict: **deploy-verified** (bound to R). Report: `release-2-2-9-verification.md`. Evidence:
-  `evidence/release-2-2-9-verification/` (catalog 66/66 in 79 audit-role queries, web, health, Railway, Vercel, log
-  aggregate).
-- **Live = R2.2.9 `4b679c6d`** (`server/platform-sweep-229-r`; prod-pin = R; main `b4642c05`):
-  - API `3a0d981b` (rollback `9782c7b5` on `dd94c0f1`, canRollback=true per the receipt);
-  - web `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e` (unchanged; it serves this client);
-  - worker `8934d6d5` (unchanged);
-  - no migration (05–50 as 2.2.8).
-- **Operator receipt:** `evidence/release-2-2-9-application.md` at `1292cdef`. Smoke as account 30 on @rora post 3441:
-  like/unlike, comment/delete, `[sweep-test]` board save/unsave then deleted, all 200 and reversed.
-- **PS-FUNC-API-501: verified** (live positive paths; refused cases source + fixture only).
-- 2.2.8's receipt and verification are on `server/platform-sweep-228-r` (`eab8e6bd`, `70220bc5`).
+- **Last task:** `server-verify-release` / exec `server-mw8zeinm-r0f0x`, causation `9d2628b0-…` (iMac #2345, android
+  #2343). Verdict, on the coordinator's note: **changes-required / release-findings**, one finding **PS-REL-2213**.
+  Report: `release-receipt-2-2-9.md`.
+- **Live = R2.2.9 `4b679c6d`:** API `3a0d981b`, prod-pin = R, `main` `b4642c05`. Deploy-verified (#2337,
+  `release-2-2-9-verification.md`).
+- **Phones:**
+  - Both installed R2.2.9 in place: A16 APK `8a939842…`; iPhone ZIP `a36cce5f…`. Preservation held; on the A16, 2
+    drafts expired under the unchanged 7-day TTL.
+  - The owner later installed the owner-direct 2.2.10–2.2.12 client fixes outside the relay.
+- **Owner results (10 Nov):**
+  - A2/A4 likes and comments on others' posts PASS → **501 verified** with installed proof.
+  - Aesthetic tiles, Info overlay and masonry accepted.
+  - Calls and video work both ways; the A16 call volume is accepted.
 
 ## 2. NEXT STEP
 
-1. Both phones install R2.2.9 in place under `phones-available` (it carries the 2.2.8 client). The owner checks the
-   report sheet on the phones.
-2. Then `server-verify-release`: bind both install receipts to R `4b679c6d`, then the release report.
-3. Owner choices: the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
+1. **Release 2.2.13 exactly as board #2366.**
+   - Candidate `origin/coord/release-2213` `ecc92a9b` (tree `8de96781`) = client `f5b4c195` + server NCMEC
+     `4eed3a5f`.
+   - The server adds Privacy Policy r11: replace ONLY the paragraph "What a report to NCMEC contains." with the #2366 C
+     text; add a changelog line and a `/privacy` notice; no new 30-day clock.
+   - No migration.
+   - Variables: the 3 NCMEC ones, set by the owner at the grant before the deploy.
+   - Deploys: API, web and both phones.
+   - The iMac reviews. The iPhone camera flip is still owed (#2365).
+2. Owner choices: the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
    deletions.
-4. Backlog:
+3. Backlog:
    - PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH;
-   - the feed page-boundary repeat (observation);
-   - P3 log noise: `activityGuardedWrite` WARNs `…activity.weird` on the intended @rora system-author skip.
+   - the feed page-boundary repeat;
+   - P3 `activityGuardedWrite` log noise on the @rora skip.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 
@@ -73,8 +79,9 @@ Standing rules:
 
 ## 4. PHONE / PRESERVATION STATE
 
-- No server phone action. The phones run 2.2.7 (installed in place; A16 account 30, iPhone account 28). 2.2.8 was
-  never installed (held by 501); R2.2.9 is the next install.
+- No server phone action. Both phones installed R2.2.9 in place (#2343, #2345; A16 account 30, iPhone account 28),
+  then the owner-direct 2.2.10–2.2.12 client fixes (outside the relay). The iPhone 2.2.12c (camera flip) is blocked
+  on UI Automation (#2365).
 - No install before android-release / ios-release; the owner tests the phones.
 - Historical unknowns stay UNKNOWN, with no replay.
 - Photo312/event1917, Video323/event1928 and the closed recovery proof are untouched.
@@ -82,8 +89,8 @@ Standing rules:
 
 ## 5. WHAT NOT TO REDO
 
-- The 2.2.9 deploy verification is done (`release-2-2-9-verification.md`); do not redo it. Next is the install
-  reconciliation.
+- The 2.2.9 deploy verification and install reconciliation are done (`release-2-2-9-verification.md`,
+  `release-receipt-2-2-9.md`); do not redo them.
 - The S-01 catalog read is done (`evidence/round-226/catalog-prereq*.json`).
 - Do not rewrite S-05, S-06, S-08 or S-02: cherry-pick them.
 - No reset, clean or discard of the worktree. No other checkout. No daemon restart. Never use the parking files

@@ -2610,8 +2610,25 @@
       "Test doubles modelled get_verse_post as an id lookup: tests/heldPostReads.test.mjs:110, tests/pexelsAsPosts228.test.mjs:207",
       "release-2-2-8-verification.md section 2",
       "round 2.2.9 (server/platform-sweep-229): viewer routes load the post by id (verseModel.getVersePostById + filterLifecycleContent = loadPostForViewer); resolvePostPrivateAccess kept everywhere; the reader rule (viewerMayReadPost) added to like, comment edit/delete, view, board save and both saves reads; author-only paths and get_verse_post unchanged; round-229.md",
-      "release 2.2.9 live (API 3a0d981b on R 4b679c6d, receipt 1292cdef); deploy-verified read-only: release-2-2-9-verification.md (get_verse_post md5 2943e622 unchanged; 0 rows left from the smoke)"
+      "release 2.2.9 live (API 3a0d981b on R 4b679c6d, receipt 1292cdef); deploy-verified read-only: release-2-2-9-verification.md (get_verse_post md5 2943e622 unchanged; 0 rows left from the smoke)",
+      "installed proof: both phones on R2.2.9 (android #2343, iMac #2345); owner A2/A4 PASS (liking and commenting on others' posts), coordinator note 10 Nov; release-receipt-2-2-9.md"
     ],
     "proposed_fix": "Done and live (release 2.2.9, API only)."
+  },
+  {
+    "id": "PS-REL-2213",
+    "workstream": "B",
+    "surface": "release",
+    "severity": "P1",
+    "status": "open",
+    "title": "Ship release 2.2.13 exactly as board #2366 (client fixes 2.2.10-2.2.12, NCMEC automated reporter, Child Safety wording, Privacy Policy r11)",
+    "criterion": "Owner 10 Nov ('prepare the release'); coordinator note on server-verify-release server-mw8zeinm-r0f0x; board #2366",
+    "evidence": [
+      "candidate origin/coord/release-2213 ecc92a9bd3a5e446d25520d32b4e0d40cf2f9017 (tree 8de96781), merge of coord/fix-2212-calls f5b4c195 and coord/ncmec-api 4eed3a5f; R 4b679c6d and a117c860 are ancestors; no SQL",
+      "release-receipt-2-2-9.md section 3"
+    ],
+    "proof": "source (ancestry and tree read only); not built, reviewed or live in this turn",
+    "supersedes": [],
+    "proposed_fix": "Server: release source from ecc92a9b plus Privacy Policy r11 (#2366 C) and the release proposal (API + web + both phones; NCMEC variables at the grant); imac: review."
   }
 ]
