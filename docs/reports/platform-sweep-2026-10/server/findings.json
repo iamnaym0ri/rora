@@ -2627,10 +2627,11 @@
       "candidate origin/coord/release-2213 ecc92a9bd3a5e446d25520d32b4e0d40cf2f9017 (tree 8de96781), merge of coord/fix-2212-calls f5b4c195 and coord/ncmec-api 4eed3a5f; R 4b679c6d and a117c860 are ancestors; no SQL",
       "release-receipt-2-2-9.md section 3",
       "round-2213.md; release-proposal-2-2-13.md; evidence/round-2213/ci-local.txt (backend vitest 4874/4874 incl. ncmecReporter 30/30; call fixtures callDevice 9/9, call227 25/25; legal integrity OK)",
-      "iMac #2374 on ca52807d: r11, L11, wording and call code accepted, hosted CI 10/10; PS-REL-SOURCE-784 (merge b2c2bd95) fixed in server-address-review server-mw9zdg0n-n7evj; coordinator: NCMEC variables after the API deploy (proposal section 4)"
+      "iMac #2374 on ca52807d: r11, L11, wording and call code accepted, hosted CI 10/10; PS-REL-SOURCE-784 (merge b2c2bd95) fixed in server-address-review server-mw9zdg0n-n7evj; coordinator: NCMEC variables after the API deploy (proposal section 4)",
+      "iMac PASS #2380 on 17f1aea1 (hosted 10/10: 42732630349/-680/-388); owner confirmed the full r11 text 10 Nov (reviewedFinalDocuments true); release-source assembled on server/platform-sweep-2213-r (server-assemble server-mwa0b9dn-jfxnp)"
     ],
     "proof": "source + fixture + disposable-DB (L11 11/11); not live: release 2.2.13 server-source on server/platform-sweep-2213 (candidate ecc92a9b kept + Privacy r11 + L11 + release-proposal-2-2-13.md); live after the owner's grant, deploy verification and both installs",
     "supersedes": [],
-    "proposed_fix": "Source done (server-fix-release server-mw9ykhd0-0ic37): iMac review, then assembly of the release source and the owner's grant per release-proposal-2-2-13.md."
+    "proposed_fix": "Release source assembled; the owner's one-time grant per release-proposal-2-2-13.md (API with NCMEC variables absent, then A2, web, L11, smoke), then deploy verification and both installs."
   }
 ]

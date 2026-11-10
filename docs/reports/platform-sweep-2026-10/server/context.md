@@ -1,32 +1,33 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — release 2.2.13: SERVER-SOURCE (784 addressed) on `server/platform-sweep-2213` (+ `-2213-r`); iMac re-review next
+## 1. RESUME HERE — release 2.2.13: RELEASE-SOURCE R on `server/platform-sweep-2213-r` (awaiting the owner's grant)
 
-- **Last task:** `server-address-review` / exec `server-mw9zdg0n-n7evj`, causation `77cc62a7-…` (iMac #2374 on
-  `ca52807d`: only PS-REL-SOURCE-784, the merge of `b2c2bd95`). Report: `round-2213.md` §5. Proposal:
-  `release-proposal-2-2-13.md`.
-- **Source = the handoff SHA:**
-  - `ca52807d` (candidate `ecc92a9b` + r11 + L11 + the proposal; iMac-accepted; hosted 10/10);
-  - plus ONE merge of `coord/release-2213` `b2c2bd95` (`4322fbc4` = 782/783, 5 client files);
-  - plus one commit: the `UpcomingPolicy.test.mjs:53` r11 pin (coordinator-approved) and the docs.
-  - The backend, shared, worker and portal trees equal `ca52807d`.
-- **Coordinator decisions (#2372):** merge `b2c2bd95` (done); the client test pin (done); NCMEC variables AFTER the API
-  deploy, and removed before any rollback to R2.2.9 (proposal §4 and §5).
-- **r11:** `privacy:2026-11-10.r11:d28d9ff3fd6170fe`; `reviewedFinalDocuments=false` until the owner confirms the full
-  text (A1). L11 SQL `8087719c` / rollback `a8391885`, proof 11/11.
-- **Live = R2.2.9 `4b679c6d`** (API `3a0d981b`, web `dpl_7zzpcjfq…`, worker `8934d6d5`); installed on both phones.
+- **Last task:** `server-assemble` / exec `server-mwa0b9dn-jfxnp`, causation `072c663a-…` (iMac PASS #2380 on
+  `17f1aea1`; hosted 10/10). Proposal: `release-proposal-2-2-13.md`. Evidence:
+  `evidence/release-2-2-13-assembly/`. Report: `round-2213.md` §6.
+- **R = the head of `server/platform-sweep-2213-r`** (the handoff names the SHA) = `17f1aea1` + the r11 flag commit
+  (`reviewedFinalDocuments: true`; the owner confirmed the full r11 text 10 Nov) + docs. Fast-forward from live
+  `4b679c6d` and from `17f1aea1`.
+- **What ships:** the API (NCMEC reporter, catalog r11), the web (Aesthetic, calls, Child Safety page, r11) and both
+  phones (native call changes). Worker and portal unchanged; no migration.
+- **Grant order:** P0 → API (`rel.mjs deploy R 3a0d981b… 4b679c6d…`; NCMEC variables ABSENT) → A2 (the owner applies
+  the 3 NCMEC variables, `production`, redeploying R) → web → L11 (`8087719c`) → smoke → receipt. Rollback removes
+  the variables first, then API `3a0d981b`; web `dpl_7zzpcjfq…`; L11 rollback `a8391885`.
+- **Live = R2.2.9 `4b679c6d`** (API `3a0d981b`, web `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e`, worker `8934d6d5`); installed
+  on both phones.
 
 ## 2. NEXT STEP
 
-1. The iMac re-reviews this head as a delta of `ca52807d` (the merge + the one test line + docs) and reads hosted CI
-   10/10 on `-2213-r`.
-2. The owner confirms the full r11 text (A1). Then set `reviewedFinalDocuments: true` at assembly.
-3. `server-assemble` the release source (docs only on top), then the owner's grant per the proposal: API first, then
-   A2, web and L11. Then deploy verification, then both phones install; the 782/783 device proof comes at install.
-4. **Owner choices:** the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
-   deletions.
-5. **Backlog:** PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH; the feed page-boundary repeat; the P3 @rora
-   activity log noise.
+1. The owner's one-time grant runs `release-proposal-2-2-13.md`. `rel.mjs ci R` must show 10/10 on exactly R.
+2. After Backend live: `server-verify-deploy` (read-only: health on R, the NCMEC variable names, no partial-config
+   line, legal upcoming = r10 + r11, `/privacy` and `/child-safety`). Then both phones install R; 782/783 are checked
+   on the device. Then `server-verify-release`.
+3. **Owner choices:** the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
+   deletions. Outside the release: the Play FGS microphone declaration.
+4. **Backlog:**
+   - PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH;
+   - the feed page-boundary repeat;
+   - the P3 @rora activity log noise.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

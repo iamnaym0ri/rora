@@ -3,12 +3,27 @@
 PLATFORM-SWEEP r4, release finding **PS-REL-2213** (#2368): ship release 2.2.13 exactly as board **#2366**, with Privacy
 Policy r11 (#2366 C). Prepared in `server-fix-release` / `server-mw9ykhd0-0ic37`; updated in `server-address-review` /
 `server-mw9zdg0n-n7evj` (iMac #2374, PS-REL-SOURCE-784: `b2c2bd95` merged; coordinator: deploy first, then the NCMEC
-variables). **Nothing is deployed, applied, set or installed by the relay.**
+variables). **Assembled** in `server-assemble` / `server-mwa0b9dn-jfxnp`, after the iMac's PASS #2380 on `17f1aea1`
+(hosted CI 10/10: runs 42732630349, 42732630680, 42732630388) and the owner's confirmation of the full r11 text
+(10 Nov). **Nothing is deployed, applied, set or installed by the relay.**
 
-- **Source:** the server-source head on `server/platform-sweep-2213`, also pushed as `server/platform-sweep-2213-r`
-  for the full CI (the handoff names the SHA).
-- **R:** the release-source assembled from it after the iMac's review (docs only on top). Every check below applies to
-  exactly R.
+- **R** = the head of `server/platform-sweep-2213-r` (the handoff names the SHA). It is the reviewed server-source
+  `17f1aea16cd4dfcb7eca9b00d20f5b6139bd3dbc` plus:
+  - one commit, the owner-confirmed r11 flag (`reviewedFinalDocuments: true` in `shared/legal/release.json`, its pin
+    in `legalR11Correction.test.mjs`, and the build script keeping the flag);
+  - one docs commit.
+- **Fast-forward** from live `4b679c6d` and from `17f1aea1`; no force push. Every check below applies to exactly R.
+
+## Assembly
+
+| Check (`evidence/release-2-2-13-assembly/`) | Result |
+|---|---|
+| Ancestry | `4b679c6d`, `17f1aea1`, `b2c2bd95`, `4322fbc4`, `ca52807d`, `4eed3a5f` and `f5b4c195` are all ancestors of R |
+| R vs the reviewed server-source, outside docs | only `shared/legal/release.json` (the flag) and `backend-logic/tests/legalR11Correction.test.mjs` |
+| Client | `rora-frontend` = candidate `b2c2bd95`, except the coordinator-approved `UpcomingPolicy.test.mjs` r11 pin. Native iOS and Android = `b2c2bd95` (iMac parity #2362/#2378) |
+| Unchanged from live R2.2.9 | worker, portal, `priv-portal-dist`, `infra`, `scripts`, `.github`, `supabase`; no SQL file; every lockfile |
+| Legal | 357 bindings; `activationAllowed=false`; `reviewedFinalDocuments=true`; terms r10, privacy r11 |
+| Local checks on the exact tree | `local-checks.txt`: the frontend build and lint, the backend vitest, legal |
 
 ## 0. Inputs
 
@@ -31,7 +46,7 @@ variables). **Nothing is deployed, applied, set or installed by the relay.**
 device-pixel layers (782/783)); the Child Safety page wording; r11 bundled for `/legal/upcoming` and the `/privacy` notice link | **yes** (Vercel) |
 | Android native | `CallService` as a microphone foreground service plus the manifest; call audio as a voice call; call capture policy | both phones install R |
 | iOS native | `UIBackgroundModes` audio (`Info.plist`), `RoraCallDevice.swift` | both phones install R |
-| Legal | r11 (below); the three privacy notices that cover r9/r10 also list r11; `intendedSelection`/`documentHashes` privacy = r11, terms stay r10; **`reviewedFinalDocuments=false`** until the owner confirms the full r11 text (A1); 357 bindings, 1 client binding refreshed in the candidate (`AestheticPhonePostFocus.jsx`); `activationAllowed=false` | with the API and web |
+| Legal | r11 (below); the three privacy notices that cover r9/r10 also list r11; `intendedSelection`/`documentHashes` privacy = r11, terms stay r10; **`reviewedFinalDocuments=true`** (the owner confirmed the full r11 text on 10 Nov); 357 bindings, 1 client binding refreshed in the candidate (`AestheticPhonePostFocus.jsx`); `activationAllowed=false` | with the API and web |
 | Database | **No migration** (44 is already live). One legal **data** step, **L11** (§4), SENSITIVE legal, like L10 in 2.2.6 | grant step |
 | Worker, portal (+ `priv-portal-dist`), `infra`, `scripts`, `.github`, `supabase`, every lockfile | unchanged from R2.2.9 | none |
 | Variables | `NCMEC_CYBERTIP_USERNAME`, `NCMEC_CYBERTIP_PASSWORD`, `NCMEC_CYBERTIP_ENVIRONMENT=production` (owner, A2) | — |
@@ -45,7 +60,7 @@ device-pixel layers (782/783)); the Child Safety page wording; r11 bundled for `
 | Where | r10 | r11 |
 |---|---|---|
 | p16 "Child safety: preservation and reports to NCMEC", ¶8 | "What a report to NCMEC contains. The operator files each report to the CyberTipline. A report contains the account ID, username, display name, email and age band … The file itself is not opened or sent with the report." | the owner's #2366 C text, verbatim: "What a report to NCMEC contains. A match with known child sexual abuse material is reported automatically through NCMEC's CyberTipline reporting service; any other report is filed by the operator. An automatic report contains the uploader's account ID and username, the IP address and time of the upload, the file's original name, and the matched file itself, which is sent only to NCMEC and is not viewed by anyone at Rora. A report the operator files can also include … A report the operator files does not include the file." |
-| "Changes in this version", appended line (server wording; the owner confirms it in A1) | — | "10 November 2026: one correction to the version of 7 November 2026, with the same 2 December 2026 effective date. A match with known child sexual abuse material is now reported to NCMEC automatically, and an automatic report includes the matched file, which is sent only to NCMEC and is not viewed by anyone at Rora (see "Child safety: preservation and reports to NCMEC"); the earlier text said the operator files each report and that the file is not sent with it. The correction makes the description match how Rora works. Nothing else changed." |
+| "Changes in this version", appended line (server wording; confirmed by the owner on 10 Nov) | — | "10 November 2026: one correction to the version of 7 November 2026, with the same 2 December 2026 effective date. A match with known child sexual abuse material is now reported to NCMEC automatically, and an automatic report includes the matched file, which is sent only to NCMEC and is not viewed by anyone at Rora (see "Child safety: preservation and reports to NCMEC"); the earlier text said the operator files each report and that the file is not sent with it. The correction makes the description match how Rora works. Nothing else changed." |
 
 - **No new 30-day clock:** the served notice keeps its 31 October publication and notification events and its
   2 December date (L11 repoints the document only).
@@ -57,9 +72,8 @@ device-pixel layers (782/783)); the Child Safety page wording; r11 bundled for `
 
 ## 2. Owner prerequisites
 
-- **A1. Confirm the r11 text** (the table above), which the owner approved as a paragraph. On confirmation, the server
-  sets `reviewedFinalDocuments: true` in the release source before assembly, as for r10 (`16d75ba3`). It doesn't
-  block the deploy; it is an activation prerequisite for 2 December.
+- **A1. The r11 text: DONE.** The owner confirmed the full r11 text, changelog line included, on 10 Nov. R carries
+  `reviewedFinalDocuments: true`, as for r10 (`16d75ba3`). Activation stays off until the seal (2 December).
 - **A2. The three NCMEC variables** on the API service: `NCMEC_CYBERTIP_USERNAME`, `NCMEC_CYBERTIP_PASSWORD` and
   `NCMEC_CYBERTIP_ENVIRONMENT`, with the value **`production`** and **never `test`** in production.
   - The reporter is ON only when all three are set. Partly set, it logs a warning and the manual reporter runs.
@@ -69,7 +83,7 @@ device-pixel layers (782/783)); the Child Safety page wording; r11 bundled for `
 ## 3. P0 (the owner's direct session, after a one-time grant)
 
 1. **Pin R** and verify:
-   - its tree = this source plus docs only;
+   - R = `17f1aea1` + the r11 flag commit + docs only (`assembly-inputs.json`);
    - against R2.2.9, it changes exactly the paths in §1: no SQL file, no worker, portal or lockfile;
    - 357 bindings, `activationAllowed=false`;
    - `node infra/release/rel.mjs ci R`: every required job (10/10) successful on exactly R, with no exception.
@@ -123,7 +137,7 @@ device-pixel layers (782/783)); the Child Safety page wording; r11 bundled for `
 | Smoke | Required evidence (no user email; no child-safety, self-harm or threat reason; the reporter is NEVER exercised live) |
 |---|---|
 | Health | R served; workers as above; known content `ready`, PhotoDNA off |
-| NCMEC reporter configured | `envnames`: all three true. The API log since the deploy has no "NCMEC reporter partly configured" line. The value `production` is confirmed by the owner (never printed). No live report or test submission: the reporter was proven in NCMEC's test environment (owner, A/B/C), and production filing happens only on a real match |
+| NCMEC reporter mode | **Before A2, manual:** `envnames` → all three false. **After A2, automated/production:** all three true, the value `production` confirmed by the owner (never printed), and no "NCMEC reporter partly configured" line in the API log since that deployment. The mode is not exposed in `/health`; the variable names and the log are the read-only proof. **No test report to production:** the reporter was proven in NCMEC's test environment (owner, A/B/C), and production files only on a real match |
 | Legal | `GET /rora/main/legal/catalog`: `upcoming` = r10 terms + **r11 privacy**, with the same 2026-10-31 events and `effectiveDate` 2026-12-02. `/legal/upcoming?document=privacy:2026-11-10.r11:d28d9ff3fd6170fe` 200 shows the new paragraph and the changelog line. `/privacy` shows the upcoming notice linking r11; `/child-safety` shows the new wording |
 | Web | The three hosts serve R's bundle; 6/6 `/.well-known` unchanged |
 | Calls and Aesthetic | owner-observed on the phones after the install (2.2.10–2.2.12, already accepted on the owner-direct builds); no agent call |
@@ -147,7 +161,13 @@ Never `446995f5`, `79b56524` or `4d2327da`.
 - The installed 2.2.9 builds and the owner-direct 2.2.12 builds work against this API.
 - The web serves the new client immediately; the phones get the new native call behaviour when they install R.
 
-## 7. Local checks (`evidence/round-2213/ci-local.txt`)
+## 7. Local checks (`evidence/round-2213/ci-local.txt`; on the exact release tree: `evidence/release-2-2-13-assembly/local-checks.txt`)
+
+- **Release tree** (`a1a7fe9e`, check_go `client-build-check` go):
+  - frontend build: Command Panel freeze 9813/9813; private-data bundle: 97 assets, 0 forbidden;
+  - lint: 0 errors;
+  - backend vitest 4874/4874 (ncmecReporter 30/30, legalR11Correction 7/7 with `reviewedFinalDocuments=true`);
+  - legal integrity OK; legal pages 8/8.
 
 - **Backend** (identical between `ca52807d` and this head): whole vitest **4874/4874** (313 files), including
   `ncmecReporter` 30/30 and `legalR11Correction` 7/7. Also: syntax, protected data, privilege phases 1–4, Command Panel

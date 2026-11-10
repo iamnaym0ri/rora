@@ -90,3 +90,14 @@ MAIN UI TOUCHED: none by the server. SWEEP-SOCIAL delta 0. Skills used: none.
 - **Re-run:** backend vitest 4874/4874 (ncmecReporter 30/30); vc 124/124; 80/80; legal pages 8/8; browser fixtures
   `callDevice` 9/9 and `call227` 27/27; legal integrity OK.
 - **Unchanged:** the backend, shared, worker, infra and portal trees are byte-identical to `ca52807d`.
+
+## 6. Assembly (`server-assemble` / `server-mwa0b9dn-jfxnp`)
+
+- **R2.2.13** = `17f1aea1` (iMac PASS #2380; hosted 10/10) + the owner-confirmed r11 flag commit + one docs commit, on
+  `server/platform-sweep-2213-r`, fast-forward.
+- **The owner confirmed the full r11 text** (10 Nov, changelog line included): `reviewedFinalDocuments: true`, pinned in
+  `legalR11Correction`. `legal-r11-build.mjs` now resets the flag only when it adds a new r11.
+- **Trees, all true:** `evidence/release-2-2-13-assembly/assembly-inputs.json`.
+- **Checks:** `evidence/release-2-2-13-assembly/local-checks.txt`.
+- **Proposal:** `release-proposal-2-2-13.md` (Assembly section; A1 done; the reporter-mode smoke).
+- **Not done:** nothing deployed, applied, set or installed.

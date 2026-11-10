@@ -1,0 +1,24 @@
+# Release 2.2.13 assembly: local checks on the exact release tree (rora-Server, 2026-11-10T01:27:25Z)
+Export: git archive a1a7fe9e68e4b9a29563ea9fab1d19a6acf13370 (= reviewed 17f1aea1 + the owner-confirmed r11 flag commit; the docs commit on top changes no built or tested file). Lockfiles = R2.2.9. check_go client-build-check: go.
+## Frontend Lint And Build
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+Private-data-plane bundle assertion passed: 97 text assets, 10217559 bytes, 0 forbidden findings.
+frontend build exit 0
+frontend lint exit 0 ✖ 137 problems (0 errors, 137 warnings)
+## Backend Vitest (whole suite; CI placeholder env)
+tests 4874 passed of 4874, failed 0; test files 313
+  tests/legalInterimNotices.test.mjs 7 / 7
+  tests/legalR10Correction.test.mjs 9 / 9
+  tests/legalR11Correction.test.mjs 7 / 7
+  tests/ncmecReporter.test.mjs 30 / 30
+## Legal
+legal integrity OK 357 activationAllowed false reviewedFinalDocuments true
+checkLegalRelease: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+legal pages: ℹ tests 8 ℹ pass 8 ℹ fail 0 
+(checkLegalRelease: the 4 pre-activation issues only; activationAllowed=false until the seal)
+## Carried (identical backend tree to 17f1aea1 apart from the flag pin; evidence/round-2213/ci-local.txt)
+syntax, protected data, privilege 1-4, Command Panel 2/6, ciGate, worker 9/9; pgproofs ncmecReportState 11, childSafetyL1Evidence 28 (no SQL changed since R2.2.9, where all 34 passed); L11 11/11; client call tests vc 124/124 + 80/80; browser fixtures callDevice 9/9, call227 27/27
+## Hosted CI
+17f1aea1: 10/10 (iMac #2380; runs 42732630349, 42732630680, 42732630388). The release head runs full CI; rel.mjs ci R at the owner's P0 requires every required job green on exactly R.
