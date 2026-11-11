@@ -16,6 +16,22 @@
 - **Environment variables and deploys belong to the operator.** An executor never sets, changes or reverts a production environment variable, and never triggers a deploy. If a task needs one, stop and ask, even mid-run — including a change you intend to revert.
 - For security, moderation, audit, and auth logic: verify before editing.
 
+## Phone UI freeze (owner, 10 Nov 2026)
+- **Frozen at release 2.2.13, byte for byte:**
+  - the phone apps (Android and iPhone);
+  - the website on phones, which mirrors the app;
+  - the website on tablets, a separate later phase.
+- **Website work is desktop-only:** neither Rora's phone layout (`max-width: 599.98px`) nor its tablet-like layout (`MAIN_TABLET_MEDIA_QUERY`).
+- **The website on a phone mirrors the app** (web-phone parity, `src/webPhone/`). Changing it is a phone change that needs owner approval.
+- **Before every commit that goes to `main`, run both checks; both must PASS:**
+  - `npm --prefix rora-frontend run phone:freeze-check`: app bundle, native shells, locked dependencies, and the website with desktop compiled out;
+  - `npm --prefix rora-frontend run phone:freeze-gate`: in a real browser, no `src/desktop/` file loads at phone or tablet sizes.
+- The pre-push hook runs them when you push `main`. Enable it once per clone: `git config core.hooksPath .githooks`.
+- **Desktop UI lives in `rora-frontend/src/desktop/`.** Enter it only through the gate in `rora-frontend/PHONE-FREEZE.md`: `VITE_MOBILE_BUNDLED !== '1'` && `VITE_RORA_DESKTOP !== '0'` && not phone && not tablet-like.
+- Don't edit shared components for desktop, and don't put desktop files in `public/`.
+- Making the website on phones match the app, tablet work and locked-dependency upgrades are phone changes, and each needs owner approval.
+- **Never re-record the freeze (`phone:freeze-record`) without an owner-approved phone release** that the phones (app and browser) were retested on.
+
 ## Verification
 - Run the smallest realistic set of tests/lint/typecheck/build commands after changes.
 - Do not mark issues fixed without file evidence and at least one concrete verification step.

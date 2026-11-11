@@ -3,6 +3,11 @@ import { Navigate } from "react-router";
 import { useAuth } from "../../useAuth.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import { isNativeTrial } from "../../platform/native.js";
+import { isWebPhone } from "../../webPhone/zone.js";
+
+// The phone apps' build defines VITE_MOBILE_BUNDLED as '1', so it keeps exactly the app's expression below
+// (rora-frontend/PHONE-FREEZE.md). Read here, not in the component, so source-level tests can bind it.
+const PHONE_APP_BUILD = import.meta.env.VITE_MOBILE_BUNDLED === '1';
 import { MAIN_HOME_PATH } from "../utils/mainHome.js";
 import { resolveFrontDoor } from "../tutorial/tutorialModel.js";
 import {
@@ -31,7 +36,8 @@ export default function MainFrontDoor() {
   const [outOfPatience, setOutOfPatience] = useState(false);
   const userId = Number(user?.id) || null;
   const username = String(user?.username || "").replace(/^@/, "").trim();
-  const native = isNativeTrial();
+  // The website on a phone opens like the app (owner, 10 Nov 2026); the app's own expression is unchanged.
+  const native = PHONE_APP_BUILD ? isNativeTrial() : isWebPhone();
 
   useEffect(() => {
     if (userId) ensureTutorialLoaded(userId);

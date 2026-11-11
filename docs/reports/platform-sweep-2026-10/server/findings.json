@@ -2303,15 +2303,16 @@
     "workstream": "B",
     "surface": "app",
     "severity": "P1",
-    "status": "open",
+    "status": "verified",
     "title": "Video calls on both phones: no camera permission prompt and the video stays blank (voice works)",
     "criterion": "Owner walkthrough on both installed phones, 8 Nov 2026 (release 2.2.6, R f8b758bf; coordinator note for server-verify-release server-mw74ftmu-fc2kf)",
-    "proof": "owner walkthrough (installed, both phones) + live call rows/logs (read-only) + source; cause not established server-side",
+    "proof": "owner walkthrough (installed, both phones) + live call rows/logs (read-only) + source; cause not established server-side; installed: owner stated video both ways on the 2.2.12 builds (10 Nov); the same call code ships in R2.2.13 c1e0562f, installed on both phones (#2390, #2391); owner accepts 2.2.13 stable",
     "supersedes": [],
     "evidence": [
       "Live since the deploy: 5 call sessions created, all 5 ended (none stuck); 9 participants joined, 9 left; POST /calls/create 5, /calls/join 10, /calls/token 10, /calls/leave 5, all 200 (live-counts.json, live-counts2.json, http-aggregate.json). call_events since the deploy: 19 (the audit role cannot split them by event_type, so the call_media count is not established)",
       "Server ruled out: the LiveKit token grants canPublish/canSubscribe/canPublishData with no source restriction (callService.js addGrant), so camera publication is not blocked by the token; createCall records call_media {video:true} for a video start and /calls/incoming carries video to the callee",
-      "Client/native path present in R: useCallController.startCall/joinCall call ensureCallPermissions({video: camEnabled}) (getUserMedia on native), then connectRoom setCameraEnabled(true); toggleCamera preflights the camera; Android RoraWebChromeClient grants VIDEO_CAPTURE for the app origin after the CAMERA runtime permission; iOS RoraMediaCaptureDelegate prompts AVCaptureDevice for .camera; CallPersonMedia renders person.camOn ? videoTrack. Which step fails on the devices is not visible from the server"
+      "Client/native path present in R: useCallController.startCall/joinCall call ensureCallPermissions({video: camEnabled}) (getUserMedia on native), then connectRoom setCameraEnabled(true); toggleCamera preflights the camera; Android RoraWebChromeClient grants VIDEO_CAPTURE for the app origin after the CAMERA runtime permission; iOS RoraMediaCaptureDelegate prompts AVCaptureDevice for .camera; CallPersonMedia renders person.camOn ? videoTrack. Which step fails on the devices is not visible from the server",
+      "release-receipt-2-2-13.md section 2"
     ],
     "proposed_fix": "android (shared client, Android native) with an on-device trace of one owner video call: is onPermissionRequest called with VIDEO_CAPTURE (Android) / requestMediaCapturePermissionFor .camera (iOS) at video admission and on the camera toggle; does setCameraEnabled return an unmuted publication; does the remote participant receive and attach a Camera track (person.camOn). imac: the same on the iPhone (RoraMediaCaptureDelegate / RoraCaptureAuthorization, the trusted capture gate from 2578550d). Server: none expected; reopen if the trace shows a server cause.",
     "owner_decision_needed": false
@@ -2354,14 +2355,15 @@
     "workstream": "B",
     "surface": "app",
     "severity": "P1",
-    "status": "open",
+    "status": "fixed-unverified",
     "title": "Calls: the iPhone joined the call muted (the A16 joined unmuted)",
     "criterion": "Owner, 8 Nov 2026 (round 2.2.7 additions; walkthrough of release 2.2.6 R f8b758bf)",
-    "proof": "owner walkthrough (installed) + live call rows/logs (read-only) + source; no server cause",
+    "proof": "owner walkthrough (installed) + live call rows/logs (read-only) + source; no server cause; source: the 2.2.11 mic-only preflight (4a00f9e2) ships in R2.2.13 c1e0562f (installed on both phones); the owner's call acceptance does not itemize the iPhone mic state, so closure needs the owner's word",
     "supersedes": [],
     "evidence": [
       "Server ruled out: callService.js has no mute or microphone state of its own; the LiveKit token grants canPublish/canSubscribe/canPublishData with no source restriction; /calls/join and /calls/token answered 200 for every join (10/10) since the deploy (evidence/release-2-2-6-release-verification/http-aggregate.json)",
-      "Shared client: useCallController connects with micEnabled: true; useLiveKitRoom.connectRoom calls setMicrophoneEnabled(true) BEFORE setCallAudioActive(true) (the native audio route), and treats a publication that is present but muted as 'Microphone did not start'. On iOS, RoraDevice.setCallAudio and the WKWebView capture gate decide whether the captured microphone stays live after the route change"
+      "Shared client: useCallController connects with micEnabled: true; useLiveKitRoom.connectRoom calls setMicrophoneEnabled(true) BEFORE setCallAudioActive(true) (the native audio route), and treats a publication that is present but muted as 'Microphone did not start'. On iOS, RoraDevice.setCallAudio and the WKWebView capture gate decide whether the captured microphone stays live after the route change",
+      "release-receipt-2-2-13.md section 2"
     ],
     "proposed_fix": "imac (iOS native, primary): trace one owner call on the iPhone: the AVAudioSession category/mode set by setCallAudio(true) after capture, whether it interrupts the WebView's microphone capture (track muted/ended), and RoraMediaCaptureDelegate/RoraCaptureAuthorization for .microphone at join. android (shared client): if the iPhone needs the audio route before capture, make connectRoom's order platform-aware and re-check the microphone publication after setCallAudioActive (re-enable once if it was muted by the route change). Server: none.",
     "owner_decision_needed": false
@@ -2620,7 +2622,7 @@
     "workstream": "B",
     "surface": "release",
     "severity": "P1",
-    "status": "fixed-unverified",
+    "status": "verified",
     "title": "Ship release 2.2.13 exactly as board #2366 (client fixes 2.2.10-2.2.12, NCMEC automated reporter, Child Safety wording, Privacy Policy r11)",
     "criterion": "Owner 10 Nov ('prepare the release'); coordinator note on server-verify-release server-mw8zeinm-r0f0x; board #2366",
     "evidence": [
@@ -2628,10 +2630,12 @@
       "release-receipt-2-2-9.md section 3",
       "round-2213.md; release-proposal-2-2-13.md; evidence/round-2213/ci-local.txt (backend vitest 4874/4874 incl. ncmecReporter 30/30; call fixtures callDevice 9/9, call227 25/25; legal integrity OK)",
       "iMac #2374 on ca52807d: r11, L11, wording and call code accepted, hosted CI 10/10; PS-REL-SOURCE-784 (merge b2c2bd95) fixed in server-address-review server-mw9zdg0n-n7evj; coordinator: NCMEC variables after the API deploy (proposal section 4)",
-      "iMac PASS #2380 on 17f1aea1 (hosted 10/10: 42732630349/-680/-388); owner confirmed the full r11 text 10 Nov (reviewedFinalDocuments true); release-source assembled on server/platform-sweep-2213-r (server-assemble server-mwa0b9dn-jfxnp)"
+      "iMac PASS #2380 on 17f1aea1 (hosted 10/10: 42732630349/-680/-388); owner confirmed the full r11 text 10 Nov (reviewedFinalDocuments true); release-source assembled on server/platform-sweep-2213-r (server-assemble server-mwa0b9dn-jfxnp)",
+      "release 2.2.13 live (receipt cf5dfde9: API 108e1616 on R c1e0562f after the NCMEC Apply, web dpl_631up54bANGLjHi6UbqfgWZQ97Bi, L11 applied); deploy-verified read-only: release-2-2-13-verification.md (catalog 67/67, legal upcoming r10+r11 same events, /child-safety sentence on 3 hosts, 0 partly-configured lines)",
+      "release-verified: release-receipt-2-2-13.md (server-verify-release server-mwa4mynu-vtp8b); A16 APK 0e647eb4 and iPhone ZIP 79af2339 bound to R c1e0562f; preservation held on accounts 30 and 28"
     ],
-    "proof": "source + fixture + disposable-DB (L11 11/11); not live: release 2.2.13 server-source on server/platform-sweep-2213 (candidate ecc92a9b kept + Privacy r11 + L11 + release-proposal-2-2-13.md); live after the owner's grant, deploy verification and both installs",
+    "proof": "live (deploy-verified #2385) + installed on both phones (android #2390, iMac #2391) + owner-accepted-stable (10 Nov; unitemized minor defects)",
     "supersedes": [],
-    "proposed_fix": "Release source assembled; the owner's one-time grant per release-proposal-2-2-13.md (API with NCMEC variables absent, then A2, web, L11, smoke), then deploy verification and both installs."
+    "proposed_fix": "Done: release 2.2.13 live, installed and accepted by the owner as the beta base."
   }
 ]

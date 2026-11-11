@@ -1,0 +1,345 @@
+{
+  "id": "aesthetics",
+  "name": "Aesthetics Verse",
+  "routes": {
+    "feed": {
+      "id": "grunge",
+      "layout": {
+        "gap": "1rem",
+        "type": "grid",
+        "padding": "16px",
+        "maxWidth": "100%",
+        "leftWidth": "320px",
+        "rightWidth": "360px"
+      },
+      "regions": {
+        "left": {},
+        "right": {},
+        "center": {},
+        "topbar": {}
+      },
+      "features": [
+        {
+          "type": "navbar",
+          "order": 1,
+          "props": {
+            "ui": {
+              "pad": "sm",
+              "title": "✨Aesthetics Verse✨",
+              "chrome": "card",
+              "rightItems": [
+                {
+                  "id": "userProfile",
+                  "icon": "profile",
+                  "intent": "OPEN_PROFILE"
+                },
+                {
+                  "id": "activity",
+                  "intent": "OPEN_ACTIVITY_OVERLAY",
+                  "iconKey": "ActivityI"
+                },
+                {
+                  "id": "settings",
+                  "intent": "OPEN_VERSE_SETTINGS",
+                  "iconKey": "Settings"
+                },
+                {
+                  "id": "exit",
+                  "intent": "EXIT_VERSE",
+                  "iconKey": "Xt",
+                  "variant": "danger"
+                }
+              ],
+              "userSearch": {
+                "limit": 8,
+                "enabled": true,
+                "verseType": "aesthetics",
+                "debounceMs": 200,
+                "placeholder": "Search users…"
+              },
+              "titlePlacement": "left"
+            }
+          },
+          "region": "topbar"
+        },
+        {
+          "type": "aestheticDiscovery",
+          "order": 10,
+          "props": {
+            "ui": {
+              "pad": "none",
+              "join": "top",
+              "title": "Discover",
+              "chrome": "surface",
+              "columns": 1,
+              "density": "compact",
+              "variant": "rail",
+              "showLabels": true
+            },
+            "mode": "filter"
+          },
+          "region": "left"
+        },
+        {
+          "type": "aestheticFeed",
+          "order": 20,
+          "props": {
+            "ui": {
+              "pad": "none",
+              "join": "none",
+              "lanes": [
+                {
+                  "id": "fits",
+                  "label": "Fits"
+                },
+                {
+                  "id": "bands",
+                  "label": "Bands"
+                },
+                {
+                  "id": "albums",
+                  "label": "Albums"
+                },
+                {
+                  "id": "textures",
+                  "label": "Textures"
+                },
+                {
+                  "id": "tattoos",
+                  "label": "Tattoos"
+                },
+                {
+                  "id": "photos",
+                  "label": "Photos"
+                }
+              ],
+              "title": "Aesthetic Feed",
+              "chrome": "surface"
+            },
+            "behavior": {
+              "limit": 48,
+              "filters": {
+                "verseKind": "aesthetics"
+              },
+              "endpoint": "/verses/feed",
+              "verseType": "aesthetics"
+            }
+          },
+          "region": "center"
+        },
+        {
+          "type": "chatLobby",
+          "order": 40,
+          "props": {
+            "ui": {
+              "pad": "sm",
+              "join": "none",
+              "title": "Aesthetic ChatRooms",
+              "chrome": "card",
+              "subtitle": "Pick a room → enter"
+            },
+            "data": {}
+          },
+          "region": "right"
+        }
+      ]
+    },
+    "messages": {
+      "id": "aesthetics",
+      "layout": {
+        "type": "chat"
+      },
+      "regions": {
+        "center": {},
+        "footer": {},
+        "topbar": {}
+      },
+      "features": [
+        {
+          "type": "navbar",
+          "order": 1,
+          "props": {
+            "ui": {
+              "pad": "sm",
+              "title": "Messages",
+              "chrome": "card",
+              "rightItems": [
+                {
+                  "id": "feed",
+                  "intent": "NAVIGATE_TO_FEED",
+                  "iconKey": "Home"
+                },
+                {
+                  "id": "userProfile",
+                  "icon": "profile",
+                  "intent": "OPEN_PROFILE"
+                },
+                {
+                  "id": "activity",
+                  "intent": "OPEN_ACTIVITY_OVERLAY",
+                  "iconKey": "ActivityI"
+                },
+                {
+                  "id": "settings",
+                  "intent": "OPEN_VERSE_SETTINGS",
+                  "iconKey": "Settings"
+                },
+                {
+                  "id": "exit",
+                  "intent": "EXIT_VERSE",
+                  "iconKey": "Xt",
+                  "variant": "danger"
+                }
+              ],
+              "userSearch": {
+                "enabled": false
+              },
+              "titlePlacement": "left"
+            }
+          },
+          "region": "topbar"
+        },
+        {
+          "type": "messages",
+          "order": 10,
+          "props": {
+            "mode": "dm",
+            "height": "520px"
+          },
+          "region": "center"
+        }
+      ]
+    },
+    "settings": {
+      "id": "settings",
+      "layout": {
+        "gap": "1rem",
+        "type": "grid",
+        "padding": "16px",
+        "maxWidth": "100%",
+        "leftWidth": "320px",
+        "rightWidth": "0px"
+      },
+      "regions": {
+        "left": {},
+        "center": {},
+        "topbar": {}
+      },
+      "features": [
+        {
+          "type": "navbar",
+          "order": 1,
+          "props": {
+            "ui": {
+              "pad": "sm",
+              "title": "Settings",
+              "chrome": "card",
+              "rightItems": [
+                {
+                  "id": "back",
+                  "intent": "CLOSE_VERSE_SETTINGS",
+                  "iconKey": "LeftI"
+                },
+                {
+                  "id": "exit",
+                  "intent": "EXIT_VERSE",
+                  "iconKey": "Xt",
+                  "variant": "danger"
+                }
+              ],
+              "userSearch": {
+                "enabled": false
+              },
+              "titlePlacement": "left"
+            }
+          },
+          "region": "topbar"
+        },
+        {
+          "type": "navbar",
+          "order": 5,
+          "props": {
+            "ui": {
+              "mode": "vertical",
+              "title": "User Settings",
+              "search": {
+                "enabled": false
+              },
+              "subtitle": "Configure your verse experience",
+              "activeFrom": "settings.section",
+              "userSearch": {
+                "enabled": false
+              },
+              "verticalItems": [
+                {
+                  "id": "h_settings",
+                  "kind": "header",
+                  "label": "Controls"
+                },
+                {
+                  "id": "general",
+                  "label": "General",
+                  "intent": "OPEN_VERSE_SETTINGS_SECTION",
+                  "iconKey": "Settings",
+                  "payload": {
+                    "section": "general"
+                  }
+                },
+                {
+                  "id": "feed",
+                  "label": "Feed",
+                  "intent": "OPEN_VERSE_SETTINGS_SECTION",
+                  "iconKey": "List",
+                  "payload": {
+                    "section": "feed"
+                  }
+                },
+                {
+                  "id": "discovery",
+                  "label": "Discovery",
+                  "intent": "OPEN_VERSE_SETTINGS_SECTION",
+                  "iconKey": "Search",
+                  "payload": {
+                    "section": "discovery"
+                  }
+                },
+                {
+                  "id": "notifications",
+                  "label": "Notifications",
+                  "intent": "OPEN_VERSE_SETTINGS_SECTION",
+                  "iconKey": "Bell",
+                  "payload": {
+                    "section": "notifications"
+                  }
+                },
+                {
+                  "id": "privacy",
+                  "label": "Privacy",
+                  "intent": "OPEN_VERSE_SETTINGS_SECTION",
+                  "iconKey": "Lock",
+                  "payload": {
+                    "section": "privacy"
+                  }
+                }
+              ]
+            }
+          },
+          "region": "left"
+        },
+        {
+          "type": "settings",
+          "order": 10,
+          "props": {
+            "ui": {
+              "pad": "none",
+              "title": null,
+              "chrome": "surface"
+            },
+            "verseType": "aesthetics"
+          },
+          "region": "center"
+        }
+      ]
+    }
+  }
+}

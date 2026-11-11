@@ -467,5 +467,5 @@ export default function NativePlatformBridge() {
       {shareOpening ? <button className="native-share-opening-close" type="button" onClick={() => productLinks.close()}>Close</button> : null}
     </div> : null}
     {launchHold ? <div className="native-launch-hold"><LoadingState label="Opening" fullScreen /></div> : null}
-  </> : null;
+  </> : import.meta.env.VITE_MOBILE_BUNDLED === '1' ? null : <NativeSelectMenu />;
 }

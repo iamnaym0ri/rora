@@ -1,0 +1,42 @@
+/* Isolated desktop/iPad presentation; the phone never loads this module.
+ * Keep the original CSS-column flow, so cards and pagination stay in flow. */
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .feed-block.variant-masonry .feed-list {
+  display: block;
+  height: auto;
+  column-count: 3;
+  column-width: 220px;
+  column-gap: 12px;
+}
+
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit="2"] .feed-block.variant-masonry .feed-list {
+  column-count: 2;
+  column-width: auto;
+}
+
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .feed-list > .feed-card {
+  /* Legacy layout-* classes also match page shells. Let cards fit their media. */
+  display: inline-block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0 0 12px;
+  break-inside: avoid;
+  vertical-align: top;
+}
+
+/* Uneven portrait/square/landscape heights provide the masonry rhythm.
+ * A seven-card cycle avoids repeating whole rows on common 24/48-post pages. */
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .feed-block.variant-masonry .feed-list > .feed-card:nth-child(7n + 1) .fc-media { aspect-ratio: 4 / 5; }
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .feed-block.variant-masonry .feed-list > .feed-card:nth-child(7n + 2) .fc-media { aspect-ratio: 1 / 1; }
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .feed-block.variant-masonry .feed-list > .feed-card:nth-child(7n + 3) .fc-media { aspect-ratio: 3 / 4; }
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .feed-block.variant-masonry .feed-list > .feed-card:nth-child(7n + 4) .fc-media { aspect-ratio: 5 / 7; }
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .feed-block.variant-masonry .feed-list > .feed-card:nth-child(7n + 5) .fc-media { aspect-ratio: 6 / 5; }
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .feed-block.variant-masonry .feed-list > .feed-card:nth-child(7n + 6) .fc-media { aspect-ratio: 1 / 1; }
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .feed-block.variant-masonry .feed-list > .feed-card:nth-child(7n + 7) .fc-media { aspect-ratio: 4 / 5; }
+:root .rora-verse-runtime .verse-surface .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .fc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:root .rora-verse-runtime .verse-surface.compact-mode .block-aestheticFeed .rora-large-masonry[data-rora-masonry-limit] .feed-block.variant-masonry .feed-list > .feed-card .fc-media { aspect-ratio: 1 / 1; }

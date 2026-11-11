@@ -9,7 +9,8 @@ import useDismissLayer from "./platform/useDismissLayer.js";
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 //      docs/self-verse-rebuild/phase-10/PHASE_10B_CLAUDE_REPAIR_PLAN.md
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useSyncExternalStore, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MAIN_TABLET_MEDIA_QUERY } from './main/utils/tabletMedia.js';
 import { readLayoutViewport, toLayoutLength } from "./displayScale/displayScale.js";
 import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
@@ -37,6 +38,28 @@ import { channelHubCommandStyle } from "./blocks/features/channel-hub/presentati
 import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
 import { GridLayout, ChatLayout, ChatHubLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 import "./verse-channel-hub.css";
+
+// Entry seams only. Both frozen builds erase the large-screen imports and hook.
+const DesktopAestheticBlock = import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0'
+  ? lazy(() => import('./desktop/aesthetic/AestheticBlock.jsx')) : null;
+const TabletAestheticFeed = import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0'
+  ? lazy(() => import('./tablet/aesthetic/TabletAestheticFeed.jsx')) : null;
+function readAestheticViewport() {
+  // A phone requesting a wide desktop site must still keep its old renderer.
+  // These conservative device checks mirror the saved design's phone guard.
+  const ua = navigator.userAgent || '';
+  const phoneAgent = /\b(iPhone|iPod)\b/.test(ua) || (/\bAndroid\b/.test(ua) && /\bMobile\b/.test(ua));
+  const shortSide = Math.min(window.screen.width || innerWidth, window.screen.height || innerHeight);
+  const phoneScreen = shortSide < 600 && (navigator.maxTouchPoints > 0 || window.matchMedia('(any-pointer: coarse)').matches);
+  if (phoneAgent || phoneScreen) return false;
+  if (window.matchMedia('(max-width: 599.98px)').matches) return false;
+  return window.matchMedia(MAIN_TABLET_MEDIA_QUERY).matches ? 'tablet' : 'desktop';
+}
+function subscribeDesktopAestheticViewport(listener) {
+  const queries = [window.matchMedia('(max-width: 599.98px)'), window.matchMedia(MAIN_TABLET_MEDIA_QUERY)];
+  queries.forEach(query => query.addEventListener('change', listener));
+  return () => queries.forEach(query => query.removeEventListener('change', listener));
+}
 
 const SELF_VERSE_FULL_SURFACE_BLOCKS = new Set([
   "chat",
@@ -151,6 +174,19 @@ export default function Verse({ payload }) {
   } = useVerse();
   const manifest = useVerseManifest();
   const blockMode = useVerseBlockMode();
+  let desktopAesthetic = false;
+  let tabletAesthetic = false;
+  if (import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0') {
+    // Build constants cannot change hook order within a running build.
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const viewport = useSyncExternalStore(subscribeDesktopAestheticViewport, readAestheticViewport, () => false);
+    // Predefined entry returns the compiled payload; it need not have a key
+    // or slug. Its subaccount carries the canonical verse type.
+    const key = rawPayload?.subAcc?.versetype || rawPayload?.verse?.key || rawPayload?.verse?.template_key || rawPayload?.verse?.slug || rawPayload?.verse?.id;
+    const aesthetic = blockMode === 'predefined' && ['aesthetic', 'aesthetics'].includes(String(key).trim().toLowerCase());
+    desktopAesthetic = viewport === 'desktop' && aesthetic;
+    tabletAesthetic = viewport === 'tablet' && aesthetic && isAestheticTablet;
+  }
   const { isPhone } = useMobileViewport();
   const inkPhone = isPhone && manifest?.recipe?.key === 'reader'
     && (!recipeState?.layoutKey || ['reader.layout.ink_archive.v1', 'reader.layout.reading_room.v1', 'reader.layout.broadsheet.v1'].includes(recipeState.layoutKey));
@@ -275,10 +311,18 @@ export default function Verse({ payload }) {
         pad={shell.pad}
         className={`block-${feature.type}`}
       >
-        <Block
+        {import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0' && desktopAesthetic && ['navbar', 'aestheticFeed', 'explore'].includes(feature.type) ? (
+          <Suspense fallback={<Block {...feature.props} verseId={canonicalVerseId} />}>
+            <DesktopAestheticBlock type={feature.type} original={Block} blockProps={{ ...feature.props, verseId: canonicalVerseId }} />
+          </Suspense>
+        ) : import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0' && tabletAesthetic && feature.type === 'aestheticFeed' ? (
+          <Suspense fallback={<Block {...feature.props} verseId={canonicalVerseId} />}>
+            <TabletAestheticFeed original={Block} blockProps={{ ...feature.props, verseId: canonicalVerseId }} />
+          </Suspense>
+        ) : <Block
           {...feature.props}
           verseId={canonicalVerseId}
-        />
+        />}
       </BlockShell>
     );
 
@@ -321,7 +365,15 @@ export default function Verse({ payload }) {
         pad={shell.pad}
         className={`block-${type}`}
       >
-        <Block {...props} verseId={canonicalVerseId} />
+        {import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0' && desktopAesthetic && ['navbar', 'aestheticFeed', 'explore'].includes(type) ? (
+          <Suspense fallback={<Block {...props} verseId={canonicalVerseId} />}>
+            <DesktopAestheticBlock type={type} original={Block} blockProps={{ ...props, verseId: canonicalVerseId }} />
+          </Suspense>
+        ) : import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0' && tabletAesthetic && type === 'aestheticFeed' ? (
+          <Suspense fallback={<Block {...props} verseId={canonicalVerseId} />}>
+            <TabletAestheticFeed original={Block} blockProps={{ ...props, verseId: canonicalVerseId }} />
+          </Suspense>
+        ) : <Block {...props} verseId={canonicalVerseId} />}
       </BlockShell>
     ];
   });
@@ -700,7 +752,11 @@ export default function Verse({ payload }) {
               ...(popStyle || {}),
             }}
           >
-            <OverlayBlock {...overlayBlockProps} />
+            {import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0' && desktopAesthetic && overlay.type === 'activity' ? (
+              <Suspense fallback={<OverlayBlock {...overlayBlockProps} />}>
+                <DesktopAestheticBlock type="activity" original={OverlayBlock} blockProps={overlayBlockProps} />
+              </Suspense>
+            ) : <OverlayBlock {...overlayBlockProps} />}
           </div>
         </div>
       );

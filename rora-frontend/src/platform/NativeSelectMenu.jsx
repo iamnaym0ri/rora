@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router';
 import { Check } from 'lucide-react';
 import { isNativeIOS, isNativeTrial } from './native.js';
+import { isAndroidBrowser, isWebPhone } from '../webPhone/zone.js';
 import { useDismissLayer } from './useDismissLayer.js';
 import useModalFocus from '../main/mobile/useModalFocus.js';
 
@@ -125,7 +126,7 @@ export default function NativeSelectMenu() {
   const [menu, setMenu] = useState(null);
   const armed = useRef(null);
   const location = useLocation();
-  const android = isNativeTrial() && !isNativeIOS();
+  const android = import.meta.env.VITE_MOBILE_BUNDLED === '1' ? isNativeTrial() && !isNativeIOS() : isWebPhone() && isAndroidBrowser();
   const close = useCallback(() => setMenu(null), []);
 
   useEffect(() => {

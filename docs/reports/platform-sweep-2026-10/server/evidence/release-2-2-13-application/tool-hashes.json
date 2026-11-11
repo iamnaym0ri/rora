@@ -1,0 +1,79 @@
+{
+  "at": "2026-11-10T02:35:00.403318+00:00",
+  "reusedUnchanged": {
+    "infra/release/rel.mjs (= R blob)": "83ab9619739f1b2fda407d0d4a08cce08b6b7f0606b8b5861fedd7393bbb51be",
+    "infra/release/ciGate.mjs (= R blob)": "91201d7b30bcb869c46f2f0969544d263b951791685815c268b8700e93cb4df2",
+    "release-2-2-5-application/tools/web-read.mjs (in R)": "e4ede77b603d1f4cfb27cd25da7dde07b9c9202b091d873c0732805eb64b1d99"
+  },
+  "publishedToolsVerified": "all 10 of release-2-2-9-application/tool-hashes.json (at 1292cdef) and all 18 of release-2-2-8-application/tool-hashes.json (at eab8e6bd) matched before retargeting",
+  "tools": [
+    {
+      "tool": "tools/apply2213.mjs",
+      "sha256": "3396ff46bb48dbfc08fc7efbd5cbabb70d6cc9c6a692f77160e24fe98db0a01c",
+      "from": "release-2-2-8 apply228.mjs d496d582 (L11 only, 2.2.6 L10 framing)"
+    },
+    {
+      "tool": "tools/db.mjs",
+      "sha256": "fc7cd07329e4062ca684dc492412dde5c627051ff1dcfb50f7d7dba3fc184c59",
+      "from": "release-2-2-9 db.mjs 78096988 (path, application_name)"
+    },
+    {
+      "tool": "tools/final-state.mjs",
+      "sha256": "925a0cb36ade65b2a4f5c49b9c627bc6da5bd538b51b33d9c9b071fd985f1bef",
+      "from": "release-2-2-9 final-state.mjs bbc8067b (header)"
+    },
+    {
+      "tool": "tools/ncmec-check.mjs",
+      "sha256": "470b83d40eaa5e465e04b081c5e007599d3d7bc5f14107740a96796c55c0b311",
+      "from": "(new; names and log counts only)",
+      "note": "log text dropped before first use: counts only"
+    },
+    {
+      "tool": "tools/pin-deployments-read.mjs",
+      "sha256": "6cf4ea905275d5eabe251566646a4d8b2afbb8a03cfbe958c432dbd8519ac3e0",
+      "from": "release-2-2-9 pin-deployments-read.mjs 61f410be (header)"
+    },
+    {
+      "tool": "tools/pin-observe.mjs",
+      "sha256": "89981c9620a3c672fc19c3af3e36c9ba1734a5f6b7554dfe596a3cfb3d1ca9e1",
+      "from": "release-2-2-9 pin-observe.mjs eda7209d (header)"
+    },
+    {
+      "tool": "tools/restore-point.py",
+      "sha256": "6f6434c75a2fa870362cdf6d0d5601e3dbaf92ba8183eb7415b80e7cc7d29f4d",
+      "from": "release-2-2-9 restore-point.py 2467086d (path)"
+    },
+    {
+      "tool": "tools/scan-publication.mjs",
+      "sha256": "07709737845c64dda27f11742b214926ee8ac74851b58c5eefac13cdb2fd521f",
+      "from": "release-2-2-9 scan-publication.mjs 4bfead48 (targets)"
+    },
+    {
+      "tool": "tools/source-integrity.mjs",
+      "sha256": "50531991963630d12d61d6a3c1d66d49905f899070e2284c30a488565ed3d488",
+      "from": "release-2-2-9 source-integrity.mjs 243de6b0 (rewritten for the 2.2.13 delta, L11 and r11)"
+    },
+    {
+      "tool": "tools/transport.mjs",
+      "sha256": "5c34f1462725eff2f298782ff6dc364542d05fca4dd499bbf54667f69f5e748b",
+      "from": "release-2-2-9 transport.mjs acc1df19 (old = 4b679c6d, release = R2.2.13)"
+    },
+    {
+      "tool": "tools/verify-l11-db.mjs",
+      "sha256": "edb76d4ab165df0e69826d6c26dc77b23ced3d0ca512232b37a87c81aa39839e",
+      "from": "(new; the 2.2.6 verify-L10-db read for r11)"
+    },
+    {
+      "tool": "tools/w1-deploy.mjs",
+      "sha256": "7c426638155e0f678eab768b62996b0efd13022187b9b5f89efbe55cf6c29f30",
+      "from": "release-2-2-8 w1-deploy.mjs 4b16cedd (source, ref, rollback, path)"
+    },
+    {
+      "tool": "tools/web-verify2213.mjs",
+      "sha256": "ffa75201a59d40ec937584926e1748a78aaa18b0c2a7553bded628da5269641c",
+      "from": "release-2-2-8 web-verify228.mjs be79f8d4 + release-2-2-6 web-verify226.mjs l10 mode (markers, child-safety, l11)",
+      "beforeFirstUse": "7eede4c874b27d66d4989f16edd39c0f000076c2285cb154908caace3359b889",
+      "note": "corrected after first use, no criterion weakened: /child-safety and the r11 page show one section at a time, so the check opens section 03 (\"What we do about it\") and sections 09/24 before reading the visible text; a service notice layer is recorded (its text) and closed with its own Close button (www CORS finding). First results kept: web/verification-first-check.json, web/verification-first-check-repeat.json, web/l11-verification-first-check.json"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-10T01:56:22.094Z",
+  "names": {
+    "NCMEC_CYBERTIP_USERNAME": false,
+    "NCMEC_CYBERTIP_PASSWORD": false,
+    "NCMEC_CYBERTIP_ENVIRONMENT": false,
+    "PHOTODNA_SUBSCRIPTION_KEY": false,
+    "PHOTODNA_ENDPOINT": false,
+    "PHOTODNA_RUNTIME_PINS": false,
+    "RORA_MEDIA_ALERT_EMAIL": true
+  },
+  "ncmecAllAbsent": true,
+  "photodnaAbsent": true,
+  "alertEmailPresent": true,
+  "pass": true
+}

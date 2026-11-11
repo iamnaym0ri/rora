@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-10T02:00:04.666Z",
+  "label": "after-api",
+  "expect": "absent",
+  "names": {
+    "NCMEC_CYBERTIP_USERNAME": false,
+    "NCMEC_CYBERTIP_PASSWORD": false,
+    "NCMEC_CYBERTIP_ENVIRONMENT": false
+  },
+  "namesPass": true,
+  "logs": {
+    "deploymentId": "426b7faf-4731-4eae-bd6b-ec82abd63f5a",
+    "lines": 69,
+    "first": "2026-11-10T01:59:36.884220923Z",
+    "last": "2026-11-10T02:00:02.383541947Z",
+    "partlyConfigured": 0,
+    "ncmecLines": 0
+  },
+  "pass": true
+}

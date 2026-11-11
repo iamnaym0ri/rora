@@ -1,0 +1,160 @@
+/* Loaded only through the desktop gate. The attribute is removed immediately
+   on entry to either frozen viewport, including after a desktop resize. */
+[data-rora-desktop] .main-feed-stream:has(.main-feed-loading) { position: relative; }
+[data-rora-desktop] .main-feed-stream .main-feed-loading { position: absolute; inset: 72px 0 0; }
+[data-rora-desktop] .main-feed-infinite-loader { display: flex; justify-content: center; align-items: center; width: 100%; }
+
+/* Keep the shared discussion model, focus trap, dismissal and composer. Only
+   its desktop presentation changes: centered panel, fixed header/footer. */
+[data-rora-desktop] .main-profile-stream-pane:has(.main-comments-sheet) { animation: none; transform: none; }
+[data-rora-desktop] .main-profile-content-panel:has(.main-comments-sheet) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-rora-desktop] .main-mobile-sheet-layer:has(.main-comments-sheet) {
+  position: fixed; inset: 0; z-index: 3500; padding: 0;
+}
+[data-rora-desktop] .main-mobile-sheet-viewport:has(.main-comments-sheet) {
+  position: fixed; inset: 0; height: 100dvh; padding: 28px;
+  display: flex; align-items: center; justify-content: center;
+}
+[data-rora-desktop] .main-mobile-sheet-viewport:has(.main-comments-sheet)::after { display: none; }
+[data-rora-desktop] .main-comments-sheet,
+[data-rora-desktop] .main-comments-sheet.is-expanded {
+  width: min(640px, 100%); height: min(680px, calc(100dvh - 56px)); max-height: calc(100dvh - 56px);
+  margin: 0; padding: 0; border: 1px solid var(--rora-edge-a14, #ffffff24);
+  border-radius: 18px; background: var(--rora-page-base, #111); box-shadow: 0 24px 90px #0007;
+  animation: desktop-dialog-enter .18s ease-out; transform: none !important;
+  transition: opacity .18s ease, scale .18s ease;
+}
+[data-rora-desktop] .main-comments-sheet.is-closing { opacity: 0; scale: .98; }
+[data-rora-desktop] .main-comments-sheet .main-mobile-sheet-handle { display: none; }
+[data-rora-desktop] .main-comments-sheet .main-mobile-sheet-header {
+  position: relative; display: flex; justify-content: center; min-height: 76px;
+  padding: 22px 64px; border-bottom: 1px solid var(--rora-edge-a08, #ffffff14);
+}
+[data-rora-desktop] .main-comments-sheet .main-mobile-sheet-header > div { min-width: 0; text-align: center; }
+[data-rora-desktop] .main-comments-sheet .main-mobile-sheet-header h2 { font-size: 20px; font-weight: 500; line-height: 1.35; }
+[data-rora-desktop] .main-comments-sheet .main-mobile-sheet-header .main-subtle-close {
+  position: absolute; right: 16px; top: 16px; width: 40px; height: 40px;
+  display: grid; place-items: center; border: 0; background: transparent; border-radius: 50%;
+}
+[data-rora-desktop] .main-comments-sheet .main-mobile-sheet-body { padding: 24px; scrollbar-gutter: stable; }
+[data-rora-desktop] .main-comments-sheet .main-mobile-sheet-footer {
+  padding: 16px 24px 20px; border-top: 1px solid var(--rora-edge-a08, #ffffff14);
+}
+[data-rora-desktop] .main-comments-sheet .main-comments-compose { width: 100%; margin: 0; }
+[data-rora-desktop] .main-comments-sheet .main-comments-input-row {
+  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px;
+  border: 1px solid var(--rora-edge-a14, #ffffff24); border-radius: 14px;
+  background: var(--rora-ink-a03, #ffffff08);
+}
+[data-rora-desktop] .main-comments-sheet .main-comments-input-row:focus-within { border-color: var(--rora-type-a54, #999); }
+[data-rora-desktop] .main-comments-sheet .main-comments-input-row textarea {
+  flex: 1; min-width: 0; min-height: 32px; max-height: 120px; padding: 5px 0;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; resize: none; outline: none;
+  font: inherit; font-size: 14px; line-height: 22px;
+}
+[data-rora-desktop] .main-comments-sheet .main-comments-input-row button {
+  flex: 0 0 38px; width: 38px; height: 38px; min-height: 38px; margin: 0; border-radius: 50%;
+  display: grid; place-items: center;
+}
+[data-rora-desktop] .main-comments-sheet .main-comments-replying { margin-bottom: 12px; }
+[data-rora-desktop] .main-comments-sheet button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* All share entry points retain their target and existing send flow. */
+[data-rora-desktop] .main-share-sheet-overlay { align-items: center; justify-content: center; padding: 28px; }
+[data-rora-desktop] .main-share-sheet-card { border-radius: 18px; max-height: calc(100dvh - 56px); }
+[data-rora-desktop] .main-share-sheet-handle { display: none; }
+[data-rora-desktop] .main-share-sheet-head { position: relative; min-height: 76px; justify-content: center; padding: 22px 64px; text-align: center; }
+[data-rora-desktop] .main-share-sheet-close { position: absolute; top: 16px; right: 16px; }
+
+/* One quiet action row alongside the existing favourite. */
+[data-rora-desktop] .main-hero-box > .main-verse-engagement {
+  position: absolute; inset: 14px 68px auto auto; z-index: 5;
+  padding: 0; border: 0; border-radius: 0; background: transparent; gap: 16px; flex-wrap: nowrap;
+  color: #fff; filter: drop-shadow(0 1px 4px #0008);
+}
+[data-rora-desktop] .main-hero-shell:not(:has(.main-hero-fav-btn)) .main-hero-box > .main-verse-engagement { right: 18px; }
+[data-rora-desktop] .main-verse-engagement > button,
+[data-rora-desktop] .main-profile-verse-actions > div > button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 40px; min-width: 40px; padding: 4px 0; border: 0; background: transparent; box-shadow: none;
+  transition: color .18s ease, transform .18s ease; cursor: pointer;
+}
+[data-rora-desktop] .main-verse-engagement > button svg,
+[data-rora-desktop] .main-profile-verse-actions > div > button svg {
+  width: 26px; height: 26px; stroke-width: 1.7; transition: transform .2s ease, fill .2s ease, color .2s ease;
+}
+[data-rora-desktop] .main-hero-box > .main-verse-engagement > button svg { width: 30px; height: 30px; }
+[data-rora-desktop] .main-profile-verse-actions > div { gap: 24px; }
+[data-rora-desktop] .main-profile-verse-actions > div > button { gap: 9px; }
+[data-rora-desktop] .main-verse-engagement > button > span,
+[data-rora-desktop] .main-profile-verse-actions > div > button > span { font-size: 12px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; opacity: .88; }
+[data-rora-desktop] .main-verse-engagement > button:not(:disabled):hover,
+[data-rora-desktop] .main-profile-verse-actions > div > button:not(:disabled):hover { transform: translateY(-2px); }
+[data-rora-desktop] .main-verse-engagement > button:not(:disabled):hover svg,
+[data-rora-desktop] .main-profile-verse-actions > div > button:not(:disabled):hover svg { transform: scale(1.1); }
+[data-rora-desktop] .main-verse-engagement > button:not(:disabled):active svg,
+[data-rora-desktop] .main-profile-verse-actions > div > button:not(:disabled):active svg { transform: scale(.9); }
+[data-rora-desktop] .main-verse-engagement > button[aria-pressed="true"],
+[data-rora-desktop] .main-profile-verse-actions > div > button.is-liked { color: #ff2400; }
+[data-rora-desktop] .main-verse-engagement > button[aria-pressed="true"] svg,
+[data-rora-desktop] .main-profile-verse-actions > div > button.is-liked svg { animation: desktop-like .28s ease-out; }
+[data-rora-desktop] .main-verse-engagement > button:focus-visible,
+[data-rora-desktop] .main-profile-verse-actions > div > button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 6px; }
+[data-rora-desktop] .main-profile-verse-comment-cycle { display: none; }
+
+/* Library heading lives in the top chrome through a React portal. */
+[data-rora-desktop] .main-top-left:has(.desktop-library-title) .main-brand-title { display: none; }
+[data-rora-desktop] .desktop-library-title {
+  order: -1; margin: 0; color: var(--rora-type-a96); white-space: nowrap;
+  font-family: "Sora", "Space Grotesk", sans-serif; font-size: clamp(20px, 1.8vw, 28px); font-weight: 550; letter-spacing: -.035em;
+}
+[data-rora-desktop] .desktop-verse-library { display: flex; flex-direction: column; min-height: 0; }
+[data-rora-desktop] .desktop-library-toolbar { display: flex; justify-content: flex-start; align-items: center; gap: 12px; padding: 16px 25px 22px; flex-shrink: 0; }
+[data-rora-desktop] .desktop-library-shelves { display: flex; flex-direction: column; gap: 30px; padding: 0 25px 112px; min-height: 0; flex: 1; overflow-y: auto; }
+[data-rora-desktop] .desktop-library-shelf { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+[data-rora-desktop] .desktop-library-row { display: flex; gap: 18px; overflow-x: auto; padding: 4px 0 12px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+[data-rora-desktop] .desktop-library-row > .desktop-library-card { flex: 0 0 min(100%, clamp(504px, 54vw, 640px)); scroll-snap-align: start; }
+[data-rora-desktop] .desktop-library-row.is-predefined { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+[data-rora-desktop] .desktop-library-card {
+  min-width: 0; overflow: hidden; border: 1px solid var(--rora-edge-a10, #ffffff1a); border-radius: 12px;
+  background: var(--rora-page-base, #111); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+[data-rora-desktop] .desktop-library-card:hover { transform: translateY(-3px); border-color: var(--rora-edge-a28, #ffffff47); box-shadow: 0 10px 24px #0002; }
+[data-rora-desktop] .desktop-library-art { position: relative; min-height: 280px; height: clamp(280px, 23vw, 360px); display: flex; flex-direction: column; justify-content: space-between; background-color: #111; background-size: cover; background-position: center; }
+[data-rora-desktop] .desktop-library-preview { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; cursor: pointer; }
+[data-rora-desktop] .desktop-library-preview:focus-visible { outline: 2px solid #fff; outline-offset: -5px; border-radius: 10px; }
+[data-rora-desktop] .desktop-library-badges { position: relative; display: flex; align-items: center; gap: 6px; padding: 14px; pointer-events: none; }
+[data-rora-desktop] .desktop-library-badges > span { padding: 5px 7px; font-size: 10px; color: #fff; border-radius: 5px; background: #0007; backdrop-filter: blur(12px); }
+[data-rora-desktop] .desktop-library-badges > span:last-child { margin-left: auto; }
+[data-rora-desktop] .desktop-library-copy { position: relative; padding: 28px 22px 24px; color: #fff; pointer-events: none; }
+[data-rora-desktop] .desktop-library-copy h3 { margin: 0 0 10px; color: #fff; font-size: clamp(24px, 2vw, 32px); line-height: 1.2; overflow-wrap: anywhere; }
+[data-rora-desktop] .desktop-library-copy p { margin: 0; color: #ffffffc9; font-size: 14px; font-weight: 400; line-height: 1.6; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+[data-rora-desktop] .desktop-library-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; min-height: 64px; }
+[data-rora-desktop] .desktop-library-actions .main-verse-engagement { flex-wrap: nowrap; gap: 12px; }
+[data-rora-desktop] .desktop-library-actions .main-myverses-enterBtn { flex-shrink: 0; margin: 0 0 0 auto; padding: 9px 12px; font-size: 12px; border-radius: 7px; }
+[data-rora-desktop] .desktop-library-actions .main-myverses-enterBtn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@keyframes desktop-dialog-enter { from { opacity: 0; scale: .98; } to { opacity: 1; scale: 1; } }
+@keyframes desktop-like { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+@media (max-width: 1500px) {
+  [data-rora-desktop] .desktop-library-row.is-predefined .desktop-library-actions { padding-inline: 10px; gap: 6px; }
+  [data-rora-desktop] .desktop-library-row.is-predefined .main-verse-engagement { gap: 6px; }
+  [data-rora-desktop] .desktop-library-row.is-predefined .main-verse-engagement > button { min-width: 32px; gap: 4px; }
+}
+@media (max-width: 1199px) {
+  [data-rora-desktop] .desktop-library-row.is-predefined { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  [data-rora-desktop] .desktop-library-title { font-size: 18px; }
+  [data-rora-desktop] .desktop-library-toolbar { padding-inline: 16px; }
+  [data-rora-desktop] .desktop-library-shelves { padding-inline: 16px; }
+  [data-rora-desktop] .desktop-library-row.is-predefined { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-rora-desktop] .main-comments-sheet,
+  [data-rora-desktop] .main-verse-engagement > button,
+  [data-rora-desktop] .main-verse-engagement > button svg,
+  [data-rora-desktop] .main-profile-verse-actions > div > button,
+  [data-rora-desktop] .main-profile-verse-actions > div > button svg,
+  [data-rora-desktop] .desktop-library-card { animation: none !important; transition: none; transform: none !important; scale: none; }
+}

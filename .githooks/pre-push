@@ -1,0 +1,18 @@
+#!/bin/sh
+# Phone UI freeze (owner, 10 Nov 2026): pushing main must not change the phone apps.
+# Enable once per clone: git config core.hooksPath .githooks   (see rora-frontend/PHONE-FREEZE.md)
+zero=0000000000000000000000000000000000000000
+pushed=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$local_sha" != "$zero" ]; then pushed="$local_sha"; fi
+done
+[ -n "$pushed" ] || exit 0
+root=$(git rev-parse --show-toplevel)
+if [ "$(git rev-parse HEAD)" != "$pushed" ] || [ -n "$(git status --porcelain -- rora-frontend shared)" ]; then
+  echo "PHONE UI FREEZE: check out the commit you are pushing to main, with rora-frontend/ and shared/ clean,"
+  echo "so the check measures exactly what ships. Then push again."
+  exit 1
+fi
+cd "$root/rora-frontend" || exit 1
+node scripts/mobile/phoneFreeze.mjs check || exit 1
+node scripts/mobile/phoneFreeze.mjs gate
