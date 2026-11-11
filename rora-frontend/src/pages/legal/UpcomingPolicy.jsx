@@ -4,6 +4,7 @@ import LegalDocument from "./LegalDocument.jsx";
 import InfoLink from "./InfoLink.jsx";
 import { currentLegal } from "./currentLegal.js";
 import { describeUpcoming, upcomingLegal, useUpcomingNotice } from "./upcomingLegal.js";
+import { useServedInterimNotices } from "./CurrentPolicy.jsx";
 
 // Reading an upcoming document records nothing. `policyKey` is deliberately not
 // passed to the reader: the acceptance panel belongs to the documents that
@@ -12,6 +13,8 @@ import { describeUpcoming, upcomingLegal, useUpcomingNotice } from "./upcomingLe
 export default function UpcomingPolicy() {
   const location = useLocation();
   const notice = useUpcomingNotice();
+  // Release 2.2.14: the API-served notices this build lacks (CurrentPolicy.jsx), e.g. the PhotoDNA notice on r11.
+  const served = useServedInterimNotices();
   const status = describeUpcoming(notice);
 
   if (!upcomingLegal) {
@@ -30,7 +33,7 @@ export default function UpcomingPolicy() {
   if (document) {
     const kind = document.id === upcomingLegal.privacy.id ? 'privacy' : 'terms';
     const sections = [...document.content.sections];
-    const notices = Object.values(catalog.interimNotices || {})
+    const notices = [...Object.values(catalog.interimNotices || {}), ...served]
       .filter(item => item.kind === kind && item.appliesTo?.includes(document.id))
       .map(({ id, title, paragraphs }) => ({ id, title, paragraphs }));
     const overview = sections.findIndex(section => section.id === 'overview');

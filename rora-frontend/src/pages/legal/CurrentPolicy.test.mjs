@@ -20,12 +20,17 @@ function load(file, imports = {}) {
   }, module, module.exports);
   return module.exports.default;
 }
-function harness(catalog, kind = 'privacy') {
+// Release 2.2.14: the page also asks the API for the notices this build lacks. The component is called as a
+// plain function here, so its hooks get inert stand-ins (no request is made) unless a test passes its own.
+const inertReact = { useState: init => [typeof init === 'function' ? init() : init, () => {}], useEffect: () => {} };
+const noAnswer = { default: { get: () => new Promise(() => {}) } };
+function harness(catalog, kind = 'privacy', { react = inertReact, axios = noAnswer } = {}) {
   const currentLegal = Object.fromEntries(Object.entries(catalog.current).map(([key,id])=>[key,catalog.documents[id]]));
   const Current = load('./CurrentPolicy.jsx', {
     './LegalDocument.jsx':{default:'legal-document-fixture'}, './InfoLink.jsx':{default:()=>null},
     './currentLegal.js':{currentLegal}, '../../../../shared/legal/catalog.json':{default:catalog},
     './upcomingLegal.js':{describeUpcoming:()=>null,upcomingLegal:null,useUpcomingNotice:()=>null},
+    react, axios,
   });
   const element = Current({kind});
   const html = element.props.sections.map(section=>renderToStaticMarkup(section.body)).join('');
@@ -75,4 +80,86 @@ test('multiple applicable notices preserve order; missing applicability is exclu
   catalog.interimNotices.next={...catalog.interimNotices['safety-checks-interim'],id:'second-notice'};
   catalog.interimNotices.incomplete={id:'incomplete',kind:'privacy'};
   assert.deepEqual(harness(catalog).sections.slice(0,4).map(s=>s.id),['overview','safety-checks-interim','second-notice','information-we-collect']);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Release 2.2.14 (owner, 11 Nov 2026): interim notices the API serves that the bundle lacks, e.g. the PhotoDNA
+// notice, which the API serves only while PhotoDNA is configured.
+const PHOTODNA = 'Rora uses PhotoDNA technology licensed by Microsoft at no cost. When an image is uploaded, only a non-reversible hash of it, never the image, is sent to Microsoft to check it against lists of known child sexual abuse material.';
+const servedNotice = (over = {}) => ({ id:'photodna-hash-check', kind:'privacy', appliesTo:[original.current.privacy, original.upcoming.privacy],
+  title:'PhotoDNA', paragraphs:[PHOTODNA], sha256:'fixture', acceptance:'none', ...over });
+function loadModule(catalog) {
+  const source = readFileSync(new URL('./CurrentPolicy.jsx', import.meta.url), 'utf8');
+  const code = transformSync(source, { loader:'jsx', format:'cjs', jsx:'automatic' }).code;
+  const module = { exports:{} };
+  const imports = { './LegalDocument.jsx':{default:'x'}, './InfoLink.jsx':{default:()=>null}, './currentLegal.js':{currentLegal:{}},
+    '../../../../shared/legal/catalog.json':{default:catalog}, './upcomingLegal.js':{}, react:inertReact, axios:noAnswer };
+  new Function('require', 'module', 'exports', code)(name => (Object.hasOwn(imports, name) ? {__esModule:true,...imports[name]} : require(name)), module, module.exports);
+  return module.exports;
+}
+/** A minimal stand-in for React's hooks: state survives re-renders, effects run when the test says so. */
+function liveReact() {
+  const effects = [];
+  return { effects, react: { useState: init => [typeof init === 'function' ? init() : init, () => {}], useEffect: fn => { effects.push(fn); } } };
+}
+const answer = data => ({ default: { calls: [], get(url) { this.calls.push(url); return Promise.resolve({ data }); } } });
+
+test('2.2.14: an API-served notice the bundle lacks follows the bundled notices, after one request', async () => {
+  const live = liveReact(), api = answer({ ...original, interimNotices:{ ...original.interimNotices, 'photodna-hash-check':servedNotice() } });
+  const currentLegal = Object.fromEntries(Object.entries(original.current).map(([key,id])=>[key,original.documents[id]]));
+  const Current = load('./CurrentPolicy.jsx', {
+    './LegalDocument.jsx':{default:'legal-document-fixture'}, './InfoLink.jsx':{default:()=>null},
+    './currentLegal.js':{currentLegal}, '../../../../shared/legal/catalog.json':{default:original},
+    './upcomingLegal.js':{describeUpcoming:()=>null,upcomingLegal:null,useUpcomingNotice:()=>null}, react:live.react, axios:api,
+  });
+  const before = Current({ kind:'privacy' }).props.sections.map(s => s.id);
+  assert.ok(!before.includes('photodna-hash-check'), 'nothing before the API has answered');
+  for (const effect of live.effects.splice(0)) effect();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(api.default.calls, ['/rora/main/legal/catalog']);
+  const element = Current({ kind:'privacy' });
+  const ids = element.props.sections.map(s => s.id);
+  const bundled = Object.values(original.interimNotices).filter(n => n.kind === 'privacy' && n.appliesTo.includes(original.current.privacy)).map(n => n.id);
+  assert.deepEqual(ids.slice(0, bundled.length + 2), ['overview', ...bundled, 'photodna-hash-check']);
+  const section = element.props.sections.find(s => s.id === 'photodna-hash-check');
+  assert.equal(section.title, 'PhotoDNA');
+  assert.equal(renderToStaticMarkup(section.body), `<p>${PHOTODNA}</p>`);
+  // The same page load asks once: a later reader (here the Terms) reuses the answer, and the notice is privacy-only.
+  for (const effect of live.effects.splice(0)) effect();
+  const terms = Current({ kind:'terms' }).props.sections.map(s => s.id);
+  assert.ok(!terms.includes('photodna-hash-check'));
+  assert.equal(api.default.calls.length, 1);
+});
+
+test('2.2.14: PhotoDNA off (no such notice served) or no answer at all adds nothing', async () => {
+  for (const axios of [answer({ ...original }), { default: { get: () => Promise.reject(new Error('offline')) } }]) {
+    const live = liveReact(), currentLegal = Object.fromEntries(Object.entries(original.current).map(([key,id])=>[key,original.documents[id]]));
+    const Current = load('./CurrentPolicy.jsx', {
+      './LegalDocument.jsx':{default:'legal-document-fixture'}, './InfoLink.jsx':{default:()=>null},
+      './currentLegal.js':{currentLegal}, '../../../../shared/legal/catalog.json':{default:original},
+      './upcomingLegal.js':{describeUpcoming:()=>null,upcomingLegal:null,useUpcomingNotice:()=>null}, react:live.react, axios,
+    });
+    const first = Current({ kind:'privacy' }).props.sections.map(s => s.id);
+    for (const effect of live.effects.splice(0)) effect();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(Current({ kind:'privacy' }).props.sections.map(s => s.id), first);
+  }
+});
+
+test('2.2.14: a served notice never replaces a bundled one; malformed, oversized and stray entries are dropped', () => {
+  const { servedInterimNotices } = loadModule(original);
+  const bundledId = Object.keys(original.interimNotices)[0];
+  const served = {
+    good: servedNotice(),
+    replaces: servedNotice({ id: bundledId, title: 'Replaced' }),
+    badId: servedNotice({ id: '../x' }), badKind: servedNotice({ id: 'k', kind: 'cookies' }),
+    noApplies: servedNotice({ id: 'a', appliesTo: 'privacy' }), noTitle: servedNotice({ id: 't', title: '' }),
+    noText: servedNotice({ id: 'p', paragraphs: [] }), badText: servedNotice({ id: 'q', paragraphs: [{ html: '<b>x</b>' }] }),
+    huge: servedNotice({ id: 'h', paragraphs: ['x'.repeat(4001)] }), nothing: null,
+  };
+  assert.deepEqual(servedInterimNotices(served).map(n => n.id), ['photodna-hash-check']);
+  assert.deepEqual(Object.keys(servedInterimNotices(served)[0]).sort(), ['appliesTo', 'id', 'kind', 'paragraphs', 'title']);
+  for (const bad of [null, undefined, [], 'x', 7]) assert.deepEqual(servedInterimNotices(bad), []);
+  const many = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`n${i}`, servedNotice({ id: `n${i}` })]));
+  assert.equal(servedInterimNotices(many).length, 10);
 });
