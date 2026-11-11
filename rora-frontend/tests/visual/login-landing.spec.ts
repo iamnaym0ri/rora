@@ -48,7 +48,7 @@ for (const viewport of [
       await page.getByRole("button", { name: "Explore Rora", exact: true }).click();
       await expect(page.getByLabel("Email or Username")).toBeHidden();
     }
-    await expect(page.getByRole("heading", { name: "Discover or create a Verse for your niche!" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Create a world for your world!" })).toBeVisible();
     await expect(page.locator(".login-carousel-slide.is-active img")).toBeVisible();
     await assertNoScroll();
     expect(await page.locator(".login-showcase").evaluate(node => node.getBoundingClientRect().bottom <= document.querySelector(".login-footer")!.getBoundingClientRect().top)).toBe(true);

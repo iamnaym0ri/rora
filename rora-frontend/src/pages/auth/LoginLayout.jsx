@@ -68,7 +68,7 @@ export default function LoginLayout({ children }) {
         <section id="login-form-panel" className="login-form-side" aria-label="Log in to Rora">
           <div className="auth-content login-form-content">
             <div className="auth-brand"><img src={roraLogo} alt="Rora" className="auth-brand-logo" /></div>
-            <p className="login-mobile-intro">Discover or create a Verse for your niche!</p>
+            <p className="login-mobile-intro">Create a world for your world!</p>
             <div className="auth-card">{children}</div>
           </div>
         </section>

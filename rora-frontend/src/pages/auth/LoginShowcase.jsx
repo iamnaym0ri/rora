@@ -54,7 +54,7 @@ export default function LoginShowcase() {
   return (
     <section className="login-showcase" aria-labelledby="login-showcase-heading">
       <div className="login-showcase-copy">
-        <h2 id="login-showcase-heading">Discover or create a Verse<br /><span>for your niche!</span></h2>
+        <h2 id="login-showcase-heading">Create a world<br /><span>for your world!</span></h2>
         <p>Rora brings people together in Verses: spaces to share what you love, find your community, and make it your own.</p>
       </div>
 
