@@ -1,0 +1,4334 @@
+/* Ported from archive/2026-11-10/server/c7-website-r7-aesthetic (deddcfb93).
+ * Desktop-only: every selector also requires the live desktop gate.
+ * Tablet-only rules omitted. Current shared runtime and phone styles retained.
+ */
+/*
+ * Aesthetic Verse — desktop + tablet surface (2026-10-09 refinement).
+ *
+ * Scope: EVERY selector in this file hangs off
+ *   .rora-verse-runtime[data-aesthetic-large]
+ * (or, for portaled tablet chrome, body[data-aesthetic-large="tablet"]),
+ * which verseNav.jsx stamps only when the verse is the predefined Aesthetic
+ * Verse, the runtime is not in the <600px phone viewport, and the device is
+ * not phone-sized (`data-aesthetic-large="desktop"` or `"tablet"`). The
+ * phone branch never carries the attribute, and neither does a phone held in
+ * landscape (which the untouched classification sends down the tablet
+ * branch), so nothing here can reach either of them.
+ * No bare element selectors. The messaging height override is scoped here
+ * because its frozen shared component supplies an inline fixed height.
+ *
+ * Design source: the phone implementation (verse-aesthetic-phone.css) is the
+ * reference. Tokens below are copied value-for-value from the phone root so
+ * the three form factors share one palette, one type character, one radius
+ * family, one border/glass treatment, one icon weight and one motion
+ * vocabulary. Layout and density are the only things allowed to differ.
+ *
+ * Variable prefix: --al-* (aesthetic large). The phone's --av-* names are
+ * deliberately NOT reused so a stray selector can never be confused for a
+ * phone rule in a diff.
+ *
+ * Sections
+ *   0. Tokens
+ *   1. Surface, texture, scroll, grid, block shells
+ *   2. Topbar (navbar block)
+ *   3. Feed: toolbar, chips, masonry cards, states
+ *   4. Discovery rail (left)
+ *   5. Rooms + tracker widget (right)
+ *   6. Reduced motion
+ */
+
+/* ------------------------------------------------------------------ 0 */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] {
+  /* ---- Palette (phone parity) ---- */
+  --al-bg: #020203;
+  --al-bg-soft: #030304;
+  --al-panel: rgba(6, 6, 8, 0.94);
+  --al-panel-strong: rgba(3, 3, 5, 0.98);
+  --al-ink: rgba(245, 242, 236, 0.96);
+  --al-ink-mute: rgba(228, 224, 216, 0.62);
+  --al-glass: rgba(5, 5, 7, 0.88);
+  --al-glass-strong: rgba(2, 2, 4, 0.96);
+  --al-surface: rgba(255, 255, 255, 0.024);
+  --al-surface-2: rgba(255, 255, 255, 0.042);
+  --al-surface-3: rgba(255, 255, 255, 0.066);
+  --al-card: rgba(255, 255, 255, 0.028);
+  --al-border: rgba(255, 255, 255, 0.105);
+  --al-border-soft: rgba(255, 255, 255, 0.065);
+  --al-accent: #d96f68;
+  --al-accent-soft: rgba(217, 111, 104, 0.18);
+  --al-accent-ink: #1a0e0a;
+  --al-accent-ring: rgba(217, 111, 104, 0.56);
+  --al-gold: #d6b56a;
+  --al-gold-soft: rgba(214, 181, 106, 0.18);
+  --al-bone: #efe6d8;
+  --al-bone-ink: #1a110a;
+  --al-danger: #ff7a7a;
+  --al-danger-soft: rgba(255, 88, 88, 0.10);
+  --al-danger-border: rgba(255, 88, 88, 0.28);
+  --al-liked: #ff9eae;
+  --al-on-media-fill: rgba(0, 0, 0, 0.46);
+  --al-on-media-fill-strong: rgba(0, 0, 0, 0.48);
+  --al-on-media-border: rgba(255, 255, 255, 0.12);
+
+  /* ---- Type (phone parity) ---- */
+  --al-display: "Playwrite IS", "Cormorant Garamond", "Cormorant", "Times New Roman", serif;
+  --al-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* ---- Geometry: radii family and control sizes (phone parity) ---- */
+  --al-radius-card: 8px;
+  --al-radius-control: 10px;
+  --al-radius-chip: 11px;
+  --al-radius-row: 12px;
+  --al-radius-panel: 14px;
+  --al-radius-sheet: 18px;
+  --al-radius-pill: 999px;
+  --al-control: 40px;
+  --al-control-sm: 38px;
+  --al-icon: 20px;
+
+  /* ---- Motion (phone parity) ---- */
+  --al-ease: cubic-bezier(0.22, 0.72, 0.16, 1);
+  --al-ease-route: cubic-bezier(0.2, 0.82, 0.2, 1);
+  --al-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --al-dur-fast: 120ms;
+  --al-dur: 180ms;
+  --al-dur-route: 220ms;
+
+  /* ---- Elevation ---- */
+  --al-shadow-float: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --al-shadow-sheet: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --al-blur-glass: blur(18px) saturate(140%);
+  --al-blur-chip: blur(10px);
+
+  /* ---- Large-screen layout tokens (deliberate desktop/tablet values) ---- */
+  --al-gutter: 20px;
+  --al-topbar-h: 64px;
+}
+
+/* ------------------------------------------------------------------ 1 */
+/* Surface, texture, scroll, grid, block shells */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface {
+  /* Re-point the legacy shell variables the existing block rules read, so
+   * every `var(--bg|--panel|--text|--muted)` consumer inherits the phone
+   * palette without a per-rule override. */
+  --bg: var(--al-bg);
+  --panel: var(--al-surface);
+  --text: var(--al-ink);
+  --muted: var(--al-ink-mute);
+  --border: var(--al-border-soft);
+  --r: var(--al-radius-panel);
+  width: 100%;
+  background: var(--al-bg);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+/* Film-grain + ember/gold whisper, exactly the phone's root texture. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 14% 8%, rgba(217, 111, 104, 0.016), transparent 42%),
+    radial-gradient(circle at 86% 92%, rgba(214, 181, 106, 0.012), transparent 46%);
+  mix-blend-mode: screen;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .layout-grid {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--al-gutter) var(--al-gutter);
+  gap: var(--al-gutter);
+  /* Fill the viewport, including ultrawide and display-scaled desktops. */
+  max-width: none;
+  margin-inline: auto;
+}
+
+/* The topbar bleeds edge to edge; the grid gutter only pads the rows under it. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .layout-grid > .region-topbar {
+  margin: 0 calc(-1 * var(--al-gutter)) 0;
+  width: auto;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .region-left,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .region-center,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .region-right {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .region-center {
+  border: 0;
+  border-radius: 0;
+}
+
+/* The messaging placeholder belongs in the available conversation pane. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-messaging {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto !important;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-messaging > aside {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-messaging > main {
+  min-width: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-messaging > main:has(> p:only-child) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+/* Block shells: one quiet surface tier with a hairline, never a card stack. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-block.chrome-card,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-block.chrome-surface {
+  background: var(--al-surface);
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-panel);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+/* Let the lobby and tracker determine their own height. The right region
+ * owns scrolling; shrinking this block to the viewport clips the tracker. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .region-right > .block-chatLobby {
+  flex: 0 0 auto;
+  min-height: 100%;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .region-right:has(> .block-chatLobby) {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .region-topbar .v-block.chrome-card,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .region-topbar .v-block.chrome-surface {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .region-topbar .v-block .v-block-b {
+  padding: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-block.pad-sm .v-block-b {
+  padding: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-block-h {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--al-border-soft);
+  background: transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-block-title {
+  font-family: var(--al-body);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+}
+
+/* ------------------------------------------------------------------ 2 */
+/* Topbar: the navbar block becomes the phone topbar at desktop width —
+ * eyebrow + section title on the left, the search pill in the middle, and a
+ * row of 40px icon chips on the right (exit stays red). */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .region-topbar {
+  z-index: 200;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-navbar {
+  min-height: var(--al-topbar-h);
+  padding: 0 var(--al-gutter);
+  gap: 16px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--al-border);
+  background: var(--al-glass);
+  backdrop-filter: var(--al-blur-glass);
+  -webkit-backdrop-filter: var(--al-blur-glass);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-navbar.is-aesthetic-unified-search {
+  grid-template-columns: minmax(180px, 1fr) minmax(280px, 720px) minmax(180px, 1fr);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-left {
+  gap: 12px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-titleWrap {
+  min-width: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-aestheticTitle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-eyebrow {
+  font-family: var(--al-body);
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--al-accent);
+  white-space: nowrap;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-aestheticTitle .v-nav-titleText {
+  margin: 0;
+  padding: 2px 0;
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.3rem;
+  line-height: 1.32;
+  letter-spacing: 0;
+  color: var(--al-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-aestheticTitle .v-nav-titleBtn {
+  transition: color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-aestheticTitle .v-nav-titleBtn:hover {
+  opacity: 1;
+  color: var(--al-bone);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-titleBtn:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Search: the phone's 44px glass field, kept as the centred pill the
+ * existing settings contract measures (width ≥ 700 at 1905px, radius ≥ 20,
+ * centred placeholder). */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-navbar.is-aesthetic-unified-search .v-nav-searchWrap {
+  position: relative;
+  max-width: 720px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-navbar.is-aesthetic-unified-search .v-nav-search {
+  width: 100%;
+  min-height: 42px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--al-radius-pill);
+  border: 1px solid var(--al-border);
+  background: var(--al-panel);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.9rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: none;
+  transition: border-color var(--al-dur-fast) ease, background-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-navbar.is-aesthetic-unified-search .v-nav-search::placeholder {
+  color: var(--al-ink-mute);
+  text-align: center;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-navbar.is-aesthetic-unified-search .v-nav-search:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-navbar.is-aesthetic-unified-search .v-nav-search:focus,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-navbar.is-aesthetic-unified-search .v-nav-search:focus-visible {
+  outline: none;
+  border-color: rgba(217, 111, 104, 0.55);
+  background: var(--al-panel-strong);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-searchDrop {
+  margin-top: 8px;
+  padding: 6px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: var(--al-panel-strong);
+  backdrop-filter: var(--al-blur-glass);
+  -webkit-backdrop-filter: var(--al-blur-glass);
+  box-shadow: var(--al-shadow-sheet);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-searchGroupLabel {
+  padding: 8px 10px 4px;
+  font-family: var(--al-body);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-searchHint {
+  padding: 10px;
+  font-family: var(--al-body);
+  font-size: 0.8rem;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-searchHint.is-error {
+  color: #ffb6b6;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-userRow,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-searchRow {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--al-radius-control);
+  background: transparent;
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-userRow:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-searchRow:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-userRow:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-searchRow:focus-visible {
+  background: var(--al-surface-2);
+  border-color: var(--al-border-soft);
+  outline: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-userRow .card {
+  width: 36px;
+  height: 36px;
+  border-color: var(--al-border);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-userName {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-userHandle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-searchRow__meta {
+  font-size: 0.74rem;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-searchRow--cta {
+  border-color: rgba(217, 111, 104, 0.32);
+  background: rgba(217, 111, 104, 0.10);
+}
+
+/* Right cluster: 40px chips, 11px radius, surface fill + soft hairline. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-right {
+  gap: 8px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-btn {
+  height: var(--al-control);
+  min-width: var(--al-control);
+  padding: 0 10px;
+  gap: 6px;
+  border-radius: var(--al-radius-chip);
+  border: 1px solid var(--al-border-soft);
+  background: var(--al-surface);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-btn.v-nav-iconOnly {
+  width: var(--al-control);
+  padding: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-btn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-btn:focus-visible {
+  background: var(--al-surface-2);
+  border-color: var(--al-border);
+  outline: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--al-accent-ring);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-ic svg {
+  width: var(--al-icon);
+  height: var(--al-icon);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-btn.is-danger {
+  color: var(--al-danger);
+  background: var(--al-danger-soft);
+  border-color: var(--al-danger-border);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-btn.is-danger:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-btn.is-danger:focus-visible {
+  background: rgba(255, 88, 88, 0.16);
+  border-color: rgba(255, 88, 88, 0.48);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-dot {
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--al-accent);
+  box-shadow: 0 0 0 2px rgba(8, 8, 10, 0.95);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-badge {
+  padding: 0 5px;
+  min-width: 16px;
+  height: 16px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  background: var(--al-accent);
+  border-color: transparent;
+  color: var(--al-accent-ink);
+}
+
+/* Avatar chip (CardContain) sits in the same row at the same height. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-right .card.button-style {
+  border: 1px solid var(--al-border-soft);
+  box-shadow: 0 0 0 2px rgba(239, 230, 216, 0.08);
+  transition: box-shadow var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-right .card.button-style:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-right .card.button-style:focus-visible {
+  border-color: var(--al-border);
+  box-shadow: 0 0 0 2px rgba(239, 230, 216, 0.22);
+  outline: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-right .v-nav-ic[title="open profile"] {
+  margin-right: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-profile {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-profile:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ 3 */
+/* Feed: toolbar becomes the phone feed header (kicker + display title left,
+ * icon chips right, context chips underneath), cards take the phone's
+ * on-media language, states take `.av-phone-state`. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .aesthetic-feed-block {
+  background: transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title actions"
+    "chips chips";
+  align-items: end;
+  gap: 10px 12px;
+  padding: 14px 18px 12px;
+  border-bottom: 0;
+  background: linear-gradient(180deg, var(--al-bg) 82%, transparent);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-center {
+  grid-area: title;
+  display: block;
+  min-width: 0;
+  text-align: left;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-center::before {
+  content: "A visual edit shaped by your taste";
+  display: block;
+  margin: 0 0 2px;
+  font-family: var(--al-body);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-title {
+  margin: 0;
+  padding: 2px 0 3px;
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.78rem;
+  line-height: 1.24;
+  letter-spacing: 0;
+  color: var(--al-ink);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-right {
+  grid-area: actions;
+  gap: 6px;
+  align-self: end;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-left {
+  grid-area: chips;
+  min-height: 34px;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-left::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Tablet renders no chips or explore pill in the header; collapse the row. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-left:empty {
+  display: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-toolbar:has(> .af-left:empty) {
+  grid-template-areas: "title actions";
+}
+
+/* Icon chips: 38px, 10px radius, surface-2 fill (phone feed header). */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-btn {
+  min-height: var(--al-control-sm);
+  height: var(--al-control-sm);
+  padding: 0 12px;
+  gap: 6px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-control);
+  background: var(--al-surface-2);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease, color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-btn.af-btnIcon {
+  padding: 0 12px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+  flex: 0 0 auto;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-btn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-btn:focus-visible {
+  background: var(--al-surface-3);
+  border-color: var(--al-border);
+  outline: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--al-accent-ring);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-btn.is-on {
+  color: var(--al-accent-ink);
+  background: var(--al-accent);
+  border-color: rgba(217, 111, 104, 0.74);
+}
+
+/* "Explore" in the chips row reads as the phone's "Find a vibe" hint pill. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-left .af-btn {
+  min-height: 32px;
+  height: 32px;
+  min-width: 116px;
+  padding: 0 12px;
+  justify-content: center;
+  border-radius: var(--al-radius-pill);
+  border-color: var(--al-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--al-ink-mute);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-left .af-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-left .af-btn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-left .af-btn:focus-visible {
+  color: var(--al-ink);
+  background: var(--al-surface-3);
+}
+
+/* The primary action (Post) is the bone fill, like the phone's compose FAB. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-right .af-btn.af-btnPost,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-right .af-btn[title="Post"] {
+  color: var(--al-bone-ink);
+  background: var(--al-bone);
+  border-color: transparent;
+  box-shadow: var(--al-shadow-float);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-right .af-btn.af-btnPost:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-right .af-btn[title="Post"]:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-right .af-btn.af-btnPost:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-right .af-btn[title="Post"]:focus-visible {
+  background: #fff6ea;
+  border-color: transparent;
+}
+
+/* Context chips (filter / seed): the phone chip recipe. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-chip {
+  min-height: 32px;
+  padding: 6px 8px 6px 10px;
+  gap: 7px;
+  max-width: 100%;
+  border: 1px solid rgba(217, 111, 104, 0.38);
+  border-radius: var(--al-radius-pill);
+  background: rgba(217, 111, 104, 0.16);
+  color: #ffe2d8;
+  font-family: var(--al-body);
+  font-size: 0.78rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-chip-label {
+  min-width: 0;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 650;
+  line-height: 1.05;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-chip-x {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: var(--al-radius-pill);
+  color: inherit;
+  background: rgba(0, 0, 0, 0.22);
+  transition: background-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-chip-x:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-chip-x:focus-visible {
+  background: rgba(0, 0, 0, 0.38);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--al-accent-ring);
+}
+
+/* Masonry: at most three desktop columns, fewer when the feed is narrow. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-block.variant-masonry .feed-list {
+  column-width: 220px;
+  column-count: 3;
+  column-gap: 12px;
+  padding: 0 18px 28px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-card.card-media {
+  margin: 0 0 12px;
+  border-radius: var(--al-radius-card);
+  border: 1px solid var(--al-border);
+  background: var(--al-panel);
+  color: var(--al-ink);
+  transform: none;
+  transition: border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-card.card-media:hover {
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-card.card-media:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-card.card-media.is-focused {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-media {
+  min-height: 132px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Index-cycled aspect ratios, the phone's masonry rhythm. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-card.card-media:nth-child(4n + 1) .fc-media { aspect-ratio: 4 / 5; }
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-card.card-media:nth-child(4n + 2) .fc-media { aspect-ratio: 1 / 1; }
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-card.card-media:nth-child(4n + 3) .fc-media { aspect-ratio: 3 / 4; }
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-card.card-media:nth-child(4n + 4) .fc-media { aspect-ratio: 5 / 7; }
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface.compact-mode .block-aestheticFeed .feed-card.card-media .fc-media { aspect-ratio: 1 / 1; }
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-media::after {
+  content: "";
+  position: absolute;
+  inset: 34% 0 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.46) 58%, transparent);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-overlay {
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px;
+  background: none;
+  pointer-events: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-meta {
+  align-items: flex-start;
+  margin: 0;
+  gap: 6px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-user,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-aesthetic {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 5px 7px;
+  border: 1px solid var(--al-on-media-border);
+  border-radius: var(--al-radius-pill);
+  background: var(--al-on-media-fill);
+  backdrop-filter: var(--al-blur-chip);
+  -webkit-backdrop-filter: var(--al-blur-chip);
+  color: rgba(255, 255, 255, 0.94);
+  font-family: var(--al-body);
+  font-size: 0.66rem;
+  font-weight: 650;
+  line-height: 1;
+  pointer-events: auto;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-user:focus-visible {
+  outline: 2px solid var(--al-bone);
+  outline-offset: 1px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-stats {
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-stats span {
+  min-height: 28px;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  border: 1px solid var(--al-on-media-border);
+  border-radius: var(--al-radius-pill);
+  background: var(--al-on-media-fill-strong);
+  backdrop-filter: var(--al-blur-chip);
+  -webkit-backdrop-filter: var(--al-blur-chip);
+  color: rgba(255, 255, 255, 0.95);
+  font-family: var(--al-body);
+  font-size: 0.72rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-stats svg {
+  width: 15px;
+  height: 15px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-caption {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding: 0 2px 3px;
+  text-align: left;
+  font-family: var(--al-body);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.28;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-hideBadge,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-badge {
+  position: static;
+  align-self: flex-start;
+  padding: 5px 7px;
+  border: 1px solid rgba(242, 92, 92, 0.34);
+  border-radius: var(--al-radius-pill);
+  background: var(--al-on-media-fill);
+  color: #ffd6d6;
+  font-family: var(--al-body);
+  font-size: 0.66rem;
+  line-height: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .fc-badge.is-video {
+  border-color: rgba(214, 181, 106, 0.28);
+  color: #ffe8ad;
+}
+
+/* Feed states: loading rows shimmer like the phone, error/empty use the
+ * state-box recipe. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-skeleton {
+  padding: 0 18px;
+  column-count: 3;
+  column-gap: 12px;
+  display: block;
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-skeleton .sk-row {
+  display: block;
+  break-inside: avoid;
+  height: 180px;
+  margin: 0 0 12px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-card);
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.04), rgba(217, 111, 104, 0.10), rgba(255, 255, 255, 0.04));
+  background-size: 220% 100%;
+  animation: al-shimmer 1.2s ease-in-out infinite;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-skeleton .sk-row:nth-child(2n) {
+  height: 136px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-skeleton .sk-row:nth-child(3n) {
+  height: 220px;
+}
+
+@keyframes al-shimmer {
+  from { background-position: 180% 0; }
+  to { background-position: -40% 0; }
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-error,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(460px, calc(100% - 36px));
+  margin: 12px 18px;
+  padding: 22px 20px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-panel);
+  background: var(--al-surface);
+  color: var(--al-ink-mute);
+  font-family: var(--al-body);
+  font-size: 0.86rem;
+  line-height: 1.46;
+  text-align: center;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticFeed .feed-error button {
+  align-self: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--al-radius-pill);
+  color: var(--al-bone-ink);
+  background: var(--al-bone);
+  font-family: var(--al-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ 4 */
+/* Discovery rail: the phone's discovery card material on a list rail. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc {
+  background: transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__sectionT {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 16px 16px 10px;
+  text-align: left;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__sectionTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__sectionHead .aest-disc__sectionTitle {
+  font-family: var(--al-body);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+  text-align: left;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__sectionHint {
+  font-family: var(--al-body);
+  font-size: 0.72rem;
+  color: var(--al-ink-mute);
+  opacity: 0.85;
+  text-align: left;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 16px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  margin: 0;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-row);
+  background: var(--al-surface);
+  color: var(--al-ink);
+  text-align: left;
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease, box-shadow var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__card:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__card:focus-visible {
+  background: var(--al-surface-2);
+  border-color: var(--al-border);
+  outline: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__card:focus-visible {
+  box-shadow: 0 0 0 2px var(--al-accent-ring);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__card.is-active {
+  border-color: rgba(217, 111, 104, 0.55);
+  background: rgba(217, 111, 104, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(217, 111, 104, 0.4);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__card.aest-disc__skeleton {
+  min-height: 58px;
+  border-color: var(--al-border-soft);
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.04), rgba(217, 111, 104, 0.10), rgba(255, 255, 255, 0.04));
+  background-size: 220% 100%;
+  animation: al-shimmer 1.2s ease-in-out infinite;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__thumb {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: var(--al-radius-control);
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(217, 111, 104, 0.16), rgba(214, 181, 106, 0.10));
+  border: 1px solid var(--al-border-soft);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.92;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__thumbFallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--al-display);
+  font-size: 1.05rem;
+  color: var(--al-bone);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__labelText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  padding-block: 2px;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__pill {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: var(--al-radius-pill);
+  background: var(--al-accent);
+  color: var(--al-accent-ink);
+  font-family: var(--al-body);
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__empty {
+  margin: 0 4px;
+  padding: 16px 14px;
+  border: 1px dashed var(--al-border);
+  border-radius: var(--al-radius-panel);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--al-ink-mute);
+  font-family: var(--al-body);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__notice {
+  margin: 0 12px 10px;
+  padding: 11px 12px;
+  border: 1px solid rgba(217, 111, 104, 0.24);
+  border-radius: var(--al-radius-card);
+  background: rgba(217, 111, 104, 0.055);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticDiscovery .aest-disc__notice.is-error {
+  border-color: rgba(214, 70, 70, 0.32);
+  background: rgba(214, 70, 70, 0.10);
+}
+
+/* ------------------------------------------------------------------ 5 */
+/* Rooms (chat lobby) take the phone inbox-row recipe; the tracker widget
+ * takes the gold hero + neutral card recipe. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-head {
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--al-border-soft);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-title {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.32rem;
+  line-height: 1.24;
+  padding-block: 2px;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-sub {
+  margin-top: 2px;
+  font-family: var(--al-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-list {
+  padding: 12px;
+  gap: 8px;
+  max-height: none;
+  overflow: visible;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomMain {
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-row);
+  background: var(--al-panel);
+  color: var(--al-ink);
+  transform: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomMain:hover {
+  transform: none;
+  background: var(--al-surface-2);
+  border-color: var(--al-border);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomMain:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomMain:active {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomRow.is-active .v-lobby-roomMain {
+  border-color: rgba(217, 111, 104, 0.6);
+  background: rgba(18, 18, 20, 0.94);
+}
+
+/* The pinned "main" room is sorted first; it carries the gold edge the phone
+ * gives pinned rooms. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomRow:first-child .v-lobby-roomMain {
+  border-color: rgba(214, 181, 106, 0.55);
+  background: linear-gradient(180deg, rgba(18, 18, 20, 0.92), rgba(12, 12, 14, 0.96));
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomTop {
+  gap: 10px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomName,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomName-pr {
+  padding: 0;
+  font-family: var(--al-body);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomName-pr svg {
+  width: 15px;
+  height: 15px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomKey {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-pill);
+  font-family: var(--al-body);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-roomDesc {
+  margin-top: 4px;
+  font-family: var(--al-body);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-empty {
+  margin: 0 4px;
+  padding: 16px 14px;
+  border: 1px dashed var(--al-border);
+  border-radius: var(--al-radius-panel);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--al-ink-mute);
+  font-family: var(--al-body);
+  font-size: 0.8rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-trackerSlot {
+  padding: 4px 12px 16px;
+  gap: 10px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-lobby-trackerSlot-title {
+  height: auto;
+  padding: 10px 4px 0;
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  text-align: left;
+  color: var(--al-ink);
+}
+
+/* ------------------------------------------------------------------ 6 */
+/* Reduced motion: every transition and animation this sheet adds. */
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface *,
+  :root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface *::before,
+  :root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface *::after {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ 7 */
+/* Tracker widget (right rail). The phone tracker is fixed gold on neutral
+ * cards; the desktop card carried a blue fallback accent (#9cb5d8) plus an
+ * infinite conic glow. The fallback becomes gold and the glow goes; a
+ * per-aesthetic theme set inline by the card still wins over these. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-card {
+  --atrk-accent: var(--al-gold);
+  --atrk-border: rgba(214, 181, 106, 0.26);
+  --atrk-bg: var(--al-panel);
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--al-radius-row);
+  border: 1px solid rgba(214, 181, 106, 0.26);
+  background:
+    linear-gradient(135deg, rgba(214, 181, 106, 0.14), rgba(255, 255, 255, 0.03)),
+    rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+  color: var(--al-ink);
+  font-family: var(--al-body);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-card.variant-discover {
+  min-height: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__glow {
+  display: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-kicker {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--al-gold);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-card .atrk-title,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-card--v3 .atrk-title {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.24;
+  letter-spacing: 0;
+  padding-block: 2px;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__eventType {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-pill,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-badge,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseNow {
+  padding: 3px 9px;
+  border: 1px solid rgba(214, 181, 106, 0.42);
+  border-radius: var(--al-radius-pill);
+  background: rgba(214, 181, 106, 0.14);
+  color: var(--al-bone);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-message,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__message {
+  padding: 12px 13px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: var(--al-card);
+  color: var(--al-ink);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__identityPanel,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__identityPanel.is-lately,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulse,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseStat,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseWhy {
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-control);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__identityKicker,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseStatLabel,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseWhy strong,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__identityMeta strong {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__identityValue,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseStat strong {
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__identityMeta span {
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-pill);
+  background: rgba(0, 0, 0, 0.22);
+  padding: 5px 9px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__identityMeta em {
+  color: var(--al-bone);
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseHint,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseStat small,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseWhy span,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__pulseLegend {
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__sparkBar {
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__sparkBar.is-ready {
+  background: var(--al-gold);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrkV3__sparkBar:hover {
+  transform: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-openBtn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-refreshBtn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-shareBtn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-openBtn {
+  border-color: transparent;
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-card--v3 .atrk-openBtn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-card--v3 .atrk-refreshBtn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-shareBtn:hover {
+  transform: none;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-card--v3 .atrk-openBtn:hover {
+  background: #fff6ea;
+  border-color: transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-openBtn:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-refreshBtn:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-shareBtn:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-requestState,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .atrk-refreshNotice {
+  border-radius: var(--al-radius-panel);
+  border-color: var(--al-border);
+  background: var(--al-surface);
+  color: var(--al-ink);
+}
+
+/* ------------------------------------------------------------------ 8 */
+/* Generic overlay system: the phone sheet material (18px radius, .82 scrim,
+ * sheet shadow, 220ms rise) for every modal and popover the Verse opens. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] ~ .v-overlay-root,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .v-overlay-root {
+  padding: 24px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .v-overlay-backdrop,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .v-overlay-backdrop.backdrop-blur {
+  background: rgba(2, 2, 3, 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .v-overlay-backdrop.backdrop-dim {
+  background: rgba(2, 2, 3, 0.4);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .v-overlay-panel {
+  border-radius: var(--al-radius-sheet);
+  border: 1px solid var(--al-border);
+  background: linear-gradient(180deg, rgba(12, 12, 14, 0.995), rgba(4, 4, 5, 0.995));
+  box-shadow: var(--al-shadow-sheet);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  transition: transform var(--al-dur-route) var(--al-ease-sheet), opacity var(--al-dur) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .v-overlay-root[data-phase="closed"] .v-overlay-panel,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .v-overlay-root[data-phase="entering"] .v-overlay-panel {
+  transform: translate3d(0, 18px, 0) scale(0.985);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .v-overlay-root[data-phase="exiting"] .v-overlay-panel {
+  transform: translate3d(0, 8px, 0) scale(0.992);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .v-overlay-root.variant-popover .v-overlay-panel {
+  border-radius: var(--al-radius-panel);
+  border: 1px solid var(--al-border);
+  background: var(--al-panel-strong);
+  backdrop-filter: var(--al-blur-glass);
+  -webkit-backdrop-filter: var(--al-blur-glass);
+  box-shadow: var(--al-shadow-sheet);
+}
+
+/* ------------------------------------------------------------------ 9 */
+/* Activity popover: the phone activity list (edge-to-edge rows, ember unread
+ * mark, 44px thumb, chip filters). */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-pop {
+  background: transparent;
+  color: var(--al-ink);
+  font-family: var(--al-body);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-top {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--al-border-soft);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-title {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.28rem;
+  line-height: 1.28;
+  letter-spacing: 0;
+  padding-block: 2px;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-top > .activity-btn {
+  gap: 6px;
+  width: auto;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-btn .activity-btn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-tab {
+  width: auto;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--al-ink-mute);
+  font-family: var(--al-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease, color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-btn .activity-btn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-btn .activity-btn:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-tab:hover {
+  transform: none;
+  background: var(--al-surface-3);
+  color: var(--al-ink);
+  outline: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-btn .activity-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--al-accent-ring);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-btn .activity-btn.active,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-tab.active {
+  border-color: transparent;
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-btn .activity-btn.is-danger {
+  color: var(--al-danger);
+  border-color: var(--al-danger-border);
+  background: var(--al-danger-soft);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-list {
+  margin: 0;
+  padding: 0 0 8px;
+  gap: 0;
+  height: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-item {
+  position: relative;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px 10px 20px;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.018);
+  color: var(--al-ink);
+  transform: none;
+  transition: background-color 160ms ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-item:first-child {
+  border-top: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-item:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-item:focus-visible {
+  transform: none;
+  background: var(--al-surface-2);
+  outline: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--al-accent-ring);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-item.unread {
+  background: rgba(217, 111, 104, 0.06);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-item.unread::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 999px;
+  background: var(--al-accent);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-item.unread:hover {
+  background: rgba(217, 111, 104, 0.1);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-avatar {
+  width: 44px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--al-border-soft);
+  flex: 0 0 auto;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-avatar.is-stack {
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-avatar img {
+  display: block;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-avatar-fallback {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(217, 111, 104, 0.18), rgba(214, 181, 106, 0.12));
+  font-family: var(--al-display);
+  font-style: italic;
+  color: var(--al-bone);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-left {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-icon {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: 50%;
+  background: var(--al-surface-2);
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-text {
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-time {
+  font-size: 0.72rem;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-line2 {
+  font-size: 0.74rem;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-inlineBtn {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-card);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--al-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-inlineActions .activity-inlineBtn:first-child {
+  border-color: transparent;
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-inlineBtn.is-danger {
+  color: var(--al-danger);
+  border-color: var(--al-danger-border);
+  background: var(--al-danger-soft);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-right {
+  color: var(--al-accent);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-empty,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-error {
+  margin: 12px 16px;
+  padding: 22px 20px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-panel);
+  background: var(--al-surface);
+  color: var(--al-ink-mute);
+  font-size: 0.86rem;
+  line-height: 1.46;
+  text-align: left;
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .activity-error button {
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--al-radius-pill);
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ 10 */
+/* Composer overlay (post curation): the phone composer's materials —
+ * eyebrow + display title, 12px inputs, chips, bone publish, glass chrome. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root {
+  color: var(--al-ink);
+  font-family: var(--al-body);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-header {
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--al-border);
+  background: var(--al-glass);
+  backdrop-filter: var(--al-blur-glass);
+  -webkit-backdrop-filter: var(--al-blur-glass);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-titleRow {
+  align-items: center;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-title {
+  padding: 2px 0;
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.4rem;
+  line-height: 1.28;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-subtitle {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-pill {
+  padding: 3px 9px;
+  border: 1px solid rgba(217, 111, 104, 0.32);
+  border-radius: var(--al-radius-pill);
+  background: rgba(217, 111, 104, 0.12);
+  color: #ffd9c8;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-pill.is-edit {
+  border-color: rgba(214, 181, 106, 0.42);
+  background: rgba(214, 181, 106, 0.14);
+  color: var(--al-bone);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-stageRail {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-control);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-stageTab {
+  min-height: 38px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--al-ink-mute);
+  transition: background-color var(--al-dur-fast) ease, color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-stageTab:hover {
+  background: var(--al-surface-2);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-stageTab.is-active {
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-stageTab:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 1px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-stageNum {
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  opacity: 0.8;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-stageLabel {
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-stageSub {
+  opacity: 0.8;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-btn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .btn {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-control);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-btn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-btn:active,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .btn:active {
+  transform: none;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-btn:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .btn:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-btn--ghost {
+  background: transparent;
+  border-color: var(--al-border);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-btn--primary,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .btn-primary {
+  border-color: transparent;
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-btn--primary:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .btn-primary:hover {
+  background: #fff6ea;
+  border-color: transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-btn--danger {
+  color: #ffd3cf;
+  border-color: rgba(214, 70, 70, 0.42);
+  background: rgba(214, 70, 70, 0.18);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-body {
+  padding: 16px 18px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-card,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .pc-surface {
+  padding: 14px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: var(--al-card);
+  box-shadow: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-stageIntro {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-cardTitle {
+  font-family: var(--al-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-stageIntro .pc-cardTitle {
+  font-family: var(--al-display);
+  font-size: 1.1rem;
+  font-weight: 380;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-cardHint,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-help,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-counter,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-suggestTitle {
+  font-size: 0.74rem;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-input,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-textarea,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-select,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root input:not([type="file"]):not([type="range"]):not([type="checkbox"]),
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root textarea,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root select {
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.95rem;
+  box-shadow: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root ::placeholder {
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-input:focus,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-textarea:focus,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-select:focus,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root input:focus,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root textarea:focus,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root select:focus {
+  outline: none;
+  border-color: rgba(217, 111, 104, 0.55);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-empty {
+  padding: 22px 16px;
+  border: 1px dashed rgba(255, 224, 200, 0.22);
+  border-radius: var(--al-radius-panel);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-emptyTitle {
+  font-family: var(--al-display);
+  font-size: 1.05rem;
+  font-weight: 380;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-emptyMsg {
+  font-size: 0.8rem;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-chip,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .chip {
+  min-height: 30px;
+  padding: 5px 10px 5px 12px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--al-ink);
+  font-size: 0.78rem;
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-chip:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .chip:hover {
+  transform: none;
+  background: var(--al-surface-3);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-chipX {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-suggestBtn {
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px dashed var(--al-border);
+  border-radius: var(--al-radius-pill);
+  background: transparent;
+  color: var(--al-ink-mute);
+  font-size: 0.76rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-suggestBtn:hover {
+  transform: none;
+  border-style: solid;
+  color: var(--al-ink);
+  background: var(--al-surface-2);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-thumb,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .pc-thumb {
+  border-radius: var(--al-radius-row);
+  border: 1px solid var(--al-border);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-thumb:hover {
+  transform: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-thumb.is-active,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-root .pc-thumb.is-active {
+  border-color: transparent;
+  box-shadow: none;
+  outline: 2px solid var(--al-accent);
+  outline-offset: -2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-badge,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-thumbBadge {
+  border: 0;
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-preview {
+  border-radius: var(--al-radius-card);
+  border: 1px solid var(--al-border);
+  background: var(--al-panel-strong);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-alert {
+  border-radius: var(--al-radius-control);
+  border: 1px solid rgba(217, 111, 104, 0.32);
+  background: rgba(217, 111, 104, 0.10);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-alert--error {
+  border-color: rgba(214, 70, 70, 0.42);
+  background: rgba(214, 70, 70, 0.10);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-alertTitle {
+  font-size: 0.82rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .pc-alertMsg {
+  font-size: 0.78rem;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------ 11 */
+/* Tracker overlay: gold hero + neutral cards, bone-active sticky tabs,
+ * 7px gold meters — the phone tracker at desktop width. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay {
+  --atrk-accent: var(--al-gold);
+  --atrk-border: rgba(214, 181, 106, 0.26);
+  --atrk-bg: var(--al-panel-strong);
+  border-radius: var(--al-radius-sheet);
+  border: 0;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(214, 181, 106, 0.08), transparent 38%),
+    transparent;
+  color: var(--al-ink);
+  font-family: var(--al-body);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay--v3.is-switching {
+  opacity: 0.6;
+  transform: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroAura {
+  display: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay--v3 .atrkOverlay__top,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__top {
+  flex: 0 0 auto;
+  align-items: flex-start;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--al-border-soft);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__title {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.5rem;
+  line-height: 1.24;
+  text-transform: none;
+  padding-block: 2px;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__subtitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__kicker,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__stale {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__refresh,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__share,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__close,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__inlineBtn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__expandBtn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__refresh {
+  color: var(--al-gold);
+  border-color: rgba(214, 181, 106, 0.32);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__close {
+  width: var(--al-control);
+  height: var(--al-control);
+  min-height: var(--al-control);
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--al-radius-chip);
+  background: var(--al-surface);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__refresh:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__share:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__close:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__inlineBtn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__expandBtn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__refresh:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__share:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__close:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__inlineBtn:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__tab:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 4px;
+  margin: 10px 18px 0;
+  padding: 4px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: var(--al-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay--v3 .atrkOverlay__tab,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__tab {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--al-ink-mute);
+  font-family: var(--al-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--al-dur-fast) ease, color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__tab:hover {
+  background: var(--al-surface-2);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__tab.is-active {
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+  border-color: transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay--v3 .atrkOverlay__body,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__body {
+  padding: 14px 18px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__panelStage {
+  animation: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__panelStage .atrkV3ov__sectionGrid > * {
+  opacity: 1;
+  transform: none;
+  animation: al-card-in 260ms var(--al-ease-sheet) both;
+}
+
+@keyframes al-card-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroCard,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__latelyCard,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__laneCard,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__relationshipCard,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__peopleCard,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__recCard,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__card,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__poster,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__skCard {
+  padding: 16px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: var(--al-card);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroCard {
+  border-color: rgba(214, 181, 106, 0.26);
+  background:
+    linear-gradient(135deg, rgba(214, 181, 106, 0.18), rgba(255, 255, 255, 0.04)),
+    rgba(255, 255, 255, 0.035);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__sectionTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__sectionTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__subGroupTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__groupTitle {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--al-gold);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroIdentity,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__latelyIdentity,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__identity {
+  padding: 4px 0;
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroIdentityName,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__latelyIdentityName {
+  font-family: var(--al-display);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroIdentityLead,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__latelyIdentityLead {
+  font-family: var(--al-body);
+  font-style: normal;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroSignal {
+  padding: 12px 10px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-control);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroSignalLabel {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroSignalValue,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroSignal.is-confidence .atrkV3ov__heroSignalValue,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroSignal.is-distinctive .atrkV3ov__heroSignalValue {
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.2rem;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__heroSignalSub,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__latelyInsight,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__muted,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__tiny,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__relationshipStripBody,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__blendMeta,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__routing,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__timelineNote {
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__blendTrack,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__relationshipStripMeter {
+  height: 7px;
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__blendFill,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__relationshipStripMeter span {
+  background: var(--al-gold);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__relationshipStrip {
+  padding: 12px 14px;
+  border: 1px solid rgba(214, 181, 106, 0.22);
+  border-radius: var(--al-radius-row);
+  background: rgba(214, 181, 106, 0.06);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__relationshipStripState,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__topChips span,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__chip,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__blendChip {
+  padding: 3px 9px;
+  border: 1px solid rgba(214, 181, 106, 0.42);
+  border-radius: var(--al-radius-pill);
+  background: rgba(214, 181, 106, 0.14);
+  color: var(--al-bone);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__emptySurface,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__repFallback {
+  border: 1px dashed var(--al-border);
+  border-radius: var(--al-radius-panel);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__emptySurface strong {
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__insightCarousel,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__insight,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__insightCard,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__listItem,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__timePoint,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__postRow,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__userRow {
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-control);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__insightNav {
+  border: 1px solid var(--al-border);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkV3ov__repItem,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__repImage,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__postThumb {
+  border: 1px solid var(--al-border-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__userAvatar {
+  border-color: var(--al-border);
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--al-display);
+  font-style: italic;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__loading,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__error,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__requestState,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .atrkOverlay__refreshNotice {
+  border-radius: var(--al-radius-panel);
+  border-color: var(--al-border);
+  background: var(--al-surface);
+  color: var(--al-ink);
+}
+
+/* ------------------------------------------------------------------ 12 */
+/* Post Focus (center override): the phone post-focus hierarchy — author
+ * row, caption, action bar, vibe tags, breakdown, related tiles — kept in
+ * the desktop's three-column stage. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus {
+  font-family: var(--al-body);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-head {
+  align-items: center;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--al-border-soft);
+  background: transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-title {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.3rem;
+  line-height: 1.28;
+  padding-block: 2px;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-sub {
+  font-size: 0.74rem;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-back,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-close,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-like {
+  min-width: var(--al-control);
+  height: var(--al-control);
+  padding: 0 10px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-control);
+  background: var(--al-surface);
+  color: var(--al-ink);
+  font-weight: 500;
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-close {
+  width: var(--al-control);
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-back:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-close:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-like:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-back:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-close:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-like:focus-visible {
+  background: var(--al-surface-2);
+  border-color: var(--al-border);
+  outline: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-back:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-close:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-like:focus-visible {
+  box-shadow: 0 0 0 2px var(--al-accent-ring);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-backCount {
+  background: var(--al-accent);
+  color: var(--al-accent-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-scroll {
+  padding: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-grid {
+  gap: 14px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-panel {
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: var(--al-card);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-panelHead {
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--al-border-soft);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-panelTitle {
+  font-family: var(--al-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-panelScroll {
+  padding: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-stats {
+  gap: 10px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-statRow,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-statRow-T,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-statLabel-T,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-action {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-control);
+  background: var(--al-surface);
+  color: var(--al-ink);
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-statRow:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-action:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-statRow:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-action:focus-visible {
+  background: var(--al-surface-2);
+  border-color: var(--al-border);
+  outline: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-statRow:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-action:focus-visible {
+  box-shadow: 0 0 0 2px var(--al-accent-ring);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-statLabel {
+  width: auto;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-statValue {
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.1rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-authorName {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.16rem;
+  line-height: 1.28;
+  padding-block: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-authorHandle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-time {
+  font-size: 0.8rem;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-authorFallback {
+  width: 40px;
+  height: 40px;
+  border-color: var(--al-border);
+  background: linear-gradient(135deg, rgba(217, 111, 104, 0.18), rgba(214, 181, 106, 0.12));
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--al-bone);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-caption,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-text {
+  font-size: 0.95rem;
+  line-height: 1.42;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-pill {
+  border-color: var(--al-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--al-ink-mute);
+  font-size: 0.72rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-tag {
+  min-height: 26px;
+  padding: 3px 10px;
+  border: 1px solid rgba(217, 111, 104, 0.32);
+  border-radius: var(--al-radius-pill);
+  background: rgba(217, 111, 104, 0.12);
+  color: #ffd9c8;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-tag:hover {
+  background: rgba(217, 111, 104, 0.22);
+  border-color: rgba(217, 111, 104, 0.5);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-tab {
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--al-ink-mute);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-tab.is-on {
+  border-color: transparent;
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-ownerActions button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-control);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--al-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-ownerActions button.is-danger {
+  color: #ffb6b6;
+  border-color: rgba(214, 70, 70, 0.32);
+  background: rgba(214, 70, 70, 0.10);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-carouselFrame,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-mediaItem,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-carouselViewport {
+  border-radius: var(--al-radius-card);
+  border-color: var(--al-border);
+  background: var(--al-panel-strong);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-carouselNav {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  color: #f7f2ea;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-carouselNav:focus-visible {
+  outline: 2px solid var(--al-accent);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-carouselDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.24);
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-carouselDot.is-on {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border-color: var(--al-accent);
+  background: var(--al-accent);
+  transform: scale(1.22);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-carouselCount {
+  border: 1px solid var(--al-on-media-border);
+  background: var(--al-on-media-fill-strong);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 0.72rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-related {
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: var(--al-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-relatedHead {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--al-border-soft);
+  background: transparent;
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.2rem;
+  line-height: 1.28;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-relatedGrid {
+  padding: 12px;
+  gap: 10px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-relatedCard {
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-card);
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-relatedCard:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-relatedCard:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-relatedCap {
+  padding: 18px 8px 9px;
+  font-size: 0.78rem;
+  line-height: 1.28;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.46) 58%, transparent);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-related-E-text,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-breakText,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-breakReason,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-breakHint {
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-breakCard {
+  padding: 12px 13px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-row);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-breakIntro {
+  border-color: rgba(214, 181, 106, 0.22);
+  background: rgba(214, 181, 106, 0.06);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-breakTitle {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-breakIntro .v-postFocus-breakTitle {
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-breakStrong {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-breakConfidence {
+  border: 1px solid rgba(214, 181, 106, 0.42);
+  background: rgba(214, 181, 106, 0.14);
+  color: var(--al-bone);
+  font-size: 0.66rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-dot {
+  background: var(--al-accent);
+}
+
+/* ------------------------------------------------------------------ 13 */
+/* Explore (center override): section heads, discovery/trending/style cards
+ * and notices in the phone explore language. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-explore .af-center::before {
+  content: "Search for a vibe";
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-explore {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  padding: 4px 18px 28px;
+  gap: 18px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-chip-ex {
+  width: auto;
+  min-height: 32px;
+  padding: 6px 10px 6px 12px;
+  border: 1px solid rgba(217, 111, 104, 0.38);
+  border-radius: var(--al-radius-pill);
+  background: rgba(217, 111, 104, 0.16);
+  color: #ffe2d8;
+  font-family: var(--al-body);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-chip-ex:hover {
+  background: rgba(217, 111, 104, 0.22);
+  border-color: rgba(217, 111, 104, 0.5);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-chip-ex svg {
+  width: 14px;
+  height: 14px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreHero {
+  display: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreSection {
+  gap: 10px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreSectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreSectionHead .af-exploreTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreSectionTitle {
+  font-family: var(--al-body);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreSectionHead p,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreSub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-postCarousel,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-carousel {
+  gap: 10px;
+  padding: 2px 0 6px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-trendingCard,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-heroCard {
+  height: 300px;
+  min-width: 220px;
+  width: 220px;
+  flex: 0 0 220px;
+  scroll-snap-align: start;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-control);
+  background: var(--al-surface);
+  transition: border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-trendingCard:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreTile:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-trendingCard:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreTile:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-trendingCard img,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreTile img,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-heroCard img {
+  object-fit: cover;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-trendingOverlay,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreTileOverlay,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-heroOverlay {
+  padding: 26px 10px 10px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.18) 58%, transparent);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-trendingTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreTileTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-heroName {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 360;
+  font-size: 1.02rem;
+  line-height: 1.28;
+  color: rgba(255, 255, 255, 0.95);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-trendingMeta,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreTileSub,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-heroDesc {
+  font-family: var(--al-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreGrid {
+  gap: 12px;
+}
+
+@media (min-width: 1500px) {
+  :root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large="desktop"] .verse-surface .af-exploreGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreTile {
+  aspect-ratio: 4 / 3;
+  min-height: 132px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: var(--al-surface);
+  transition: border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-trendingCard.is-skeleton,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreTile.is-skeleton {
+  border-color: var(--al-border-soft);
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.04), rgba(217, 111, 104, 0.10), rgba(255, 255, 255, 0.04));
+  background-size: 220% 100%;
+  animation: al-shimmer 1.2s ease-in-out infinite;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreNotice,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreEmpty {
+  padding: 16px 14px;
+  border: 1px dashed var(--al-border);
+  border-radius: var(--al-radius-panel);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--al-ink-mute);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreRetry {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--al-radius-pill);
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-exploreRetry:hover {
+  background: #fff6ea;
+}
+
+/* ------------------------------------------------------------------ 14 */
+/* Profile (right override + expanded overlay): the phone You surface —
+ * hero + overlapping avatar, display name, stats, bone-active tabs,
+ * 3-up grid, on-media pills. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-aestheticProfile .v-block-b.pad-md {
+  padding: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2 {
+  font-family: var(--al-body);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__topbar,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__topbar {
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--al-border-soft);
+  background: transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__title,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__title {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.18rem;
+  line-height: 1.32;
+  padding-block: 2px;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__title {
+  font-size: 1.35rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__btn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__iconBtn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__iconBtn {
+  height: var(--al-control-sm);
+  min-width: var(--al-control-sm);
+  padding: 0 10px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-control);
+  background: var(--al-surface);
+  color: var(--al-ink);
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__iconBtn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__iconBtn {
+  width: var(--al-control-sm);
+  padding: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__btn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__iconBtn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__iconBtn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__btn:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__iconBtn:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__iconBtn:focus-visible {
+  background: var(--al-surface-2);
+  border-color: var(--al-border);
+  outline: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__btn:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__iconBtn:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__iconBtn:focus-visible {
+  box-shadow: 0 0 0 2px var(--al-accent-ring);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__banner,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__banner {
+  height: 148px;
+  border-bottom: 1px solid var(--al-border);
+  background:
+    linear-gradient(135deg, rgba(217, 111, 104, 0.08), transparent 38%),
+    linear-gradient(315deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025)),
+    var(--al-bg-soft);
+  background-size: cover;
+  background-position: center;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__bannerShade,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__bannerShade {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.34), transparent),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 7px);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__bannerVibe {
+  border-color: rgba(214, 181, 106, 0.32);
+  background: rgba(8, 8, 10, 0.72);
+  color: var(--al-gold);
+  font-size: 0.72rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__pfpRing,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__pfpRing {
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  border: 2px solid rgba(239, 230, 216, 0.72);
+  background: var(--al-bg);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__pfp,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__pfp {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__pfpFallback {
+  background: linear-gradient(135deg, rgba(217, 111, 104, 0.18), rgba(214, 181, 106, 0.12));
+  font-family: var(--al-display);
+  font-style: italic;
+  font-size: 2.1rem;
+  font-weight: 500;
+  color: var(--al-bone);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__meta,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__meta {
+  padding: 34px 14px 12px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__display,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__display {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.24;
+  padding-block: 2px;
+  color: var(--al-ink);
+  overflow-wrap: anywhere;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__user,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__user {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__bio,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__bio {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__stats,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__stats {
+  gap: 6px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__stat,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__stat {
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: var(--al-radius-control);
+  transition: background-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__stat:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__stat.is-clickable:hover {
+  background: var(--al-surface-2);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__stat:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__stat.is-clickable:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__statNum,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__statNum {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.18rem;
+  line-height: 1.1;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__statLbl,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__statLbl {
+  font-family: var(--al-body);
+  font-size: 0.67rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__section {
+  padding: 6px 10px 12px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__sectionHead,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__sectionHead {
+  padding: 10px 4px 8px;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__sectionTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__sectionTitle {
+  font-family: var(--al-body);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__linkBtn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__removeModeBtn {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--al-ink-mute);
+  font-size: 0.74rem;
+  font-weight: 600;
+  transition: background-color var(--al-dur-fast) ease, color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__linkBtn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__removeModeBtn:hover {
+  background: var(--al-surface-3);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__boardCard,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__boardCardWrap,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__boardCard {
+  border-radius: var(--al-radius-card);
+  border-color: var(--al-border-soft);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__boardCard--create {
+  border: 1px dashed var(--al-border);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__boardName,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__boardName {
+  font-family: var(--al-body);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__boardCount {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__createBoardText {
+  font-family: var(--al-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__createBoardPlus,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__emptyCtaPlus {
+  border-color: var(--al-border);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__tabs,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__tabs {
+  gap: 4px;
+  margin: 0 10px;
+  padding: 3px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-control);
+  background: var(--al-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__tab,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__tab {
+  flex: 1 1 0;
+  min-height: 34px;
+  height: auto;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--al-ink-mute);
+  font-family: var(--al-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background-color var(--al-dur-fast) ease, color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__tab:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__tab:hover {
+  background: var(--al-surface-2);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__tab:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__tab:focus-visible {
+  outline: 2px solid var(--al-bone);
+  outline-offset: 1px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__tab.is-active,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__tab.is-active {
+  background: var(--al-bone);
+  border-color: transparent;
+  color: #19100d;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__feed {
+  padding: 10px 10px 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__card,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__compactTile {
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__card:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__compactTile:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 1px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__mediaShade,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__compactShade {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.1) 60%, transparent);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__mediaUser,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__compactTop {
+  padding: 4px 7px;
+  border: 1px solid var(--al-on-media-border);
+  background: var(--al-on-media-fill);
+  backdrop-filter: var(--al-blur-chip);
+  -webkit-backdrop-filter: var(--al-blur-chip);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__mediaCaption {
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__mediaStat {
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__tweet,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__compactText {
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-row);
+  background: rgba(255, 255, 255, 0.035);
+  font-weight: 400;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__empty,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__privateState,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__emptyCta {
+  padding: 22px 20px;
+  border: 1px dashed var(--al-border);
+  border-radius: var(--al-radius-panel);
+  background: rgba(255, 255, 255, 0.025);
+  font-weight: 400;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__emptyTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__privateStateTitle {
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.2rem;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__emptySub,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .aprof__privateStateText {
+  font-size: 0.86rem;
+  line-height: 1.46;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__card,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__pane,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__leftSection,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__connectionProfileCard {
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-row);
+  background: var(--al-card);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__left {
+  background: transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__paneTitle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__connectionDisplay {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.28;
+  padding-block: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__actionBtn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__connectionFollowBtn {
+  min-height: 38px;
+  height: auto;
+  padding: 0 14px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__actionBtn.is-primary,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__connectionFollowBtn.is-primary {
+  border-color: transparent;
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__connectionRow {
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-row);
+  background: var(--al-panel);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__connectionsSearch {
+  height: 44px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-card);
+  background: var(--al-panel);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__connectionsSearch:focus {
+  outline: none;
+  border-color: rgba(217, 111, 104, 0.55);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .aprofX2__boardGridItem {
+  border-color: var(--al-border-soft);
+  border-radius: var(--al-radius-card);
+}
+
+/* ------------------------------------------------------------------ 15 */
+/* Rooms / DMs / chat (feed-route overrides) and the legacy messages route:
+ * DM rows take the inbox-row recipe, room chat stays flat Discord-style,
+ * the composer is a glass bar with a bone send. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-roomMembers {
+  font-family: var(--al-body);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-head,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-head,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-roomMembers-head {
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--al-border-soft);
+  background: var(--al-glass);
+  backdrop-filter: var(--al-blur-glass);
+  -webkit-backdrop-filter: var(--al-blur-glass);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-title,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-name,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-title,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-roomMembers-title {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.18rem;
+  line-height: 1.28;
+  padding-block: 2px;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-title {
+  font-size: 1.32rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-sub,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-roomMembers-sub,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-roomMembers-hint,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-empty,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-empty {
+  font-size: 0.78rem;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-back,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-menuBtn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-menuBtn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-attach {
+  width: var(--al-control);
+  height: var(--al-control);
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-control);
+  background: var(--al-surface);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-back:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-menuBtn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-menuBtn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-attach:hover {
+  background: var(--al-surface-2);
+  border-color: var(--al-border);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-leave,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-close {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--al-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-leave {
+  color: #ffd3cf;
+  border-color: rgba(214, 70, 70, 0.32);
+  background: rgba(214, 70, 70, 0.10);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-list {
+  padding: 10px 14px;
+  gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-msg {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--al-radius-control);
+  background: transparent;
+  transition: background-color 160ms ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-msg:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-msg.is-justsent {
+  background: rgba(217, 111, 104, 0.06);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-avatar,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-avatarFallback {
+  width: 36px;
+  height: 36px;
+  border-color: var(--al-border-soft);
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--al-bone);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-replybar,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-replyPreview,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-files,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-edit {
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-row);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-replyPreviewLine {
+  width: 3px;
+  background: var(--al-accent);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-attachment.is-image,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-attachment.is-file {
+  border-color: var(--al-border-soft);
+  border-radius: var(--al-radius-card);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-compose {
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--al-border-soft);
+  background: var(--al-glass);
+  backdrop-filter: var(--al-blur-glass);
+  -webkit-backdrop-filter: var(--al-blur-glass);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-compose input {
+  min-height: var(--al-control);
+  padding: 0 14px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.92rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-compose input:focus {
+  outline: none;
+  border-color: rgba(217, 111, 104, 0.55);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-compose button.v-chat-sendBtn {
+  min-width: var(--al-control);
+  height: var(--al-control);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--al-radius-control);
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-compose button.v-chat-sendBtn:hover {
+  background: #fff6ea;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-compose button:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-attach:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-sendError {
+  border-color: rgba(214, 70, 70, 0.42);
+  border-radius: var(--al-radius-control);
+  background: rgba(214, 70, 70, 0.18);
+  color: #ffe3d8;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-menu,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-menu {
+  padding: 6px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: var(--al-panel-strong);
+  box-shadow: var(--al-shadow-sheet);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-chat-menu button,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-menu button {
+  border-radius: var(--al-radius-control);
+  font-size: 0.86rem;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-channel-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 20px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-panel);
+  background: var(--al-surface);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-channel-empty-title {
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.32rem;
+  line-height: 1.05;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-channel-empty-body {
+  font-size: 0.86rem;
+  line-height: 1.46;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-channel-empty-action {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--al-radius-pill);
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-list {
+  max-height: none;
+  padding: 12px;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThread {
+  width: 100%;
+  min-height: 66px;
+  padding: 9px 12px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-row);
+  background: var(--al-panel);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThread:hover {
+  background: var(--al-surface-2);
+  border-color: var(--al-border);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThread:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThread.is-active,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThread.has-unread {
+  border-color: rgba(217, 111, 104, 0.6);
+  background: rgba(18, 18, 20, 0.94);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThread-avatar {
+  width: 48px;
+  height: 48px;
+  border-color: var(--al-border-soft);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThread-avatarFallback {
+  font-family: var(--al-display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--al-bone);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThread-title {
+  font-family: var(--al-body);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThread-last {
+  font-size: 0.78rem;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThread-time {
+  font-size: 0.7rem;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-dmThreads-search {
+  height: 44px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-card);
+  background: var(--al-panel);
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-roomMembers-row {
+  border-radius: var(--al-radius-control);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-roomMembers-row:hover {
+  background: var(--al-surface-2);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-roomMembers-name {
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-roomMembers-handle {
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-roomMembers-dot {
+  background: #6fd28e;
+  box-shadow: 0 0 0 2px rgba(8, 8, 10, 0.95);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .block-messages .v-block-b.pad-md {
+  padding: 16px;
+}
+
+/* ------------------------------------------------------------------ 16 */
+/* Settings route: the phone settings rows, inputs, dirty bar and bone Save
+ * on the desktop's two-column grid; the vertical nav keeps its centred
+ * heading (an existing contract) and takes the segment recipe. */
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-navbar-vertical {
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-panel);
+  background: var(--al-surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--al-ink);
+  font-family: var(--al-body);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-vertHeader {
+  padding: 6px 4px 14px;
+  border-bottom: 1px solid var(--al-border-soft);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-vertTitle {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.36rem;
+  line-height: 1.28;
+  padding-block: 2px;
+  color: var(--al-ink);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-vertSubtitle {
+  font-size: 0.74rem;
+  color: var(--al-ink-mute);
+  opacity: 1;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-groupTitle {
+  padding: 10px 10px 6px;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-vertList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-vertItem .v-nav-btn {
+  width: 100%;
+  justify-content: flex-start;
+  height: var(--al-control);
+  padding: 0 12px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-vertItem .v-nav-btn:hover {
+  background: var(--al-surface-2);
+  border-color: var(--al-border-soft);
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-vertItem.is-active .v-nav-btn {
+  background: var(--al-bone);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--al-bone-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-nav-vertItem .v-nav-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-root,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-shell {
+  --vs-bg: transparent;
+  --vs-text: var(--al-ink);
+  --vs-muted: var(--al-ink-mute);
+  --vs-radius-lg: 0;
+  --vs-radius-md: var(--al-radius-row);
+  --vs-radius-sm: var(--al-radius-control);
+  --vs-shadow-soft: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: transparent;
+  color: var(--al-ink);
+  font-family: var(--al-body);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-right-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--al-border-soft);
+  background: var(--al-glass);
+  backdrop-filter: var(--al-blur-glass);
+  -webkit-backdrop-filter: var(--al-blur-glass);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-section-title {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.36rem;
+  line-height: 1.28;
+  padding-block: 2px;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-section-meta {
+  font-size: 0.74rem;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-content {
+  padding: 16px 18px 28px;
+  gap: 14px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-group {
+  padding: 16px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-group.is-profile-editor {
+  border-color: rgba(217, 111, 104, 0.22);
+  box-shadow: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-group-title {
+  font-family: var(--al-display);
+  font-style: normal;
+  font-weight: 380;
+  font-size: 1.2rem;
+  line-height: 1.28;
+  padding-block: 2px;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-group-description {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-field {
+  padding: 12px;
+  border: 1px solid var(--al-border-soft);
+  border-radius: var(--al-radius-card);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-field-label {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--al-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-field-desc {
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--al-ink-mute);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-input,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-select,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-field-text,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-profEdit-control .vs-input {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-control);
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.95rem;
+  box-shadow: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-input:focus,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-select:focus,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-field-text:focus {
+  outline: none;
+  border-color: rgba(217, 111, 104, 0.55);
+  box-shadow: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-toggle,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-field input[type="checkbox"] {
+  accent-color: var(--al-accent);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-btn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-back,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-profEdit-fileBtn,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-drawer-trigger {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-pill);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--al-ink);
+  font-family: var(--al-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color var(--al-dur-fast) ease, border-color var(--al-dur-fast) ease;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-btn:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-back:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-profEdit-fileBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-btn:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-btn:focus-visible,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-back:focus-visible {
+  outline: 2px solid var(--al-accent-ring);
+  outline-offset: 2px;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-btn.primary,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-btn.is-primary,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-btn[data-variant="primary"] {
+  border-color: transparent;
+  background: var(--al-bone);
+  color: var(--al-bone-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-btn.primary:hover,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-btn.is-primary:hover {
+  background: #fff6ea;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-profEdit-mediaCard,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-profCard {
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-row);
+  background: var(--al-card);
+  box-shadow: none;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-profCard {
+  border-color: rgba(217, 111, 104, 0.25);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-profEdit-error {
+  border-color: rgba(214, 70, 70, 0.42);
+  background: rgba(214, 70, 70, 0.10);
+  color: #ffe3d8;
+}
+
+/* ------------------------------------------------------------------ 17 */
+/* Corrections found in the first rendered pass. */
+
+/* The bone Post chip inherits a white stroke from the icon component. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-right .af-btn.af-btnPost svg,
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-right .af-btn[title="Post"] svg {
+  color: var(--al-bone-ink);
+  stroke: var(--al-bone-ink);
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .af-btn.is-on svg {
+  color: var(--al-accent-ink);
+  stroke: var(--al-accent-ink);
+}
+
+/* Post Focus: the three-column stage used to be chosen by viewport width,
+ * so a 1440px desktop (centre region ≈ 680px) squeezed the post itself to a
+ * 14px sliver between two fixed side panels. The stage now sizes by its own
+ * container: one column, then media-above/two-panels-below, then the full
+ * three-column stage only when there is room for it. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-scroll {
+  container-type: inline-size;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-grid {
+  height: auto;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "center"
+    "left"
+    "right";
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-left { grid-area: left; }
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-center { grid-area: center; }
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-right { grid-area: right; }
+
+@container (min-width: 620px) {
+  :root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "center center"
+      "left right";
+  }
+}
+
+@container (min-width: 1000px) {
+  :root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-postFocus-grid {
+    height: 44.5rem;
+    grid-template-columns: 280px minmax(0, 1fr) 320px;
+    grid-template-areas: "left center right";
+  }
+}
+
+/* Settings copy: group titles are display, not shouted; row labels are body. */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-group-title {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .vs-field-label {
+  font-family: var(--al-body);
+}
+
+/* Empty-room CTA pair: one primary (bone), one secondary (glass). */
+:root[data-rora-desktop] .rora-verse-runtime[data-aesthetic-large] .verse-surface .v-channel-empty-action + .v-channel-empty-action {
+  border: 1px solid var(--al-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--al-ink);
+}

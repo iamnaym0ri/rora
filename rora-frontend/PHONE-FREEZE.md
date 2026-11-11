@@ -8,6 +8,17 @@
 
 This is enforced by checks, not by convention.
 
+**Narrow tablet exception approved by the owner, 10 Nov 2026:** the Aesthetic
+website feed may use varied-height two-column masonry on iPad/tablet. This is an
+isolated presentation wrapper in `src/tablet/aesthetic/`, sharing its layout
+helper with desktop through `src/largeScreen/aesthetic/`. It uses the same
+compile-time exclusions and an additional runtime phone-device guard in
+`Verse.jsx` (phone UA, touch-screen short side, and viewport width). Phone
+landscape and phones requesting a desktop site remain excluded. Other tablet
+sections, including the single-post viewer, retain their current presentation.
+The frozen reference and the existing checks are unchanged; the runtime tests
+also assert that neither new module directory is requested by phones.
+
 ## The zones
 
 | Zone | Who sees it | Status |
