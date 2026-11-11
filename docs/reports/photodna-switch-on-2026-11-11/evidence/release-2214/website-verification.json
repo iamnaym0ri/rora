@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-11T23:35:30.939Z",
+  "sha": "7a271b77cf3fdc7a81027454c4b3f5e566328237",
+  "deploymentId": "dpl_CZgL82KVnSjYMSnLJKHDEvDfKbmg",
+  "state": "READY",
+  "environmentUnchanged": true,
+  "hosts": [
+    {
+      "host": "rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-W0k87Sos.js",
+      "deploymentId": "dpl_CZgL82KVnSjYMSnLJKHDEvDfKbmg"
+    },
+    {
+      "host": "www.rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-W0k87Sos.js",
+      "deploymentId": "dpl_CZgL82KVnSjYMSnLJKHDEvDfKbmg"
+    },
+    {
+      "host": "app.rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-W0k87Sos.js",
+      "deploymentId": "dpl_CZgL82KVnSjYMSnLJKHDEvDfKbmg"
+    }
+  ],
+  "associations": [
+    {
+      "host": "rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    }
+  ],
+  "pages": [
+    {
+      "route": "/main/feed",
+      "status": 200
+    },
+    {
+      "route": "/main/verses",
+      "status": 200
+    },
+    {
+      "route": "/privacy",
+      "status": 200
+    },
+    {
+      "route": "/terms",
+      "status": 200
+    },
+    {
+      "route": "/legal/upcoming",
+      "status": 200
+    },
+    {
+      "route": "/login",
+      "status": 200
+    }
+  ],
+  "markers": {
+    "newSlogan": true,
+    "oldSloganGone": true,
+    "servedNoticeRenderer": true
+  }
+}

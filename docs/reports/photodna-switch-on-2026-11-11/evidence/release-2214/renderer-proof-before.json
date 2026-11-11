@@ -1,0 +1,78 @@
+{
+  "at": "2026-11-11T23:28:33.120Z",
+  "pass": false,
+  "results": [
+    {
+      "case": "desktop",
+      "page": "current",
+      "servedNotice": true,
+      "catalogCalls": 1,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "desktop",
+      "page": "r11",
+      "servedNotice": true,
+      "catalogCalls": 1,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "desktop",
+      "page": "current",
+      "servedNotice": false,
+      "catalogCalls": 1,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "desktop",
+      "page": "r11",
+      "servedNotice": false,
+      "catalogCalls": 1,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "phone",
+      "page": "current",
+      "servedNotice": true,
+      "catalogCalls": 1,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "phone",
+      "page": "r11",
+      "servedNotice": true,
+      "catalogCalls": 1,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "phone",
+      "page": "current",
+      "servedNotice": false,
+      "catalogCalls": 1,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "phone",
+      "page": "r11",
+      "servedNotice": false,
+      "catalogCalls": 1,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    }
+  ]
+}

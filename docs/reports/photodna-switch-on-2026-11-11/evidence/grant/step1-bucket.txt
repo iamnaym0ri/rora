@@ -1,0 +1,20 @@
+BEGIN
+        id        | public 
+------------------+--------
+ photodna-runtime | f
+(1 row)
+
+         name          | size_bytes 
+-----------------------+------------
+ hasher.mjs            |       8174
+ photoDnaEdgeHash.js   |      16149
+ photoDnaEdgeHash.wasm |      29908
+ selfcheck.jpg         |       8902
+(4 rows)
+
+ objects | expected_names 
+---------+----------------
+       4 |              4
+(1 row)
+
+ROLLBACK

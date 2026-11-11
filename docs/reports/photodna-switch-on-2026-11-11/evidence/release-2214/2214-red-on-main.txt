@@ -1,0 +1,18 @@
+✔ round 2.2.6 catalog shows the current deletion and public-edge notices without activation (69.962647ms)
+✔ applicable notice follows Overview as one normal section for contents and anchor rendering (17.215268ms)
+✔ absent notices and the Terms reader retain their original sections (11.585081ms)
+✔ switching current privacy retires the interim notice without editing or activating a document (6.950182ms)
+✔ multiple applicable notices preserve order; missing applicability is excluded (4.934825ms)
+✖ 2.2.14: an API-served notice the bundle lacks follows the bundled notices, after one request (9.718931ms)
+✔ 2.2.14: PhotoDNA off (no such notice served) or no answer at all adds nothing (10.676236ms)
+✖ 2.2.14: a served notice never replaces a bundled one; malformed, oversized and stray entries are dropped (2.626695ms)
+✔ upcoming privacy carries applicable interim corrections after Overview without changing its document (86.915265ms)
+✔ wrong kind and wrong version notices do not enter the upcoming reader (41.974021ms)
+✔ round 2.2.6 upcoming reader shows the edge notice and retires the old deletion correction (23.475833ms)
+✖ 2.2.14: the r11 reader shows an API-served notice that applies to r11, after the bundled corrections (23.851117ms)
+ℹ pass 9
+ℹ fail 3
+✖ failing tests:
+✖ 2.2.14: an API-served notice the bundle lacks follows the bundled notices, after one request (9.718931ms)
+✖ 2.2.14: a served notice never replaces a bundled one; malformed, oversized and stray entries are dropped (2.626695ms)
+✖ 2.2.14: the r11 reader shows an API-served notice that applies to r11, after the bundled corrections (23.851117ms)

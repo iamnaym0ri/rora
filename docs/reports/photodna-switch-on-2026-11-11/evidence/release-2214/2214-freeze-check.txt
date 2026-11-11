@@ -1,0 +1,399 @@
+# phone:freeze-check on main candidate 727caec259b3932483d181507c4bd6d111434c0a, 2026-11-11T23:03:07Z
+
+> rora-frontend@0.0.0 phone:freeze-check
+> node scripts/mobile/phoneFreeze.mjs check
+
+Error:   Failed to scan for dependencies from entries:
+  main-wt/rora-frontend/channel-hub-layouts-harness.html
+main-wt/rora-frontend/channel-hub-setup-harness.html
+main-wt/rora-frontend/command-execution-harness.html
+main-wt/rora-frontend/designStudioHarness.html
+main-wt/rora-frontend/index.html
+main-wt/rora-frontend/operational-telemetry-harness.html
+main-wt/rora-frontend/profile-harness.html
+main-wt/rora-frontend/share-sheet-invite-harness.html
+main-wt/rora-frontend/switchboard-composer-harness.html
+main-wt/rora-frontend/switchboard-context-harness.html
+main-wt/rora-frontend/switchboard-harness.html
+main-wt/rora-frontend/switchboard-integration-harness.html
+main-wt/rora-frontend/vc-room-harness.html
+main-wt/rora-frontend/tests/fixtures/batch4-report-overview.html
+main-wt/rora-frontend/tests/fixtures/batch5-comments.html
+main-wt/rora-frontend/tests/fixtures/batch5-links.html
+main-wt/rora-frontend/tests/fixtures/batch5-media-sections.html
+main-wt/rora-frontend/tests/fixtures/batch5-owner-extras.html
+main-wt/rora-frontend/tests/fixtures/batch5-post-chrome.html
+main-wt/rora-frontend/tests/fixtures/batch5-release-fix.html
+main-wt/rora-frontend/tests/fixtures/batch5-round2-cards.html
+main-wt/rora-frontend/tests/fixtures/batch5-round2-engagement.html
+main-wt/rora-frontend/tests/fixtures/batch5-round2-labels.html
+main-wt/rora-frontend/tests/fixtures/batch5-round2-links.html
+main-wt/rora-frontend/tests/fixtures/batch5-round2-share.html
+main-wt/rora-frontend/tests/fixtures/batch5-round3-cards.html
+main-wt/rora-frontend/tests/fixtures/batch5-round3-contracts.html
+main-wt/rora-frontend/tests/fixtures/batch5-round3-overlays.html
+main-wt/rora-frontend/tests/fixtures/batch5-round3-saved.html
+main-wt/rora-frontend/tests/fixtures/batch5-share.html
+main-wt/rora-frontend/tests/fixtures/call-adapters.html
+main-wt/rora-frontend/tests/fixtures/call-audio-check.html
+main-wt/rora-frontend/tests/fixtures/call-ui-preview.html
+main-wt/rora-frontend/tests/fixtures/canonical-author.html
+main-wt/rora-frontend/tests/fixtures/focus-parity.html
+main-wt/rora-frontend/tests/fixtures/pexels228.html
+main-wt/rora-frontend/tests/fixtures/phase4-device.html
+main-wt/rora-frontend/tests/fixtures/phase6-recovery.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-age-recovery.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-auth.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-birthday.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-call-admission.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-call-report.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-channel-retry.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1-aesthetic.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1-desktop.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1-main-composer.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1-reader-visuals.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1-showcase.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs5.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs6-hub.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs6-native-post.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs6-observation.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs6-post-cp.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-cs6-post-view.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-f.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-grooming-report.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-held-chatblock.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-held-comments.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-held-hub.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-held-lookinto.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-held-messages.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-held-profile.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-held-verse.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-lookinto-channel-retry.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-minor-settings.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-native-retry.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-parent-link.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-parent-time.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-profile-refusal.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-reader-profile.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-release223.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-room-remove.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-security.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-settings-keyboard.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-settings-review.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-showcase.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-signin-region.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-signup-gates.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-update.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-verse-dm-retry.html
+main-wt/rora-frontend/tests/fixtures/platform-sweep-verse-report.html
+main-wt/rora-frontend/tests/fixtures/posting227.html
+main-wt/rora-frontend/tests/fixtures/service-notice.html
+main-wt/rora-frontend/tests/fixtures/sweep225-aesthetic.html
+main-wt/rora-frontend/tests/fixtures/sweep225-counts.html
+main-wt/rora-frontend/tests/fixtures/sweep225-entry.html
+main-wt/rora-frontend/tests/fixtures/sweep225-feed.html
+main-wt/rora-frontend/tests/fixtures/sweep225-images.html
+main-wt/rora-frontend/tests/fixtures/sweep225-island.html
+main-wt/rora-frontend/tests/fixtures/sweep225-keyboard.html
+main-wt/rora-frontend/tests/fixtures/sweep225-library-counts.html
+main-wt/rora-frontend/tests/fixtures/sweep225-main-images.html
+main-wt/rora-frontend/tests/fixtures/sweep225-main-profile.html
+main-wt/rora-frontend/tests/fixtures/sweep225-notices.html
+main-wt/rora-frontend/tests/fixtures/sweep225-overview.html
+main-wt/rora-frontend/tests/fixtures/sweep225-post-images.html
+main-wt/rora-frontend/tests/fixtures/sweep225-preview.html
+main-wt/rora-frontend/tests/fixtures/sweep225-profile-counts.html
+main-wt/rora-frontend/tests/fixtures/sweep225-room-composer.html
+main-wt/rora-frontend/tests/fixtures/sweep225-scroll.html
+main-wt/rora-frontend/tests/fixtures/sweep225-send.html
+main-wt/rora-frontend/tests/fixtures/sweep225-sharing.html
+main-wt/rora-frontend/tests/fixtures/sweep225-showcase.html
+main-wt/rora-frontend/tests/fixtures/sweep225-tracker.html
+main-wt/rora-frontend/tests/fixtures/sweep225-unread.html
+main-wt/rora-frontend/tests/fixtures/sweep225-verse-counts.html
+main-wt/rora-frontend/tests/fixtures/sweep225-work-images.html
+main-wt/rora-frontend/tests/fixtures/text-receipt.html
+main-wt/rora-frontend/tests/fixtures/verse-logs227.html
+
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+      1213 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+      1137 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+
+    src/main/engagement/VerseEngagementActions.jsx:1:29:
+      1 │ import { compactCount } from '../utils/verseCardData.js';
+        ╵                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+      1213 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+      1137 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+
+    src/blocks/features/showcase/useShowcaseRuntime.js:1:32:
+      1 │ ...andOperation from '../../../commands/pages/useCommandOperation.js';
+        ╵                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+      1213 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+      1137 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+
+    src/blocks/features/showcase/ShowcaseComposer.jsx:1:32:
+      1 │ ...rt { useDurableDraft } from '../../../platform/useDurableDraft.js';
+        ╵                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+      1213 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+      1137 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+
+    src/pages/VersePreviewPage.jsx:1:35:
+      1 │ ... { verseEntryIdentity } from "../verses/verseEntryPresentation.js";
+        ╵                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+      1213 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+      1137 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+
+    src/pages/VerseGenerateFlow.jsx:1:32:
+      1 │ ...t useCreatorSwipeBack from '../main/mobile/useCreatorSwipeBack.js';
+        ╵                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+      1213 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+      1137 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+
+    src/main/sections/ProfileSection.jsx:1:29:
+      1 │ ...ostImageGallery from '../../components/media/PostImageGallery.jsx';
+        ╵                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+      1213 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+      1137 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+
+    src/main/sections/FeedSection.jsx:1:153:
+      1 │ ...plyCountUpdates, countUpdateCurrent } from '../feed/postCounts.js';
+        ╵                                               ~~~~~~~~~~~~~~~~~~~~~~~
+
+
+    at failureErrorWithLog (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1463:15)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:924:25
+    at runOnEndCallbacks (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1303:45)
+    at buildResponseToResult (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:922:7)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:934:9
+    at new Promise (<anonymous>)
+    at requestCallbacks.on-end (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:933:54)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+PHONE UI FREEZE: PASS against release/2.2.14 (1dc0ed7ec087).
+  app        byte-identical: 152 files, 5e58ed03713dba67; native shells and locked dependencies unchanged
+  web-phone  byte-identical: 192 files, 859362d618d91010
+exit=0

@@ -1,0 +1,24 @@
+{
+ "at": "2026-11-11T22:56:48.141Z",
+ "status": 200,
+ "photodnaNotice": "absent",
+ "interimNoticeIds": [
+  "safety-checks-interim",
+  "release-2-interim",
+  "backups-interim",
+  "provider-gifs-privacy",
+  "provider-gifs-terms",
+  "deletion-interim",
+  "cloudflare-edge-check"
+ ],
+ "documentsDigest": "3e8a5a004fe846ac",
+ "current": {
+  "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+  "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+ },
+ "upcoming": {
+  "terms": "terms:2026-11-07.r10:061447ce159b0e4f",
+  "privacy": "privacy:2026-11-10.r11:d28d9ff3fd6170fe",
+  "effectiveDate": "2026-12-02"
+ }
+}

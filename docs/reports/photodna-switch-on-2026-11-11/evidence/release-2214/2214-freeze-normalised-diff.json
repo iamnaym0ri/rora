@@ -1,0 +1,20 @@
+{
+ "app": {
+  "referenceSideIsRecorded": true,
+  "referenceFiles": 152,
+  "newFiles": 152,
+  "renamedOnlyByHash": 56,
+  "contentDifferencesAfterNormalising": [
+   "changed assets/index-#.js"
+  ]
+ },
+ "web-phone": {
+  "referenceSideIsRecorded": true,
+  "referenceFiles": 192,
+  "newFiles": 192,
+  "renamedOnlyByHash": 57,
+  "contentDifferencesAfterNormalising": [
+   "changed assets/index-#.js"
+  ]
+ }
+}

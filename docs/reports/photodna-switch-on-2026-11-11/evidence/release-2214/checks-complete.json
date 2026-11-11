@@ -1,0 +1,28 @@
+{
+  "sha": "7a271b77cf3fdc7a81027454c4b3f5e566328237",
+  "tree": "0695d445d3842a39389f1e1393cd0013aaa4c3dd",
+  "passed": true,
+  "release": "2.2.14 (version 2.2.14, build 2214 via RORA_APP_VERSION/RORA_APP_BUILD at build time)",
+  "checks": {
+    "legalPageTests": "12/12 node:test (3 new RED on a1a0f674)",
+    "lint": "0 errors (2 react-refresh warnings on CurrentPolicy.jsx's exported hook)",
+    "legalIntegrity": "357 bindings, activationAllowed=false",
+    "freezeRecord": "release/2.2.14 (7a271b77): app 152 files 0fc8d6ecc29ef6d6; web-phone 192 files b8022027a76cfd9c",
+    "prePushHookOnMain": "main 5ea3dced (= this tree + phone-freeze.json): PHONE UI FREEZE PASS, PHONE UI GATE PASS",
+    "rendererDiff": "hash-normalised and unminified builds vs release/2.2.13 (renderer commit): entry chunk only, exactly the renderer",
+    "loginFits": "8/8 desktop and tablet sizes pass; the 3 phone sizes time out clicking a website control the phone login no longer has (not the slogan); the rest skipped on the owner's instruction",
+    "nativeOrBackendChanges": false
+  },
+  "logs": {
+    "2214-freeze-check-before-record.txt": "d6abda98148bc48754102986124cc37fa2d3bc0692bc45503fdbd102a8170444",
+    "2214-freeze-normalised-diff.json": "b97e092609518c4eb7718d2bcdbd5fcc35f398f3c3472f0bbf2043d11c0e58ca",
+    "2214-unminified-diff.txt": "2ccf5ba62707fb48119b0f7a05ccbbd64cbf357e8258e466b7c061c4be392db5",
+    "2214-freeze-check.txt": "3e26259d8e7e889d8d31ce3bf0244287858e35be95753a2110e66776a64fc8ed",
+    "2214-freeze-gate.txt": "55c4495fe3c7070b77b12da59455b4484a3362d070882d1fbc18a6696f5537d6",
+    "2214-freeze-record-final.txt": "051154e48a09caf6a241219a55235f2e209b286c6be6530bf317a8b501e447c7",
+    "2214-main-push-final.txt": "f3187e107ea7a3a17c286b73bbaa0da1d38ad516324a0fa56ff188506a934478",
+    "2214-red-on-main.txt": "ee7672ada38cd0e3e7ae8ec0f0528fc85b2df61e8e65b72c38e94ed8e3fe3246",
+    "2214-login-fits.txt": "952776647b3eded38d16eb9c2c86de124df6d2e062be8fb83f97ed7352c1f332"
+  },
+  "at": "2026-11-11T23:28:45.935126Z"
+}

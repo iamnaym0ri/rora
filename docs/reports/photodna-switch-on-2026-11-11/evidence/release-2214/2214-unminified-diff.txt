@@ -1,0 +1,70 @@
+===== app: 152 -> 152 files
+--- differs: assets/index-#.js
+    @@ -68317,0 +68318,22 @@
+    +const NOTICE_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
+    +function servedInterimNotices(served, bundled = catalog.interimNotices) {
+    +  if (!served || typeof served !== "object" || Array.isArray(served)) return [];
+    +  return Object.values(served).filter((item2) => item2 && typeof item2 === "object" && typeof item2.id === "string" && NOTICE_ID.test(item2.id) && !Object.hasOwn(bundled || {}, item2.id) && (item2.kind === "privacy" || 
+    +}
+    +let servedCache;
+    +function useServedInterimNotices() {
+    +  const [notices2, setNotices] = reactExports.useState(() => servedCache ?? []);
+    +  reactExports.useEffect(() => {
+    +    if (servedCache !== void 0) return void 0;
+    +    let live2 = true;
+    +    axios.get("/rora/main/legal/catalog").then(({ data }) => {
+    +      servedCache = servedInterimNotices(data == null ? void 0 : data.interimNotices);
+    +      if (live2) setNotices(servedCache);
+    +    }).catch(() => {
+    +    });
+    +    return () => {
+    +      live2 = false;
+    +    };
+    +  }, []);
+    +  return notices2;
+    +}
+    @@ -68320,0 +68343 @@
+    +  const served = useServedInterimNotices();
+    @@ -68326 +68349 @@
+    -  const interim = Object.values(catalog.interimNotices || {}).filter((item2) => item2.kind === kind && Array.isArray(item2.appliesTo) && item2.appliesTo.includes(doc.id)).map(({ id: id2, title, paragraphs }) => ({ id: i
+    +  const interim = [...Object.values(catalog.interimNotices || {}), ...served].filter((item2) => item2.kind === kind && Array.isArray(item2.appliesTo) && item2.appliesTo.includes(doc.id)).map(({ id: id2, title, paragraph
+    @@ -68926,0 +68950 @@
+    +  const served = useServedInterimNotices();
+    @@ -68947 +68971 @@
+    -    const notices2 = Object.values(catalog.interimNotices || {}).filter((item2) => {
+    +    const notices2 = [...Object.values(catalog.interimNotices || {}), ...served].filter((item2) => {
+===== web-phone: 190 -> 190 files
+--- differs: assets/index-#.js
+    @@ -67505,0 +67506,22 @@
+    +const NOTICE_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
+    +function servedInterimNotices(served, bundled2 = catalog.interimNotices) {
+    +  if (!served || typeof served !== "object" || Array.isArray(served)) return [];
+    +  return Object.values(served).filter((item2) => item2 && typeof item2 === "object" && typeof item2.id === "string" && NOTICE_ID.test(item2.id) && !Object.hasOwn(bundled2 || {}, item2.id) && (item2.kind === "privacy" ||
+    +}
+    +let servedCache;
+    +function useServedInterimNotices() {
+    +  const [notices2, setNotices] = reactExports.useState(() => servedCache ?? []);
+    +  reactExports.useEffect(() => {
+    +    if (servedCache !== void 0) return void 0;
+    +    let live2 = true;
+    +    axios.get("/rora/main/legal/catalog").then(({ data }) => {
+    +      servedCache = servedInterimNotices(data == null ? void 0 : data.interimNotices);
+    +      if (live2) setNotices(servedCache);
+    +    }).catch(() => {
+    +    });
+    +    return () => {
+    +      live2 = false;
+    +    };
+    +  }, []);
+    +  return notices2;
+    +}
+    @@ -67508,0 +67531 @@
+    +  const served = useServedInterimNotices();
+    @@ -67514 +67537 @@
+    -  const interim = Object.values(catalog.interimNotices || {}).filter((item2) => item2.kind === kind && Array.isArray(item2.appliesTo) && item2.appliesTo.includes(doc.id)).map(({ id: id2, title, paragraphs }) => ({ id: i
+    +  const interim = [...Object.values(catalog.interimNotices || {}), ...served].filter((item2) => item2.kind === kind && Array.isArray(item2.appliesTo) && item2.appliesTo.includes(doc.id)).map(({ id: id2, title, paragraph
+    @@ -68114,0 +68138 @@
+    +  const served = useServedInterimNotices();
+    @@ -68135 +68159 @@
+    -    const notices2 = Object.values(catalog.interimNotices || {}).filter((item2) => {
+    +    const notices2 = [...Object.values(catalog.interimNotices || {}), ...served].filter((item2) => {

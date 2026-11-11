@@ -1,0 +1,94 @@
+{
+  "at": "2026-11-11T23:36:25.734Z",
+  "pass": true,
+  "results": [
+    {
+      "case": "desktop",
+      "page": "current",
+      "servedNotice": true,
+      "catalogCalls": 2,
+      "abortedNonGet": 0,
+      "sectionPresent": true,
+      "active": true,
+      "title": "PhotoDNA",
+      "textExact": true,
+      "visible": true,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "desktop",
+      "page": "r11",
+      "servedNotice": true,
+      "catalogCalls": 2,
+      "abortedNonGet": 0,
+      "sectionPresent": true,
+      "active": true,
+      "title": "PhotoDNA",
+      "textExact": true,
+      "visible": true,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "desktop",
+      "page": "current",
+      "servedNotice": false,
+      "catalogCalls": 2,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "desktop",
+      "page": "r11",
+      "servedNotice": false,
+      "catalogCalls": 2,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "phone",
+      "page": "current",
+      "servedNotice": true,
+      "catalogCalls": 2,
+      "abortedNonGet": 0,
+      "sectionPresent": true,
+      "active": true,
+      "title": "PhotoDNA",
+      "textExact": true,
+      "visible": true,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "phone",
+      "page": "r11",
+      "servedNotice": true,
+      "catalogCalls": 2,
+      "abortedNonGet": 0,
+      "sectionPresent": true,
+      "active": true,
+      "title": "PhotoDNA",
+      "textExact": true,
+      "visible": true,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "phone",
+      "page": "current",
+      "servedNotice": false,
+      "catalogCalls": 2,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    },
+    {
+      "case": "phone",
+      "page": "r11",
+      "servedNotice": false,
+      "catalogCalls": 2,
+      "abortedNonGet": 0,
+      "sectionPresent": false,
+      "horizontalOverflow": false
+    }
+  ]
+}

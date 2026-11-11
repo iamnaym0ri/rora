@@ -212,6 +212,54 @@ Read with `tools/counts-since.sql`, counts only.
 
 No migration, worker, portal or web step exists to roll back.
 
+## Application receipt: owner decisions 11 Nov, grant P0–2, release 2.2.14
+
+**Owner decisions (11 Nov):**
+1. Notice text approved as written: title "PhotoDNA" and the licence sentence.
+2. The privacy pages show it everywhere, the phone apps included. This is an owner-approved exception to the phone freeze, limited to the renderer in `CurrentPolicy.jsx` and `UpcomingPolicy.jsx`.
+3. One web deploy.
+4. That commit is phone release 2.2.14.
+5. After 2 December: option (a), keep the interim notice on r11.
+6. Grant P0–2 run now, with PhotoDNA staying off. Read-only SQL runs on rora-data-vps inside the database container.
+7. The variables wait until the notice shows. Item 7 can't happen literally, because the API serves the notice only while the variables are set. **The owner chose to gate on the renderer** (below).
+
+Addendum (owner): the new slogan "Create a world for your world!" ships in 2.2.14. The owner asked for no full visual run.
+
+### API release 2.2.13a: grant P0–2 applied (rora-Server, owner present)
+
+| Step | Result |
+|---|---|
+| P0 | CI 10/10 on R′. 1 trigger (prod-pin). Active API `5d0efcf5-74b9-48ca-954d-39421ce236a0` on `c1e0562f`, canRollback=true. Variable fingerprint `a755d6576e30c409`. `PHOTODNA_*` names all false. `/health` ok on R, photodna `off`, holds 0. Notice absent |
+| 1. Bucket (metadata only) | Read inside `supabase-db` on rora-data-vps over SSH, as a read-only transaction, then rolled back. `photodna-runtime` has `public = f`. Exactly 4 objects: `hasher.mjs` 8,174 B, `photoDnaEdgeHash.js` 16,149 B, `photoDnaEdgeHash.wasm` 29,908 B, `selfcheck.jpg` 8,902 B. No object body, eTag or hash was read |
+| 2. Deploy | `rel.mjs deploy` → **`39ffb312-5ac7-4bdf-af20-a1f89f1d8e3f` SUCCESS on R′** (22:52:11 → 22:56:18Z). `/health` ok, deployedSha R′, photodna `off`, new `providers` block present (empty), holds 0. Notice absent; documents digest unchanged. Variables and unrelated services unchanged. Only R′ active |
+| 2. prod-pin | `fast-forward ok`, then a non-forced push `c1e0562f..e1b2692e → prod-pin` (22:57:02Z). Railway created no pin-triggered build in 8 minutes of observation. `39ffb312` stays the only active API, fingerprint and trigger unchanged |
+
+**Code rollback target:** `5d0efcf5-74b9-48ca-954d-39421ce236a0` (`c1e0562f`), retired but canRollback=true. **Only after the PhotoDNA variables are removed.**
+
+### Release 2.2.14 (phone release; client)
+
+| Item | Value |
+|---|---|
+| **Final 2.2.14 commit (build Android and iOS from this)** | **`7a271b77cf3fdc7a81027454c4b3f5e566328237`**, tag `release/2.2.14` |
+| Content | `1dc0ed7e`: the renderer of API-served interim notices (`CurrentPolicy.jsx`, `UpcomingPolicy.jsx`) and its tests. `7a271b77`: the slogan (`LoginLayout.jsx`, `LoginShowcase.jsx`, the visual spec) |
+| main | `5ea3dced` = `7a271b77` + the freeze re-record only (`phone-freeze.json`). The intermediate `727caec2` recorded `1dc0ed7e` |
+| Version | 2.2.14, build 2214. **No repo change is needed:** Android `build.gradle` and iOS `project.pbxproj` read `RORA_APP_VERSION` and `RORA_APP_BUILD` at build time, so the builders set `RORA_APP_VERSION=2.2.14 RORA_APP_BUILD=2214` |
+| Sealed bindings re-recorded (**for legal review**) | `CurrentPolicy.jsx` `ef4d35b2…→30165b6b…`; `UpcomingPolicy.jsx` `1a1849da…→25682566…`; `LoginLayout.jsx` `42c25672…→ff6b7284…`; `LoginShowcase.jsx` `be5a74be…→98d59bb4…`. Legal integrity 357/357, `activationAllowed=false` |
+| Tests | Legal pages `node:test` 12/12. The 3 new tests were RED on `a1a0f674`; the existing assertions are unchanged, and their harnesses got inert react/axios stand-ins. Lint: 0 errors (2 react-refresh warnings for the hook exported from `CurrentPolicy.jsx`). Login fits: 8/8 desktop and tablet sizes. The 3 phone sizes time out clicking a website control the phone login no longer has (not the slogan); no further visual runs, on the owner's instruction |
+| Freeze | Before the record, freeze-check listed only hash-renamed chunks. **Hash-normalised builds** (`freeze-build.mjs`, `freeze-diff.mjs`) against the recorded 2.2.13 reference (combined hashes match) differ only in `assets/index-#.js`. **Unminified** builds show that chunk differs by exactly the renderer (`release-2214/2214-unminified-diff.txt`). No native, dependency or other difference. Re-recorded: app 152 files `0fc8d6ecc29ef6d6`, web-phone 192 files `b8022027a76cfd9c`. The `main` pre-push hook: **PHONE UI FREEZE PASS and PHONE UI GATE PASS** |
+| Hosted CI on `7a271b77` | **10/10**: runs 43119667192, 43119667400, 43119667182 |
+| Website | **`dpl_CZgL82KVnSjYMSnLJKHDEvDfKbmg` READY** (23:35:23Z) from `7a271b77`, on all three hosts. Entry `index-W0k87Sos.js`. Production env unchanged, CSP unchanged, 6/6 association files unchanged, 6 routes 200. Markers: new slogan present, old one gone, renderer present. Rollback target: `dpl_9s2f8grQcGL1xqZgZb5QBJJjBpai` (`a1a0f674`) |
+
+**One-commit deviation (decided and disclosed).** `phone:freeze-record` records a reference to an existing commit, and the record must name the release commit, so it can't be inside that commit. The precedent is 2.2.13: R `c1e0562f`, then its record `b458e6d1`. So `main` carries each release commit plus a record commit marked `[skip ci]`. The `release/2.2.14` tag was first pushed at `1dc0ed7e`, then moved (forced) to `7a271b77` when the slogan addendum arrived. That was before anyone had built from it.
+
+**The step-3 gate (renderer, owner's choice), passed on the live site.** `renderer-proof.mjs` loads production JavaScript in Chromium. It answers the page's own GET `/rora/main/legal/catalog` with the real live response plus the notice exactly as R′ serves it, and aborts every non-GET request.
+- **Before the deploy:** the section is absent everywhere (`renderer-proof-before.json`).
+- **After the deploy:** `/privacy#photodna-hash-check` and the r11 reader both show the "PhotoDNA" section with the exact sentence, at desktop 1440×900 and phone 390×844, with no overflow. The control (the real response, PhotoDNA off) shows nothing.
+
+**Live state now:** the API serves no notice because PhotoDNA is off, so no page shows it. When the owner applies the three variables, the API serves it and every reader on 2.2.14 (the website now; the apps once installed) shows it on the next page load. The 2.2.13 apps still show nothing until they update.
+
+**Next (owner): grant step 3,** the three variables in ONE Apply, never Deploy. The session then runs step 4 (ready, holds, notice served) and step 6.
+
 ## The owner's decisions
 
 1. **Notice text:** the sentence (fixed by s.8) and the title "PhotoDNA". Approve or change.

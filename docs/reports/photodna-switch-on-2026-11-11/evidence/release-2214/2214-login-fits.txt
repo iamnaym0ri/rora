@@ -1,0 +1,19 @@
+  ✓   1 tests/visual/login-landing.spec.ts:23:3 › login landing fits 1920x1080 (6.3s)
+  ✓   2 tests/visual/login-landing.spec.ts:23:3 › login landing fits 1920x950 (6.0s)
+  ✓   3 tests/visual/login-landing.spec.ts:23:3 › login landing fits 1920x900 (5.9s)
+  ✓   4 tests/visual/login-landing.spec.ts:23:3 › login landing fits 2560x1080 (5.9s)
+  ✓   5 tests/visual/login-landing.spec.ts:23:3 › login landing fits 1366x768 (5.7s)
+  ✓   6 tests/visual/login-landing.spec.ts:23:3 › login landing fits 1280x720 (5.6s)
+  ✓   7 tests/visual/login-landing.spec.ts:23:3 › login landing fits 1024x768 (5.4s)
+  ✓   8 tests/visual/login-landing.spec.ts:23:3 › login landing fits 834x1194 (5.8s)
+  ✘   9 tests/visual/login-landing.spec.ts:23:3 › login landing fits 390x844 (2.0m)
+  ✘  10 tests/visual/login-landing.spec.ts:23:3 › login landing fits 375x667 (2.0m)
+  ✘  11 tests/visual/login-landing.spec.ts:23:3 › login landing fits 320x568 (2.0m)
+    Error: locator.click: Test timeout of 120000ms exceeded.
+    Error Context: test-results/login-landing-login-landing-fits-390x844/error-context.md
+    Error: locator.click: Test timeout of 120000ms exceeded.
+    Error Context: test-results/login-landing-login-landing-fits-375x667/error-context.md
+    Error: locator.click: Test timeout of 120000ms exceeded.
+    Error Context: test-results/login-landing-login-landing-fits-320x568/error-context.md
+  3 failed
+  8 passed (6.9m)
