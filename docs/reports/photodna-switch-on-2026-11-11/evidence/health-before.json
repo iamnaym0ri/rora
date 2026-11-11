@@ -1,0 +1,27 @@
+{
+ "at": "2026-11-11T22:19:05.985Z",
+ "status": 200,
+ "ok": "ok",
+ "deployedSha": "c1e0562f607591bb36cc0bd63363f01a8894f86e",
+ "knownContent": {
+  "state": "ready",
+  "reason": null,
+  "photodna": {
+   "provider": "photodna",
+   "enabled": false,
+   "state": "off"
+  },
+  "window": {
+   "scans": 0,
+   "successRate": null,
+   "p50Ms": null,
+   "p95Ms": null
+  },
+  "holds": {
+   "not_ready": 0,
+   "matcher_error": 0
+  },
+  "lastErrorReason": null,
+  "providers": null
+ }
+}

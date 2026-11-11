@@ -1,0 +1,9 @@
+# phone:freeze-check on release head e1b2692e9d918f646bf7556a4de80cdb9f6e73ba, 2026-11-11T22:12:15Z
+
+> rora-frontend@0.0.0 phone:freeze-check
+> node scripts/mobile/phoneFreeze.mjs check
+
+PHONE UI FREEZE: PASS against release/2.2.13 (c1e0562f6075).
+  app        byte-identical: 152 files, cacdad7a943aa6d5; native shells and locked dependencies unchanged
+  web-phone  byte-identical: 192 files, ee650808577419f7
+exit=0

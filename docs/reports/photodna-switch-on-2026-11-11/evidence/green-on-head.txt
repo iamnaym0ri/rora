@@ -1,0 +1,411 @@
+# GREEN on release head e1b2692e9d918f646bf7556a4de80cdb9f6e73ba, 2026-11-11T22:17:31Z: the two new suites + every known-content, child-safety and legal-catalog vitest suite (CI env: SUPABASE_URL closed port, fixture key)
+# files: tests/accountDeletionReview.test.mjs tests/appVersionGate.test.mjs tests/childSafetyL1Review.test.mjs tests/childSafetyCs1Parts.test.mjs tests/cs3ConversationPreservation.test.mjs tests/childSafetyL1Stage.test.mjs tests/childSafetyCs1PartsStore.test.mjs tests/childSafetyCs6VerdictCache.test.mjs tests/childSafetyL1LegalHoldGate.test.mjs tests/discordConnection.test.mjs tests/childSafetyCs6ForwardReuse.test.mjs tests/childSafetyR3Fence.test.mjs tests/cloudflareNotice.test.mjs tests/legalInterimNotices.test.mjs tests/cs6Prescreen.test.mjs tests/cs6ObjectFence.test.mjs tests/cs6Recheck.test.mjs tests/heldTextReconcile.test.mjs tests/childSafetyL1Chunk2.test.mjs tests/heldTextRelease.test.mjs tests/mainBatch4MainMessageAttachments.test.mjs tests/legalAuthBoundary.test.mjs tests/legalR11Correction.test.mjs tests/legalR10Correction.test.mjs tests/legalRelease.test.mjs tests/mainBatch4MessageStaging.test.mjs tests/mainBatch5ChildSafety.test.mjs tests/hubProviderGifStage.test.mjs tests/knownContentHealthReadiness.test.mjs tests/knownContentReuseReadiness.test.mjs tests/mainBatch5Reports.test.mjs tests/mainBatch4LookIntoMessageAttachments.test.mjs tests/modMediaSafetyDecisionGuard.test.mjs tests/modMediaSafetyHeldMedia.test.mjs tests/oauthAccountLink.test.mjs tests/photoDnaSwitchOn.test.mjs tests/photoDnaMatcher.test.mjs tests/ncmecReporter.test.mjs tests/photoDnaNotice.test.mjs tests/providerGifClearance.test.mjs tests/runtimeControlsRealtime.test.mjs tests/privilegeRouteContracts.test.mjs tests/signupStateGate.test.mjs tests/signupBirthday.test.mjs tests/reportReasonsContract.test.mjs tests/verseB6Q10ProfileMediaRefusal.test.mjs tests/riskPolicyRelease.test.mjs tests/signupCountryGate.test.mjs tests/signupAgeHoldRecovery.test.mjs tests/signupAgeHoldLegalRecovery.test.mjs tests/storeRevocationsRoute.test.mjs tests/takedownRequests.test.mjs tests/verseB6ReaderUploadRefusals.test.mjs tests/verseChildSafetyReportRouting.test.mjs 
+
+ RUN  v4.1.12 backend-logic
+
+[14:17:33.179] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:33.179] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:34.561] WARN: Scan parts not stored; the upload waits for a person instead
+    service: "rora-backend"
+    context: "knownContent.scanParts"
+    parentClass: "pdf"
+    parts: 2
+    code: "scan_part_upload_failed"
+[14:17:35.905] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 18
+    mime: [
+      "application/pdf"
+    ]
+    outcome: "admitted"
+    held: true
+[14:17:35.906] WARN: Scan parts not expanded; the file waits for a person
+    service: "rora-backend"
+    context: "media.admission.scanParts"
+[14:17:35.907] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 18
+    mime: [
+      "application/pdf"
+    ]
+    outcome: "admitted"
+    held: true
+[14:17:36.096] WARN: Scan parts not stored; the upload waits for a person instead
+    service: "rora-backend"
+    context: "knownContent.scanParts"
+    parentClass: "video"
+    parts: 1
+    code: "scan_part_upload_failed"
+[14:17:36.788] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:37.679] ERROR: Failed to read verses for support counts
+    service: "rora-backend"
+    context: "supportCounts"
+    err: {
+      "type": "TypeError",
+      "message": "__vite_ssr_import_0__.supabase.from(...).select(...).neq is not a function",
+      "frames": [
+        "at getSupportServiceCounts (supportCountsService.js:29:8)",
+        "at <anonymous> (supportServicesRouter.js:40:20)"
+      ]
+    }
+[14:17:37.760] WARN: Supervised time limits not refreshed; listed accounts keep their limit, others that may be supervised are refused until a refresh succeeds
+    service: "rora-backend"
+    context: "parentTimeLimit.refresh"
+[14:17:37.816] ERROR: completeRun failed
+    service: "rora-backend"
+    runId: 1
+    context: "opsRunLedger"
+    err: {
+      "type": "Error",
+      "message": "ops run update unavailable",
+      "frames": [
+        "at Query.execute (privilegeRouteContracts.test.mjs:134:39)",
+        "at Query.then (privilegeRouteContracts.test.mjs:159:19)"
+      ]
+    }
+[14:17:37.817] ERROR: failRun failed
+    service: "rora-backend"
+    runId: 1
+    context: "opsRunLedger"
+    err: {
+      "type": "Error",
+      "message": "ops run update unavailable",
+      "frames": [
+        "at Query.execute (privilegeRouteContracts.test.mjs:134:39)",
+        "at Query.then (privilegeRouteContracts.test.mjs:159:19)"
+      ]
+    }
+[14:17:38.084] INFO: Sessions revoked after user account action
+    service: "rora-backend"
+    userId: "123"
+    sessionsRevoked: 2
+    context: "ban"
+[14:17:38.091] INFO: Sessions revoked after user account action
+    service: "rora-backend"
+    userId: "123"
+    sessionsRevoked: 1
+    context: "suspend"
+[14:17:38.545] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:38.779] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:39.967] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:39.990] WARN: Google OAuth not configured - missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+    service: "rora-backend"
+[14:17:39.990] WARN: Discord OAuth not configured - missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET
+    service: "rora-backend"
+[14:17:39.990] WARN: Apple OAuth not configured - missing APPLE_CLIENT_ID / APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY (or APPLE_PRIVATE_KEY_PATH) / APPLE_CALLBACK_URL
+    service: "rora-backend"
+[14:17:40.029] INFO: Channel Hub attachment staged
+    service: "rora-backend"
+    outcome: "replayed"
+[14:17:40.029] INFO: Channel Hub attachment staging rejected
+    service: "rora-backend"
+    outcome: "rejected"
+    category: "external_media_unverified"
+[14:17:40.030] ERROR: Channel Hub attachment operation failed
+    service: "rora-backend"
+    outcome: "temporary_failure"
+[14:17:40.523] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:41.092] ERROR: TAKE IT DOWN alert failed; the notice is recorded and listed in the portal
+    service: "rora-backend"
+    reference: "TD-ECJTSGB7D6"
+    context: "takedownRequest.alert"
+    err: {
+      "type": "Error",
+      "message": "smtp down",
+      "frames": [
+        "at <anonymous> (takedownRequests.test.mjs:107:77)",
+        "at Mock (index.js:332:34)",
+        "at alertTakedownReceived (takedownRequestService.js:62:24)",
+        "at Module.submitTakedownRequest (takedownRequestService.js:113:13)",
+        "at <anonymous> (mainController.js:1561:20)"
+      ]
+    }
+[14:17:41.210] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:41.364] ERROR: TAKE IT DOWN alert still not accepted; retried next tick
+    service: "rora-backend"
+    reference: "TD-AAAAAAAAA1"
+    context: "takedownRequest.alertRetry"
+    err: {
+      "type": "Error",
+      "message": "route not configured",
+      "frames": [
+        "at alert (takedownRequests.test.mjs:474:155)",
+        "at retryTakedownAlerts (takedownRequestService.js:86:17)",
+        "at <anonymous> (takedownRequests.test.mjs:474:5)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[14:17:41.769] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:41.814] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:42.594] WARN: Prescreen not queued (the screening after Send is unchanged)
+    service: "rora-backend"
+    code: "57014"
+    context: "mediaPrescreen.enqueue"
+[14:17:42.958] WARN: Prescreen not queued (the screening after Send is unchanged)
+    service: "rora-backend"
+    context: "mediaPrescreen.enqueue"
+[14:17:42.964] WARN: Prescreen not queued (the screening after Send is unchanged)
+    service: "rora-backend"
+    code: "57014"
+    context: "mediaPrescreen.enqueue"
+[14:17:42.965] WARN: Prescreen not queued (the screening after Send is unchanged)
+    service: "rora-backend"
+    context: "mediaPrescreen.enqueue"
+[14:17:43.629] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:43.820] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:44.245] WARN: Re-check outcome not recorded; it is claimed again later
+    service: "rora-backend"
+    context: "mediaRecheck.finish"
+    code: "57014"
+[14:17:44.462] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[14:17:45.656] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "invalid_media_bytes",
+      "message": "This file could not be safely processed. Use a supported image or attachment.",
+      "frames": [
+        "at mediaError (mediaErrors.js:60:24)",
+        "at typedUploadRefusal (mediaErrors.js:112:12)",
+        "at stageUpload (stagedMediaUpload.js:89:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:53:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6148:22)",
+        "at Module.createAestheticPost (verseService.js:14583:15)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:212:22)"
+      ]
+    }
+[14:17:45.712] ERROR: Child-safety preservation failed; the content was not removed
+    service: "rora-backend"
+    reportId: "c5c5c5c5-0000-4000-8000-000000000001"
+    context: "privilegeRouter.decide.childSafety"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "message": "canceling statement due to statement timeout",
+      "frames": []
+    }
+[14:17:45.778] ERROR: Child-safety preservation failed; the content was not removed
+    service: "rora-backend"
+    reportId: "c5c5c5c5-0000-4000-8000-000000000002"
+    context: "privilegeRouter.decide.childSafety"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "message": "canceling statement due to statement timeout",
+      "frames": []
+    }
+[14:17:45.842] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "invalid_media_bytes",
+      "message": "This file could not be safely processed. Use a supported image or attachment.",
+      "frames": [
+        "at invalid (uploadBytes.js:6:33)",
+        "at ChildProcess.<anonymous> (uploadBytes.js:21:91)"
+      ]
+    }
+[14:17:46.038] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "invalid_media_bytes",
+      "message": "This file could not be safely processed. Use a supported image or attachment.",
+      "frames": [
+        "at mediaError (mediaErrors.js:60:24)",
+        "at typedUploadRefusal (mediaErrors.js:112:12)",
+        "at stageUpload (stagedMediaUpload.js:89:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:53:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6148:22)",
+        "at Module.createAestheticPost (verseService.js:14583:15)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:243:22)"
+      ]
+    }
+[14:17:46.045] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "invalid_media_bytes",
+      "message": "This file could not be safely processed. Use a supported image or attachment.",
+      "frames": [
+        "at mediaError (mediaErrors.js:60:24)",
+        "at typedUploadRefusal (mediaErrors.js:112:12)",
+        "at stageUpload (stagedMediaUpload.js:89:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:53:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6148:22)",
+        "at Module.createAestheticPost (verseService.js:14583:15)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:250:22)"
+      ]
+    }
+[14:17:46.048] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "invalid_media_bytes",
+      "message": "This file could not be safely processed. Use a supported image or attachment.",
+      "frames": [
+        "at mediaError (mediaErrors.js:60:24)",
+        "at typedUploadRefusal (mediaErrors.js:112:12)",
+        "at stageUpload (stagedMediaUpload.js:89:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:53:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6148:22)",
+        "at Module.createAestheticPost (verseService.js:14583:15)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:256:22)"
+      ]
+    }
+[14:17:46.269] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:46.528] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[14:17:46.551] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:46.731] ERROR: Durable media purge needs retry
+    service: "rora-backend"
+    code: "media_invalidation_pending"
+[14:17:46.843] ERROR: Report reason rejected by content_reports CHECK
+    service: "rora-backend"
+    reasonCode: "hate_speech"
+    context: "moderation.createReport"
+    err: {
+      "type": "Error",
+      "code": "23514",
+      "message": "violates check constraint",
+      "frames": []
+    }
+[14:17:46.987] WARN: Emergency state lookup failed; database circuit opened
+    service: "rora-backend"
+    context: "emergencyState"
+    retryAfterMs: 5000
+    hasLastKnownState: false
+    err: {
+      "type": "EmergencyStateLookupError",
+      "code": "PGRST_TIMEOUT",
+      "message": "database did not respond",
+      "frames": []
+    }
+[14:17:47.197] ERROR: Child-safety case lookup failed; refusing the decision
+    service: "rora-backend"
+    context: "moderationDecisionGuard.cases"
+    err: {
+      "type": "Error",
+      "message": "cases unavailable",
+      "frames": [
+        "at Query.execute (modMediaSafetyDecisionGuard.test.mjs:46:64)",
+        "at Query.then (modMediaSafetyDecisionGuard.test.mjs:53:41)"
+      ]
+    }
+[14:17:47.271] WARN: Human media decision function unavailable; applying the stricter decision directly
+    service: "rora-backend"
+    subjectType: "verse_dm_message"
+    action: "remove"
+    context: "privilegeRouter.admissionDecision"
+[14:17:47.290] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:47.342] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:47.523] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[14:17:47.957] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[14:17:48.549] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:17:48.618] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+
+ Test Files  54 passed (54)
+      Tests  822 passed (822)
+   Start at  14:17:31
+   Duration  17.12s (transform 22.55s, setup 960ms, import 66.23s, tests 38.02s, environment 9ms)
+

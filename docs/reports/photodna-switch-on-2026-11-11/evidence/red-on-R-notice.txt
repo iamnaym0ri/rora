@@ -1,0 +1,26 @@
+# RED on R c1e0562f for Part 2 (no notice module, legalConsentService unchanged), 2026-11-11T22:09:52Z
+
+ RUN  v4.1.12 backend-logic
+
+ ❯ tests/photoDnaNotice.test.mjs (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/photoDnaNotice.test.mjs [ tests/photoDnaNotice.test.mjs ]
+Error: Cannot find module '/mediaArch/knownContent/photoDnaNotice.js' imported from backend-logic/tests/photoDnaNotice.test.mjs
+ ❯ tests/photoDnaNotice.test.mjs:12:16
+     10| vi.mock("../shared/logger.js", () => ({ logger: { info() {}, warn() {}…
+     11|
+     12| const notice = await import("../mediaArch/knownContent/photoDnaNotice.…
+       |                ^
+     13| const catalog = JSON.parse(fs.readFileSync(new URL("../../shared/legal…
+     14|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  14:09:53
+   Duration  221ms (transform 54ms, setup 44ms, import 0ms, tests 0ms, environment 0ms)
+

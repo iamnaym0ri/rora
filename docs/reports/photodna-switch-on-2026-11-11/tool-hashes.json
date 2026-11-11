@@ -1,0 +1,17 @@
+{
+ "tools": [
+  {
+   "tool": "tools/bucket-metadata.sql",
+   "sha256": "9f309efee9a92c7c935c2731d0b0a583154caa4b9f28e155c3d602209a9de01b"
+  },
+  {
+   "tool": "tools/counts-since.sql",
+   "sha256": "a014a4b7ccf8f8aee9d1798fb44f8b21b0524a6c6753676b603da7981abc136a"
+  },
+  {
+   "tool": "tools/switch-on-read.mjs",
+   "sha256": "3a73717fcdac943df16f5cadcade6f3a903a97a752b2087d9adbe668a5e16b59"
+  }
+ ],
+ "note": "read-only; written for the PhotoDNA switch-on grant; none has written to production"
+}

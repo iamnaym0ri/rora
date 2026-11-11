@@ -1,0 +1,223 @@
+# RED on R c1e0562f (matcher, stage and health unmodified; only the new test file added)
+# 2026-11-11T22:06:35Z
+
+ RUN  v4.1.12 backend-logic
+
+ ❯ tests/photoDnaSwitchOn.test.mjs (12 tests | 9 failed) 243ms
+   × Part 1: an image the hasher cannot hash answers no_match with reason photodna_not_hashable, and nothing is sent 38ms
+   × Part 1: a mixed batch (one not hashable, one normal) sends exactly one hash in one request 13ms
+   × Part 1: admission and the clearance cache accept a no_match that carries a reason (Arachnid decides) 19ms
+   × Part 1b: two hashes where only the border-removed one matches → match, recording which hash matched 14ms
+   × Part 1b: batches count every hash (≤ 5 per request) and split only between images 14ms
+   × Part 1b: each image's answer — any match wins (and records every matching hash), else any error holds, else no_match 19ms
+   × Part 1b: an edgeHashes answer that is not one or two valid hashes is a hash failure (the upload holds) 14ms
+   × Part 1b: the self-check stays on the whole-image hash; not-hashable still wins before any request 11ms
+   × health: each provider's batch latency window, errors by reason and abstentions (no match counts) 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/photoDnaSwitchOn.test.mjs > Part 1: an image the hasher cannot hash answers no_match with reason photodna_not_hashable, and nothing is sent
+AssertionError: expected { status: 'error', …(5) } to match object { status: 'no_match', …(4) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "attempts": 0,
+    "matchRef": null,
+    "provider": "photodna",
+-   "reason": "photodna_not_hashable",
+-   "status": "no_match",
++   "reason": "hash_failed",
++   "status": "error",
+  }
+
+ ❯ tests/photoDnaSwitchOn.test.mjs:104:18
+    102|   expect(m.status()).toEqual({ state: "ready" });
+    103|   const answer = await m.match(tiny, { mime: "image/png", mediaClass: …
+    104|   expect(answer).toMatchObject({ status: MATCH_STATUS.NO_MATCH, provid…
+       |                  ^
+    105|   expect(work(calls)).toHaveLength(0);
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/photoDnaSwitchOn.test.mjs > Part 1: a mixed batch (one not hashable, one normal) sends exactly one hash in one request
+AssertionError: expected [ [ 'error', 'hash_failed' ], …(1) ] to deeply equal [ [ 'no_match', …(1) ], …(1) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    [
+-     "no_match",
+-     "photodna_not_hashable",
++     "error",
++     "hash_failed",
+    ],
+    [
+      "no_match",
+      null,
+    ],
+
+ ❯ tests/photoDnaSwitchOn.test.mjs:111:60
+    109|   const { m, calls } = await readyMatcher({ hasher: SINGLE });
+    110|   const answers = await m.matchMany([asImage(tiny), asImage(a)]);
+    111|   expect(answers.map((x) => [x.status, x.reason ?? null])).toEqual([[M…
+       |                                                            ^
+    112|   expect(work(calls).map((x) => x.body)).toEqual([[{ DataRepresentatio…
+    113| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/photoDnaSwitchOn.test.mjs > Part 1: admission and the clearance cache accept a no_match that carries a reason (Arachnid decides)
+Error: The upload could not be completed right now. Please retry.
+ ❯ mediaError shared/mediaErrors.js:60:24
+     58| export function mediaError(code, extra = {}) {
+     59|   if (!MEDIA_ERROR_STATUS[code]) throw new Error(`unknown media error …
+     60|   return Object.assign(new Error(MESSAGES[code]), { code, status: MEDI…
+       |                        ^
+     61| }
+     62|
+ ❯ knownContentHeld mediaArch/knownContent/admissionStage.js:55:10
+ ❯ Object.admit mediaArch/knownContent/admissionStage.js:342:13
+ ❯ tests/photoDnaSwitchOn.test.mjs:187:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/photoDnaSwitchOn.test.mjs > Part 1b: two hashes where only the border-removed one matches → match, recording which hash matched
+AssertionError: expected 'no_match' to be 'match' // Object.is equality
+
+Expected: "match"
+Received: "no_match"
+
+ ❯ tests/photoDnaSwitchOn.test.mjs:211:25
+    209|   const { m, calls } = await readyMatcher({ decide: (value) => (value …
+    210|   const answer = await m.match(a, { mime: "image/png", mediaClass: "im…
+    211|   expect(answer.status).toBe(MATCH_STATUS.MATCH);
+       |                         ^
+    212|   expect(answer.matchRef).toMatchObject({ matcher: "photodna", classif…
+    213|   expect(answer.matchRef.matches).toEqual([{ source: "Fixture", violat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/photoDnaSwitchOn.test.mjs > Part 1b: batches count every hash (≤ 5 per request) and split only between images
+AssertionError: expected [ 'no_match', 'no_match', …(4) ] to deeply equal [ 'no_match', 'no_match', …(4) ]
+
+- Expected
++ Received
+
+@@ -2,7 +2,7 @@
+    "no_match",
+    "no_match",
+    "no_match",
+    "no_match",
+    "no_match",
+-   "no_match",
++   "error",
+  ]
+
+ ❯ tests/photoDnaSwitchOn.test.mjs:228:40
+    226|   const items = [a, b, noBorder, c, d, tiny];
+    227|   const answers = await m.matchMany(items.map(asImage));
+    228|   expect(answers.map((x) => x.status)).toEqual(Array(6).fill(MATCH_STA…
+       |                                        ^
+    229|   expect(answers[5].reason).toBe("photodna_not_hashable");
+    230|   const sent = work(calls).map((x) => x.body.map((v) => v.Value));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/photoDnaSwitchOn.test.mjs > Part 1b: each image's answer — any match wins (and records every matching hash), else any error holds, else no_match
+AssertionError: expected { status: 'no_match', …(4) } to match object { status: 'error', …(2) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "matchRef": null,
+-   "reason": "status_3208",
+-   "status": "error",
++   "status": "no_match",
+  }
+
+ ❯ tests/photoDnaSwitchOn.test.mjs:252:14
+    250|   const { m } = await readyMatcher({ decide });
+    251|   const [ra, rb, rc] = await m.matchMany([a, b, c].map(asImage));
+    252|   expect(ra).toMatchObject({ status: MATCH_STATUS.ERROR, reason: "stat…
+       |              ^
+    253|   expect(rb.status).toBe(MATCH_STATUS.MATCH);
+    254|   expect(rb.matchRef).toMatchObject({ hash: "whole", matchedHashes: ["…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/photoDnaSwitchOn.test.mjs > Part 1b: an edgeHashes answer that is not one or two valid hashes is a hash failure (the upload holds)
+AssertionError: expected { status: 'match', …(4) } to match object { status: 'error', …(1) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "reason": "hash_failed",
+-   "status": "error",
++   "status": "match",
+  }
+
+ ❯ tests/photoDnaSwitchOn.test.mjs:274:20
+    272|     expect(m.status()).toEqual({ state: "ready" }); // the self-check …
+    273|     const answer = await m.match(a, { mime: "image/png", mediaClass: "…
+    274|     expect(answer).toMatchObject({ status: MATCH_STATUS.ERROR, reason:…
+       |                    ^
+    275|     expect(f.calls).toHaveLength(1);
+    276|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/photoDnaSwitchOn.test.mjs > Part 1b: the self-check stays on the whole-image hash; not-hashable still wins before any request
+AssertionError: expected { status: 'error', …(5) } to match object { status: 'no_match', …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "reason": "photodna_not_hashable",
+-   "status": "no_match",
++   "reason": "hash_failed",
++   "status": "error",
+  }
+
+ ❯ tests/photoDnaSwitchOn.test.mjs:282:77
+    280|   const { m, calls } = await readyMatcher();
+    281|   expect(calls[0].body).toEqual([{ DataRepresentation: "PreHashV2", Va…
+    282|   expect((await m.match(tiny, { mime: "image/png", mediaClass: "image"…
+       |                                                                             ^
+    283|   expect(work(calls)).toHaveLength(0);
+    284| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/photoDnaSwitchOn.test.mjs > health: each provider's batch latency window, errors by reason and abstentions (no match counts)
+Error: The upload could not be completed right now. Please retry.
+ ❯ mediaError shared/mediaErrors.js:60:24
+     58| export function mediaError(code, extra = {}) {
+     59|   if (!MEDIA_ERROR_STATUS[code]) throw new Error(`unknown media error …
+     60|   return Object.assign(new Error(MESSAGES[code]), { code, status: MEDI…
+       |                        ^
+     61| }
+     62|
+ ❯ knownContentHeld mediaArch/knownContent/admissionStage.js:55:10
+ ❯ Object.admit mediaArch/knownContent/admissionStage.js:342:13
+ ❯ tests/photoDnaSwitchOn.test.mjs:291:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 3 passed (12)
+   Start at  14:06:36
+   Duration  954ms (transform 364ms, setup 40ms, import 534ms, tests 243ms, environment 0ms)
+
