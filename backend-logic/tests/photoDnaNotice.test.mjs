@@ -1,0 +1,63 @@
+// PhotoDNA switch-on Part 2 (owner brief, 11 Nov 2026): the licence-bound public notice is served by the API's public
+// legal catalog ONLY while PhotoDNA is configured (all three variables set and valid). It is never in
+// shared/legal/catalog.json, which every client build bundles (the phone builds are frozen at 2.2.13).
+import { expect, test, vi } from "vitest";
+import crypto from "node:crypto";
+import fs from "node:fs";
+
+process.env.SUPABASE_URL ||= "http://127.0.0.1:9";
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= "fixture-key";
+vi.mock("../shared/logger.js", () => ({ logger: { info() {}, warn() {}, error() {}, debug() {} } }));
+
+const notice = await import("../mediaArch/knownContent/photoDnaNotice.js");
+const catalog = JSON.parse(fs.readFileSync(new URL("../../shared/legal/catalog.json", import.meta.url), "utf8"));
+
+// The sentence drafted in docs/reports/platform-sweep-2026-10/server/legal-226.md (Microsoft's licence, s.8), verbatim.
+const SENTENCE = "Rora uses PhotoDNA technology licensed by Microsoft at no cost. When an image is uploaded, only a non-reversible hash of it, never the image, is sent to Microsoft to check it against lists of known child sexual abuse material.";
+const ON = { PHOTODNA_SUBSCRIPTION_KEY: "fixture-key-never-shown", PHOTODNA_ENDPOINT: "https://photodna.example.invalid/photodna/v1.0",
+  PHOTODNA_RUNTIME_PINS: `hasher.mjs=${"a".repeat(64)},selfcheck.jpg=${"b".repeat(64)}` };
+
+test("the notice is exactly the licence-bound sentence, shaped like the catalog's interim notices", () => {
+  const n = notice.PHOTODNA_NOTICE;
+  expect(n.paragraphs).toEqual([SENTENCE]);
+  expect(n.sha256).toBe(crypto.createHash("sha256").update(n.paragraphs.join("\n\n"), "utf8").digest("hex"));
+  expect(n).toMatchObject({ id: "photodna-hash-check", kind: "privacy", acceptance: "none" });
+  expect(Object.keys(n).sort()).toEqual(Object.keys(catalog.interimNotices["cloudflare-edge-check"]).sort());
+  // The current policy (in force until 2 December) and r11 (in force from then; it does not name Microsoft).
+  expect(n.appliesTo).toEqual([catalog.current.privacy, catalog.upcoming.privacy]);
+  for (const id of n.appliesTo) expect(catalog.documents[id]?.kind).toBe("privacy");
+  // Nothing in a document or a bundled notice names Microsoft or PhotoDNA (the frozen builds stay as they are).
+  expect(JSON.stringify(catalog)).not.toMatch(/PhotoDNA|Microsoft/);
+});
+
+test("served only while PhotoDNA is configured: off, partial and malformed configurations serve nothing", () => {
+  expect(notice.conditionalInterimNotices({})).toEqual({});
+  expect(notice.conditionalInterimNotices({ PHOTODNA_SUBSCRIPTION_KEY: ON.PHOTODNA_SUBSCRIPTION_KEY, PHOTODNA_ENDPOINT: ON.PHOTODNA_ENDPOINT })).toEqual({});
+  expect(notice.conditionalInterimNotices({ ...ON, PHOTODNA_ENDPOINT: "http://photodna.example.invalid" })).toEqual({});
+  expect(notice.conditionalInterimNotices({ ...ON, PHOTODNA_RUNTIME_PINS: "broken" })).toEqual({});
+  expect(notice.conditionalInterimNotices(ON)).toEqual({ "photodna-hash-check": notice.PHOTODNA_NOTICE });
+  expect(JSON.stringify(notice.conditionalInterimNotices(ON))).not.toContain(ON.PHOTODNA_SUBSCRIPTION_KEY);
+});
+
+test("GET /rora/main/legal/catalog: the catalog's own notices always, the PhotoDNA notice only while configured", async () => {
+  vi.resetModules();
+  vi.doMock("../shared/db.js", () => ({ supabase: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }) } }));
+  const { getPublicLegalCatalog } = await import("../roraArch/services/legalConsentService.js");
+  const call = async (env) => {
+    const saved = Object.fromEntries(Object.keys(ON).map((k) => [k, process.env[k]]));
+    for (const k of Object.keys(ON)) { if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k]; }
+    let body = null;
+    const res = { set() { return res; }, json(b) { body = b; return res; } };
+    try { await getPublicLegalCatalog({}, res); } finally { for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
+    return body;
+  };
+  const off = await call({});
+  expect(off.interimNotices).toEqual(catalog.interimNotices);
+  expect(off.documents).toEqual(catalog.documents);
+  const on = await call(ON);
+  expect(on.interimNotices).toEqual({ ...catalog.interimNotices, "photodna-hash-check": notice.PHOTODNA_NOTICE });
+  expect(on.documents).toEqual(catalog.documents);
+  expect(on.current).toEqual(catalog.current);
+  expect(JSON.stringify(on)).not.toContain(ON.PHOTODNA_SUBSCRIPTION_KEY);
+  vi.doUnmock("../shared/db.js");
+});

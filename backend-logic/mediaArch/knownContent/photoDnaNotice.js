@@ -1,0 +1,54 @@
+// PHOTODNA PUBLIC NOTICE (PhotoDNA switch-on Part 2, owner brief 11 Nov 2026)
+// ============================================================================
+// Wording: Microsoft's licence (s.8) limits it to the sentence drafted in
+// docs/reports/platform-sweep-2026-10/server/legal-226.md, and this is that sentence, verbatim. The title only names
+// the technology. The owner approves the final text.
+//
+// Served ONLY while PhotoDNA is configured (photoDnaConfig(env).state === "configured": all three PHOTODNA_* variables
+// set and valid), by the API's public legal catalog (GET /rora/main/legal/catalog → interimNotices). The owner's one
+// variable apply therefore turns the scanning and this notice on together, and removing the variables (one apply)
+// takes both away.
+//
+// It is deliberately NOT in shared/legal/catalog.json: every client build bundles that file, including the phone app
+// and the phone/tablet website, which are frozen byte for byte at 2.2.13 (rora-frontend/PHONE-FREEZE.md). The frozen
+// legal pages render only the bundled notices, so showing this one on a page needs an owner-approved client change
+// (see docs/reports/photodna-switch-on-2026-11-11.md, Part 2).
+//
+// After 2 December: it lists r11 as well, the Privacy Policy in force from then (r11 does not name Microsoft), so it
+// stays served with r11 for as long as PhotoDNA is configured, until a later version includes a provider line.
+import crypto from "node:crypto";
+import { photoDnaConfig } from "./matchers/photoDna.js";
+
+export const PHOTODNA_NOTICE_ID = "photodna-hash-check";
+
+const PARAGRAPHS = Object.freeze([
+  "Rora uses PhotoDNA technology licensed by Microsoft at no cost. When an image is uploaded, only a non-reversible hash of it, never the image, is sent to Microsoft to check it against lists of known child sexual abuse material.",
+]);
+
+export const PHOTODNA_NOTICE = Object.freeze({
+  id: PHOTODNA_NOTICE_ID,
+  kind: "privacy",
+  appliesTo: Object.freeze([
+    "privacy:2026-09-05:067c5d437baa43d7", // the policy in force until 2 December 2026
+    "privacy:2026-11-10.r11:d28d9ff3fd6170fe", // the policy in force from 2 December 2026
+  ]),
+  title: "PhotoDNA",
+  paragraphs: PARAGRAPHS,
+  // Over the paragraphs joined by a blank line (UTF-8), as for the catalog's notices.
+  sha256: crypto.createHash("sha256").update(PARAGRAPHS.join("\n\n"), "utf8").digest("hex"),
+  source: "PhotoDNA switch-on (owner brief, 11 Nov 2026), Part 2: the licence-bound sentence of round 2.2.6 S-09 (legal-226.md), Microsoft's licence s.8. Final text: owner approval pending.",
+  acceptance: "none",
+  note: "An added notice, not a new version: no document id, hash or acceptance changes. Served by the API's public legal catalog only while PhotoDNA is configured (all three PHOTODNA_* variables set), so it switches on and off with the scanning. Not in shared/legal/catalog.json. sha256 is over the paragraphs joined by a blank line (UTF-8).",
+});
+
+/** The interim notices that depend on the runtime configuration: { "photodna-hash-check": … } or {}. */
+export function conditionalInterimNotices(env = process.env) {
+  return photoDnaConfig(env).state === "configured" ? { [PHOTODNA_NOTICE_ID]: PHOTODNA_NOTICE } : {};
+}
+
+/** The catalog's own notices, plus the conditional ones (which never replace a catalog notice). */
+export function publicInterimNotices(catalogNotices, env = process.env) {
+  const own = catalogNotices && typeof catalogNotices === "object" ? catalogNotices : {};
+  const added = Object.entries(conditionalInterimNotices(env)).filter(([id]) => !Object.hasOwn(own, id));
+  return { ...own, ...Object.fromEntries(added) };
+}

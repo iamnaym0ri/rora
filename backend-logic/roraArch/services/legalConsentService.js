@@ -9,6 +9,7 @@ import {
 } from "../contracts/legalPolicy.js";
 import { validateSessionUser } from "../contracts/sessionGuard.js";
 import { logger } from "../../shared/logger.js";
+import { publicInterimNotices } from "../../mediaArch/knownContent/photoDnaNotice.js";
 
 function clone(value) {
   if (!value || typeof value !== "object") return {};
@@ -133,7 +134,9 @@ export async function getPublicLegalCatalog(req, res) {
       publishedAt: notice.published_at, notifiedAt: notice.notified_at, effectiveDate: notice.effective_date,
     }
     : null;
-  res.set("Cache-Control", "no-store").json({ ...legalCatalog, upcoming });
+  // PhotoDNA switch-on (11 Nov 2026): a notice that holds only while a runtime configuration is set is added here,
+  // never to the bundled catalog (photoDnaNotice.js). The documents, their hashes and `current` are unchanged.
+  res.set("Cache-Control", "no-store").json({ ...legalCatalog, interimNotices: publicInterimNotices(legalCatalog.interimNotices), upcoming });
 }
 
 export async function getConsentStatus(req, res) {
