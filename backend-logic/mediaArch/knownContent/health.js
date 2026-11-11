@@ -31,6 +31,15 @@ export function createKnownContentHealth({ env = process.env, send = sendTransac
   // reports "holding" merely because no upload has arrived yet.
   let readiness = { ready: null, reason: "not_checked" };
   const notReady = [];
+  // PhotoDNA switch-on (11 Nov): each provider's own window, so its latency can be read next to the others' (the
+  // scan window above times the whole upload, every provider in parallel). Per provider: how long its answer for one
+  // batch of an upload took, its errors by reason and its abstentions (a no_match that carries a reason, e.g.
+  // photodna_not_hashable). Counts since the process started; never a match count.
+  const providers = new Map();
+  const countReason = (into, reason) => {
+    const key = /^[a-z0-9_.:-]{1,80}$/i.test(String(reason || "")) ? String(reason) : "unknown";
+    if (Object.keys(into).length < 50 || Object.hasOwn(into, key)) into[key] = (into[key] || 0) + 1;
+  };
 
   function raiseAlarm(firstLine) {
     if (now() < nextAlertAt) return;
@@ -67,6 +76,18 @@ export function createKnownContentHealth({ env = process.env, send = sendTransac
       else { lastErrorAt = at; lastErrorReason = reason; holds.matcher_error += 1; }
       maybeAlert();
     },
+    recordProviderBatch(provider, { latencyMs, answers = [] } = {}) {
+      const id = String(provider || "");
+      if (!/^[a-z0-9_.-]{2,40}$/.test(id)) return;
+      if (!providers.has(id)) providers.set(id, { latencies: [], errors: {}, abstained: {} });
+      const entry = providers.get(id);
+      entry.latencies.push(Number(latencyMs) || 0);
+      if (entry.latencies.length > WINDOW) entry.latencies.shift();
+      for (const answer of Array.isArray(answers) ? answers : []) {
+        if (answer?.status === "error") countReason(entry.errors, answer.reason);
+        else if (answer?.status === "no_match" && answer.reason) countReason(entry.abstained, answer.reason);
+      }
+    },
     // iMac review PS-SAFE-API-712: sustained "not ready" holds raise the same
     // owner alarm as sustained scan failures (reason only; no counts of matches).
     recordNotReady(reason) {
@@ -94,6 +115,11 @@ export function createKnownContentHealth({ env = process.env, send = sendTransac
         lastSuccessAt: lastSuccessAt ? new Date(lastSuccessAt).toISOString() : null,
         lastErrorAt: lastErrorAt ? new Date(lastErrorAt).toISOString() : null,
         lastErrorReason,
+        providers: Object.fromEntries([...providers].map(([id, entry]) => {
+          const sorted = [...entry.latencies].sort((a, b) => a - b);
+          return [id, { window: { batches: sorted.length, p50Ms: percentile(sorted, 0.5), p95Ms: percentile(sorted, 0.95) },
+            errors: { ...entry.errors }, abstained: { ...entry.abstained } }];
+        })),
       };
     },
   });

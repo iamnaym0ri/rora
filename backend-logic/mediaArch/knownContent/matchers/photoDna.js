@@ -41,6 +41,17 @@
 //   export default async function createHasher({ dir }) -> { edgeHash({ bytes, mime, decode }) -> base64 string }
 //   `bytes` is the original upload (or part), `decode()` returns { data, width, height, channels } (8-bit sRGB,
 //   no alpha, first frame) from Rora's own decoder.
+//   Optional (PhotoDNA switch-on, 11 Nov): edgeHashes({ bytes, mime, decode }) -> [whole] or [whole, borderRemoved].
+//   The library returns a second hash when it detects a border; a border added to known material can hide it from
+//   the whole-image hash. When present, every image is checked with all of its hashes, in ONE request (an image's
+//   hashes are never split; a request still never mixes uploads). Per image: any hash MATCH → match (matchRef.hash
+//   names the hash that decided, matchedHashes every hash that matched, and each flag carries its hash); otherwise
+//   any ERROR → error (the upload holds); otherwise no_match. An image with one hash answers exactly as in 2.2.13.
+//   The self-check always uses edgeHash (the whole-image hash).
+//   Not hashable (PhotoDNA switch-on Part 1): the library refuses very small and flat images by design, and the
+//   hasher then throws an Error whose `code` is exactly "photodna_not_hashable". PhotoDNA ABSTAINS for that item:
+//   no_match with reason "photodna_not_hashable", nothing sent to Microsoft, and Arachnid (which scans every image)
+//   decides. Every other hasher failure stays an error (the upload holds). A not-hashable self-check is a failure.
 import crypto from "node:crypto";
 import { promises as fsp } from "node:fs";
 import os from "node:os";
@@ -57,6 +68,10 @@ export const PHOTODNA_SELF_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 export const PHOTODNA_STATUS = Object.freeze({ OK: 3000 });
 /** The media classes PhotoDNA scans (still images). Videos and animated images stay on Arachnid only. */
 export const PHOTODNA_MEDIA_CLASSES = Object.freeze(new Set(["image"]));
+/** The hasher's code for an image the library refuses by design (very small or flat): PhotoDNA abstains. */
+export const PHOTODNA_NOT_HASHABLE = "photodna_not_hashable";
+/** edgeHashes answers [whole] or [whole, borderRemoved]; the roles are recorded on a match. */
+export const PHOTODNA_HASH_ROLES = Object.freeze(["whole", "border_removed"]);
 
 const RETRY_DELAYS_MS = Object.freeze([250, 750]);
 const MAX_RETRY_AFTER_MS = 2000;
@@ -153,6 +168,36 @@ export function interpretPhotoDnaResult(result, { trackingId = null } = {}) {
       trackingId: result.TrackingId == null ? (trackingId == null ? null : String(trackingId).slice(0, 200)) : String(result.TrackingId).slice(0, 200),
     },
   };
+}
+
+/**
+ * One image's answers, one per hash in PHOTODNA_HASH_ROLES order → that image's answer. Any match wins (a real match
+ * over the vendor's test class), then any error holds, then no_match. A single-hash image answers unchanged.
+ */
+export function combinePhotoDnaAnswers(answers) {
+  const list = Array.isArray(answers) ? answers : [];
+  if (!list.length) return { status: MATCH_STATUS.ERROR, reason: "hash_answer_missing" };
+  if (list.length === 1) return list[0] || { status: MATCH_STATUS.ERROR, reason: "hash_answer_missing" };
+  const matched = list.map((answer, i) => ({ answer, hash: PHOTODNA_HASH_ROLES[i] || `hash_${i}` }))
+    .filter(({ answer }) => answer?.status === MATCH_STATUS.MATCH && answer.matchRef && typeof answer.matchRef === "object");
+  if (matched.length) {
+    const lead = matched.find(({ answer }) => answer.matchRef.test !== true) || matched[0];
+    const test = matched.every(({ answer }) => answer.matchRef.test === true);
+    return {
+      status: MATCH_STATUS.MATCH,
+      matchRef: {
+        ...lead.answer.matchRef,
+        classification: test ? "test" : "photodna_match",
+        test,
+        hash: lead.hash,
+        matchedHashes: matched.map(({ hash }) => hash),
+        matches: matched.flatMap(({ answer, hash }) => (Array.isArray(answer.matchRef.matches) ? answer.matchRef.matches : []).map((m) => ({ ...m, hash }))).slice(0, 20),
+      },
+    };
+  }
+  const failed = list.find((answer) => answer?.status !== MATCH_STATUS.NO_MATCH);
+  if (failed) return { status: MATCH_STATUS.ERROR, reason: failed?.reason || "hash_answer_missing" };
+  return { status: MATCH_STATUS.NO_MATCH };
 }
 
 /** A whole MatchHash body for `count` hashes → one answer per hash, by position. Wrong shape → all error. */
@@ -334,6 +379,9 @@ export function createPhotoDnaMatcher({
     return { answers: values.map(() => ({ status: MATCH_STATUS.ERROR, reason: last })), attempts };
   }
 
+  const validHash = (value) => typeof value === "string" && value.length > 0 && value.length <= MAX_HASH_CHARS && BASE64.test(value);
+
+  /** The whole-image hash (the self-check's, and 2.2.13's only one). Any failure, not-hashable included → null. */
   async function edgeHash(item) {
     let value;
     try {
@@ -341,7 +389,25 @@ export function createPhotoDnaMatcher({
     } catch {
       return null;
     }
-    return typeof value === "string" && value.length > 0 && value.length <= MAX_HASH_CHARS && BASE64.test(value) ? value : null;
+    return validHash(value) ? value : null;
+  }
+
+  /**
+   * An upload's image → { values } (its 1 or 2 hashes, whole first), { notHashable: true } when the hasher throws
+   * exactly PHOTODNA_NOT_HASHABLE, or null for every other failure or a malformed answer.
+   */
+  async function imageHashes(item) {
+    const input = { bytes: item.bytes, mime: item.mime, decode: () => decode(item.bytes) };
+    let values;
+    try {
+      values = typeof runtime.hasher.edgeHashes === "function"
+        ? await runtime.hasher.edgeHashes(input)
+        : [await runtime.hasher.edgeHash(input)];
+    } catch (error) {
+      return error !== null && typeof error === "object" && error.code === PHOTODNA_NOT_HASHABLE ? { notHashable: true } : null;
+    }
+    if (!Array.isArray(values) || values.length < 1 || values.length > PHOTODNA_HASH_ROLES.length || !values.every(validHash)) return null;
+    return { values: [...values] };
   }
 
   async function selfCheck() {
@@ -399,15 +465,27 @@ export function createPhotoDnaMatcher({
     const hashed = [];
     await Promise.all(list.map(async (item, index) => {
       if (!Buffer.isBuffer(item?.bytes) || !item.bytes.length) { answers[index] = done({ status: MATCH_STATUS.ERROR, reason: "no_bytes" }); return; }
-      const value = await edgeHash(item);
-      if (!value) { answers[index] = done({ status: MATCH_STATUS.ERROR, reason: "hash_failed" }); return; }
-      hashed.push({ index, value });
+      const image = await imageHashes(item);
+      if (!image) { answers[index] = done({ status: MATCH_STATUS.ERROR, reason: "hash_failed" }); return; }
+      // Part 1: PhotoDNA abstains; nothing is sent for this item and Arachnid decides.
+      if (image.notHashable) { answers[index] = done({ status: MATCH_STATUS.NO_MATCH, reason: PHOTODNA_NOT_HASHABLE }); return; }
+      hashed.push({ index, values: image.values });
     }));
     hashed.sort((a, b) => a.index - b.index);
-    for (let i = 0; i < hashed.length; i += PHOTODNA_MAX_BATCH) {
-      const chunk = hashed.slice(i, i + PHOTODNA_MAX_BATCH);
-      const { answers: results, attempts } = await matchHashes(chunk.map((entry) => entry.value));
-      chunk.forEach((entry, k) => { answers[entry.index] = done(results[k], attempts); });
+    // Every hash counts toward the 5-per-request limit; an image's hashes always go in the same request.
+    const requests = [];
+    for (const entry of hashed) {
+      const last = requests.at(-1);
+      if (last && last.size + entry.values.length <= PHOTODNA_MAX_BATCH) { last.entries.push(entry); last.size += entry.values.length; }
+      else requests.push({ entries: [entry], size: entry.values.length });
+    }
+    for (const request of requests) {
+      const { answers: results, attempts } = await matchHashes(request.entries.flatMap((entry) => entry.values));
+      let at = 0;
+      for (const entry of request.entries) {
+        answers[entry.index] = done(combinePhotoDnaAnswers(results.slice(at, at + entry.values.length)), attempts);
+        at += entry.values.length;
+      }
     }
     return answers;
   }

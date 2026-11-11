@@ -190,15 +190,18 @@ export function createKnownContentStage({
       const indexes = batch.map((item, k) => (matcherScans(matcher, item.mediaClass) ? k : -1)).filter((k) => k >= 0);
       if (!indexes.length) return;
       const put = (k, answer) => { try { perItem[k][mi] = assertMatchResult(answer, matcher.id); } catch { perItem[k][mi] = violation(matcher); } };
+      const started = now();
       if (typeof matcher.matchMany === "function") {
         let answers = null;
         try { answers = await matcher.matchMany(indexes.map((k) => ({ bytes: batch[k].bytes, mime: batch[k].mime, mediaClass: batch[k].mediaClass }))); } catch { answers = null; }
         indexes.forEach((k, j) => put(k, Array.isArray(answers) && answers.length === indexes.length ? answers[j] : null));
-        return;
+      } else {
+        await Promise.all(indexes.map(async (k) => {
+          try { put(k, await matcher.match(batch[k].bytes, { mime: batch[k].mime, mediaClass: batch[k].mediaClass })); } catch { perItem[k][mi] = violation(matcher); }
+        }));
       }
-      await Promise.all(indexes.map(async (k) => {
-        try { put(k, await matcher.match(batch[k].bytes, { mime: batch[k].mime, mediaClass: batch[k].mediaClass })); } catch { perItem[k][mi] = violation(matcher); }
-      }));
+      // PhotoDNA switch-on: this provider's own latency and outcome reasons for /health (never a match count).
+      try { health.recordProviderBatch?.(matcher.id, { latencyMs: now() - started, answers: indexes.map((k) => perItem[k][mi]) }); } catch { /* observability only */ }
     }));
     return perItem.map((results) => results.filter(Boolean));
   }
