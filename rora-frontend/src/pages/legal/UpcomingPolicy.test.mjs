@@ -20,7 +20,7 @@ function load(file, imports = {}) {
   }, module, module.exports);
   return module.exports.default;
 }
-function harness(kind = 'privacy', notices) {
+function harness(kind = 'privacy', notices, served = []) {
   const catalog = structuredClone(original);
   const upcomingLegal = Object.fromEntries(['privacy', 'terms'].map(kind => [kind, catalog.documents[catalog.upcoming[kind]]]));
   if (notices) catalog.interimNotices = notices;
@@ -30,6 +30,8 @@ function harness(kind = 'privacy', notices) {
     './LegalDocument.jsx': { default: 'legal-document-fixture' }, './InfoLink.jsx': { default: () => null },
     './currentLegal.js': { currentLegal: {} }, '../../../../shared/legal/catalog.json': { default: catalog },
     './upcomingLegal.js': { describeUpcoming: () => 'Pending', upcomingLegal, useUpcomingNotice: () => null },
+    // Release 2.2.14: the API-served notices this build lacks (CurrentPolicy.jsx); none unless a test passes them.
+    './CurrentPolicy.jsx': { useServedInterimNotices: () => served },
   });
   const element = Upcoming();
   assert.equal(JSON.stringify(catalog), before);
@@ -53,4 +55,16 @@ test('round 2.2.6 upcoming reader shows the edge notice and retires the old dele
   assert.match(original.upcoming.privacy, /2026-11-10\.r11/);
   assert.equal(sections.filter(section => section.id === 'cloudflare-edge-check').length, 1);
   assert.equal(sections.filter(section => section.id === 'deletion-interim').length, 0);
+});
+
+test('2.2.14: the r11 reader shows an API-served notice that applies to r11, after the bundled corrections', () => {
+  const PHOTODNA = 'Rora uses PhotoDNA technology licensed by Microsoft at no cost. When an image is uploaded, only a non-reversible hash of it, never the image, is sent to Microsoft to check it against lists of known child sexual abuse material.';
+  const notice = { id: 'photodna-hash-check', kind: 'privacy', appliesTo: [original.current.privacy, original.upcoming.privacy], title: 'PhotoDNA', paragraphs: [PHOTODNA] };
+  const { sections, html } = harness('privacy', undefined, [notice]);
+  const overview = sections.findIndex(section => section.id === 'overview');
+  const bundled = Object.values(original.interimNotices).filter(n => n.kind === 'privacy' && n.appliesTo.includes(original.upcoming.privacy)).map(n => n.id);
+  assert.deepEqual(sections.slice(overview + 1, overview + 2 + bundled.length).map(s => s.id), [...bundled, 'photodna-hash-check']);
+  assert.match(html, /only a non-reversible hash of it, never the image, is sent to Microsoft/);
+  assert.ok(harness('terms', undefined, [notice]).sections.every(section => section.id !== 'photodna-hash-check'));
+  assert.ok(harness('privacy', undefined, [{ ...notice, appliesTo: ['retired'] }]).sections.every(section => section.id !== 'photodna-hash-check'));
 });
