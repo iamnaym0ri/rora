@@ -1,0 +1,7 @@
+# phone:freeze-gate on 2.2.13b head 9e707361293310f0a82b701fc6a26deebe3d3fb3, 2026-11-11T23:43:34Z
+
+> rora-frontend@0.0.0 phone:freeze-gate
+> node scripts/mobile/phoneFreeze.mjs gate
+
+PHONE UI GATE: PASS. 5 desktop file(s): none requested at phone or tablet sizes; loaded at desktop size.
+exit=0

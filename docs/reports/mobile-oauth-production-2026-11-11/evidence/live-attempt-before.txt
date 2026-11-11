@@ -1,0 +1,1 @@
+GET /rora/main/mobile-trial/attempt -> 404

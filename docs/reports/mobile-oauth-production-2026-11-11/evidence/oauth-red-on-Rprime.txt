@@ -1,0 +1,190 @@
+# RED on R' e1b2692e (mobileArch unchanged; only the new test file), 2026-11-11T23:42:14Z
+
+ RUN  v4.1.12 backend-logic
+
+ ❯ tests/mobileHandoffProduction.test.mjs (13 tests | 13 failed) 71ms
+     × off by default: with the flag unset, production behaves exactly as today 6ms
+     × production mode on: the production API origin, the fixed app callback, Redis required 0ms
+     × wrong origin, wrong callback origin, no Redis, or both modes: refused (closed) 5ms
+     × the development trial is unchanged 1ms
+   × production mode adds no CORS origin: only the operator's RORA_NATIVE_APP_ORIGINS, exactly as with the flag off 0ms
+     × the router: 404 when off (as today), reachable in production mode, push-proof stays closed 31ms
+     × login with google: the browser leg's code redeems only into the app session that asked 4ms
+     × login with discord: the browser leg's code redeems only into the app session that asked 4ms
+     × login with apple: the browser leg's code redeems only into the app session that asked 3ms
+     × signup: the app gets a pending-signup token (no session), bound to its own screened eligibility 3ms
+     × link with google: the provider identity attaches to the signed-in app account only 3ms
+     × link with apple: the provider identity attaches to the signed-in app account only 4ms
+     × a provider failure returns an error to the app and nothing redeemable 4ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mobileHandoffProduction.test.mjs > configuration > off by default: with the flag unset, production behaves exactly as today
+TypeError: config.mobileHandoffConfig is not a function
+ ❯ tests/mobileHandoffProduction.test.mjs:81:19
+     79| describe("configuration", () => {
+     80|   test("off by default: with the flag unset, production behaves exactl…
+     81|     expect(config.mobileHandoffConfig({})).toBeNull();
+       |                   ^
+     82|     const { RORA_MOBILE_HANDOFF_ENABLED, ...unflagged } = PROD;
+     83|     expect(config.mobileHandoffConfig(unflagged)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  tests/mobileHandoffProduction.test.mjs > configuration > production mode on: the production API origin, the fixed app callback, Redis required
+TypeError: config.mobileHandoffConfig is not a function
+ ❯ tests/mobileHandoffProduction.test.mjs:88:19
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  tests/mobileHandoffProduction.test.mjs > configuration > wrong origin, wrong callback origin, no Redis, or both modes: refused (closed)
+AssertionError: expected [Function] to throw error matching /Redis/ but got 'config.mobileHandoffConfig is not a f…'
+
+- Expected:
+/Redis/
+
++ Received:
+"config.mobileHandoffConfig is not a function"
+
+ ❯ tests/mobileHandoffProduction.test.mjs:101:74
+     99|     expect(() => config.mobileHandoffConfig({ ...PROD, APPLE_CALLBACK_…
+    100|     expect(() => config.mobileHandoffConfig({ ...PROD, GOOGLE_CALLBACK…
+    101|     expect(() => config.mobileHandoffConfig({ ...PROD, REDIS_URL: "" }…
+       |                                                                          ^
+    102|     expect(() => config.mobileHandoffConfig({ ...PROD, ...TRIAL })).to…
+    103|     expect(() => config.mobileHandoffConfig({ ...TRIAL, RORA_MOBILE_HA…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  tests/mobileHandoffProduction.test.mjs > configuration > the development trial is unchanged
+TypeError: config.mobileHandoffConfig is not a function
+ ❯ tests/mobileHandoffProduction.test.mjs:107:19
+    105|   test("the development trial is unchanged", () => {
+    106|     expect(config.mobileTrialConfig(TRIAL)).toEqual({ apiOrigin: "http…
+    107|     expect(config.mobileHandoffConfig(TRIAL)).toEqual({ apiOrigin: "ht…
+       |                   ^
+    108|     for (const mutation of [{ RORA_DEPLOYMENT_TIER: "production" }, { …
+    109|       expect(() => config.mobileTrialConfig({ ...TRIAL, ...mutation })…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  tests/mobileHandoffProduction.test.mjs > production mode adds no CORS origin: only the operator's RORA_NATIVE_APP_ORIGINS, exactly as with the flag off
+TypeError: config.mobileHandoffConfig is not a function
+ ❯ tests/mobileHandoffProduction.test.mjs:117:17
+    115| test("production mode adds no CORS origin: only the operator's RORA_NA…
+    116|   const { RORA_MOBILE_HANDOFF_ENABLED, ...off } = PROD;
+    117|   expect(config.mobileHandoffConfig(PROD).mode).toBe("production");
+       |                 ^
+    118|   expect(origins.trialWebViewOrigins(PROD)).toEqual([]);
+    119|   expect(origins.webViewAllowedOrigins(PROD)).toEqual(origins.webViewA…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  tests/mobileHandoffProduction.test.mjs > production mode, end to end (mocked provider) > the router: 404 when off (as today), reachable in production mode, push-proof stays closed
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/mobileHandoffProduction.test.mjs:215:30
+    213|     await withEnv(PROD, async () => {
+    214|       const attempt = await request(app).post("/rora/main/mobile-trial…
+    215|       expect(attempt.status).toBe(400); // reached the handoff: an emp…
+       |                              ^
+    216|       expect((await request(app).post("/rora/main/mobile-trial/push-pr…
+    217|       expect((await request(app).post("/rora/main/mobile-trial/push-pr…
+ ❯ tests/mobileHandoffProduction.test.mjs:213:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  tests/mobileHandoffProduction.test.mjs > production mode, end to end (mocked provider) > login with google: the browser leg's code redeems only into the app session that asked
+ FAIL  tests/mobileHandoffProduction.test.mjs > production mode, end to end (mocked provider) > login with discord: the browser leg's code redeems only into the app session that asked
+ FAIL  tests/mobileHandoffProduction.test.mjs > production mode, end to end (mocked provider) > login with apple: the browser leg's code redeems only into the app session that asked
+AssertionError: {}: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ browserLeg tests/mobileHandoffProduction.test.mjs:187:56
+    185| async function browserLeg(app, appAgent, { provider, intent, outcome, …
+    186|   const created = await appAgent.post("/rora/main/mobile-trial/attempt…
+    187|   expect(created.status, JSON.stringify(created.body)).toBe(200);
+       |                                                        ^
+    188|   const browserUrl = new URL(created.body.browserUrl);
+    189|   // The shipped app accepts the URL only on its own API origin, this …
+ ❯ tests/mobileHandoffProduction.test.mjs:227:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  tests/mobileHandoffProduction.test.mjs > production mode, end to end (mocked provider) > signup: the app gets a pending-signup token (no session), bound to its own screened eligibility
+AssertionError: expected undefined to be 'eligibility_required' // Object.is equality
+
+- Expected:
+"eligibility_required"
+
++ Received:
+undefined
+
+ ❯ tests/mobileHandoffProduction.test.mjs:253:34
+    251|     const appAgent = request.agent(app);
+    252|     const unscreened = await appAgent.post("/rora/main/mobile-trial/at…
+    253|     expect(unscreened.body.code).toBe("eligibility_required"); // an a…
+       |                                  ^
+    254|     // The app's birthday screen runs first, in the app's own session …
+    255|     const { key } = (await appAgent.post("/test/screen")).body;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  tests/mobileHandoffProduction.test.mjs > production mode, end to end (mocked provider) > link with google: the provider identity attaches to the signed-in app account only
+ FAIL  tests/mobileHandoffProduction.test.mjs > production mode, end to end (mocked provider) > link with apple: the provider identity attaches to the signed-in app account only
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/mobileHandoffProduction.test.mjs:267:161
+    265|     const app = buildApp();
+    266|     const appAgent = request.agent(app);
+    267|     expect((await appAgent.post("/rora/main/mobile-trial/attempt").sen…
+       |                                                                                                                                                                 ^
+    268|     await appAgent.post("/test/sign-in").send({ id: 7 });
+    269|     const before = links.length;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  tests/mobileHandoffProduction.test.mjs > production mode, end to end (mocked provider) > a provider failure returns an error to the app and nothing redeemable
+AssertionError: {}: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ browserLeg tests/mobileHandoffProduction.test.mjs:187:56
+    185| async function browserLeg(app, appAgent, { provider, intent, outcome, …
+    186|   const created = await appAgent.post("/rora/main/mobile-trial/attempt…
+    187|   expect(created.status, JSON.stringify(created.body)).toBe(200);
+       |                                                        ^
+    188|   const browserUrl = new URL(created.body.browserUrl);
+    189|   // The shipped app accepts the URL only on its own API origin, this …
+ ❯ tests/mobileHandoffProduction.test.mjs:280:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  13 failed (13)
+   Start at  15:42:15
+   Duration  487ms (transform 136ms, setup 39ms, import 228ms, tests 71ms, environment 0ms)
+

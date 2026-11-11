@@ -1,0 +1,3 @@
+google provider host: accounts.google.com | redirect_uri: https://api.rorasocial.com/rora/main/auth/google/callback | response_mode: -
+discord provider host: discord.com | redirect_uri: https://api.rorasocial.com/rora/main/auth/discord/callback | response_mode: -
+apple provider host: appleid.apple.com | redirect_uri: https://api.rorasocial.com/rora/main/auth/apple/callback | response_mode: form_post
