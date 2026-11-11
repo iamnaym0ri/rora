@@ -8,7 +8,7 @@ import { rateLimitKeyed } from '../shared/rateLimit.js';
 import { validateSessionUser } from '../roraArch/contracts/sessionGuard.js';
 import { stampSessionDevice } from '../roraArch/contracts/sessionDevice.js';
 import { createHandoffStore, digest, HandoffError, validToken, CODE_TTL, INTENTS, OUTCOMES } from './handoffStore.js';
-import { mobileTrialConfig } from './trialConfig.js';
+import { mobileHandoffConfig } from './trialConfig.js';
 import { registerPushProof, removePushProof } from './pushProof.js';
 import { eligibilityKey as signupEligibilityKey } from '../roraArch/services/signupEligibilityService.js';
 import { linkProviderIdentity, LINK_OUTCOMES } from '../roraArch/services/authOnboardingService.js';
@@ -16,8 +16,10 @@ import { readDecision as readEligibilityDecision, recordDecision as recordEligib
 
 let connection;
 let store;
+// API release 2.2.13b: every consumer reads mobileHandoffConfig(), the development trial (unchanged) or the explicit
+// production mode (trialConfig.js, with its security rationale). Neither enabled → 404, exactly as before.
 function dependencies() {
-  const config = mobileTrialConfig();
+  const config = mobileHandoffConfig();
   if (!config) throw new HandoffError('not_found', 404);
   if (!store) {
     connection = new Redis(process.env.REDIS_URL, { lazyConnect: true, maxRetriesPerRequest: 1, connectTimeout: 3000, enableOfflineQueue: false });
@@ -72,7 +74,7 @@ mobileTrialRouter.use(async (req, res, next) => {
   res.set('Cache-Control', 'private, no-store');
   res.set('Referrer-Policy', 'no-referrer');
   try {
-    if (!mobileTrialConfig()) return res.sendStatus(404);
+    if (!mobileHandoffConfig()) return res.sendStatus(404);
     const { allowed } = await rateLimitKeyed({ key: `mobile-trial:${req.ip}`, windowSec: 300, limit: 20 });
     if (!allowed) return res.status(429).json({ code: 'rate_limited' });
     next();
@@ -363,11 +365,17 @@ export function captureMobileTrialCallback(req, res, next) {
   next();
 }
 
-mobileTrialRouter.post('/push-proof/register', requireAuth, async (req, res) => {
+// The notification proof is a development-trial tool (the app gates it on VITE_MOBILE_PUSH_PROOF). It stays closed in
+// the production mode: 404, as when the handoff is off.
+function trialOnly(req, res, next) {
+  try { return mobileHandoffConfig()?.mode === 'trial' ? next() : res.sendStatus(404); }
+  catch (error) { return failure(res, error); }
+}
+mobileTrialRouter.post('/push-proof/register', trialOnly, requireAuth, async (req, res) => {
   try { await ready(); res.json(await registerPushProof(req, connection)); }
   catch (error) { failure(res, error); }
 });
-mobileTrialRouter.post('/push-proof/remove', async (req, res) => {
+mobileTrialRouter.post('/push-proof/remove', trialOnly, async (req, res) => {
   try { await ready(); await removePushProof(req, connection); res.sendStatus(204); }
   catch (error) { failure(res, error); }
 });
