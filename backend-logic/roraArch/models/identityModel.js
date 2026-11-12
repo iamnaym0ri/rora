@@ -392,6 +392,7 @@ export async function subAccCreation(user, type, verseId, role = "member") {
   }
 
   const numericVerseId = verseId == null ? null : Number(verseId);
+  let predefinedVerseId = null;
 
   // If a verseId was passed, look up the verse to see whether it is
   // predefined. Predefined verses (e.g. aesthetics) are single-instance
@@ -422,7 +423,9 @@ export async function subAccCreation(user, type, verseId, role = "member") {
       );
     }
     // Predefined → drop the verseId and take the legacy uniqueness path
-    // below so we don't create a second row.
+    // below so we don't create a second row. The Verse id is kept only to
+    // link the persona's membership afterwards (ensurePredefinedMembership).
+    predefinedVerseId = numericVerseId;
   }
 
   const safeUsername = String(user.username || `user-${user.id}`);
@@ -496,7 +499,65 @@ export async function subAccCreation(user, type, verseId, role = "member") {
     throw emptyResultError;
   }
 
+  if (predefinedVerseId != null && created.id && !created.deactivated_at && !created.purged_at) {
+    await ensurePredefinedMembership({ userId: user.id, verseId: predefinedVerseId, subaccountId: created.id, role });
+  }
+
   return withoutCachedDmReadPositions(created);
+}
+
+/**
+ * Link a predefined Verse's single persona to an active membership (owner report 12 Nov 2026: new accounts were
+ * told "No subaccount found" in Aesthetic).
+ *
+ * A predefined Verse keeps ONE legacy persona per (user, versetype) with verse_id NULL (subAccCreation, c3ecdf427).
+ * Every request that carries the Verse id resolves the persona through verseModel.fetchSubAccountUser Mode 2, which
+ * reads ONLY the active verse_memberships row and its subaccount_id (Phase 10B). Since 26 May the predefined path
+ * wrote no membership, so every account made since then got a 404 on feed, settings, explore, DMs and the tracker.
+ *
+ * Writes only what is missing: a new active membership when there is NO row for (verse, user), or the subaccount link
+ * on an ACTIVE membership that has none. A left or banned membership is never reactivated here, and the persona row
+ * is not touched (its verse_id stays NULL, so the legacy unique index keeps guarding against a second persona).
+ * Returns "created" | "linked" | "kept", or null for an incomplete call.
+ */
+export async function ensurePredefinedMembership({ userId, verseId, subaccountId, role = "member" } = {}) {
+  const uid = Number(userId);
+  const vid = Number(verseId);
+  const sid = Number(subaccountId);
+  if (![uid, vid, sid].every((value) => Number.isInteger(value) && value > 0)) return null;
+
+  const { data: existing, error } = await supabase
+    .from("verse_memberships")
+    .select("id, status, subaccount_id")
+    .eq("verse_id", vid)
+    .eq("user_id", uid)
+    .maybeSingle();
+  if (error) throw error;
+
+  if (!existing) {
+    const safeRole = String(role || "member").trim().toLowerCase() || "member";
+    const { error: insertError } = await supabase
+      .from("verse_memberships")
+      .upsert(
+        { verse_id: vid, user_id: uid, role: safeRole, subaccount_id: sid, status: "active" },
+        { onConflict: "verse_id,user_id", ignoreDuplicates: true },
+      );
+    if (insertError) throw insertError;
+    return "created";
+  }
+
+  if (String(existing.status || "").toLowerCase() === "active" && existing.subaccount_id == null) {
+    const { error: linkError } = await supabase
+      .from("verse_memberships")
+      .update({ subaccount_id: sid })
+      .eq("id", existing.id)
+      .eq("status", "active")
+      .is("subaccount_id", null);
+    if (linkError) throw linkError;
+    return "linked";
+  }
+
+  return "kept";
 }
 
 export async function findUsersByIds(userIds) {

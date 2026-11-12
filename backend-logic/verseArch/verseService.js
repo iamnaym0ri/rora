@@ -53,7 +53,7 @@ import {
   isOfficialSystemAuthor,
   promoteEligibleSeedAssets,
 } from "./seedAssetPromotionService.js";
-import { subAccCreation } from "../roraArch/models/identityModel.js";
+import { ensurePredefinedMembership, subAccCreation } from "../roraArch/models/identityModel.js";
 import {
   fetchSubAccountUserForRequest,
   fetchSelfVerseFeedPool,
@@ -8366,6 +8366,20 @@ export async function verse(req, res) {
           .catch((notifyErr) => {
             logError({ traceId, where: "verse.entry.inbox", req, err: notifyErr });
           });
+      }
+    }
+
+    // STEP 7b: a predefined Verse's persona needs its membership link, because every
+    // later request carries this verseId and resolves the persona through the
+    // membership (fetchSubAccountUser Mode 2). Accounts made since 26 May had the
+    // persona but no membership, so Aesthetic answered "No subaccount found"
+    // (owner report 12 Nov 2026). Writes only when the link is missing; a left or
+    // banned membership is never reactivated. Best effort: entry still succeeds.
+    if (verseRow.is_predefined === true && subAcc?.id && !subAcc.deactivated_at && !subAcc.purged_at) {
+      try {
+        await ensurePredefinedMembership({ userId, verseId: Number(verseId), subaccountId: subAcc.id });
+      } catch (err) {
+        logError({ traceId, where: "verse.predefinedMembership", req, extra: { verseType, verseId }, err });
       }
     }
 
