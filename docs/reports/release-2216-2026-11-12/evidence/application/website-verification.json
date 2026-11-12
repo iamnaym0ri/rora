@@ -1,0 +1,100 @@
+{
+  "at": "2026-11-12T07:24:53.573Z",
+  "sha": "5e5732f3614ac06ece64acc82052cec7582a5835",
+  "deploymentId": "dpl_Cn8bA1ZqJzpSoxZrA4feN2QuDyzN",
+  "state": "READY",
+  "environmentUnchanged": true,
+  "hosts": [
+    {
+      "host": "rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-_nwE3ecB.js",
+      "deploymentId": "dpl_Cn8bA1ZqJzpSoxZrA4feN2QuDyzN"
+    },
+    {
+      "host": "www.rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-_nwE3ecB.js",
+      "deploymentId": "dpl_Cn8bA1ZqJzpSoxZrA4feN2QuDyzN"
+    },
+    {
+      "host": "app.rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-_nwE3ecB.js",
+      "deploymentId": "dpl_Cn8bA1ZqJzpSoxZrA4feN2QuDyzN"
+    }
+  ],
+  "associations": [
+    {
+      "host": "rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    }
+  ],
+  "pages": [
+    {
+      "route": "/main/feed",
+      "status": 200
+    },
+    {
+      "route": "/main/verses",
+      "status": 200
+    },
+    {
+      "route": "/privacy",
+      "status": 200
+    },
+    {
+      "route": "/terms",
+      "status": 200
+    },
+    {
+      "route": "/legal/upcoming",
+      "status": 200
+    },
+    {
+      "route": "/login",
+      "status": 200
+    }
+  ],
+  "markers": {
+    "pendingSignupStatus": true,
+    "closableBanner": true,
+    "privacyR12": true,
+    "favouriteKeysAccepted": true,
+    "landingGone": true,
+    "settledSignalStill": true,
+    "sloganStill": true
+  }
+}

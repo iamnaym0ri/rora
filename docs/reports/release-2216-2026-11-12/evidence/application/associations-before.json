@@ -1,0 +1,38 @@
+[
+  {
+    "host": "rorasocial.com",
+    "file": "apple-app-site-association",
+    "status": 200,
+    "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2"
+  },
+  {
+    "host": "rorasocial.com",
+    "file": "assetlinks.json",
+    "status": 200,
+    "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171"
+  },
+  {
+    "host": "www.rorasocial.com",
+    "file": "apple-app-site-association",
+    "status": 200,
+    "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2"
+  },
+  {
+    "host": "www.rorasocial.com",
+    "file": "assetlinks.json",
+    "status": 200,
+    "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171"
+  },
+  {
+    "host": "app.rorasocial.com",
+    "file": "apple-app-site-association",
+    "status": 200,
+    "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2"
+  },
+  {
+    "host": "app.rorasocial.com",
+    "file": "assetlinks.json",
+    "status": 200,
+    "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171"
+  }
+]

@@ -1,0 +1,9 @@
+https://rorasocial.com access-control-allow-origin: https://rorasocial.com
+
+https://www.rorasocial.com access-control-allow-origin: https://www.rorasocial.com
+
+https://localhost access-control-allow-origin: https://localhost
+
+capacitor://localhost access-control-allow-origin: capacitor://localhost
+
+https://evil.example 

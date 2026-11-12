@@ -1,0 +1,4 @@
+served upcoming {'terms': 'terms:2026-11-07.r10:061447ce159b0e4f', 'privacy': 'privacy:2026-11-12.r12:f93cf4653bf70133', 'path': '/legal/upcoming', 'noticeIntervalDays': 31, 'publishedAt': '2026-10-31T15:47:40+00:00', 'notifiedAt': '2026-10-31T15:49:18+00:00', 'effectiveDate': '2026-12-02'}
+r12 served sha ok True
+photodna notice served True covers r12 True
+current {'terms': 'terms:2026-03-12:0fd2e027afe65b6a', 'privacy': 'privacy:2026-09-05:067c5d437baa43d7'}

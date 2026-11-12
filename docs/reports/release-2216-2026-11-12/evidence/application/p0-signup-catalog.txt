@@ -1,0 +1,117 @@
+BEGIN
+          table_name          |       column_name       |        data_type         | is_nullable |         column_default         
+------------------------------+-------------------------+--------------------------+-------------+--------------------------------
+ pending_signups              | token                   | uuid                     | NO          | gen_random_uuid()
+ pending_signups              | flow                    | text                     | NO          | 
+ pending_signups              | email                   | text                     | YES         | 
+ pending_signups              | password_hash           | text                     | YES         | 
+ pending_signups              | provider                | text                     | YES         | 
+ pending_signups              | provider_user_id        | text                     | YES         | 
+ pending_signups              | provider_email_verified | boolean                  | NO          | false
+ pending_signups              | email_verified          | boolean                  | NO          | false
+ pending_signups              | name                    | text                     | YES         | 
+ pending_signups              | created_at              | timestamp with time zone | NO          | now()
+ pending_signups              | expires_at              | timestamp with time zone | NO          | (now() + '00:30:00'::interval)
+ pending_signups              | email_enc               | text                     | YES         | 
+ pending_signups              | email_bidx              | text                     | YES         | 
+ signup_eligibility_decisions | session_key             | text                     | NO          | 
+ signup_eligibility_decisions | state                   | text                     | NO          | 
+ signup_eligibility_decisions | birth_hash              | text                     | YES         | 
+ signup_eligibility_decisions | pending_token           | uuid                     | YES         | 
+ signup_eligibility_decisions | expires_at              | timestamp with time zone | NO          | 
+(18 rows)
+
+             tbl              |                    conname                     |                                                             def                                                              
+------------------------------+------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------
+ pending_signups              | pending_signups_email_present                  | CHECK (((email IS NOT NULL) OR (email_enc IS NOT NULL)))
+ pending_signups              | pending_signups_pkey                           | PRIMARY KEY (token)
+ signup_eligibility_decisions | signup_eligibility_decisions_birth_hash_check  | CHECK ((birth_hash ~ '^[a-f0-9]{64}$'::text))
+ signup_eligibility_decisions | signup_eligibility_decisions_check             | CHECK ((((state = 'rejected'::text) AND (birth_hash IS NULL)) OR ((state = 'eligible'::text) AND (birth_hash IS NOT NULL))))
+ signup_eligibility_decisions | signup_eligibility_decisions_pkey              | PRIMARY KEY (session_key)
+ signup_eligibility_decisions | signup_eligibility_decisions_session_key_check | CHECK ((session_key ~ '^[a-f0-9]{64}$'::text))
+ signup_eligibility_decisions | signup_eligibility_decisions_state_check       | CHECK ((state = ANY (ARRAY['eligible'::text, 'rejected'::text])))
+(7 rows)
+
+ tbl | tgname | pg_get_triggerdef 
+-----+--------+-------------------
+(0 rows)
+
+                                                        pg_get_functiondef                                                        
+----------------------------------------------------------------------------------------------------------------------------------
+ CREATE OR REPLACE FUNCTION public.bind_signup_eligibility_v1(p_key text, p_token uuid)                                          +
+  RETURNS boolean                                                                                                                +
+  LANGUAGE plpgsql                                                                                                               +
+  SECURITY DEFINER                                                                                                               +
+  SET search_path TO 'public'                                                                                                    +
+ AS $function$                                                                                                                   +
+ DECLARE r signup_eligibility_decisions%ROWTYPE;                                                                                 +
+ BEGIN                                                                                                                           +
+  SELECT * INTO r FROM signup_eligibility_decisions WHERE session_key=p_key FOR UPDATE;                                          +
+  IF NOT FOUND OR r.state<>'eligible' OR r.expires_at<=clock_timestamp() THEN RETURN false; END IF;                              +
+  -- A resend replaces its own earlier credentials, not a growing trail of rows.                                                 +
+  IF r.pending_token IS NOT NULL AND r.pending_token<>p_token THEN                                                               +
+   DELETE FROM pending_signups WHERE token=r.pending_token;                                                                      +
+  END IF;                                                                                                                        +
+  UPDATE signup_eligibility_decisions SET pending_token=p_token WHERE session_key=p_key;                                         +
+  RETURN true;                                                                                                                   +
+ END $function$                                                                                                                  +
+ 
+ CREATE OR REPLACE FUNCTION public.prune_signup_eligibility_v1()                                                                 +
+  RETURNS bigint                                                                                                                 +
+  LANGUAGE plpgsql                                                                                                               +
+  SECURITY DEFINER                                                                                                               +
+  SET search_path TO 'public'                                                                                                    +
+ AS $function$                                                                                                                   +
+ DECLARE n bigint;                                                                                                               +
+ BEGIN                                                                                                                           +
+  DELETE FROM signup_eligibility_decisions WHERE expires_at<=clock_timestamp();                                                  +
+  GET DIAGNOSTICS n=ROW_COUNT;                                                                                                   +
+  RETURN n;                                                                                                                      +
+ END $function$                                                                                                                  +
+ 
+ CREATE OR REPLACE FUNCTION public.read_signup_eligibility_v1(p_key text)                                                        +
+  RETURNS SETOF signup_eligibility_decisions                                                                                     +
+  LANGUAGE sql                                                                                                                   +
+  STABLE SECURITY DEFINER                                                                                                        +
+  SET search_path TO 'public'                                                                                                    +
+ AS $function$                                                                                                                   +
+  SELECT * FROM signup_eligibility_decisions WHERE session_key=p_key AND expires_at>statement_timestamp();                       +
+ $function$                                                                                                                      +
+ 
+ CREATE OR REPLACE FUNCTION public.record_signup_eligibility_v1(p_key text, p_birth_hash text, p_rejected boolean)               +
+  RETURNS SETOF signup_eligibility_decisions                                                                                     +
+  LANGUAGE plpgsql                                                                                                               +
+  SECURITY DEFINER                                                                                                               +
+  SET search_path TO 'public'                                                                                                    +
+ AS $function$                                                                                                                   +
+ DECLARE r signup_eligibility_decisions%ROWTYPE;                                                                                 +
+ BEGIN                                                                                                                           +
+  IF p_rejected IS NULL OR (NOT p_rejected AND p_birth_hash IS NULL) THEN RAISE EXCEPTION 'invalid_eligibility_decision'; END IF;+
+  INSERT INTO signup_eligibility_decisions AS old(session_key,state,birth_hash,expires_at)                                       +
+  VALUES(p_key,CASE WHEN p_rejected THEN 'rejected' ELSE 'eligible' END,                                                         +
+   CASE WHEN p_rejected THEN NULL ELSE p_birth_hash END,                                                                         +
+   clock_timestamp()+CASE WHEN p_rejected THEN interval '24 hours' ELSE interval '30 minutes' END)                               +
+  ON CONFLICT(session_key) DO UPDATE SET                                                                                         +
+   state=CASE WHEN p_rejected OR (old.state='rejected' AND old.expires_at>clock_timestamp()) THEN 'rejected' ELSE 'eligible' END,+
+   birth_hash=CASE WHEN p_rejected OR (old.state='rejected' AND old.expires_at>clock_timestamp()) THEN NULL                      +
+     WHEN old.expires_at>clock_timestamp() THEN old.birth_hash ELSE p_birth_hash END,                                            +
+   expires_at=CASE WHEN old.state='rejected' AND old.expires_at>clock_timestamp() THEN old.expires_at                            +
+     WHEN p_rejected THEN clock_timestamp()+interval '24 hours'                                                                  +
+     WHEN old.expires_at>clock_timestamp() THEN old.expires_at ELSE clock_timestamp()+interval '30 minutes' END                  +
+  RETURNING * INTO r;                                                                                                            +
+  IF r.state='rejected' AND r.pending_token IS NOT NULL THEN                                                                     +
+   DELETE FROM email_verification_codes c WHERE c.purpose='signup' AND EXISTS (                                                  +
+     SELECT 1 FROM pending_signups p WHERE p.token=r.pending_token                                                               +
+       AND ((p.email_bidx IS NOT NULL AND c.email_bidx=p.email_bidx) OR (p.email IS NOT NULL AND c.email=p.email)));             +
+   DELETE FROM pending_signups WHERE token=r.pending_token;                                                                      +
+   UPDATE signup_eligibility_decisions SET pending_token=NULL WHERE session_key=p_key RETURNING * INTO r;                        +
+  END IF;                                                                                                                        +
+  RETURN NEXT r;                                                                                                                 +
+ END $function$                                                                                                                  +
+ 
+(4 rows)
+
+ROLLBACK
+ERROR:  "array_agg" is an aggregate function
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
