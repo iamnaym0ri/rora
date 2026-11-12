@@ -1,0 +1,6 @@
+PASS V1 a rehearsal rolls back: nothing changes
+PASS V2 with the flag: 502 deleted, 501 erased in place, all their rows gone
+PASS V3 nothing else changes (bystander Verse, 28's Main post, Aesthetic membership and persona, other settings)
+PASS V4 a re-run changes nothing
+PASS V5 a foreign owner, a predefined Verse or a legal hold on 28 refuses the run
+5/5 PASS

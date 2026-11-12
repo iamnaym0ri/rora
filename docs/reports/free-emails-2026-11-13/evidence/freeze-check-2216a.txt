@@ -1,0 +1,4 @@
+PHONE UI FREEZE: PASS against release/2.2.16 (5e5732f3614a).
+  app        byte-identical: 152 files, ad91907fe0a136d7; native shells and locked dependencies unchanged
+  web-phone  byte-identical: 193 files, 84052e3b319879eb
+check exit 0

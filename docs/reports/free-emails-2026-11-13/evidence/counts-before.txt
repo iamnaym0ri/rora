@@ -1,0 +1,7 @@
+BEGIN
+           at           | accounts | other_accounts | provider_links | verses | verses_28_30 | posts | storage_objects | storage_bytes | open_deletions | sessions | sessions_28_30 
+------------------------+----------+----------------+----------------+--------+--------------+-------+-----------------+---------------+----------------+----------+----------------
+ 2026-11-12 19:54:52+00 |       43 |             41 |             12 |     86 |           44 |  3320 |             533 | 159 MB        |              0 |       18 |              3
+(1 row)
+
+ROLLBACK

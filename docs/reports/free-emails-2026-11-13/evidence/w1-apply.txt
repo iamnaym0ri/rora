@@ -1,0 +1,157 @@
+2026-11-12T20:44:56Z
+BEGIN
+SET
+ pg_advisory_xact_lock | pg_advisory_xact_lock 
+-----------------------+-----------------------
+                       | 
+(1 row)
+
+SELECT 72
+DO
+SELECT 63
+SELECT 39
+SELECT 115
+SELECT 193
+SELECT 41
+SELECT 17
+SELECT 0
+SELECT 1
+CREATE TABLE
+CREATE FUNCTION
+ w1 | w1 | w1 | w1 | w1 | w1 | w1 
+----+----+----+----+----+----+----
+    |    |    |    |    |    | 
+(1 row)
+
+DELETE 35
+DELETE 14
+DELETE 17
+DELETE 36
+UPDATE 0
+DELETE 41
+DELETE 0
+DELETE 121
+DELETE 1
+DELETE 101
+DELETE 193
+DELETE 115
+UPDATE 0
+UPDATE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 6
+DELETE 7
+DELETE 31
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 13
+DELETE 1
+DELETE 0
+DELETE 1
+DELETE 6
+DELETE 8
+DELETE 15
+DELETE 21
+DELETE 39
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 13
+DELETE 0
+DELETE 5
+DELETE 4
+DELETE 1
+DELETE 0
+DELETE 8
+DELETE 0
+DELETE 25
+DELETE 24
+DELETE 4
+DELETE 10
+UPDATE 0
+DELETE 27
+DELETE 2
+DELETE 442
+DELETE 3
+DELETE 4
+DELETE 21
+DELETE 1
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 114681
+DELETE 11313
+DELETE 0
+DELETE 2
+DELETE 2
+DELETE 2
+UPDATE 0
+DELETE 174
+DELETE 174
+DELETE 61
+DELETE 0
+DELETE 0
+UPDATE 1
+DELETE 63
+DELETE 63
+DELETE 6
+DELETE 6
+DELETE 0
+DELETE 1
+DELETE 44
+DELETE 0
+DELETE 27
+DELETE 1
+DELETE 18
+DELETE 7
+DELETE 60
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 69
+DELETE 3
+ set_config 
+------------
+ yes
+(1 row)
+
+UPDATE 0
+DELETE 6
+UPDATE 66
+         step          | n  
+-----------------------+----
+ chat_messages         | 41
+ dm_threads            |  0
+ hub_stages            | 17
+ personas              | 63
+ posts                 | 39
+ verses_erase_in_place | 66
+ verses_hard_delete    |  6
+(7 rows)
+
+           what            | count 
+---------------------------+-------
+ left: verses (shells)     |     0
+ left: owned by 28/30      |     0
+ left: memberships         |     0
+ left: personas            |     0
+ left: posts               |     0
+ left: chat rooms          |     0
+ left: resources           |     0
+ kept: config history rows |   399
+(8 rows)
+
+COMMIT
+W1 COMMITTED

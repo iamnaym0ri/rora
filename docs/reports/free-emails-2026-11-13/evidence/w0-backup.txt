@@ -1,0 +1,2 @@
+start-exit 0
+{"state":"succeeded","point":"rora-recovery-20261112T195345Z.cms","completedAt":"2026-11-12T19:54:14.298859+00:00","review":false,"offhost":{"state":"copied","point":"rora-recovery-20261112T195345Z.cms","verified":"download","copiedAt":"2026-11-12T19:54:41.838880+00:00"}}

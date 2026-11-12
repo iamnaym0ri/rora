@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-12T20:45:05.740Z",
+  "notices": {
+    "sent": 14,
+    "recipients": {
+      "30": 14
+    }
+  },
+  "bytes": {
+    "removed": 33,
+    "retained": 0,
+    "failed": 0,
+    "codes": {},
+    "invalidation": {
+      "state": "idle"
+    }
+  }
+}

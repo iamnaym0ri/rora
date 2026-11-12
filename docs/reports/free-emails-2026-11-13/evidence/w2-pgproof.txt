@@ -1,0 +1,6 @@
+PASS P1 only the tagged accounts; due now, holdDays 0; Verses closed; notices to other members only
+PASS P2 a re-run changes nothing
+PASS P3 a legal hold refuses the whole run before any write
+PASS P4 accounts 28, 30 and a protected tag are refused
+PASS P5 the worker's purge erases exactly the tagged accounts
+5/5 PASS

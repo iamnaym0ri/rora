@@ -1,0 +1,10 @@
+{"level":30,"time":"2026-11-12T20:43:31.802Z","service":"rora-backend","keyType":"service_role","host":"rora-tail-gateway.railway.internal:8080","requestTimeoutMs":10000,"msg":"Supabase client initialized"}
+{
+  "mode": "read-only",
+  "at": "2026-11-12T20:43:31.841Z",
+  "request": {
+    "status": "purging",
+    "attempts": 3,
+    "leased": true
+  }
+}

@@ -1,0 +1,6 @@
+PASS R0 the purge's anonymising UPDATE fails on the legacy row
+PASS R1 rehearsal rolls back
+PASS R2 only the target's attribution is anonymised; constraint restored byte-identical, NOT VALID
+PASS R3 the purge's own UPDATE now succeeds
+PASS R4 refused for an account not in deletion
+5/5 PASS

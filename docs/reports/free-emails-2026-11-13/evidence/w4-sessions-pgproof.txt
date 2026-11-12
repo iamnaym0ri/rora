@@ -1,0 +1,5 @@
+PASS S1 read-only mode writes nothing
+PASS S2 every live session of the account gets the new address; nothing else changes
+PASS S3 a concurrent write is never overwritten (compare-and-swap, retry)
+PASS S4 a re-run finds every session current and writes nothing
+4/4 PASS

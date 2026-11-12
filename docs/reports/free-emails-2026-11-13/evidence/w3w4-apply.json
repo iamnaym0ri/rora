@@ -1,0 +1,159 @@
+{
+  "mode": "write",
+  "startedAt": "2026-11-12T20:44:32.467Z",
+  "steps": [
+    {
+      "name": "before E1",
+      "accounts": [
+        "28"
+      ],
+      "links": [
+        "28:apple",
+        "28:discord"
+      ],
+      "pending": 0,
+      "openCodes": []
+    },
+    {
+      "name": "before E2",
+      "accounts": [
+        "other"
+      ],
+      "links": [],
+      "pending": 0,
+      "openCodes": []
+    },
+    {
+      "name": "before E3",
+      "accounts": [],
+      "links": [],
+      "pending": 0,
+      "openCodes": []
+    },
+    {
+      "name": "before E4",
+      "accounts": [],
+      "links": [],
+      "pending": 0,
+      "openCodes": []
+    },
+    {
+      "name": "before E5",
+      "accounts": [],
+      "links": [],
+      "pending": 0,
+      "openCodes": []
+    },
+    {
+      "name": "before account 28",
+      "email": "E1",
+      "verified": true,
+      "hasPassword": true
+    },
+    {
+      "name": "before account 30",
+      "email": "none of E1-E5",
+      "verified": false,
+      "hasPassword": true
+    },
+    {
+      "name": "W3 links on 28/30 carrying E1-E3",
+      "links": [
+        "28:apple",
+        "28:discord"
+      ]
+    },
+    {
+      "name": "W3 disconnect 28:apple",
+      "removed": 1
+    },
+    {
+      "name": "W3 disconnect 28:discord",
+      "removed": 1
+    },
+    {
+      "name": "W4 E4 for 28",
+      "blockers": [],
+      "pending": 0,
+      "openCodes": [],
+      "already": false
+    },
+    {
+      "name": "W4 28 now",
+      "email": "E4",
+      "verified": true,
+      "hasPassword": true
+    },
+    {
+      "name": "W4 E5 for 30",
+      "blockers": [],
+      "pending": 0,
+      "openCodes": [],
+      "already": false
+    },
+    {
+      "name": "W4 30 now",
+      "email": "E5",
+      "verified": true,
+      "hasPassword": true
+    },
+    {
+      "name": "sessions 28",
+      "live": 3,
+      "updated": 3,
+      "alreadyCurrent": 0,
+      "retriedAfterRace": 0,
+      "gaveUp": 0
+    },
+    {
+      "name": "sessions 30",
+      "live": 0,
+      "updated": 0,
+      "alreadyCurrent": 0,
+      "retriedAfterRace": 0,
+      "gaveUp": 0
+    },
+    {
+      "name": "after E1",
+      "accounts": [],
+      "links": [],
+      "pending": 0,
+      "openCodes": []
+    },
+    {
+      "name": "after E2",
+      "accounts": [
+        "other"
+      ],
+      "links": [],
+      "pending": 0,
+      "openCodes": []
+    },
+    {
+      "name": "after E3",
+      "accounts": [],
+      "links": [],
+      "pending": 0,
+      "openCodes": []
+    },
+    {
+      "name": "after E4",
+      "accounts": [
+        "28"
+      ],
+      "links": [],
+      "pending": 0,
+      "openCodes": []
+    },
+    {
+      "name": "after E5",
+      "accounts": [
+        "30"
+      ],
+      "links": [],
+      "pending": 0,
+      "openCodes": []
+    }
+  ],
+  "finishedAt": "2026-11-12T20:44:34.310Z"
+}

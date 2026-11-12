@@ -1,0 +1,2 @@
+582dc4df38b4acfaa798a1800fd1a0e32df1c89f2000453ae28eb9951920e4ed  wt/docs/reports/free-emails-2026-11-13/tools/w3w4-move-emails.mjs
+aba76b1d94dcb161d8f3454a485be0d20bf2f44c695787ba0e8c272ad8de1525  wt/docs/reports/free-emails-2026-11-13/tools/sessionEmailPatch.mjs

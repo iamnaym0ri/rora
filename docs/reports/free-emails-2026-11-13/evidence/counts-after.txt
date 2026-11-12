@@ -1,0 +1,7 @@
+BEGIN
+           at           | accounts | other_accounts | provider_links | links_28_30 | verses | verses_owned_28_30 | listed_not_erased | memberships_28_30 | posts | storage_objects | storage_bytes | open_deletions | media_cleanup_open | live_sessions_28_30 
+------------------------+----------+----------------+----------------+-------------+--------+--------------------+-------------------+-------------------+-------+-----------------+---------------+----------------+--------------------+---------------------
+ 2026-11-12 20:45:24+00 |       40 |             38 |              8 |           0 |     80 |                  0 |                 0 |                 9 |  3256 |             490 | 129 MB        |              0 |                  6 |                   3
+(1 row)
+
+ROLLBACK

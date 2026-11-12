@@ -1,0 +1,27 @@
+2026-11-12T20:32:45Z
+BEGIN
+SET
+SELECT 1
+SELECT 1
+DO
+ activated_rows | created_rows 
+----------------+--------------
+              2 |            0
+(1 row)
+
+ALTER TABLE
+UPDATE 2
+UPDATE 0
+ALTER TABLE
+DO
+   status   | revision_seq | activated | activator_erased 
+------------+--------------+-----------+------------------
+ superseded |            1 | t         | t
+ active     |            2 | t         | t
+(2 rows)
+
+COMMIT
+W2b COMMITTED
+BEGIN
+UPDATE 1
+COMMIT

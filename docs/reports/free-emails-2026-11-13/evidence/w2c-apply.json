@@ -1,0 +1,33 @@
+2026-11-12T20:43:36Z
+{"level":30,"time":"2026-11-12T20:43:43.687Z","service":"rora-backend","requestId":5,"outcome":"nothing_to_revoke","context":"appleRevocation","msg":"Apple revocation step complete"}
+{
+  "mode": "write",
+  "at": "2026-11-12T20:43:38.563Z",
+  "request": {
+    "status": "purging",
+    "attempts": 3,
+    "leased": true
+  },
+  "database": {
+    "ms": 11345,
+    "manifestEntries": 127,
+    "rowsDeleted": 758
+  },
+  "error": {
+    "code": null,
+    "message": "protected_session_store_not_registered"
+  },
+  "after": "purging"
+}
+{
+  "mode": "read-only",
+  "at": "2026-11-12T20:44:16.637Z",
+  "request": {
+    "status": "purging",
+    "attempts": 4,
+    "leased": true
+  },
+  "sessionsLeftDeleted": 0,
+  "finished": true,
+  "after": "purged"
+}

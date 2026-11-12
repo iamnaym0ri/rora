@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-12T20:44:45.058Z",
+  "capture": {
+    "verses": 72,
+    "ownedBy28or30": 44,
+    "notices": 14,
+    "recipients": {
+      "30": 14
+    },
+    "files": 33,
+    "byBucket": {
+      "rora-resource-private": 12,
+      "rora-media": 4,
+      "channel-hub-attachments": 17
+    }
+  }
+}
