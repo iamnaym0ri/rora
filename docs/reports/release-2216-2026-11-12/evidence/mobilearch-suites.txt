@@ -1,0 +1,45 @@
+✔ only a fresh, matching completed provider login crosses the handoff boundary (1.217907ms)
+✔ redeem rechecks source identity, completion and finite unexpired browser lifetime (0.250001ms)
+✔ handoff binds both sessions, challenge, state and provider; expires and consumes atomically (31.742172ms)
+✔ trial remains disabled by default and refuses production/callback changes (0.432047ms)
+✔ the handoff provider list is the closed set of configured-capable providers (1.436922ms)
+✔ an Apple login marker completes an existing-account login exactly like Google's (0.208074ms)
+✔ Apple is a handoff provider and completes a link proof like the others (0.861494ms)
+✔ a link proof is recognised only when the browser stayed anonymous (1.626298ms)
+✔ the link marker refuses every wrong field, one at a time (0.261667ms)
+✔ the three markers never accept each other's evidence (0.840096ms)
+✔ a link attempt binds to the account that asked for it (26.446527ms)
+✔ a login attempt cannot be turned into a link by the browser leg (6.71147ms)
+✔ a pending signup is recognised only when no account was reached (0.882291ms)
+✔ the signup marker refuses every wrong field, one at a time (1.203251ms)
+✔ Apple is a handoff provider and completes a pending signup like the others (0.235071ms)
+✔ the two markers never accept each other's evidence (0.198976ms)
+✔ signup attempts travel their own path through the store (31.098852ms)
+✔ a login redemption still reports its own outcome (7.151115ms)
+✔ the CSRF cookie never asks for SameSite=None without Secure (1.585304ms)
+✔ the explicit local-insecure tier stays on a usable pairing (0.230072ms)
+✔ the CSRF and session cookies agree on the Secure/SameSite pairing (0.24077ms)
+✔ WebView origins are absent unless a non-production trial is configured (0.836097ms)
+✔ a configured non-production trial allowlists exactly the two WebView origins (0.459244ms)
+✔ the exported origin list is frozen and matches capacitor.config.ts (0.207874ms)
+✔ a release deployment can allow native origins without any trial machinery (0.279665ms)
+✔ the two paths are independent, and neither implies the other (1.327836ms)
+✔ a configured origin is an origin, or it is refused (0.519835ms)
+✔ a wildcard can never reach the allowlist (0.309762ms)
+✔ duplicate origins across both paths collapse (0.197876ms)
+✔ a matched provider identity with a second factor outstanding is recognised (1.417024ms)
+✔ it is never a successful login (1.836373ms)
+✔ an expired or malformed challenge is refused (0.354356ms)
+✔ Apple is a handoff provider and a pending Apple challenge is recognised like Google's (0.179877ms)
+✔ the marker must describe the same account the challenge is for (0.140282ms)
+✔ the marker refuses every wrong field, one at a time (0.23927ms)
+✔ a login attempt may settle as a session, a challenge or (release 2.2.16) a signup, and nothing else (22.699091ms)
+✔ a link attempt can never settle as a challenge (a signup may, release 2.2.15) (10.524098ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 711.319607

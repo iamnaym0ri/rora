@@ -1,0 +1,49 @@
+PHONE UI FREEZE: FAIL. This change reaches the phones (reference release/2.2.15, f4837f3654a9):
+  - app (phone apps): file missing: assets/DesignStudioRuntime-D2yFqwM6.js
+  - app (phone apps): file missing: assets/DraftPreviewRoute-Ck_bgrUN.js
+  - app (phone apps): file missing: assets/artistPreview-BC0KjXnA.js
+  - app (phone apps): file missing: assets/boolean.toggle.v1-jINvgJfc.js
+  - app (phone apps): file missing: assets/channelHubPreviewPrimitives-xKT3UUJA.js
+  - app (phone apps): file missing: assets/channelNodePreview-lBIRa5tb.js
+  - app (phone apps): file missing: assets/color.palette.v1-WZKugW9J.js
+  - app (phone apps): file missing: assets/color.solid.v1-DYYDcFDo.js
+  - app (phone apps): file missing: assets/colorControls-DkqavrEq.js
+  - app (phone apps): file missing: assets/composerPreview-CVxqLqt8.js
+  - app (phone apps): file missing: assets/composerPreview-DR4EVXZJ.js
+  - app (phone apps): file missing: assets/compositionPreview-0vxXmWAI.js
+  - app (phone apps): file missing: assets/compositionPreview-BAX96Byx.js
+  - app (phone apps): file missing: assets/compositionSurfacePreview-DabjYClR.js
+  - app (phone apps): file missing: assets/contextPanePreview-CO5CsaRu.js
+  - app (phone apps): file missing: assets/controlPrimitives-Cs62ldlg.js
+  - app (phone apps): file missing: assets/domainMastPreview-CEf96l4q.js
+  - app (phone apps): file missing: assets/enum.segmented.v1-DhSQHgd8.js
+  - app (phone apps): file missing: assets/enum.select.v1-Dlo6ImgK.js
+  - app (phone apps): file missing: assets/enumControls-DbSNqWHp.js
+  - app (phone apps): file missing: assets/featuringHeadingPreview-U3HputG5.js
+  - app (phone apps): file missing: assets/floorPreview-D0L6X9W1.js
+  - app (phone apps): file missing: assets/homeRailPreview-DF477L1i.js
+  - app (phone apps): file missing: assets/index-BGZuoxm_.css
+  - app (phone apps): file missing: assets/index-CnnAYL9R.js
+  - app (phone apps): file missing: assets/length.range.v1-Muq1rXzm.js
+  - app (phone apps): file missing: assets/number.range.v1-BhE77R3z.js
+  - app (phone apps): file missing: assets/paint.surface.v1-D2idlTBh.js
+  - app (phone apps): file missing: assets/profileOverlayPreview-JXwioEaZ.js
+  - app (phone apps): file missing: assets/radius.range.v1-BeB3OZhU.js
+  - app (phone apps): file missing: assets/railSectionsPreview-BBsfSs-B.js
+  - app (phone apps): file missing: assets/rangeControls-i0_lyJ15.js
+  - app (phone apps): file missing: assets/readerCompositionPreview-BPG2J1HR.js
+  - app (phone apps): file missing: assets/readerCuratorPreview-62b15-FL.js
+  - app (phone apps): file missing: assets/readerDiscussionPreview-BIlzhJ5t.js
+  - app (phone apps): file missing: assets/readerFeaturedPreview-DzbArJ3x.js
+  - app (phone apps): file missing: assets/readerIdentityPreview-DyOZAQyZ.js
+  - app (phone apps): file missing: assets/readerMastPreview-CfmzaLuL.js
+  - app (phone apps): file missing: assets/readerPreviewPrimitives-HSChJbha.js
+  - app (phone apps): file missing: assets/readerShellPreview-DFLR_V_Z.js
+  ... and 220 more
+
+Desktop-only code goes in rora-frontend/src/desktop/ and is entered only through the gate:
+  if (import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0'
+      && !matchMedia('(max-width: 599.98px)').matches && !matchMedia(MAIN_TABLET_MEDIA_QUERY).matches) import('./desktop/...');
+Shared files you changed: git diff --stat f4837f3654a9 -- rora-frontend/src rora-frontend/public ':!rora-frontend/src/desktop'
+See rora-frontend/PHONE-FREEZE.md. Changing what phones show needs an owner-approved phone release.
+exit 1

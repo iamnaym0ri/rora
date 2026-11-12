@@ -1,0 +1,3 @@
+✖ 144 problems (0 errors, 144 warnings)
+
+lint exit 0

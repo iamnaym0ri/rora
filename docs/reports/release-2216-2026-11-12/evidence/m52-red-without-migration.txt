@@ -1,0 +1,53 @@
+PASS before: the verify file fails closed on the live table
+NOTE --without-migration: the expectations below run against the LIVE table (RED)
+FAIL after: the verify file passes (catalog, unchanged access, and the service_role runtime round trip)
+     Expected values to be strictly equal:
++ actual - expected
+
++ 'migration_52_verify_columns'
+- true
+
+FAIL after: exactly two new nullable columns; existing rows untouched (both NULL)
+     Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  [
+    'token',
+    'flow',
+    'email',
+    'password_hash',
+...
+    'email_bidx',
+-   'owner_key',
+-   'provider_birth_date_enc'
+  ]
+
+FAIL after: the API's provider signup write, owner move (browser -> app) and under-age purge by owner
+     column "owner_key" of relation "pending_signups" does not exist
+
+false !== true
+
+FAIL after: an owner that is not a 64-hex session key is refused (23514)
+     Expected values to be strictly equal:
+
+'42703' !== '23514'
+
+FAIL after: a provider birthday only on a provider signup that has an owner (23514 otherwise)
+     Expected values to be strictly equal:
+
+'42703' !== '23514'
+
+FAIL after: anon and authenticated still read zero rows (RLS, no policy) and cannot write
+     anon
++ actual - expected
+
+  {
++   code: '42703',
++   ok: false
+-   ok: true,
+-   rows: []
+  }
+
+
+6 step(s) FAILED

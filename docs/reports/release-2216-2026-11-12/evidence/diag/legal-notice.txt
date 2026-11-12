@@ -1,0 +1,41 @@
+BEGIN
+               terms_id                |               privacy_id                |   notice_path   | notice_interval_days |      published_at      |      notified_at       | effective_date |          updated_at           
+---------------------------------------+-----------------------------------------+-----------------+----------------------+------------------------+------------------------+----------------+-------------------------------
+ terms:2026-11-07.r10:061447ce159b0e4f | privacy:2026-11-10.r11:d28d9ff3fd6170fe | /legal/upcoming |                   31 | 2026-10-31 15:47:40+00 | 2026-10-31 15:49:18+00 | 2026-12-02     | 2026-11-10 02:14:28.253436+00
+(1 row)
+
+                   id                    |  kind   |    version     |                              sha256                              
+-----------------------------------------+---------+----------------+------------------------------------------------------------------
+ privacy:2026-09-05:067c5d437baa43d7     | privacy | 2026-09-05     | 067c5d437baa43d708883d0685ca743da15f6133a17f9211c141ed9e007eabb8
+ privacy:2026-09-08.r5:846bdf702679b580  | privacy | 2026-09-08.r5  | 846bdf702679b580ff79f139bb09b911b56c30dd67aee10fa5a45549fc730cfb
+ privacy:2026-09-09.r6:6c07fc4c65bec7d8  | privacy | 2026-09-09.r6  | 6c07fc4c65bec7d8a1edae9aa8d8b753d9659fb1a7eb2e1441c351d79dc48c13
+ privacy:2026-09-12.r7:8724ced99a5003a0  | privacy | 2026-09-12.r7  | 8724ced99a5003a03d4d9b3b5e78fccc2814bda67c019871085ebf7c16474f06
+ privacy:2026-10-31.r9:9540fa379d3d13ba  | privacy | 2026-10-31.r9  | 9540fa379d3d13ba430544e5d46c7b8a8b9435596ae044f4b81399cf160b7991
+ privacy:2026-11-07.r10:d9d31006a4682a3d | privacy | 2026-11-07.r10 | d9d31006a4682a3df91cfb4901c726cbd1bb7f00582099f0becc8829cfe4b222
+ privacy:2026-11-10.r11:d28d9ff3fd6170fe | privacy | 2026-11-10.r11 | d28d9ff3fd6170fed64232cb1f815f30fd63336fd36542c43134bfb331f6893a
+(7 rows)
+
+ column_name  |        data_type         | is_nullable | column_default 
+--------------+--------------------------+-------------+----------------
+ id           | text                     | NO          | 
+ kind         | text                     | NO          | 
+ version      | text                     | NO          | 
+ sha256       | text                     | NO          | 
+ content_text | text                     | NO          | 
+ created_at   | timestamp with time zone | NO          | now()
+(6 rows)
+
+          tgname          |                                                                    pg_get_triggerdef                                                                     
+--------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ immutable_legal_document | CREATE TRIGGER immutable_legal_document BEFORE DELETE OR UPDATE ON public.legal_documents FOR EACH ROW EXECUTE FUNCTION reject_legal_document_mutation()
+(1 row)
+
+                 conname                 |                     pg_get_constraintdef                     
+-----------------------------------------+--------------------------------------------------------------
+ legal_documents_kind_check              | CHECK ((kind = ANY (ARRAY['terms'::text, 'privacy'::text])))
+ legal_documents_kind_version_sha256_key | UNIQUE (kind, version, sha256)
+ legal_documents_pkey                    | PRIMARY KEY (id)
+ legal_documents_sha256_check            | CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text))
+(4 rows)
+
+ROLLBACK

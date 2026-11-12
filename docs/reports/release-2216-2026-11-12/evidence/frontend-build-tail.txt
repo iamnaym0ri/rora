@@ -1,0 +1,3 @@
+✓ built in 14.60s
+Private-data-plane bundle assertion passed: 107 text assets, 10653897 bytes, 0 forbidden findings.
+build exit 0

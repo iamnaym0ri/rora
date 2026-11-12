@@ -1,0 +1,57 @@
+BEGIN
+           relname            | relrowsecurity | relforcerowsecurity |                                                 relacl                                                 
+------------------------------+----------------+---------------------+--------------------------------------------------------------------------------------------------------
+ pending_signups              | t              | f                   | {postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}
+ signup_eligibility_decisions | t              | f                   | {postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}
+(2 rows)
+
+ tablename | policyname | roles | cmd 
+-----------+------------+-------+-----
+(0 rows)
+
+    grantee    |   table_name    |       column_name       | privilege_type 
+---------------+-----------------+-------------------------+----------------
+ anon          | pending_signups | created_at              | SELECT
+ anon          | pending_signups | email                   | SELECT
+ anon          | pending_signups | email_bidx              | SELECT
+ anon          | pending_signups | email_enc               | SELECT
+ anon          | pending_signups | email_verified          | SELECT
+ anon          | pending_signups | expires_at              | SELECT
+ anon          | pending_signups | flow                    | SELECT
+ anon          | pending_signups | name                    | SELECT
+ anon          | pending_signups | password_hash           | SELECT
+ anon          | pending_signups | provider                | SELECT
+ anon          | pending_signups | provider_email_verified | SELECT
+ anon          | pending_signups | provider_user_id        | SELECT
+ anon          | pending_signups | token                   | SELECT
+ authenticated | pending_signups | created_at              | SELECT
+ authenticated | pending_signups | email                   | SELECT
+ authenticated | pending_signups | email_bidx              | SELECT
+ authenticated | pending_signups | email_enc               | SELECT
+ authenticated | pending_signups | email_verified          | SELECT
+ authenticated | pending_signups | expires_at              | SELECT
+ authenticated | pending_signups | flow                    | SELECT
+(20 rows)
+
+           indexname            |                                                                    indexdef                                                                    
+--------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------
+ pending_signups_pkey           | CREATE UNIQUE INDEX pending_signups_pkey ON public.pending_signups USING btree (token)
+ idx_pending_signups_email      | CREATE INDEX idx_pending_signups_email ON public.pending_signups USING btree (lower(email), created_at DESC)
+ idx_pending_signups_expires    | CREATE INDEX idx_pending_signups_expires ON public.pending_signups USING btree (expires_at)
+ pending_signups_email_bidx_idx | CREATE INDEX pending_signups_email_bidx_idx ON public.pending_signups USING btree (email_bidx, created_at DESC) WHERE (email_bidx IS NOT NULL)
+(4 rows)
+
+                       fn                        
+-------------------------------------------------
+ prune_legal_expired_records_v1()
+ record_signup_eligibility_v1(text,text,boolean)
+ bind_signup_eligibility_v1(text,uuid)
+ protected_fields_progress_v1()
+(4 rows)
+
+ size  
+-------
+ 96 kB
+(1 row)
+
+ROLLBACK

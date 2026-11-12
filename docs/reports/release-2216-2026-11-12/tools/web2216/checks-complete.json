@@ -1,0 +1,36 @@
+{
+  "sha": "5e5732f3614ac06ece64acc82052cec7582a5835",
+  "tree": "352d3af5d86d3f8b250c31589db164bc28b1f48e",
+  "passed": true,
+  "release": "2.2.16 (version 2.2.16, build 2216 via RORA_APP_VERSION/RORA_APP_BUILD at build time; API + apps + website)",
+  "checks": {
+    "backendNew": "release2216ProviderSignup.test.mjs 20/20 (cannot load on base 1c941673)",
+    "legalR12": "legalR12Correction.test.mjs 6/6 (5 RED on base); integrity 357 bindings PASS, 12 re-recorded",
+    "migration52Proof": "providerSignupOwner.pgproof.mjs 9/9 (6 RED without the migration)",
+    "legalL12Proof": "legal-r12-notice.pgproof.mjs 11/11",
+    "clientNew": "release2216.test.mjs 6/6, mobileOAuthOutcomes.mocktest.mjs 16/16 (8 RED on base), favouriteVersesBanner 3/3 (2 RED on base)",
+    "mobileArch": "37/37 with real Redis, 0 skipped",
+    "backendWhole": "319 files / 4945 tests (CI env)",
+    "appPlatform": "test:mobile 620 pass 0 fail",
+    "lint": "0 errors",
+    "build": "PASS",
+    "freezeRecord": "release/2.2.16 (5e5732f3614a): app 152 files ad91907fe0a136d7; web-phone 193 files 84052e3b319879eb",
+    "freezeCheckAndGate": "PASS against release/2.2.16 (record commit 8c5906f9)",
+    "entryDiff": "hash-normalised vs release/2.2.15: entry chunk + CSS (both builds), bundled r12 legal pages (web-phone)",
+    "nativeOrDependencyChanges": false,
+    "ciOnR": "10/10 (runs 43170841001, 43170840986, 43170840985)"
+  },
+  "logs": {
+    "freeze-check-before-record.txt": "a1cf0698e40d7aa12bca11c34c8c03c4fc249c48f52210da3d1f39b71561f68b",
+    "freeze-normalised.txt": "dae97e115ce19c34a32e29f4463e21228de319065fa22655fc2d13b1902c7f1a",
+    "freeze-record.txt": "69b865618773f8c4cc9b26442a1aa700e52fa50c02dc3d2d75611b4184647694",
+    "freeze-check.txt": "97ec29f3df861184789fa0777eb947cbd6290cc81c8b7c51a394763d811700a8",
+    "freeze-gate.txt": "ae465084a95da92d920fa6b778a8fdb85a5d9b2195cd304e2bf48803c5720ca6",
+    "red-on-base.txt": "e35ade0b959a555729d08c4e19e30706ccd20f9608f34b217a1104e8ce9bfe60",
+    "backend-vitest-whole.txt": "d1317999ebcf53a3ea4fd06d454a86f38feead12c562eb5ecaacc9426cee642c",
+    "m52-green.txt": "fe6b6c9488c25301d2bf6189489742b50c4f23a63bf430b4b200b8fb4922babb",
+    "m52-red-without-migration.txt": "194e77af01b265d04a50680f5f3accdeb0f8e3a4b57ab8378b22ec2c8c543800",
+    "legal-rebind.txt": "b5b8ba58f3d276e6b11a9c81866814c87f9d854756153535bd8fd0717600e0c1",
+    "ci-R.txt": "6847aad1719f6d2d10edf88f0bf97e16f9d390a5744a3ca3c9cfd302e32a4ae5"
+  }
+}

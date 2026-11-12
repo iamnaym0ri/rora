@@ -1,0 +1,2 @@
+Recorded release/2.2.16 (5e5732f3614a): app 152 files ad91907fe0a136d7; web-phone 193 files 84052e3b319879eb.
+exit 0

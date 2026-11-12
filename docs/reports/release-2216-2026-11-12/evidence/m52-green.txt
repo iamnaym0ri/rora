@@ -1,0 +1,11 @@
+PASS before: the verify file fails closed on the live table
+PASS after: the verify file passes (catalog, unchanged access, and the service_role runtime round trip)
+PASS after: exactly two new nullable columns; existing rows untouched (both NULL)
+PASS after: the API's provider signup write, owner move (browser -> app) and under-age purge by owner
+PASS after: an owner that is not a 64-hex session key is refused (23514)
+PASS after: a provider birthday only on a provider signup that has an owner (23514 otherwise)
+PASS after: anon and authenticated still read zero rows (RLS, no policy) and cannot write
+PASS rollback: the live table again (columns, constraints and index gone; verify fails closed)
+PASS re-apply: the migration runs twice over its own result
+
+ALL PASS

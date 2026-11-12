@@ -1,0 +1,95 @@
+== backend vitest on base 1c941673 (= R 2.2.15 f4837f36 + freeze record) with the 2.2.16 tests
+     × r12 is intact, has r11's effective date and its text equals its structured content 8ms
+     × every section and paragraph equals r11 except the four approved paragraphs and one appended changelog line 1ms
+     × each new claim matches the code that does it 1ms
+     × the release selects r12 privacy and r10 terms (not activated); the catalog announces them as upcoming 6ms
+     × the three privacy notices that cover r9, r10 and r11 also cover r12; the current-only notices are unchanged 1ms
+     × password signup requires a birthday; social signup validates one when sent; both preserve legal consent 18ms
+     × signup: the app gets a pending-signup token (no session), bound to its own screened eligibility 16ms
+     × a new provider login goes straight to profile setup: a pending signup owned by this session, no account, no session 8ms
+     × a signup from a session that already passed the birthday screen keeps the screened binding 1ms
+     × a live rejection (session) never creates a pending OAuth profile 2ms
+     × a live rejection (provider account) never creates a pending OAuth profile 1ms
+     × web: the login callback goes straight to profile setup with a pending signup owned by this session 9ms
+     × app: a login round trip with a new provider account redeems as the signup continuation (no second round trip) 9ms
+     × a stop is the bare step error (no reason field its parser would reject); an email match is a stop too 8ms
+ FAIL  tests/release2216ProviderSignup.test.mjs [ tests/release2216ProviderSignup.test.mjs ]
+Error: Cannot find module '/roraArch/contracts/providerSignup.js' imported from /home/iamnaym0ri/rora-release-2216/base-wt/backend-logic/tests/release2216ProviderSignup.test.mjs
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/birthdayPolicy.test.mjs > birthday calendar and age policy > password signup requires a birthday; social signup validates one when sent; both preserve legal consent
+AssertionError: expected false to be true // Object.is equality
+ FAIL  tests/legalR12Correction.test.mjs > legal r12: r11 plus only the provider sign-up correction > r12 is intact, has r11's effective date and its text equals its structured content
+TypeError: Cannot read properties of undefined (reading 'kind')
+ FAIL  tests/legalR12Correction.test.mjs > legal r12: r11 plus only the provider sign-up correction > every section and paragraph equals r11 except the four approved paragraphs and one appended changelog line
+TypeError: Cannot read properties of undefined (reading 'contentText')
+ FAIL  tests/legalR12Correction.test.mjs > legal r12: r11 plus only the provider sign-up correction > each new claim matches the code that does it
+Error: ENOENT: no such file or directory, open '/home/iamnaym0ri/rora-release-2216/base-wt/backend-logic/roraArch/contracts/providerSignup.js'
+ FAIL  tests/legalR12Correction.test.mjs > legal r12: r11 plus only the provider sign-up correction > the release selects r12 privacy and r10 terms (not activated); the catalog announces them as upcoming
+AssertionError: expected { …(2) } to deeply equal { …(2) }
+ FAIL  tests/legalR12Correction.test.mjs > legal r12: r11 plus only the provider sign-up correction > the three privacy notices that cover r9, r10 and r11 also cover r12; the current-only notices are unchanged
+AssertionError: expected -1 to be 4 // Object.is equality
+ FAIL  tests/mobileHandoffProduction.test.mjs > production mode, end to end (mocked provider) > signup: the app gets a pending-signup token (no session), bound to its own screened eligibility
+AssertionError: {"code":"eligibility_required"}: expected 400 to be 200 // Object.is equality
+ FAIL  tests/oauthAccountLink.test.mjs > OAuth callback scenarios > a new provider login goes straight to profile setup: a pending signup owned by this session, no account, no session
+AssertionError: expected '/register?via=google&reason=oauth_not…' to contain '/register/complete'
+ FAIL  tests/oauthAccountLink.test.mjs > OAuth callback scenarios > a signup from a session that already passed the birthday screen keeps the screened binding
+AssertionError: expected "vi.fn()" to be called once, but got 0 times
+ FAIL  tests/oauthAccountLink.test.mjs > OAuth callback scenarios > a live rejection (session) never creates a pending OAuth profile
+ FAIL  tests/oauthAccountLink.test.mjs > OAuth callback scenarios > a live rejection (provider account) never creates a pending OAuth profile
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+ FAIL  tests/release2215SignIn.test.mjs > 3: a provider account no Rora account uses lands on Create account > web: the login callback goes straight to profile setup with a pending signup owned by this session
+AssertionError: expected '/register' to be '/register/complete' // Object.is equality
+ FAIL  tests/release2215SignIn.test.mjs > 3: a provider account no Rora account uses lands on Create account > app: a login round trip with a new provider account redeems as the signup continuation (no second round trip)
+AssertionError: expected 'mobile_browser_step_required' to be null
+ FAIL  tests/release2215SignIn.test.mjs > compatibility: the 2.2.14 app (no handoff version) keeps exactly the returns it understands > a stop is the bare step error (no reason field its parser would reject); an email match is a stop too
+AssertionError: expected [ 'attempt', 'error', 'state' ] to deeply equal [ 'attempt', 'code', 'state' ]
+ Test Files  6 failed (6)
+      Tests  14 failed | 74 passed (88)
+== mobileArch node suites on base
+✖ the signup marker refuses every wrong field, one at a time (2.150357ms)
+✖ signup attempts travel their own path through the store (19.619135ms)
+ℹ tests 14
+ℹ pass 12
+ℹ fail 2
+✖ failing tests:
+✖ the signup marker refuses every wrong field, one at a time (2.150357ms)
+✖ signup attempts travel their own path through the store (19.619135ms)
+== client on base
+✖ a favourite stored under an archetype key (underscore) is a valid key, as the server stores it (1.267135ms)
+✖ opening Settings checks only edited sections: none edited, no banner (1.809566ms)
+✖ round 2.2.6 upcoming reader shows the edge notice and retires the old deletion correction (20.363205ms)
+✖ src/platform/release2216.test.mjs (50.695293ms)
+✖ each outcome goes where the web itself lands, with the web's own signal (errors in place) (3.172929ms)
+✖ the 2.2.15 provider landing is gone: an old link opens Create account, and its line is no longer shown (1.368554ms)
+✖ Register: the provider buttons sign up directly (no birthday step before them); email keeps its birthday step (0.8952ms)
+ℹ tests 14
+ℹ pass 7
+ℹ fail 7
+✖ failing tests:
+✖ a favourite stored under an archetype key (underscore) is a valid key, as the server stores it (1.267135ms)
+✖ opening Settings checks only edited sections: none edited, no banner (1.809566ms)
+✖ round 2.2.6 upcoming reader shows the edge notice and retires the old deletion correction (20.363205ms)
+✖ src/platform/release2216.test.mjs (50.695293ms)
+✖ each outcome goes where the web itself lands, with the web's own signal (errors in place) (3.172929ms)
+✖ the 2.2.15 provider landing is gone: an old link opens Create account, and its line is no longer shown (1.368554ms)
+✖ Register: the provider buttons sign up directly (no birthday step before them); email keeps its birthday step (0.8952ms)
+✖ Android: the browser closes ~40 ms BEFORE the return arrives (A16 logcat); the return still finishes (0.755876ms)
+✖ Android: even unannounced, a return inside the grace period finishes (the finish itself ends the wait) (1.643442ms)
+✖ Android: a closed browser with no return cancels after the window (and resets the buttons) (0.972796ms)
+✖ process death: a return delivered to a fresh process (getLaunchUrl) finishes from the kept attempt (0.802936ms)
+✖ process death: a Connect whose return restarts the app keeps its attempt when the same account is signed in again (5.937195ms)
+✖ an expired kept attempt is refused with the provider named, and cleared (1.090799ms)
+✖ a malformed kept attempt is discarded; a return for another attempt leaves the kept one alone (4.967895ms)
+✖ the expired sentence never reads "your your provider" (no provider known) (0.467714ms)
+ℹ tests 16
+ℹ pass 8
+ℹ fail 8
+✖ failing tests:
+✖ Android: the browser closes ~40 ms BEFORE the return arrives (A16 logcat); the return still finishes (0.755876ms)
+✖ Android: even unannounced, a return inside the grace period finishes (the finish itself ends the wait) (1.643442ms)
+✖ Android: a closed browser with no return cancels after the window (and resets the buttons) (0.972796ms)
+✖ process death: a return delivered to a fresh process (getLaunchUrl) finishes from the kept attempt (0.802936ms)
+✖ process death: a Connect whose return restarts the app keeps its attempt when the same account is signed in again (5.937195ms)
+✖ an expired kept attempt is refused with the provider named, and cleared (1.090799ms)
+✖ a malformed kept attempt is discarded; a return for another attempt leaves the kept one alone (4.967895ms)
+✖ the expired sentence never reads "your your provider" (no provider known) (0.467714ms)

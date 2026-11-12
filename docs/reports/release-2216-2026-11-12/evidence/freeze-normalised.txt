@@ -1,0 +1,28 @@
+{
+ "app": {
+  "referenceSideIsRecorded": true,
+  "referenceFiles": 152,
+  "newFiles": 152,
+  "renamedOnlyByHash": 57,
+  "contentDifferencesAfterNormalising": [
+   "changed assets/index-#.css",
+   "changed assets/index-#.js"
+  ]
+ },
+ "web-phone": {
+  "referenceSideIsRecorded": true,
+  "referenceFiles": 192,
+  "newFiles": 193,
+  "renamedOnlyByHash": 60,
+  "contentDifferencesAfterNormalising": [
+   "changed assets/index-#.css",
+   "changed assets/index-#.js",
+   "changed public-legal/legal/history.html",
+   "added public-legal/legal/history/f93cf4653bf70133.html",
+   "changed public-legal/legal/upcoming.html",
+   "missing public-legal/legal/upcoming/d28d9ff3fd6170fe.html",
+   "added public-legal/legal/upcoming/f93cf4653bf70133.html",
+   "changed public-legal/privacy.html"
+  ]
+ }
+}
