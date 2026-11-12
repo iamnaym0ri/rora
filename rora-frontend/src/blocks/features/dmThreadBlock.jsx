@@ -7,6 +7,7 @@ import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import { formatShortDate } from "../../main/utils/verseVisuals.js";
 import useBodyScrollLock from "../../main/mobile/useBodyScrollLock.js";
+import { holdBackgroundInertAll } from "../../utils/backgroundInert.js";
 import "../../verse.css";
 
 function toTs(value) {
@@ -409,20 +410,11 @@ export default function DmThreadsBlock({ data, ui }) {
     modalRestoreFocusRef.current = document.activeElement;
     const runtimeRoot = modalRef.current.closest(".rora-verse-runtime");
     const modalRoot = modalRef.current.closest(".v-dmThreads-modalRoot");
-    const hiddenNodes = runtimeRoot
-      ? Array.from(runtimeRoot.children)
-        .filter((node) => node !== modalRoot)
-        .map((node) => ({
-          node,
-          inert: Boolean(node.inert),
-          hadAriaHidden: node.hasAttribute("aria-hidden"),
-          ariaHidden: node.getAttribute("aria-hidden"),
-        }))
-      : [];
-    hiddenNodes.forEach(({ node }) => {
-      node.inert = true;
-      node.setAttribute("aria-hidden", "true");
-    });
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
+    const releaseHidden = holdBackgroundInertAll(
+      runtimeRoot ? Array.from(runtimeRoot.children).filter((node) => node !== modalRoot) : [],
+      { ariaHidden: true },
+    );
     const focusFrame = window.requestAnimationFrame(() => {
       const preferred = modalRef.current?.querySelector("input, button:not([disabled])");
       (preferred || modalRef.current)?.focus?.();
@@ -457,12 +449,7 @@ export default function DmThreadsBlock({ data, ui }) {
     return () => {
       window.cancelAnimationFrame(focusFrame);
       window.removeEventListener("keydown", onKeyDown);
-      hiddenNodes.forEach(({ node, inert, hadAriaHidden, ariaHidden }) => {
-        if (!node.isConnected) return;
-        node.inert = inert;
-        if (hadAriaHidden) node.setAttribute("aria-hidden", ariaHidden || "true");
-        else node.removeAttribute("aria-hidden");
-      });
+      releaseHidden();
       const target = modalRestoreFocusRef.current;
       window.requestAnimationFrame(() => target?.isConnected && target.focus?.());
     };

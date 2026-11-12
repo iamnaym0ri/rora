@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import axios from "../../axios.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
+import { holdBackgroundInertAll } from "../../utils/backgroundInert.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticPhoneBoardCover from "./AestheticPhoneBoardCover.jsx";
 import {
@@ -1085,18 +1086,12 @@ function ProfilePostScrollView({
     if (!viewer || typeof document === "undefined") return undefined;
     const restoreFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const runtimeRoot = viewer.parentElement;
-    const background = Array.from(runtimeRoot?.children || [])
-      .filter((node) => node !== viewer && !node.hasAttribute("data-av-sheet-surface"))
-      .map((node) => ({
-        node,
-        inert: Boolean(node.inert),
-        hadAriaHidden: node.hasAttribute("aria-hidden"),
-        ariaHidden: node.getAttribute("aria-hidden"),
-      }));
-    background.forEach(({ node }) => {
-      node.inert = true;
-      node.setAttribute("aria-hidden", "true");
-    });
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
+    const releaseBackground = holdBackgroundInertAll(
+      Array.from(runtimeRoot?.children || [])
+        .filter((node) => node !== viewer && !node.hasAttribute("data-av-sheet-surface")),
+      { ariaHidden: true },
+    );
 
     const focusFrame = window.requestAnimationFrame(() => {
       backButtonRef.current?.focus?.({ preventScroll: true });
@@ -1132,12 +1127,7 @@ function ProfilePostScrollView({
     return () => {
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", onKeyDown);
-      background.forEach(({ node, inert, hadAriaHidden, ariaHidden }) => {
-        if (!node.isConnected) return;
-        node.inert = inert;
-        if (hadAriaHidden) node.setAttribute("aria-hidden", ariaHidden || "true");
-        else node.removeAttribute("aria-hidden");
-      });
+      releaseBackground();
       if (restoreFocus?.isConnected) restoreFocus.focus({ preventScroll: true });
     };
   }, [onClose]);

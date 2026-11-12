@@ -99,6 +99,7 @@ import { dispatchRecipeRuntimeAction } from "./commands/recipeRuntimeActionRegis
 import "./verses/aestheticPhone/verse-aesthetic-phone.css";
 import "./verseNav.css";
 import { DESTRUCTIVE_ACTION, confirmDestructive } from "./commands/commandConfirmation.js";
+import { holdBackgroundInertAll } from "./utils/backgroundInert.js";
 
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
 const AESTHETIC_TABLET_MEDIA_QUERY = [
@@ -315,11 +316,8 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
     const previouslyFocused = document.activeElement;
     const background = document.querySelector(".rora-verse-runtime .verse-surface");
     const dock = document.querySelector(".aest-tablet-bottom-dock");
-    const hiddenNodes = [background, dock].filter(Boolean);
-    hiddenNodes.forEach((node) => {
-      node.setAttribute("aria-hidden", "true");
-      node.setAttribute("inert", "");
-    });
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
+    const releaseHidden = holdBackgroundInertAll([background, dock].filter(Boolean), { ariaHidden: true });
 
     const focusFrame = window.requestAnimationFrame(() => {
       widgetRef.current?.querySelector("button")?.focus();
@@ -353,10 +351,7 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
     return () => {
       window.cancelAnimationFrame(focusFrame);
       window.removeEventListener("keydown", onKeyDown);
-      hiddenNodes.forEach((node) => {
-        node.removeAttribute("aria-hidden");
-        node.removeAttribute("inert");
-      });
+      releaseHidden();
       const restoreTarget = triggerRef.current || previouslyFocused;
       window.requestAnimationFrame(() => restoreTarget?.focus?.());
     };

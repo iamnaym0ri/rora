@@ -42,6 +42,7 @@ import useDismissLayer from "../platform/useDismissLayer.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Link2 } from "lucide-react";
 import { registerConfirmationHost } from "./commandConfirmation.js";
+import { holdBackgroundInertAll } from "../utils/backgroundInert.js";
 
 const FOCUSABLE = [
   "a[href]", "button:not([disabled])", "input:not([disabled])",
@@ -115,8 +116,9 @@ export default function ConfirmDestructiveDialog() {
     const siblings = panel
       ? Array.from(panel.children).filter((node) => node !== scrim)
       : [];
-    for (const node of siblings) node.inert = true;
-    return () => { for (const node of siblings) node.inert = false; };
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js. This used to clear
+    // `inert` unconditionally on close, which also cleared holds that other open overlays still owned.
+    return holdBackgroundInertAll(siblings);
   }, [request]);
 
   // The native, document-capture key handler. See TRAP 2 above.

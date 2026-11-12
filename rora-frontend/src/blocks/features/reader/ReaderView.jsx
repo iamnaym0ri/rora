@@ -31,6 +31,7 @@ import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
 import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscussion.jsx";
 import { EditedMark } from "../../../components/discussion/CommentTime.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
+import { holdBackgroundInertAll } from "../../../utils/backgroundInert.js";
 
 const TYPE_ICON = {
   pdf: FileText,
@@ -407,11 +408,12 @@ export default function ReaderView({
     while (branch.parentElement && branch.parentElement !== document.body) {
       for (const sibling of branch.parentElement.children) {
         if (sibling === branch || !(sibling instanceof HTMLElement)) continue;
-        changed.push([sibling, sibling.inert]);
-        sibling.inert = true;
+        changed.push(sibling);
       }
       branch = branch.parentElement;
     }
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
+    const releaseChanged = holdBackgroundInertAll(changed);
     focusCloseRef.current?.focus({ preventScroll: true });
     const trap = (event) => {
       if (event.key !== 'Tab') return;
@@ -427,7 +429,7 @@ export default function ReaderView({
     article.addEventListener('keydown', trap);
     return () => {
       article.removeEventListener('keydown', trap);
-      changed.forEach(([element, previous]) => { element.inert = previous; });
+      releaseChanged();
       if (focusTriggerRef.current?.isConnected) focusTriggerRef.current.focus({ preventScroll: true });
     };
   }, [focusMode]);

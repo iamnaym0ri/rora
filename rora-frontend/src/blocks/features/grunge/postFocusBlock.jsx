@@ -31,6 +31,8 @@ import {
   getPacketPostType,
   getPacketSubaccountId,
 } from "../../../main/contracts/contentPacket.js";
+import { holdBackgroundInertAll } from "../../../utils/backgroundInert.js";
+import { acquireBodyScrollLock } from "../../../main/mobile/useBodyScrollLock.js";
 import "../../../verse.css";
 import { HeartI, StarI, CommentI, EyeI, XI, Back, CrownI, PrivateI, LeftI, RightI } from "../../../assets/svg.jsx";
 
@@ -1251,21 +1253,13 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       window.cancelAnimationFrame(mediaOverlayReturnFrameRef.current);
       mediaOverlayReturnFrameRef.current = null;
     }
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const modalSiblings = dialog?.parentElement
-      ? [...dialog.parentElement.children]
-          .filter((node) => node !== dialog)
-          .map((node) => ({
-            node,
-            inert: node.hasAttribute("inert"),
-            ariaHidden: node.getAttribute("aria-hidden"),
-          }))
-      : [];
-    modalSiblings.forEach(({ node }) => {
-      node.setAttribute("inert", "");
-      node.setAttribute("aria-hidden", "true");
-    });
+    // Counted with every other overlay's lock, so closing out of order can't leave the page unscrollable.
+    const releaseBodyScroll = acquireBodyScrollLock({ touchAction: false });
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
+    const releaseModalSiblings = holdBackgroundInertAll(
+      dialog?.parentElement ? [...dialog.parentElement.children].filter((node) => node !== dialog) : [],
+      { ariaHidden: true },
+    );
 
     const focusFrame = window.requestAnimationFrame(() => {
       mediaOverlayCloseButtonRef.current?.focus({ preventScroll: true });
@@ -1317,13 +1311,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       dialog?.close();
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", onKey, true);
-      document.body.style.overflow = previousBodyOverflow;
-      modalSiblings.forEach(({ node, inert, ariaHidden }) => {
-        if (inert) node.setAttribute("inert", "");
-        else node.removeAttribute("inert");
-        if (ariaHidden == null) node.removeAttribute("aria-hidden");
-        else node.setAttribute("aria-hidden", ariaHidden);
-      });
+      releaseBodyScroll();
+      releaseModalSiblings();
       const returnTarget = mediaOverlayReturnFocusRef.current;
       if (returnTarget?.isConnected && typeof returnTarget.focus === "function") {
         mediaOverlayReturnFrameRef.current = window.requestAnimationFrame(() => {
