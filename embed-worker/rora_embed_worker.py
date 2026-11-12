@@ -25,6 +25,7 @@ import media_policy
 import media_result
 import safety_providers
 from media_dispatch import MediaDispatcher
+from seed_drain import SeedDrainer, failure_action, should_process
 from screening_store import JobResultScreeningStore, PgScreeningStore
 
 from fastapi import FastAPI, Header, HTTPException
@@ -90,6 +91,9 @@ LOAD_MODEL_ON_STARTUP = os.environ.get("LOAD_MODEL_ON_STARTUP", "0").strip().low
 
 AUTH_TOKEN = os.environ.get("AUTH_TOKEN", os.environ.get("EMBED_WORKER_TOKEN", "")).strip()
 MEDIA_DISPATCH_ON_STARTUP = os.environ.get("RORA_MEDIA_DISPATCH_ON_STARTUP", "1").strip().lower() in ("1", "true", "yes", "on")
+# Pexels seed images (owner, 12 Nov 2026): drained in the background on startup and on every /process wake.
+SEED_DRAIN_ON_STARTUP = os.environ.get("RORA_SEED_DRAIN_ON_STARTUP", "1").strip().lower() in ("1", "true", "yes", "on")
+SEED_DRAIN_BATCH = int(os.environ.get("RORA_SEED_DRAIN_BATCH", "8"))
 
 # Canonical matching controls.
 #
@@ -280,6 +284,9 @@ def _startup():
     if DATABASE_URL and MEDIA_DISPATCH_ON_STARTUP:
         # A worker woken from sleep drains anything already due.
         media_dispatcher().wake("startup")
+    if DATABASE_URL and SEED_DRAIN_ON_STARTUP:
+        # Pexels images queued while the worker slept (and the backlog from 9 Sep) start at once.
+        seed_drainer().wake("startup")
 
 
 # ---------------- API models ----------------
@@ -314,6 +321,8 @@ def health():
         "aesthetic_topk": AESTHETIC_TOPK,
         "emb_version": EMB_VERSION,
         "label_version": LABEL_VERSION,
+        # Counts only: Pexels seed drain progress since this process started.
+        "seed_drain": dict(_SEED_DRAINER.stats) if _SEED_DRAINER is not None else None,
     }
 
 
@@ -563,7 +572,6 @@ def process_queue(
 
     # Reap stale jobs before claiming new ones
     reap_stale_jobs()
-    # Seed AI processing is paused pending source permission review.
 
     t0 = time.time()
     claimed = 0
@@ -805,6 +813,11 @@ def process_queue(
         media_dispatcher().wake("process")
     except Exception as e:  # noqa: BLE001 - a wake failure must not fail the embedding batch
         logger.error("media dispatch wake failed", extra={"extra": {"error_type": type(e).__name__}})
+    # Pexels seed images: the scrapper's nightly wake lands here. Drained in the background, never in this request.
+    try:
+        seed_drainer().wake("process")
+    except Exception as e:  # noqa: BLE001 - a wake failure must not fail the embedding batch
+        logger.error("seed drain wake failed", extra={"extra": {"error_type": type(e).__name__}})
 
     return {"ok": True, "claimed": claimed, "done": done, "errors": errors, "worker_id": WORKER_ID}
 
@@ -2375,15 +2388,119 @@ def compute_seed_asset_embeddings(asset_row: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def process_seed_asset_job(job_id: str, asset_id: str, verse_type: str, payload: Dict[str, Any], attempt_count: int):
-    # No cached/imported source is assumed to carry AI/ML permission. Preserve
-    # the original asset; a separate rights review decides permitted uses.
-    #
-    # The unreachable body that followed this refusal screened seed assets with
-    # a fail-open Vision call (an error read as "no annotation", which read as
-    # a pass). It was removed with that call; seed imports are operator-
-    # controlled and screened, if ever re-enabled, through the media queue.
-    raise RuntimeError("source_permission_review_required")
+def process_seed_asset_job(job_id: str, asset_id: str, verse_type: str, payload: Dict[str, Any], attempt_count: int) -> str:
+    """One Pexels seed image: embeddings, aesthetic matching, then `processed` (the API's promotion job posts it).
+
+    Owner decision, 12 Nov 2026: restored after the 9 Sep pause (legal release L-01) because the images come from a
+    licensed source and the embeddings serve vector matching; NO safety screening runs here. An image that is not
+    APPROVED (an earlier scanner or a person put it in review or blocked) is left exactly as it is: the job closes with
+    a note and nothing is published. Returns "done" or "skipped"; raises on failure (the drainer requeues or gives up).
+    """
+    psycopg = _lazy_psycopg()
+
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+        with conn.cursor() as cur:
+            asset_row = fetch_seed_asset_context(cur, str(asset_id))
+            if not should_process(asset_row.get("moderation_status")):
+                cur.execute(DONE_SEED_WITH_NOTE_SQL, (f"kept_{asset_row.get('moderation_status') or 'unknown'}", str(job_id)))
+                return "skipped"
+
+            cur.execute(UPDATE_SEED_ASSET_PROCESSING_SQL, (str(asset_id),))
+
+            thresh = float(payload.get("thresh") or AESTHETIC_MATCH_THRESH)
+            topk = int(payload.get("topk") or AESTHETIC_TOPK)
+            feats = compute_seed_asset_embeddings(asset_row)
+
+            img_lit = vec_literal(feats.get("img_emb"))
+            txt_lit = vec_literal(feats.get("txt_emb"))
+            query_lit = img_lit or txt_lit
+            if not query_lit:
+                raise Exception("No usable image or text embeddings for seed asset")
+
+            top_aesthetic, top_sim, top_aesthetics, _aesthetic_vec = classify_aesthetic(
+                cur=cur,
+                verse_type=str(verse_type),
+                emb_lit=query_lit,
+                topk=max(1, topk),
+                thresh=float(thresh),
+            )
+
+            cur.execute(
+                UPSERT_SEED_FEATURES_SQL,
+                (
+                    str(asset_id),
+                    str(verse_type),
+                    img_lit,
+                    txt_lit,
+                    feats["emb_model"],
+                    int(feats["emb_version"]),
+                    top_aesthetic,
+                    top_aesthetics,
+                    top_sim,
+                ),
+            )
+
+            # Unscreened by owner decision: recorded as the clean, visible state the pre-pause path wrote for an
+            # image the scanner passed.
+            upsert_moderation_subject_state(
+                cur=cur,
+                subject_type="seed_asset",
+                subject_id=str(asset_id),
+                origin_architecture="verse",
+                verse_type=str(verse_type),
+                owner_user_id=None,
+                owner_subaccount_id=None,
+                visibility_state="visible",
+                decision_state="clean",
+                reason_codes=[],
+                confidence_scores={},
+            )
+            cur.execute(MARK_SEED_ASSET_PROCESSED_SQL, (str(asset_id),))
+            cur.execute(DONE_SEED_SQL, (str(job_id),))
+            return "done"
+
+
+SEED_CLAIM_COLUMNS = ("job_id", "asset_id", "verse_type", "payload", "attempt_count")
+_SEED_DRAINER: Optional[SeedDrainer] = None
+
+
+def _claim_seed_rows(limit: int) -> List[Any]:
+    psycopg = _lazy_psycopg()
+    with psycopg.connect(DATABASE_URL, autocommit=False) as conn:
+        with conn.cursor() as cur:
+            cur.execute(CLAIM_SEED_BATCH_SQL, (int(limit), WORKER_ID))
+            rows = cur.fetchall() or []
+        conn.commit()
+    return rows
+
+
+def _run_seed_row(row: Any) -> str:
+    job_id, asset_id, verse_type, payload, attempt_count = row
+    return process_seed_asset_job(job_id, asset_id, verse_type, payload or {}, int(attempt_count or 1))
+
+
+def _fail_seed_row(row: Any, error: BaseException) -> None:
+    job_id, asset_id, _verse_type, _payload, attempt_count = row
+    err_msg = f"{type(error).__name__}: {str(error)}"[:900]
+    logger.error("Seed job failed", extra={"extra": {"job_id": str(job_id), "asset_id": str(asset_id), "error": err_msg}})
+    action, delay = failure_action(int(attempt_count or 1), MAX_SEED_ASSET_RETRIES)
+    psycopg = _lazy_psycopg()
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+        with conn.cursor() as cur:
+            if action == "error":
+                cur.execute(MARK_SEED_ASSET_ERROR_SQL, (str(asset_id),))
+                cur.execute(ERROR_SEED_SQL, (err_msg, str(job_id)))
+            else:
+                cur.execute(MARK_SEED_ASSET_QUEUED_SQL, (str(asset_id),))
+                cur.execute(REQUEUE_SEED_SQL, (err_msg, int(delay), str(job_id)))
+
+
+def seed_drainer() -> SeedDrainer:
+    global _SEED_DRAINER
+    if _SEED_DRAINER is None:
+        _SEED_DRAINER = SeedDrainer(_claim_seed_rows, _run_seed_row, _fail_seed_row, batch=SEED_DRAIN_BATCH,
+                                    before_drain=reap_stale_seed_jobs)
+    return _SEED_DRAINER
 
 
 # ---------------- canonical matching helper ----------------
