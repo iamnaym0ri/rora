@@ -1,0 +1,19 @@
+====
+ℹ fail 6
+ℹ fail 8
+ℹ pass 0
+✖ Android: closing the browser ends the attempt and announces it (Settings, Login and Register reset) (1.378388ms)
+✖ Create account names the provider: the line the owner asked for (1.0426ms)
+✖ Disconnect owns its outcome: the server's sentence, never the outage notice (exact route, explicit flag, POST) (0.503383ms)
+✖ Register: the provider landing keeps the age screen first, then continues with the same provider (1.855719ms)
+✖ a late duplicate of another attempt's return does not disturb the one in progress (1.264096ms)
+✖ a provider account no Rora account uses: the outcome is not_linked (no exception, no trial wording) (8.939112ms)
+✖ a refused attempt (an unscreened signup) is the web's code, and announced (1.901635ms)
+✖ a refused redemption is an outcome with the web's words, and it resets the button (the 12 Nov Google link) (1.667961ms)
+✖ an email match continues: the link_confirmation outcome, and the redemption sends only attempt, state, code, verifier (1.299232ms)
+✖ each outcome goes where the web itself lands, with the web's own signal (errors in place) (0.699725ms)
+✖ every other stop is the web's code for the screen it started on; a stop without a reason is the generic one (5.742537ms)
+✖ failing tests:
+✖ iOS: Cancel on the sheet is a silent, announced end; a sheet that cannot start is the web's failure (1.50376ms)
+✖ no generic toast and no trial wording for sign-in outcomes; every "Redirecting..." listens for the end (1.487889ms)
+✖ the app return carries WHY it stopped: an allowlisted reason, only with the step error (3.082983ms)

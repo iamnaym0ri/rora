@@ -1,0 +1,1025 @@
+--- /tmp/claude-1000/r.app.js	2026-11-11 19:19:00.515087661 -0800
++++ /tmp/claude-1000/n.app.js	2026-11-11 19:19:00.563239764 -0800
+@@ -175,6 +175,10 @@
+ function ownsTakedownOutcome(config, path) {
+   return config.roraTakedownOutcome === true && String(config.method).toLowerCase() === "post" && (path === TAKEDOWN_ENDPOINT || path === `${TAKEDOWN_ENDPOINT}/lookup`);
+ }
++const DISCONNECT_PATH = /^\/rora\/main\/auth\/connect\/(?:google|discord|apple)\/disconnect$/;
++function ownsConnectedAccountOutcome(config, path) {
++  return (config == null ? void 0 : config.roraConnectedAccountOutcome) === true && String(config.method).toLowerCase() === "post" && DISCONNECT_PATH.test(String(path || ""));
++}
+ function textScreeningOutcome(error) {
+   const { status: status2, data } = (error == null ? void 0 : error.response) || {};
+   if ((data == null ? void 0 : data.state) === "released" || (data == null ? void 0 : data.reason) === "operation_committed" || (data == null ? void 0 : data.committed) === true) return null;
+@@ -334,7 +338,7 @@
+ }
+ function createMediaDeliveryTracker({ fetchStatus, notify: notify2, schedule = setTimeout, now = Date.now }) {
+   const pending2 = /* @__PURE__ */ new Map();
+-  const settled = /* @__PURE__ */ new Map();
++  const settled2 = /* @__PURE__ */ new Map();
+   let running = false;
+   let expired = false;
+   let lastState = null;
+@@ -344,8 +348,8 @@
+     notify2(state2);
+   };
+   const remember = (ticket) => {
+-    settled.set(ticket, now());
+-    if (settled.size > 100) settled.delete(settled.keys().next().value);
++    settled2.set(ticket, now());
++    if (settled2.size > 100) settled2.delete(settled2.keys().next().value);
+   };
+   const tick2 = async () => {
+     let retrying = false;
+@@ -381,10 +385,10 @@
+       report2("unconfirmed");
+       return;
+     }
+-    for (const [known, finished] of settled) {
+-      if (now() - finished > 9e5) settled.delete(known);
++    for (const [known, finished] of settled2) {
++      if (now() - finished > 9e5) settled2.delete(known);
+     }
+-    if (pending2.has(ticket) || settled.has(ticket)) return;
++    if (pending2.has(ticket) || settled2.has(ticket)) return;
+     if (pending2.size >= 20) {
+       expired = true;
+       remember(ticket);
+@@ -847,15 +851,39 @@
+     return null;
+   }
+ }
++const HANDOFF_STEP_REASONS = Object.freeze([
++  "oauth_not_linked",
++  "oauth_email_match_needs_link",
++  "account_deactivated",
++  "region_requires_adult",
++  "signup_waitlist_only",
++  "country_not_available",
++  "eligibility_review_required",
++  "oauth_profile_unavailable",
++  "oauth_failed",
++  "oauth_cancelled",
++  "oauth_provider_refused",
++  "oauth_identity_unverified",
++  "oauth_state_mismatch",
++  "oauth_provider_unreachable",
++  "oauth_token_exchange_failed",
++  "google_failed",
++  "discord_failed",
++  "apple_failed"
++]);
+ function parseOAuthReturn(value) {
+   try {
+     const url = new URL(value);
+     if (url.protocol !== "roratrial:" || url.hostname !== "oauth" || url.pathname !== "/return" || url.username || url.password || url.port || url.hash) return null;
+-    const fields2 = ["attempt", "state", "code", "error"];
++    const fields2 = ["attempt", "state", "code", "error", "reason"];
+     if ([...url.searchParams.keys()].some((key2) => !fields2.includes(key2)) || fields2.some((key2) => url.searchParams.getAll(key2).length > 1)) return null;
+     const result2 = Object.fromEntries(fields2.map((key2) => [key2, url.searchParams.get(key2) || ""]));
+     if (![result2.attempt, result2.state].every((value2) => /^[A-Za-z0-9_-]{43}$/.test(value2))) return null;
+-    if (result2.error) return result2.error === "mobile_browser_step_required" && !result2.code ? result2 : null;
++    if (result2.error) {
++      if (result2.error !== "mobile_browser_step_required" || result2.code) return null;
++      return { ...result2, reason: HANDOFF_STEP_REASONS.includes(result2.reason) ? result2.reason : "" };
++    }
++    if (result2.reason) return null;
+     return /^[A-Za-z0-9_-]{43}$/.test(result2.code) ? result2 : null;
+   } catch {
+     return null;
+@@ -1317,7 +1345,7 @@
+   config.roraServiceTicket = serviceNotices.begin({
+     path,
+     method: config.method,
+-    check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome || ownsTakedownOutcome(config, path),
++    check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome || ownsTakedownOutcome(config, path) || ownsConnectedAccountOutcome(config, path),
+     returnFocus: captureServiceReturnFocus(),
+     query: JSON.stringify(config.params || {}) + new URL(config.url || "/", config.baseURL || window.location.origin).search,
+     operationKey: ((_b2 = (_a = config.headers) == null ? void 0 : _a.get) == null ? void 0 : _b2.call(_a, "Idempotency-Key")) || ((_c2 = config.headers) == null ? void 0 : _c2["Idempotency-Key"]) || null
+@@ -20996,7 +21024,7 @@
+       setBusy(false);
+     }
+   };
+-  const settled = ["confirmed", "failed"].includes(row.state);
++  const settled2 = ["confirmed", "failed"].includes(row.state);
+   const fields2 = Array.isArray((_a = row.snapshot) == null ? void 0 : _a.fields) ? Object.fromEntries(row.snapshot.fields) : ((_b2 = row.snapshot) == null ? void 0 : _b2.fields) || {};
+   const savedText = fields2.text || fields2.textContent || fields2.caption || "Submission without text.";
+   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { role: "status", className: "rora-recovery", style: { padding: "8px 12px", fontSize: "0.85rem" }, children: [
+@@ -21010,7 +21038,7 @@
+         row.snapshot.files.map((file) => file.name).join(", ")
+       ] }) : null
+     ] }),
+-    !settled ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
++    !settled2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", disabled: busy, onClick: () => run(true), children: "Check outcome" }),
+       " ",
+       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", disabled: busy || row.attempts >= 6 || Date.now() - row.at > 864e5, onClick: () => run(false), children: "Retry saved submission" }),
+@@ -29193,14 +29221,14 @@
+ const RETURN_SLIDE_MS = 300;
+ const SWAP_WAIT_MS = 1200;
+ function settleAfterBack(element, stays) {
+-  let settled = false;
++  let settled2 = false;
+   let observer = null;
+   let timer2 = 0;
+   const gone = () => !element.isConnected || element.getClientRects().length === 0;
+   const settle = (reused) => {
+     var _a;
+-    if (settled) return;
+-    settled = true;
++    if (settled2) return;
++    settled2 = true;
+     observer == null ? void 0 : observer.disconnect();
+     window.clearTimeout(timer2);
+     clearTranslate(element);
+@@ -29218,13 +29246,13 @@
+     );
+   };
+   const confirm = (frames = 2) => {
+-    if (settled) return;
++    if (settled2) return;
+     if (gone()) settle(false);
+     else if (frames > 0) window.requestAnimationFrame(() => confirm(frames - 1));
+     else settle(true);
+   };
+   const watch = () => {
+-    if (settled) return;
++    if (settled2) return;
+     if (gone()) settle(false);
+     else window.requestAnimationFrame(watch);
+   };
+@@ -36207,10 +36235,10 @@
+   const listed = Array.isArray(row.attachments) && row.attachments.length > 0 ? row.attachments : (_a = row.meta) == null ? void 0 : _a.attachments;
+   return Array.isArray(listed) ? listed.length : 0;
+ }
+-function isSendCopy(row, send, viewerId, { settled = null } = {}) {
++function isSendCopy(row, send, viewerId, { settled: settled2 = null } = {}) {
+   var _a;
+   if (!row || row.pending || row.failed || !(send == null ? void 0 : send.postedAfter)) return false;
+-  if ((_a = settled == null ? void 0 : settled.has) == null ? void 0 : _a.call(settled, String(row.id))) return false;
++  if ((_a = settled2 == null ? void 0 : settled2.has) == null ? void 0 : _a.call(settled2, String(row.id))) return false;
+   if (viewerId == null || Number(row.senderId) !== Number(viewerId)) return false;
+   if (String(row.threadId ?? send.threadId) !== String(send.threadId)) return false;
+   if (!newer(row, send.postedAfter)) return false;
+@@ -36219,12 +36247,12 @@
+   if (meta.forwarded || meta.type === "shared_content") return false;
+   return String(row.body ?? "") === String(send.body ?? "") && String(meta.replyToMessageId ?? "") === String(sent.replyToMessageId ?? "") && attachmentCount(row) === attachmentCount(send);
+ }
+-function withoutSendCopies(rows2, viewerId, { settled = null } = {}) {
++function withoutSendCopies(rows2, viewerId, { settled: settled2 = null } = {}) {
+   if (!Array.isArray(rows2) || !rows2.some((row) => ((row == null ? void 0 : row.pending) || (row == null ? void 0 : row.failed)) && row.postedAfter)) return rows2;
+   const taken = /* @__PURE__ */ new Set();
+   for (const send of rows2) {
+     if (!((send == null ? void 0 : send.pending) || (send == null ? void 0 : send.failed)) || !send.postedAfter) continue;
+-    const copy = rows2.find((row) => !taken.has(String(row == null ? void 0 : row.id)) && isSendCopy(row, send, viewerId, { settled }));
++    const copy = rows2.find((row) => !taken.has(String(row == null ? void 0 : row.id)) && isSendCopy(row, send, viewerId, { settled: settled2 }));
+     if (copy) taken.add(String(copy.id));
+   }
+   return taken.size === 0 ? rows2 : rows2.filter((row) => (row == null ? void 0 : row.pending) || (row == null ? void 0 : row.failed) || !taken.has(String(row == null ? void 0 : row.id)));
+@@ -39587,9 +39615,9 @@
+         failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId, payload, files: [], recovering: true, needsFiles: true, op: row.id, row: shown, owned: recoveryOwner(user.id), actions: actions2 });
+         if (row.attempts > 0) {
+           const ownedRecovery = recoveryOwner(user.id);
+-          void actions2.check().then(async (settled) => {
+-            if (!(settled == null ? void 0 : settled.data) || !ownedRecovery()) return;
+-            if (scanRetrySource(actions2.scope) && !await finishScanRetry({ actions: actions2, threadId: selectedThreadId, owned: ownedRecovery }, toMainMessage(settled.data.payload || {}))) return;
++          void actions2.check().then(async (settled2) => {
++            if (!(settled2 == null ? void 0 : settled2.data) || !ownedRecovery()) return;
++            if (scanRetrySource(actions2.scope) && !await finishScanRetry({ actions: actions2, threadId: selectedThreadId, owned: ownedRecovery }, toMainMessage(settled2.data.payload || {}))) return;
+             failedSendsRef.current.delete(optimisticId);
+             setMessages((prev) => prev.filter((item2) => String(item2.id) !== optimisticId));
+             actions2.clear();
+@@ -54665,7 +54693,7 @@
+   return { state: "unknown" };
+ }
+ const composerStageKey = (scope2) => `composer-stage:${scope2}`;
+-const failed$1 = () => Error("Attachment delivery is not confirmed. Your draft is kept.");
++const failed$2 = () => Error("Attachment delivery is not confirmed. Your draft is kept.");
+ const composerRecoveryError = () => Object.assign(Error("Publication is not confirmed. Your draft is kept. Check again before posting."), { composerRecovery: true });
+ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+ const UNCOMMITTED_AFTER_MS = 10 * 6e4;
+@@ -54691,26 +54719,26 @@
+   function context(account, scope2, target) {
+     const generation2 = boundary.capture(), key2 = composerStageKey(scope2);
+     const guard2 = () => {
+-      if (!boundary.current(generation2) || String(boundary.account()) !== String(account)) throw failed$1();
++      if (!boundary.current(generation2) || String(boundary.account()) !== String(account)) throw failed$2();
+     };
+     const save2 = async (row) => {
+       guard2();
+       const reserved = store.get(account, key2);
+       if (reserved == null ? void 0 : reserved.posting) {
+-        if (reserved.id !== row.id) throw failed$1();
++        if (reserved.id !== row.id) throw failed$2();
+         row.posting = true;
+         if (!row.submitted) row.submittedItems = reserved.submittedItems;
+         if (row.submittedAt == null && reserved.submittedAt != null) row.submittedAt = reserved.submittedAt;
+         row.draftSnapshot = reserved.draftSnapshot;
+         row.slots = reserved.slots.map((ref) => row.slots.find((item2) => item2.slot === ref.slot) || ref);
+       }
+-      if (!store.put(account, key2, row, row.submitted || row.posting ? "action" : "draft") || !await store.flush()) throw failed$1();
++      if (!store.put(account, key2, row, row.submitted || row.posting ? "action" : "draft") || !await store.flush()) throw failed$2();
+       guard2();
+     };
+     const load = () => {
+       guard2();
+       const row = store.get(account, key2);
+-      if (row && (JSON.stringify(row.target) !== JSON.stringify(target) || !uuidPattern.test(row.id))) throw failed$1();
++      if (row && (JSON.stringify(row.target) !== JSON.stringify(target) || !uuidPattern.test(row.id))) throw failed$2();
+       return row;
+     };
+     return { key: key2, guard: guard2, save: save2, load };
+@@ -54771,7 +54799,7 @@
+       }
+       return { state: ready2 ? "upload_stored" : retry ? "upload_absent" : "upload_unknown", operationId: row.id };
+     }
+-    if (!["verse_post", "main_post"].includes(target.kind)) throw failed$1();
++    if (!["verse_post", "main_post"].includes(target.kind)) throw failed$2();
+     if (row.textOnly) {
+       if (row.receipt) return {
+         ...textPostReceipt(row.receipt, row, account, { creation: true }),
+@@ -54786,7 +54814,7 @@
+       const result3 = await textReads.get(key2);
+       guard2();
+       const current3 = load();
+-      if (!(current3 == null ? void 0 : current3.textOnly) || current3.id !== row.id || JSON.stringify(current3.fields) !== JSON.stringify(row.fields)) throw failed$1();
++      if (!(current3 == null ? void 0 : current3.textOnly) || current3.id !== row.id || JSON.stringify(current3.fields) !== JSON.stringify(row.fields)) throw failed$2();
+       if (result3.state === "published") {
+         row.receipt = result3.receipt;
+         row.personaId = result3.personaId;
+@@ -54820,7 +54848,7 @@
+     guard2();
+     const result2 = composerPostReceipt(states);
+     const current2 = load();
+-    if ((current2 == null ? void 0 : current2.id) !== row.id || JSON.stringify(current2.submittedItems) !== JSON.stringify(row.submittedItems)) throw failed$1();
++    if ((current2 == null ? void 0 : current2.id) !== row.id || JSON.stringify(current2.submittedItems) !== JSON.stringify(row.submittedItems)) throw failed$2();
+     if (current2.receipt) {
+       if (result2.receipt && String(current2.receipt.data.postId) !== String(result2.receipt.data.postId)) {
+         return { state: "published", receiptUnavailable: true, operationId: row.id };
+@@ -54834,7 +54862,7 @@
+       await save2(row);
+     }
+     if (result2.state === "stored" && result2.unconsumed && !current2.receipt && createDidNotCommit(account, scope2, current2)) {
+-      if (!await store.removeAndFlush(account, composerStageKey(scope2))) throw failed$1();
++      if (!await store.removeAndFlush(account, composerStageKey(scope2))) throw failed$2();
+       guard2();
+       return { state: "not_published", operationId: row.id, draftSnapshot: row.draftSnapshot };
+     }
+@@ -54850,14 +54878,14 @@
+     var _a2, _b2, _c2, _d;
+     const { guard: guard2, save: save2, load } = context(account, scope2, target);
+     const max = target.kind === "verse_room" ? 1 : 6;
+-    if (!["main_post", "verse_post", "verse_room"].includes(target.kind) || files.length > max) throw failed$1();
++    if (!["main_post", "verse_post", "verse_room"].includes(target.kind) || files.length > max) throw failed$2();
+     let row = load();
+     if ((row == null ? void 0 : row.posting) && !row.submitted && row.id !== intentId) throw composerRecoveryError();
+     if (row == null ? void 0 : row.submitted) {
+       const result2 = await inspectFrozen(account, scope2, target);
+       if (result2.state === "published") return { ...result2, recovered: true };
+       if (result2.state === "expired") {
+-        if (!await store.removeAndFlush(account, composerStageKey(scope2))) throw failed$1();
++        if (!await store.removeAndFlush(account, composerStageKey(scope2))) throw failed$2();
+         guard2();
+         row = null;
+       } else if (result2.state === "not_published") {
+@@ -54893,7 +54921,7 @@
+       }
+       selected.add(ref.slot);
+       items.push({ slot: ref.slot, source: source2 });
+-      if (ref.refused) throw Object.assign(failed$1(), { response: ref.refused });
++      if (ref.refused) throw Object.assign(failed$2(), { response: ref.refused });
+       const route = path(target, row.id, ref.slot);
+       const params = paramsFor(target);
+       try {
+@@ -54921,7 +54949,7 @@
+           })).data;
+           guard2();
+         }
+-        if (!composerStageVersion(result2 == null ? void 0 : result2.contract) || result2.state !== "stored" || result2.consumer && result2.consumer.state !== "none" || ((_a2 = result2.media) == null ? void 0 : _a2.slot) !== ref.slot || !sameAttachmentSource((_b2 = result2.media) == null ? void 0 : _b2.source, source2) || !(Date.parse(result2.expiresAt) > now())) throw failed$1();
++        if (!composerStageVersion(result2 == null ? void 0 : result2.contract) || result2.state !== "stored" || result2.consumer && result2.consumer.state !== "none" || ((_a2 = result2.media) == null ? void 0 : _a2.slot) !== ref.slot || !sameAttachmentSource((_b2 = result2.media) == null ? void 0 : _b2.source, source2) || !(Date.parse(result2.expiresAt) > now())) throw failed$2();
+         ref.stored = true;
+         await save2(row);
+         progress(account, scope2, row, ref, ref.source.size);
+@@ -54989,7 +55017,7 @@
+         const frozen2 = new FormData();
+         for (const [name, value] of originalForm) if (name !== "media") frozen2.append(name, value);
+         frozen2.set("meta", JSON.stringify({ ...meta, stagedMedia: { operationId: refs.operationId, items } }));
+-        if ([...frozen2.values()].some((value) => typeof value !== "string")) throw failed$1();
++        if ([...frozen2.values()].some((value) => typeof value !== "string")) throw failed$2();
+         row = { ...row, submitted: true, submittedItems: items, fields: [...frozen2.entries()], endpoint, draftSnapshot };
+         await save2(row);
+         guard2();
+@@ -55052,7 +55080,7 @@
+         return { operationId: row.id, items: row.submittedItems, fields: row.fields, resumed: true };
+       }
+       if ((row == null ? void 0 : row.submitted) || (row == null ? void 0 : row.posting)) throw composerRecoveryError();
+-      if (target.kind !== "verse_post" || !files.length || files.length > 6) throw failed$1();
++      if (target.kind !== "verse_post" || !files.length || files.length > 6) throw failed$2();
+       const available = [...(row == null ? void 0 : row.slots) || []];
+       const missing = sources.filter((source2) => {
+         const i = available.findIndex((ref) => sameAttachmentSource(source2, ref.source));
+@@ -55097,7 +55125,7 @@
+           };
+           throw composerRecoveryError();
+         }
+-        if (target.kind !== "verse_post" || [...form.values()].some((value) => typeof value !== "string")) throw failed$1();
++        if (target.kind !== "verse_post" || [...form.values()].some((value) => typeof value !== "string")) throw failed$2();
+         const row = {
+           id: uuid2(),
+           target,
+@@ -55154,16 +55182,16 @@
+       const { load, key: key2, guard: guard2 } = context(account, scope2, target);
+       const row = load();
+       if (row && !row.submitted && !row.posting) {
+-        if (!await store.removeAndFlush(account, key2)) throw failed$1();
++        if (!await store.removeAndFlush(account, key2)) throw failed$2();
+         guard2();
+       }
+     },
+     async freeze(account, scope2, target, id2, items, draftSnapshot) {
+       const { load, save: save2 } = context(account, scope2, target);
+       const row = load();
+-      if (!row || row.id !== id2) throw failed$1();
++      if (!row || row.id !== id2) throw failed$2();
+       const frozen = row.submittedItems || row.slots;
+-      if (row.submitted && (!items || items.length !== frozen.length || items.some((item2, i) => item2.slot !== frozen[i].slot || !sameAttachmentSource(item2.source, frozen[i].source)))) throw failed$1();
++      if (row.submitted && (!items || items.length !== frozen.length || items.some((item2, i) => item2.slot !== frozen[i].slot || !sameAttachmentSource(item2.source, frozen[i].source)))) throw failed$2();
+       row.submittedItems = items || row.slots.map(({ slot, source: source2 }) => ({ slot, source: source2 }));
+       if (!row.submitted) row.draftSnapshot = draftSnapshot;
+       row.submitted = true;
+@@ -55184,16 +55212,16 @@
+       if (result2.receipt) return { ...result2, state: "published" };
+       if (result2.state === "published") return result2;
+       if (result2.state === "not_published") return { state: "separate" };
+-      if (!store.put(account, `${key2}:unconfirmed:${row.id}`, { ...row, separated: true }, "action") || !await store.flush()) throw failed$1();
++      if (!store.put(account, `${key2}:unconfirmed:${row.id}`, { ...row, separated: true }, "action") || !await store.flush()) throw failed$2();
+       guard2();
+-      if (!await store.removeAndFlush(account, key2)) throw failed$1();
++      if (!await store.removeAndFlush(account, key2)) throw failed$2();
+       guard2();
+       return { state: "separate" };
+     },
+     async refused(account, scope2, target, id2) {
+       const { load, save: save2 } = context(account, scope2, target);
+       const row = load();
+-      if (!row || row.id !== id2) throw failed$1();
++      if (!row || row.id !== id2) throw failed$2();
+       row.submitted = false;
+       await save2(row);
+     },
+@@ -55209,7 +55237,7 @@
+         const editable = { ...row, posting: false };
+         delete editable.submittedItems;
+         delete editable.draftSnapshot;
+-        if (!store.put(account, key2, editable, "draft") || !await store.flush()) throw failed$1();
++        if (!store.put(account, key2, editable, "draft") || !await store.flush()) throw failed$2();
+         guard2();
+       } else await api.consumed(account, scope2, target, expectedId);
+       return { operationId: expectedId };
+@@ -55217,8 +55245,8 @@
+     async consumed(account, scope2, target, id2) {
+       const { key: key2, load, guard: guard2 } = context(account, scope2, target);
+       const row = load();
+-      if ((row == null ? void 0 : row.id) !== id2) throw failed$1();
+-      if (!await store.removeAndFlush(account, key2)) throw failed$1();
++      if ((row == null ? void 0 : row.id) !== id2) throw failed$2();
++      if (!await store.removeAndFlush(account, key2)) throw failed$2();
+       guard2();
+       const cached = progressRows.get(`${account}:${scope2}`);
+       if (cached) {
+@@ -55397,7 +55425,7 @@
+     if (!(((_b3 = canonical2 == null ? void 0 : canonical2.post) == null ? void 0 : _b3.id) || (canonical2 == null ? void 0 : canonical2.postId) || (canonical2 == null ? void 0 : canonical2.id))) throw composerRecoveryError();
+     const terminal = ["removed", "unavailable"].includes(canonical2.postState);
+     const canonicalPost = (canonical2 == null ? void 0 : canonical2.post) || (terminal || ((_c3 = canonical2 == null ? void 0 : canonical2.operation) == null ? void 0 : _c3.state) === "committed_unavailable" ? { id: canonical2.postId, moderation: { moderationState: "removed", viewerVisibility: "removed_notice" } } : null);
+-    const settled = (canonicalPost || (canonical2 == null ? void 0 : canonical2.postId) || (canonical2 == null ? void 0 : canonical2.id)) && authoredPosts.settle(
++    const settled2 = (canonicalPost || (canonical2 == null ? void 0 : canonical2.postId) || (canonical2 == null ? void 0 : canonical2.id)) && authoredPosts.settle(
+       { account, verseId: target.verseId },
+       result2.operationId,
+       canonicalPost || { id: canonical2.postId || canonical2.id }
+@@ -55408,7 +55436,7 @@
+     }
+     await composerStages.consumed(account, scope2, target, result2.operationId);
+     if (!nativeSessionBoundary.current(generation2)) return null;
+-    if (!settled && ((_d2 = canonical2 == null ? void 0 : canonical2.operation) == null ? void 0 : _d2.state) === "committed" && canonical2.post) {
++    if (!settled2 && ((_d2 = canonical2 == null ? void 0 : canonical2.operation) == null ? void 0 : _d2.state) === "committed" && canonical2.post) {
+       authoredPosts.rememberCanonical({ account, verseId: target.verseId, persona: canonical2.operation.personaId }, canonical2.post);
+     }
+     await retireDraft(result2.draftSnapshot);
+@@ -63782,15 +63810,32 @@
+ let pending$4 = null;
+ const encode = (bytes) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+ const randomToken = () => encode(crypto.getRandomValues(new Uint8Array(32)));
++const MOBILE_OAUTH_SETTLED = "rora:oauth-settled";
++function settled(attempt, outcome) {
++  if (!attempt || typeof window === "undefined") return;
++  window.dispatchEvent(new CustomEvent(MOBILE_OAUTH_SETTLED, { detail: { provider: attempt.provider, intent: attempt.intent, outcome } }));
++}
+ async function cancelMobileOAuth() {
+   const attempt = pending$4;
+   pending$4 = null;
+-  if (!(attempt == null ? void 0 : attempt.attempt)) return;
++  if (!attempt) return;
++  settled(attempt, "cancelled");
++  if (!attempt.attempt) return;
+   try {
+     await axios.post("/rora/main/mobile-trial/cancel", { attempt: attempt.attempt, state: attempt.state, verifier: attempt.verifier });
+   } catch {
+   }
+ }
++function redeemFailureCode(error, intent) {
++  var _a, _b2;
++  const code = String(((_b2 = (_a = error == null ? void 0 : error.response) == null ? void 0 : _a.data) == null ? void 0 : _b2.code) || "");
++  if (["eligibility_required", "eligibility_review_required"].includes(code)) return code;
++  if (intent === "link") return ["mobile_login_required", "mobile_account_changed"].includes(code) ? "connect_session_lost" : "connect_failed";
++  if (/^mobile_(attempt_(invalid|expired|consumed)|session_expired)$/.test(code)) return "oauth_state_mismatch";
++  return "oauth_failed";
++}
++const failed$1 = (attempt, code) => ({ outcome: "failed", code, provider: (attempt == null ? void 0 : attempt.provider) || "", intent: (attempt == null ? void 0 : attempt.intent) || "login", next: (attempt == null ? void 0 : attempt.next) || "/app", from: (attempt == null ? void 0 : attempt.from) || "" });
++const isMobileOAuthCancel = (error) => (error == null ? void 0 : error.mobileOAuthCancelled) === true;
+ async function startMobileOAuth(provider, intent = "login", next = "/app") {
+   if (!["login", "signup", "link"].includes(intent)) throw new Error("Unsupported sign-in intent");
+   if (!["google", "discord", "apple"].includes(provider)) throw new Error("Unsupported provider");
+@@ -63799,8 +63844,19 @@
+   const verifier = randomToken();
+   const state2 = randomToken();
+   const challenge = encode(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+-  pending$4 = { verifier, state: state2, version: version2, intent, next: parseInternalDestination(next, "https://app.rorasocial.com") || "/app", expiresAt: Date.now() + 3e5 };
+-  const { data } = await axios.post("/rora/main/mobile-trial/attempt", { challenge, state: state2, provider, intent });
++  const from = typeof window !== "undefined" ? window.location.pathname : "";
++  pending$4 = { verifier, state: state2, version: version2, intent, provider, from, next: parseInternalDestination(next, "https://app.rorasocial.com") || "/app", expiresAt: Date.now() + 3e5 };
++  let data;
++  try {
++    ({ data } = await axios.post("/rora/main/mobile-trial/attempt", { challenge, state: state2, provider, intent, version: 2 }));
++  } catch (error) {
++    const attempt = (pending$4 == null ? void 0 : pending$4.state) === state2 ? pending$4 : null;
++    if (attempt) {
++      pending$4 = null;
++      settled(attempt, "failed");
++    }
++    throw Object.assign(new Error("Could not start system sign-in"), { oauthCode: redeemFailureCode(error, intent) });
++  }
+   if (!pending$4 || pending$4.state !== state2 || !nativeSessionBoundary.current(version2)) throw new Error("Sign-in was cancelled");
+   pending$4.attempt = data.attempt;
+   const url = new URL(data.browserUrl);
+@@ -63813,9 +63869,10 @@
+       const result2 = await TrialAuth.open({ url: url.href });
+       window.dispatchEvent(new CustomEvent("rora:oauth-return", { detail: result2.url }));
+     } else await Browser.open({ url: url.href });
+-  } catch {
++  } catch (error) {
+     await cancelMobileOAuth();
+-    throw new Error("Could not open system sign-in");
++    if (/cancel/i.test(String((error == null ? void 0 : error.message) || (error == null ? void 0 : error.errorMessage) || ""))) throw Object.assign(new Error("Sign-in cancelled"), { mobileOAuthCancelled: true });
++    throw Object.assign(new Error("Could not open system sign-in"), { oauthCode: intent === "link" ? "connect_failed" : "oauth_failed" });
+   }
+ }
+ async function finishMobileOAuth(value) {
+@@ -63823,25 +63880,35 @@
+   const result2 = parseOAuthReturn(value);
+   if (!result2) return null;
+   const attempt = pending$4;
+-  if (!attempt || attempt.expiresAt <= Date.now() || attempt.attempt !== result2.attempt || attempt.state !== result2.state || !nativeSessionBoundary.current(attempt.version)) throw new Error("Sign-in expired. Start again in this app.");
++  if (attempt && (attempt.attempt !== result2.attempt || attempt.state !== result2.state)) return null;
++  if (!attempt) return failed$1(null, "oauth_state_mismatch");
++  if (attempt.expiresAt <= Date.now() || !nativeSessionBoundary.current(attempt.version)) {
++    await cancelMobileOAuth();
++    return failed$1(attempt, attempt.intent === "link" ? "connect_failed" : "oauth_state_mismatch");
++  }
+   if (result2.error) {
+     await cancelMobileOAuth();
+-    throw new Error(attempt.intent === "link" ? "That provider account could not be confirmed. Try connecting it again." : "This account needs an additional browser step. Use password login for this trial.");
++    await Browser.close().catch(() => {
++    });
++    if (result2.reason === "oauth_not_linked" && attempt.intent !== "link") {
++      return { outcome: "not_linked", provider: attempt.provider, intent: attempt.intent, next: attempt.next, from: attempt.from };
++    }
++    return failed$1(attempt, result2.reason || (attempt.intent === "link" ? "connect_failed" : "oauth_failed"));
+   }
+   pending$4 = null;
+   let data;
+   try {
+-    ({ data } = await axios.post("/rora/main/mobile-trial/redeem", { ...result2, verifier: attempt.verifier }));
++    ({ data } = await axios.post("/rora/main/mobile-trial/redeem", { attempt: result2.attempt, state: result2.state, code: result2.code, verifier: attempt.verifier }));
+   } catch (error) {
++    settled(attempt, "failed");
++    await Browser.close().catch(() => {
++    });
+     const body = (_a = error == null ? void 0 : error.response) == null ? void 0 : _a.data;
+-    if ((body == null ? void 0 : body.outcome) === "link_proof") {
+-      await Browser.close().catch(() => {
+-      });
+-      return { outcome: "link", result: body.result, provider: body.provider, already: false };
+-    }
+-    throw error;
++    if ((body == null ? void 0 : body.outcome) === "link_proof") return { outcome: "link", result: body.result, provider: body.provider, already: false };
++    return failed$1(attempt, redeemFailureCode(error, attempt.intent));
+   }
+-  if (!nativeSessionBoundary.current(attempt.version)) throw new Error("Account changed during sign-in");
++  settled(attempt, "done");
++  if (!nativeSessionBoundary.current(attempt.version)) return failed$1(attempt, attempt.intent === "link" ? "connect_session_lost" : "oauth_failed");
+   await Browser.close().catch(() => {
+   });
+   if (data.outcome === "signup_continuation") {
+@@ -63850,6 +63917,9 @@
+   if (data.outcome === "two_factor_continuation") {
+     return { outcome: "two_factor", userId: data.userId, next: attempt.next };
+   }
++  if (data.outcome === "link_confirmation") {
++    return { outcome: "link_confirmation", provider: data.provider, next: attempt.next };
++  }
+   if (data.outcome === "link_proof") {
+     return { outcome: "link", result: data.result, provider: data.provider, already: data.already === true };
+   }
+@@ -65281,6 +65351,10 @@
+     action: "retry"
+   };
+ }
++function describeProviderSignupLanding(provider) {
++  const label = providerLabel$3(provider);
++  return { title: "", message: `No Rora account uses this ${label} account yet. Create one.`, variant: "is-neutral" };
++}
+ function describeConnectSuccess(provider, alreadyConnected = false) {
+   const label = providerLabel$3(provider);
+   return alreadyConnected ? { title: `${label} was already connected`, message: `This account is already linked to that ${label} account. Nothing changed.`, variant: "is-neutral" } : { title: `${label} connected`, message: `You can now sign in to Rora with ${label}.`, variant: "is-success" };
+@@ -65778,7 +65852,8 @@
+   const [submitting, setSubmitting] = reactExports.useState(false);
+   const [oauthBusy, setOauthBusy] = reactExports.useState("");
+   const [oauthNotice, setOauthNotice] = reactExports.useState(null);
+-  const [oauthEntry] = reactExports.useState(() => parseOAuthParams$1(location.search));
++  const [oauthEntry, setOauthEntry] = reactExports.useState(() => parseOAuthParams$1(location.search));
++  const handledArrival = reactExports.useRef(location.key);
+   const [oauthLink, setOauthLink] = reactExports.useState(null);
+   const [oauthLinkLoading, setOauthLinkLoading] = reactExports.useState(true);
+   const [suggestedProviders, setSuggestedProviders] = reactExports.useState([]);
+@@ -65830,6 +65905,11 @@
+   }, []);
+   const visibleProviders = reactExports.useMemo(() => visibleAuthProviders(providerAvailability), [providerAvailability]);
+   reactExports.useEffect(() => {
++    const reset = () => setOauthBusy("");
++    window.addEventListener(MOBILE_OAUTH_SETTLED, reset);
++    return () => window.removeEventListener(MOBILE_OAUTH_SETTLED, reset);
++  }, []);
++  reactExports.useEffect(() => {
+     let cancelled2 = false;
+     axios.get("/rora/main/auth/oauth/link-context", { timeout: 8e3 }).then(({ data }) => {
+       if (cancelled2) return;
+@@ -65885,6 +65965,11 @@
+     }
+     const mapped = mapOauthNotice(parsed, (pending2 == null ? void 0 : pending2.provider) || "");
+     if (mapped) setOauthNotice(mapped);
++    if (parsed.error === "oauth_email_match_confirm_link" && location.key !== handledArrival.current) {
++      handledArrival.current = location.key;
++      setOauthLinkLoading(true);
++      setOauthEntry(parsed);
++    }
+     if ((mapped == null ? void 0 : mapped.action) === "confirm_region") {
+       setRegionStep("region_required");
+       setOauthNotice(null);
+@@ -65897,7 +65982,7 @@
+         { replace: true }
+       );
+     }
+-  }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin, sessionNotice]);
++  }, [location.key, location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin, sessionNotice]);
+   reactExports.useEffect(() => {
+     if (!requestedNextPath || nextPath) return;
+     const params = new URLSearchParams(location.search || "");
+@@ -65963,10 +66048,11 @@
+     if (!cleanProvider) return;
+     if (isNativeTrial()) {
+       setOauthBusy(cleanProvider);
++      setOauthNotice(null);
+       try {
+         await startMobileOAuth(cleanProvider, cleanIntent, nextPath);
+       } catch (error) {
+-        Vt.error(error.message || "System sign-in is unavailable.");
++        if (!isMobileOAuthCancel(error)) setOauthNotice(describeOAuthError((error == null ? void 0 : error.oauthCode) || "oauth_failed", cleanProvider));
+       } finally {
+         setOauthBusy("");
+       }
+@@ -66581,7 +66667,7 @@
+   };
+ }
+ const ENABLE_OAUTH_TRIPWIRE = String("1").trim() === "1";
+-const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
++const STRIP_QUERY_KEYS = ["error", "provider", "via", "reason", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
+ const LEGAL_REQUIRED_MESSAGE$1 = "Agree to the Terms of Service and acknowledge the Privacy Policy to create an account.";
+ const REGISTER_DRAFT_STORAGE_KEY = "rora:signup:register:draft:v1";
+ const REGISTER_DRAFT_LOCAL_STORAGE_KEY = "rora:signup:register:draft-local:v1";
+@@ -66633,12 +66719,17 @@
+     error: String(params.get("error") || "").trim().toLowerCase(),
+     provider: String(params.get("provider") || "").trim().toLowerCase(),
+     via: String(params.get("via") || "").trim().toLowerCase(),
++    reason: String(params.get("reason") || "").trim().toLowerCase(),
+     token: String(params.get("token") || "").trim(),
+     connected: String(params.get("connected") || "").trim().toLowerCase(),
+     oauthTrace: String(params.get("oauth_trace") || "").trim(),
+     oauthBucket: String(params.get("oauth_bucket") || "").trim().toLowerCase()
+   };
+ }
++function providerLandingFrom(payload) {
++  const provider = normalizeOAuthProvider(payload.via);
++  return provider && payload.reason === "oauth_not_linked" && !payload.token && !payload.error ? { provider } : null;
++}
+ function stripOAuthQuery(search) {
+   const params = new URLSearchParams(search || "");
+   let changed = false;
+@@ -66701,6 +66792,7 @@
+   const [birthDate, setBirthDate] = reactExports.useState("");
+   const [birthdayError, setBirthdayError] = reactExports.useState("");
+   const [eligibilityBlocked, setEligibilityBlocked] = reactExports.useState(false);
++  const [providerLanding, setProviderLanding] = reactExports.useState(() => providerLandingFrom(parseOAuthParams(location.search)));
+   const headingRef = reactExports.useRef(null);
+   reactExports.useEffect(() => {
+     var _a;
+@@ -66871,6 +66963,11 @@
+     if (connectedProvider) {
+       Vt.success(`${providerLabel$1(connectedProvider)} connected.`);
+     }
++    const landing = providerLandingFrom(parsed);
++    if (landing) {
++      setProviderLanding(landing);
++      setOauthNotice(null);
++    }
+     if (["country_not_available", "region_requires_adult"].includes(parsed.error)) setSignupGate(parsed.error);
+     else if (parsed.token && parsed.via) {
+       navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(parsed.token)}&via=${encodeURIComponent(parsed.via)}`, nextPath), {
+@@ -66899,6 +66996,11 @@
+       Vt(oauthNotice.message, { id: toastId });
+     }
+   }, [oauthNotice, lastOauthDebug]);
++  reactExports.useEffect(() => {
++    const reset = () => setBusy((previous) => previous.oauth ? { ...previous, oauth: "" } : previous);
++    window.addEventListener(MOBILE_OAUTH_SETTLED, reset);
++    return () => window.removeEventListener(MOBILE_OAUTH_SETTLED, reset);
++  }, []);
+   const withBusy = async (key2, fn) => {
+     setBusy((prev) => ({ ...prev, [key2]: true }));
+     try {
+@@ -66944,10 +67046,11 @@
+       return;
+     }
+     if (isNativeTrial()) {
++      setOauthNotice(null);
+       try {
+         await startMobileOAuth(cleanProvider, "signup", nextPath);
+       } catch (error) {
+-        Vt.error((error == null ? void 0 : error.message) || "System sign-up is unavailable.");
++        if (!isMobileOAuthCancel(error)) setOauthNotice(describeOAuthError((error == null ? void 0 : error.oauthCode) || "oauth_failed", cleanProvider));
+       } finally {
+         setBusy((previous) => ({ ...previous, oauth: "" }));
+       }
+@@ -67303,7 +67406,29 @@
+       ] }) : null,
+       statusText ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "auth-entry-alert is-neutral", children: statusText }) : null,
+       skipStepNotice ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "auth-entry-alert is-warning", children: skipStepNotice }) : null,
+-      step === 1 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
++      step === 1 && providerLanding && !accountResumeStep ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
++        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-entry-alert is-neutral", role: "status", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: describeProviderSignupLanding(providerLanding.provider).message }) }),
++        stepOneErrors.form ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "auth-entry-alert is-error", children: stepOneErrors.form }) : null,
++        /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { noValidate: true, className: "auth-entry-form signup-account-form", onSubmit: (event) => {
++          event.preventDefault();
++          void startOAuth(providerLanding.provider);
++        }, children: [
++          /* @__PURE__ */ jsxRuntimeExports.jsx(BirthdayFields, { compact: true, value: birthDate, onChange: (value) => {
++            setBirthDate(value);
++            setBirthdayError("");
++          }, error: birthdayError, disabled: eligibilityBlocked || busy.start || Boolean(busy.oauth), idPrefix: "signup-birthday" }),
++          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "submit", className: `auth-entry-oauth-btn is-${providerLanding.provider}`, disabled: busy.start || Boolean(busy.oauth) || eligibilityBlocked, children: busy.oauth === providerLanding.provider ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
++            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "auth-entry-inline-spinner", "aria-hidden": "true" }),
++            "Redirecting..."
++          ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
++            /* @__PURE__ */ jsxRuntimeExports.jsx(OAuthProviderIcon, { provider: providerLanding.provider }),
++            "Continue with ",
++            providerLabel$1(providerLanding.provider)
++          ] }) })
++        ] }),
++        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "auth-entry-secondary-btn", disabled: Boolean(busy.oauth), onClick: () => setProviderLanding(null), children: "Use email instead" })
++      ] }) : null,
++      step === 1 && !(providerLanding && !accountResumeStep) ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+         stepOneErrors.form ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "auth-entry-alert is-error", children: stepOneErrors.form }) : null,
+         !accountResumeStep && visibleProviders.length > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-entry-oauth-grid", children: visibleProviders.map((provider) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+@@ -75553,7 +75678,7 @@
+         await startMobileOAuth(cleanProvider, "link");
+       } catch (error) {
+         setConnectingProvider("");
+-        setLinkedAccountsNotice((error == null ? void 0 : error.message) || "Could not start the connection.");
++        if (!isMobileOAuthCancel(error)) setLinkedAccountsNotice(describeOAuthError((error == null ? void 0 : error.oauthCode) || "connect_failed", cleanProvider).message);
+       }
+       return;
+     }
+@@ -75581,8 +75706,13 @@
+       setLinkedAccountsNotice(copy.message);
+       Vt.error(copy.title, { id: "connect-failed" });
+     };
++    const onSettled = () => setConnectingProvider("");
+     window.addEventListener("rora:provider-linked", onLinked);
+-    return () => window.removeEventListener("rora:provider-linked", onLinked);
++    window.addEventListener(MOBILE_OAUTH_SETTLED, onSettled);
++    return () => {
++      window.removeEventListener("rora:provider-linked", onLinked);
++      window.removeEventListener(MOBILE_OAUTH_SETTLED, onSettled);
++    };
+   }, [loadConnectedAccounts, refreshUser2]);
+   const disconnectProviderLink = reactExports.useCallback(async (provider, password) => {
+     var _a2, _b3, _c3, _d2, _e;
+@@ -75594,7 +75724,8 @@
+     try {
+       const res = await axios.post(
+         `/rora/main/auth/connect/${cleanProvider}/disconnect`,
+-        { password }
++        { password },
++        { roraConnectedAccountOutcome: true }
+       );
+       if (userId2 !== linkedUserRef.current) return { ok: false, message: "Account changed. Check the current connection." };
+       linkedRequestRef.current++;
+@@ -86792,7 +86923,7 @@
+   if (store.isPrivate === true) return "private";
+   return "public";
+ }
+-function enc$1(value) {
++function enc$2(value) {
+   return encodeURIComponent(String(value));
+ }
+ function cleanString$1(value, fallback = "") {
+@@ -86814,7 +86945,7 @@
+       throw new TypeError(`Missing declared resource attachment value: ${key2}`);
+     }
+   }
+-  return raw.replace(/\{(verseId|scopeId|resourceId)\}/g, (_match, key2) => enc$1(values2[key2]));
++  return raw.replace(/\{(verseId|scopeId|resourceId)\}/g, (_match, key2) => enc$2(values2[key2]));
+ }
+ function normalizeVisibility(value, fallback = "members") {
+   const v = cleanString$1(value, fallback);
+@@ -86917,7 +87048,7 @@
+   if (!axiosClient) throw new Error("axiosClient is required");
+   return {
+     async listResources(verseId2, filters = {}, requestConfig = {}) {
+-      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/resources`, {
++      const res = await axiosClient.get(`/verses/${enc$2(verseId2)}/resources`, {
+         ...requestConfig,
+         params: buildListResourceParams(filters)
+       });
+@@ -86925,7 +87056,7 @@
+     },
+     async createResource(verseId2, payload = {}, operationId) {
+       const res = await axiosClient.post(
+-        `/verses/${enc$1(verseId2)}/resources`,
++        `/verses/${enc$2(verseId2)}/resources`,
+         buildCreateResourcePayload(payload),
+         operationId ? { headers: { "Idempotency-Key": operationId } } : void 0
+       );
+@@ -86933,18 +87064,18 @@
+     },
+     async uploadResource(verseId2, payload = {}, operationId) {
+       const res = await axiosClient.post(
+-        `/verses/${enc$1(verseId2)}/resources`,
++        `/verses/${enc$2(verseId2)}/resources`,
+         buildUploadResourceFormData(payload),
+         operationId ? { headers: { "Idempotency-Key": operationId } } : void 0
+       );
+       return res.data || {};
+     },
+     async getResourceOperation(verseId2, operationId) {
+-      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/resources/operations/${enc$1(operationId)}`);
++      const res = await axiosClient.get(`/verses/${enc$2(verseId2)}/resources/operations/${enc$2(operationId)}`);
+       return res.data || {};
+     },
+     async getResource(verseId2, resourceId2) {
+-      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/resources/${enc$1(resourceId2)}`);
++      const res = await axiosClient.get(`/verses/${enc$2(verseId2)}/resources/${enc$2(resourceId2)}`);
+       return res.data || {};
+     },
+     // R6 — permission-gated file access. Returns { ok, access: { mode, url,
+@@ -86952,11 +87083,11 @@
+     // permanent public URL for public/legacy files and a short-lived signed URL
+     // for private files. Always fetched fresh at open time; never cached.
+     async getResourceAccess(verseId2, resourceId2) {
+-      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/resources/${enc$1(resourceId2)}/access`);
++      const res = await axiosClient.get(`/verses/${enc$2(verseId2)}/resources/${enc$2(resourceId2)}/access`);
+       return res.data || {};
+     },
+     async updateResource(verseId2, resourceId2, patch = {}) {
+-      const res = await axiosClient.patch(`/verses/${enc$1(verseId2)}/resources/${enc$1(resourceId2)}`, {
++      const res = await axiosClient.patch(`/verses/${enc$2(verseId2)}/resources/${enc$2(resourceId2)}`, {
+         ...patch.title !== void 0 ? { title: cleanString$1(patch.title) } : {},
+         ...patch.description !== void 0 ? { description: String(patch.description).slice(0, 5e3) } : {},
+         ...patch.visibility !== void 0 ? { visibility: normalizeVisibility(patch.visibility) } : {},
+@@ -86965,15 +87096,15 @@
+       return res.data || {};
+     },
+     async archiveResource(verseId2, resourceId2) {
+-      const res = await axiosClient.post(`/verses/${enc$1(verseId2)}/resources/${enc$1(resourceId2)}/archive`, {});
++      const res = await axiosClient.post(`/verses/${enc$2(verseId2)}/resources/${enc$2(resourceId2)}/archive`, {});
+       return res.data || {};
+     },
+     async deleteResource(verseId2, resourceId2) {
+-      const res = await axiosClient.delete(`/verses/${enc$1(verseId2)}/resources/${enc$1(resourceId2)}`);
++      const res = await axiosClient.delete(`/verses/${enc$2(verseId2)}/resources/${enc$2(resourceId2)}`);
+       return res.data || {};
+     },
+     async listLinks(verseId2, resourceId2) {
+-      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/resources/${enc$1(resourceId2)}/links`);
++      const res = await axiosClient.get(`/verses/${enc$2(verseId2)}/resources/${enc$2(resourceId2)}/links`);
+       return res.data || {};
+     },
+     // R3 — Channel Hub runtime adapter. Returns { items: [{ link, resource }] }
+@@ -86981,20 +87112,20 @@
+     // narrow-only access; this is the single read the runtime shelf needs (the
+     // link id rides along so managers can detach).
+     async listChannelResources(verseId2, channelId) {
+-      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/channels/${enc$1(channelId)}/resources`);
++      const res = await axiosClient.get(`/verses/${enc$2(verseId2)}/channels/${enc$2(channelId)}/resources`);
+       return res.data || {};
+     },
+     // HC-R2 — Open Hours runtime adapter. Recipe-wide materials live in the
+     // `open_hours/main` scope; same { items: [{ link, resource }] } shape as the
+     // channel read. Backend owns visibility/permission filtering.
+     async listOpenHoursResources(verseId2) {
+-      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/open-hours/resources`);
++      const res = await axiosClient.get(`/verses/${enc$2(verseId2)}/open-hours/resources`);
+       return res.data || {};
+     },
+     // HC-R2 — Open Hours cadence materials (`open_hours_cadence/<cadenceId>`).
+     // The backend validates the cadence belongs to this verse (fail closed).
+     async listOpenHoursCadenceResources(verseId2, cadenceId) {
+-      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/open-hours/cadences/${enc$1(cadenceId)}/resources`);
++      const res = await axiosClient.get(`/verses/${enc$2(verseId2)}/open-hours/cadences/${enc$2(cadenceId)}/resources`);
+       return res.data || {};
+     },
+     // HC-R2 — cadence attach adapter. Routes through the ownership-validating
+@@ -87002,7 +87133,7 @@
+     // link can never be created for a foreign/nonexistent cadence.
+     async attachOpenHoursCadenceResource(verseId2, cadenceId, resourceId2, payload = {}) {
+       const res = await axiosClient.post(
+-        `/verses/${enc$1(verseId2)}/open-hours/cadences/${enc$1(cadenceId)}/resources/${enc$1(resourceId2)}/links`,
++        `/verses/${enc$2(verseId2)}/open-hours/cadences/${enc$2(cadenceId)}/resources/${enc$2(resourceId2)}/links`,
+         payload
+       );
+       return res.data || {};
+@@ -87010,12 +87141,12 @@
+     // HC-R2 — Hearth runtime adapter. Recipe-wide host-curated room materials
+     // live in the `hearth/main` scope.
+     async listHearthResources(verseId2) {
+-      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/hearth/resources`);
++      const res = await axiosClient.get(`/verses/${enc$2(verseId2)}/hearth/resources`);
+       return res.data || {};
+     },
+     async attachLink(verseId2, resourceId2, payload = {}) {
+       const res = await axiosClient.post(
+-        `/verses/${enc$1(verseId2)}/resources/${enc$1(resourceId2)}/links`,
++        `/verses/${enc$2(verseId2)}/resources/${enc$2(resourceId2)}/links`,
+         payload
+       );
+       return res.data || {};
+@@ -87042,13 +87173,13 @@
+       }
+       const payload = scopeNeedsId(scopeType) ? { scope_type: scopeType, scope_id: scopeId } : { scope_type: scopeType };
+       const res = await axiosClient.post(
+-        `/verses/${enc$1(verseId2)}/resources/${enc$1(resourceId2)}/links`,
++        `/verses/${enc$2(verseId2)}/resources/${enc$2(resourceId2)}/links`,
+         payload
+       );
+       return res.data || {};
+     },
+     async detachLink(verseId2, resourceId2, linkId) {
+-      const res = await axiosClient.delete(`/verses/${enc$1(verseId2)}/resources/${enc$1(resourceId2)}/links/${enc$1(linkId)}`);
++      const res = await axiosClient.delete(`/verses/${enc$2(verseId2)}/resources/${enc$2(resourceId2)}/links/${enc$2(linkId)}`);
+       return res.data || {};
+     }
+   };
+@@ -98033,7 +98164,7 @@
+   default: "Imports resources and places them where this Verse supports them.",
+   library_only: "Imports resources into the Verse Library without recipe placements."
+ });
+-function enc(value) {
++function enc$1(value) {
+   return encodeURIComponent(String(value));
+ }
+ function normalizeMode(mode) {
+@@ -98158,25 +98289,25 @@
+   if (!axiosClient) throw new Error("axiosClient is required");
+   return {
+     async listPacks(verseId2) {
+-      const res = await axiosClient.get(`/verses/${enc(verseId2)}/resource-packs`);
++      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/resource-packs`);
+       const data = res.data || {};
+       return { ...data, packs: Array.isArray(data.packs) ? data.packs.map(normalizePack) : [] };
+     },
+     async previewPack(verseId2, packSlug, options = {}) {
+-      const res = await axiosClient.get(`/verses/${enc(verseId2)}/resource-packs/${enc(packSlug)}/preview`, {
++      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/resource-packs/${enc$1(packSlug)}/preview`, {
+         params: buildPreviewParams(options)
+       });
+       return normalizePreview(res.data || {});
+     },
+     async importPack(verseId2, packSlug, options = {}) {
+       const res = await axiosClient.post(
+-        `/verses/${enc(verseId2)}/resource-packs/${enc(packSlug)}/import`,
++        `/verses/${enc$1(verseId2)}/resource-packs/${enc$1(packSlug)}/import`,
+         buildImportPayload(options)
+       );
+       return res.data || {};
+     },
+     async listImports(verseId2) {
+-      const res = await axiosClient.get(`/verses/${enc(verseId2)}/resource-imports`);
++      const res = await axiosClient.get(`/verses/${enc$1(verseId2)}/resource-imports`);
+       return res.data || {};
+     }
+   };
+@@ -118985,9 +119116,9 @@
+   };
+   const materialsShown = !model.isPublic;
+   const materialsEmpty = !model.resourcesError && !model.resources.length;
+-  const settled = showcaseAbsence(model) !== "loading" && !model.resourcesLoading;
++  const settled2 = showcaseAbsence(model) !== "loading" && !model.resourcesLoading;
+   const preview = model.draftPreview || null;
+-  const registersEmpty = !preview && settled && !model.seriesFacets.length && !mediums.length && !years.length && (!materialsShown || materialsEmpty);
++  const registersEmpty = !preview && settled2 && !model.seriesFacets.length && !mediums.length && !years.length && (!materialsShown || materialsEmpty);
+   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sc-index-content", children: [
+     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sc-idxregisters", "data-empty": registersEmpty ? "true" : void 0, children: [
+       registersEmpty ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "sc-idxvoid", children: "Index · empty" }) : null,
+@@ -180932,6 +181063,22 @@
+   }, [(_a = auth.user) == null ? void 0 : _a.id]);
+   return null;
+ }
++const SIGN_IN_SCREENS = ["/login", "/register"];
++const enc = encodeURIComponent;
++function signInOutcomeAction(result2, { signedIn = false } = {}) {
++  if (!result2) return null;
++  const provider = String(result2.provider || "");
++  const withProvider = provider ? `&provider=${enc(provider)}` : "";
++  if (result2.outcome === "two_factor") return { navigate: withNextQuery("/login?error=oauth_two_factor_required", result2.next) };
++  if (result2.outcome === "link_confirmation") return { navigate: withNextQuery(`/login?error=oauth_email_match_confirm_link${withProvider}`, result2.next) };
++  if (result2.outcome === "not_linked") return { navigate: withNextQuery(`/register?via=${enc(provider)}&reason=oauth_not_linked`, result2.next) };
++  if (result2.outcome !== "failed") return null;
++  const code = String(result2.code || "oauth_failed");
++  if (result2.intent === "link") return { linked: { result: code, provider, failed: true } };
++  if (signedIn && !result2.from) return null;
++  const screen = SIGN_IN_SCREENS.includes(result2.from) ? result2.from : result2.intent === "signup" ? "/register" : "/login";
++  return { navigate: withNextQuery(`${screen}?error=${enc(code)}${withProvider}`, result2.next) };
++}
+ function historyBackAction(state2, length) {
+   const idx = state2 == null ? void 0 : state2.idx;
+   const canGoBack = Number.isFinite(idx) ? idx > 0 : Number(length) > 1;
+@@ -181083,15 +181230,22 @@
+     };
+     const navigateProduct = (path) => dispatchProductDestination(path, { navigate: current2.current.navigate, openBrowser: openExternal, siteOrigin: trialSiteOrigin() });
+     async function receiveDelivery(delivery) {
++      var _a2, _b3, _c3;
+       let ordinary = false;
+       try {
+         if (delivery.kind === "oauth") {
+           const result2 = await finishMobileOAuth(delivery.value);
+           if (stopped2 || !result2) return;
+-          if (result2.outcome === "two_factor") {
+-            current2.current.navigate(withNextQuery("/login?error=oauth_two_factor_required", result2.next), { replace: true });
++          const action = signInOutcomeAction(result2, { signedIn: Boolean((_a2 = current2.current.auth.user) == null ? void 0 : _a2.id) });
++          if (action == null ? void 0 : action.navigate) {
++            current2.current.navigate(action.navigate, { replace: true });
+             return;
+           }
++          if (action == null ? void 0 : action.linked) {
++            window.dispatchEvent(new CustomEvent("rora:provider-linked", { detail: action.linked }));
++            return;
++          }
++          if (result2.outcome === "failed") return;
+           if (result2.outcome === "link") {
+             window.dispatchEvent(new CustomEvent("rora:provider-linked", { detail: result2 }));
+             return;
+@@ -181104,7 +181258,10 @@
+             return;
+           }
+           const user = await current2.current.auth.refreshUser();
+-          if (!user || Number(user.id) !== Number(result2.userId)) throw new Error("Sign-in could not be verified");
++          if (!user || Number(user.id) !== Number(result2.userId)) {
++            current2.current.navigate(signInOutcomeAction({ outcome: "failed", code: "oauth_failed", intent: "login", from: "/login" }).navigate, { replace: true });
++            return;
++          }
+           current2.current.navigate(result2.next, { replace: true });
+           return;
+         }
+@@ -181117,10 +181274,19 @@
+           releaseHold();
+         }
+       } catch {
+-        if (!stopped2) {
+-          releaseHold();
+-          Vt.error(ordinary ? "This link could not be opened." : "Sign-in could not finish. Start again from the app.");
++        if (stopped2) return;
++        releaseHold();
++        if (ordinary) {
++          Vt.error("This link could not be opened.");
++          return;
+         }
++        void cancelMobileOAuth();
++        const action = signInOutcomeAction(
++          { outcome: "failed", code: "oauth_failed", intent: ((_b3 = current2.current.auth.user) == null ? void 0 : _b3.id) ? "link" : "login", from: window.location.pathname },
++          { signedIn: Boolean((_c3 = current2.current.auth.user) == null ? void 0 : _c3.id) }
++        );
++        if (action == null ? void 0 : action.navigate) current2.current.navigate(action.navigate, { replace: true });
++        else if (action == null ? void 0 : action.linked) window.dispatchEvent(new CustomEvent("rora:provider-linked", { detail: { ...action.linked, result: "connect_failed" } }));
+       }
+     }
+     const drainLinks = () => {

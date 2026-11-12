@@ -1,0 +1,12 @@
+{"service":"rora-tail-gateway","repo":null,"root":null,"watch":[],"triggers":[],"active":["-@"]}
+{"service":"rora-tail-pg","repo":null,"root":null,"watch":[],"triggers":[],"active":["-@"]}
+{"service":"Redis","repo":null,"root":null,"watch":[],"triggers":[],"active":["-@"]}
+{"service":"push dispatcher","repo":"iamnaym0ri/rora","root":"/","watch":["/backend-logic/**","/shared/**","/infra/legal-release/**"],"triggers":[],"active":["main@b4642c05"]}
+{"service":"rora","repo":"iamnaym0ri/rora","root":"/","watch":["/backend-logic/**","/shared/**","/infra/legal-release/**"],"triggers":[{"branch":"prod-pin","repository":"iamnaym0ri/rora","checkSuites":false}],"active":["prod-pin@9e707361"]}
+{"service":"function-bun","repo":null,"root":null,"watch":[],"triggers":[],"active":["-@"]}
+{"service":"builder","repo":"iamnaym0ri/rora","root":"/aestheticBuilder","watch":["/aestheticBuilder/**"],"triggers":[],"active":["main@e1b30567"]}
+{"service":"verse rec worker","repo":"iamnaym0ri/rora","root":"/","watch":["/backend-logic/**","/shared/**","/infra/legal-release/**"],"triggers":[],"active":["main@256b58db"]}
+{"service":"growth daily","repo":"iamnaym0ri/rora","root":"/backend-logic","watch":["/backend-logic/**","/shared/**"],"triggers":[],"active":["main@256b58db"]}
+{"service":"audience daily","repo":null,"root":"/","watch":["/backend-logic/**","/shared/**","/infra/legal-release/**"],"triggers":[],"active":[]}
+{"service":"scrapper","repo":"iamnaym0ri/rora","root":"/","watch":["/backend-logic/**","/shared/**","/infra/legal-release/**"],"triggers":[],"active":["main@256b58db"]}
+{"service":"adorable-analysis","repo":"iamnaym0ri/rora","root":"/embed-worker","watch":["/embed-worker/**"],"triggers":[],"active":["main@1813399e"]}

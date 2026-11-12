@@ -1,0 +1,13 @@
+{"commandForIgnoringBuildStep":"","gitProviderOptions":{"createDeployments":"enabled"},"linkType":"github","productionBranch":"main","gitDeploymentEnabled":null,"productionTarget":"dpl_CZgL82KVnSjYMSnLJKHDEvDfKbmg"}
+dpl_CZgL82KVnSjYMSnLJKHDEvDfKbmg production READY 7a271b77 main - 2026-11-11T23:33:05.845Z
+dpl_9s2f8grQcGL1xqZgZb5QBJJjBpai production READY a1a0f674 main - 2026-11-11T19:53:24.995Z
+dpl_631up54bANGLjHi6UbqfgWZQ97Bi production READY c1e0562f server/platform-sweep-2213-r - 2026-11-10T02:04:41.331Z
+dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e production READY dd94c0f1 server/platform-sweep-228-r - 2026-11-09T04:11:56.766Z
+dpl_G2q2ZgYM7fpEfDTcj2VF2WoScd7h production READY 1813399e server/platform-sweep-227-r - 2026-11-08T21:47:58.923Z
+dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy production READY f8b758bf server/platform-sweep-226-r - 2026-11-07T23:26:11.949Z
+dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU production READY 9f9cb210 server/platform-sweep-225-del-r - 2026-11-06T07:35:24.079Z
+dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j production READY 77f4db66 server/platform-sweep-22-r - 2026-11-03T00:28:44.851Z
+dpl_Gn6ydkAcNNfzZFeZEY5kcD6Vhs9Z production READY 758c6998 server/platform-sweep-22-r - 2026-11-02T16:17:08.628Z
+dpl_BkGhTMSNtLjex8VdPnVpJymb5bp9 production READY a69e9868 server/platform-sweep-22-r - 2026-11-02T04:34:40.303Z
+dpl_3NQNSjGc6T4wBfoS8GbD7g2G4h3g production READY 1a3d4bd4 server/platform-sweep-22-r - 2026-11-01T18:44:12.806Z
+dpl_BbpJ62dpwnFtaestwzM3c5QRCToQ production READY 85b10e22 server/platform-sweep-r - 2026-10-31T20:47:41.831Z

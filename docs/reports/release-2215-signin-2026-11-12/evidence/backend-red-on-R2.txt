@@ -1,0 +1,17 @@
+ × tests/__red2215.test.mjs > C: the Google link on 12 Nov (lost update of the app session) > an app request that overlaps /attempt no longer erases the attempt: the link redeems 73ms
+ × tests/__red2215.test.mjs > C: the Google link on 12 Nov (lost update of the app session) > the class: an ordinary signed-in request no longer rewrites the session, so a field another request saved survives (the web's Connect state) 11ms
+ ✓ tests/__red2215.test.mjs > C: the Google link on 12 Nov (lost update of the app session) > a cancelled attempt is bound the same way (no session marker), and only by its own verifier and state 12ms
+ × tests/__red2215.test.mjs > C: the Google link on 12 Nov (lost update of the app session) > the failure log names the class of failure and nothing else 7ms
+ × tests/__red2215.test.mjs > 3: a provider account no Rora account uses lands on Create account > web: the login callback redirects to Register with the provider and the reason, and keeps nothing 3ms
+ × tests/__red2215.test.mjs > 3: a provider account no Rora account uses lands on Create account > app: the browser leg returns the step error with reason=oauth_not_linked (and nothing redeemable) 10ms
+ × tests/__red2215.test.mjs > 3: a provider account no Rora account uses lands on Create account > app: every other stop carries the web's own code, from the fixed list only 8ms
+ × tests/__red2215.test.mjs > 4: an email match continues in the app as it does on the web > the link proposal moves to the app session (no session, no link), then the account's password links and signs in 7ms
+ × tests/__red2215.test.mjs > 4: an email match continues in the app as it does on the web > the proposal is only moved when the browser leg really staged one for this provider 7ms
+ × tests/__red2215.test.mjs > 5: Register → a provider that is already linked signs the person in (as on the web) > signup intent with linked discord: the app session becomes the signed-in session 10ms
+ × tests/__red2215.test.mjs > 5: Register → a provider that is already linked signs the person in (as on the web) > signup intent with linked apple: the app session becomes the signed-in session 10ms
+ × tests/__red2215.test.mjs > 5: Register → a provider that is already linked signs the person in (as on the web) > signup intent: a linked account with two-factor on gets the challenge; an email match gets the proposal 98ms
+ ✓ tests/__red2215.test.mjs > 5: Register → a provider that is already linked signs the person in (as on the web) > a new person's signup is unchanged: a pending-signup token and no session 19ms
+ ✓ tests/__red2215.test.mjs > compatibility: the 2.2.14 app (no handoff version) keeps exactly the returns it understands > a stop is the bare step error (no reason field its parser would reject); an email match is a stop too 11ms
+ × tests/__red2215.test.mjs > compatibility: the 2.2.14 app (no handoff version) keeps exactly the returns it understands > the fixes it can use still apply: the link survives the overlap, and Register → a linked provider signs in 13ms
+ × tests/__red2215.test.mjs > the reason list: the frontend mirror is identical, and every reason has the web's sentence 6ms
+      Tests  13 failed | 3 passed (16)

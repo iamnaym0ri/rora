@@ -1,0 +1,30 @@
+02:09:17.933 → 02:09:43.485  25552 GET    /v1/stream                               200 aborted
+02:09:34.044 → 02:09:34.352    308 GET    /calls/incoming                          200 completed
+02:09:39.083 → 02:09:39.084      1 OPTIONS (no route)                               204 completed
+02:09:39.240 → 02:09:39.386    146 POST   /attempt                                 200 completed
+02:09:39.638 → 02:09:39.864    226 GET    /calls/incoming                          200 completed
+02:09:40.281 → 02:09:40.368     87 GET    /auth/apple/start                        302 completed
+02:09:41.357 → 02:09:41.620    263 POST   /usage/heartbeat                         200 completed
+02:09:45.044 → 02:09:45.320    276 GET    /calls/incoming                          200 completed
+02:09:46.305 → 02:09:46.826    521 POST   /auth/apple/callback                     303 completed
+02:09:46.897 → 02:09:46.898      1 OPTIONS (no route)                               204 completed
+02:09:46.898 → 02:09:46.995     97 GET    /me                                      200 completed
+02:09:46.916 → 02:09:47.907    991 GET    /push/badge                              200 completed
+02:09:46.938 → 02:09:47.385    447 POST   /usage/heartbeat                         200 completed
+02:09:47.023 → 02:09:47.024      1 OPTIONS (no route)                               204 completed
+02:09:47.025 → 02:09:47.425    400 GET    /auth/connect/status                     200 completed
+02:09:47.044 → 02:09:47.105     61 GET    /app/version-policy                      304 completed
+02:09:47.176 → 02:09:47.626    450 GET    /settings                                200 completed
+02:09:47.192 → 02:09:47.876    684 GET    /verses/joined-list                      200 completed
+02:09:47.201 → 02:09:47.572    371 GET    /verses/metadata                         200 completed
+02:09:47.212 → 02:09:47.927    715 GET    /verses/joined-list                      200 completed
+02:09:47.226 → 02:09:47.470    244 POST   /redeem                                  200 completed
+02:09:47.236 → 02:09:47.652    416 GET    /settings                                200 completed
+02:09:47.252 → 02:09:47.532    280 GET    /verses/metadata                         200 completed
+02:09:47.643 → 02:09:47.955    312 GET    /auth/connect/status                     200 completed
+02:09:47.677 → 02:09:47.779    102 GET    /me                                      200 completed
+02:09:47.936 → 02:09:48.240    304 GET    /settings                                200 completed
+02:09:47.957 → 02:09:48.143    186 GET    /verses/metadata                         200 completed
+02:09:47.965 → 02:09:48.411    446 GET    /verses/joined-list                      200 completed
+02:09:48.120 → 02:09:48.986    866 GET    /messages/threads                        200 completed
+02:09:48.134 → 02:09:48.395    261 GET    /settings                                200 completed

@@ -1,0 +1,40 @@
+{
+  "sha": "f4837f3654a9609fab865b2a9b4a72f44841caa7",
+  "tree": "0cbfa0c3a94d171084cb551296ac0abb30eb66c7",
+  "passed": true,
+  "release": "2.2.15 (version 2.2.15, build 2215 via RORA_APP_VERSION/RORA_APP_BUILD at build time; API + apps + website)",
+  "checks": {
+    "backendNew": "release2215SignIn.test.mjs 16/16 (13 RED on R'' 9e707361; 3 regression guards pass there)",
+    "migration51Proof": "disconnectAppleIdentity.pgproof.mjs 10/10 (6 RED without the migration)",
+    "clientNew": "signInOutcomes.test.mjs 6/6 + mobileOAuthOutcomes.mocktest.mjs 8/8 (all RED on main 5ea3dced)",
+    "productionHandoff": "mobileHandoffProduction.test.mjs 13/13",
+    "mobileArch": "37/37 with real Redis, 0 skipped",
+    "backendWhole": "317 files / 4918 tests (CI env)",
+    "appPlatform": "test:mobile 620 pass 0 fail",
+    "lint": "0 errors",
+    "legalIntegrity": "357 bindings PASS; 6 re-recorded (report section 2)",
+    "freezeRecord": "release/2.2.15 (f4837f3654a9): app 152 files 0d15d40c3b7c2b82; web-phone 192 files f1a36178fcddf0ef",
+    "freezeCheckAndGate": "PASS against release/2.2.15 (record commit 1c941673)",
+    "entryDiff": "hash-normalised vs release/2.2.14: entry chunk only (app and web-phone)",
+    "nativeOrDependencyChanges": false,
+    "sessionProofs": "sessionlessRoutes restated (64/64 with pushRegistration, realtimeSessionRevocation); pushLogoutRegistrationRace 19/19, pushAccountReplacement 20/20",
+    "ciOnFixCommit": "8c3be4c5: 10/10"
+  },
+  "logs": {
+    "freeze-check-before-record.txt": "917e7cabd182da6045eca30fa957aed5cb4ffebb908ad60be58e43535d061f2f",
+    "freeze-normalised.txt": "dd27d46935f9e074545f26dd5d547e5186210f213dbad9b32fb96a5a56920d13",
+    "entry-diff-app.diff": "bf9e7456a3db3764802cf286139fa5b9a68d0251bc67116c9cd38887291d595f",
+    "entry-diff-web-phone.diff": "94552fe8a0c2d131b59b579a44d4fe72133b49c1a7b2b7f396b085c0f0c3172d",
+    "freeze-record.txt": "45215d136aece7928cd8278e44eddd2890be0ac422e04b93da18d5222328bb5e",
+    "freeze-check.txt": "5037873fae653b9dcea3b927dd3e18c821534bbb7248faf9d8290d55e0acd106",
+    "freeze-gate.txt": "4579a1265802a0bc80c1ae955261330db0afb74587e7cbd0a1dbac2d299fb737",
+    "backend-red-on-R2.txt": "eb40e8b6390df3ab85472c0157e4d1f17bdea23defd49dcbea594ef249b1bf0c",
+    "client-red-on-main.txt": "879171d67605bc5a4091abe147ed701665e79804ab9a90a0521b12b2fb695fc5",
+    "m51-red-without-migration.txt": "fc125f6a26ab5ac875c5224fb79b6542e44e3835e70b61ec71be904cffcc70cb",
+    "m51-green.txt": "cad87688ed5b3387b33b6234fb7bd7828cbabb3b5254f5199d5c28304ff565c2",
+    "mobilearch-suites.txt": "194fefaa78679acc553ef0edd9c3925fd9dc3b219b4a395de6a91bcbb4a81736",
+    "legal-rebind.txt": "a5fb281d9f55b1e4085bff865206c5ee84f8e4d40cbe0968431945cfb6ca9681",
+    "web-build.txt": "2178809ffc3c8f1eca072f708338995195388764efd1b1a6900867e39bd46793",
+    "session-proofs.txt": "05b23f18d9b9f37726731acf467d4c5739e9ce623ae4f6fb460c7c9cb27fc80f"
+  }
+}

@@ -1,0 +1,40 @@
+BEGIN
+    column_name    |        data_type         
+-------------------+--------------------------
+ id                | bigint
+ user_id           | bigint
+ connector_type    | text
+ connector_key     | text
+ display_name      | text
+ external_username | text
+ linked_at         | timestamp with time zone
+ last_sync_at      | timestamp with time zone
+ status            | text
+ metadata          | jsonb
+ access_token_enc  | text
+ refresh_token_enc | text
+ scopes            | text
+ token_expires_at  | timestamp with time zone
+ updated_at        | timestamp with time zone
+(15 rows)
+
+                         conname                          |                                          pg_get_constraintdef                                           
+----------------------------------------------------------+---------------------------------------------------------------------------------------------------------
+ user_connectors_connector_type_check                     | CHECK ((connector_type = ANY (ARRAY['spotify'::text, 'gaming'::text, 'social'::text, 'custom'::text])))
+ user_connectors_pkey                                     | PRIMARY KEY (id)
+ user_connectors_status_check                             | CHECK ((status = ANY (ARRAY['linked'::text, 'expired'::text, 'revoked'::text])))
+ user_connectors_user_id_connector_type_connector_key_key | UNIQUE (user_id, connector_type, connector_key)
+ user_connectors_user_id_fkey                             | FOREIGN KEY (user_id) REFERENCES rora(id)
+(5 rows)
+
+ connector_type | connector_key | count 
+----------------+---------------+-------
+(0 rows)
+
+ provider | count 
+----------+-------
+ apple    |     2
+ discord  |     8
+(2 rows)
+
+ERROR:  "array_agg" is an aggregate function

@@ -1,0 +1,12 @@
+PASS before: the live definition refuses apple with P0001 invalid_provider (the production failure)
+PASS before: the verify file fails closed on the live definition
+PASS after: the verify file passes (catalog and the service_role runtime call)
+PASS after: Disconnect Apple removes that account's Apple identity and its social connector, nothing else
+PASS after: a second Disconnect Apple removes nothing (the API answers provider_not_connected)
+PASS after: google and discord behave exactly as before
+PASS after: any other provider is still refused
+PASS after: EXECUTE for service_role only (anon and authenticated refused); SECURITY DEFINER, owner postgres, pinned search_path
+PASS rollback: restores the live definition exactly (apple refused again; the verify fails closed)
+PASS re-apply: the migration is idempotent over its own result
+
+ALL PASS

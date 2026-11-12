@@ -1,0 +1,96 @@
+01:26:19.398 POST /cancel 400 
+01:42:11.432 POST /cancel 400 
+01:45:05.744 POST /attempt 200 
+01:45:07.806 OAuth start                {"provider":"apple","intent":"login","origin":""}
+01:45:07.806 GET /auth/apple/start 302 
+01:45:10.508 OAuth callback entry       {"provider":"apple","intent":"login","hasCode":true,"hasState":true}
+01:45:12.850 Processing OAuth callback  {"provider":"apple","intent":"login","emailPresent":true,"sessionUser":false}
+01:45:12.850 POST /auth/apple/callback 303 
+01:45:14.670 POST /cancel 204 
+01:45:18.101 POST /attempt 200 
+01:45:19.404 OAuth start                {"provider":"apple","intent":"login","origin":""}
+01:45:19.404 GET /auth/apple/start 302 
+01:45:25.046 OAuth callback entry       {"provider":"apple","intent":"login","hasCode":true,"hasState":true}
+01:45:26.797 Processing OAuth callback  {"provider":"apple","intent":"login","emailPresent":true,"sessionUser":false}
+01:45:26.797 POST /auth/apple/callback 303 
+01:45:26.797 POST /cancel 204 
+01:45:31.900 POST /attempt 200 
+01:45:31.900 OAuth start                {"provider":"google","intent":"login","origin":""}
+01:45:31.900 GET /auth/google/start 302 
+01:45:41.257 OAuth callback entry       {"provider":"google","intent":"login","hasCode":true,"hasState":true}
+01:45:41.257 Processing OAuth callback  {"provider":"google","intent":"login","emailPresent":true,"sessionUser":false}
+01:45:41.257 GET /auth/google/callback 302 
+01:45:41.257 POST /cancel 204 
+01:45:48.119 POST /attempt 200 
+01:45:49.758 OAuth start                {"provider":"discord","intent":"login","origin":""}
+01:45:49.758 GET /auth/discord/start 302 
+01:46:09.143 Processing OAuth callback  {"provider":"discord","intent":"login","emailPresent":true,"sessionUser":false}
+01:46:09.143 OAuth callback entry       {"provider":"discord","intent":"login","hasCode":true,"hasState":true}
+01:46:10.658 GET /auth/discord/callback 302 
+01:46:10.658 POST /redeem 200 
+01:46:27.199 GET /connectors 200 
+01:46:27.199 GET /connectors/activity 200 
+01:46:27.199 GET /connectors/catalog 200 
+01:46:29.905 GET /connectors/catalog 200 
+01:46:29.905 GET /connectors 200 
+01:46:29.905 GET /connectors/activity 200 
+01:46:32.710 GET /auth/connect/status 200 
+01:46:35.639 GET /auth/providers 200 
+01:46:35.639 GET /auth/oauth/link-context 200 
+01:46:35.639 GET /auth/signup/mode 200 
+01:46:36.734 POST /attempt 200 
+01:46:39.601 OAuth start                {"provider":"apple","intent":"login","origin":""}
+01:46:39.601 GET /auth/apple/start 302 
+01:47:35.548 OAuth callback entry       {"provider":"apple","intent":"login","hasCode":true,"hasState":true}
+01:47:37.278 Processing OAuth callback  {"provider":"apple","intent":"login","emailPresent":true,"sessionUser":false}
+01:47:37.278 POST /auth/apple/callback 303 
+01:47:38.908 POST /cancel 204 
+01:49:26.662 POST /attempt 200 
+01:49:27.914 OAuth start                {"provider":"google","intent":"login","origin":""}
+01:49:27.914 GET /auth/google/start 302 
+01:49:34.243 OAuth callback entry       {"provider":"google","intent":"login","hasCode":true,"hasState":true}
+01:49:34.243 Processing OAuth callback  {"provider":"google","intent":"login","emailPresent":true,"sessionUser":false}
+01:49:35.669 POST /cancel 204 
+01:49:35.669 GET /auth/google/callback 302 
+02:09:09.043 POST /login 401 
+02:09:17.698 POST /login 200 
+02:09:29.451 GET /auth/connect/status 200 
+02:09:40.612 GET /auth/apple/start 302 
+02:09:40.613 POST /attempt 200 
+02:09:47.470 OAuth callback entry       {"provider":"apple","intent":"none","hasCode":true,"hasState":true}
+02:09:47.470 Processing OAuth callback  {"provider":"apple","intent":"none","emailPresent":true,"sessionUser":false}
+02:09:47.470 POST /auth/apple/callback 303 
+02:09:48.645 GET /auth/connect/status 200 
+02:09:48.645 POST /redeem 200 
+02:09:49.965 GET /auth/connect/status 200 
+02:10:19.261 GET /connectors/catalog 200 
+02:10:19.261 GET /connectors 200 
+02:10:20.351 GET /connectors/activity 200 
+02:10:31.301 GET /auth/connect/status 200 
+02:10:34.323 GET /auth/oauth/link-context 200 
+02:10:34.323 GET /auth/providers 200 
+02:10:34.323 GET /auth/signup/mode 200 
+02:10:34.323 POST /attempt 200 
+02:10:35.939 OAuth start                {"provider":"apple","intent":"login","origin":""}
+02:10:35.939 GET /auth/apple/start 302 
+02:10:41.043 OAuth callback entry       {"provider":"apple","intent":"login","hasCode":true,"hasState":true}
+02:10:41.043 Processing OAuth callback  {"provider":"apple","intent":"login","emailPresent":true,"sessionUser":false}
+02:10:41.043 POST /auth/apple/callback 303 
+02:10:42.127 POST /redeem 200 
+02:10:52.046 GET /auth/connect/status 200 
+02:11:08.249 POST /auth/connect/:provider/disconnect 500 {"type":"Error"}
+02:11:08.249 Disconnect failed {"provider":"apple","errType":"Error","errCode":"P0001"}
+02:11:33.387 Disconnect failed {"provider":"apple","errType":"Error","errCode":"P0001"}
+02:11:33.387 POST /auth/connect/:provider/disconnect 500 {"type":"Error"}
+02:11:49.410 GET /auth/connect/status 200 
+02:12:04.047 POST /auth/connect/:provider/disconnect 401 
+02:12:19.897 Disconnect failed {"provider":"apple","errType":"Error","errCode":"P0001"}
+02:12:19.897 POST /auth/connect/:provider/disconnect 500 {"type":"Error"}
+02:18:07.970 GET /auth/connect/status 200 
+02:18:10.542 POST /attempt 200 
+02:18:10.542 GET /auth/google/start 302 
+02:18:19.116 OAuth callback entry       {"provider":"google","intent":"none","hasCode":true,"hasState":true}
+02:18:20.331 Processing OAuth callback  {"provider":"google","intent":"none","emailPresent":true,"sessionUser":false}
+02:18:20.331 GET /auth/google/callback 302 
+02:18:20.331 POST /redeem 400 
+02:18:20.331 GET /auth/connect/status 200 

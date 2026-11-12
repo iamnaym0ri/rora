@@ -1,0 +1,61 @@
+PASS before: the live definition refuses apple with P0001 invalid_provider (the production failure)
+PASS before: the verify file fails closed on the live definition
+NOTE --without-migration: the expectations below run against the LIVE definition (RED)
+FAIL after: the verify file passes (catalog and the service_role runtime call)
+     Expected values to be strictly equal:
++ actual - expected
+
++ 'migration_51_verify_provider_list'
+- true
+
+FAIL after: Disconnect Apple removes that account's Apple identity and its social connector, nothing else
+     Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   code: 'P0001',
++   message: 'invalid_provider',
++   ok: false
+-   n: 1,
+-   ok: true
+  }
+
+FAIL after: a second Disconnect Apple removes nothing (the API answers provider_not_connected)
+     Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   code: 'P0001',
++   message: 'invalid_provider',
++   ok: false
+-   n: 0,
+-   ok: true
+  }
+
+FAIL after: google and discord behave exactly as before
+     Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   '1:apple',
+    '2:apple',
+    '2:discord'
+  ]
+
+FAIL after: any other provider is still refused
+     Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   '1:apple',
+    '2:apple',
+    '2:discord'
+  ]
+
+FAIL after: EXECUTE for service_role only (anon and authenticated refused); SECURITY DEFINER, owner postgres, pinned search_path
+     Expected values to be strictly equal:
+
+'P0001' !== true
+
+
+6 step(s) FAILED

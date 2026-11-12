@@ -1,0 +1,226 @@
+--- /tmp/claude-1000/r.web-phone.js	2026-11-11 19:19:00.699670720 -0800
++++ /tmp/claude-1000/n.web-phone.js	2026-11-11 19:19:00.747822822 -0800
+@@ -175,6 +175,10 @@
+ function ownsTakedownOutcome(config, path) {
+   return config.roraTakedownOutcome === true && String(config.method).toLowerCase() === "post" && (path === TAKEDOWN_ENDPOINT || path === `${TAKEDOWN_ENDPOINT}/lookup`);
+ }
++const DISCONNECT_PATH = /^\/rora\/main\/auth\/connect\/(?:google|discord|apple)\/disconnect$/;
++function ownsConnectedAccountOutcome(config, path) {
++  return (config == null ? void 0 : config.roraConnectedAccountOutcome) === true && String(config.method).toLowerCase() === "post" && DISCONNECT_PATH.test(String(path || ""));
++}
+ function textScreeningOutcome(error) {
+   const { status: status2, data } = (error == null ? void 0 : error.response) || {};
+   if ((data == null ? void 0 : data.state) === "released" || (data == null ? void 0 : data.reason) === "operation_committed" || (data == null ? void 0 : data.committed) === true) return null;
+@@ -839,15 +843,39 @@
+     return null;
+   }
+ }
++const HANDOFF_STEP_REASONS = Object.freeze([
++  "oauth_not_linked",
++  "oauth_email_match_needs_link",
++  "account_deactivated",
++  "region_requires_adult",
++  "signup_waitlist_only",
++  "country_not_available",
++  "eligibility_review_required",
++  "oauth_profile_unavailable",
++  "oauth_failed",
++  "oauth_cancelled",
++  "oauth_provider_refused",
++  "oauth_identity_unverified",
++  "oauth_state_mismatch",
++  "oauth_provider_unreachable",
++  "oauth_token_exchange_failed",
++  "google_failed",
++  "discord_failed",
++  "apple_failed"
++]);
+ function parseOAuthReturn(value) {
+   try {
+     const url = new URL(value);
+     if (url.protocol !== "roratrial:" || url.hostname !== "oauth" || url.pathname !== "/return" || url.username || url.password || url.port || url.hash) return null;
+-    const fields2 = ["attempt", "state", "code", "error"];
++    const fields2 = ["attempt", "state", "code", "error", "reason"];
+     if ([...url.searchParams.keys()].some((key2) => !fields2.includes(key2)) || fields2.some((key2) => url.searchParams.getAll(key2).length > 1)) return null;
+     const result2 = Object.fromEntries(fields2.map((key2) => [key2, url.searchParams.get(key2) || ""]));
+     if (![result2.attempt, result2.state].every((value2) => /^[A-Za-z0-9_-]{43}$/.test(value2))) return null;
+-    if (result2.error) return result2.error === "mobile_browser_step_required" && !result2.code ? result2 : null;
++    if (result2.error) {
++      if (result2.error !== "mobile_browser_step_required" || result2.code) return null;
++      return { ...result2, reason: HANDOFF_STEP_REASONS.includes(result2.reason) ? result2.reason : "" };
++    }
++    if (result2.reason) return null;
+     return /^[A-Za-z0-9_-]{43}$/.test(result2.code) ? result2 : null;
+   } catch {
+     return null;
+@@ -1287,7 +1315,7 @@
+   config.roraServiceTicket = serviceNotices.begin({
+     path,
+     method: config.method,
+-    check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome || ownsTakedownOutcome(config, path),
++    check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome || ownsTakedownOutcome(config, path) || ownsConnectedAccountOutcome(config, path),
+     returnFocus: captureServiceReturnFocus(),
+     query: JSON.stringify(config.params || {}) + new URL(config.url || "/", config.baseURL || window.location.origin).search,
+     operationKey: ((_b2 = (_a = config.headers) == null ? void 0 : _a.get) == null ? void 0 : _b2.call(_a, "Idempotency-Key")) || ((_c2 = config.headers) == null ? void 0 : _c2["Idempotency-Key"]) || null
+@@ -63099,6 +63127,7 @@
+   };
+ }
+ registerPlugin("TrialAuth");
++const MOBILE_OAUTH_SETTLED = "rora:oauth-settled";
+ const SIGN_IN_REGION_PATH = "/rora/main/auth/region";
+ const signInRegionRequired = (error) => {
+   var _a, _b2;
+@@ -64490,6 +64519,10 @@
+     action: "retry"
+   };
+ }
++function describeProviderSignupLanding(provider) {
++  const label = providerLabel$3(provider);
++  return { title: "", message: `No Rora account uses this ${label} account yet. Create one.`, variant: "is-neutral" };
++}
+ function describeConnectSuccess(provider, alreadyConnected = false) {
+   const label = providerLabel$3(provider);
+   return alreadyConnected ? { title: `${label} was already connected`, message: `This account is already linked to that ${label} account. Nothing changed.`, variant: "is-neutral" } : { title: `${label} connected`, message: `You can now sign in to Rora with ${label}.`, variant: "is-success" };
+@@ -64987,7 +65020,8 @@
+   const [submitting, setSubmitting] = reactExports.useState(false);
+   const [oauthBusy, setOauthBusy] = reactExports.useState("");
+   const [oauthNotice, setOauthNotice] = reactExports.useState(null);
+-  const [oauthEntry] = reactExports.useState(() => parseOAuthParams$1(location.search));
++  const [oauthEntry, setOauthEntry] = reactExports.useState(() => parseOAuthParams$1(location.search));
++  const handledArrival = reactExports.useRef(location.key);
+   const [oauthLink, setOauthLink] = reactExports.useState(null);
+   const [oauthLinkLoading, setOauthLinkLoading] = reactExports.useState(true);
+   const [suggestedProviders, setSuggestedProviders] = reactExports.useState([]);
+@@ -65039,6 +65073,11 @@
+   }, []);
+   const visibleProviders = reactExports.useMemo(() => visibleAuthProviders(providerAvailability), [providerAvailability]);
+   reactExports.useEffect(() => {
++    const reset = () => setOauthBusy("");
++    window.addEventListener(MOBILE_OAUTH_SETTLED, reset);
++    return () => window.removeEventListener(MOBILE_OAUTH_SETTLED, reset);
++  }, []);
++  reactExports.useEffect(() => {
+     let cancelled2 = false;
+     axios.get("/rora/main/auth/oauth/link-context", { timeout: 8e3 }).then(({ data }) => {
+       if (cancelled2) return;
+@@ -65094,6 +65133,11 @@
+     }
+     const mapped = mapOauthNotice(parsed, (pending2 == null ? void 0 : pending2.provider) || "");
+     if (mapped) setOauthNotice(mapped);
++    if (parsed.error === "oauth_email_match_confirm_link" && location.key !== handledArrival.current) {
++      handledArrival.current = location.key;
++      setOauthLinkLoading(true);
++      setOauthEntry(parsed);
++    }
+     if ((mapped == null ? void 0 : mapped.action) === "confirm_region") {
+       setRegionStep("region_required");
+       setOauthNotice(null);
+@@ -65106,7 +65150,7 @@
+         { replace: true }
+       );
+     }
+-  }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin, sessionNotice]);
++  }, [location.key, location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin, sessionNotice]);
+   reactExports.useEffect(() => {
+     if (!requestedNextPath || nextPath) return;
+     const params = new URLSearchParams(location.search || "");
+@@ -65779,7 +65823,7 @@
+   };
+ }
+ const ENABLE_OAUTH_TRIPWIRE = String("1").trim() === "1";
+-const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
++const STRIP_QUERY_KEYS = ["error", "provider", "via", "reason", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
+ const LEGAL_REQUIRED_MESSAGE$1 = "Agree to the Terms of Service and acknowledge the Privacy Policy to create an account.";
+ const REGISTER_DRAFT_STORAGE_KEY = "rora:signup:register:draft:v1";
+ const REGISTER_DRAFT_LOCAL_STORAGE_KEY = "rora:signup:register:draft-local:v1";
+@@ -65831,12 +65875,17 @@
+     error: String(params.get("error") || "").trim().toLowerCase(),
+     provider: String(params.get("provider") || "").trim().toLowerCase(),
+     via: String(params.get("via") || "").trim().toLowerCase(),
++    reason: String(params.get("reason") || "").trim().toLowerCase(),
+     token: String(params.get("token") || "").trim(),
+     connected: String(params.get("connected") || "").trim().toLowerCase(),
+     oauthTrace: String(params.get("oauth_trace") || "").trim(),
+     oauthBucket: String(params.get("oauth_bucket") || "").trim().toLowerCase()
+   };
+ }
++function providerLandingFrom(payload) {
++  const provider = normalizeOAuthProvider(payload.via);
++  return provider && payload.reason === "oauth_not_linked" && !payload.token && !payload.error ? { provider } : null;
++}
+ function stripOAuthQuery(search) {
+   const params = new URLSearchParams(search || "");
+   let changed = false;
+@@ -65899,6 +65948,7 @@
+   const [birthDate, setBirthDate] = reactExports.useState("");
+   const [birthdayError, setBirthdayError] = reactExports.useState("");
+   const [eligibilityBlocked, setEligibilityBlocked] = reactExports.useState(false);
++  const [providerLanding, setProviderLanding] = reactExports.useState(() => providerLandingFrom(parseOAuthParams(location.search)));
+   const headingRef = reactExports.useRef(null);
+   reactExports.useEffect(() => {
+     var _a;
+@@ -66069,6 +66119,11 @@
+     if (connectedProvider) {
+       Vt.success(`${providerLabel$1(connectedProvider)} connected.`);
+     }
++    const landing = providerLandingFrom(parsed);
++    if (landing) {
++      setProviderLanding(landing);
++      setOauthNotice(null);
++    }
+     if (["country_not_available", "region_requires_adult"].includes(parsed.error)) setSignupGate(parsed.error);
+     else if (parsed.token && parsed.via) {
+       navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(parsed.token)}&via=${encodeURIComponent(parsed.via)}`, nextPath), {
+@@ -66097,6 +66152,11 @@
+       Vt(oauthNotice.message, { id: toastId });
+     }
+   }, [oauthNotice, lastOauthDebug]);
++  reactExports.useEffect(() => {
++    const reset = () => setBusy((previous) => previous.oauth ? { ...previous, oauth: "" } : previous);
++    window.addEventListener(MOBILE_OAUTH_SETTLED, reset);
++    return () => window.removeEventListener(MOBILE_OAUTH_SETTLED, reset);
++  }, []);
+   const withBusy = async (key2, fn) => {
+     setBusy((prev) => ({ ...prev, [key2]: true }));
+     try {
+@@ -66491,7 +66551,29 @@
+       ] }) : null,
+       statusText ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "auth-entry-alert is-neutral", children: statusText }) : null,
+       skipStepNotice ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "auth-entry-alert is-warning", children: skipStepNotice }) : null,
+-      step === 1 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
++      step === 1 && providerLanding && !accountResumeStep ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
++        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-entry-alert is-neutral", role: "status", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: describeProviderSignupLanding(providerLanding.provider).message }) }),
++        stepOneErrors.form ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "auth-entry-alert is-error", children: stepOneErrors.form }) : null,
++        /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { noValidate: true, className: "auth-entry-form signup-account-form", onSubmit: (event) => {
++          event.preventDefault();
++          void startOAuth(providerLanding.provider);
++        }, children: [
++          /* @__PURE__ */ jsxRuntimeExports.jsx(BirthdayFields, { compact: true, value: birthDate, onChange: (value) => {
++            setBirthDate(value);
++            setBirthdayError("");
++          }, error: birthdayError, disabled: eligibilityBlocked || busy.start || Boolean(busy.oauth), idPrefix: "signup-birthday" }),
++          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "submit", className: `auth-entry-oauth-btn is-${providerLanding.provider}`, disabled: busy.start || Boolean(busy.oauth) || eligibilityBlocked, children: busy.oauth === providerLanding.provider ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
++            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "auth-entry-inline-spinner", "aria-hidden": "true" }),
++            "Redirecting..."
++          ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
++            /* @__PURE__ */ jsxRuntimeExports.jsx(OAuthProviderIcon, { provider: providerLanding.provider }),
++            "Continue with ",
++            providerLabel$1(providerLanding.provider)
++          ] }) })
++        ] }),
++        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "auth-entry-secondary-btn", disabled: Boolean(busy.oauth), onClick: () => setProviderLanding(null), children: "Use email instead" })
++      ] }) : null,
++      step === 1 && !(providerLanding && !accountResumeStep) ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+         stepOneErrors.form ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "auth-entry-alert is-error", children: stepOneErrors.form }) : null,
+         !accountResumeStep && visibleProviders.length > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-entry-oauth-grid", children: visibleProviders.map((provider) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+@@ -74364,7 +74446,8 @@
+     try {
+       const res = await axios.post(
+         `/rora/main/auth/connect/${cleanProvider}/disconnect`,
+-        { password }
++        { password },
++        { roraConnectedAccountOutcome: true }
+       );
+       if (userId2 !== linkedUserRef.current) return { ok: false, message: "Account changed. Check the current connection." };
+       linkedRequestRef.current++;

@@ -1,0 +1,17 @@
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+== tests/pushLogoutRegistrationRace.pgproof.mjs
+[19:28:39.884] INFO: Session revoked by owner
+    context: "revokeSession"
+✔ the binding names its session before the registration looks again (same statement as the write) (797.870805ms)
+✔ a logout whose session delete keeps failing says so (503), detaches nothing, and a retry completes it (1026.399746ms)
+ℹ pass 19
+ℹ fail 0
+== tests/pushAccountReplacement.pgproof.mjs
+    revoked: 2
+    context: "revokeOtherSessions"
+✔ defect: signing out every other device, with every follow-up detach failing, still detaches them (407.841644ms)
+✔ invariant: a sign-in's regenerate and an idle expiry revoke nothing (r5), even with the transactional sign-out (373.720377ms)
+ℹ pass 20
+ℹ fail 0

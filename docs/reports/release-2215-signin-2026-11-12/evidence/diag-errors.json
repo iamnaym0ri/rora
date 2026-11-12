@@ -1,0 +1,68 @@
+{
+ "deploymentId": "c4e06c87",
+ "lines": 2397,
+ "first": "2026-11-12T01:26:19.398659912Z",
+ "last": "2026-11-12T02:59:56.819558684Z",
+ "errorsAndFailures": [
+  {
+   "at": "2026-11-12T01:26:19.398676412Z",
+   "sev": "info",
+   "msg": "Platform heartbeat earliest-tick read failed",
+   "level": "info",
+   "err": {
+    "type": "Error",
+    "message": "upstream connect error or disconnect/reset before headers. reset reason: connection termination",
+    "frames": []
+   },
+   "n": 1,
+   "last": "2026-11-12T01:26:19.398676412Z"
+  },
+  {
+   "at": "2026-11-12T01:46:34.168665239Z",
+   "sev": "info",
+   "msg": "Protected session store event",
+   "level": "info",
+   "context": "sessionStore",
+   "code": "[opaque]",
+   "err": {
+    "type": "error",
+    "code": "[n]",
+    "frames": []
+   },
+   "n": 2,
+   "last": "2026-11-12T02:10:32.808876834Z"
+  },
+  {
+   "at": "2026-11-12T02:11:08.249771439Z",
+   "sev": "info",
+   "msg": "request errored",
+   "level": "info",
+   "err": {
+    "type": "Error",
+    "message": "failed with status code 500",
+    "frames": [
+     "at onResFinished (logger.js:115:39)",
+     "at ServerResponse.onResponseComplete (logger.js:178:14)"
+    ]
+   },
+   "n": 3,
+   "last": "2026-11-12T02:12:19.897841768Z"
+  },
+  {
+   "at": "2026-11-12T02:11:08.249845074Z",
+   "sev": "info",
+   "msg": "Disconnect failed",
+   "level": "info",
+   "err": {
+    "type": "Error",
+    "code": "P[n]",
+    "message": "invalid_provider",
+    "frames": []
+   },
+   "provider": "apple",
+   "context": "authOnboarding.disconnect",
+   "n": 3,
+   "last": "2026-11-12T02:12:19.897836056Z"
+  }
+ ]
+}

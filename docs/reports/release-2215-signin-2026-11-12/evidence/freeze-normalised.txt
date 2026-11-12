@@ -1,0 +1,709 @@
+built /home/iamnaym0ri/rora-release-2215/builds/ref
+built /home/iamnaym0ri/rora-release-2215/builds/new
+{
+ "app": {
+  "referenceSideIsRecorded": true,
+  "referenceFiles": 152,
+  "newFiles": 152,
+  "renamedOnlyByHash": 56,
+  "contentDifferencesAfterNormalising": [
+   "changed assets/index-#.js"
+  ]
+ },
+ "web-phone": {
+  "referenceSideIsRecorded": true,
+  "referenceFiles": 192,
+  "newFiles": 192,
+  "renamedOnlyByHash": 57,
+  "contentDifferencesAfterNormalising": [
+   "changed assets/index-#.js"
+  ]
+ }
+}
+Error:   Failed to scan for dependencies from entries:
+  /home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/channel-hub-layouts-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/channel-hub-setup-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/command-execution-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/designStudioHarness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/index.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/operational-telemetry-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/profile-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/share-sheet-invite-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/switchboard-composer-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/switchboard-context-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/switchboard-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/switchboard-integration-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/vc-room-harness.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch4-report-overview.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-comments.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-links.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-media-sections.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-owner-extras.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-post-chrome.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-release-fix.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-round2-cards.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-round2-engagement.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-round2-labels.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-round2-links.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-round2-share.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-round3-cards.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-round3-contracts.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-round3-overlays.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-round3-saved.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/batch5-share.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/call-adapters.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/call-audio-check.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/call-ui-preview.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/canonical-author.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/focus-parity.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/pexels228.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/phase4-device.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/phase6-recovery.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-age-recovery.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-auth.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-birthday.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-call-admission.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-call-report.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-channel-retry.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1-aesthetic.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1-desktop.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1-main-composer.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1-reader-visuals.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1-showcase.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs1.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs5.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs6-hub.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs6-native-post.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs6-observation.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs6-post-cp.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-cs6-post-view.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-f.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-grooming-report.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-held-chatblock.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-held-comments.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-held-hub.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-held-lookinto.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-held-messages.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-held-profile.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-held-verse.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-lookinto-channel-retry.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-minor-settings.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-native-retry.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-parent-link.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-parent-time.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-profile-refusal.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-reader-profile.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-release223.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-room-remove.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-security.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-settings-keyboard.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-settings-review.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-showcase.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-signin-region.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-signup-gates.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-update.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-verse-dm-retry.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/platform-sweep-verse-report.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/posting227.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/service-notice.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-aesthetic.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-counts.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-entry.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-feed.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-images.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-island.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-keyboard.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-library-counts.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-main-images.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-main-profile.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-notices.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-overview.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-post-images.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-preview.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-profile-counts.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-room-composer.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-scroll.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-send.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-sharing.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-showcase.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-tracker.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-unread.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-verse-counts.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/sweep225-work-images.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/text-receipt.html
+/home/iamnaym0ri/rora-photodna-2213a/main-wt/rora-frontend/tests/fixtures/verse-logs227.html
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/main/components/MainSurfaceModal.jsx:1:23:
+[37m      1 │ import { exitMs } from [32m'../../platform/motionPreference.js'[37m;
+        ╵                        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/blocks/features/commandPanelDesignSection.jsx:1:34:
+[37m      1 │ import { unusableFileError } from [32m'../../platform/mediaRefusal.js'[37m;
+        ╵                                   [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/verses/aestheticPhone/AestheticPhonePostFocus.jsx:1:90:
+[37m      1 │ ...reserveBoardCount, adjustBoardItemCount } from [32m"../boardCounts.js"[37m;
+        ╵                                                   [32m~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/main/settings/components/SettingsDangerZone.jsx:2:36:
+[37m      2 │ import SettingsLifecycleDialog from [32m'./SettingsLifecycleDialog.jsx'[37m;
+        ╵                                     [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/blocks/features/channel-hub/profile/profileDraft.js:14:39:
+[37m      14 │ import { BOUNDS, EDITABLE_FIELD } from [32m"./profileContract.js"[37m;
+         ╵                                        [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/platform/useComposerStages.js:2:55:
+[37m      2 │ ... unusableFileError, unusableFileMessage } from [32m'./mediaRefusal.js'[37m;
+        ╵                                                   [32m~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/verses/aestheticPhone/AestheticPhoneSettings.jsx:1:55:
+[37m      1 │ ...Error, unusableFileMessage } from [32m'../../platform/mediaRefusal.js'[37m;
+        ╵                                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/blocks/features/settingsBlock.jsx:1:55:
+[37m      1 │ ...Error, unusableFileMessage } from [32m'../../platform/mediaRefusal.js'[37m;
+        ╵                                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/blocks/features/reader/parts/ReaderOverlays.jsx:1:32:
+[37m      1 │ ...Viewer from [32m"../../../../components/media/ResourceImageViewer.jsx"[37m;
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/blocks/features/reader/useReaderRuntime.js:1:38:
+[37m      1 │ import { recipeWorkShareTarget } from [32m"../recipeShare.js"[37m;
+        ╵                                       [32m~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/main/components/renderers/VerseOrbitCard.jsx:1:27:
+[37m      1 │ ...ProtectedImage from [32m"../../../components/media/ProtectedImage.jsx"[37m;
+        ╵                        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/main/settings/parentLinkRuntime.js:1:38:
+[37m      1 │ ...{ nativeSessionBoundary } from [32m'../../platform/sessionBoundary.js'[37m;
+        ╵                                   [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/blocks/features/channel-hub/runtime/channelHubPresentationTokens.js:31:7:
+[37m      31 │ } from [32m"../../../../designStudio/core/recipes/channelHub/channelHu[37m...
+         ╵        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1213:28)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:508:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../../projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1137:21)
+    at buildOrContextImpl (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:852:5)
+    at Object.buildOrContext (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:678:5)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:2030:27)
+    at Object.context (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1872:58)
+    at prepareEsbuildScanner (file:///home/iamnaym0ri/projects/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/main/moderation/reportSubmission.js:1:55:
+[37m      1 │ ...REPORT_SUBJECT_TYPES, findReportReason } from [32m'./reportCatalog.js'[37m;
+        ╵                                                  [32m~~~~~~~~~~~~~~~~~~~~[0m
+
+
+    at failureErrorWithLog (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1463:15)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:924:25
+    at runOnEndCallbacks (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:1303:45)
+    at buildResponseToResult (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:922:7)
+    at /home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:934:9
+    at new Promise (<anonymous>)
+    at requestCallbacks.on-end (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:933:54)
+    at handleRequest (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:626:17)
+    at handleIncomingPacket (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:651:7)
+    at Socket.readFromStdout (/home/iamnaym0ri/projects/rora/rora-frontend/node_modules/esbuild/lib/main.js:579:7)
+built /home/iamnaym0ri/rora-release-2215/builds/ref-nomin
+built /home/iamnaym0ri/rora-release-2215/builds/new-nomin
+rc=0
