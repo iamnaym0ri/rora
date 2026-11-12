@@ -116,10 +116,20 @@ test("signup attempts travel their own path through the store", { skip: url ? fa
   assert.equal(context.intent, INTENTS.SIGNUP);
   assert.equal(context.eligibilityKey, ELIGIBILITY, "the browser leg learns which decision to copy");
 
+  // Release 2.2.15 (owner brief 5): a signup round trip may END as a sign-in, exactly as on the web ("Sign up with
+  // Google" for a Google account that is already linked signs the person in). It can still never settle as a link,
+  // and a login can still never settle as a signup (above).
   await assert.rejects(
-    store.complete(context, { outcome: OUTCOMES.EXISTING_LOGIN, userId: 42, encryptedSessionId: "sealed" }),
-    "a signup attempt cannot be completed as a login",
+    store.complete(context, { outcome: OUTCOMES.LINK, encryptedLinkProof: "sealed" }),
+    "a signup attempt cannot be completed as a link",
   );
+  {
+    const linked = await start(INTENTS.SIGNUP);
+    const linkedContext = await store.begin(linked.id, "google", "browser-session");
+    const done = await store.complete(linkedContext, { outcome: OUTCOMES.EXISTING_LOGIN, userId: 42, encryptedSessionId: "sealed" });
+    const redeemed = await store.redeem(linked.id, { ...linked.proof, code: done.code });
+    assert.equal(redeemed.outcome, OUTCOMES.EXISTING_LOGIN, "a signup for an already-linked provider account signs in");
+  }
   await assert.rejects(
     store.complete(context, { outcome: OUTCOMES.SIGNUP }),
     "a signup completion must carry the sealed token",

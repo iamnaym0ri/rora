@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import { isNativeTrial } from '../platform/native.js';
-import { startMobileOAuth } from '../platform/mobileOAuth.js';
+import { startMobileOAuth, isMobileOAuthCancel, MOBILE_OAUTH_SETTLED } from '../platform/mobileOAuth.js';
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { validateUsername } from "../main/utils/usernamePolicy.js";
@@ -15,7 +15,7 @@ import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js"
 import { loadAuthProviderAvailability, visibleAuthProviders } from "../main/utils/authProviderAvailability.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
-import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
+import { describeOAuthError, describeProviderSignupLanding, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
 import SignupLayout from "./auth/SignupLayout.jsx";
 import SignupProgress from "./auth/SignupProgress.jsx";
 import SignupPasswordField from "./auth/SignupPasswordField.jsx";
@@ -42,7 +42,7 @@ import {
  */
 
 const ENABLE_OAUTH_TRIPWIRE = String(import.meta.env.VITE_OAUTH_TRIPWIRE || "1").trim() === "1";
-const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
+const STRIP_QUERY_KEYS = ["error", "provider", "via", "reason", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
 const LEGAL_REQUIRED_MESSAGE = "Agree to the Terms of Service and acknowledge the Privacy Policy to create an account.";
 const REGISTER_DRAFT_STORAGE_KEY = "rora:signup:register:draft:v1";
 const REGISTER_DRAFT_LOCAL_STORAGE_KEY = "rora:signup:register:draft-local:v1";
@@ -100,11 +100,21 @@ function parseOAuthParams(search) {
     error: String(params.get("error") || "").trim().toLowerCase(),
     provider: String(params.get("provider") || "").trim().toLowerCase(),
     via: String(params.get("via") || "").trim().toLowerCase(),
+    reason: String(params.get("reason") || "").trim().toLowerCase(),
     token: String(params.get("token") || "").trim(),
     connected: String(params.get("connected") || "").trim().toLowerCase(),
     oauthTrace: String(params.get("oauth_trace") || "").trim(),
     oauthBucket: String(params.get("oauth_bucket") || "").trim().toLowerCase(),
   };
+}
+
+/**
+ * Release 2.2.15: `/register?via=<provider>&reason=oauth_not_linked` is where a provider account no Rora account
+ * uses lands (web and app alike). Only the provider's name travels; nothing from its profile was kept.
+ */
+function providerLandingFrom(payload) {
+  const provider = normalizeOAuthProvider(payload.via);
+  return provider && payload.reason === "oauth_not_linked" && !payload.token && !payload.error ? { provider } : null;
 }
 
 function stripOAuthQuery(search) {
@@ -169,6 +179,7 @@ export default function Register() {
   const [birthDate, setBirthDate] = useState("");
   const [birthdayError, setBirthdayError] = useState("");
   const [eligibilityBlocked, setEligibilityBlocked] = useState(false);
+  const [providerLanding, setProviderLanding] = useState(() => providerLandingFrom(parseOAuthParams(location.search)));
   const headingRef = useRef(null);
   useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, [step]);
   const [backerKey, setBackerKey] = useState("");
@@ -362,6 +373,8 @@ export default function Register() {
       toast.success(`${providerLabel(connectedProvider)} connected.`);
     }
 
+    const landing = providerLandingFrom(parsed);
+    if (landing) { setProviderLanding(landing); setOauthNotice(null); }
     if (['country_not_available', 'region_requires_adult'].includes(parsed.error)) setSignupGate(parsed.error);
     else if (parsed.token && parsed.via) {
       navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(parsed.token)}&via=${encodeURIComponent(parsed.via)}`, nextPath), {
@@ -406,6 +419,13 @@ export default function Register() {
     }
   }, [oauthNotice, lastOauthDebug]);
 
+  // Release 2.2.15 (owner brief 8): every ending of an app sign-in resets "Redirecting...".
+  useEffect(() => {
+    const reset = () => setBusy((previous) => (previous.oauth ? { ...previous, oauth: "" } : previous));
+    window.addEventListener(MOBILE_OAUTH_SETTLED, reset);
+    return () => window.removeEventListener(MOBILE_OAUTH_SETTLED, reset);
+  }, []);
+
   const withBusy = async (key, fn) => {
     setBusy((prev) => ({ ...prev, [key]: true }));
     try {
@@ -449,8 +469,10 @@ export default function Register() {
       // The system browser proves the provider identity and hands back a
       // pending signup token; the bridge then continues at complete-profile
       // inside the app. No session exists until that step succeeds.
+      // Release 2.2.15: a refusal is shown in place with the web's sentence; Cancel on iOS says nothing.
+      setOauthNotice(null);
       try { await startMobileOAuth(cleanProvider, "signup", nextPath); }
-      catch (error) { toast.error(error?.message || "System sign-up is unavailable."); }
+      catch (error) { if (!isMobileOAuthCancel(error)) setOauthNotice(describeOAuthError(error?.oauthCode || "oauth_failed", cleanProvider)); }
       finally { setBusy((previous) => ({ ...previous, oauth: "" })); }
       return;
     }
@@ -856,7 +878,37 @@ export default function Register() {
         {statusText ? <p className="auth-entry-alert is-neutral">{statusText}</p> : null}
         {skipStepNotice ? <p className="auth-entry-alert is-warning">{skipStepNotice}</p> : null}
 
-        {step === 1 ? (
+        {step === 1 && providerLanding && !accountResumeStep ? (
+          <>
+            {/* Release 2.2.15: the provider account is not used by any Rora account. The age screen comes first;
+                once the birthday passes, the SAME provider continues with the signup intent (startOAuth). */}
+            <div className="auth-entry-alert is-neutral" role="status">
+              <p>{describeProviderSignupLanding(providerLanding.provider).message}</p>
+            </div>
+            {stepOneErrors.form ? <p className="auth-entry-alert is-error">{stepOneErrors.form}</p> : null}
+            <form noValidate className="auth-entry-form signup-account-form" onSubmit={(event) => { event.preventDefault(); void startOAuth(providerLanding.provider); }}>
+              <BirthdayFields compact value={birthDate} onChange={value => { setBirthDate(value); setBirthdayError(""); }} error={birthdayError} disabled={eligibilityBlocked || busy.start || Boolean(busy.oauth)} idPrefix="signup-birthday" />
+              <button type="submit" className={`auth-entry-oauth-btn is-${providerLanding.provider}`} disabled={busy.start || Boolean(busy.oauth) || eligibilityBlocked}>
+                {busy.oauth === providerLanding.provider ? (
+                  <>
+                    <span className="auth-entry-inline-spinner" aria-hidden="true" />
+                    Redirecting...
+                  </>
+                ) : (
+                  <>
+                    <OAuthProviderIcon provider={providerLanding.provider} />
+                    Continue with {providerLabel(providerLanding.provider)}
+                  </>
+                )}
+              </button>
+            </form>
+            <button type="button" className="auth-entry-secondary-btn" disabled={Boolean(busy.oauth)} onClick={() => setProviderLanding(null)}>
+              Use email instead
+            </button>
+          </>
+        ) : null}
+
+        {step === 1 && !(providerLanding && !accountResumeStep) ? (
           <>
             {stepOneErrors.form ? <p className="auth-entry-alert is-error">{stepOneErrors.form}</p> : null}
             {!accountResumeStep && visibleProviders.length > 0 ? (

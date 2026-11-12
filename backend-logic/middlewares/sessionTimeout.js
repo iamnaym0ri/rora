@@ -30,6 +30,18 @@
 /** Thirty days. Kept in step with `sessionConfig.cookie.maxAge` in server.js. */
 export const SESSION_IDLE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
+/**
+ * Activity is RECORDED at most once a minute (release 2.2.15, owner brief, root cause C).
+ *
+ * Writing `lastActivity` on every request made every signed-in request a session MODIFICATION, and express-session
+ * saves a modified session whole. So any request that read the session before another request saved a new field
+ * (the app's link attempt on 12 Nov; the web's Connect state, `oauthIntent` and `oauthState:<provider>`) wrote the
+ * session back WITHOUT that field: a lost update. A minute's precision is plenty for a thirty-day idle window, and
+ * an unmodified session is still kept alive on every response: the cookie is re-issued (`rolling`) and the stored
+ * expiry refreshed (the store's `touch`, which never rewrites the session).
+ */
+export const ACTIVITY_WRITE_INTERVAL_MS = 60 * 1000;
+
 export default function sessionTimeout(req, res, next) {
   if (!req.session?.user) {
     return next();
@@ -45,7 +57,8 @@ export default function sessionTimeout(req, res, next) {
   }
 
   // Every request counts, GET included. Reading IS activity — treating it as
-  // idleness is what made the old one-hour window bite.
-  req.session.lastActivity = now;
+  // idleness is what made the old one-hour window bite. Recorded at most once a
+  // minute, so an ordinary request does not rewrite the session (see above).
+  if (!lastActivity || now - lastActivity >= ACTIVITY_WRITE_INTERVAL_MS) req.session.lastActivity = now;
   return next();
 }

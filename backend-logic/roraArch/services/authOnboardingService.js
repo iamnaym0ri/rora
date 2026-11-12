@@ -1061,6 +1061,17 @@ export async function handleOAuthCallback(req, res, profile) {
       const existingUser = await identityModel.findUserByEmail(email.trim().toLowerCase());
       if (existingUser) {
         if (stageOAuthAccountLink(req, profile, existingUser)) {
+          // Release 2.2.15: recorded like every other branch, so the app handoff can tell a staged link proposal
+          // (which it now continues in the app, owner brief 4) apart from a failure. NOT a success marker: no
+          // session user exists and nothing is linked until the account's password is confirmed.
+          setOAuthTripwireSnapshot(req, {
+            trace,
+            provider,
+            intent,
+            bucket: "email_match_confirmation",
+            matchedBy: "email",
+            userId: existingUser.id,
+          });
           return redirectWithSession(req, res, appendQueryParams(errorUrl, {
             error: "oauth_email_match_confirm_link",
             provider,
@@ -1091,9 +1102,15 @@ export async function handleOAuthCallback(req, res, profile) {
         bucket: "login_intent_not_linked",
         matchedBy: "none",
       });
-      return redirectWithSession(req, res, appendQueryParams(errorUrl, {
-        error: "oauth_not_linked",
-        provider,
+      // Release 2.2.15 (owner rule, 12 Nov: "if a user doesn't have an account and they continue with OAuth then it
+      // takes them to create account page"): a provider account no Rora account uses lands on Create account, not
+      // on a sign-in error. Only the provider's NAME travels. The age screen stays first: nothing from the provider
+      // profile is kept and no pending signup exists until the birthday passes, after which Create account runs a
+      // second round trip with the signup intent (the branch below), where the person only confirms the account.
+      return redirectWithSession(req, res, appendQueryParams(resolveFrontendRedirectTarget(undefined, "/register"), {
+        via: provider,
+        reason: "oauth_not_linked",
+        ...(oauthContext.next ? { next: oauthContext.next } : {}),
         ...makeOAuthDebugParams(oauthContext, "login_intent_not_linked"),
       }), "login_intent_not_linked");
     }

@@ -11,7 +11,9 @@ function equal(a, b) {
   return validToken(a) && validToken(b) && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 }
 export class HandoffError extends Error {
-  constructor(code = 'mobile_attempt_invalid', status = 400) { super(code); this.code = code; this.status = status; }
+  // `check` names WHICH guard refused (release 2.2.15): logged by the router as a fixed word, never sent to the client,
+  // so a refusal can be diagnosed from the logs without an id, token or URL.
+  constructor(code = 'mobile_attempt_invalid', status = 400, check = '') { super(code); this.code = code; this.status = status; this.check = check; }
 }
 /**
  * What the browser leg is allowed to have achieved.
@@ -29,19 +31,31 @@ export const OUTCOMES = Object.freeze({
   TWO_FACTOR: 'two_factor_continuation',
   SIGNUP: 'signup_continuation',
   LINK: 'link_proof',
+  // Release 2.2.15: the provider's verified email matched an existing account that does not use this provider yet.
+  // Like the two-factor continuation it moves a CHALLENGE (the staged link proposal), never a session: the person
+  // still has to confirm the account's password (and its second factor, when on) before anything is linked.
+  LINK_CONFIRMATION: 'link_confirmation',
 });
 export const INTENTS = Object.freeze({ LOGIN: 'login', SIGNUP: 'signup', LINK: 'link' });
 /**
  * Which outcomes each intent may finish as.
  *
- * A login has two, because a correct provider round trip on an account with a
- * second factor legitimately ends in a challenge rather than a session. Both
- * are still logins; only one of them is done. Every other intent has exactly
- * one, so a browser leg can never settle an attempt as something else.
+ * A login has three: a session, a second-factor challenge, or (release 2.2.15)
+ * an email-match link proposal that still needs the account's password. None
+ * but the first is done; the other two only move a challenge to the app.
+ *
+ * A signup (release 2.2.15) may also finish as any of those three, because the
+ * web does exactly that: "Sign up with Google" for a Google account that is
+ * already linked signs the person in, and one whose email belongs to an account
+ * proposes the link. Only a pending signup is new-account work; the other three
+ * are the ordinary sign-in outcomes with their ordinary gates.
+ *
+ * A link has exactly one, so a link attempt can never settle as a sign-in.
  */
+const SIGN_IN_OUTCOMES = Object.freeze([OUTCOMES.EXISTING_LOGIN, OUTCOMES.TWO_FACTOR, OUTCOMES.LINK_CONFIRMATION]);
 const INTENT_OUTCOMES = Object.freeze({
-  [INTENTS.LOGIN]: Object.freeze([OUTCOMES.EXISTING_LOGIN, OUTCOMES.TWO_FACTOR]),
-  [INTENTS.SIGNUP]: Object.freeze([OUTCOMES.SIGNUP]),
+  [INTENTS.LOGIN]: SIGN_IN_OUTCOMES,
+  [INTENTS.SIGNUP]: Object.freeze([OUTCOMES.SIGNUP, ...SIGN_IN_OUTCOMES]),
   [INTENTS.LINK]: Object.freeze([OUTCOMES.LINK]),
 });
 /** sha256 hex, the shape signupEligibilityService derives from a session id. */
@@ -66,12 +80,19 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
       throw new HandoffError('mobile_attempt_consumed');
     }
   }
+  // The attempt belongs to the app session that created it. Recorded in the attempt itself (Redis), never in the
+  // session blob: every signed-in request rewrites the whole session, so a request that read the session before
+  // /attempt saved a marker into it wrote it back without one (release 2.2.15, root cause C).
+  function checkSession(record, sessionId) {
+    if (!sessionId || !equal(record.appSession, digest(sessionId))) throw new HandoffError('mobile_attempt_invalid', 400, 'app_session');
+  }
   function checkApp(record, { sessionId, verifier, state }) {
-    if (!validToken(verifier) || !equal(record.challenge, digest(verifier))
-      || !equal(record.state, state) || !equal(record.appSession, digest(sessionId))) throw new HandoffError();
+    checkSession(record, sessionId);
+    if (!validToken(verifier) || !equal(record.challenge, digest(verifier))) throw new HandoffError('mobile_attempt_invalid', 400, 'verifier');
+    if (!equal(record.state, state)) throw new HandoffError('mobile_attempt_invalid', 400, 'state');
   }
   return {
-    async create({ challenge, state, provider, sessionId, intent = INTENTS.LOGIN, eligibilityKey = null, linkUserId = null }) {
+    async create({ challenge, state, provider, sessionId, intent = INTENTS.LOGIN, eligibilityKey = null, linkUserId = null, version = 1 }) {
       if (!validToken(challenge) || !validToken(state) || !isHandoffProvider(provider) || !sessionId) throw new HandoffError();
       if (!INTENT_OUTCOMES[intent]) throw new HandoffError();
       // A signup attempt carries the app session's screened-birthday decision,
@@ -90,6 +111,9 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
         appSession: digest(sessionId),
         ...(intent === INTENTS.SIGNUP ? { eligibilityKey } : {}),
         ...(intent === INTENTS.LINK ? { linkUserId } : {}),
+        // Release 2.2.15: an app that declares handoff version 2 understands the stop reasons and the link
+        // confirmation outcome. Older apps (2.2.14 and before) get exactly what they got before.
+        ...(Number(version) === 2 ? { appVersion: 2 } : {}),
         expiresAt: now() + ATTEMPT_TTL * 1000,
       };
       if (await redis.set(key(id), JSON.stringify(record), 'EX', ATTEMPT_TTL, 'NX') !== 'OK') throw new HandoffError();
@@ -105,6 +129,7 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
         intent: record.intent || INTENTS.LOGIN,
         eligibilityKey: record.eligibilityKey || null,
         linkUserId: record.linkUserId || null,
+        appVersion: record.appVersion || 1,
       };
     },
     async complete(context, payload) {
@@ -123,10 +148,11 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
         const { userId, encryptedSessionId } = payload;
         if (!Number.isSafeInteger(userId) || userId <= 0 || !encryptedSessionId) throw new HandoffError();
         settled = { userId, encryptedSessionId };
-      } else if (outcome === OUTCOMES.TWO_FACTOR) {
+      } else if (outcome === OUTCOMES.TWO_FACTOR || outcome === OUTCOMES.LINK_CONFIRMATION) {
         // A challenge, not a session. The sealed reference points at the
-        // browser session that holds the pending challenge; redemption moves
-        // it to the app and destroys the browser's copy.
+        // browser session that holds the pending challenge (a second factor,
+        // or a staged link proposal); redemption moves it to the app and
+        // destroys the browser's copy.
         const { userId, encryptedSessionId } = payload;
         if (!Number.isSafeInteger(userId) || userId <= 0 || !encryptedSessionId) throw new HandoffError();
         settled = { userId, encryptedSessionId };
@@ -149,13 +175,24 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
       await swap(context.id, raw, { ...record, phase: 'complete', outcome, codeHash: digest(code), ...settled, expiresAt }, Math.max(1, Math.ceil((expiresAt - now()) / 1000)));
       return { code, state: record.state };
     },
+    /**
+     * What the app session that created this attempt asked for, WITHOUT consuming it. Release 2.2.15: the router
+     * reads the intent here (from the attempt, server-written at create) instead of from a session marker, so it can
+     * apply the right session expectation before redemption. Answers only to the session that created the attempt.
+     */
+    async peek(id, { sessionId } = {}) {
+      const { record } = await read(id);
+      checkSession(record, sessionId);
+      return { intent: record.intent || INTENTS.LOGIN, provider: record.provider };
+    },
     async redeem(id, proof) {
       const { raw, record } = await read(id);
       checkApp(record, proof);
-      if (record.phase !== 'complete' || !validToken(proof.code) || !equal(record.codeHash, digest(proof.code))) throw new HandoffError();
+      if (record.phase !== 'complete') throw new HandoffError('mobile_attempt_invalid', 400, 'not_complete');
+      if (!validToken(proof.code) || !equal(record.codeHash, digest(proof.code))) throw new HandoffError('mobile_attempt_invalid', 400, 'code');
       await swap(id, raw, null, 1);
       const outcome = record.outcome || OUTCOMES.EXISTING_LOGIN;
-      if (outcome === OUTCOMES.EXISTING_LOGIN || outcome === OUTCOMES.TWO_FACTOR) {
+      if (outcome === OUTCOMES.EXISTING_LOGIN || outcome === OUTCOMES.TWO_FACTOR || outcome === OUTCOMES.LINK_CONFIRMATION) {
         return { outcome, userId: record.userId, encryptedSessionId: record.encryptedSessionId };
       }
       if (outcome === OUTCOMES.LINK) {

@@ -33,6 +33,7 @@ import { useAuth } from '../useAuth.js';
 import { appLinkOrigins, isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
 import { mailtoHref, parseInternalDestination } from './urlPolicy.js';
 import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
+import { signInOutcomeAction } from './oauthOutcome.js';
 import { currentAttachment, recheckNotificationBinding, syncPush } from './pushController.js';
 import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from './pushTap.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
@@ -180,15 +181,15 @@ export default function NativePlatformBridge() {
         if (delivery.kind === 'oauth') {
           const result = await finishMobileOAuth(delivery.value);
           if (stopped || !result) return;
-          // A second factor is outstanding. Hand it to the sign-in screen with
-          // the SAME signal the web redirect uses, so the existing code form
-          // appears rather than a second one being built for native.
-          if (result.outcome === 'two_factor') {
-            current.current.navigate(withNextQuery('/login?error=oauth_two_factor_required', result.next), { replace: true });
-            return;
-          }
+          // Release 2.2.15: every outcome that needs words goes to the page the web itself lands on, with the web's
+          // own signal, so the sentence (oauthErrorCopy.js) appears in place. No generic toast (owner brief 7).
+          const action = signInOutcomeAction(result, { signedIn: Boolean(current.current.auth.user?.id) });
+          if (action?.navigate) { current.current.navigate(action.navigate, { replace: true }); return; }
           // A link changes no session, so there is nothing to verify and
-          // nowhere to navigate. Tell the settings surface its providers moved.
+          // nowhere to navigate. Tell the settings surface its providers moved
+          // (or, with `failed`, why they did not).
+          if (action?.linked) { window.dispatchEvent(new CustomEvent('rora:provider-linked', { detail: action.linked })); return; }
+          if (result.outcome === 'failed') return;
           if (result.outcome === 'link') {
             window.dispatchEvent(new CustomEvent('rora:provider-linked', { detail: result }));
             return;
@@ -203,7 +204,10 @@ export default function NativePlatformBridge() {
             return;
           }
           const user = await current.current.auth.refreshUser();
-          if (!user || Number(user.id) !== Number(result.userId)) throw new Error('Sign-in could not be verified');
+          if (!user || Number(user.id) !== Number(result.userId)) {
+            current.current.navigate(signInOutcomeAction({ outcome: 'failed', code: 'oauth_failed', intent: 'login', from: '/login' }).navigate, { replace: true });
+            return;
+          }
           current.current.navigate(result.next, { replace: true });
           return;
         }
@@ -213,7 +217,17 @@ export default function NativePlatformBridge() {
           const shown = shownAt(delivery.path);
           await navigateProduct(delivery.path); await shown; releaseHold();
         }
-      } catch { if (!stopped) { releaseHold(); toast.error(ordinary ? 'This link could not be opened.' : 'Sign-in could not finish. Start again from the app.'); } }
+      } catch {
+        if (stopped) return;
+        releaseHold();
+        if (ordinary) { toast.error('This link could not be opened.'); return; }
+        // An unexpected sign-in failure still says what the web says, in place (release 2.2.15).
+        void cancelMobileOAuth();
+        const action = signInOutcomeAction({ outcome: 'failed', code: 'oauth_failed', intent: current.current.auth.user?.id ? 'link' : 'login', from: window.location.pathname },
+          { signedIn: Boolean(current.current.auth.user?.id) });
+        if (action?.navigate) current.current.navigate(action.navigate, { replace: true });
+        else if (action?.linked) window.dispatchEvent(new CustomEvent('rora:provider-linked', { detail: { ...action.linked, result: 'connect_failed' } }));
+      }
     }
     const drainLinks = () => { let delivery; while ((delivery = productLinks.take())) void receiveDelivery(delivery); };
     const releaseLinks = productLinks.subscribe(drainLinks);

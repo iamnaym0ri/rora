@@ -31,7 +31,7 @@ import { settingRestriction } from "./settingRestrictions.js";
 import useMainSettings from "./hooks/useMainSettings.js";
 import { describeOAuthError, describeConnectSuccess } from "../utils/oauthErrorCopy.js";
 import { isNativeTrial } from "../../platform/native.js";
-import { startMobileOAuth } from "../../platform/mobileOAuth.js";
+import { startMobileOAuth, isMobileOAuthCancel, MOBILE_OAUTH_SETTLED } from "../../platform/mobileOAuth.js";
 import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import {
@@ -480,7 +480,8 @@ export default function SettingsPage() {
         await startMobileOAuth(cleanProvider, "link");
       } catch (error) {
         setConnectingProvider("");
-        setLinkedAccountsNotice(error?.message || "Could not start the connection.");
+        // Release 2.2.15: the web's sentence, in place; Cancel on iOS says nothing.
+        if (!isMobileOAuthCancel(error)) setLinkedAccountsNotice(describeOAuthError(error?.oauthCode || "connect_failed", cleanProvider).message);
       }
       return;
     }
@@ -514,8 +515,15 @@ export default function SettingsPage() {
       setLinkedAccountsNotice(copy.message);
       toast.error(copy.title, { id: "connect-failed" });
     };
+    // Release 2.2.15 (owner brief 8): the button resets on EVERY ending, not only a finished link: any error, the
+    // browser closed on Android, Cancel on iOS (on 12 Nov a failed Google link left it on "Redirecting...").
+    const onSettled = () => setConnectingProvider("");
     window.addEventListener("rora:provider-linked", onLinked);
-    return () => window.removeEventListener("rora:provider-linked", onLinked);
+    window.addEventListener(MOBILE_OAUTH_SETTLED, onSettled);
+    return () => {
+      window.removeEventListener("rora:provider-linked", onLinked);
+      window.removeEventListener(MOBILE_OAUTH_SETTLED, onSettled);
+    };
   }, [loadConnectedAccounts, refreshUser]);
 
   const disconnectProviderLink = useCallback(async (provider, password) => {
@@ -526,9 +534,12 @@ export default function SettingsPage() {
     linkedRequestRef.current++;
     setDisconnectingProvider(cleanProvider);
     try {
+      // This dialog shows the outcome itself, the server's sentence included; a server failure is not an outage
+      // notice (release 2.2.15, owner brief 9: connectedAccountsOutcome.js).
       const res = await axios.post(
         `/rora/main/auth/connect/${cleanProvider}/disconnect`,
         { password },
+        { roraConnectedAccountOutcome: true },
       );
       if (userId !== linkedUserRef.current) return { ok: false, message: "Account changed. Check the current connection." };
       linkedRequestRef.current++;

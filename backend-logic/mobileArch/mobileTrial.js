@@ -1,4 +1,5 @@
-import { completedExistingLogin, completedPendingSignup, completedLinkProof, completedTwoFactorChallenge, redeemableBrowserSession } from './handoffAccountState.js';
+import { completedExistingLogin, completedPendingSignup, completedLinkProof, completedTwoFactorChallenge, completedLinkConfirmation, redeemableBrowserSession } from './handoffAccountState.js';
+import { stepReason } from './handoffReasons.js';
 import { Router } from 'express';
 import requireAuth from '../middlewares/requireAuth.js';
 import Redis from 'ioredis';
@@ -36,10 +37,15 @@ async function ready() {
 }
 const sessionCall = (session, method) => new Promise((resolve, reject) => session[method](err => err ? reject(err) : resolve()));
 const storeCall = (sessionStore, method, id) => new Promise((resolve, reject) => sessionStore[method](id, (err, value) => err ? reject(err) : resolve(value)));
+// Release 2.2.15 (owner brief, C): the log line names the CLASS of failure, so the next one can be diagnosed.
+// Only fixed words reach it: an error class name, a code shaped like a code, and the handoff guard that refused.
+// Never provider URLs, handoff codes, attempt ids, session ids, user ids, or Redis connection strings.
+const LOG_WORD = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
+const logWord = value => (LOG_WORD.test(String(value || '')) ? String(value) : undefined);
 function failure(res, error) {
-  // Never log provider URLs, handoff codes, session ids, or Redis connection strings.
   const known = error instanceof HandoffError;
-  if (!known) logger.warn({ context: 'mobileTrial' }, 'Mobile trial operation failed');
+  if (known) logger.info({ context: 'mobileTrial', code: logWord(error.code), check: logWord(error.check), status: error.status }, 'Mobile handoff refused');
+  else logger.warn({ context: 'mobileTrial', errorClass: logWord(error?.name) || 'Error', errorCode: logWord(error?.code) }, 'Mobile trial operation failed');
   return res.status(known ? error.status : 503).json({ code: known ? error.code : 'mobile_trial_unavailable' });
 }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -112,12 +118,11 @@ mobileTrialRouter.post('/attempt', async (req, res) => {
       if (decision?.state !== 'eligible') throw new HandoffError('eligibility_required');
     }
 
+    // The attempt record (Redis) is the only binding: it names this app session (a digest of its id) and the
+    // intent asked for, server-written here. Release 2.2.15 removed the session-blob copy (mobileTrialAttempt /
+    // mobileTrialIntent): every signed-in request rewrites the whole session, so an app request that overlapped
+    // this one wrote the session back without it and the redemption was refused (root cause C, a lost update).
     const id = await store.create({ ...req.body, intent, eligibilityKey, linkUserId, sessionId: req.sessionID });
-    req.session.mobileTrialAttempt = id;
-    // The app's own record of what it asked for. Server-written, so redemption
-    // can apply the right session expectation BEFORE consuming the attempt.
-    req.session.mobileTrialIntent = intent;
-    await sessionCall(req.session, 'save');
     const url = new URL(`/rora/main/auth/${req.body.provider}/start`, config.apiOrigin);
     url.searchParams.set('intent', intent);
     url.searchParams.set('mobile_attempt', id);
@@ -128,8 +133,9 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
   try {
     const { store } = await ready();
     const { attempt, verifier, state, code } = req.body || {};
-    if (attempt !== req.session?.mobileTrialAttempt) throw new HandoffError();
-    const asked = req.session?.mobileTrialIntent || INTENTS.LOGIN;
+    // What THIS app session asked for, read from the attempt without consuming it (release 2.2.15). An attempt
+    // created by another session answers as invalid, exactly as the session marker did.
+    const { intent: asked } = await store.peek(attempt, { sessionId: req.sessionID });
     // A link redeems INTO a signed-in session; the other two redeem into an
     // anonymous one. Checked before the attempt is consumed.
     if (asked === INTENTS.LINK) {
@@ -157,10 +163,6 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
         email: proof.email || null,
         trace: 'mobile-link',
       });
-      delete req.session.mobileTrialAttempt;
-      delete req.session.mobileTrialIntent;
-      await sessionCall(req.session, 'save');
-
       const ok = linked.outcome === LINK_OUTCOMES.SUCCESS || linked.outcome === LINK_OUTCOMES.ALREADY_MINE;
       // Every outcome is reported with the same vocabulary the web flow uses,
       // so one set of sentences covers both surfaces.
@@ -184,9 +186,6 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
       if (decision?.state === 'rejected') throw new HandoffError('eligibility_review_required', 403);
       if (decision?.state !== 'eligible') throw new HandoffError('eligibility_required');
       if (!await bindEligibilityPending(key, signupToken)) throw new HandoffError('eligibility_required');
-      delete req.session.mobileTrialAttempt;
-      delete req.session.mobileTrialIntent;
-      await sessionCall(req.session, 'save');
       return res.json({ outcome: OUTCOMES.SIGNUP, signupToken, provider: result.provider });
     }
 
@@ -206,6 +205,24 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
       req.session.pendingTwoFactor = { ...challengeSource.pendingTwoFactor };
       await sessionCall(req.session, 'save');
       return res.json({ outcome: OUTCOMES.TWO_FACTOR, userId: result.userId });
+    }
+
+    if (result.outcome === OUTCOMES.LINK_CONFIRMATION) {
+      // Release 2.2.15 (owner brief, 4): the provider's verified email matched an account that does not use this
+      // provider. The web stages a link PROPOSAL in the browser session and asks for the account's password; the
+      // app never sees that session, so the proposal moves here exactly as the second-factor challenge does: the
+      // same attempt binding, PKCE, single-use code, and no session. The person still confirms the account's
+      // password (and its second factor, when on) through the ordinary login route before anything is linked.
+      const sourceId = decryptField({ purpose: 'mobile-handoff', context: attempt, ciphertext: result.encryptedSessionId });
+      const source = await storeCall(req.sessionStore, 'get', sourceId);
+      if (!completedLinkConfirmation(source, {})) throw new HandoffError('mobile_session_expired');
+      if (Number(source.pendingOAuthLink.userId) !== Number(result.userId)) throw new HandoffError();
+      await storeCall(req.sessionStore, 'destroy', sourceId);
+      // A fresh app session carries the proposal, so a stale anonymous cookie cannot be reused alongside it.
+      await sessionCall(req.session, 'regenerate');
+      req.session.pendingOAuthLink = { ...source.pendingOAuthLink };
+      await sessionCall(req.session, 'save');
+      return res.json({ outcome: OUTCOMES.LINK_CONFIRMATION, provider: source.pendingOAuthLink.provider });
     }
 
     const sourceId = decryptField({ purpose: 'mobile-handoff', context: attempt, ciphertext: result.encryptedSessionId });
@@ -229,11 +246,8 @@ mobileTrialRouter.post('/cancel', async (req, res) => {
   try {
     const { store } = await ready();
     const { attempt, verifier, state } = req.body || {};
-    if (attempt !== req.session?.mobileTrialAttempt) throw new HandoffError();
+    // Bound by the attempt record to this app session, its verifier and its state (release 2.2.15: no session marker).
     await store.cancel(attempt, { verifier, state, sessionId: req.sessionID });
-    delete req.session.mobileTrialAttempt;
-    delete req.session.mobileTrialIntent;
-    await sessionCall(req.session, 'save');
     res.sendStatus(204);
   } catch (error) { failure(res, error); }
 });
@@ -296,70 +310,81 @@ export function captureMobileTrialCallback(req, res, next) {
     try {
       const { config, store } = await ready();
       const target = args.filter(value => typeof value === 'string').pop() || '';
-      const step = { error: 'mobile_browser_step_required' };
+      const intent = context.intent || INTENTS.LOGIN;
+      // Release 2.2.15: only an app that declared handoff version 2 at /attempt is sent the new return shapes (a
+      // `reason`, the link confirmation). An older app rejects an unknown return field, so it keeps exactly the
+      // returns it had; the server-side fixes it can use (C, and a signup that ends as a sign-in) still apply.
+      const current = Number(context.appVersion) === 2;
+      // Release 2.2.15 (owner brief, 3): the app learns WHY the browser leg stopped, as a word from a fixed list
+      // (handoffReasons.js), read from the redirect the ordinary callback was about to issue. The app then shows the
+      // web's own sentence, or opens the web's own next step (Create account for a provider no account uses).
+      const step = () => {
+        const reason = current ? stepReason(target, config.apiOrigin) : '';
+        return { error: 'mobile_browser_step_required', ...(reason ? { reason } : {}) };
+      };
+      const finish = async (payload) => {
+        // A cancelled/abandoned handoff must not leave a long-lived browser session behind: capped and saved BEFORE
+        // the attempt completes, so a refused completion cannot leave a 30-day browser login either.
+        req.session.cookie.maxAge = CODE_TTL * 1000;
+        await sessionCall(req.session, 'save');
+        const result = await store.complete(context, payload);
+        return original(callbackUrl(config, context, result));
+      };
 
-      if ((context.intent || INTENTS.LOGIN) === INTENTS.LINK) {
+      if (intent === INTENTS.LINK) {
         // The identity rides the request from the callback fork. Nothing is
         // read back out of the browser session except the marker.
         const proof = req.mobileLinkProof;
         if (!completedLinkProof(req.session, context) || !proof?.providerUserId
-          || proof.provider !== context.provider) return original(callbackUrl(config, context, step));
+          || proof.provider !== context.provider) return original(callbackUrl(config, context, step()));
         const encryptedLinkProof = encryptField({
           purpose: 'mobile-handoff',
           context: context.id,
           plaintext: JSON.stringify({ provider: proof.provider, providerUserId: proof.providerUserId, email: proof.email || null }),
         });
-        const result = await store.complete(context, { outcome: OUTCOMES.LINK, encryptedLinkProof });
-        req.session.cookie.maxAge = CODE_TTL * 1000;
-        await sessionCall(req.session, 'save');
-        return original(callbackUrl(config, context, result));
+        return finish({ outcome: OUTCOMES.LINK, encryptedLinkProof });
       }
 
-      if ((context.intent || INTENTS.LOGIN) === INTENTS.SIGNUP) {
+      if (intent === INTENTS.SIGNUP && completedPendingSignup(req.session, context)) {
         // No account and no session: the callback stopped at complete-profile.
         // The pending token is read out of the redirect the callback was about
         // to issue, so the ordinary signup branch needs no knowledge of this.
-        if (!completedPendingSignup(req.session, context)) return original(callbackUrl(config, context, step));
         const pendingToken = pendingSignupToken(target, config);
-        if (!pendingToken) return original(callbackUrl(config, context, step));
+        if (!pendingToken) return original(callbackUrl(config, context, step()));
         // The browser session is finished the moment the token is captured: it
         // holds an eligibility copy and nothing else, and nothing will return
         // to it. Ending it here keeps the app's session the only live one.
         const encryptedSignupToken = encryptField({ purpose: 'mobile-handoff', context: context.id, plaintext: pendingToken });
-        const result = await store.complete(context, { outcome: OUTCOMES.SIGNUP, encryptedSignupToken });
-        req.session.cookie.maxAge = CODE_TTL * 1000;
-        await sessionCall(req.session, 'save');
-        return original(callbackUrl(config, context, result));
+        return finish({ outcome: OUTCOMES.SIGNUP, encryptedSignupToken });
       }
+
+      // From here the outcomes are the ordinary SIGN-IN outcomes, reached by a login round trip or (release 2.2.15,
+      // owner brief 5) by a signup round trip whose provider account is already linked, exactly as on the web.
 
       // The provider matched an account but a second factor is outstanding.
       // Checked BEFORE the success path, because a challenge and a session are
       // mutually exclusive and only one of them can be true.
       if (completedTwoFactorChallenge(req.session, context)) {
         const encryptedSessionId = encryptField({ purpose: 'mobile-handoff', context: context.id, plaintext: req.sessionID });
-        const result = await store.complete(context, {
-          outcome: OUTCOMES.TWO_FACTOR,
-          userId: Number(req.session.pendingTwoFactor.userId),
-          encryptedSessionId,
-        });
         // The browser session is holding a challenge, not a login. Cap it the
         // same way, so an abandoned handoff cannot leave one lying around.
-        req.session.cookie.maxAge = CODE_TTL * 1000;
-        await sessionCall(req.session, 'save');
-        return original(callbackUrl(config, context, result));
+        return finish({ outcome: OUTCOMES.TWO_FACTOR, userId: Number(req.session.pendingTwoFactor.userId), encryptedSessionId });
+      }
+
+      // Release 2.2.15 (owner brief, 4): the verified email matched an account that does not use this provider; the
+      // ordinary callback staged a link proposal in THIS browser session. Hand the app a sealed reference to it.
+      if (current && completedLinkConfirmation(req.session, context)) {
+        const encryptedSessionId = encryptField({ purpose: 'mobile-handoff', context: context.id, plaintext: req.sessionID });
+        return finish({ outcome: OUTCOMES.LINK_CONFIRMATION, userId: Number(req.session.pendingOAuthLink.userId), encryptedSessionId });
       }
 
       // Successful existing-account login rotates the session. Pending signup,
       // linking and provider errors cannot hand off an older browser login.
       if (!completedExistingLogin(req.session, context) || digest(req.sessionID) === context.browserSession) {
-        return original(callbackUrl(config, context, step));
+        return original(callbackUrl(config, context, step()));
       }
-      // A cancelled/abandoned handoff must not leave a 30-day browser session.
-      req.session.cookie.maxAge = CODE_TTL * 1000;
-      await sessionCall(req.session, 'save');
       const encryptedSessionId = encryptField({ purpose: 'mobile-handoff', context: context.id, plaintext: req.sessionID });
-      const result = await store.complete(context, { outcome: OUTCOMES.EXISTING_LOGIN, userId: Number(req.session.user.id), encryptedSessionId });
-      return original(callbackUrl(config, context, result));
+      return finish({ outcome: OUTCOMES.EXISTING_LOGIN, userId: Number(req.session.user.id), encryptedSessionId });
     } catch (error) { return failure(res, error); }
   };
   next();

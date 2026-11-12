@@ -129,20 +129,20 @@ test("a login attempt may settle as either a session or a challenge, and nothing
   await assert.rejects(store.complete(contextB, { outcome: OUTCOMES.TWO_FACTOR, userId: 7 }), "must carry the sealed reference");
 });
 
-test("a signup or link attempt can never settle as a challenge", { skip: url ? false : "RORA_TRIAL_TEST_REDIS_URL not set" }, async (t) => {
+test("a link attempt can never settle as a challenge (a signup may, release 2.2.15)", { skip: url ? false : "RORA_TRIAL_TEST_REDIS_URL not set" }, async (t) => {
   const redis = new Redis(url);
   t.after(() => redis.quit());
   const store = createHandoffStore(redis);
 
+  // Release 2.2.15 (owner brief 5): a signup round trip for an already-linked account with a second factor ends,
+  // as on the web, in the ordinary sign-in challenge. It is still a challenge, not a session.
   const signupId = await store.create({
     challenge: digest(token()), state: token(), provider: "google", sessionId: "app",
     intent: INTENTS.SIGNUP, eligibilityKey: "a".repeat(64),
   });
   const signupContext = await store.begin(signupId, "google", "browser");
-  await assert.rejects(
-    store.complete(signupContext, { outcome: OUTCOMES.TWO_FACTOR, userId: 7, encryptedSessionId: "sealed" }),
-    "a signup attempt has exactly one permitted outcome",
-  );
+  const settled = await store.complete(signupContext, { outcome: OUTCOMES.TWO_FACTOR, userId: 7, encryptedSessionId: "sealed" });
+  assert.match(settled.code, /^[A-Za-z0-9_-]{43}$/, "a signup attempt may settle as the sign-in challenge");
 
   const linkId = await store.create({
     challenge: digest(token()), state: token(), provider: "google", sessionId: "app",

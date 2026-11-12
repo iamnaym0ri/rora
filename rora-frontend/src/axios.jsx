@@ -2,6 +2,7 @@ import { multipartDeadline } from './platform/multipartDeadline.js';
 import { localPostRequest } from './verses/postIdentity.js';
 import { ownsShowcaseOutcome, ownsVerseDesignOutcome, ownsVersePostingOutcome } from './platform/verseRequestOutcome.js';
 import { ownsTakedownOutcome } from './pages/legal/takedownSubmission.js';
+import { ownsConnectedAccountOutcome } from './main/settings/connectedAccountsOutcome.js';
 import { textScreeningOutcome } from './platform/textScreeningOutcome.js';
 import { showTextScreeningNotice } from './platform/textScreeningNotice.jsx';
 import axios from "axios";
@@ -170,7 +171,7 @@ axios.interceptors.request.use(async (config) => {
     // Native Showcase owns its inline read/recovery outcome. Opt-in is only
     // used by that runtime/editor; Main's shared renderers never set this flag.
     const localShowcaseOutcome = ownsShowcaseOutcome(config, path) || ownsVerseDesignOutcome(config, path) || ownsVersePostingOutcome(config, path);
-    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome || ownsTakedownOutcome(config, path),
+    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome || ownsTakedownOutcome(config, path) || ownsConnectedAccountOutcome(config, path),
         returnFocus: captureServiceReturnFocus(),
         query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,
         operationKey: config.headers?.get?.('Idempotency-Key') || config.headers?.['Idempotency-Key'] || null });

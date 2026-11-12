@@ -10,7 +10,7 @@ import { loadAuthProviderAvailability, visibleAuthProviders } from "../main/util
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import { isNativeTrial } from '../platform/native.js';
-import { startMobileOAuth } from '../platform/mobileOAuth.js';
+import { startMobileOAuth, isMobileOAuthCancel, MOBILE_OAUTH_SETTLED } from '../platform/mobileOAuth.js';
 import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
 import LoginLayout from "./auth/LoginLayout.jsx";
 import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
@@ -147,7 +147,11 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const [oauthBusy, setOauthBusy] = useState("");
   const [oauthNotice, setOauthNotice] = useState(null);
-  const [oauthEntry] = useState(() => parseOAuthParams(location.search));
+  const [oauthEntry, setOauthEntry] = useState(() => parseOAuthParams(location.search));
+  // Release 2.2.15: the app reaches the password confirm step by navigating HERE with the web's own signal, possibly
+  // while this screen is already open (the person started on Login). Each new arrival (a new navigation key, even
+  // with the same address) re-reads the link context; the arrival this screen opened with is read once, below.
+  const handledArrival = useRef(location.key);
   const [oauthLink, setOauthLink] = useState(null);
   const [oauthLinkLoading, setOauthLinkLoading] = useState(true);
   const [suggestedProviders, setSuggestedProviders] = useState([]);
@@ -195,6 +199,13 @@ export default function Login() {
     return () => { live = false; };
   }, []);
   const visibleProviders = useMemo(() => visibleAuthProviders(providerAvailability), [providerAvailability]);
+  // Release 2.2.15 (owner brief 8): every ending of an app sign-in (success, any error, the browser closed on
+  // Android, Cancel on iOS) resets "Redirecting...".
+  useEffect(() => {
+    const reset = () => setOauthBusy("");
+    window.addEventListener(MOBILE_OAUTH_SETTLED, reset);
+    return () => window.removeEventListener(MOBILE_OAUTH_SETTLED, reset);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -265,6 +276,11 @@ export default function Login() {
 
     const mapped = mapOauthNotice(parsed, pending?.provider || "");
     if (mapped) setOauthNotice(mapped);
+    if (parsed.error === "oauth_email_match_confirm_link" && location.key !== handledArrival.current) {
+      handledArrival.current = location.key;
+      setOauthLinkLoading(true);
+      setOauthEntry(parsed);
+    }
     if (mapped?.action === 'confirm_region') { setRegionStep('region_required'); setOauthNotice(null); }
     if (parsed.error === "oauth_two_factor_required") setTwoFactorPending(true);
 
@@ -275,7 +291,7 @@ export default function Login() {
         { replace: true }
       );
     }
-  }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin, sessionNotice]);
+  }, [location.key, location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin, sessionNotice]);
 
   useEffect(() => {
     if (!requestedNextPath || nextPath) return;
@@ -364,8 +380,10 @@ export default function Login() {
 
     if (isNativeTrial()) {
       setOauthBusy(cleanProvider);
+      setOauthNotice(null);
+      // Release 2.2.15: a refusal is shown in place with the web's sentence; Cancel on iOS says nothing.
       try { await startMobileOAuth(cleanProvider, cleanIntent, nextPath); }
-      catch (error) { toast.error(error.message || 'System sign-in is unavailable.'); }
+      catch (error) { if (!isMobileOAuthCancel(error)) setOauthNotice(describeOAuthError(error?.oauthCode || "oauth_failed", cleanProvider)); }
       finally { setOauthBusy(''); }
       return;
     }

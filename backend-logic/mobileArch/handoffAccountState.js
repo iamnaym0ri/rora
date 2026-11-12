@@ -4,10 +4,18 @@ import { isHandoffProvider } from './handoffProviders.js';
 // ordinary provider callback can leave behind. The provider allowlist is the
 // shared one in handoffProviders.js, so the store and these predicates can
 // never accept different providers.
+//
+// Release 2.2.15: the sign-in outcomes (a session, a second factor, an email
+// link proposal) are recorded by the ordinary callback with the intent the round
+// trip STARTED with, and a signup round trip reaches them exactly as on the web
+// ("Sign up with Google" for a linked Google account signs the person in). Both
+// sign-in intents are therefore accepted; what each predicate proves is unchanged.
+const SIGN_IN_INTENTS = Object.freeze(['login', 'signup']);
+const signInIntent = value => SIGN_IN_INTENTS.includes(value);
 export function completedExistingLogin(session, { provider, startedAt = 0 } = {}) {
   const marker = session?.oauthLast;
   return Boolean(session?.user?.id && !session.pendingTwoFactor
-    && marker?.bucket === 'existing_identity_login' && marker.intent === 'login'
+    && marker?.bucket === 'existing_identity_login' && signInIntent(marker.intent)
     && marker.matchedBy === 'oauth_identity'
     && Number(marker.userId) === Number(session.user.id)
     && isHandoffProvider(marker.provider)
@@ -59,10 +67,36 @@ export function completedTwoFactorChallenge(session, { provider, startedAt = 0 }
   return Boolean(!session?.user?.id
     && pending && Number.isInteger(Number(pending.userId)) && Number(pending.userId) > 0
     && Number.isFinite(expiresAt) && expiresAt > now
-    && marker?.bucket === 'existing_identity_two_factor' && marker.intent === 'login'
+    && marker?.bucket === 'existing_identity_two_factor' && signInIntent(marker.intent)
     && marker.matchedBy === 'oauth_identity'
     && Number(marker.userId) === Number(pending.userId)
     && isHandoffProvider(marker.provider)
+    && (!provider || marker.provider === provider)
+    && Number.isFinite(marker.at) && marker.at >= startedAt);
+}
+
+/**
+ * The provider's VERIFIED email matched an existing account that does not use
+ * this provider, and the ordinary callback staged a link proposal (release 2.2.15).
+ *
+ * Like the second-factor challenge, this is a sign-in that is NOT finished and
+ * NOT a success marker: there is no session user, nothing is linked, and the
+ * proposal only becomes a link after the account's own password (and second
+ * factor, when on) is confirmed in the app, through the ordinary login route.
+ * The proposal itself is checked on its own terms (unexpired, unconfirmed, for
+ * this provider, for the account the marker names).
+ */
+export function completedLinkConfirmation(session, { provider, startedAt = 0 } = {}, now = Date.now()) {
+  const marker = session?.oauthLast;
+  const pending = session?.pendingOAuthLink;
+  return Boolean(!session?.user?.id && !session?.pendingTwoFactor
+    && pending && pending.passwordConfirmed === false && pending.emailVerified === true
+    && Number.isSafeInteger(Number(pending.userId)) && Number(pending.userId) > 0
+    && typeof pending.token === 'string' && pending.token.length === 64
+    && Number.isFinite(pending.expiresAt) && pending.expiresAt > now
+    && marker?.bucket === 'email_match_confirmation' && signInIntent(marker.intent)
+    && marker.matchedBy === 'email' && Number(marker.userId) === Number(pending.userId)
+    && isHandoffProvider(marker.provider) && pending.provider === marker.provider
     && (!provider || marker.provider === provider)
     && Number.isFinite(marker.at) && marker.at >= startedAt);
 }

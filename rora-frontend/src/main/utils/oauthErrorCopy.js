@@ -318,6 +318,16 @@ export function describeOAuthError(code, provider) {
 }
 
 /**
+ * Create account, reached by continuing with a provider account no Rora account uses (release 2.2.15, owner rule:
+ * "if a user doesn't have an account and they continue with OAuth then it takes them to create account page").
+ * The same line on the web and in the app; the age screen follows it, then the same provider continues.
+ */
+export function describeProviderSignupLanding(provider) {
+  const label = providerLabel(provider);
+  return { title: "", message: `No Rora account uses this ${label} account yet. Create one.`, variant: "is-neutral" };
+}
+
+/**
  * Copy for a successful link, including the "you already had this" case —
  * pressing Connect twice is not an error and shouldn't read like one.
  */

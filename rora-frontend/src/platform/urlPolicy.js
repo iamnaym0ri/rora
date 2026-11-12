@@ -94,16 +94,46 @@ export function externalHttp(value) {
     return url.href;
   } catch { return null; }
 }
+/**
+ * Why an app sign-in stopped short (release 2.2.15). Mirrors backend-logic/mobileArch/handoffReasons.js exactly (a
+ * backend contract test compares the two). Each is a code the web already emits, with its sentence in
+ * main/utils/oauthErrorCopy.js. A reason outside this list is dropped: the return still parses, and the screen shows
+ * the generic failure sentence.
+ */
+export const HANDOFF_STEP_REASONS = Object.freeze([
+  'oauth_not_linked',
+  'oauth_email_match_needs_link',
+  'account_deactivated',
+  'region_requires_adult',
+  'signup_waitlist_only',
+  'country_not_available',
+  'eligibility_review_required',
+  'oauth_profile_unavailable',
+  'oauth_failed',
+  'oauth_cancelled',
+  'oauth_provider_refused',
+  'oauth_identity_unverified',
+  'oauth_state_mismatch',
+  'oauth_provider_unreachable',
+  'oauth_token_exchange_failed',
+  'google_failed',
+  'discord_failed',
+  'apple_failed',
+]);
 export function parseOAuthReturn(value) {
   try {
     const url = new URL(value);
     if (url.protocol !== 'roratrial:' || url.hostname !== 'oauth' || url.pathname !== '/return'
       || url.username || url.password || url.port || url.hash) return null;
-    const fields = ['attempt', 'state', 'code', 'error'];
+    const fields = ['attempt', 'state', 'code', 'error', 'reason'];
     if ([...url.searchParams.keys()].some(key => !fields.includes(key)) || fields.some(key => url.searchParams.getAll(key).length > 1)) return null;
     const result = Object.fromEntries(fields.map(key => [key, url.searchParams.get(key) || '']));
     if (![result.attempt, result.state].every(value => /^[A-Za-z0-9_-]{43}$/.test(value))) return null;
-    if (result.error) return result.error === 'mobile_browser_step_required' && !result.code ? result : null;
+    if (result.error) {
+      if (result.error !== 'mobile_browser_step_required' || result.code) return null;
+      return { ...result, reason: HANDOFF_STEP_REASONS.includes(result.reason) ? result.reason : '' };
+    }
+    if (result.reason) return null;
     return /^[A-Za-z0-9_-]{43}$/.test(result.code) ? result : null;
   } catch { return null; }
 }
