@@ -1,0 +1,5 @@
+{"at": "2026-11-12T00:56:47.933Z", "status": "BUILDING", "canRollback": false, "sha": "e1b2692e", "ok": "ok", "kc": "ready", "photodna": "ready", "holds": {"not_ready": 0, "matcher_error": 0}}
+{"at": "2026-11-12T00:57:19.765Z", "status": "BUILDING", "canRollback": false, "sha": "e1b2692e", "ok": "ok", "kc": "ready", "photodna": "ready", "holds": {"not_ready": 0, "matcher_error": 0}}
+{"at": "2026-11-12T00:57:51.476Z", "status": "BUILDING", "canRollback": false, "sha": "e1b2692e", "ok": "ok", "kc": "ready", "photodna": "ready", "holds": {"not_ready": 0, "matcher_error": 0}}
+{"at": "2026-11-12T00:58:23.163Z", "status": "BUILDING", "canRollback": false, "sha": "e1b2692e", "ok": "ok", "kc": "ready", "photodna": "ready", "holds": {"not_ready": 0, "matcher_error": 0}}
+{"at": "2026-11-12T00:58:54.819Z", "status": "SUCCESS", "canRollback": true, "sha": "9e707361", "ok": "ok", "kc": "ready", "photodna": "ready", "holds": {"not_ready": 0, "matcher_error": 0}}

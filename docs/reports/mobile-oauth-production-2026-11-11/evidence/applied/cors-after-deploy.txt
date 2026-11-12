@@ -1,0 +1,10 @@
+https://rorasocial.com -> https://rorasocial.com
+https://www.rorasocial.com -> https://www.rorasocial.com
+https://app.rorasocial.com -> https://app.rorasocial.com
+capacitor://localhost -> capacitor://localhost
+https://localhost -> https://localhost
+http://localhost:5173 -> <none>
+http://localhost -> <none>
+https://evil.example.com -> <none>
+ionic://localhost -> <none>
+null -> <none>

@@ -13,7 +13,7 @@
 | Tests | **13/13 new, all RED on R′ and GREEN on R″.** The mobile `node:test` suites pass unchanged: 37/37 on a real Redis |
 | Freeze, legal, secrets | `phone:freeze-check` **PASS** against `release/2.2.14`, `phone:freeze-gate` **PASS**, legal integrity **PASS** (357), secret scan **PASS** |
 | Hosted CI on R″ | **10/10 green** |
-| Deploy and variables | **Not done.** The grant below is for the owner; nothing in it has run |
+| Deploy and variables | **Applied 12 Nov:** R″ live, and the owner's Apply switched app sign-in on at 01:26:10Z (receipt below). Awaiting the owner's phone test |
 
 ## The problem, confirmed
 
@@ -161,9 +161,29 @@ Both installed 2.2.13 and 2.2.14 apps carry this flow unchanged.
 1. **Remove the two variables (one Apply).** The handoff answers 404 again and every app sign-in button behaves as before. Nothing else changes.
 2. Code (only if needed): guarded rollback to the P0 prior deployment on R′. Then reconcile prod-pin under the owner. Never `446995f5`, `79b56524` or `4d2327da`.
 
+## Application receipt (owner: "run 2.2.13b P0–2", then the owner's Apply; 12 Nov)
+
+| Step | Result |
+|---|---|
+| P0 | R″ is on its branch, and R′ is an ancestor (prod-pin can fast-forward). CI 10/10 on R″. One trigger. Prior: **`f3578104`** (R′ with PhotoDNA on), SUCCESS, canRollback. Fingerprint `ff7a33c7…`. Handoff names false, nothing staged. Health ok, PhotoDNA ready, 0 holds. Probe 404/404. CORS baseline: the 3 website hosts and `capacitor://localhost`, `https://localhost` allowed; `http://localhost(:5173)`, `ionic://localhost`, `null` and a foreign https origin refused (`tools/cors-check.sh`) |
+| 1. Deploy | `rel.mjs deploy` triggered **`71db99f8-7de6-4025-811a-8b578db3aeee`** on R″ (00:40:10Z). The guard's watch stopped at 00:56Z when the Railway CLI token expired mid-build (`Not Authorized`; nothing was re-triggered). The build then finished: **SUCCESS by 00:58:54Z**, `/health` ok on R″, PhotoDNA reloaded and **ready**, 0 holds. Fingerprint unchanged; `f3578104` retired, canRollback. Push dispatcher and worker unchanged. **Off by default, live:** probe 404/404, CORS identical to the baseline, PhotoDNA notice still served |
+| 2. prod-pin | `fast-forward ok`, then a non-forced push `e1b2692e..9e707361 → prod-pin` (00:59:26Z). Railway started a pin build `3c7254d7` on the same commit with the same variables; it was left alone, and by 01:04Z it was gone (`71db99f8` again the only and latest deployment). The owner was asked to wait until then, so that build could not land after the variable Apply |
+| 3. Apply (owner, staged-changes Apply, no Deploy) | `RORA_MOBILE_HANDOFF_ENABLED`, `RORA_MOBILE_HANDOFF_API_ORIGIN` → **`c4e06c87`** on R″, BUILDING from about 01:06Z, **SUCCESS by 01:26:10Z** (about 20 min, Railway-side). Fingerprint `ff7a33c7…` → `64a7b117…` |
+| 4. Check | Both names true; the trial flag false; nothing staged. **Probe: cancel 400 `mobile_attempt_invalid` (the handoff is reachable), push-proof 404 (stays closed).** **CORS identical to the baseline:** production mode added no origin. PhotoDNA ready, 0 holds, notice served. `GET /mobile-trial/attempt` still 404, which is correct: the route is POST-only |
+
+**Switch-on time:** 2026-11-12T01:26:10Z.
+
+**Live:** `c4e06c87` (R″ `9e707361`, PhotoDNA on, app handoff on). prod-pin = R″.
+
+**Rollback:**
+1. Remove the two variables in one Apply: sign-in is off again, exactly as before.
+2. Code: `71db99f8` (R″, handoff off), then `f3578104` (R′, PhotoDNA on), both canRollback.
+
+**Next (owner): the phone test.**
+
 ## Not performed
 
-- No deploy, prod-pin move, variable, SQL, sign-in or provider console change.
+- Before the owner's go: no deploy, prod-pin move or variable change. After it, only grant steps 1–2 (a guarded deploy and a fast-forward prod-pin), as recorded. No SQL, no sign-in, no provider console change; the variables were set by the owner.
 - No app or phone-website byte changed.
 - Production reads were public only: `/mobile-trial/attempt` (404); three web start redirects, of which only the `redirect_uri` origin and path were recorded; a CSRF-protected probe that answers 404 and changes nothing; and variable names via `rel.mjs envnames` (names only).
 - No secret, user id or username printed.
