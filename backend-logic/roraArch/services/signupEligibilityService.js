@@ -4,6 +4,7 @@ import { AGE_BANDS, bandFromSignal } from "../contracts/storeAgeSignal.js";
 import * as model from "../models/signupEligibilityModel.js";
 import { logger } from "../../shared/logger.js";
 import { COUNTRY_NOT_AVAILABLE, COUNTRY_NOT_AVAILABLE_MESSAGE, countryGateDecision } from "../contracts/signupRegions.js";
+import { providerIdentityKey } from "../contracts/providerSignup.js";
 
 export const ELIGIBILITY_REVIEW_MESSAGE = "We cannot continue this registration. Contact rora-contact@rorasocial.com if the birthday was entered incorrectly.";
 const fail = (code, message, status = 400) => Object.assign(new Error(message), { code, status });
@@ -32,6 +33,14 @@ export async function assertSignupEligibility(req, { screen = false, token = nul
   // rejected exactly like an under-16 birthday, and the rejection sticks.
   const signalUnderMinimum = bandFromSignal(req.body?.ageSignal) === AGE_BANDS.UNDER_MINIMUM;
   let decision;
+  // Release 2.2.16: an under-age answer in this session also ends every provider signup the session owns (they
+  // exist before any age decision now), and the rejection sticks to each of those provider accounts too.
+  // The session's own rejection below is recorded even if this purge fails: it alone already stops every completion
+  // in this session, and the rows it could not delete expire with their 30 minutes.
+  if (signalUnderMinimum || birthday?.code === "age_requirement_not_met") {
+    try { await rejectOwnedProviderSignups(key); }
+    catch (error) { logger.error({ code: error?.code, context: "signupEligibility.providerPurge" }, "Provider signup purge failed; the session rejection still applies"); }
+  }
   if (signalUnderMinimum) {
     decision = await model.recordDecision(key, null, true);
   } else if ((screen && birthday) || birthday?.code === "age_requirement_not_met") {
@@ -43,6 +52,65 @@ export async function assertSignupEligibility(req, { screen = false, token = nul
   if (!decision || decision.state !== "eligible") throw fail("eligibility_required", "Enter your birthday before continuing.");
   if (birthday && decision.birth_hash !== birthHash(req, value)) throw fail("eligibility_changed", "Your birthday does not match this registration. Contact us to correct a mistake.", 409);
   if (token && decision.pending_token !== token) throw fail("eligibility_session_required", "Return to the browser where you began registration.", 403);
+  return decision;
+}
+/**
+ * Release 2.2.16 (owner brief, provider sign-up): under the minimum age, delete every provider pending signup this
+ * session owns, at once and with every provider field on it, and record the sticky rejection against each provider
+ * identity as well (a keyed token, never the identity; no birthday). Recorded with the same function and the same
+ * 24-hour stickiness as the session's own rejection.
+ */
+export async function rejectOwnedProviderSignups(sessionKey) {
+  const removed = await model.deleteOwnedProviderSignups(sessionKey);
+  for (const row of removed) await rejectProviderIdentity(row.provider, row.provider_user_id);
+  return removed.length;
+}
+export async function rejectProviderIdentity(provider, providerUserId) {
+  const key = providerIdentityKey(provider, providerUserId);
+  if (key) await model.recordDecision(key, null, true);
+}
+/**
+ * Release 2.2.16: the age decision for a provider signup that was created before any decision (owner path), made at
+ * profile setup from the provider's complete birthday or the one entered there. Records the session's decision the
+ * same way the birthday screen does (a keyed hash, never the date), then binds the pending signup to it, so the
+ * ordinary completion check (assertSignupEligibility with the token) applies unchanged. Under the minimum age: every
+ * provider signup this session owns is deleted at once, the rejection sticks to the session and to each provider
+ * account, and the person sees the ordinary refusal. Returns false for a birthday that is not a valid date.
+ */
+export async function decideProviderBirthday(req, token, birthDate) {
+  const key = eligibilityKey(req);
+  const result = validateBirthDate(birthDate);
+  if (result.code === "age_requirement_not_met") {
+    try { await rejectOwnedProviderSignups(key); }
+    catch (error) { logger.error({ code: error?.code, context: "signupEligibility.providerPurge" }, "Provider signup purge failed; the session rejection still applies"); }
+    await model.recordDecision(key, null, true);
+    throw fail("eligibility_review_required", ELIGIBILITY_REVIEW_MESSAGE, 403);
+  }
+  if (!result.valid) return false;
+  const decision = await model.recordDecision(key, birthHash(req, birthDate), false);
+  if (decision?.state === "rejected") {
+    try { await rejectOwnedProviderSignups(key); } catch { /* the session rejection already stops completion */ }
+    throw fail("eligibility_review_required", ELIGIBILITY_REVIEW_MESSAGE, 403);
+  }
+  if (decision?.birth_hash !== birthHash(req, birthDate)) throw fail("eligibility_changed", "Your birthday does not match this registration. Contact us to correct a mistake.", 409);
+  if (!await model.bindPending(key, token)) throw fail("eligibility_required", "Enter your birthday before continuing.");
+  return true;
+}
+/** True while this provider identity carries an under-age rejection (the same stickiness as a session's). */
+export async function providerIdentityRejected(provider, providerUserId) {
+  const key = providerIdentityKey(provider, providerUserId);
+  if (!key) return false;
+  return (await model.readDecision(key))?.state === "rejected";
+}
+/**
+ * Release 2.2.16 (owner brief, provider sign-up): starting a provider sign-up no longer needs the birthday screen
+ * first; the age check moves to profile setup. Still refused before the provider is contacted: a request without a
+ * session, a visitor outside the approved countries, and a live under-age rejection in this session.
+ */
+export async function assertProviderSignupStart(req) {
+  if (!countryGateDecision(req).allowed) throw Object.assign(fail(COUNTRY_NOT_AVAILABLE, COUNTRY_NOT_AVAILABLE_MESSAGE, 403), { ok: false });
+  const decision = await model.readDecision(eligibilityKey(req));
+  if (decision?.state === "rejected") throw fail("eligibility_review_required", ELIGIBILITY_REVIEW_MESSAGE, 403);
   return decision;
 }
 export function sendEligibilityError(error, res) {

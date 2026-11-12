@@ -10,6 +10,34 @@ export const recordDecision = (key, birthHash, rejected) => rpc("record_signup_e
 });
 export const readDecision = key => rpc("read_signup_eligibility_v1", { p_key: key });
 export const bindPending = (key, token) => rpc("bind_signup_eligibility_v1", { p_key: key, p_token: token });
+/**
+ * Release 2.2.16: under the minimum age, every provider pending signup a session owns (migration 52 `owner_key`) is
+ * deleted at once, with every provider field on it (email, name, provider account id, sealed birthday). Returns the
+ * provider identities only so the caller can record the sticky rejection against each; nothing else is kept.
+ */
+export async function deleteOwnedProviderSignups(ownerKey) {
+  const { data, error } = await supabase.from("pending_signups").delete()
+    .eq("owner_key", ownerKey).eq("flow", "oauth").select("provider, provider_user_id");
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+/** Release 2.2.16: which session may finish a pending signup (migration 52), read without any provider field. */
+export async function readPendingSignupOwner(token) {
+  const { data, error } = await supabase.from("pending_signups").select("flow, owner_key, expires_at").eq("token", token).maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+/**
+ * Release 2.2.16: the app handoff moves an unexpired provider signup to the app's own session (its owner key). The
+ * browser leg that created it is finished; only the app may complete it. False when no such row exists.
+ */
+export async function movePendingSignupOwner(token, ownerKey) {
+  const { data, error } = await supabase.from("pending_signups").update({ owner_key: ownerKey })
+    .eq("token", token).eq("flow", "oauth").not("owner_key", "is", null).gt("expires_at", new Date().toISOString())
+    .select("token");
+  if (error) throw error;
+  return Array.isArray(data) && data.length === 1;
+}
 export const holdAccount = (userId, reason) => rpc("hold_account_eligibility_v1", { p_user_id: userId, p_reason: reason });
 export async function accountNeedsReview(userId) {
   const { data, error } = await supabase.from("rora").select("birth_date,birth_date_enc,age_band,is_minor,eligibility_review_required").eq("id", userId).single();

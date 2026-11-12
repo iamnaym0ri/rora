@@ -55,6 +55,9 @@ vi.mock("../roraArch/models/signupEligibilityModel.js", () => ({
   readDecision: async (key) => eligibility.decisions.get(key) || null,
   recordDecision: async (key, birthHash) => { const d = { state: "eligible", birth_hash: birthHash }; eligibility.decisions.set(key, d); return d; },
   bindPending: async (key, token) => { eligibility.bound.push({ key, token }); return true; },
+  // Release 2.2.16 (migration 52): this file's pending signups are all screened ones (no owning session).
+  readPendingSignupOwner: async () => ({ flow: "oauth", owner_key: null }),
+  movePendingSignupOwner: async () => false,
 }));
 const links = vi.hoisted(() => []);
 vi.mock("../roraArch/services/authOnboardingService.js", () => ({
@@ -250,7 +253,10 @@ describe("production mode, end to end (mocked provider)", () => {
     const app = buildApp();
     const appAgent = request.agent(app);
     const unscreened = await appAgent.post("/rora/main/mobile-trial/attempt").send({ challenge: challengeOf(token()), state: token(), provider: "google", intent: "signup" });
-    expect(unscreened.body.code).toBe("eligibility_required"); // an app that was not screened cannot start a signup
+    // Release 2.2.16 (owner brief, provider sign-up): RESTATED. An app that was not screened may now start a signup:
+    // the age check moved to profile setup for the provider path (release2216ProviderSignup.test.mjs). An app that
+    // screened first (below) keeps its screened binding exactly as before.
+    expect(unscreened.status, JSON.stringify(unscreened.body)).toBe(200);
     // The app's birthday screen runs first, in the app's own session (the ordinary eligibility route).
     const { key } = (await appAgent.post("/test/screen")).body;
     const leg = await browserLeg(app, appAgent, { provider: "google", intent: "signup", outcome: "signup" });

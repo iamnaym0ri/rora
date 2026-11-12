@@ -135,7 +135,8 @@ jobs:
             tests/cloudflareNoticeWithhold.pgproof.mjs \
             tests/versePostOutcomeOnce.pgproof.mjs \
             tests/pexelsAsPosts.pgproof.mjs \
-            tests/disconnectAppleIdentity.pgproof.mjs; do
+            tests/disconnectAppleIdentity.pgproof.mjs \
+            tests/providerSignupOwner.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

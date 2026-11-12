@@ -53,8 +53,11 @@ export const INTENTS = Object.freeze({ LOGIN: 'login', SIGNUP: 'signup', LINK: '
  * A link has exactly one, so a link attempt can never settle as a sign-in.
  */
 const SIGN_IN_OUTCOMES = Object.freeze([OUTCOMES.EXISTING_LOGIN, OUTCOMES.TWO_FACTOR, OUTCOMES.LINK_CONFIRMATION]);
+// Release 2.2.16 (owner rule, provider sign-up): a LOGIN round trip whose provider account no Rora account uses now
+// ends as the signup continuation too ("Continue with Google" for someone with no account means signing up with it):
+// the app goes straight to profile setup, with no Register landing and no second round trip.
 const INTENT_OUTCOMES = Object.freeze({
-  [INTENTS.LOGIN]: SIGN_IN_OUTCOMES,
+  [INTENTS.LOGIN]: Object.freeze([OUTCOMES.SIGNUP, ...SIGN_IN_OUTCOMES]),
   [INTENTS.SIGNUP]: Object.freeze([OUTCOMES.SIGNUP, ...SIGN_IN_OUTCOMES]),
   [INTENTS.LINK]: Object.freeze([OUTCOMES.LINK]),
 });

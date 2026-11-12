@@ -297,6 +297,24 @@ export const KNOWN_OAUTH_ERROR_CODES = Object.keys(CODES);
  * backend ever adds one we haven't mapped, the person still learns that
  * something failed and what to do, and the code is shown so it can be reported.
  */
+/**
+ * Release 2.2.16 (owner brief 1): with no known provider the label is "your provider", and a sentence written as
+ * "your ${p}" read "your your provider" (the A16's expired sign-in). Every sentence is tidied for that case only: the
+ * doubled possessive goes, "the/this your provider" reads "the/this provider", and a sentence that now starts with it
+ * starts with a capital. A known provider's sentences are never touched.
+ */
+function tidyUnknownProvider(text) {
+  if (typeof text !== "string" || !text) return text;
+  return text
+    .replace(/\b([Yy])our your provider\b/g, "$1our provider")
+    .replace(/\b([Tt]he|[Tt]his|[Tt]hat) your provider\b/g, "$1 provider")
+    .replace(/(^|[.!?]\s+)your provider\b/g, "$1Your provider");
+}
+function forProvider(copy, provider) {
+  if (OAUTH_PROVIDER_LABELS[String(provider || "").trim().toLowerCase()]) return copy;
+  return { ...copy, title: tidyUnknownProvider(copy.title), message: tidyUnknownProvider(copy.message) };
+}
+
 export function describeOAuthError(code, provider) {
   const key = String(code || "").trim().toLowerCase();
   if (!key) return null;
@@ -304,7 +322,7 @@ export function describeOAuthError(code, provider) {
   const label = providerLabel(provider);
   const build = CODES[key];
   if (build) {
-    return { code: key, provider: String(provider || "").trim().toLowerCase(), ...build(label) };
+    return forProvider({ code: key, provider: String(provider || "").trim().toLowerCase(), ...build(label) }, provider);
   }
 
   return {
@@ -317,15 +335,6 @@ export function describeOAuthError(code, provider) {
   };
 }
 
-/**
- * Create account, reached by continuing with a provider account no Rora account uses (release 2.2.15, owner rule:
- * "if a user doesn't have an account and they continue with OAuth then it takes them to create account page").
- * The same line on the web and in the app; the age screen follows it, then the same provider continues.
- */
-export function describeProviderSignupLanding(provider) {
-  const label = providerLabel(provider);
-  return { title: "", message: `No Rora account uses this ${label} account yet. Create one.`, variant: "is-neutral" };
-}
 
 /**
  * Copy for a successful link, including the "you already had this" case —

@@ -96,7 +96,7 @@ test("the marker refuses every wrong field, one at a time", () => {
 
 // ─── The store, against real Redis ──────────────────────────────────
 
-test("a login attempt may settle as either a session or a challenge, and nothing else", { skip: url ? false : "RORA_TRIAL_TEST_REDIS_URL not set" }, async (t) => {
+test("a login attempt may settle as a session, a challenge or (release 2.2.16) a signup, and nothing else", { skip: url ? false : "RORA_TRIAL_TEST_REDIS_URL not set" }, async (t) => {
   const redis = new Redis(url);
   t.after(() => redis.quit());
   const store = createHandoffStore(redis);
@@ -120,10 +120,10 @@ test("a login attempt may settle as either a session or a challenge, and nothing
   assert.equal(redeemed.userId, 7);
   assert.equal(redeemed.encryptedSessionId, "sealed");
 
-  // ...but still not a signup or a link.
+  // ...but still not a link. Release 2.2.16 (owner rule, provider sign-up): restated, a new provider account on a
+  // login round trip IS a signup now (asserted in signupHandoff.test.mjs), so only the link stays refused here.
   const b = await start();
   const contextB = await store.begin(b.id, "google", "browser-session");
-  await assert.rejects(store.complete(contextB, { outcome: OUTCOMES.SIGNUP, encryptedSignupToken: "x" }));
   await assert.rejects(store.complete(contextB, { outcome: OUTCOMES.LINK, encryptedLinkProof: "x" }));
   await assert.rejects(store.complete(contextB, { outcome: OUTCOMES.TWO_FACTOR, userId: 0, encryptedSessionId: "x" }));
   await assert.rejects(store.complete(contextB, { outcome: OUTCOMES.TWO_FACTOR, userId: 7 }), "must carry the sealed reference");

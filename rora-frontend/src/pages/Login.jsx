@@ -18,6 +18,8 @@ import { getCachedSignupAvailability, loadSignupAvailability } from "./auth/sign
 import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
 import SignupGate from './auth/SignupGate.jsx';
 import { signInRegionRequired } from './auth/signInRegion.js';
+import AuthAlert from "./auth/AuthAlert.jsx";
+import { withoutErrorQuery } from "./auth/authErrorQuery.js";
 
 /**
  * OAuth debug findings snapshot (2026-03-11):
@@ -147,6 +149,14 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const [oauthBusy, setOauthBusy] = useState("");
   const [oauthNotice, setOauthNotice] = useState(null);
+  // Release 2.2.16 (owner brief 4): a closed banner stays closed after a reload: its ?error= (if still in the URL) and
+  // the unfinished-sign-in marker that can raise "pending_unknown" are cleared with it.
+  const dismissOauthNotice = () => {
+    setOauthNotice(null);
+    clearPendingOAuthIntent();
+    const stripped = withoutErrorQuery(location.search);
+    if (stripped !== null) navigate({ pathname: location.pathname, search: stripped }, { replace: true });
+  };
   const [oauthEntry, setOauthEntry] = useState(() => parseOAuthParams(location.search));
   // Release 2.2.15: the app reaches the password confirm step by navigating HERE with the web's own signal, possibly
   // while this screen is already open (the person started on Login). Each new arrival (a new navigation key, even
@@ -564,20 +574,20 @@ export default function Login() {
 
         {sessionNotice ? <p className="auth-entry-session-note">{sessionNotice}</p> : null}
         {oauthNotice ? (
-          <div className={`auth-entry-alert ${oauthNotice.variant}`}>
+          <AuthAlert variant={oauthNotice.variant} onDismiss={dismissOauthNotice}>
             <p><strong>{oauthNotice.title}</strong></p>
             <p>{oauthNotice.message}</p>
-          </div>
+          </AuthAlert>
         ) : null}
         {/* Announced when it appears, as the field errors below are: most of
             these (banned, suspended, a code that did not work) never toast. */}
         {errors.form ? (
-          <div className="auth-entry-alert is-error" role="alert">
+          <AuthAlert variant="is-error" role="alert" onDismiss={() => setErrors((previous) => ({ ...previous, form: "" }))}>
             <p>{errors.form}</p>
             {errors._suspended ? (
               <Link to="/appeal" className="auth-entry-appeal-link">Submit an appeal</Link>
             ) : null}
-          </div>
+          </AuthAlert>
         ) : null}
 
         {/* When the server tells us how this account actually signs in, put

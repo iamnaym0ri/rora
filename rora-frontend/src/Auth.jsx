@@ -23,7 +23,7 @@ import './platform/accountRequests.js';
 import { isNativeTrial } from './platform/native.js';
 import { nativeSessionBoundary, accountDocumentDestination } from './platform/sessionBoundary.js';
 import { recoveryStore } from './platform/browserRecovery.js';
-import { cancelMobileOAuth } from './platform/mobileOAuth.js';
+import { cancelMobileOAuth, mobileOAuthAccountChanged } from './platform/mobileOAuth.js';
 import { ACCOUNT_STATUS, classifyAuthFailure, resolveAccountState } from './main/contracts/accountState.js';
 import { confirmSignInRegion, signInRegionRequired } from './pages/auth/signInRegion.js';
 
@@ -134,7 +134,9 @@ export default function AuthProvider({ children }) {
             nativeSessionBoundary.reset(nativeAccount, {
                 reason: reason || (nativeAccount ? (previousAccount ? "account_change" : "session_start") : "session_ended"),
             });
-            if (isNativeTrial()) void cancelMobileOAuth();
+            // Release 2.2.16: an app sign-in belongs to the account it began under; only a change to another
+            // account ends it (a fresh process learning the same account is still signed in does not).
+            if (isNativeTrial()) mobileOAuthAccountChanged(nativeAccount);
         }
         const nextDocument = isNativeTrial()
             ? accountDocumentDestination(realtimeAccountIdRef.current, nativeAccount)

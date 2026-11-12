@@ -28,13 +28,18 @@ describe("birthday calendar and age policy", () => {
     expect(validateBirthDate("2012-02-29", new Date("2028-02-29T00:00:00Z")).valid).toBe(true);
   });
 
-  test("password and social signup require a birthday and preserve legal consent", () => {
+  test("password signup requires a birthday; social signup validates one when sent; both preserve legal consent", () => {
     const input = { signupToken: "verified", username: "birthday_user", acceptedTerms: true, acceptedPrivacy: true, shownLegal: { idempotencyKey: "11111111-1111-4111-8111-111111111111", ...Object.fromEntries(Object.entries(legalCatalog.current).map(([key,id]) => [key,{ id, sha256: legalCatalog.documents[id].sha256 }])) } };
     for (const schema of [signupCompleteProfileSchema, oauthCompleteProfileSchema]) {
-      expect(schema.safeParse(input).success).toBe(false);
       expect(schema.safeParse({ ...input, birthDate: "2000-02-29" }).success).toBe(true);
+      expect(schema.safeParse({ ...input, birthDate: "2000-02-30" }).success).toBe(false);
       expect(schema.safeParse({ ...input, birthDate: "2000-02-29", acceptedTerms: false }).success).toBe(false);
     }
+    expect(signupCompleteProfileSchema.safeParse(input).success).toBe(false);
+    // Release 2.2.16 (owner brief, provider sign-up): a provider that shared a complete birthday supplied it on the
+    // pending signup, so the request may omit it; the handler requires one whenever the pending signup has none
+    // (release2216ProviderSignup.test.mjs).
+    expect(oauthCompleteProfileSchema.safeParse(input).success).toBe(true);
     expect(completeBirthdaySchema.safeParse({ birthDate: "2000-02-29", userId: 999 }).success).toBe(false);
   });
 

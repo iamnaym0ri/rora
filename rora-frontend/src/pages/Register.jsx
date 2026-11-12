@@ -15,7 +15,9 @@ import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js"
 import { loadAuthProviderAvailability, visibleAuthProviders } from "../main/utils/authProviderAvailability.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
-import { describeOAuthError, describeProviderSignupLanding, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
+import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
+import AuthAlert from "./auth/AuthAlert.jsx";
+import { withoutErrorQuery } from "./auth/authErrorQuery.js";
 import SignupLayout from "./auth/SignupLayout.jsx";
 import SignupProgress from "./auth/SignupProgress.jsx";
 import SignupPasswordField from "./auth/SignupPasswordField.jsx";
@@ -108,15 +110,6 @@ function parseOAuthParams(search) {
   };
 }
 
-/**
- * Release 2.2.15: `/register?via=<provider>&reason=oauth_not_linked` is where a provider account no Rora account
- * uses lands (web and app alike). Only the provider's name travels; nothing from its profile was kept.
- */
-function providerLandingFrom(payload) {
-  const provider = normalizeOAuthProvider(payload.via);
-  return provider && payload.reason === "oauth_not_linked" && !payload.token && !payload.error ? { provider } : null;
-}
-
 function stripOAuthQuery(search) {
   const params = new URLSearchParams(search || "");
   let changed = false;
@@ -179,7 +172,6 @@ export default function Register() {
   const [birthDate, setBirthDate] = useState("");
   const [birthdayError, setBirthdayError] = useState("");
   const [eligibilityBlocked, setEligibilityBlocked] = useState(false);
-  const [providerLanding, setProviderLanding] = useState(() => providerLandingFrom(parseOAuthParams(location.search)));
   const headingRef = useRef(null);
   useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, [step]);
   const [backerKey, setBackerKey] = useState("");
@@ -189,6 +181,14 @@ export default function Register() {
   const [statusText, setStatusText] = useState("");
   const [skipStepNotice, setSkipStepNotice] = useState("");
   const [oauthNotice, setOauthNotice] = useState(null);
+  // Release 2.2.16 (owner brief 4): a closed banner stays closed after a reload (its ?error= and the unfinished
+  // sign-in marker go with it).
+  const dismissOauthNotice = () => {
+    setOauthNotice(null);
+    clearPendingOAuthIntent();
+    const stripped = withoutErrorQuery(location.search);
+    if (stripped !== null) navigate({ pathname: location.pathname, search: stripped }, { replace: true });
+  };
   const [suggestedProviders, setSuggestedProviders] = useState([]);
   const [lastOauthDebug, setLastOauthDebug] = useState(null);
   const [busy, setBusy] = useState({
@@ -373,8 +373,9 @@ export default function Register() {
       toast.success(`${providerLabel(connectedProvider)} connected.`);
     }
 
-    const landing = providerLandingFrom(parsed);
-    if (landing) { setProviderLanding(landing); setOauthNotice(null); }
+    // Release 2.2.16 (owner brief 2): the 2.2.15 landing (`?via=<provider>&reason=oauth_not_linked`, the birthday,
+    // then the same provider again) is gone. An old link of that shape opens Create account itself (its query is
+    // stripped below), where "Sign up with <provider>" now goes straight to profile setup.
     if (['country_not_available', 'region_requires_adult'].includes(parsed.error)) setSignupGate(parsed.error);
     else if (parsed.token && parsed.via) {
       navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(parsed.token)}&via=${encodeURIComponent(parsed.via)}`, nextPath), {
@@ -460,10 +461,9 @@ export default function Register() {
     }
 
     setBusy((prev) => ({ ...prev, oauth: cleanProvider }));
-    // The order is fixed: birthday → provider → complete profile. The
-    // birthday is screened in THIS session first, on the web and in the app
-    // alike; the server refuses a provider signup from an unscreened session.
-    if (!await checkBirthday()) { setBusy(previous => ({ ...previous, oauth: "" })); return; }
+    // Release 2.2.16 (owner brief 2): provider → profile setup. No birthday step before the provider: profile setup
+    // asks for it (or the provider supplied it), on the web and in the app alike. Email sign-up keeps its birthday
+    // step (handleStepOneSubmit).
 
     if (isNativeTrial()) {
       // The system browser proves the provider identity and hands back a
@@ -851,10 +851,10 @@ export default function Register() {
         ) : null}
 
         {oauthNotice ? (
-          <div className={`auth-entry-alert ${oauthNotice.variant}`}>
+          <AuthAlert variant={oauthNotice.variant} onDismiss={dismissOauthNotice}>
             {oauthNotice.title ? <p><strong>{oauthNotice.title}</strong></p> : null}
             <p>{oauthNotice.message}</p>
-          </div>
+          </AuthAlert>
         ) : null}
         {oauthNotice ? (
           <div className="auth-entry-inline-actions">
@@ -878,39 +878,9 @@ export default function Register() {
         {statusText ? <p className="auth-entry-alert is-neutral">{statusText}</p> : null}
         {skipStepNotice ? <p className="auth-entry-alert is-warning">{skipStepNotice}</p> : null}
 
-        {step === 1 && providerLanding && !accountResumeStep ? (
+        {step === 1 ? (
           <>
-            {/* Release 2.2.15: the provider account is not used by any Rora account. The age screen comes first;
-                once the birthday passes, the SAME provider continues with the signup intent (startOAuth). */}
-            <div className="auth-entry-alert is-neutral" role="status">
-              <p>{describeProviderSignupLanding(providerLanding.provider).message}</p>
-            </div>
-            {stepOneErrors.form ? <p className="auth-entry-alert is-error">{stepOneErrors.form}</p> : null}
-            <form noValidate className="auth-entry-form signup-account-form" onSubmit={(event) => { event.preventDefault(); void startOAuth(providerLanding.provider); }}>
-              <BirthdayFields compact value={birthDate} onChange={value => { setBirthDate(value); setBirthdayError(""); }} error={birthdayError} disabled={eligibilityBlocked || busy.start || Boolean(busy.oauth)} idPrefix="signup-birthday" />
-              <button type="submit" className={`auth-entry-oauth-btn is-${providerLanding.provider}`} disabled={busy.start || Boolean(busy.oauth) || eligibilityBlocked}>
-                {busy.oauth === providerLanding.provider ? (
-                  <>
-                    <span className="auth-entry-inline-spinner" aria-hidden="true" />
-                    Redirecting...
-                  </>
-                ) : (
-                  <>
-                    <OAuthProviderIcon provider={providerLanding.provider} />
-                    Continue with {providerLabel(providerLanding.provider)}
-                  </>
-                )}
-              </button>
-            </form>
-            <button type="button" className="auth-entry-secondary-btn" disabled={Boolean(busy.oauth)} onClick={() => setProviderLanding(null)}>
-              Use email instead
-            </button>
-          </>
-        ) : null}
-
-        {step === 1 && !(providerLanding && !accountResumeStep) ? (
-          <>
-            {stepOneErrors.form ? <p className="auth-entry-alert is-error">{stepOneErrors.form}</p> : null}
+            {stepOneErrors.form ? <AuthAlert as="p" variant="is-error" onDismiss={() => setStepOneErrors((previous) => ({ ...previous, form: "" }))}>{stepOneErrors.form}</AuthAlert> : null}
             {!accountResumeStep && visibleProviders.length > 0 ? (
               <>
                 <div className="auth-entry-oauth-grid">
@@ -990,7 +960,7 @@ export default function Register() {
 
         {step === 2 ? (
           <>
-            {stepTwoErrors.form ? <p className="auth-entry-alert is-error">{stepTwoErrors.form}</p> : null}
+            {stepTwoErrors.form ? <AuthAlert as="p" variant="is-error" onDismiss={() => setStepTwoErrors((previous) => ({ ...previous, form: "" }))}>{stepTwoErrors.form}</AuthAlert> : null}
             <form noValidate className="auth-entry-form" onSubmit={handleVerifySubmit}>
               <div className="auth-entry-field">
                 <label htmlFor="signup-code">Verification Code</label>
@@ -1051,7 +1021,7 @@ export default function Register() {
 
         {step === 3 ? (
           <>
-            {stepThreeErrors.form && stepThreeErrors.form !== LEGAL_REQUIRED_MESSAGE ? <p className="auth-entry-alert is-error">{stepThreeErrors.form}</p> : null}
+            {stepThreeErrors.form && stepThreeErrors.form !== LEGAL_REQUIRED_MESSAGE ? <AuthAlert as="p" variant="is-error" onDismiss={() => setStepThreeErrors((previous) => ({ ...previous, form: "" }))}>{stepThreeErrors.form}</AuthAlert> : null}
             <form noValidate className="auth-entry-form signup-profile-form" onSubmit={handleStepThreeSubmit}>
               <div className="auth-entry-field">
                 <label htmlFor="signup-username">Username</label>

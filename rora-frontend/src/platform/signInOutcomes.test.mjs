@@ -28,7 +28,8 @@ test('the app return carries WHY it stopped: an allowlisted reason, only with th
 test('each outcome goes where the web itself lands, with the web\'s own signal (errors in place)', async () => {
   const { signInOutcomeAction } = await import('./oauthOutcome.js');
   const cases = [
-    [{ outcome: 'not_linked', provider: 'google', intent: 'login' }, { navigate: '/register?via=google&reason=oauth_not_linked' }],
+    // Release 2.2.16: restated. Only a 2.2.15 API still says not_linked; the landing is gone, so it opens Create account.
+    [{ outcome: 'not_linked', provider: 'google', intent: 'login' }, { navigate: '/register' }],
     [{ outcome: 'link_confirmation', provider: 'google' }, { navigate: '/login?error=oauth_email_match_confirm_link&provider=google' }],
     [{ outcome: 'two_factor', userId: 1 }, { navigate: '/login?error=oauth_two_factor_required' }],
     // A stop on the screen the person started on.
@@ -45,10 +46,13 @@ test('each outcome goes where the web itself lands, with the web\'s own signal (
   for (const outcome of ['login', 'signup', 'link']) assert.equal(signInOutcomeAction({ outcome }), null);
 });
 
-test('Create account names the provider: the line the owner asked for', async () => {
-  const { describeProviderSignupLanding } = await import('../main/utils/oauthErrorCopy.js');
-  assert.equal(describeProviderSignupLanding('google').message, 'No Rora account uses this Google account yet. Create one.');
-  assert.equal(describeProviderSignupLanding('apple').message, 'No Rora account uses this Apple account yet. Create one.');
+// Release 2.2.16 (owner brief 2): restated. The 2.2.15 landing ("No Rora account uses this Google account yet. Create
+// one.", the birthday, then the same provider again) is removed: the provider buttons sign up directly.
+test('the 2.2.15 provider landing is gone: an old link opens Create account, and its line is no longer shown', async () => {
+  const copy = await import('../main/utils/oauthErrorCopy.js');
+  assert.equal(copy.describeProviderSignupLanding, undefined);
+  assert.doesNotMatch(src('../pages/Register.jsx'), /providerLanding|describeProviderSignupLanding/);
+  assert.match(src('../pages/Register.jsx'), /const STRIP_QUERY_KEYS = \[[^\]]*"via", "reason"/);
 });
 
 test('Disconnect owns its outcome: the server\'s sentence, never the outage notice (exact route, explicit flag, POST)', async () => {
@@ -79,11 +83,14 @@ test('no generic toast and no trial wording for sign-in outcomes; every "Redirec
   assert.doesNotMatch(src('../pages/Register.jsx'), /toast\.error\(error\?\.message \|\| "System sign-up is unavailable\."\)/);
 });
 
-test('Register: the provider landing keeps the age screen first, then continues with the same provider', () => {
+// Release 2.2.16 (owner brief 2): restated. The provider buttons no longer screen the birthday first: the provider
+// comes first and profile setup asks for it (or the provider supplied it). Email sign-up keeps its birthday step.
+test('Register: the provider buttons sign up directly (no birthday step before them); email keeps its birthday step', () => {
   const page = src('../pages/Register.jsx');
-  assert.match(page, /reason === "oauth_not_linked"/);
-  // The landing form's submit runs startOAuth(provider), which screens the birthday before any provider round trip.
-  assert.match(page, /onSubmit=\{\(event\) => \{ event\.preventDefault\(\); void startOAuth\(providerLanding\.provider\); \}\}/);
-  assert.match(page, /if \(!await checkBirthday\(\)\) \{ setBusy\(previous => \(\{ \.\.\.previous, oauth: "" \}\)\); return; \}\n\n\s*if \(isNativeTrial\(\)\)/);
-  assert.match(page, /"reason", "token"/); // stripped from the address bar like the other OAuth keys
+  const start = page.slice(page.indexOf('const startOAuth = async'), page.indexOf('// No Discord default'));
+  assert.doesNotMatch(start, /checkBirthday\(\)/);
+  assert.match(start, /startMobileOAuth\(cleanProvider, "signup", nextPath\)/);
+  const email = page.slice(page.indexOf('const handleStepOneSubmit'), page.indexOf('const handleVerifySubmit'));
+  assert.match(email, /checkBirthday\(\)/);
+  assert.match(page, /"reason", "token"/); // an old landing link's query is stripped like the other OAuth keys
 });

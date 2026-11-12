@@ -19,6 +19,7 @@ import SignupGate from './auth/SignupGate.jsx';
 import { signupCountryUnavailable, signupGateFailure } from './auth/signupGates.js';
 import { loadSignupAvailability } from './auth/signupAvailability.js';
 import { nativeSessionBoundary } from '../platform/sessionBoundary.js';
+import AuthAlert from "./auth/AuthAlert.jsx";
 
 const LEGAL_REQUIRED_MESSAGE = "Agree to the Terms of Service and acknowledge the Privacy Policy to create an account.";
 const REGISTER_COMPLETE_DRAFT_STORAGE_KEY = "rora:signup:register-complete:draft:v1";
@@ -120,6 +121,10 @@ export default function RegisterComplete() {
   }, [location.pathname, location.search, navigate]);
 
   const [step, setStep] = useState(1);
+  // Release 2.2.16 (owner brief 2): profile setup asks the server whether it still needs a birthday. `null` while
+  // asking; false when the provider supplied a complete one (the age check already passed on the server); true
+  // otherwise. The provider's birthday itself never reaches this page.
+  const [birthdayNeeded, setBirthdayNeeded] = useState(null);
   const headingRef = useRef(null);
   useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, [step]);
   const [username, setUsername] = useState("");
@@ -146,6 +151,38 @@ export default function RegisterComplete() {
     if (typeof draft.backerKey === "string") setBackerKey(draft.backerKey);
     if (typeof draft.legalAccepted === "boolean") setLegalAccepted(draft.legalAccepted);
   }, [initialDraft]);
+
+  useEffect(() => {
+    if (!token || signupGate) return undefined;
+    let active = true;
+    axios.post("/rora/main/auth/oauth/pending-signup", { signupToken: token }, { withCredentials: true })
+      .then(({ data }) => {
+        if (!active) return;
+        const needed = data?.birthdayNeeded !== false;
+        setBirthdayNeeded(needed);
+        if (!needed) setStep(3);
+      })
+      .catch((error) => {
+        if (!active) return;
+        const gate = signupGateFailure(error);
+        if (gate && gate !== "region_required") { setSignupGate(gate); return; }
+        const code = String(error?.response?.data?.code || "");
+        const message = String(error?.response?.data?.message || "");
+        setBirthdayNeeded(true);
+        if (code === "token_expired" || code === "token_not_found") {
+          setSetupExpired(true);
+          clearRegisterCompleteDraft();
+          setErrors({ username: "", backerKey: "", form: "This setup link expired. Start again from Register." });
+          return;
+        }
+        // Under the minimum age (the provider's own birthday, or this session's earlier answer): the existing
+        // refusal, in place. The server has already deleted the signup and every provider detail.
+        if (code === "eligibility_review_required") { setBirthdayError(message); setEligibilityBlocked(true); return; }
+        if (code.startsWith("eligibility_") && message) setErrors({ username: "", backerKey: "", form: message });
+        // Anything else (offline, a server hiccup): the selector is shown, and completion still decides.
+      });
+    return () => { active = false; };
+  }, [token, signupGate]);
 
   useEffect(() => {
     if (!token) return;
@@ -184,7 +221,7 @@ export default function RegisterComplete() {
       setErrors({ username: usernameCheck.message, backerKey: "", form: "" });
       return;
     }
-    const invalidBirthday = birthDateError(birthDate);
+    const invalidBirthday = birthdayNeeded === false ? "" : birthDateError(birthDate);
     setBirthdayError(invalidBirthday);
     if (!legalAccepted) setErrors(previous => ({ ...previous, form: LEGAL_REQUIRED_MESSAGE }));
     if (invalidBirthday) {
@@ -216,7 +253,8 @@ export default function RegisterComplete() {
           signupToken: token,
           username: String(username || "").trim(),
           name: String(displayName || "").trim() || undefined,
-          birthDate,
+          // Only when profile setup asked for it (release 2.2.16): a provider-supplied birthday stays on the server.
+          ...(birthdayNeeded === false ? {} : { birthDate }),
           ...storeAge,
           backerKey: String(backerKey || "").trim() || undefined,
           acceptedTerms: legalAccepted,
@@ -334,10 +372,11 @@ export default function RegisterComplete() {
           <p className="signup-intro-copy">{step === 1 ? "Your birthday isn’t public." : "Choose how you show up in Rora."}</p>
         </div>
 
-        {errors.form && errors.form !== LEGAL_REQUIRED_MESSAGE ? <p className="auth-entry-alert is-error">{errors.form}</p> : null}
+        {errors.form && errors.form !== LEGAL_REQUIRED_MESSAGE ? <AuthAlert as="p" variant="is-error" onDismiss={() => setErrors((previous) => ({ ...previous, form: "" }))}>{errors.form}</AuthAlert> : null}
         {setupExpired ? <Link className="auth-entry-secondary-btn" to={withNextQuery("/register", nextPath)}>Start signup again</Link> : null}
 
-        {step === 1 ? <form noValidate className="auth-entry-form signup-account-form" onSubmit={handleAccountContinue}>
+        {step === 1 && birthdayNeeded === null && !setupExpired ? <p className="auth-entry-alert is-neutral" role="status">One moment…</p>
+        : step === 1 ? <form noValidate className="auth-entry-form signup-account-form" onSubmit={handleAccountContinue}>
           <BirthdayFields compact value={birthDate} onChange={value => { setBirthDate(value); setBirthdayError(""); }} error={birthdayError} disabled={submitting || eligibilityBlocked} idPrefix="oauth-birthday" />
           <button type="submit" className="auth-entry-submit" disabled={setupExpired}>Continue</button>
         </form> : <form noValidate className="auth-entry-form signup-profile-form" onSubmit={handleSubmit}>
@@ -445,7 +484,7 @@ export default function RegisterComplete() {
               </>
             ) : "Create account and join Rora"}
           </button>
-          <button type="button" className="auth-entry-secondary-btn" onClick={() => setStep(1)} disabled={submitting}>Edit birthday</button>
+          {birthdayNeeded === false ? null : <button type="button" className="auth-entry-secondary-btn" onClick={() => setStep(1)} disabled={submitting}>Edit birthday</button>}
         </form>}
 
         <p className="auth-entry-footer-copy">

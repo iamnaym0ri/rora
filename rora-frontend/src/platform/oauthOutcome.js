@@ -9,7 +9,8 @@ import { withNextQuery } from '../main/utils/authNext.js';
  *
  *   two_factor          /login?error=oauth_two_factor_required            (unchanged)
  *   link_confirmation   /login?error=oauth_email_match_confirm_link&provider=…   (the web's password confirm step)
- *   not_linked          /register?via=…&reason=oauth_not_linked            (Create account, age screen first)
+ *   not_linked          /register   (only from a 2.2.15 API: Create account, whose provider buttons now go
+ *                       straight to profile setup; release 2.2.16 removed the provider landing)
  *   failed (sign-in)    the screen the person started on (Login or Register), ?error=<code>&provider=…
  *   failed (link)       Settings → Connected accounts, through the same event a finished link uses
  *
@@ -24,7 +25,7 @@ export function signInOutcomeAction(result, { signedIn = false } = {}) {
   const withProvider = provider ? `&provider=${enc(provider)}` : '';
   if (result.outcome === 'two_factor') return { navigate: withNextQuery('/login?error=oauth_two_factor_required', result.next) };
   if (result.outcome === 'link_confirmation') return { navigate: withNextQuery(`/login?error=oauth_email_match_confirm_link${withProvider}`, result.next) };
-  if (result.outcome === 'not_linked') return { navigate: withNextQuery(`/register?via=${enc(provider)}&reason=oauth_not_linked`, result.next) };
+  if (result.outcome === 'not_linked') return { navigate: withNextQuery('/register', result.next) };
   if (result.outcome !== 'failed') return null;
   const code = String(result.code || 'oauth_failed');
   if (result.intent === 'link') return { linked: { result: code, provider, failed: true } };

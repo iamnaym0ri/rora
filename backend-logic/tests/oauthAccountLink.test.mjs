@@ -17,6 +17,7 @@ const f = vi.hoisted(() => ({
     'createPendingSignup', 'deletePendingSignup'].map(k => [k, vi.fn()])),
   settings: vi.fn(), moderation: vi.fn(), lifecycle: vi.fn(), rateLimit: vi.fn(), mail: vi.fn(),
   compare: vi.fn(), eligibility: vi.fn(), bindPending: vi.fn(), waitlist: vi.fn(),
+  readDecision: vi.fn(), providerRejected: vi.fn(),
 }));
 vi.mock('../roraArch/models/identityModel.js', () => f.identity);
 vi.mock('../roraArch/models/authOnboardingModel.js', () => f.auth);
@@ -27,8 +28,9 @@ vi.mock('../roraArch/services/emailSender.js', () => ({sendVerificationEmail: f.
 vi.mock('../roraArch/services/friendActivityService.js', () => ({emitUpdatedProfile: vi.fn()}));
 vi.mock('../roraArch/services/starterVerseService.js', () => ({ensureStarterVerseMemberships: vi.fn()}));
 vi.mock('../roraArch/services/legalConsentService.js', () => ({persistLegalAcceptanceForUser: vi.fn()}));
-vi.mock('../roraArch/services/signupEligibilityService.js', () => ({assertSignupEligibility: f.eligibility, eligibilityKey: () => 'test', sendEligibilityError: vi.fn()}));
-vi.mock('../roraArch/models/signupEligibilityModel.js', () => ({bindPending: f.bindPending}));
+vi.mock('../roraArch/services/signupEligibilityService.js', () => ({assertSignupEligibility: f.eligibility, eligibilityKey: () => 'a'.repeat(64), sendEligibilityError: vi.fn(),
+  decideProviderBirthday: vi.fn(), providerIdentityRejected: f.providerRejected, ELIGIBILITY_REVIEW_MESSAGE: 'review'}));
+vi.mock('../roraArch/models/signupEligibilityModel.js', () => ({bindPending: f.bindPending, readDecision: f.readDecision}));
 vi.mock('../roraArch/contracts/usernameReservation.js', () => ({isWaitlistOnly: f.waitlist}));
 vi.mock('../shared/mediaUpload.js', () => ({uploadToBucket: vi.fn()}));
 vi.mock('../moderationArch/moderationHooks.js', () => ({moderateUserProfile: vi.fn()}));
@@ -84,7 +86,9 @@ beforeEach(() => {
   f.waitlist.mockResolvedValue(false);
   f.eligibility.mockResolvedValue({});
   f.bindPending.mockResolvedValue(true);
-  f.auth.createPendingSignup.mockResolvedValue({token: 'new-signup-token'});
+  f.readDecision.mockResolvedValue(null);
+  f.providerRejected.mockResolvedValue(false);
+  f.auth.createPendingSignup.mockImplementation(async (row) => ({token: row.token || 'new-signup-token'}));
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -230,19 +234,31 @@ describe('OAuth callback scenarios', () => {
     const req=request({stage:false});const res=response();await handleOAuthCallback(req,res,PROFILE);
     expect(res.url).toContain('oauth_two_factor_required');expect(req.session.user).toBeUndefined();expect(req.session.pendingTwoFactor.userId).toBe(42);expect(f.mail).toHaveBeenCalledOnce();
   });
-  it('new OAuth login does not silently create an account', async () => {
-    f.identity.findUserByEmail.mockResolvedValue(null);const res=response();
-    await handleOAuthCallback(request({stage:false,query:{intent:'login'}}),res,PROFILE);
-    expect(res.url).toContain('oauth_not_linked');expect(f.auth.createPendingSignup).not.toHaveBeenCalled();
+  // Release 2.2.16 (owner rule, 12 Nov): "Continue with Google" for someone with no account means signing up with it.
+  // Restated from "new OAuth login does not silently create an account": it still creates NO account and NO session;
+  // it now creates a pending signup owned by this session and goes straight to profile setup.
+  it('a new provider login goes straight to profile setup: a pending signup owned by this session, no account, no session', async () => {
+    f.identity.findUserByEmail.mockResolvedValue(null);const req=request({stage:false,query:{intent:'login'}});const res=response();
+    await handleOAuthCallback(req,res,PROFILE);
+    expect(res.url).toContain('/register/complete');expect(res.url).not.toContain('oauth_not_linked');
+    expect(f.auth.createPendingSignup).toHaveBeenCalledOnce();
+    expect(f.auth.createPendingSignup.mock.calls[0][0]).toMatchObject({flow:'oauth', provider:'google', ownerKey:'a'.repeat(64)});
+    expect(f.bindPending).not.toHaveBeenCalled();expect(req.session.user).toBeUndefined();
   });
-  it('deliberate OAuth signup still checks eligibility before saving a pending profile', async () => {
-    f.identity.findUserByEmail.mockResolvedValue(null);const res=response();
+  // Restated from "deliberate OAuth signup still checks eligibility before saving a pending profile": a session that
+  // already passed the birthday screen keeps the 2.2.15 binding (the decision is read first, then bound).
+  it('a signup from a session that already passed the birthday screen keeps the screened binding', async () => {
+    f.identity.findUserByEmail.mockResolvedValue(null);f.readDecision.mockResolvedValue({state:'eligible', birth_hash:'b'.repeat(64)});const res=response();
     await handleOAuthCallback(request({stage:false,query:{intent:'signup'}}),res,PROFILE);
-    expect(f.eligibility).toHaveBeenCalledOnce();expect(f.bindPending).toHaveBeenCalledOnce();
-    expect(f.eligibility.mock.invocationCallOrder[0]).toBeLessThan(f.auth.createPendingSignup.mock.invocationCallOrder[0]);expect(res.url).toContain('/register/complete');
+    expect(f.readDecision).toHaveBeenCalledOnce();expect(f.bindPending).toHaveBeenCalledOnce();
+    expect(f.readDecision.mock.invocationCallOrder[0]).toBeLessThan(f.auth.createPendingSignup.mock.invocationCallOrder[0]);
+    expect(f.auth.createPendingSignup.mock.calls[0][0].ownerKey).toBeUndefined();expect(res.url).toContain('/register/complete');
   });
-  it('failed eligibility never creates a pending OAuth profile', async () => {
-    f.identity.findUserByEmail.mockResolvedValue(null);f.eligibility.mockRejectedValue(new Error('ineligible'));
-    await handleOAuthCallback(request({stage:false,query:{intent:'signup'}}),response(),PROFILE);expect(f.auth.createPendingSignup).not.toHaveBeenCalled();
+  // Restated from "failed eligibility never creates a pending OAuth profile": a live under-age rejection, of this
+  // session or of this provider account, refuses before anything is kept.
+  it.each([['session', {state:'rejected'}, false], ['provider account', null, true]])('a live rejection (%s) never creates a pending OAuth profile', async (_, decision, providerRejected) => {
+    f.identity.findUserByEmail.mockResolvedValue(null);f.readDecision.mockResolvedValue(decision);f.providerRejected.mockResolvedValue(providerRejected);const res=response();
+    await handleOAuthCallback(request({stage:false,query:{intent:'signup'}}),res,PROFILE);
+    expect(f.auth.createPendingSignup).not.toHaveBeenCalled();expect(res.url).toContain('eligibility_review_required');
   });
 });

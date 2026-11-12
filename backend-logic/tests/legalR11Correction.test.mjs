@@ -89,15 +89,18 @@ describe("legal r11: r10 plus only the NCMEC-report correction", () => {
     expect(reporter).toMatch(/ipAddress: caseRecord\.uploadContext\?\.ip \|\| null, ipDateTime: caseRecord\.uploadContext\?\.receivedAt/);
   });
 
-  test("the release selects r11 privacy and r10 terms (not activated); the catalog announces them as upcoming", () => {
-    expect(release.intendedSelection).toEqual({ terms: R10_TERMS, privacy: R11 });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents[R10_TERMS].sha256, privacy: catalog.documents[R11].sha256 });
+  // Release 2.2.16: restated. r12 (r11 plus the owner-approved provider sign-up correction, legalR12Correction.test.mjs)
+  // superseded r11 as the selected upcoming privacy policy with the same 2 December date; r11's own bytes stay pinned above.
+  test("the release selects r12 (r11's successor) privacy and r10 terms (not activated); the catalog announces them as upcoming", () => {
+    const R12 = "privacy:2026-11-12.r12:f93cf4653bf70133";
+    expect(release.intendedSelection).toEqual({ terms: R10_TERMS, privacy: R12 });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents[R10_TERMS].sha256, privacy: catalog.documents[R12].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
     // The owner confirmed the full r11 text, changelog line included, on 10 Nov (coordinator note on server-assemble
     // server-mwa0b9dn-jfxnp), as the r10 confirmation did (16d75ba3). Activation itself stays off until the seal.
     expect(release.requirements.reviewedFinalDocuments).toBe(true);
-    expect(catalog.upcoming).toEqual({ terms: R10_TERMS, privacy: R11 });
+    expect(catalog.upcoming).toEqual({ terms: R10_TERMS, privacy: R12 });
   });
 
   test("the three privacy notices that cover r9 and r10 also cover r11; the current-only notices are unchanged", () => {

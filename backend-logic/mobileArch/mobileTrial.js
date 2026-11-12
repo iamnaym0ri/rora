@@ -13,7 +13,7 @@ import { mobileHandoffConfig } from './trialConfig.js';
 import { registerPushProof, removePushProof } from './pushProof.js';
 import { eligibilityKey as signupEligibilityKey } from '../roraArch/services/signupEligibilityService.js';
 import { linkProviderIdentity, LINK_OUTCOMES } from '../roraArch/services/authOnboardingService.js';
-import { readDecision as readEligibilityDecision, recordDecision as recordEligibilityDecision, bindPending as bindEligibilityPending } from '../roraArch/models/signupEligibilityModel.js';
+import { readDecision as readEligibilityDecision, recordDecision as recordEligibilityDecision, bindPending as bindEligibilityPending, readPendingSignupOwner, movePendingSignupOwner } from '../roraArch/models/signupEligibilityModel.js';
 
 let connection;
 let store;
@@ -110,12 +110,14 @@ mobileTrialRouter.post('/attempt', async (req, res) => {
     // Recorded now, from the session, so the account cannot be chosen later.
     const linkUserId = intent === INTENTS.LINK ? Number(req.session.user.id) : null;
 
+    // Release 2.2.16 (owner brief, provider sign-up): the age check moved to profile setup for the provider path, so
+    // an app no longer has to screen the birthday before a signup round trip. A live under-age rejection of this app
+    // session still refuses here, and an app that DID screen (2.2.15 and before) carries its decision as before.
     let eligibilityKey = null;
     if (intent === INTENTS.SIGNUP) {
       eligibilityKey = signupEligibilityKey(req);
       const decision = await readEligibilityDecision(eligibilityKey);
       if (decision?.state === 'rejected') throw new HandoffError('eligibility_review_required', 403);
-      if (decision?.state !== 'eligible') throw new HandoffError('eligibility_required');
     }
 
     // The attempt record (Redis) is the only binding: it names this app session (a digest of its id) and the
@@ -184,6 +186,15 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
       const key = signupEligibilityKey(req);
       const decision = await readEligibilityDecision(key);
       if (decision?.state === 'rejected') throw new HandoffError('eligibility_review_required', 403);
+      // Release 2.2.16 (owner brief, provider sign-up): a pending signup created before any age decision names the
+      // session that may finish it (migration 52). It moves to THIS app session, and profile setup makes the age
+      // decision here, in the app, as it does on the web. A signup bound to a screened decision (an app that
+      // screened first, 2.2.15 and before) keeps that binding exactly as before.
+      const pending = await readPendingSignupOwner(signupToken);
+      if (pending?.flow === 'oauth' && pending.owner_key) {
+        if (!await movePendingSignupOwner(signupToken, key)) throw new HandoffError('mobile_session_expired');
+        return res.json({ outcome: OUTCOMES.SIGNUP, signupToken, provider: result.provider });
+      }
       if (decision?.state !== 'eligible') throw new HandoffError('eligibility_required');
       if (!await bindEligibilityPending(key, signupToken)) throw new HandoffError('eligibility_required');
       return res.json({ outcome: OUTCOMES.SIGNUP, signupToken, provider: result.provider });
@@ -271,10 +282,14 @@ export function prepareMobileTrialOAuth(provider) {
         // `record_signup_eligibility_v1` keeps a live rejection sticky, so this
         // can only ever create or refresh an eligible decision — it can never
         // launder a rejected session into an eligible one.
+        // Release 2.2.16: an app that did not screen first (2.2.16) carries nothing; the provider signup is then
+        // made before any decision and the age check happens at profile setup. A rejection still refuses.
         const source = await readEligibilityDecision(context.eligibilityKey);
-        if (source?.state !== 'eligible' || !source.birth_hash) throw new HandoffError('eligibility_required');
-        const copied = await recordEligibilityDecision(signupEligibilityKey(req), source.birth_hash, false);
-        if (copied?.state !== 'eligible') throw new HandoffError('eligibility_review_required', 403);
+        if (source?.state === 'rejected') throw new HandoffError('eligibility_review_required', 403);
+        if (source?.state === 'eligible' && source.birth_hash) {
+          const copied = await recordEligibilityDecision(signupEligibilityKey(req), source.birth_hash, false);
+          if (copied?.state !== 'eligible') throw new HandoffError('eligibility_review_required', 403);
+        }
       }
 
       if (context.intent === INTENTS.LINK) {
@@ -345,7 +360,8 @@ export function captureMobileTrialCallback(req, res, next) {
         return finish({ outcome: OUTCOMES.LINK, encryptedLinkProof });
       }
 
-      if (intent === INTENTS.SIGNUP && completedPendingSignup(req.session, context)) {
+      // Release 2.2.16: a login round trip ends here too when the provider account is new (owner rule).
+      if ((intent === INTENTS.SIGNUP || intent === INTENTS.LOGIN) && completedPendingSignup(req.session, context)) {
         // No account and no session: the callback stopped at complete-profile.
         // The pending token is read out of the redirect the callback was about
         // to issue, so the ordinary signup branch needs no knowledge of this.

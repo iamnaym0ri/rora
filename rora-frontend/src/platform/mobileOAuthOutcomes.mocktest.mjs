@@ -10,6 +10,10 @@ import { register } from 'node:module';
 register(`data:text/javascript,${encodeURIComponent("export async function load(url, context, next) { if (url.endsWith('/src/axios.jsx')) return { format: 'module', shortCircuit: true, source: 'export default globalThis.__mockAxios;' }; return next(url, context); }")}`);
 
 globalThis.window = Object.assign(new EventTarget(), { location: { pathname: '/login' } });
+// The app's own storage (the WebView's localStorage): survives a process death, so it is shared by the "fresh process"
+// module instances below.
+const disk = new Map();
+globalThis.localStorage = { getItem: (k) => (disk.has(k) ? disk.get(k) : null), setItem: (k, v) => { disk.set(k, String(v)); }, removeItem: (k) => { disk.delete(k); } };
 const platform = { name: 'android', iosOpen: null };
 const calls = [];
 const replies = { attempt: null, redeem: null, cancel: null };
@@ -33,7 +37,13 @@ globalThis.__mockAxios = {
   },
 };
 
-const { startMobileOAuth, finishMobileOAuth, cancelMobileOAuth, isMobileOAuthCancel, MOBILE_OAUTH_SETTLED } = await import('./mobileOAuth.js');
+const { startMobileOAuth, finishMobileOAuth, cancelMobileOAuth, isMobileOAuthCancel, MOBILE_OAUTH_SETTLED, mobileOAuthBrowserClosed, noteMobileOAuthReturn, mobileOAuthAccountChanged } = await import('./mobileOAuth.js');
+const { nativeSessionBoundary } = await import('./sessionBoundary.js');
+const { describeOAuthError } = await import('../main/utils/oauthErrorCopy.js');
+let processes = 0;
+// Android ended Rora while the browser was in front: the return reaches a NEW process (a new module instance).
+const freshProcess = () => import(`./mobileOAuth.js?process=${++processes}`);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const settledEvents = [];
 window.addEventListener(MOBILE_OAUTH_SETTLED, (e) => settledEvents.push(e.detail));
 const ATTEMPT = 'A'.repeat(43);
@@ -41,6 +51,8 @@ const httpError = (status, data) => Object.assign(new Error(`HTTP ${status}`), {
 
 beforeEach(async () => {
   await cancelMobileOAuth();
+  disk.clear();
+  if (nativeSessionBoundary.account() !== null) nativeSessionBoundary.reset(null);
   calls.length = 0; settledEvents.length = 0; browser.opened.length = 0; browser.closed = 0;
   platform.name = 'android';
   replies.attempt = () => ({ attempt: ATTEMPT, browserUrl: `https://api.rorasocial.com/rora/main/auth/google/start?intent=login&mobile_attempt=${ATTEMPT}` });
@@ -131,4 +143,105 @@ test('a late duplicate of another attempt\'s return does not disturb the one in 
   assert.equal(await finishMobileOAuth(`roratrial://oauth/return?attempt=${'Z'.repeat(43)}&state=${'Z'.repeat(43)}&code=${'c'.repeat(43)}`), null);
   assert.equal(settledEvents.length, 0);
   assert.equal(calls.filter((c) => c.url.endsWith('/redeem')).length, 0);
+});
+
+// ─── Release 2.2.16 (owner brief 1): the A16's "That sign-in link expired" ───────────────────────────────────────────
+const KEY = 'rora.oauth.pending.v1';
+const cancels = () => calls.filter((c) => c.url.endsWith('/cancel')).length;
+
+test('Android: the browser closes ~40 ms BEFORE the return arrives (A16 logcat); the return still finishes', async () => {
+  const back = await begin('google', 'login');
+  mobileOAuthBrowserClosed(); // browserFinished, 22:40:13.572
+  await sleep(40);
+  noteMobileOAuthReturn(back(`code=${'c'.repeat(43)}`)); // appUrlOpen received, 22:40:13.609
+  const result = await finishMobileOAuth(back(`code=${'c'.repeat(43)}`));
+  assert.deepEqual(result, { outcome: 'login', userId: 42, next: '/app' });
+  assert.equal(cancels(), 0, 'the attempt was never cancelled');
+  await sleep(1600); // past the grace: nothing fires later either
+  assert.equal(cancels(), 0);
+  assert.deepEqual(settledEvents, [{ provider: 'google', intent: 'login', outcome: 'done' }]);
+});
+
+test('Android: even unannounced, a return inside the grace period finishes (the finish itself ends the wait)', async () => {
+  const back = await begin('discord', 'signup');
+  replies.redeem = () => ({ outcome: 'signup_continuation', signupToken: crypto.randomUUID(), provider: 'discord' });
+  mobileOAuthBrowserClosed();
+  const result = await finishMobileOAuth(back(`code=${'c'.repeat(43)}`));
+  assert.equal(result.outcome, 'signup');
+  await sleep(1600);
+  assert.equal(cancels(), 0);
+});
+
+test('Android: a closed browser with no return cancels after the window (and resets the buttons)', async () => {
+  await begin('google', 'link');
+  mobileOAuthBrowserClosed(30);
+  assert.equal(cancels(), 0, 'not at once');
+  await sleep(80);
+  assert.equal(cancels(), 1);
+  assert.deepEqual(settledEvents, [{ provider: 'google', intent: 'link', outcome: 'cancelled' }]);
+  assert.equal(disk.has(KEY), false, 'the kept attempt is cleared with it');
+});
+
+test('process death: a return delivered to a fresh process (getLaunchUrl) finishes from the kept attempt', async () => {
+  const back = await begin('apple', 'login');
+  const kept = JSON.parse(disk.get(KEY));
+  assert.deepEqual(Object.keys(kept).sort(), ['account', 'attempt', 'expiresAt', 'from', 'intent', 'next', 'provider', 'state', 'v', 'verifier']);
+  assert.equal(kept.provider, 'apple');
+  const fresh = await freshProcess();
+  const result = await fresh.finishMobileOAuth(back(`code=${'c'.repeat(43)}`));
+  assert.deepEqual(result, { outcome: 'login', userId: 42, next: '/app' });
+  const sent = calls.filter((c) => c.url.endsWith('/redeem')).at(-1).body;
+  assert.equal(sent.verifier, kept.verifier);
+  assert.equal(disk.has(KEY), false, 'cleared once finished');
+});
+
+test('process death: a Connect whose return restarts the app keeps its attempt when the same account is signed in again', async () => {
+  nativeSessionBoundary.reset('7', { reason: 'session_start' });
+  const back = await begin('google', 'link');
+  replies.redeem = () => ({ outcome: 'link_proof', result: 'success', provider: 'google', already: false });
+  const fresh = await freshProcess();
+  fresh.mobileOAuthAccountChanged('7'); // Auth learns the same account is still signed in
+  assert.equal(disk.has(KEY), true);
+  assert.deepEqual(await fresh.finishMobileOAuth(back(`code=${'c'.repeat(43)}`)), { outcome: 'link', result: 'success', provider: 'google', already: false });
+  // Another account ends it, as before.
+  const back2 = await begin('google', 'link');
+  mobileOAuthAccountChanged('8');
+  assert.equal(disk.has(KEY), false);
+  assert.deepEqual(await finishMobileOAuth(back2(`code=${'c'.repeat(43)}`)), { outcome: 'failed', code: 'oauth_state_mismatch', provider: '', intent: 'login', next: '/app', from: '' });
+});
+
+test('an expired kept attempt is refused with the provider named, and cleared', async () => {
+  const back = await begin('google', 'login');
+  const kept = JSON.parse(disk.get(KEY));
+  disk.set(KEY, JSON.stringify({ ...kept, expiresAt: Date.now() - 1 }));
+  const fresh = await freshProcess();
+  const result = await fresh.finishMobileOAuth(back(`code=${'c'.repeat(43)}`));
+  assert.deepEqual(result, { outcome: 'failed', code: 'oauth_state_mismatch', provider: 'google', intent: 'login', next: '/app', from: '/login' });
+  assert.equal(disk.has(KEY), false);
+  assert.equal(calls.filter((c) => c.url.endsWith('/redeem')).length, 0, 'nothing was redeemed');
+  assert.equal(cancels(), 1, 'the server attempt is released too');
+});
+
+test('a malformed kept attempt is discarded; a return for another attempt leaves the kept one alone', async () => {
+  disk.set(KEY, '{"v":1,"attempt":"short"}');
+  const fresh = await freshProcess();
+  assert.equal((await fresh.finishMobileOAuth(`roratrial://oauth/return?attempt=${ATTEMPT}&state=${'s'.repeat(43)}&code=${'c'.repeat(43)}`)).code, 'oauth_state_mismatch');
+  assert.equal(disk.has(KEY), false);
+  const back = await begin('google', 'login');
+  const fresh2 = await freshProcess();
+  assert.equal(await fresh2.finishMobileOAuth(`roratrial://oauth/return?attempt=${'Z'.repeat(43)}&state=${'Z'.repeat(43)}&code=${'c'.repeat(43)}`), null);
+  assert.equal(disk.has(KEY), true);
+  assert.equal((await fresh2.finishMobileOAuth(back(`code=${'c'.repeat(43)}`))).outcome, 'login');
+});
+
+test('the expired sentence never reads "your your provider" (no provider known)', () => {
+  const copy = describeOAuthError('oauth_state_mismatch', '');
+  assert.doesNotMatch(`${copy.title} ${copy.message}`, /your your/i);
+  assert.match(copy.message, /The security check on your provider sign-in didn't match/);
+  for (const code of ['oauth_provider_refused', 'oauth_cancelled', 'oauth_email_match_needs_link', 'connect_failed', 'connect_state_mismatch']) {
+    const c = describeOAuthError(code, '');
+    assert.doesNotMatch(`${c.title} ${c.message}`, /your your|the your|this your|(^|[.!?] )your provider/, code);
+  }
+  // A known provider's sentences are untouched.
+  assert.match(describeOAuthError('oauth_state_mismatch', 'google').message, /on your Google sign-in/);
 });

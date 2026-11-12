@@ -11,7 +11,8 @@ import { getOperationResult, cancelOperationRequest } from "./reliability/operat
 import { pendingProfileView, profileSlotState } from "./services/profileMediaAdmission.js";
 import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
-import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
+import { googleSignInScopes } from "./contracts/providerSignup.js";
+import { assertProviderSignupStart, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import { COUNTRY_NOT_AVAILABLE, countryGateDecision } from "./contracts/signupRegions.js";
 import { versionPolicyProbe } from "./contracts/appVersion.js";
 import { heldTextReadHandler, heldTextItemHandler, heldTextWithdrawHandler, heldTextOperationHandler } from "../moderationArch/textSafety/heldTextService.js";
@@ -106,7 +107,7 @@ import { updateProfileSchema } from "./schemas/updateProfileSchema.js";
 import { signupStartSchema } from "./schemas/signupStartSchema.js";
 import { signupVerifyEmailSchema } from "./schemas/signupVerifyEmailSchema.js";
 import { signupCompleteProfileSchema } from "./schemas/signupCompleteProfileSchema.js";
-import { oauthCompleteProfileSchema } from "./schemas/oauthCompleteProfileSchema.js";
+import { oauthCompleteProfileSchema, oauthPendingSignupSchema } from "./schemas/oauthCompleteProfileSchema.js";
 import { completeBirthdaySchema } from "./schemas/birthdaySchema.js";
 import { completeBirthday } from "./services/birthdayService.js";
 import { disconnectProviderSchema } from "./schemas/disconnectProviderSchema.js";
@@ -446,6 +447,18 @@ function requireStrategy(provider, resolveBase) {
   };
 }
 
+/**
+ * Release 2.2.16 (owner brief, provider sign-up): "Sign up with Google/Apple/Discord" goes to the provider FIRST; the
+ * birthday is asked at profile setup (or taken from the provider). A signup start is still refused, back on Create
+ * account, for a visitor outside the approved countries and for a session holding a live under-age rejection.
+ */
+async function providerSignupStartGate(req, res, next) {
+  if (String(req.query?.intent || "").toLowerCase() !== "signup") return next();
+  try { await assertProviderSignupStart(req); }
+  catch (error) { return res.redirect(appendQueryParams(resolveFrontendRedirectTarget(undefined, "/register"), { error: error.status ? error.code : "eligibility_unavailable" })); }
+  return next();
+}
+
 function beginOAuth(provider, strategy, options = {}, forcedIntent = "") {
   return async (req, res, next) => {
     await stashOAuthIntent(req, provider, forcedIntent);
@@ -458,6 +471,9 @@ function beginOAuth(provider, strategy, options = {}, forcedIntent = "") {
       session: false,
       ...options,
       ...(provider === "discord" ? {scope: discordScopes(req.session?.oauthIntent?.profileImport === true)} : {}),
+      // Release 2.2.16: the Google birthday scope only while RORA_GOOGLE_BIRTHDAY_ENABLED is "true" (providerSignup.js).
+      ...(provider === "google" && Array.isArray(options.scope) ? { scope: googleSignInScopes(options.scope, {
+        intent: normalizeOAuthIntent(req.session?.oauthIntent?.intent), appLink: req.session?.mobileTrialOAuth?.intent === "link" }) } : {}),
     })(req, res, next);
   };
 }
@@ -1101,6 +1117,8 @@ router.post("/auth/signup/complete-profile", validate(signupCompleteProfileSchem
 
 // OAuth complete profile (username setup after OAuth redirect)
 router.post("/auth/oauth/complete-profile", validate(oauthCompleteProfileSchema), authOnboarding.oauthCompleteProfile);
+// Release 2.2.16: profile setup asks whether a birthday is still needed (the provider's own is never returned).
+router.post("/auth/oauth/pending-signup", rateLimit("oauth-pending-signup", 300, 30), validate(oauthPendingSignupSchema), authOnboarding.oauthPendingSignupStatus);
 router.post("/auth/complete-birthday", requireAuth, rateLimit("birthday", 300, 10), validate(completeBirthdaySchema), completeBirthday);
 
 router.get("/auth/oauth/tripwire", (req, res) => {
@@ -1164,13 +1182,7 @@ for (const provider of ["google", "discord"]) {
   router.get(
     `/auth/${provider}/start`,
     prepareMobileTrialOAuth(provider),
-    async (req, res, next) => {
-      if (String(req.query?.intent || "").toLowerCase() === "signup") {
-        try { await assertSignupEligibility(req); }
-        catch (error) { return res.redirect(appendQueryParams(resolveFrontendRedirectTarget(undefined, "/register"), { error: error.status ? error.code : "eligibility_unavailable" })); }
-      }
-      next();
-    },
+    providerSignupStartGate,
     requireStrategy(provider, oauthErrorBase),
     beginOAuth(provider, provider, { scope: OAUTH_SCOPES.login[provider] }),
   );
@@ -1275,13 +1287,7 @@ const appleCallbackHandlers = [
 router.get(
   "/auth/apple/start",
   prepareMobileTrialOAuth("apple"),
-  async (req, res, next) => {
-    if (String(req.query?.intent || "").toLowerCase() === "signup") {
-      try { await assertSignupEligibility(req); }
-      catch (error) { return res.redirect(appendQueryParams(resolveFrontendRedirectTarget(undefined, "/register"), { error: error.status ? error.code : "eligibility_unavailable" })); }
-    }
-    next();
-  },
+  providerSignupStartGate,
   // Registration is not readiness: the token this round trip returns must
   // have somewhere to live before Apple may be offered (contracts/appleReadiness.js).
   requireAppleReady(oauthErrorBase, { appendQueryParams }),

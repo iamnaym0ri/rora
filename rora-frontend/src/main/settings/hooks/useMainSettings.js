@@ -345,8 +345,12 @@ export default function useMainSettings({ user } = {}) {
       initialized.current = true;
       setServerSettings(resolved);
       setDraftSettings(merge.draft);
+      const dirtyAfterLoad = [...computeDirtySections(merge.draft, resolved)];
       setDirtySections(computeDirtySections(merge.draft, resolved));
-      setErrors(collectLocalValidationErrors(merge.draft, [...computeDirtySections(merge.draft, resolved)]));
+      // Release 2.2.16 (owner brief 3): only EDITED sections are checked here. With none edited, the empty list meant
+      // "every section", so a stored value the page's own pattern disliked raised "Some settings were rejected" on
+      // every open of Settings, though nothing was rejected and nothing had changed. Saving still checks what it saves.
+      setErrors(dirtyAfterLoad.length > 0 ? collectLocalValidationErrors(merge.draft, dirtyAfterLoad) : []);
       setMeta(nextMeta);
       setLastSavedAt(nextMeta.updatedAt || null);
 

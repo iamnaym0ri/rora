@@ -32,7 +32,7 @@ import axios from '../axios.jsx';
 import { useAuth } from '../useAuth.js';
 import { appLinkOrigins, isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
 import { mailtoHref, parseInternalDestination } from './urlPolicy.js';
-import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
+import { cancelMobileOAuth, finishMobileOAuth, mobileOAuthBrowserClosed, noteMobileOAuthReturn } from './mobileOAuth.js';
 import { signInOutcomeAction } from './oauthOutcome.js';
 import { currentAttachment, recheckNotificationBinding, syncPush } from './pushController.js';
 import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from './pushTap.js';
@@ -97,7 +97,7 @@ if (isNativeTrial()) {
   document.documentElement.setAttribute('data-rora-platform', Capacitor.getPlatform());
 }
 
-const productLinks = createNativeLinkOwner({ siteOrigin: trialSiteOrigin(), linkOrigins: appLinkOrigins() });
+const productLinks = createNativeLinkOwner({ siteOrigin: trialSiteOrigin(), linkOrigins: appLinkOrigins(), onOAuthReturn: noteMobileOAuthReturn });
 if (isNativeTrial()) {
   productLinks.start(App);
   nativeSessionBoundary.onReset(({ previousAccount, nextAccount }) => productLinks.sessionChanged(previousAccount, nextAccount));
@@ -381,7 +381,9 @@ export default function NativePlatformBridge() {
       if (historyBackAction(window.history.state, window.history.length) === "back") current.current.navigate(-1);
       else void App.minimizeApp();
     }));
-    void add(Browser.addListener('browserFinished', () => { void cancelMobileOAuth(); }));
+    // Release 2.2.16: Android closes the browser ~40 ms BEFORE the return arrives (A16 logcat). A close is a cancel
+    // only if no return follows (mobileOAuth.js, mobileOAuthBrowserClosed).
+    void add(Browser.addListener('browserFinished', () => { mobileOAuthBrowserClosed(); }));
     const online = () => { void recovery.setOnline(true); };
     const offline = () => { void recovery.setOnline(false); };
     window.addEventListener('offline', offline);

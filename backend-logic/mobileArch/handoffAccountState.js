@@ -40,8 +40,9 @@ export function completedExistingLogin(session, { provider, startedAt = 0 } = {}
  */
 export function completedPendingSignup(session, { provider, startedAt = 0 } = {}) {
   const marker = session?.oauthLast;
+  // Release 2.2.16: a login round trip creates the pending signup too (owner rule, provider sign-up).
   return Boolean(!session?.user?.id && !session?.pendingTwoFactor
-    && marker?.bucket === 'pending_signup_created' && marker.intent === 'signup'
+    && marker?.bucket === 'pending_signup_created' && signInIntent(marker.intent)
     && isHandoffProvider(marker.provider)
     && (!provider || marker.provider === provider)
     && Number.isFinite(marker.at) && marker.at >= startedAt);

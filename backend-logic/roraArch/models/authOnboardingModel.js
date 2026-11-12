@@ -48,11 +48,18 @@ export async function createPendingSignup({
   providerEmailVerified = false,
   emailVerified = false,
   name = null,
+  // Release 2.2.16 (migration 52): a provider signup made BEFORE any age decision names the session that may finish
+  // it, and may carry the provider's sealed birthday. Both are omitted entirely otherwise, so every other caller
+  // writes exactly the columns it wrote before.
+  token = null,
+  ownerKey = null,
+  providerBirthDateEnc = null,
 }) {
   const address = normalizeEmail(email);
   const { data, error } = await supabase
     .from("pending_signups")
     .insert({
+      ...(token ? { token } : {}),
       flow,
       email: protectedFieldsMode() === "sealed" ? null : address,
       ...pendingSignupProtectedColumns(address),
@@ -62,6 +69,8 @@ export async function createPendingSignup({
       provider_email_verified: providerEmailVerified,
       email_verified: emailVerified,
       name,
+      ...(ownerKey ? { owner_key: ownerKey } : {}),
+      ...(providerBirthDateEnc ? { provider_birth_date_enc: providerBirthDateEnc } : {}),
     })
     .select()
     .single();

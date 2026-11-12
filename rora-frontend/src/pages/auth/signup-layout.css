@@ -511,6 +511,8 @@
 .signup-page .auth-entry-footer-copy a { color: rgba(255, 78, 190, .94); }
 .signup-page .auth-entry-footer-copy a:hover { color: rgba(255, 143, 219, .95); }
 .signup-page .auth-entry-alert.is-error { color: #ff6b6b; background: transparent; border: 0; padding: 0; }
+.signup-page .auth-entry-alert.is-dismissible { padding-inline-end: 34px; }
+.signup-page .auth-entry-alert.is-dismissible .auth-entry-alert-dismiss { top: -5px; right: -4px; }
 
 @media (max-height: 600px) {
   .signup-page .signup-profile-form:has(.signup-backer[open]) {

@@ -31,8 +31,10 @@ test("a pending signup is recognised only when no account was reached", () => {
 test("the signup marker refuses every wrong field, one at a time", () => {
   const cases = {
     "another bucket": { bucket: "existing_identity_login" },
-    "the login intent": { intent: "login" },
+    // Release 2.2.16 (owner rule, provider sign-up): restated. A LOGIN round trip with a new provider account now
+    // creates the pending signup too, so the login intent is accepted (asserted below); connect and link never are.
     "the connect intent": { intent: "connect" },
+    "the link intent": { intent: "link" },
     "an unknown provider": { provider: "github" },
     "no timestamp": { at: undefined },
     "a non-numeric timestamp": { at: "soon" },
@@ -44,6 +46,11 @@ test("the signup marker refuses every wrong field, one at a time", () => {
       label,
     );
   }
+  assert.equal(
+    completedPendingSignup(freshSignupMarker({ intent: "login" }), { provider: "google", startedAt: 900 }),
+    true,
+    "release 2.2.16: a login round trip that created a pending signup",
+  );
   assert.equal(
     completedPendingSignup(freshSignupMarker(), { provider: "discord", startedAt: 900 }),
     false,
@@ -102,14 +109,18 @@ test("signup attempts travel their own path through the store", { skip: url ? fa
     "an unimplemented intent cannot be started",
   );
 
-  // An attempt may only finish as the outcome its intent asked for.
+  // An attempt may only finish as an outcome its intent allows. Release 2.2.16 (owner rule, provider sign-up):
+  // restated. A login attempt whose provider account is new now finishes as the signup continuation (straight to
+  // profile setup, no second round trip); it still can never finish as a link.
   const login = await start(INTENTS.LOGIN);
   const loginContext = await store.begin(login.id, "google", "browser-session");
   assert.equal(loginContext.intent, INTENTS.LOGIN);
   await assert.rejects(
-    store.complete(loginContext, { outcome: OUTCOMES.SIGNUP, encryptedSignupToken: "sealed" }),
-    "a login attempt cannot be completed as a signup",
+    store.complete(loginContext, { outcome: OUTCOMES.LINK, encryptedLinkProof: "sealed" }),
+    "a login attempt cannot be completed as a link",
   );
+  const loginSignup = await store.complete(loginContext, { outcome: OUTCOMES.SIGNUP, encryptedSignupToken: "sealed" });
+  assert.ok(loginSignup.code, "a login attempt can be completed as a signup (release 2.2.16)");
 
   const signup = await start(INTENTS.SIGNUP);
   const context = await store.begin(signup.id, "google", "browser-session");

@@ -1,5 +1,6 @@
-import { assertSignupEligibility, eligibilityKey, sendEligibilityError } from "./signupEligibilityService.js";
-import { COUNTRY_NOT_AVAILABLE } from "../contracts/signupRegions.js";
+import { assertSignupEligibility, decideProviderBirthday, eligibilityKey, sendEligibilityError, ELIGIBILITY_REVIEW_MESSAGE, providerIdentityRejected } from "./signupEligibilityService.js";
+import { COUNTRY_NOT_AVAILABLE, COUNTRY_NOT_AVAILABLE_MESSAGE, countryGateDecision } from "../contracts/signupRegions.js";
+import { completeProviderBirthday, googleBirthdayEnabled, openProviderBirthday, sealProviderBirthday } from "../contracts/providerSignup.js";
 import { beginRegionConfirmation, signInRegionDecision, signupRegionRefusal } from "./regionGateService.js";
 import * as eligibilityModel from "../models/signupEligibilityModel.js";
 import { validateShownLegal } from "../contracts/legalCatalog.js";
@@ -1094,27 +1095,6 @@ export async function handleOAuthCallback(req, res, profile) {
       }
     }
 
-    if (intent === "login") {
-      setOAuthTripwireSnapshot(req, {
-        trace,
-        provider,
-        intent,
-        bucket: "login_intent_not_linked",
-        matchedBy: "none",
-      });
-      // Release 2.2.15 (owner rule, 12 Nov: "if a user doesn't have an account and they continue with OAuth then it
-      // takes them to create account page"): a provider account no Rora account uses lands on Create account, not
-      // on a sign-in error. Only the provider's NAME travels. The age screen stays first: nothing from the provider
-      // profile is kept and no pending signup exists until the birthday passes, after which Create account runs a
-      // second round trip with the signup intent (the branch below), where the person only confirms the account.
-      return redirectWithSession(req, res, appendQueryParams(resolveFrontendRedirectTarget(undefined, "/register"), {
-        via: provider,
-        reason: "oauth_not_linked",
-        ...(oauthContext.next ? { next: oauthContext.next } : {}),
-        ...makeOAuthDebugParams(oauthContext, "login_intent_not_linked"),
-      }), "login_intent_not_linked");
-    }
-
     // 2b. Someone who is ALREADY signed in has reached the signup branch —
     // usually a stale tab, or a "Continue with X" press from a second window.
     // Minting a pending signup here would offer them a second account, which is
@@ -1156,13 +1136,37 @@ export async function handleOAuthCallback(req, res, profile) {
       }), "waitlist_only_blocked");
     }
 
-    // Never retain new provider-profile records without a completed age screen
-    // (and, PS-GEO-API-905, never from outside the approved countries).
-    try { await assertSignupEligibility(req); }
-    catch (error) {
-      if (error?.code !== COUNTRY_NOT_AVAILABLE) throw error;
+    // Release 2.2.16 (owner rule, 12 Nov: "Continue with Google/Apple/Discord" for someone with no account means they
+    // want to sign up with it): a login AND a signup round trip with an unlinked identity (and no email match, above)
+    // create the pending signup straight from the provider and go to profile setup. No Register landing, no second
+    // round trip. The age check moves to profile setup for this path (oauthPendingSignupStatus/oauthCompleteProfile):
+    // from the provider's birthday when it gave a complete one, else from the one entered there. The country gate,
+    // the waitlist (above) and any live under-age rejection (of this session, or of this provider account) still
+    // refuse BEFORE anything is kept.
+    if (!countryGateDecision(req).allowed) {
       return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: COUNTRY_NOT_AVAILABLE }), COUNTRY_NOT_AVAILABLE);
     }
+    const sessionKey = eligibilityKey(req);
+    const sessionDecision = await eligibilityModel.readDecision(sessionKey);
+    // A round trip that carried no intent at all is not a sign-up request: as before, it only continues for a session
+    // that already passed the birthday screen (it ends as the generic failure otherwise, as it always did).
+    if (!["login", "signup"].includes(intent) && sessionDecision?.state !== "eligible") {
+      throw Object.assign(new Error("OAuth round trip without a sign-in intent"), { code: "eligibility_required" });
+    }
+    if (sessionDecision?.state === "rejected" || await providerIdentityRejected(provider, providerUserId)) {
+      setOAuthTripwireSnapshot(req, { trace, provider, intent, bucket: "eligibility_rejected", matchedBy: "none" });
+      return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: "eligibility_review_required" }), "eligibility_review_required");
+    }
+    // A session that already passed the birthday screen (an older client screens first, and so does the app before
+    // 2.2.16) keeps the 2.2.15 binding: the pending signup belongs to that decision, exactly as before.
+    const screened = sessionDecision?.state === "eligible";
+    const token = crypto.randomUUID();
+    // The provider's birthday is kept only from Google while the operator switch is on, only when it is complete,
+    // only on this new path, and only sealed to this row.
+    const providerBirthDate = screened || provider !== "google" || !googleBirthdayEnabled() ? null : completeProviderBirthday(profile.birthday);
+    let providerBirthDateEnc = null;
+    try { providerBirthDateEnc = providerBirthDate ? sealProviderBirthday(token, providerBirthDate) : null; }
+    catch (error) { logger.warn({ code: error?.code, context: "authOnboarding.providerBirthday" }, "Provider birthday could not be sealed; profile setup asks for it"); }
     const pending = await authModel.createPendingSignup({
       flow: "oauth",
       email: email || `${providerUserId}@${provider}.oauth`,
@@ -1171,9 +1175,11 @@ export async function handleOAuthCallback(req, res, profile) {
       providerEmailVerified: !!emailVerified,
       emailVerified: !!emailVerified,
       name: name || null,
+      token,
+      ...(screened ? {} : { ownerKey: sessionKey, providerBirthDateEnc }),
     });
 
-    if (!await eligibilityModel.bindPending(eligibilityKey(req), pending.token)) {
+    if (screened && !await eligibilityModel.bindPending(sessionKey, pending.token)) {
       await authModel.deletePendingSignup(pending.token);
       return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: "eligibility_review_required" }), "eligibility_review_required");
     }
@@ -1213,11 +1219,80 @@ export async function handleOAuthCallback(req, res, profile) {
   }
 }
 
+// ─── Release 2.2.16: provider sign-up, the age check at profile setup ─────────────────────────────────────────────
+const SIGNUP_TOKEN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const httpFail = (status, code, message) => Object.assign(new Error(message), { status, code });
+
+/**
+ * The provider signup this session may finish, created before any age decision (the owner path, migration 52), or
+ * null for every other pending signup (email, and provider signups bound to a screened decision as before 2.2.16),
+ * which keep their unchanged checks. Refuses: another session's signup, an expired one, the country gate, and a live
+ * under-age rejection of this session or of this provider account (the row is deleted then).
+ */
+async function ownedProviderSignup(req, token) {
+  if (!SIGNUP_TOKEN.test(String(token || ""))) return null;
+  const pending = await authModel.getPendingSignup(token);
+  if (!pending || pending.flow !== "oauth" || !pending.owner_key) return null;
+  if (!countryGateDecision(req).allowed) throw Object.assign(httpFail(403, COUNTRY_NOT_AVAILABLE, COUNTRY_NOT_AVAILABLE_MESSAGE), { ok: false });
+  if (new Date(pending.expires_at) < new Date()) throw httpFail(410, "token_expired", "Signup session has expired.");
+  const key = eligibilityKey(req);
+  if (pending.owner_key !== key) throw httpFail(403, "eligibility_session_required", "Return to the browser where you began registration.");
+  const decision = await eligibilityModel.readDecision(key);
+  if (decision?.state === "rejected" || await providerIdentityRejected(pending.provider, pending.provider_user_id)) {
+    await authModel.deletePendingSignup(token);
+    throw httpFail(403, "eligibility_review_required", ELIGIBILITY_REVIEW_MESSAGE);
+  }
+  let providerBirthDate = null;
+  try { providerBirthDate = openProviderBirthday(token, pending.provider_birth_date_enc); }
+  catch (error) { logger.warn({ code: error?.code, context: "authOnboarding.providerBirthday" }, "Provider birthday could not be opened; profile setup asks for it"); }
+  return { pending, providerBirthDate };
+}
+
+/**
+ * POST /rora/main/auth/oauth/pending-signup  Body: { signupToken }
+ * Profile setup asks whether it still needs a birthday. The answer is `{ birthdayNeeded }` and nothing else: the
+ * provider's birthday never leaves the server. When the provider supplied a complete one, the age decision is made
+ * HERE, before the person types anything: under the minimum age the signup and every provider field are deleted at
+ * once and the ordinary refusal comes back.
+ */
+export async function oauthPendingSignupStatus(req, res) {
+  res.set("Cache-Control", "no-store");
+  try {
+    const token = req.body?.signupToken;
+    const owned = await ownedProviderSignup(req, token);
+    if (!owned) {
+      // Every other signup keeps its 2.2.15 profile setup, which collects the birthday on the page.
+      const pending = SIGNUP_TOKEN.test(String(token || "")) ? await authModel.getPendingSignup(token) : null;
+      if (!pending || pending.flow !== "oauth") return res.status(404).json({ code: "token_not_found", message: "OAuth signup session not found." });
+      if (new Date(pending.expires_at) < new Date()) return res.status(410).json({ code: "token_expired", message: "Signup session has expired." });
+      return res.json({ birthdayNeeded: true });
+    }
+    if (owned.providerBirthDate && await decideProviderBirthday(req, token, owned.providerBirthDate)) return res.json({ birthdayNeeded: false });
+    return res.json({ birthdayNeeded: true });
+  } catch (error) { return sendEligibilityError(error, res); }
+}
+
 /**
  * POST /rora/main/auth/oauth/complete-profile
- * Body: { signupToken, username, name?, birthDate, acceptedTerms, acceptedPrivacy }
+ * Body: { signupToken, username, name?, birthDate?, acceptedTerms, acceptedPrivacy }
+ *
+ * Release 2.2.16: `birthDate` is required unless the pending signup carries the provider's complete birthday. For a
+ * provider signup created before any age decision, the age decision is made here first (decideProviderBirthday),
+ * and the request then continues through the same checks as every other completion.
  */
 export async function oauthCompleteProfile(req, res) {
+  try {
+    const owned = await ownedProviderSignup(req, req.body?.signupToken);
+    if (owned) {
+      const birthDate = owned.providerBirthDate || req.body?.birthDate;
+      if (!await decideProviderBirthday(req, req.body.signupToken, birthDate)) {
+        const invalid = validateBirthDate(birthDate);
+        return res.status(400).json({ code: invalid.code, message: invalid.message });
+      }
+      // The provider's birthday stands in for one the person never typed; one they typed is left as it was.
+      if (owned.providerBirthDate) req.body = { ...req.body, birthDate: owned.providerBirthDate };
+    }
+  } catch (error) { return sendEligibilityError(error, res); }
   try { await assertSignupEligibility(req, { token: req.body?.signupToken }); }
   catch (error) { return sendEligibilityError(error, res); }
   const { signupToken, username, name, birthDate, backerKey, acceptedTerms, acceptedPrivacy, next } = req.body;

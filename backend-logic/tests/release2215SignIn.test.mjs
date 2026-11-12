@@ -54,7 +54,7 @@ const f = vi.hoisted(() => ({
     "getActiveVerificationCode", "incrementAndGetVerification", "consumeVerificationCode",
     "createPendingSignup", "deletePendingSignup"].map((k) => [k, vi.fn()])),
   settings: vi.fn(), moderation: vi.fn(), lifecycle: vi.fn(), mail: vi.fn(), compare: vi.fn(), waitlist: vi.fn(),
-  eligibility: vi.fn(), decisions: new Map(), bound: [],
+  eligibility: vi.fn(), decisions: new Map(), bound: [], pendingRows: new Map(),
   log: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 vi.mock("../roraArch/models/identityModel.js", () => f.identity);
@@ -70,11 +70,17 @@ vi.mock("../roraArch/services/signupEligibilityService.js", () => ({
   assertSignupEligibility: f.eligibility,
   eligibilityKey: (req) => crypto.createHash("sha256").update(`eligibility:${req.sessionID}`).digest("hex"),
   sendEligibilityError: vi.fn(),
+  // Release 2.2.16 exports (the provider sign-up path); exercised for real in release2216ProviderSignup.test.mjs.
+  decideProviderBirthday: vi.fn(), providerIdentityRejected: async () => false, ELIGIBILITY_REVIEW_MESSAGE: "review",
 }));
 vi.mock("../roraArch/models/signupEligibilityModel.js", () => ({
   readDecision: async (key) => f.decisions.get(key) || null,
   recordDecision: async (key, birthHash) => { const d = { state: "eligible", birth_hash: birthHash }; f.decisions.set(key, d); return d; },
   bindPending: async (key, token) => { f.bound.push({ key, token }); return true; },
+  // Release 2.2.16 (migration 52): the pending signup's owning session, read and moved by the app handoff.
+  readPendingSignupOwner: async (token) => f.pendingRows.get(token) || null,
+  movePendingSignupOwner: async (token, key) => { const row = f.pendingRows.get(token); if (!row?.owner_key) return false; row.owner_key = key; return true; },
+  deleteOwnedProviderSignups: async () => [],
 }));
 vi.mock("../roraArch/contracts/usernameReservation.js", () => ({ isWaitlistOnly: f.waitlist }));
 vi.mock("../shared/mediaUpload.js", () => ({ uploadToBucket: vi.fn() }));
@@ -114,7 +120,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   for (const k of Object.keys(PROD)) { saved[k] = process.env[k]; process.env[k] = PROD[k]; }
   redisFault.error = null;
-  f.decisions.clear(); f.bound.length = 0;
+  f.decisions.clear(); f.bound.length = 0; f.pendingRows.clear();
   f.identity.findUserByIdentifier.mockImplementation(async (id) => (String(id) === String(USER.id) || String(id).toLowerCase() === USER.email ? { ...USER } : null));
   f.identity.findUserByEmail.mockImplementation(async (email) => (email === USER.email ? { ...USER } : null));
   f.identity.findUserProfile.mockResolvedValue({});
@@ -125,7 +131,11 @@ beforeEach(() => {
   f.auth.listOAuthProviders.mockResolvedValue(["discord", "apple"]);
   f.auth.createOAuthIdentity.mockResolvedValue({});
   f.auth.incrementAndGetVerification.mockResolvedValue({ attempts: 1, max_attempts: 8 });
-  f.auth.createPendingSignup.mockResolvedValue({ token: crypto.randomUUID() });
+  f.auth.createPendingSignup.mockImplementation(async (row) => {
+    const t = row.token || crypto.randomUUID();
+    f.pendingRows.set(t, { flow: row.flow, owner_key: row.ownerKey || null });
+    return { token: t };
+  });
   f.settings.mockResolvedValue({ settings: { account: { twoFactorEnabled: false } } });
   f.compare.mockImplementation(async (password) => password === "correct");
   f.moderation.mockResolvedValue({ data: null });
@@ -274,31 +284,38 @@ describe("C: the Google link on 12 Nov (lost update of the app session)", () => 
 });
 
 describe("3: a provider account no Rora account uses lands on Create account", () => {
-  test("web: the login callback redirects to Register with the provider and the reason, and keeps nothing", async () => {
+  // Release 2.2.16 (owner rule, 12 Nov: provider sign-up straight to profile setup): RESTATED. The 2.2.15 Register
+  // landing (then the same provider again) is gone: a login round trip with a new provider account creates the pending
+  // signup at once, owned by this session, and goes to profile setup, where the age check now happens.
+  test("web: the login callback goes straight to profile setup with a pending signup owned by this session", async () => {
     const res = { redirect: vi.fn(), set() { return this; } };
-    const req = { query: { intent: "login" }, headers: {}, ip: "127.0.0.1", session: { save: (cb) => cb() } };
+    const req = { query: { intent: "login" }, headers: {}, ip: "127.0.0.1", sessionID: "browser-session", session: { save: (cb) => cb() } };
     await handleOAuthCallback(req, res, NEW_GOOGLE);
     const target = new URL(res.redirect.mock.calls[0][0]);
-    expect(target.pathname).toBe("/register");
-    expect(Object.fromEntries(target.searchParams)).toEqual({ via: "google", reason: "oauth_not_linked" });
-    // The age screen stays first: no pending signup, no eligibility use, no provider profile in the session.
-    expect(f.auth.createPendingSignup).not.toHaveBeenCalled();
-    expect(f.eligibility).not.toHaveBeenCalled();
+    expect(target.pathname).toBe("/register/complete");
+    expect(target.searchParams.get("via")).toBe("google");
+    expect(target.searchParams.get("reason")).toBeNull();
+    expect(f.auth.createPendingSignup).toHaveBeenCalledOnce();
+    expect(f.auth.createPendingSignup.mock.calls[0][0].ownerKey).toMatch(/^[a-f0-9]{64}$/);
+    // Nothing from the provider profile is kept in the session; no account and no session user.
     expect(JSON.stringify(req.session)).not.toMatch(/google-new|nobody@example\.test|New Person/);
+    expect(req.session.user).toBeUndefined();
     // A share's next path still travels.
     const res2 = { redirect: vi.fn() };
-    await handleOAuthCallback({ query: { intent: "login", next: "/s/abc" }, headers: {}, session: { save: (cb) => cb() } }, res2, NEW_GOOGLE);
+    await handleOAuthCallback({ query: { intent: "login", next: "/s/abc" }, headers: {}, sessionID: "browser-session-2", session: { save: (cb) => cb() } }, res2, NEW_GOOGLE);
     expect(new URL(res2.redirect.mock.calls[0][0]).searchParams.get("next")).toBe("/s/abc");
   });
 
-  test("app: the browser leg returns the step error with reason=oauth_not_linked (and nothing redeemable)", async () => {
+  test("app: a login round trip with a new provider account redeems as the signup continuation (no second round trip)", async () => {
     const app = buildApp();
     const appAgent = request.agent(app);
     const attempt = await createAttempt(appAgent, { provider: "google", intent: "login" });
     const leg = await browserLeg(app, attempt, NEW_GOOGLE);
-    expect(leg).toMatchObject({ code: null, error: "mobile_browser_step_required", reason: "oauth_not_linked" });
-    expect(leg.keys.sort()).toEqual(["attempt", "error", "reason", "state"]);
-    expect(f.auth.createPendingSignup).not.toHaveBeenCalled();
+    expect(leg.error).toBeNull();
+    expect(leg.keys.sort()).toEqual(["attempt", "code", "state"]);
+    const redeemed = await redeem(appAgent, attempt, leg.code);
+    expect(redeemed.body).toMatchObject({ outcome: "signup_continuation", provider: "google" });
+    expect((await appAgent.get("/test/who")).body.user).toBeNull();
   });
 
   test("app: every other stop carries the web's own code, from the fixed list only", async () => {
@@ -393,19 +410,20 @@ describe("5: Register → a provider that is already linked signs the person in 
     const redeemed = await redeem(appAgent, attempt, leg.code);
     expect(redeemed.body).toMatchObject({ outcome: "signup_continuation", provider: "google" });
     expect((await appAgent.get("/test/who")).body.user).toBeNull();
-    // A login attempt can still never settle as a signup, nor a link as a sign-in (the store's intent table).
-    const login = await createAttempt(appAgent, { provider: "google", intent: "login" });
-    expect((await browserLeg(app, login, NEW_GOOGLE)).code).toBeNull();
+    // Release 2.2.16: restated. A screened signup keeps the screened binding (bound to this app's decision).
+    expect(f.bound.length).toBeGreaterThan(0);
   });
 });
 
 describe("compatibility: the 2.2.14 app (no handoff version) keeps exactly the returns it understands", () => {
   test("a stop is the bare step error (no reason field its parser would reject); an email match is a stop too", async () => {
     const app = buildApp();
+    // Release 2.2.16 (owner rule, provider sign-up): RESTATED. A new provider account on a login round trip is no
+    // longer a stop: it is the signup continuation, which the 2.2.14 app has understood since 2.2.13b (it opens
+    // profile setup, whose own birthday step it still shows).
     const old = await createAttempt(request.agent(app), { provider: "google", intent: "login", version: 0 });
     const leg = await browserLeg(app, old, NEW_GOOGLE);
-    expect(leg.keys.sort()).toEqual(["attempt", "error", "state"]);
-    expect(leg.error).toBe("mobile_browser_step_required");
+    expect(leg.keys.sort()).toEqual(["attempt", "code", "state"]);
     const old2 = await createAttempt(request.agent(app), { provider: "google", intent: "login", version: 0 });
     const leg2 = await browserLeg(app, old2, MATCHING_GOOGLE);
     expect(leg2.keys.sort()).toEqual(["attempt", "error", "state"]);

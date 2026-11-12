@@ -19,6 +19,7 @@ import {
   buildDiscordConnectorSnapshot,
 } from "../contracts/oauthContracts.js";
 import { logger } from "../../shared/logger.js";
+import { googleBirthdayEnabled, GOOGLE_BIRTHDAY_SCOPE } from "../contracts/providerSignup.js";
 
 // Passport serialize/deserialize stubs (we don't use passport sessions)
 passport.serializeUser((user, done) => done(null, user));
@@ -61,6 +62,44 @@ async function fetchDiscordConnections(accessToken) {
 
 // ─── Google Strategy ─────────────────────────────────────────────────
 
+/** How long we will wait on Google's People API before profile setup simply asks for the birthday. */
+const GOOGLE_BIRTHDAY_TIMEOUT_MS = 4000;
+
+/**
+ * Release 2.2.16 (owner brief, provider sign-up): the birthday from Google's People API, used only to skip the
+ * birthday selector at profile setup. Never logged. The ACCOUNT birthday (the one Google holds for the account's age)
+ * is preferred over a profile birthday; only the date parts are returned, and the caller keeps them only when they
+ * are complete (day, month AND year: contracts/providerSignup.completeProviderBirthday). Any failure is "no birthday":
+ * a sign-in or sign-up must never fail over it, the person enters the birthday instead.
+ */
+async function fetchGoogleBirthday(accessToken) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), GOOGLE_BIRTHDAY_TIMEOUT_MS);
+  try {
+    const res = await fetch("https://people.googleapis.com/v1/people/me?personFields=birthdays", {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      logger.warn({ status: res.status, context: "google.birthday" }, "Could not read the Google birthday");
+      return null;
+    }
+    const body = await res.json();
+    const birthdays = Array.isArray(body?.birthdays) ? body.birthdays.filter((b) => b && typeof b.date === "object") : [];
+    const chosen = birthdays.find((b) => b.metadata?.source?.type === "ACCOUNT")
+      || birthdays.find((b) => b.metadata?.primary === true)
+      || birthdays[0];
+    if (!chosen) return null;
+    const { year, month, day } = chosen.date;
+    return { year, month, day };
+  } catch (err) {
+    logger.warn({ errorClass: err?.name || "Error", context: "google.birthday" }, "Google birthday request failed");
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
   passport.use(
     new GoogleStrategy(
@@ -77,9 +116,16 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
         // someone else's session.
         state: true,
       },
-      (accessToken, refreshToken, profile, done) => {
+      // Five arguments, so passport-oauth2 hands us `params` (the token response, with the scope Google ACTUALLY
+      // granted). Release 2.2.16: the birthday is read only when the operator switch is on AND the person granted it.
+      async (accessToken, refreshToken, params, profile, done) => {
         try {
           const normalized = extractGoogleProfile(profile);
+          const granted = String(params?.scope || "").split(/\s+/);
+          if (googleBirthdayEnabled() && granted.includes(GOOGLE_BIRTHDAY_SCOPE)) {
+            const birthday = await fetchGoogleBirthday(accessToken);
+            if (birthday) normalized.birthday = birthday;
+          }
           return done(null, normalized);
         } catch (err) {
           return done(err);

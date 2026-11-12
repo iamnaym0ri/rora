@@ -2,7 +2,10 @@ import { createLinkDeliveryGuard, isBrowserShare } from './linkDelivery.js';
 
 // One owner per web document. A bridge remount is not another OS tap and the
 // launch URL is a snapshot, not a consumable native queue. Nothing is persisted.
-export function createNativeLinkOwner({ siteOrigin, linkOrigins = [], now = Date.now, token = () => crypto.randomUUID(), timeoutMs = 20000 } = {}) {
+// `onOAuthReturn` (release 2.2.16): told the moment a provider return is received, before it waits in the queue for
+// the bridge, so Android's browser-closed signal (which arrives ~40 ms earlier) never cancels an attempt whose
+// return is already here.
+export function createNativeLinkOwner({ siteOrigin, linkOrigins = [], now = Date.now, token = () => crypto.randomUUID(), timeoutMs = 20000, onOAuthReturn = null } = {}) {
   const accept = createLinkDeliveryGuard({ siteOrigin, linkOrigins, now });
   const observers = new Set(), events = new Set(), queue = [];
   let started = false, timer, snapshot = { bootstrapping: true, pending: null };
@@ -17,6 +20,7 @@ export function createNativeLinkOwner({ siteOrigin, linkOrigins = [], now = Date
     if (source === 'event') { if (events.size >= 20) events.delete(events.values().next().value); events.add(url); }
     const delivery = accept(url);
     if (!delivery) return;
+    if (delivery.kind === 'oauth') { try { onOAuthReturn?.(delivery.value); } catch { /* the queue still delivers it */ } }
     const match = delivery.path && !isBrowserShare(delivery.path, siteOrigin) && /^\/s\/(post|verse-post|verse|profile)\/([^/?#]+)/.exec(delivery.path);
     const route = delivery.path && new URL(delivery.path, siteOrigin);
     const feedPost = route && /^\/main\/feed\/?$/.test(route.pathname) && route.searchParams.get('post');

@@ -14,8 +14,9 @@
 // legal pages render only the bundled notices, so showing this one on a page needs an owner-approved client change
 // (see docs/reports/photodna-switch-on-2026-11-11.md, Part 2).
 //
-// After 2 December: it lists r11 as well, the Privacy Policy in force from then (r11 does not name Microsoft), so it
-// stays served with r11 for as long as PhotoDNA is configured, until a later version includes a provider line.
+// After 2 December: it lists r12 as well (release 2.2.16; r12 superseded r11 as the upcoming version with the same
+// effective date), the Privacy Policy in force from then (neither names Microsoft), so it stays served with it for as
+// long as PhotoDNA is configured, until a later version includes a provider line.
 import crypto from "node:crypto";
 import { photoDnaConfig } from "./matchers/photoDna.js";
 
@@ -30,7 +31,8 @@ export const PHOTODNA_NOTICE = Object.freeze({
   kind: "privacy",
   appliesTo: Object.freeze([
     "privacy:2026-09-05:067c5d437baa43d7", // the policy in force until 2 December 2026
-    "privacy:2026-11-10.r11:d28d9ff3fd6170fe", // the policy in force from 2 December 2026
+    "privacy:2026-11-10.r11:d28d9ff3fd6170fe", // the upcoming policy until release 2.2.16 superseded it
+    "privacy:2026-11-12.r12:f93cf4653bf70133", // the policy in force from 2 December 2026 (release 2.2.16, owner-approved)
   ]),
   title: "PhotoDNA",
   paragraphs: PARAGRAPHS,

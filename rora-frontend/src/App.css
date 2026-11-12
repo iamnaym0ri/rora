@@ -518,6 +518,36 @@ p {
   color: var(--rora-hue-ffe5c2-a95);
 }
 
+/* Release 2.2.16 (owner brief 4): sign-in and sign-up banners can be closed (pages/auth/AuthAlert.jsx). */
+.auth-entry-alert.is-dismissible {
+  position: relative;
+  padding-inline-end: 36px;
+}
+
+.auth-entry-alert-dismiss {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  opacity: .78;
+  cursor: pointer;
+}
+
+.auth-entry-alert-dismiss:hover,
+.auth-entry-alert-dismiss:focus-visible {
+  opacity: 1;
+  background: var(--rora-ink-a14);
+}
+
 .auth-entry-form {
   width: 100%;
   display: grid;

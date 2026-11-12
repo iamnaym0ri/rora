@@ -1,6 +1,9 @@
 export const STORED_ONLY_POLICY = "hide";
 export const MAIN_SETTINGS_SCHEMA_VERSION = 3;
-export const VERSE_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Release 2.2.16 (owner brief 3, the stray "favourite Verses" banner): the keys the server itself stores include the
+// underscored archetype keys a self-made Verse is favourited under from the Verse Hub (for example `chat_community`).
+// The hyphen-only pattern rejected them, so Settings reported "Some settings were rejected" for a value nobody typed.
+export const VERSE_KEY_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 
 const SECTION_DEFINITIONS = [
   {
@@ -821,7 +824,7 @@ export function validateFieldValue(field, value) {
     if (field.itemPattern) {
       const invalid = normalized.find((entry) => !field.itemPattern.test(String(entry || "")));
       if (invalid) {
-        return `${field.label} uses lowercase verse keys (letters, numbers, hyphens).`;
+        return `${field.label} uses lowercase verse keys (letters, numbers, hyphens, underscores).`;
       }
     }
     if (field.maxItems && normalized.length > field.maxItems) {
