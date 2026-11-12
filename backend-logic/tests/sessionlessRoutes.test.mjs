@@ -36,9 +36,9 @@ function harness() {
   return { app, store, calls };
 }
 
-async function signedInCookie(store) {
+async function signedInCookie(store, activityAgeMs = 5_000) {
   const sid = "synthetic-sid-0123456789";
-  await new Promise((resolve, reject) => store.set(sid, { cookie: { maxAge: 60_000, originalMaxAge: 60_000 }, user: { id: 30 }, lastActivity: Date.now() - 5_000 }, (e) => (e ? reject(e) : resolve())));
+  await new Promise((resolve, reject) => store.set(sid, { cookie: { maxAge: 60_000, originalMaxAge: 60_000 }, user: { id: 30 }, lastActivity: Date.now() - activityAgeMs }, (e) => (e ? reject(e) : resolve())));
   return `connect.sid=${encodeURIComponent(`s:${cookieSignature.sign(sid, SECRET)}`)}`;
 }
 
@@ -63,13 +63,22 @@ test("a display request carrying the session cookie never reads, extends or re-s
   assert.deepEqual(calls, { get: 0, set: 0, touch: 0 }, "the store was never consulted");
 });
 
-test("every other route keeps the session as before", async () => {
+test("every other route keeps the session alive as before (release 2.2.15: rewritten only when the recorded activity is over a minute old)", async () => {
   const { app, store, calls } = harness();
   const cookie = await signedInCookie(store);
   calls.get = calls.set = calls.touch = 0;
-  const response = await request(app).get("/rora/main/push/badge").set("Cookie", cookie);
+  let response = await request(app).get("/rora/main/push/badge").set("Cookie", cookie);
   assert.equal(response.body.user, 30);
   assert.equal(calls.get, 1);
-  assert.equal(calls.set, 1, "sessionTimeout's lastActivity stamp is saved as before");
+  // Release 2.2.15 (root cause C): activity recorded 5 s ago is not re-recorded, so the session is NOT rewritten
+  // (a rewrite here is what erased fields other requests had saved); the stored expiry is refreshed instead.
+  assert.equal(calls.set, 0, "no rewrite within a minute of the recorded activity");
+  assert.equal(calls.touch, 1, "the stored expiry is refreshed (touch)");
   assert.equal(response.headers["set-cookie"].some((c) => c.startsWith("connect.sid=")), true, "rolling cookie as before");
+  // Activity older than a minute is stamped and saved, as before.
+  const stale = await signedInCookie(store, 120_000);
+  calls.get = calls.set = calls.touch = 0;
+  response = await request(app).get("/rora/main/push/badge").set("Cookie", stale);
+  assert.equal(response.body.user, 30);
+  assert.equal(calls.set, 1, "sessionTimeout's lastActivity stamp is saved (at most once a minute)");
 });
