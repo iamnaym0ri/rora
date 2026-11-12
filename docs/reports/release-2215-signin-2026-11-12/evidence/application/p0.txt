@@ -1,0 +1,4 @@
+ci ok True f4837f36 10 jobs
+triggers 1 active [('c4e06c87-5858-47af-9199-384c570f63bf', '9e707361')] fingerprint ['apiVariablesFingerprint']
+{"at":"2026-11-12T03:42:15.838Z","names":{"RORA_MOBILE_HANDOFF_ENABLED":true,"RORA_MOBILE_HANDOFF_API_ORIGIN":true,"RORA_MOBILE_TRIAL_ENABLED":false}}
+{"at":"2026-11-12T03:42:16.505Z","csrf":200,"results":[{"path":"/rora/main/mobile-trial/cancel","status":400,"code":"mobile_attempt_invalid"},{"path":"/rora/main/mobile-trial/push-proof/remove","status":404,"code":null}]}

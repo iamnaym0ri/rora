@@ -1,0 +1,24 @@
+{
+ "apiVariablesFingerprint": "64a7b117e1b81e53",
+ "automaticApiTriggers": 1,
+ "api": {
+  "latest": {
+   "id": "f48c86ec-f836-456d-a3de-abc4eb3b7699",
+   "status": "SUCCESS",
+   "sha": "f4837f3654a9609fab865b2a9b4a72f44841caa7",
+   "repo": "iamnaym0ri/rora",
+   "branch": "prod-pin",
+   "createdAt": "2026-11-12T03:42:47.941Z"
+  },
+  "active": [
+   {
+    "id": "f48c86ec-f836-456d-a3de-abc4eb3b7699",
+    "status": "SUCCESS",
+    "sha": "f4837f3654a9609fab865b2a9b4a72f44841caa7",
+    "repo": "iamnaym0ri/rora",
+    "branch": "prod-pin",
+    "createdAt": "2026-11-12T03:42:47.941Z"
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+BEGIN
+DO
+ROLLBACK
+NOTICE:  migration_51_verify_catalog_passed
+BEGIN
+SET
+NOTICE:  migration_51_verify_runtime_passed
+DO
+ROLLBACK

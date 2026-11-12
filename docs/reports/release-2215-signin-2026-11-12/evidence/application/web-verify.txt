@@ -1,0 +1,98 @@
+{
+ "at": "2026-11-12T04:04:44.711Z",
+ "sha": "f4837f3654a9609fab865b2a9b4a72f44841caa7",
+ "deploymentId": "dpl_FnVwf951RHR5Aobe7vX6cESErm6X",
+ "state": "READY",
+ "environmentUnchanged": true,
+ "hosts": [
+  {
+   "host": "rorasocial.com",
+   "status": 200,
+   "entry": "/assets/index-hfpZ7_Jm.js",
+   "deploymentId": "dpl_FnVwf951RHR5Aobe7vX6cESErm6X"
+  },
+  {
+   "host": "www.rorasocial.com",
+   "status": 200,
+   "entry": "/assets/index-hfpZ7_Jm.js",
+   "deploymentId": "dpl_FnVwf951RHR5Aobe7vX6cESErm6X"
+  },
+  {
+   "host": "app.rorasocial.com",
+   "status": 200,
+   "entry": "/assets/index-hfpZ7_Jm.js",
+   "deploymentId": "dpl_FnVwf951RHR5Aobe7vX6cESErm6X"
+  }
+ ],
+ "associations": [
+  {
+   "host": "rorasocial.com",
+   "file": "apple-app-site-association",
+   "status": 200,
+   "unchanged": true
+  },
+  {
+   "host": "rorasocial.com",
+   "file": "assetlinks.json",
+   "status": 200,
+   "unchanged": true
+  },
+  {
+   "host": "www.rorasocial.com",
+   "file": "apple-app-site-association",
+   "status": 200,
+   "unchanged": true
+  },
+  {
+   "host": "www.rorasocial.com",
+   "file": "assetlinks.json",
+   "status": 200,
+   "unchanged": true
+  },
+  {
+   "host": "app.rorasocial.com",
+   "file": "apple-app-site-association",
+   "status": 200,
+   "unchanged": true
+  },
+  {
+   "host": "app.rorasocial.com",
+   "file": "assetlinks.json",
+   "status": 200,
+   "unchanged": true
+  }
+ ],
+ "pages": [
+  {
+   "route": "/main/feed",
+   "status": 200
+  },
+  {
+   "route": "/main/verses",
+   "status": 200
+  },
+  {
+   "route": "/privacy",
+   "status": 200
+  },
+  {
+   "route": "/terms",
+   "status": 200
+  },
+  {
+   "route": "/legal/upcoming",
+   "status": 200
+  },
+  {
+   "route": "/login",
+   "status": 200
+  }
+ ],
+ "markers": {
+  "registerLanding": true,
+  "reasonList": true,
+  "settledSignal": true,
+  "disconnectOwnsOutcome": true,
+  "sloganStill": true
+ }
+}

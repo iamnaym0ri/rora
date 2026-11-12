@@ -13,8 +13,8 @@ Owner brief: "Lets do a 2.2.15 fix that addresses all of these new problems." Th
 | Pushed | `main` = `1c941673` (fast-forward from `5ea3dced`; the pre-push hook re-ran freeze check and gate: PASS); tag `release/2.2.15` → `f4837f36`. `prod-pin` unchanged (R″). The push deployed nothing (API still `c4e06c87`, Vercel production still `dpl_CZgL82KV`) |
 | Phone freeze | `phone:freeze-check` PASS and `phone:freeze-gate` PASS against `release/2.2.15` (app 152 files `0d15d40c3b7c2b82`; web-phone 192 files `f1a36178fcddf0ef`; native shells and locked dependencies unchanged) |
 | Legal | integrity PASS (357 bindings; 6 re-recorded, listed below for legal review) |
-| Migration | 51 (Apple disconnect). Written and proven; **not applied** (auth semantics: owner approval in the grant) |
-| Deployed | **Nothing.** API, migration and website wait for the grant below. No new variables. |
+| Migration | 51 (Apple disconnect): applied 03:42:34Z with the owner's approval; verify passed |
+| Deployed | **Applied 12 Nov 03:42–04:08Z** (receipt below): migration 51, API `f48c86ec` on R, prod-pin = R, website `dpl_FnVwf951RHR5Aobe7vX6cESErm6X`. No variables changed. |
 
 ## 1. What the logs and the catalog show (classes and codes only)
 
@@ -204,7 +204,7 @@ Pre-existing and unrelated, identical on R″, and not in CI:
    - **Railway:** only the API has a trigger, and it is `prod-pin` (`evidence/railway-triggers.jsonl`).
    - **Vercel:** `vercel.json` `git.deploymentEnabled: false`, and none of 2.2.14's main pushes created a deployment (`evidence/vercel-auto-deploy.txt`).
 
-## 6. The grant (for the owner; nothing here has run)
+## 6. The grant (for the owner; applied 12 Nov, see the receipt below)
 
 Orchestration from rora-Server as before, with the owner present. The only SQL is migration 51, on rora-data-vps inside the DB container. There is no production credential file on rora-Server, and the photodna-runtime objects are never touched.
 
@@ -252,8 +252,56 @@ Orchestration from rora-Server as before, with the owner present. The only SQL i
 
 If anything fails, the API log now says which guard refused (`Mobile handoff refused` `check=…`), which is enough for me to find it without ids.
 
+## Application receipt (owner: "i approve, procceed"; 12 Nov 03:42–04:08Z)
+
+All four grant steps ran, in order. Evidence: `release-2215-signin-2026-11-12/evidence/application/`.
+
+**P0 (03:42Z).**
+- CI 10/10 on `f4837f36`.
+- 1 trigger; active `c4e06c87` on R″; fingerprint `64a7b117e1b81e53`.
+- Handoff variables true, trial flag false; probe cancel 400 / push-proof 404.
+- Website production `dpl_CZgL82KVnSjYMSnLJKHDEvDfKbmg` on all three hosts.
+- Live disconnect function still `('google','discord')`.
+
+**1. Migration 51 (owner-approved).**
+- Applied 03:42:34Z on rora-data-vps inside `supabase-db`: `CREATE FUNCTION`, `REVOKE`, `GRANT`, `COMMIT`.
+- Verify: `migration_51_verify_catalog_passed` and `migration_51_verify_runtime_passed` (the call as `service_role`, rolled back).
+- File hashes in `m51-hashes.txt`.
+
+**2. API.**
+- `rel.mjs deploy` passed its preconditions and triggered `f48c86ec` at 03:42:48Z.
+- Its watch lost the Railway CLI login at 03:44:41Z (the known token expiry). The deployment was followed with `rel.mjs dep` after `railway whoami`, never re-triggered, and reached **SUCCESS at 04:02:04Z**.
+- The checks the watch would have made, made by hand:
+  - `/health` ok with `deployedSha` = `f4837f36`;
+  - fingerprint unchanged (`64a7b117e1b81e53`);
+  - other services unchanged;
+  - prior `c4e06c87` REMOVED with `canRollback: true`;
+  - probe 400 `mobile_attempt_invalid` / 404;
+  - CORS: the ten preflight answers and the `Allowed origins` log line identical to before.
+
+**3. prod-pin.** `9e707361..f4837f36` at 04:02:37Z after a printed fast-forward check. Railway's pin build `5d14dba2` ended **SKIPPED** (the commit was already live), so `f48c86ec` stays the only active deployment.
+
+**4. Website.**
+- `deploy-website.mjs` → `dpl_FnVwf951RHR5Aobe7vX6cESErm6X`, READY at 04:04:36Z (gitSource `f4837f36`, ref main).
+- `verify2215.mjs`:
+  - all three hosts on it, entry `index-hfpZ7_Jm.js`;
+  - environment, CSP and the six association files unchanged;
+  - `/main/feed`, `/main/verses`, `/privacy`, `/terms`, `/legal/upcoming` and `/login` 200;
+  - markers all true: Register landing, reason list, settle signal, Disconnect outcome flag, slogan.
+
+**After.**
+- PhotoDNA still ready (0 holds); its notice still served with exact text.
+- No variable changed; nothing was signed in.
+
+**Rollback, as written above:**
+- API `c4e06c87`, then reconcile prod-pin;
+- migration 51's rollback file, only if wanted;
+- website `dpl_CZgL82KVnSjYMSnLJKHDEvDfKbmg`.
+
+**Next: the owner's phone builds.** Build 2.2.15 (2215) from `release/2.2.15` = `f4837f3654a9609fab865b2a9b4a72f44841caa7`, then the test in section 7.
+
 ## Not performed
 
-- No deploy, no variable, no migration apply, no live sign-in.
+- No variable set and no dashboard Deploy pressed (the deploys above are the guarded, owner-granted ones); no live sign-in.
 - No `docs/parking*` opened.
 - No SDK file, photodna-runtime object or production credential touched.
