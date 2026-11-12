@@ -41,6 +41,7 @@ import useBodyScrollLock from "./main/mobile/useBodyScrollLock.js";
 import { useSwipeBack } from "./main/mobile/swipeGestures.js";
 import { dismissNativeTop, nativeBackGoesBack } from "./platform/backStack.js";
 import { sealAestheticBack } from "./verses/aestheticPhone/aestheticBackBoundary.js";
+import { AESTHETIC_ROOMS_ENABLED } from "./verses/aestheticPhone/aestheticRooms.js";
 import { rememberVerseLeft, verseEntryIndex } from "./platform/verseHistory.js";
 // AESTHETIC PHONE — Phase 1. Runtime-owned phone shell for the Aesthetic
 // Verse. Mounted ONLY when `normalizedVerseName === "aesthetics"` and the
@@ -2126,6 +2127,16 @@ export default function VerseNav() {
           // AESTHETIC PHONE Phase 5 — phone Messages owns the room chat
           // detail. We update routeState only; no regionOverride is set.
           // The shell hides the tab bar while a room/DM detail is active.
+          if (isAestheticPhone && !AESTHETIC_ROOMS_ENABLED) {
+            // Release 2.2.17 (owner item 17): no rooms in the Aesthetic Verse; a room intent opens the DMs.
+            {
+              const inboxState = { ...stripLiveChatState(stripEphemeral(routeStateRef.current || {})), verseId: resolvedVerseId, phoneTab: "messages", chatMode: null, activeRoomId: null, activeRoomKey: null, activeRoomLabel: null, activeRoom: null, activeDmThreadId: null, activeDmThreadLabel: null };
+              routeStateRef.current = inboxState;
+              setRouteState(inboxState);
+              navigate(`/verse/${verseName}/messages`, { state: inboxState });
+            }
+            break;
+          }
           if (isAestheticPhone) {
             const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
             const nextState = {
@@ -3065,6 +3076,16 @@ export default function VerseNav() {
           // AESTHETIC PHONE Phase 5 — same mapping as OPEN_CHAT_ROOM. We
           // never install the desktop `chat` regionOverride on phone; the
           // phone Messages component reads routeState directly.
+          if (isAestheticPhone && !AESTHETIC_ROOMS_ENABLED) {
+            // Release 2.2.17 (owner item 17): no rooms in the Aesthetic Verse; a room intent opens the DMs.
+            {
+              const inboxState = { ...stripLiveChatState(stripEphemeral(routeStateRef.current || {})), verseId: resolvedVerseId, phoneTab: "messages", chatMode: null, activeRoomId: null, activeRoomKey: null, activeRoomLabel: null, activeRoom: null, activeDmThreadId: null, activeDmThreadLabel: null };
+              routeStateRef.current = inboxState;
+              setRouteState(inboxState);
+              navigate(`/verse/${verseName}/messages`, { state: inboxState });
+            }
+            return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
+          }
           if (isAestheticPhone) {
             const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
             const nextState = {
