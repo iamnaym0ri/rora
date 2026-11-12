@@ -260,6 +260,23 @@ Addendum (owner): the new slogan "Create a world for your world!" ships in 2.2.1
 
 **Next (owner): grant step 3,** the three variables in ONE Apply, never Deploy. The session then runs step 4 (ready, holds, notice served) and step 6.
 
+### PhotoDNA switched on (grant steps 3–4, 11–12 Nov)
+
+| Step | Result |
+|---|---|
+| Staged (owner) | Railway staged changes, read as **names only**: the API service (`rora`) carried exactly `PHOTODNA_ENDPOINT`, `PHOTODNA_RUNTIME_PINS` and `PHOTODNA_SUBSCRIPTION_KEY`, and nothing else (`tools/staged-names.mjs`). Precondition: prod-pin = live = R′ (`39ffb312`), photodna `off`, holds 0 |
+| 3. Apply (owner, the staged-changes Apply; no Deploy) | **`f3578104-ed62-4698-834f-7b78ead873d1` SUCCESS on R′** (branch prod-pin). BUILDING from 23:57:33Z, SUCCESS by 00:15:22Z. The build took about 18 min, Railway-side; the same code built in 4 min at step 2. `39ffb312` retired, canRollback=true. 1 trigger. Variable fingerprint `a755d657…` → `ff7a33c7…` (expected) |
+| 4. Check | `envnames`: all three true. `/health` ok on R′, **photodna `enabled: true, state: ready`** at the first read after SUCCESS, holds `not_ready 0 / matcher_error 0`, no error. **API notice served:** `textExact` and `sha256Match` true, title "PhotoDNA", documents digest unchanged, `current` unchanged. **Real live site, no interception** (`tools/live-privacy.mjs`): `/privacy#photodna-hash-check` and the r11 reader show the section with the exact sentence at desktop and phone sizes (`switch-on/live-privacy.json`, screenshots) |
+| 6. Baseline (counts only, read-only inside `supabase-db` on rora-data-vps; since = 2026-11-12T00:15:22Z) | Matches 0, with PhotoDNA 0, cases opened 0 (`switch-on/counts-baseline.txt`). The per-provider latency window in `/health` is empty until the first image uploads; re-read both medians and `abstained.photodna_not_hashable` at about T+24 h |
+
+**Switch-on time:** 2026-11-12T00:15:22Z. **Now live:** PhotoDNA scanning (image uploads checked by Arachnid AND PhotoDNA); the notice on every 2.2.14 reader (the website now, the apps once updated).
+
+**Rollback, unchanged:**
+1. Remove the three variables in one Apply. That takes PhotoDNA and the notice away together.
+2. Only after that, if needed, a code rollback to `5d0efcf5` (`c1e0562f`). `39ffb312` (R′ without variables) is also available.
+
+**Optional step 5 (owner only):** upload Microsoft's test image from your own account on the website. Expect a block with the TEST classification, no suspension and no report; I'll read the counts.
+
 ## The owner's decisions
 
 1. **Notice text:** the sentence (fixed by s.8) and the title "PhotoDNA". Approve or change.

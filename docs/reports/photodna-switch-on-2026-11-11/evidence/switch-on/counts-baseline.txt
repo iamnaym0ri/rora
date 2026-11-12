@@ -1,0 +1,16 @@
+BEGIN
+ provider | classification | vendor_test | matches 
+----------+----------------+-------------+---------
+(0 rows)
+
+ with_photodna | photodna_vendor_test 
+---------------+----------------------
+             0 |                    0
+(1 row)
+
+ cases_opened 
+--------------
+            0
+(1 row)
+
+ROLLBACK
