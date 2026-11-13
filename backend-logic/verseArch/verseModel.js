@@ -3367,6 +3367,33 @@ export async function listSubAccountPostsByIds({ ids = [] }) {
  * Which of the caller's boards already contain a given post.
  * Returns an array of board IDs (numbers).
  */
+/**
+ * Release 2.2.17 (owner items 3 and 8): the viewer's own like and save for a page of posts, in two or three reads,
+ * with the same rules as Post Focus (`liked_by_me`: a like by this account, verse_post_detail_v1; `saved_by_me`: in
+ * one of this persona's boards of this Verse type, getMyBoardSavesForPost). Map String(postId) → { liked, saved }.
+ */
+export async function getViewerEngagementForPosts({ postIds, userId, viewerSubAccId, verseType }) {
+  const ids = [...new Set((postIds || []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))];
+  const out = new Map(ids.map((id) => [String(id), { liked: false, saved: false }]));
+  if (!ids.length) return out;
+  const [likes, boards] = await Promise.all([
+    userId ? supabase.from("rora_post_likes").select("post_id").eq("user_id", Number(userId)).in("post_id", ids) : { data: [], error: null },
+    viewerSubAccId && verseType
+      ? supabase.from("verse_boards").select("id").eq("subaccount_id", Number(viewerSubAccId)).eq("verse_type", verseType)
+      : { data: [], error: null },
+  ]);
+  if (likes.error) throw likes.error;
+  if (boards.error) throw boards.error;
+  for (const row of likes.data || []) { const entry = out.get(String(row.post_id)); if (entry) entry.liked = true; }
+  const boardIds = (boards.data || []).map((row) => row.id);
+  if (boardIds.length) {
+    const items = await supabase.from("verse_board_items").select("post_id").in("board_id", boardIds).in("post_id", ids);
+    if (items.error) throw items.error;
+    for (const row of items.data || []) { const entry = out.get(String(row.post_id)); if (entry) entry.saved = true; }
+  }
+  return out;
+}
+
 export async function getMyBoardSavesForPost({ postId, verseType, ownerSubAccId }) {
   // Step 1: all board_items rows for this post
   const iq = await supabase

@@ -99,8 +99,9 @@ describe("a Verse: the teen's persona must follow the other persona, not a Main 
     await expect(verseDm(TEEN, ADULT)).resolves.toBeUndefined();
     await expect(verseDm(TEEN, STRANGER)).rejects.toMatchObject({ code: "dm_policy_blocked" });
     await expect(verseDm(TEEN, FRIEND)).rejects.toMatchObject({ code: "dm_policy_blocked" });
-    // The adult chose 'friends' for itself: a teen it isn't Main friends with is refused although the teen follows it.
-    await expect(verseDm(TEEN, ADULT_FRIENDS_ONLY)).rejects.toMatchObject({ code: "dm_policy_blocked" });
+    // Release 2.2.17 (owner item 7): the adult chose 'friends' for itself, and in a Verse the teen's follow of it is
+    // that connection (before 2.2.17 a Main friendship was required, so this was refused). 'none' still refuses.
+    await expect(verseDm(TEEN, ADULT_FRIENDS_ONLY)).resolves.toBeUndefined();
     await expect(verseDm(TEEN, CLOSED)).rejects.toMatchObject({ code: "dm_policy_blocked" });
   });
   test("the answers: toward the teen the ordinary Verse refusal, the teen's own names its rule; the route answers 'Contact is unavailable' for both", async () => {
@@ -143,5 +144,57 @@ describe("fails closed", () => {
     fail = false;
     await rulesFor(1); await rulesFor(1); await rulesFor("1");
     expect(reads).toBe(2);
+  });
+});
+
+// Release 2.2.17 (owner item 7): "Message" from an Aesthetic profile after following someone. Before: an adult whose
+// Main audience is 'friends' (or who has no settings row, which reads as 'friends') was reachable in a Verse only by a
+// Main friend, so a Verse follow never allowed a DM (403 dm_policy_blocked). After: a persona may message a persona it
+// follows, or one that follows it, or a Main friend; blocks, 'none', the Verse's own allowDMs and every minor-mode rule
+// are unchanged.
+describe("2.2.17 item 7: a Verse follow, in either direction, meets an adult's 'friends' audience", () => {
+  const A = 81, B = 82, C = 83, T = 84, U = 85;
+  const ids = { [A]: 810, [B]: 820, [C]: 830, [T]: 840, [U]: 850 };
+  const row = (user, following = []) => ({ id: ids[user], user_id: user, versetype: "aesthetics", acc_settings: { following: following.map((u) => String(ids[u])) } });
+  const dm = (actor, other) => assertDirectMessagePersonas(actor, [ids[actor], ids[other]]);
+  beforeEach(() => {
+    h.store = createMemoryTables({
+      rora: [
+        { id: A, username: "fixture_i7_a", birth_date: ADULT_BIRTH }, { id: B, username: "fixture_i7_b", birth_date: ADULT_BIRTH },
+        { id: C, username: "fixture_i7_c", birth_date: ADULT_BIRTH }, { id: T, username: "fixture_i7_teen", birth_date: TEEN_BIRTH },
+        { id: U, username: "fixture_i7_unknown_age" },
+      ],
+      account_age_signals: [], parent_link_controls: [],
+      // B has no settings row (reads as 'friends', the new-account case); C chose 'none'; the teen keeps 'friends'.
+      rora_main_settings: [{ user_id: C, settings: setting("none") }, { user_id: T, settings: setting("friends") }, { user_id: U, settings: setting("friends") }],
+      friends: [],
+      verse_sub_accounts: [row(A, [B, C, T, U]), row(B), row(C, [A]), row(T), row(U)],
+    });
+  });
+  test("A follows B (B has no settings row): before refused, now allowed; and B may answer A (A follows B)", async () => {
+    await expect(dm(A, B)).resolves.toBeUndefined();
+    await expect(dm(B, A)).resolves.toBeUndefined();
+  });
+  test("no follow either way and no Main friendship: still refused, with a reason that names the connection", async () => {
+    h.store.tables.verse_sub_accounts.find((r) => r.user_id === A).acc_settings.following = [];
+    await expect(dm(A, B)).rejects.toMatchObject({ code: "dm_policy_blocked", status: 403,
+      message: "This person only accepts messages from people they follow, people who follow them, or friends." });
+  });
+  test("a Main friendship still counts without a follow", async () => {
+    h.store.tables.verse_sub_accounts.find((r) => r.user_id === A).acc_settings.following = [];
+    h.store.tables.friends.push({ user_id: B, friend_id: A }, { user_id: A, friend_id: B });
+    await expect(dm(A, B)).resolves.toBeUndefined();
+  });
+  test("'none' still refuses, follow or not (C follows A and A follows C)", async () => {
+    await expect(dm(A, C)).rejects.toMatchObject({ code: "dm_policy_blocked" });
+  });
+  test("minor safety unchanged: an adult who follows a minor-mode account (16-17, or age unknown) is refused until it follows back", async () => {
+    await expect(dm(A, T)).rejects.toMatchObject({ code: "dm_policy_blocked" });
+    await expect(dm(A, U)).rejects.toMatchObject({ code: "dm_policy_blocked" });
+    h.store.tables.verse_sub_accounts.find((r) => r.user_id === T).acc_settings.following = [String(ids[A])];
+    await expect(dm(A, T)).resolves.toBeUndefined();
+    // The teen writing to an adult it doesn't follow is refused, although the adult follows the teen.
+    h.store.tables.verse_sub_accounts.find((r) => r.user_id === T).acc_settings.following = [];
+    await expect(dm(T, A)).rejects.toMatchObject({ code: "dm_policy_blocked", message: "You can only message people you follow." });
   });
 });

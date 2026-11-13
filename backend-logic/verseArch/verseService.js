@@ -192,7 +192,10 @@ import {
   withInsertedAdmissionView,
 } from "./shared/verseMediaAdmission.js";
 import { noteMediaAdmissionPending } from "../roraArch/services/mediaReleaseDrainer.js";
-import { admitVerseProfileSlot, sanitizeVerseProfileMediaFields } from "./services/verseProfileMediaAdmission.js";
+import { admitVerseProfileSlot, sanitizeVerseProfileMediaFields, verseProfileSlotState } from "./services/verseProfileMediaAdmission.js";
+import { embSimilaritiesToTasteVec } from "./trackerEmbeddingTaste.js";
+import { presentVerseComment, presentVerseComments } from "./shared/verseCommentPresenter.js";
+import { sendTrackerUpdateNotice } from "./services/trackerUpdateNotice.js";
 import { admitBoardCover, admitVerseVisual, pendingVerseVisuals } from "./services/verseSlotMediaAdmission.js";
 import { checkVerseConfigImages } from "./services/verseConfigMediaGuard.js";
 import { callHandler as callVerseHandlerInProcess } from "./translation/core/requestBridge.mjs";
@@ -1390,19 +1393,11 @@ function classifyEmbAgainstCanonicals(emb, canonicals) {
 // Wave 2: Build a taste vector from embedding classification
 // This converts embedding-space classification into keyword-space format
 // so the existing identity derivation pipeline can consume it
+// Release 2.2.17 (owner item 12): sharpened before it is normalised (trackerEmbeddingTaste.js). Normalising the raw
+// similarities gave ~100 near-equal shares, so the core's confidence never reached "ready".
 function embClassificationToTasteVec(classification) {
   if (!classification?.all?.length) return {};
-  const vec = {};
-  for (const entry of classification.all) {
-    // Use max(0, sim) so negative similarities don't pollute
-    vec[entry.slug] = Math.max(0, entry.sim);
-  }
-  // Normalize
-  let sum = 0;
-  for (const v of Object.values(vec)) sum += v;
-  if (sum <= 0) return {};
-  for (const k of Object.keys(vec)) vec[k] /= sum;
-  return vec;
+  return embSimilaritiesToTasteVec(classification.all, TRACKER_CONFIG?.v2?.embedding || {});
 }
 
 // Wave 2: Compute lately taste embedding from recent events
@@ -3298,6 +3293,7 @@ async function computeAestheticTrackerSnapshot({
     // meaning; engineRevision is new and is what actually invalidates.
     snapshot.schemaVersion = TRACKER_SCHEMA_VERSION;
     snapshot.engineRevision = TRACKER_ENGINE_REVISION;
+    let engineWidget = null;
     snapshot.computedAt = nowIso;
     snapshot.sourceEventWatermark = gatedRecentEvents.length
       ? gatedRecentEvents
@@ -3385,13 +3381,16 @@ async function computeAestheticTrackerSnapshot({
         lately: { confidence: Number(latelyRaw.toFixed(4)), support: Number(latelySupport.toFixed(4)), displayed: Math.round(latelyDisplayed * 100) },
       };
 
+      engineWidget = snapshot.widget || null;
       snapshot.widget = {
         // Rendered as-is. Clients must not re-phrase it, and must not parse a
         // percentage back out of it — that is what `metrics.displayed` is for.
         headline:
           snapshot.status === TRACKER_STATUS.PAUSED ? "Tracking paused"
           : snapshot.status !== TRACKER_STATUS.READY ? "Still forming"
-          : (coreIdentity.primaryAestheticLabel || coreIdentity.primaryAestheticId || "Mixed signals"),
+          // 2.2.17 item 12: the layer identity carries `label` (it never had primaryAestheticLabel), so a ready
+          // headline showed the slug.
+          : (coreIdentity.label || coreIdentity.primaryAestheticLabel || coreIdentity.primaryAestheticId || "Mixed signals"),
         priority: snapshot.priority,
         // The single gate every surface must respect. Identity labels are not
         // shown while forming or paused — phone and profile tags were showing
@@ -3435,6 +3434,17 @@ async function computeAestheticTrackerSnapshot({
     // Revision is row authority and is attached only after a successful write.
     if (written.out_revision == null) throw new Error("Tracker snapshot write missing revision");
     snapshot.revision = written.out_revision;
+
+    // Release 2.2.17 (owner item 14): one Aesthetic-inbox item for a real tracker change, at most one per committed
+    // revision (this point is reached once per successful compare-and-swap write). Never fatal, never on a
+    // superseded or paused snapshot; in-app only.
+    if (!trackingControls.paused) {
+      await sendTrackerUpdateNotice({
+        model: verseModel, subAccId: resolvedSubAcc.id, verseType, previous: existingSnapshot, next: snapshot,
+        engineWidget, revision: snapshot.revision, now: Date.parse(nowIso) || Date.now(),
+        log: (event, payload) => trackerLog(traceId, event, { userId, subAccId: resolvedSubAcc.id, ...payload }),
+      });
+    }
 
     const updatedSubAcc = resolvedSubAcc;
 
@@ -6555,6 +6565,59 @@ function normalizeProfileSettingsPatch(profileSettings = {}, fallbackProfile = {
   return out;
 }
 
+/**
+ * Release 2.2.17 (owner item 11): the username rules for a profile settings change, checked on their own so every
+ * settings writer can run them BEFORE it saves anything (a refused username used to be half-saved: the settings copy
+ * kept it while the persona kept the old one). Returns the new username to install, or null when the change carries
+ * none (absent, empty, or the current one in another case). Throws the 400 / 429 / 409 the writers answer with.
+ */
+async function checkProfileUsernameChange({ subAcc, profileSettings }) {
+  if (!subAcc?.id || !isPlainObj(profileSettings)) return null;
+  const currentProfile = isObj(subAcc?.profiledata) ? subAcc.profiledata : {};
+  const profilePatch = normalizeProfileSettingsPatch(profileSettings, currentProfile);
+  if (!hasOwn(profilePatch, "username")) return null;
+  const nextUsername = String(profilePatch.username || "").trim();
+  const currentUsername = String(currentProfile.username || "").trim();
+  if (!nextUsername) return null;
+  if (currentUsername && currentUsername.toLowerCase() === nextUsername.toLowerCase()) return null;
+  const validation = validateUsername(nextUsername);
+  if (!validation.valid) {
+    throw createVerseSettingsProfileError(400, validation.message, { code: validation.code });
+  }
+
+  const lastChanged =
+    normalizeProfileTimestamp(currentProfile.usernameChangedAt)
+    || normalizeProfileTimestamp(currentProfile.username_changed_at);
+  if (lastChanged) {
+    const cooldownEnd = new Date(lastChanged.getTime() + USERNAME_COOLDOWN_DAYS * 24 * 60 * 60 * 1000);
+    const now = new Date();
+    if (now < cooldownEnd) {
+      const daysLeft = Math.ceil((cooldownEnd - now) / (24 * 60 * 60 * 1000));
+      throw createVerseSettingsProfileError(
+        429,
+        `You can change your username again in ${daysLeft} day${daysLeft === 1 ? "" : "s"}.`,
+        {
+          code: "username_cooldown",
+          cooldownEndsAt: cooldownEnd.toISOString(),
+          daysLeft,
+        }
+      );
+    }
+  }
+
+  const taken = await verseModel.isUsernameTakenInVerseSubaccounts({
+    verseType: subAcc.versetype,
+    username: nextUsername,
+    excludeSubAccId: subAcc.id,
+  });
+  if (taken) {
+    throw createVerseSettingsProfileError(409, "That username is already taken in this verse.", {
+      code: "username_taken",
+    });
+  }
+  return nextUsername;
+}
+
 async function syncProfileSettingsToSubAccount({
   subAcc,
   profileSettings,
@@ -6569,52 +6632,8 @@ async function syncProfileSettingsToSubAccount({
   if (!Object.keys(profilePatch).length) return subAcc;
 
   if (hasOwn(profilePatch, "username")) {
-    const nextUsername = String(profilePatch.username || "").trim();
-    const currentUsername = String(currentProfile.username || "").trim();
-
-    if (!nextUsername) {
-      delete profilePatch.username;
-    } else if (currentUsername && currentUsername.toLowerCase() === nextUsername.toLowerCase()) {
-      delete profilePatch.username;
-    } else {
-      const validation = validateUsername(nextUsername);
-      if (!validation.valid) {
-        throw createVerseSettingsProfileError(400, validation.message, { code: validation.code });
-      }
-
-      const lastChanged =
-        normalizeProfileTimestamp(currentProfile.usernameChangedAt)
-        || normalizeProfileTimestamp(currentProfile.username_changed_at);
-      if (lastChanged) {
-        const cooldownEnd = new Date(lastChanged.getTime() + USERNAME_COOLDOWN_DAYS * 24 * 60 * 60 * 1000);
-        const now = new Date();
-        if (now < cooldownEnd) {
-          const daysLeft = Math.ceil((cooldownEnd - now) / (24 * 60 * 60 * 1000));
-          throw createVerseSettingsProfileError(
-            429,
-            `You can change your username again in ${daysLeft} day${daysLeft === 1 ? "" : "s"}.`,
-            {
-              code: "username_cooldown",
-              cooldownEndsAt: cooldownEnd.toISOString(),
-              daysLeft,
-            }
-          );
-        }
-      }
-
-      const taken = await verseModel.isUsernameTakenInVerseSubaccounts({
-        verseType: subAcc.versetype,
-        username: nextUsername,
-        excludeSubAccId: subAcc.id,
-      });
-      if (taken) {
-        throw createVerseSettingsProfileError(409, "That username is already taken in this verse.", {
-          code: "username_taken",
-        });
-      }
-
-      profilePatch.usernameChangedAt = new Date().toISOString();
-    }
+    if (await checkProfileUsernameChange({ subAcc, profileSettings })) profilePatch.usernameChangedAt = new Date().toISOString();
+    else delete profilePatch.username;
   }
 
   if (!Object.keys(profilePatch).length) return subAcc;
@@ -9152,7 +9171,11 @@ export async function createDmThread(req, res) {
       });
       if (!target) return res.status(404).json({ error: "Participant not found" });
 
-      const targetSettings = verseModel.extractVerseSettingsFromSubAccRow(target);
+      // Release 2.2.17 (owner item 7): the recipient's saved choice. A predefined Verse keeps it in verse_user_settings,
+      // which the legacy nested blob read here missed (a saved "no one" still let a new thread open); the send path
+      // already read the canonical settings.
+      const targetSettings = await verseModel.getVerseSettingsForSubAccId({ subAccId: target.id, verseType })
+        || verseModel.extractVerseSettingsFromSubAccRow(target);
       const allowDMs = getAtPath(targetSettings, "privacy.allowDMs") || "followers";
 
       const isFollowing = meFollowing.includes(String(target.id));
@@ -15662,7 +15685,8 @@ export async function getVersePostComments(req, res) {
     });
 
     const filteredComments = await filterComments(comments || [], userId);
-    return res.json({ comments: filteredComments, traceId });
+    // 2.2.17 items 4/8: authors' pictures projected like every other surface (verseCommentPresenter.js).
+    return res.json({ comments: presentVerseComments(filteredComments), traceId });
   } catch (err) {
     logError({ traceId, where: "getVersePostComments.unhandled", req, err });
     return sendError(res, traceId, 500, "Internal server error");
@@ -15829,7 +15853,8 @@ export async function createVersePostComment(req, res) {
       });
     }
 
-    return res.json(await withPostMutationCounts({ comment: item, traceId }, postId, userId, req.viewerEligibility));
+    // 2.2.17 item 8: the new comment carries its author's (projected) profile, so the row is exact at once.
+    return res.json(await withPostMutationCounts({ comment: presentVerseComment(item), traceId }, postId, userId, req.viewerEligibility));
   } catch (err) {
     logError({ traceId, where: "createVersePostComment.unhandled", req, err });
     return sendError(res, traceId, 500, "Internal server error");
@@ -15879,7 +15904,7 @@ async function mutateVersePostComment(req, res, operation) {
       { err: error, context: "verse.editComment.moderation", commentId, traceId },
       "Verse comment moderation hook failed after edit"
     ));
-    return res.json(await withPostMutationCounts({ comment: mutation.result, traceId }, postId, userId, req.viewerEligibility));
+    return res.json(await withPostMutationCounts({ comment: presentVerseComment(mutation.result), traceId }, postId, userId, req.viewerEligibility));
   } catch (err) {
     logError({ traceId, where: `mutateVersePostComment.${operation}`, req, err });
     return sendError(res, traceId, 500, `Failed to ${operation} comment`);
@@ -16636,6 +16661,49 @@ export async function uploadVerseProfileMedia(req, res) {
   }
 }
 
+/**
+ * Release 2.2.17 (owner item 11): the owner's settings read carries the persona's own username, display name and
+ * bio wherever the stored settings have none (a new account's settings have no profile until its first save, so
+ * the editor's fields came up empty although the persona has them). Nothing is written.
+ */
+function withPersonaProfile(settings, subAcc) {
+  const live = isObj(subAcc?.profiledata) ? subAcc.profiledata : (safeJson(subAcc?.profiledata) || {});
+  const profile = isPlainObj(settings?.profile) ? { ...settings.profile } : {};
+  const fromPersona = { username: live.username, displayName: live.displayName || live.name, bio: live.bio };
+  let changed = false;
+  for (const [key, value] of Object.entries(fromPersona)) {
+    const stored = profile[key];
+    if (typeof value === "string" && value.trim() && !(typeof stored === "string" && stored.trim())) {
+      profile[key] = value;
+      changed = true;
+    }
+  }
+  return changed ? { ...settings, profile } : settings;
+}
+
+/**
+ * Release 2.2.17 (owner item 11): the owner's pending picture and banner (state, since, and the owner's own preview),
+ * so "Checking" survives an app restart. The same view PATCH answers with; null when it can't be read (the read is
+ * still served).
+ */
+async function pendingProfileMediaView(subAcc, traceId, req) {
+  try {
+    const { pending } = await verseProfileSlotState(subAcc.id);
+    const out = {};
+    for (const [slot, row] of Object.entries(pending || {})) {
+      const view = ownerRoomAdmissionView(row);
+      if (!view) continue;
+      const value = row?.pending_target?.value;
+      const previewUrl = typeof value === "string" && value ? projectMediaUrl(value) : null;
+      out[slot] = { ...view, ...(previewUrl ? { previewUrl } : {}) };
+    }
+    return out;
+  } catch (err) {
+    logError({ traceId, where: "getVerseSettings.pendingProfileMedia", req, extra: { subAccId: subAcc?.id }, err });
+    return null;
+  }
+}
+
 export async function getVerseSettings(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -16657,6 +16725,8 @@ export async function getVerseSettings(req, res) {
       ? await ensureSubaccount(ctx)
       : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+    const pendingProfileMedia = await pendingProfileMediaView(subAcc, traceId, req);
+    const pendingField = pendingProfileMedia ? { pendingProfileMedia } : {};
 
     if (isSelfVerseInstance(verseType, numericVerseId)) {
       const settings = await getRuntimeViewerSettings({
@@ -16669,9 +16739,10 @@ export async function getVerseSettings(req, res) {
       return res.json({
         ok: true,
         verseType,
-        settings: projectMediaDeep(settings),
+        settings: projectMediaDeep(withPersonaProfile(settings, subAcc)),
         declaration: getVerseSettingsDeclaration(verseType),
         updatedAt: subAcc?.updated_at ?? null,
+        ...pendingField,
         traceId,
       });
     }
@@ -16689,9 +16760,10 @@ export async function getVerseSettings(req, res) {
       return res.json({
         ok: true,
         verseType,
-        settings: defaults,
+        settings: withPersonaProfile(defaults, subAcc),
         declaration: getVerseSettingsDeclaration(verseType),
         updatedAt: created?.updated_at ?? null,
+        ...pendingField,
         traceId,
       });
     }
@@ -16702,9 +16774,10 @@ export async function getVerseSettings(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: projectMediaDeep(resolved),
+      settings: projectMediaDeep(withPersonaProfile(resolved, subAcc)),
       declaration: getVerseSettingsDeclaration(verseType),
       updatedAt: row.updated_at ?? null,
+      ...pendingField,
       traceId,
     });
   } catch (err) {
@@ -16792,6 +16865,8 @@ export async function patchVerseSettings(req, res) {
       pendingProfileMedia = sanitized.pending;
       nextSettings = deepMerge(currentSettings, cleanPatch);
     }
+    // 2.2.17 item 11: a refused username saves nothing.
+    if (isPlainObj(cleanPatch.profile) && !channelHubProfileHandled) await checkProfileUsernameChange({ subAcc, profileSettings: cleanPatch.profile });
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
       userId,
@@ -16880,6 +16955,8 @@ export async function replaceVerseSettings(req, res) {
       pendingProfileMedia = sanitized.pending;
       nextSettings = clean;
     }
+    // 2.2.17 item 11: a refused username saves nothing.
+    if (isPlainObj(clean.profile) && !channelHubProfileHandled) await checkProfileUsernameChange({ subAcc, profileSettings: clean.profile });
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
       userId,
@@ -17065,6 +17142,10 @@ export async function setVerseSettingPath(req, res) {
         pendingProfileMedia = sanitized.pending;
       }
       nextSettings = setNestedSettingValue(currentSettings, path, cleanValue);
+    }
+    // 2.2.17 item 11: a refused username saves nothing (the profile this path would sync is the merged one).
+    if (pathText.startsWith("profile") && !channelHubProfileHandled && isPlainObj(nextSettings?.profile)) {
+      await checkProfileUsernameChange({ subAcc, profileSettings: nextSettings.profile });
     }
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
@@ -17919,6 +18000,25 @@ async function listPersonaPostsForReader({ viewerSubAcc, targetSubAcc, verseType
   return { items, metadataById, total: capped ? undefined : visible.length };
 }
 
+/**
+ * Release 2.2.17 (owner items 3 and 8): each profile post card carries the viewer's own `liked_by_me` and
+ * `saved_by_me` (Post Focus's rules), so the card no longer asks for them one post at a time. A failed read leaves
+ * the flags out (the client then reads them as before) and never fails the list.
+ */
+async function withViewerEngagement(posts, { userId, viewerSubAccId, verseType }) {
+  if (!Array.isArray(posts) || !posts.length) return posts;
+  try {
+    const flags = await verseModel.getViewerEngagementForPosts({ postIds: posts.map((post) => post?.id), userId, viewerSubAccId, verseType });
+    return posts.map((post) => {
+      const entry = flags.get(String(post?.id));
+      return entry ? { ...post, liked_by_me: entry.liked, saved_by_me: entry.saved } : post;
+    });
+  } catch (err) {
+    logger.warn({ err, context: "getSubAccountPosts.viewerEngagement" }, "Viewer like/save flags unavailable; omitted");
+    return posts;
+  }
+}
+
 export async function getSubAccountPosts(req, res) {
   try {
     // PHASE-4: kernel-provided runtime context.
@@ -17966,7 +18066,7 @@ export async function getSubAccountPosts(req, res) {
       );
       return res.json({
         ok: true,
-        posts: permittedPosts,
+        posts: await withViewerEngagement(permittedPosts, { userId, viewerSubAccId: me.id, verseType }),
         total: offset ? undefined : page.total,
         privacy: access,
       });
@@ -17991,7 +18091,7 @@ export async function getSubAccountPosts(req, res) {
 
     return res.json({
       ok: true,
-      posts: ownView.map(projectVersePostForResponse),
+      posts: await withViewerEngagement(ownView.map(projectVersePostForResponse), { userId, viewerSubAccId: me.id, verseType }),
       total,
       privacy: access,
     });

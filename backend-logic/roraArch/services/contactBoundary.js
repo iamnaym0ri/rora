@@ -26,7 +26,8 @@ export async function assertContactPersonas(actorId,personaIds,db=supabase,check
 
 // Verse direct messages: each other member account's own setting, and the 16-6 follow rule between the actor's
 // persona and each other persona, in both directions (PS-SAFE-API-014 v2: a teen's persona follows the other
-// persona; Main friendship plays no part in a Verse). One rules read per account. Fails closed.
+// persona). For an adult recipient whose audience is "friends" (or unset), a Verse follow in either direction meets
+// it, as does a Main friendship (release 2.2.17, owner item 7). One rules read per account. Fails closed.
 export async function assertDirectMessagePersonas(actorId,personaIds,db=supabase,policy=checkDirectMessagePolicy){
  const ids=[...new Set(personaIds.map(Number))];
  const {data,error}=await db.from('verse_sub_accounts').select('id,user_id,acc_settings').in('id',ids);

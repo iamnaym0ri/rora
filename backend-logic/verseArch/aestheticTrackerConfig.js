@@ -104,6 +104,11 @@ export const TRACKER_CONFIG = {
       latelyPostsLimit: 8,
       creatorsLimit: 6,
     },
+    // Release 2.2.17 (owner item 12): how the embedding path sharpens its similarities (trackerEmbeddingTaste.js).
+    embedding: {
+      temperature: 0.9,
+      topK: 12,
+    },
     events: {
       view: 0.08,
       open: 0.12,

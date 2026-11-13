@@ -62,7 +62,9 @@ export const TRACKER_SCHEMA_VERSION = 3;
  * Rule: never reuse a revision value, and never bump the schema version as a
  * substitute for bumping this one.
  */
-export const TRACKER_ENGINE_REVISION = "2026-09-02.reconstruction.r1";
+// 2026-11-13.sharpened.r2 (release 2.2.17, owner item 12): the embedding taste vector is sharpened before it is
+// normalised (trackerEmbeddingTaste.js), and the core layer carries `readiness`; every r1 snapshot is rebuilt.
+export const TRACKER_ENGINE_REVISION = "2026-11-13.sharpened.r2";
 
 /** Backend-authored status. Clients render it; they never re-derive it. */
 export const TRACKER_STATUS = Object.freeze({

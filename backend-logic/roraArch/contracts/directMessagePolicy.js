@@ -185,9 +185,28 @@ export async function checkDirectMessagePolicy(recipientId, senderId, { scope = 
   if (!rule.allowed) return answer(rule);
   if (rule.otherRuled || level !== DIRECT_MESSAGE_POLICY.FRIENDS) return { allowed: true, reason: null, policy: level };
 
+  // Release 2.2.17 (owner item 7): in a Verse, the recipient's "friends" audience (also the answer when it has no
+  // settings row) is met by the Verse's own connection: either persona follows the other (an accepted follow). Main
+  // friendship still counts. Unchanged around it: blocks are checked first by every caller, "no one" refuses above,
+  // the minor-mode follow rule (16-6) settled every minor-mode party above (so this never opens a minor to an adult it
+  // isn't connected to), and the Verse's own privacy.allowDMs is applied by the Verse after this.
+  if (scope === "verse") {
+    try {
+      const follow = follows || personaFollows;
+      const a = asParty(requester), b = asParty(other);
+      if (await follow(a.ref, b.ref) || await follow(b.ref, a.ref)) return { allowed: true, reason: null, policy: level };
+    } catch (err) {
+      logger.warn({ code: err?.code, context: "directMessagePolicy.verseFollow" }, "Verse follows unavailable; denying by policy");
+      return { allowed: false, reason: UNAVAILABLE.reason, policy: level };
+    }
+  }
+
   try {
     const friends = await socialModel.myFriends(recipientId);
     const isFriend = (friends || []).some((f) => Number(f.friend_id) === Number(senderId));
+    if (scope === "verse" && !isFriend) {
+      return { allowed: false, reason: "This person only accepts messages from people they follow, people who follow them, or friends.", policy: level };
+    }
     return resolveDirectMessagePolicy({ policy: level, isFriend });
   } catch (err) {
     logger.warn(

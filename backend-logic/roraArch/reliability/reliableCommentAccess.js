@@ -1,6 +1,7 @@
 import { supabase } from '../../shared/db.js';
 import { checked, accountEligible, subjectVisible, relationAllows } from '../../pushArch/pushEligibility.js';
 import { assertRecipeCompatibility } from '../../verseArch/shared/recipeCompatibilityGate.js';
+import { viewerSeatPersona } from '../contracts/versePostReadRule.js';
 // Opt-in reliable feed comments re-resolve their persisted Verse. A cached
 // feed card or a subaccount in another Verse is not authority to retry a write.
 export async function reliableCommentAccess(req, post, userId, { db = supabase, compatibility = true } = {}) {
@@ -14,13 +15,24 @@ export async function reliableCommentAccess(req, post, userId, { db = supabase, 
   // does), the write path then requires a seat in that Verse, and predefined
   // Verses carry no recipe to check, so there is nothing further to decide.
   if (!/^[0-9]+$/.test(String(post.verse_id))) return null;
-  const verse = await checked(db.from('verses').select('verse_id,owner_user_id,status,is_predefined,compiled_payload').eq('verse_id',post.verse_id).maybeSingle());
+  const verse = await checked(db.from('verses').select('verse_id,owner_user_id,status,is_predefined,template_key,compiled_payload').eq('verse_id',post.verse_id).maybeSingle());
   if (!verse || verse.status !== 'active' || !await subjectVisible('post',post.id,db)
     || !await subjectVisible('verse_profile',verse.verse_id,db) || !await accountEligible(post.user_id,db)
     || !await relationAllows(userId,Number(post.user_id),db) || !await relationAllows(userId,Number(verse.owner_user_id),db)) return deny();
-  const member = await checked(db.from('verse_memberships').select('id').eq('verse_id',verse.verse_id).eq('user_id',userId).eq('status','active').maybeSingle());
-  if (!member && Number(verse.owner_user_id) !== Number(userId)) return deny();
-  const viewer = await checked(db.from('verse_sub_accounts').select('id,acc_settings').eq('verse_id',verse.verse_id).eq('user_id',userId).is('deactivated_at',null).maybeSingle());
+  let viewer;
+  if (verse.is_predefined === true) {
+    // Release 2.2.17 (owner item 20): a predefined Verse seats an active persona of its template that is unscoped or
+    // scoped to it, with no membership needed (versePostReadRule.viewerSeatPersona, the rule the sheet's canComment
+    // and this write's own seat check use). Asking for a persona with `verse_id = R` refused every persona created
+    // since 26 May (their verse_id stays NULL), so a new account could not comment on an Aesthetic post keyed "1".
+    const personas = await checked(db.from('verse_sub_accounts').select('id,user_id,verse_id,versetype,deactivated_at,purged_at,acc_settings')
+      .eq('user_id',userId).is('deactivated_at',null).is('purged_at',null));
+    viewer = viewerSeatPersona(verse, userId, null, personas || []);
+  } else {
+    const member = await checked(db.from('verse_memberships').select('id').eq('verse_id',verse.verse_id).eq('user_id',userId).eq('status','active').maybeSingle());
+    if (!member && Number(verse.owner_user_id) !== Number(userId)) return deny();
+    viewer = await checked(db.from('verse_sub_accounts').select('id,acc_settings').eq('verse_id',verse.verse_id).eq('user_id',userId).is('deactivated_at',null).maybeSingle());
+  }
   if (!viewer) return deny();
   if (Number(post.user_id) !== Number(userId)) {
     if (['private','owner_only'].includes(post.visibility)) return deny();

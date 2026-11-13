@@ -246,6 +246,34 @@ function deriveIdentityLayer({
   };
 }
 
+/**
+ * Release 2.2.17 (owner item 12): the three readiness requirements with what the layer has, the reason it is still
+ * forming (null when ready), and `progress`: the least-met requirement's share (1 when ready, at most 0.99 while
+ * forming). Numbers only; the client words them.
+ */
+export function layerReadiness(identity, interactionCount, rules = identityRulesForLayer("core")) {
+  const have = {
+    interactions: Math.max(0, Math.floor(toNum(interactionCount, 0))),
+    tasteKeys: Math.max(0, Math.floor(toNum(identity?.nonZeroCount, 0))),
+    confidence: Number(clamp01(toNum(identity?.confidence, 0)).toFixed(4)),
+  };
+  const need = {
+    interactions: toNum(rules.minReadyInteractions, 18),
+    tasteKeys: toNum(rules.minReadyTasteKeys, 2),
+    confidence: toNum(rules.minReadyConfidence, 0.34),
+  };
+  const ratio = (key) => (need[key] > 0 ? clamp01(have[key] / need[key]) : 1);
+  const ready = identity?.status === "ready";
+  const progress = ready ? 1 : Math.min(0.99, ratio("interactions"), ratio("tasteKeys"), ratio("confidence"));
+  return {
+    interactions: { have: have.interactions, need: need.interactions },
+    tasteKeys: { have: have.tasteKeys, need: need.tasteKeys },
+    confidence: { have: have.confidence, need: need.confidence },
+    reason: ready ? null : (identity?.formingReason || null),
+    progress: Number(progress.toFixed(4)),
+  };
+}
+
 export function deriveIdentity({
   tasteVec = {},
   aesthetics = [],
@@ -1087,6 +1115,8 @@ export function buildTrackerSnapshot({
       interactionCount: coreInteractions,
       nonZeroTasteKeys: coreIdentity.nonZeroCount,
     },
+    // Release 2.2.17 (owner item 12): what "ready" still needs, which the client shows while the core forms.
+    readiness: layerReadiness(coreIdentity, coreInteractions, identityRulesForLayer("core")),
     tasteVec: coreVec,
   };
 

@@ -22,7 +22,9 @@
     "saveCount": 0,
     "createdAt": "2026-11-02T06:07:00.000Z",
     "subAccId": 701,
-    "sensitive": false
+    "sensitive": false,
+    "liked_by_me": false,
+    "saved_by_me": false
    },
    {
     "id": 5001,
@@ -42,7 +44,9 @@
     "saveCount": 0,
     "createdAt": "2026-11-02T06:01:00.000Z",
     "subAccId": 701,
-    "sensitive": false
+    "sensitive": false,
+    "liked_by_me": false,
+    "saved_by_me": true
    }
   ],
   "total": 2,
@@ -226,7 +230,9 @@
      },
      "viewerVisibility": "full",
      "removalReasonCode": null
-    }
+    },
+    "liked_by_me": false,
+    "saved_by_me": false
    },
    {
     "id": 5008,
@@ -257,7 +263,9 @@
      },
      "viewerVisibility": "full",
      "removalReasonCode": null
-    }
+    },
+    "liked_by_me": false,
+    "saved_by_me": false
    },
    {
     "id": 5006,
@@ -295,7 +303,9 @@
      "review": {
       "stage": "automated"
      }
-    }
+    },
+    "liked_by_me": false,
+    "saved_by_me": false
    },
    {
     "id": 5005,
@@ -333,7 +343,9 @@
      "review": {
       "stage": "human"
      }
-    }
+    },
+    "liked_by_me": false,
+    "saved_by_me": false
    },
    {
     "id": 5004,
@@ -358,7 +370,9 @@
      },
      "viewerVisibility": "removed_notice",
      "removalReasonCode": "spam"
-    }
+    },
+    "liked_by_me": false,
+    "saved_by_me": true
    },
    {
     "id": 5003,
@@ -396,7 +410,9 @@
      "review": {
       "stage": "automated"
      }
-    }
+    },
+    "liked_by_me": false,
+    "saved_by_me": true
    },
    {
     "id": 5002,
@@ -427,7 +443,9 @@
      },
      "viewerVisibility": "full",
      "removalReasonCode": null
-    }
+    },
+    "liked_by_me": false,
+    "saved_by_me": true
    },
    {
     "id": 5001,
@@ -458,7 +476,9 @@
      },
      "viewerVisibility": "full",
      "removalReasonCode": null
-    }
+    },
+    "liked_by_me": false,
+    "saved_by_me": true
    }
   ],
   "total": 8,

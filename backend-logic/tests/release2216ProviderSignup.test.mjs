@@ -403,3 +403,49 @@ describe("the provider sign-up contract", () => {
     expect(() => openProviderBirthday(t2, sealed)).toThrow();
   });
 });
+
+// Release 2.2.17 (owner item 2): the provider profile step now screens the birthday on "Create account", right
+// before completion (POST /auth/signup/eligibility, then complete-profile), instead of on a separate step. The
+// eligibility decision that screen records must still satisfy completion, including a retry after a username refusal.
+const { findUserByUsername } = await import("../roraArch/models/identityModel.js");
+describe("2.2.17 item 2: screened on Create account, then completed (and retried after a username refusal)", () => {
+  test.each([["the owner path (pending signup owned by this session)", false], ["the screened path (screened before the provider)", true]])(
+    "%s: screen → username taken → screen again → complete finishes", async (_label, screenedFirst) => {
+      const s = newSession();
+      if (screenedFirst) expect((await screen(s, ADULT)).body).toEqual({ eligible: true });
+      const token = (await callback(s, { ...NEW_APPLE, providerUserId: `apple-2217-${screenedFirst}` })).target.searchParams.get("token");
+      expect(Boolean(db.pending.get(token).owner_key)).toBe(!screenedFirst);
+      expect((await status(s, token)).body).toEqual({ birthdayNeeded: true });
+      expect((await screen(s, ADULT)).body).toEqual({ eligible: true });
+      findUserByUsername.mockResolvedValueOnce({ id: 9 });
+      const taken = await complete(s, token, { birthDate: ADULT, username: "taken_name" });
+      expect(taken.statusCode).toBe(409);
+      expect(taken.body.code).toBe("username_taken");
+      expect(db.pending.has(token)).toBe(true);
+      expect(db.decisions.get(eligibilityKey({ sessionID: s.id, session: s.data })).pending_token).toBe(token);
+      expect((await screen(s, ADULT)).body).toEqual({ eligible: true });
+      const done = await complete(s, token, { birthDate: ADULT, username: "free_name" });
+      expect(done.statusCode, JSON.stringify(done.body)).toBe(201);
+      expect(db.users.at(-1)).toMatchObject({ username: "free_name", birth_date: ADULT });
+    });
+
+  test("a different birthday on the retry is refused (the first one screened in this session stands)", async () => {
+    const s = newSession();
+    const token = (await callback(s, { ...NEW_DISCORD, providerUserId: "discord-2217" })).target.searchParams.get("token");
+    await screen(s, ADULT);
+    findUserByUsername.mockResolvedValueOnce({ id: 9 });
+    expect((await complete(s, token, { birthDate: ADULT, username: "taken_name" })).statusCode).toBe(409);
+    expect((await screen(s, "1991-05-17")).body.code).toBe("eligibility_changed");
+    expect((await complete(s, token, { birthDate: "1991-05-17", username: "free_name" })).body.code).toBe("eligibility_changed");
+    expect(db.users).toHaveLength(0);
+  });
+
+  test("an under-age answer at the screen ends the provider signup before completion", async () => {
+    const s = newSession();
+    const token = (await callback(s, { ...NEW_GOOGLE, providerUserId: "google-2217" })).target.searchParams.get("token");
+    expect((await screen(s, UNDER)).body.code).toBe("eligibility_review_required");
+    expect(db.pending.has(token)).toBe(false);
+    expect((await complete(s, token, { birthDate: ADULT })).statusCode).not.toBe(201);
+    expect(db.users).toHaveLength(0);
+  });
+});

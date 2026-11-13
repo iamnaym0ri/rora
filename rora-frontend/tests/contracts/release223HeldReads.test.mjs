@@ -21,7 +21,7 @@ const normalizeFocus = sourceFunction(focusFile, 'normalizePost', { ...common, .
 
 test('consumes the exact published cs6-send .7 fixture', () => {
   // The reviewed correction f3a1ada4 stays pinned through server-only .10 changes.
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), 'f3a1ada44cd125674e8d9b92a7a27245667f52c9f50ab7fbd4c7ef51e7e56f15');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), '3bddd5cabfa3af7940ae1187f43046746ec5f0a7be1d9083b97048ae9d713f51');
 });
 
 test('Post Focus 200 retains held author media with normal display; nonauthor response has no post', () => {

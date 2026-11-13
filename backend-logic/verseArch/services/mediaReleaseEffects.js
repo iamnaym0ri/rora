@@ -110,17 +110,26 @@ async function resolveChatVerseId(db, row) {
  * persona, `verse_user_settings.settings.profile` for a predefined Verse) is
  * brought in line so a later settings save does not write the old value back.
  */
-async function mirrorVerseProfileSetting(subjectId, deps) {
+export async function mirrorVerseProfileSetting(subjectId, deps) {
   const [rawId, slot] = String(subjectId || "").split(":");
   const subAccId = Number(rawId);
   if (!Number.isSafeInteger(subAccId) || subAccId <= 0 || !["pfp", "banner"].includes(slot)) return false;
   const { data: sub, error } = await deps.db.from("verse_sub_accounts")
-    .select("id, user_id, versetype, profiledata, acc_settings").eq("id", subAccId).maybeSingle();
+    .select("id, user_id, verse_id, versetype, profiledata, acc_settings").eq("id", subAccId).maybeSingle();
   if (error) throw error;
   const value = sub?.profiledata?.[slot];
   if (!sub || typeof value !== "string" || !value) return false;
   const acc = sub.acc_settings && typeof sub.acc_settings === "object" ? sub.acc_settings : null;
-  if (acc && acc.verse_settings && typeof acc.verse_settings === "object") {
+  // Release 2.2.17 (owner item 11): the copy the settings screen actually reads. A predefined Verse's persona (no
+  // Verse id, or a predefined one) reads verse_user_settings even when an old nested blob is still on the row, so the
+  // nested copy is written only for a self-Verse persona.
+  let selfVerse = false;
+  if (sub.verse_id != null) {
+    const { data: verse, error: verseError } = await deps.db.from("verses").select("is_predefined").eq("verse_id", sub.verse_id).maybeSingle();
+    if (verseError) throw verseError;
+    selfVerse = verse ? verse.is_predefined !== true : false;
+  }
+  if (selfVerse && acc && acc.verse_settings && typeof acc.verse_settings === "object") {
     const verseSettings = acc.verse_settings;
     const profile = verseSettings.profile && typeof verseSettings.profile === "object" ? verseSettings.profile : {};
     if (profile[slot] === value) return false;

@@ -1018,3 +1018,78 @@ describe("PS-SEC-API-067: post projection omits the private gate without changin
     expect(verseService.projectVersePostForResponse(source)).toEqual(source);
   });
 });
+
+// Release 2.2.17 (owner item 15): "Invalid request body" when editing a post. The app before 2.2.17 sent
+// `verseId: null` and `primaryAesthetic: null`; the schema now takes them (the laptop's client no longer sends
+// them). Every kind of edit goes through. A NEW image is uploaded through the ordinary upload path (staging, the
+// known-content stage, then the worker's screening); an EXISTING image is never uploaded or staged again: the
+// worker's earlier provider answers for the same bytes and owner are reused (media_screening_results, 30 days).
+const { versePostUpdateSchema } = await import("../verseArch/schemas/versePostUpdateSchema.js");
+describe("2.2.17 item 15: every kind of post edit goes through, from an old app too", () => {
+  const SECOND = { url: "https://storage.edit-gate.invalid/storage/v1/object/public/rora-media/verse/aesthetics/posts/7/second.jpg",
+    storagePath: "verse/aesthetics/posts/7/second.jpg", kind: "image", id: "m2" };
+  const OLD_APP = { verseType: "aesthetics", verseId: null, primaryAesthetic: null };
+  const edit = async (meta, files = []) => {
+    const body = { meta: JSON.stringify({ postId: POST, ...OLD_APP, ...meta }) };
+    const parsed = versePostUpdateSchema.safeParse(body);
+    expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true);
+    return updateVersePost({ meta: { ...OLD_APP, ...meta }, files });
+  };
+
+  test("the schema takes the old app's nulls and a numeric Verse id; a malformed one is still refused", () => {
+    for (const meta of [{ verseId: null }, { verseId: 1 }, { verseId: "1" }, { primaryAesthetic: null }, { primaryAesthetic: "grunge" }]) {
+      expect(versePostUpdateSchema.safeParse({ meta: JSON.stringify({ postId: 7, verseType: "aesthetics", ...meta }) }).success, JSON.stringify(meta)).toBe(true);
+    }
+    expect(versePostUpdateSchema.safeParse({ meta: JSON.stringify({ postId: 7, verseType: "aesthetics", verseId: "" }) }).success).toBe(false);
+    expect(versePostUpdateSchema.safeParse({ meta: JSON.stringify({ postId: 7, verseType: "aesthetics", verseId: -1 }) }).success).toBe(false);
+  });
+
+  test("tags are screened text: saved, and re-checked like a caption (nothing uploaded)", async () => {
+    const response = await edit({ caption: "A harmless caption", mediaMeta: [ORIGINAL], vibeTags: ["grunge", "y2k"], hashtags: ["#grunge"] });
+    expect(response.statusCode, JSON.stringify(response.body)).toBe(200);
+    expect(lastUpdate().metadata.vibeTags).toEqual(["grunge", "y2k"]);
+    expect(mocks.uploads).toEqual([]);
+  });
+
+  test("settings and the cover: saved, not re-screened, nothing uploaded", async () => {
+    for (const meta of [
+      { caption: "A harmless caption", mediaMeta: [ORIGINAL], allowComments: false, visibility: "followers" },
+      { caption: "A harmless caption", mediaMeta: [{ ...ORIGINAL, isCover: true }], coverIndex: 0 },
+    ]) {
+      mocks.updates.length = 0;
+      const response = await edit(meta);
+      expect(response.statusCode, JSON.stringify(response.body)).toBe(200);
+      expect(response.body.review).toBeUndefined();
+      expect(mocks.uploads).toEqual([]);
+    }
+    expect(lastUpdate().metadata).toMatchObject({ allowComments: true });
+  });
+
+  test("the caption: saved; the post is re-checked over its existing image (no upload, no new stage)", async () => {
+    const response = await edit({ caption: "A new caption", mediaMeta: [ORIGINAL] });
+    expect(response.statusCode).toBe(200);
+    expect(lastUpdate().caption).toBe("A new caption");
+    expect(mocks.uploads).toEqual([]);
+    expect(lastUpdate().media.map((m) => m.storagePath)).toEqual([ORIGINAL.storagePath]);
+    expect(lastUpdate().metadata.moderationGate.checks.media).toMatchObject({ required: true, total: 1 });
+  });
+
+  test("removing an image: saved with the remaining one; nothing uploaded", async () => {
+    mocks.existingPost.media = [ORIGINAL, SECOND];
+    const response = await edit({ caption: "A harmless caption", mediaMeta: [ORIGINAL] });
+    expect(response.statusCode).toBe(200);
+    expect(lastUpdate().media.map((m) => m.storagePath)).toEqual([ORIGINAL.storagePath]);
+    expect(mocks.uploads).toEqual([]);
+  });
+
+  test("adding an image: only the new file is uploaded (and so staged and screened like any upload); the existing one is kept as it is", async () => {
+    const response = await edit({ caption: "A harmless caption", mediaMeta: [ORIGINAL, { id: "m2", kind: "image" }] },
+      [{ originalname: "added.jpg", mimetype: "image/jpeg", size: 32, buffer: Buffer.from("fixture") }]);
+    expect(response.statusCode, JSON.stringify(response.body)).toBe(200);
+    expect(mocks.uploads).toEqual(["verse/aesthetics/posts/7/replacement-added.jpg"]);
+    expect(lastUpdate().media.map((m) => m.storagePath)).toEqual([ORIGINAL.storagePath, "verse/aesthetics/posts/7/replacement-added.jpg"]);
+    expect(lastUpdate().media[0].url).toBe(ORIGINAL.url);
+    expect(response.body.review).toMatchObject({ status: "in_review", stage: "automated" });
+    expect(fetchCalls.some((url) => url.startsWith("https://worker.edit-gate.invalid/process"))).toBe(true);
+  });
+});
