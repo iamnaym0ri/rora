@@ -205,7 +205,7 @@ export default function RegisterComplete() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (submitting || submitFlight.current || completionBusy.current || !hasToken || setupExpired || signupGate || eligibilityBlocked) return;
+    if (submitting || submitFlight.current || completionBusy.current || !hasToken || setupExpired || signupGate || eligibilityBlocked || birthdayNeeded === null) return;
 
     // Every problem shows at once, each at its own field.
     const usernameCheck = validateUsername(String(username || ""));
@@ -381,7 +381,10 @@ export default function RegisterComplete() {
         {errors.form && errors.form !== LEGAL_REQUIRED_MESSAGE ? <AuthAlert as="p" variant="is-error" onDismiss={() => setErrors((previous) => ({ ...previous, form: "" }))}>{errors.form}</AuthAlert> : null}
         {setupExpired ? <Link className="auth-entry-secondary-btn" to={withNextQuery("/register", nextPath)}>Start signup again</Link> : null}
 
-        <form ref={formRef} noValidate className="auth-entry-form signup-profile-form" onSubmit={handleSubmit}>
+        {/* Until the server says whether it still needs a birthday, hold the form: the birthday fields would otherwise
+            show and then vanish when the provider supplied one (the page would jump). */}
+        {hasToken && !setupExpired && !signupGate && birthdayNeeded === null ? <p className="auth-entry-alert is-neutral" role="status">One moment…</p>
+        : <form ref={formRef} noValidate className="auth-entry-form signup-profile-form" onSubmit={handleSubmit}>
           <div className="auth-entry-field">
             <label htmlFor="oauth-complete-username">Username</label>
             <input
@@ -490,7 +493,7 @@ export default function RegisterComplete() {
               </>
             ) : "Create account and join Rora"}
           </button>
-        </form>
+        </form>}
 
         <p className="auth-entry-footer-copy">
           Changed your mind? <Link to={withNextQuery("/login", nextPath)}>Log in</Link>

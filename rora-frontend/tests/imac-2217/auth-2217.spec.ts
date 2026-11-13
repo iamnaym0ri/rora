@@ -62,7 +62,8 @@ const cardHeight = (page: Page) => page.locator(".auth-entry-card").evaluate((ca
 test.describe("item 26: every provider button appears at once", () => {
   for (const view of ["login", "signup"] as const) {
     test(`${view}: first-ever load holds the space, then shows all three together`, async ({ page }, info) => {
-      await mockApi(page, { providers: { delayMs: 1500, apple: true } });
+      // Long enough that a slower machine still checks the reserved state before the answer lands.
+      await mockApi(page, { providers: { delayMs: 4000, apple: true } });
       await page.goto(`/tests/fixtures/imac-2217-auth.html?view=${view}`);
       const grid = page.locator(".auth-entry-oauth-grid");
       await expect(grid).toHaveCount(1);
