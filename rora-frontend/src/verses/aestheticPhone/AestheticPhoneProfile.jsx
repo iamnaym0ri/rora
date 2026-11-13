@@ -1159,11 +1159,8 @@ function ProfilePostScrollView({
     animateSwipeBack({ element: viewerRef, back: onClose });
   }, [onClose]);
   useDismissLayer(true, slideClose);
-  useSwipeBack({
-    element: viewerRef,
-    onBack: onClose,
-    ignore: ".av-phone-profile-post__carouselViewport",
-  });
+  // A carousel at its first picture lets the edge swipe go back; one scrolled along keeps the swipe for itself.
+  useSwipeBack({ element: viewerRef, onBack: onClose });
   const rows = Array.isArray(items) ? items.filter((item) => item?.id) : [];
   const firstRowId = rows[0]?.id || "";
 

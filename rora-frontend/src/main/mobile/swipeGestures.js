@@ -33,14 +33,17 @@ export function overlayOpen(page = null) {
 
 // Whether a touch on `target` starts on something, below `boundary`, that
 // handles sideways movement itself. `extra` adds a page's own selectors.
-export function startsOnSideways(target, boundary, extra = "") {
+// Release 2.2.18 (owner item 16): with `backward`, as the back swipe asks, a sideways scroller that is already at its
+// start doesn't count: a swipe right can't scroll it, so the edge swipe goes back there (iOS and Instagram do the
+// same over a photo carousel). Other sideways gestures, which go both ways, keep the plain rule.
+export function startsOnSideways(target, boundary, extra = "", { backward = false } = {}) {
   const selector = extra ? `${SELF_SWIPING}, ${extra}` : SELF_SWIPING;
   let node = target instanceof Element ? target : target?.parentElement || null;
   for (; node && node !== boundary; node = node.parentElement) {
     if (node.matches(selector)) return true;
     if (node.scrollWidth > node.clientWidth + 1) {
       const overflowX = getComputedStyle(node).overflowX;
-      if (overflowX === "auto" || overflowX === "scroll") return true;
+      if ((overflowX === "auto" || overflowX === "scroll") && (!backward || node.scrollLeft > 1)) return true;
     }
   }
   return false;
@@ -413,7 +416,7 @@ function listen() {
       // On the website the browser's own edge swipe already goes back.
       if (!isNativeTrial() && touch.clientX < 24) return false;
       if (touch.clientX > BACK_EDGE_PX) return false;
-      if (overlayOpen(element) || startsOnSideways(target, element, page.ignore)) return false;
+      if (overlayOpen(element) || startsOnSideways(target, element, page.ignore, { backward: true })) return false;
       active = { page, element, width: rect.width || window.innerWidth, left: rect.left };
       return true;
     },

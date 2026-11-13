@@ -63,6 +63,31 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
   const pendingFor = (kind) => settlePendingProfileMedia(ownerKey, kind, liveMedia(kind));
   const pendingKinds = ["pfp", "banner"].filter((kind) => pendingFor(kind));
 
+  // Watch a pending picture until it is decided (aestheticProfileActions.js). It keeps watching if the editor
+  // closes; when it goes live the profile refreshes and the island says so.
+  const watchArgs = useRef({});
+  watchArgs.current = { verseType, verseId, subAccId, patchUserSubAccount };
+  const startWatch = useCallback((owner, kind) => {
+    const { verseType: type, verseId: id, subAccId: persona, patchUserSubAccount: patch } = watchArgs.current;
+    if (persona == null) return;
+    const params = { verseType: type, verseId: id };
+    watchPendingProfileMedia({
+      owner,
+      kind,
+      get: async () => (await axios.get("/verses/settings", { params }))?.data || {},
+      readLive: async () => {
+        const profile = (await axios.get(`/verses/users/subacc/${persona}`, { params }))?.data?.user?.profiledata || {};
+        return typeof profile?.[kind] === "string" ? profile[kind] : "";
+      },
+      onReleased: (live) => {
+        if (live) patch?.((prev) => (prev ? { ...prev, profiledata: { ...(prev.profiledata || {}), [kind]: live } } : prev));
+        confirmRora(kind === "pfp" ? "Your new picture is live" : "Your new banner is live");
+        announceAestheticProfileSaved({ kind, released: true });
+      },
+      onRefusedUnseen: () => failRora(kind === "pfp" ? "Your new picture wasn't approved" : "Your new banner wasn't approved"),
+    });
+  }, []);
+
   const uploadMedia = useCallback(async (kind, file) => {
     if (!file || uploading[kind]) return;
     const owner = ownerRef.current;
@@ -120,31 +145,6 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
       if (!keepPreview) dropPreview(preview);
     }
   }, [liveMedia, model, startWatch, uploading, verseId, verseType]);
-
-  // Watch a pending picture until it is decided (aestheticProfileActions.js). It keeps watching if the editor
-  // closes; when it goes live the profile refreshes and the island says so.
-  const watchArgs = useRef({});
-  watchArgs.current = { verseType, verseId, subAccId, patchUserSubAccount };
-  const startWatch = useCallback((owner, kind) => {
-    const { verseType: type, verseId: id, subAccId: persona, patchUserSubAccount: patch } = watchArgs.current;
-    if (persona == null) return;
-    const params = { verseType: type, verseId: id };
-    watchPendingProfileMedia({
-      owner,
-      kind,
-      get: async () => (await axios.get("/verses/settings", { params }))?.data || {},
-      readLive: async () => {
-        const profile = (await axios.get(`/verses/users/subacc/${persona}`, { params }))?.data?.user?.profiledata || {};
-        return typeof profile?.[kind] === "string" ? profile[kind] : "";
-      },
-      onReleased: (live) => {
-        if (live) patch?.((prev) => (prev ? { ...prev, profiledata: { ...(prev.profiledata || {}), [kind]: live } } : prev));
-        confirmRora(kind === "pfp" ? "Your new picture is live" : "Your new banner is live");
-        announceAestheticProfileSaved({ kind, released: true });
-      },
-      onRefusedUnseen: () => failRora(kind === "pfp" ? "Your new picture wasn't approved" : "Your new banner wasn't approved"),
-    });
-  }, []);
 
   // What the watcher finds shows here at once; a refusal is said under the picture.
   useEffect(() => subscribePendingProfileMedia((detail) => {

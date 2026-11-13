@@ -9433,6 +9433,8 @@ html[data-verse-reduce-motion="true"] .rora-verse-runtime *::after {
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__tabs button {
+  /* A button in a grid shrinks to its label unless told to fill its column. */
+  width: 100%;
   min-height: 38px;
   border: 0;
   border-radius: 9px;
