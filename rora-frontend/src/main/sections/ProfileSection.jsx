@@ -7,6 +7,7 @@ import useVisiblePostCounts from '../feed/useVisiblePostCounts.js';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import { confirmRora } from '../../platform/confirmRora.js';
 import useHeldText from '../../platform/useHeldText.js';
 import { mainProfileHeldItems, mainProfileHeldReceipt, mainProfileHeldScope } from '../../platform/profileHeldSave.js';
 import ProfileSaveReview from '../components/ProfileSaveReview.jsx';
@@ -2143,6 +2144,8 @@ export default function ProfileSection() {
         action: "accept",
       });
       setFriendRequestState("friends");
+      // Release 2.2.17 (owner item 23): friend request outcomes confirm in the Rora island.
+      confirmRora("Friend request accepted");
       await loadViewerFriendIds();
       await reloadProfileSurface();
     } catch (err) {
@@ -2177,6 +2180,7 @@ export default function ProfileSection() {
         action: "reject",
       });
       setFriendRequestState("idle");
+      confirmRora("Friend request declined");
       await reloadProfileSurface();
     } catch (err) {
       const fallbackMessage = err?.message === "No pending friend request."
