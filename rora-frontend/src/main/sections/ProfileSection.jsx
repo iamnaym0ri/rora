@@ -2985,10 +2985,14 @@ export default function ProfileSection() {
     mediaWatchRef.current = null;
     if (watch) { clearTimeout(watch.timer); watch.release?.(); }
   }, []);
-  useEffect(() => stopProfileMediaWatch, [stopProfileMediaWatch, targetUserId, user?.id]);
+  // Keyed on the account, not on the profile on screen: a save re-resolves the route, and the owner may look at
+  // another profile meanwhile. Only the owner's own profile ever takes the published pictures.
+  useEffect(() => stopProfileMediaWatch, [stopProfileMediaWatch, user?.id]);
   const watchProfileMediaPublish = useCallback((pendingMedia) => {
     stopProfileMediaWatch();
-    if (!isSelf || !checkingProfileSlots(pendingMedia).length) return;
+    const ownerId = Number(user?.id);
+    if (!isSelf || !Number.isFinite(ownerId) || ownerId <= 0 || !checkingProfileSlots(pendingMedia).length) return;
+    const isOwn = (shown) => Number(shown?.core?.userId ?? shown?.core?.id) === ownerId;
     const generation = nativeSessionBoundary.capture();
     const watch = { startedAt: Date.now(), attempt: 0, timer: 0, release: null };
     mediaWatchRef.current = watch;
@@ -3000,11 +3004,11 @@ export default function ProfileSection() {
         if (!live()) return;
         let read = null;
         try {
-          read = (await axios.get(`/rora/main/profile/${targetUserId}`, { params: { contentLimit: 1, savedLimit: 1 } })).data || null;
+          read = (await axios.get(`/rora/main/profile/${ownerId}`, { params: { contentLimit: 1, savedLimit: 1 } })).data || null;
         } catch { /* Offline or a hiccup: the next beat tries again. */ }
         if (!live()) return;
         if (read) {
-          const urls = changedProfileVisuals(profileNowRef.current, read);
+          const urls = isOwn(profileNowRef.current) ? changedProfileVisuals(profileNowRef.current, read) : [];
           if (urls.length) {
             // Swap only once the new pictures have loaded (or after 10 s, whichever is first).
             await new Promise((resolve) => {
@@ -3014,7 +3018,7 @@ export default function ProfileSection() {
             });
             if (!live()) return;
           }
-          setProfile((previous) => withPublishedProfileVisuals(previous, read));
+          setProfile((previous) => (isOwn(previous) ? withPublishedProfileVisuals(previous, read) : previous));
           if (urls.length && typeof refreshUser === "function") void refreshUser({ clearOnError: false });
           if (!checkingProfileSlots(read.pendingMedia).length) { mediaWatchRef.current = null; return; }
         }
@@ -3022,7 +3026,7 @@ export default function ProfileSection() {
       }, delay);
     };
     schedule();
-  }, [isSelf, refreshUser, stopProfileMediaWatch, targetUserId]);
+  }, [isSelf, refreshUser, stopProfileMediaWatch, user?.id]);
   const markVisualLoaded = useCallback((url) => {
     setVisualPreload((current) => (!current || current.loaded.includes(url) ? current : { ...current, loaded: [...current.loaded, url] }));
   }, []);
@@ -3066,6 +3070,8 @@ export default function ProfileSection() {
       if (!current()) return;
       const held = mainProfileHeldReceipt(response, user.id, form, profileEditBaseline);
       if (held) { heldProfile.accept(held); return; }
+      // Pictures still being checked: watch for them from here, whatever the editor does next.
+      watchProfileMediaPublish(response?.data?.pendingMedia);
 
       if (typeof refreshUser === "function") {
         await refreshUser();
@@ -3075,7 +3081,6 @@ export default function ProfileSection() {
       if (!current()) return;
       toast.success("Profile visuals updated.");
       closeProfileEditOverlay();
-      watchProfileMediaPublish(response?.data?.pendingMedia);
       // "Make your profile yours" is one of the first steps.
       announceFirstStepProgress();
     } catch (err) {
