@@ -565,8 +565,11 @@ export default function JoinedVerseMediaTile({
     else onOpenOverlay?.(packet, carouselIndex);
   };
 
+  // 2.2.17 item 3: a double tap always answers with the heart; it likes an
+  // unliked post and never unlikes.
   const handleMediaDoubleLike = useCallback(() => {
-    if (!enableDoubleTapLike || likedByMe || likePending || !likeAction?.endpoint) return;
+    if (!enableDoubleTapLike || !likeAction?.endpoint) return;
+    if (likedByMe || likePending) { setLikeBurstKey((prev) => prev + 1); return; }
     void onToggleLike();
   }, [enableDoubleTapLike, likeAction?.endpoint, likePending, likedByMe, onToggleLike]);
 
@@ -695,7 +698,8 @@ export default function JoinedVerseMediaTile({
       type="button"
       className={`main-media-tile-action${likedByMe ? " is-on is-liked" : ""}`}
       onClick={onToggleLike}
-      disabled={likePending || !likeAction?.endpoint}
+      disabled={!likeAction?.endpoint}
+      aria-busy={likePending ? "true" : undefined}
       aria-label={`${likedByMe ? "Unlike" : "Like"} post, ${formatCount(likeCount)} like${Number(likeCount) === 1 ? "" : "s"}`}
     >
       <Heart size={14} fill={likedByMe ? "currentColor" : "none"} />

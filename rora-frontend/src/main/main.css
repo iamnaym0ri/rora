@@ -6659,6 +6659,24 @@ body.main-shell-viewport-lock {
   background: rgba(1, 2, 3, 0.94);
   overflow: hidden;
   cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 2.2.17 item 20 (owner): a tap on a picture shows no indication at all (the
+   focus ring drew a blue line above and below a full-width picture). A ring
+   remains only for keyboard use on a device with a fine pointer. */
+.main-media-tile-media:focus:not(:focus-visible),
+.main-media-tile-media .main-media-carousel-viewport:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .main-media-tile-media:focus,
+  .main-media-tile-media:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 }
 
 .main-media-like-burst {
@@ -6670,7 +6688,9 @@ body.main-shell-viewport-lock {
   color: var(--rora-hue-ff4f73-a96);
   pointer-events: none;
   filter: drop-shadow(0 10px 24px rgba(0,0,0,.42));
-  animation: main-feed-like-burst .58s cubic-bezier(.2, .84, .18, 1) both;
+  /* 2.2.17 item 3: short and GPU-friendly (transform/opacity keyframes). */
+  animation: main-feed-like-burst .44s cubic-bezier(.2, .84, .18, 1) both;
+  will-change: transform, opacity;
 }
 
 .main-media-single {
@@ -37822,6 +37842,9 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-share-external-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; }
 .main-share-external-row button { display: flex; align-items: center; flex-direction: column; gap: 7px; border: 0; background: transparent; padding: 4px 0; color: #eee; font-size: 10px; white-space: nowrap; min-width: 0; }
 .main-share-external-icon { display: grid; place-items: center; width: min(42px, 100%); aspect-ratio: 1; border: 1px solid #444; border-radius: 50%; background: #000; font-size: 23px; }
+/* 2.2.17 item 4: every mark sits in the same 26px box, centred on the circle. */
+.main-share-external-glyph { display: grid; place-items: center; width: 26px; height: 26px; line-height: 0; }
+.main-share-external-mark { display: block; }
 .main-share-external-row button:disabled { opacity: .45; }
 .main-share-send-island { display: flex; justify-content: center; padding: 16px 0 4px; }
 .main-share-send-island button { border: 1px solid #444; border-radius: 24px; background: #161616; color: #fff; min-width: 112px; padding: 10px 24px; }
