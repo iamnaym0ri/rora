@@ -218,8 +218,13 @@ export function setTrackerSnapshot({ subaccountId, verseType, snapshot }) {
   return { applied: true };
 }
 
+// One shared "nothing yet" value: useSyncExternalStore (useTrackerSnapshot)
+// needs getSnapshot to return the same object until the store changes, or it
+// re-renders without end.
+const EMPTY_PROJECTION = Object.freeze(projectTrackerSnapshot(null));
+
 export function getTrackerSnapshot({ subaccountId, verseType } = {}) {
-  return _snapshots.get(keyFor(subaccountId, verseType)) || projectTrackerSnapshot(null);
+  return _snapshots.get(keyFor(subaccountId, verseType)) || EMPTY_PROJECTION;
 }
 
 export function subscribeTracker(fn) {

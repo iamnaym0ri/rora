@@ -3,6 +3,7 @@ import axios from '../axios.jsx';
 import toast from 'react-hot-toast';
 import { useVerse, useVerseRuntime } from '../verseContext.js';
 import { readTrackerResponse, trackerRevision } from './trackerResponse.js';
+import { publishSharedTracker, sharedTrackerSnapshot } from './aestheticTrackerShared.js';
 
 const empty = scope => ({ scope, tracker: null, stale: false, source: null,
   loading: true, refreshing: false, hasLoaded: false, error: '' });
@@ -13,7 +14,11 @@ const timezone = () => {
 
 // All three tracker views share request, failure and scope semantics. Nothing
 // here persists a tracker: only the server's committed response updates context.
-export function useAestheticTracker({ verseType, verseId, detail = 1 }) {
+// Every committed response also goes into the shared tracker store, which the
+// phone profile tag reads (2.2.17 item 14). `seed` (phone tracker) opens on the
+// store's snapshot while the full read is in flight, so the screen and the tag
+// show the same identity from the first frame. `load` resolves to `{ fresh }`.
+export function useAestheticTracker({ verseType, verseId, detail = 1, seed = false }) {
   const runtime = useVerseRuntime();
   const { userSubAccount, patchUserSubAccount } = useVerse();
   const cached = userSubAccount?.acc_settings?.aesthetic_tracker || userSubAccount?.acc_settings?.aestheticTracker;
@@ -26,7 +31,15 @@ export function useAestheticTracker({ verseType, verseId, detail = 1 }) {
   scopeRef.current = scope;
   const flight = useRef(null);
   const sequence = useRef(0);
-  const [state, setState] = useState(() => empty(scope));
+  const seeded = () => {
+    if (!seed) return null;
+    const snapshot = sharedTrackerSnapshot({ subaccountId, verseType });
+    return snapshot ? { status: snapshot.status || 'forming', snapshot, summary: null, details: null } : null;
+  };
+  const [state, setState] = useState(() => {
+    const tracker = seeded();
+    return tracker ? { ...empty(scope), tracker, loading: false } : empty(scope);
+  });
   const stateRef = useRef(state);
   stateRef.current = state;
   const patchRef = useRef(patchUserSubAccount);
@@ -39,7 +52,7 @@ export function useAestheticTracker({ verseType, verseId, detail = 1 }) {
     flight.current?.controller.abort();
     flight.current = { scope, controller };
     const live = () => sequence.current === id && scopeRef.current === scope && !controller.signal.aborted;
-    const previous = stateRef.current.scope === scope ? stateRef.current.tracker : null;
+    const previous = (stateRef.current.scope === scope ? stateRef.current.tracker : null) || seeded();
     setState({ ...(stateRef.current.scope === scope ? stateRef.current : empty(scope)), scope, error: "", tracker: previous, loading: !previous, refreshing: Boolean(previous) || force });
     try {
       const params = { verseType, verseId, timezone: timezone() };
@@ -52,6 +65,7 @@ export function useAestheticTracker({ verseType, verseId, detail = 1 }) {
       const baseline = known != null && (prior == null || known > prior) ? { snapshot: cachedRef.current } : previous;
       const result = readTrackerResponse(response.data, baseline);
       setState({ ...result, scope, loading: false, refreshing: false, hasLoaded: true });
+      if (result.tracker?.snapshot) publishSharedTracker({ subaccountId, verseType, snapshot: result.tracker.snapshot });
       if (result.fresh) {
         const snapshot = result.tracker.snapshot;
         patchRef.current?.(current => {
@@ -63,15 +77,19 @@ export function useAestheticTracker({ verseType, verseId, detail = 1 }) {
         });
         if (announce) toast.success('Tracker refreshed.');
       }
+      return { fresh: Boolean(result.fresh) };
     } catch (error) {
       if (!live()) return;
       const denied = [401, 403, 404].includes(error?.response?.status);
       setState({ ...empty(scope), source: denied ? null : stateRef.current.source, tracker: denied ? null : previous, stale: true,
         loading: false, refreshing: false, hasLoaded: true,
         error: denied ? 'This tracker is not available.' : 'Could not refresh tracker. Try again.' });
+      return { fresh: false };
     } finally {
       if (live()) flight.current = null;
     }
+  // `seeded` reads the shared store by this scope's subaccount and verse type.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope, subaccountId, verseType, verseId, detail]);
 
   useEffect(() => {
