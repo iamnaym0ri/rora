@@ -551,10 +551,15 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
     () => { escapeTopModal(); }, true);
 
   // Release 2.2.17 (owner item 18): a full route (Tracker, Boards, Settings, Activity, someone's profile) is a page
-  // with somewhere to go back to. It had no place on the native back stack, so the edge swipe never started there
-  // (Android Back still worked, through history). It now sits on the stack and goes back exactly as Android Back
-  // did, one history step, so steps inside a route (a board, then the boards) are kept.
-  useDismissLayer(phase6FullRouteOpen && !postFocusOpen && !composerOpen && !messagesDetailOpen, () => { navigate(-1); });
+  // with somewhere to go back to. It had no place on the native back stack, so the edge swipe never started there,
+  // and Android Back went one history step, which from Activity (opened like a tab, replacing its entry) landed on
+  // the feed. Back and the edge swipe now do exactly what the page's own back arrow does.
+  const closeFullRoute = useCallback(() => {
+    if (profileStackOpen) closeProfileStack();
+    else if (activityOpen) closeActivity();
+    else closeYouScreen();
+  }, [activityOpen, closeActivity, closeProfileStack, closeYouScreen, profileStackOpen]);
+  useDismissLayer(phase6FullRouteOpen && !postFocusOpen && !composerOpen && !messagesDetailOpen, closeFullRoute);
 
   return (
     <div
