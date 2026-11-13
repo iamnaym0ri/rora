@@ -11,12 +11,12 @@ import { textScreeningOutcome } from './textScreeningOutcome.js';
 const EMPTY = { text: '', replyTo: null, editing: null };
 const list = data => Array.isArray(data?.comments) ? data.comments : Array.isArray(data?.items) ? data.items : [];
 const urlFor = (template, postId) => String(template).replace(':postId', encodeURIComponent(postId));
-const initial = key => ({ key, rows: [], loading: false, sending: false, mutatingId: null, error: '', actionError: '' });
+const initial = key => ({ key, rows: [], loading: false, sending: false, pending: null, mutatingId: null, error: '', actionError: '' });
 
 // The legacy routes have no normal-write recovery receipt. Never replay them
 // automatically or infer delivery from a held-list absence or matching text.
 export default function useLegacyVerseComments({ postId, verseType, verseId = null, enabled = true,
-  getComments = '/verses/posts/:postId/comments', addComment = '/verses/posts/:postId/comments', onAdded, onReplySent }) {
+  getComments = '/verses/posts/:postId/comments', addComment = '/verses/posts/:postId/comments', onAdded, onEdited, onReplySent }) {
   const account = useContext(AuthContext)?.user?.id;
   const scope = legacyCommentScope({ postId, verseType, verseId });
   const scopeKey = JSON.stringify(scope);
@@ -25,7 +25,7 @@ export default function useLegacyVerseComments({ postId, verseType, verseId = nu
   const [state, setState] = useState(() => initial(key));
   const [draft, setDraft, storage] = useDurableDraft(scope ? `legacy-comments:${scopeKey}` : null, EMPTY, { accountId: account });
   const latest = useRef(null);
-  latest.current = { key, draft, onAdded, onReplySent };
+  latest.current = { key, draft, onAdded, onEdited, onReplySent };
   const mounted = useRef(true), read = useRef(0), flight = useRef(null);
   const capture = useCallback(() => {
     const version = boundary.capture();
@@ -67,7 +67,8 @@ export default function useLegacyVerseComments({ postId, verseType, verseId = nu
       || (editing && String(snapshot.editing?.id) !== String(commentId)) || (state.key === key && state.mutatingId)) return;
     const run = { key }; flight.current = run;
     const parentId = editing ? null : snapshot.replyTo?.id ?? null;
-    update(editing ? { mutatingId: commentId, actionError: '' } : { sending: true, actionError: '' });
+    // 2.2.17 item 3: the comment being sent, so a sheet can show it at once.
+    update(editing ? { mutatingId: commentId, actionError: '' } : { sending: true, actionError: '', pending: { text, parentId } });
     try {
       if (!await storage.persist(snapshot) || !current()) return;
       let item;
@@ -86,7 +87,10 @@ export default function useLegacyVerseComments({ postId, verseType, verseId = nu
         ? (old.editing?.id === snapshot.editing.id && old.editing?.text === snapshot.editing.text ? { ...old, editing: null } : old)
         : (old.text === snapshot.text && String(old.replyTo?.id ?? '') === String(parentId ?? '') ? { ...old, text: '', replyTo: null } : old));
       if (!item) {
+        // Same tick as onAdded, so the sent comment replaces its pending copy.
+        if (!editing) update({ pending: null });
         if (!editing && parentId == null) latest.current.onAdded?.(response.data);
+        if (editing) latest.current.onEdited?.(commentId, text, response.data);
         if (!editing && parentId != null) latest.current.onReplySent?.(parentId);
         await refresh();
       }
@@ -99,7 +103,7 @@ export default function useLegacyVerseComments({ postId, verseType, verseId = nu
       }
     } finally {
       if (flight.current === run) flight.current = null;
-      if (current()) update(editing ? { mutatingId: null } : { sending: false });
+      if (current()) update(editing ? { mutatingId: null } : { sending: false, pending: null });
     }
   };
   const visible = state.key === key && capture()();

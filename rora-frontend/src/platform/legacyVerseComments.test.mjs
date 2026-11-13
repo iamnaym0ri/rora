@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { legacyCommentScope, legacyCommentReceipt, legacyCommentItems } from './legacyVerseComments.js';
+import { legacyCommentScope, legacyCommentReceipt, legacyCommentItems, legacyComposerAction } from './legacyVerseComments.js';
 const scope = legacyCommentScope({ postId: 41, verseType: 'AESTHETICS', verseId: 81 });
 const heldId = '11111111-1111-4111-8111-111111111111';
 const item = { ...scope, heldId, kind: 'create', state: 'held', text: 'zqxv-canary-hold', createdAt: '2026-10-30T12:00:00Z', committed: null };
@@ -48,4 +48,11 @@ test('normal create/edit keep original comment envelope, arbitrary 202/empty res
   for (const response of [{ status: 202, data: {} }, { status: 200, data: {} }, { status: 200, data: { held: true, comment: { id: 11 } } }])
     assert.throws(() => legacyCommentReceipt(response, scope, input));
   assert.throws(() => legacyCommentReceipt({ status: 200, data: { comment: { id: 12 } } }, scope, { ...input, commentId: 11 }));
+});
+
+test('2.2.17 item 10: sending while editing saves the edit and never creates a comment', () => {
+  assert.deepEqual(legacyComposerAction({ editing: { id: 11, text: ' fixed typo ' }, text: 'unsent new comment' }),
+    { kind: 'edit', commentId: '11', text: 'fixed typo' });
+  assert.deepEqual(legacyComposerAction({ editing: null, text: ' hello ' }), { kind: 'create', text: 'hello' });
+  assert.equal(legacyComposerAction({ editing: { id: 0, text: 'x' }, text: '' }).kind, 'edit');
 });

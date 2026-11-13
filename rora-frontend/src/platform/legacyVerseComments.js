@@ -34,3 +34,10 @@ export function legacyCommentItems(data, scope) {
   const items = commentHeldItems(data, scope);
   return items.filter(item => (item.context?.verseId ?? null) === (scope.context.verseId ?? null));
 }
+
+// 2.2.17 item 10: one composer writes new comments and edits. While an edit is
+// open, sending saves that edit (PATCH) and never creates a second comment.
+export function legacyComposerAction({ editing, text }) {
+  if (editing?.id != null) return { kind: 'edit', commentId: String(editing.id), text: String(editing.text || '').trim() };
+  return { kind: 'create', text: String(text || '').trim() };
+}

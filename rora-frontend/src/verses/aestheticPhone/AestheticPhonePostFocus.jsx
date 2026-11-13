@@ -1,4 +1,3 @@
-import { boardItemCount, boardCountLabel, preserveBoardCount, adjustBoardItemCount } from "../boardCounts.js";
 import { isLocalPostId } from '../postIdentity.js';
 import useAuthoredPosts from '../useAuthoredPosts.js';
 import ImageSaveAction from '../../components/media/ImageSaveAction.jsx';
@@ -7,11 +6,19 @@ import useDismissLayer from '../../platform/useDismissLayer.js';
 import { useSwipeBack } from '../../main/mobile/swipeGestures.js';
 import useBodyScrollLock from '../../main/mobile/useBodyScrollLock.js';
 import useModalFocus from '../../main/mobile/useModalFocus.js';
-import { acknowledgedVerseLikeCount } from "../postCountsStore.js";
-import { withVersePostCounts } from "../versePostCountClient.js";
-import VersePostCount from "../VersePostCount.jsx";
+import { observeVersePosts, versePostStamp, withVersePostCounts } from "../versePostCountClient.js";
+import usePostEngagement from "../usePostEngagement.js";
+import LikeBurst from "../../components/engagement/LikeBurst.jsx";
+import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
+import { AuthContext } from "../../authContext.js";
+import { normalizeAvatarSource } from "../../main/utils/profileDefaults.js";
+import { confirmRora } from "../../platform/confirmRora.js";
+import { legacyComposerAction } from "../../platform/legacyVerseComments.js";
 import useLegacyVerseComments from "../../platform/useLegacyVerseComments.js";
 import HeldComments from "../../components/discussion/HeldComments.jsx";
+import { adjustBoardItemCount, boardCountLabel, boardItemCount, preserveBoardCount } from "../boardCounts.js";
+import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
+import "./aestheticEngagement.css";
 import { PostImage, PostVideo, PostEmptyMedia } from "../../main/feed/PostMedia.jsx";
 import { postMediaView } from "../../main/contracts/postAdmission.js";
 import VersePostNotice from "../VersePostNotice.jsx";
@@ -54,6 +61,7 @@ import '../../main/moderation/moderation.css';
 
 import {
   useCallback,
+  useContext,
   useLayoutEffect,
   useEffect,
   useMemo,
@@ -66,6 +74,7 @@ import {
   Heart,
   MessageCircle,
   MoreHorizontal,
+  Plus,
   Send,
   Share2,
   X,
@@ -95,7 +104,6 @@ import {
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import { authoredPosts } from '../authoredPosts.js';
-import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 
 const FEED_ITEM_ENDPOINT = "/verses/feed/item";
 const FEED_EVENT_ENDPOINT = "/verses/feed/event";
@@ -371,6 +379,13 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
   // loading and genuine unavailable errors are not hidden by a placeholder.
   const [post, setPost] = useState(() => initialPost ? normalizePost(initialPost, postId) : null);
   useEffect(() => { if (ownPost) setPost(normalizePost(ownPost, ownPost.id)); }, [ownPost]);
+  // 2.2.17 item 3: like/comment/save state shared with the feed and profile.
+  const account = useContext(AuthContext)?.user?.id;
+  const accountRef = useRef(account);
+  accountRef.current = account;
+  const engagement = usePostEngagement(post, { verseType, verseId });
+  const [likeBurst, setLikeBurst] = useState(0);
+  const [likePulse, setLikePulse] = useState(0);
   const [related, setRelated] = useState([]);
   const [breakdown, setBreakdown] = useState(null);
   const [loading, setLoading] = useState(!initialPost || !canonicalAestheticPostId(initialPost.id));
@@ -477,6 +492,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
 
     (async () => {
       try {
+        const stamp = versePostStamp(accountRef.current);
         const res = await axios.get(FEED_ITEM_ENDPOINT, {
           params: { verseType, verseId, postId, relatedLimit: 12 },
         });
@@ -486,6 +502,8 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
           data.post || data.item?.post || data.item || data;
         const next = normalizePost(payloadPost, postId);
         if (!next) throw new Error('Curated item not available');
+        // The fresh read replaces older counts and liked state everywhere.
+        observeVersePosts(accountRef.current, [{ id: next.id, raw: payloadPost }], stamp);
         if (next) {
           // Keep any hashtags we already had (e.g. from the feed-list payload
           // that opened this post) if the fresh fetch came back without them,
@@ -515,6 +533,20 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
       cancelled = true;
     };
   }, [postId, verseId, verseType, initialPost]);
+
+  // Whether this post is on one of the viewer's boards (filled bookmark).
+  useEffect(() => {
+    if (!canonicalAestheticPostId(postId) || account == null) return undefined;
+    let cancelled = false;
+    const stamp = versePostStamp(account);
+    axios.get("/verses/boards/my-saves", { params: { verseType, verseId, postId } })
+      .then((res) => {
+        const ids = res?.data?.boardIds;
+        if (!cancelled && Array.isArray(ids)) observeVersePosts(account, [{ id: postId, raw: { savedByMe: ids.length > 0 } }], stamp);
+      })
+      .catch(() => { /* the bookmark stays unfilled; the save sheet reads it again */ });
+    return () => { cancelled = true; };
+  }, [account, postId, verseId, verseType]);
 
   // Fire once after the focus read supplies a canonical post, including a
   // legacy seed link. Never send a seed ID to a post event endpoint.
@@ -673,30 +705,27 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
     return () => window.cancelAnimationFrame(frame);
   }, [goMediaTo, viewerOpen]);
 
-  const toggleLike = useCallback(async () => {
-    if (!post?.id || isLocalPostId(post.id)) return;
-    const prevLiked = !!post.likedByMe;
-    const prevCount = Number(post.likeCount || 0);
-
-    const nextLiked = !prevLiked;
-    const nextCount = Math.max(0, prevCount + (nextLiked ? 1 : -1));
-    setPost((p) => (p ? { ...p, likedByMe: nextLiked, likeCount: nextCount } : p));
-    try {
-      const res = await withVersePostCounts(post.id, "likeCount", () => axios.post(`/verses/posts/${post.id}/like`, { verseType, verseId }));
-      const payload = res.data?.payload || res.data || {};
-      setPost((p) =>
-        p
-          ? {
-              ...p,
-              likedByMe: typeof payload.liked === "boolean" ? payload.liked : nextLiked,
-              likeCount: acknowledgedVerseLikeCount(res.data, post.id, prevCount),
-            }
-          : p
-      );
-    } catch {
-      setPost((p) => (p ? { ...p, likedByMe: prevLiked, likeCount: prevCount } : p));
-    }
-  }, [post, verseId, verseType]);
+  // 2.2.17 item 3: instant like with retraction on failure (usePostEngagement),
+  // double-tap on the media likes (never unlikes) with a heart burst.
+  const canEngage = !localPost && Boolean(canonicalAestheticPostId(post?.id));
+  const { liked, toggleLike: toggleEngagementLike } = engagement;
+  const toggleLike = useCallback(() => {
+    if (!canEngage) return;
+    if (!liked) setLikePulse((value) => value + 1);
+    void toggleEngagementLike();
+  }, [canEngage, liked, toggleEngagementLike]);
+  const likeFromMedia = useCallback(() => {
+    if (!canEngage) return;
+    setLikeBurst((value) => value + 1);
+    if (liked) return;
+    setLikePulse((value) => value + 1);
+    void toggleEngagementLike(true);
+  }, [canEngage, liked, toggleEngagementLike]);
+  const mediaTap = useDoubleTapAction({
+    enabled: canEngage,
+    onDoubleTap: likeFromMedia,
+    onSingleTap: () => setViewerOpen(true),
+  });
 
   const handleShare = useCallback(() => {
     if (!post?.id || isLocalPostId(post.id)) return;
@@ -915,7 +944,12 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
                   data-role="post-focus-slide"
                   data-active={idx === activeMedia ? "true" : "false"}
                   aria-label="Open immersive media viewer"
-                  onClick={() => setViewerOpen(true)}
+                  onClick={mediaTap.onClick}
+                  onDoubleClick={mediaTap.onDoubleClick}
+                  onTouchStart={mediaTap.onTouchStart}
+                  onTouchMove={mediaTap.onTouchMove}
+                  onTouchEnd={mediaTap.onTouchEnd}
+                  onTouchCancel={mediaTap.onTouchCancel}
                 >
                   {isVideo ? (
                     <PostVideo post={post} src={src} muted loop playsInline preload="metadata" />
@@ -938,6 +972,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
           )}
         </div>
 
+        <LikeBurst burst={likeBurst} />
         <button
           type="button"
           className="av-phone-postFocus__floatBtn av-phone-postFocus__floatBtn--back"
@@ -1093,18 +1128,18 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
               </p>
             ) : null}
 
-            <div className="av-phone-postFocus__actionBar" data-role="post-focus-actions">
+            <div ref={engagement.ref} className="av-phone-postFocus__actionBar" data-role="post-focus-actions">
               <button
                 type="button"
-                className={`av-phone-postFocus__action${post.likedByMe ? " is-on" : ""}`}
+                className={`av-phone-postFocus__action${liked ? " is-on" : ""}`}
                 onClick={toggleLike}
                 data-action="like"
-                disabled={localPost}
-                aria-pressed={post.likedByMe ? "true" : "false"}
-                aria-label={post.likedByMe ? 'Unlike post' : 'Like post'}
+                disabled={!canEngage}
+                aria-pressed={liked ? "true" : "false"}
+                aria-label={liked ? 'Unlike post' : 'Like post'}
               >
-                <Heart size={18} fill={post.likedByMe ? "currentColor" : "none"} />
-                <span><VersePostCount item={post} field="likeCount" value={post.likeCount} /></span>
+                <Heart key={likePulse} className={likePulse ? "rora-like-pop" : undefined} size={18} fill={liked ? "currentColor" : "none"} />
+                <span>{engagement.likeCount}</span>
               </button>
               {!isSeedAsset ? (
                 <button
@@ -1116,7 +1151,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
                   aria-label="Open comments"
                 >
                   <MessageCircle size={18} />
-                  <span><VersePostCount item={post} field="commentCount" value={post.commentCount} /></span>
+                  <span>{engagement.commentCount}</span>
                 </button>
               ) : null}
               <button
@@ -1133,14 +1168,14 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
               {!isSeedAsset ? (
                 <button
                   type="button"
-                  className="av-phone-postFocus__action"
+                  className={`av-phone-postFocus__action${engagement.saved ? " is-saved" : ""}`}
                   data-action="save"
                   disabled={localPost}
                   onClick={() => setActiveSheet("save")}
-                  aria-label="Save to board"
+                  aria-label={engagement.saved ? "Saved. Change boards" : "Save to board"}
                 >
-                  <Bookmark size={18} />
-                  <span>{post.saveCount}</span>
+                  <Bookmark size={18} fill={engagement.saved ? "currentColor" : "none"} />
+                  <span>{engagement.saveCount}</span>
                 </button>
               ) : null}
             </div>
@@ -1255,6 +1290,11 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
           viewerUserId={runtime.userId || null}
           viewerSubAccId={currentUserSubAccId}
           viewerUsername={userSubAccount?.profiledata?.username || userSubAccount?.username || null}
+          viewerProfile={{
+            username: userSubAccount?.profiledata?.username || userSubAccount?.username || null,
+            displayName: userSubAccount?.profiledata?.displayName || userSubAccount?.profiledata?.name || null,
+            pfp: userSubAccount?.profiledata?.pfp || userSubAccount?.profiledata?.profile_picture || null,
+          }}
           onClose={() => setActiveSheet(null)}
           onCountDelta={(delta) =>
             setPost((p) => (p ? { ...p, commentCount: Math.max(0, Number(p.commentCount || 0) + delta) } : p))
@@ -1270,6 +1310,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
           verseType={verseType}
           verseId={verseId}
           subAccId={currentUserSubAccId}
+          engagement={engagement}
           onClose={() => setActiveSheet(null)}
           onSaveDelta={(delta) =>
             setPost((p) => (p ? { ...p, saveCount: Math.max(0, Number(p.saveCount || 0) + delta) } : p))
@@ -1505,7 +1546,7 @@ function ImmersiveMediaViewer({ post, verseId, open, items, index, baseUrl, onCl
               {isVideo ? (
                 <PostVideo post={post} src={src} controls playsInline preload="metadata" autoPlay={idx === active} />
               ) : (
-                <PostViewerImage post={post} src={src} onClose={onClose} onNext={idx < items.length - 1 ? () => goTo(idx + 1) : undefined} />
+                <PostViewerImage post={post} src={src} onClose={onClose} onNext={idx < items.length - 1 ? () => goTo(idx + 1) : undefined} onPrev={idx > 0 ? () => goTo(idx - 1) : undefined} />
               )}
             </div>
           );
@@ -1558,24 +1599,112 @@ function ImmersiveMediaViewer({ post, verseId, open, items, index, baseUrl, onCl
   );
 }
 
-function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerUsername, viewerUserId, viewerSubAccId, viewerUsername, onClose, onCountDelta }) {
+// Comments and save-to-board half overlays. Exported for the profile post
+// viewer (2.2.17 item 8) so both surfaces share the instant comment/save
+// behaviour (items 3, 10). Endpoints and payloads unchanged.
+function rowProfile(row) {
+  const profile = row?.user || row?.user_profile || {};
+  const username = profile.username || row?.username || "user";
+  return {
+    username,
+    name: profile.displayName || profile.name || username,
+    pfp: profile.pfp || profile.profile_picture || null,
+  };
+}
+
+// The sender's own comment as the list shows it, before the list is re-read.
+function ownComment(created, viewer) {
+  if (created?.user || created?.user_profile) return created;
+  const profile = viewer?.viewerProfile || {};
+  return {
+    ...created,
+    user_id: created?.user_id ?? viewer?.viewerUserId ?? null,
+    user: {
+      id: viewer?.viewerSubAccId ?? null,
+      username: profile.username || viewer?.viewerUsername || "you",
+      displayName: profile.displayName || profile.username || viewer?.viewerUsername || "You",
+      pfp: profile.pfp || null,
+    },
+  };
+}
+
+function BottomSheet({ open, children, onClose, ariaLabel, dataRole, role = "dialog" }) {
+  // Delegates to the shared verse bottom-sheet primitive. `bodyScroll={false}`
+  // because these sheets manage their own internal scroll (the comments list
+  // and breakdown body are self-contained scrollers with a pinned header +
+  // composer). Geometry, swipe-down, scroll-lock and the full-cover scrim come
+  // from the primitive; the `av-phone-postFocus__sheet*` classes stay as skin.
+  // Android Back closes the top sheet before the page under it.
+  useDismissLayer(open, onClose);
+  return (
+    <AestheticBottomSheet
+      open={open}
+      onClose={onClose}
+      ariaLabel={ariaLabel}
+      role={role}
+      dataRole={dataRole || "sheet"}
+      cardClassName="av-phone-postFocus__sheet"
+      bodyScroll={false}
+    >
+      {children}
+    </AestheticBottomSheet>
+  );
+}
+
+export function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerUsername, viewerUserId, viewerSubAccId, viewerUsername, viewerProfile = null, onClose, onCountDelta }) {
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   const inputRef = useRef(null);
   const listRef = useRef(null);
+  const rowsRef = useRef(null);
+  const viewerRef = useRef(null);
+  viewerRef.current = { viewerUserId, viewerSubAccId, viewerUsername, viewerProfile };
 
   const {
-    rows, setRows, text, setText, loading, sending,
+    rows, setRows, text, setText, loading, sending, pending,
     error, actionError, draftNotice, editing, setEditing, mutatingId,
     setMutatingId, setError, send, editComment, held, capture,
     refresh,
   } = useLegacyVerseComments({
     postId, verseType, verseId, enabled: open && !isLocalPostId(postId),
-    onAdded: () => onCountDelta?.(1),
+    // The sent comment takes its pending copy's place in the same render.
+    onAdded: (data) => {
+      onCountDelta?.(1);
+      const created = data?.comment;
+      if (created?.id != null) rowsRef.current?.(current => current.some(row => String(row.id) === String(created.id))
+        ? current : [...current, ownComment(created, viewerRef.current)]);
+    },
+    onEdited: (commentId, nextText, data) => {
+      const edited = data?.comment || {};
+      rowsRef.current?.(current => current.map(row => String(row.id) === String(commentId)
+        ? { ...row, text: edited.text ?? nextText, content: edited.text ?? nextText, edited_at: edited.edited_at ?? edited.editedAt ?? row.edited_at ?? new Date().toISOString() }
+        : row));
+    },
   });
+  rowsRef.current = setRows;
 
   useEffect(() => {
     if (!error) inputRef.current?.focus({ preventScroll: true });
   }, [error]);
+
+  // A new comment lands at the end of the list: keep it in view.
+  useEffect(() => {
+    const list = listRef.current;
+    if (pending && list) list.scrollTop = list.scrollHeight;
+  }, [pending]);
+
+  const beginEdit = useCallback((row) => {
+    if (sending || mutatingId) return;
+    setConfirmRemoveId(null);
+    setEditing({ id: row.id, text: row.text || row.content || "" });
+    inputRef.current?.focus({ preventScroll: true });
+  }, [mutatingId, sending, setEditing]);
+
+  const submitComposer = useCallback(() => {
+    const action = legacyComposerAction({ editing, text });
+    if (!action.text) return;
+    if (action.kind === "edit") void editComment(action.commentId);
+    else void send();
+  }, [editComment, editing, send, text]);
 
   const deleteComment = useCallback(async (row) => {
     if (!row?.id || mutatingId) return;
@@ -1585,6 +1714,7 @@ function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerU
       await withVersePostCounts(postId, "commentCount", () => axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(row.id)}`, { params: { verseType, verseId } }), row.parent_comment_id == null ? -1 : 0);
       if (!current()) return;
       setConfirmRemoveId(null);
+      if (String(editing?.id) === String(row.id)) setEditing(null);
       setRows((current) => current.filter((entry) => String(entry.id) !== String(row.id) && String(entry.parent_comment_id || "") !== String(row.id)));
       if (row.parent_comment_id == null) onCountDelta?.(-1);
     } catch (err) {
@@ -1593,48 +1723,46 @@ function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerU
     } finally {
       if (current()) setMutatingId(null);
     }
-  }, [mutatingId, onCountDelta, postId, verseId, verseType, capture, setMutatingId, setRows, setError]);
+  }, [mutatingId, onCountDelta, postId, verseId, verseType, capture, editing?.id, setEditing, setMutatingId, setRows, setError]);
+
+  const isViewer = (row, profile) => {
+    const commenterSubAccId = row?.subAccId ?? row?.sub_acc_id ?? row?.verse_subaccount_id ?? (row?.user || row?.user_profile)?.id ?? row?.user_id ?? null;
+    return (
+      (viewerUserId != null && row?.user_id != null && String(row.user_id) === String(viewerUserId))
+      || (viewerSubAccId != null && commenterSubAccId != null && String(commenterSubAccId) === String(viewerSubAccId))
+      || (viewerUsername && profile.username && String(profile.username).toLowerCase() === String(viewerUsername).toLowerCase())
+    );
+  };
 
   const renderRow = (row) => {
-    const profile = row.user || row.user_profile || {};
-    const username = profile.username || row.username || "user";
-    const name = profile.displayName || profile.name || username;
-    const pfp = profile.pfp || profile.profile_picture || null;
+    const profile = rowProfile(row);
     const commenterSubAccId =
-      row?.subAccId ?? row?.sub_acc_id ?? row?.verse_subaccount_id ?? profile?.id ?? row?.user_id ?? null;
+      row?.subAccId ?? row?.sub_acc_id ?? row?.verse_subaccount_id ?? (row?.user || row?.user_profile)?.id ?? row?.user_id ?? null;
     const isOwnerById =
       ownerSubAccId != null && commenterSubAccId != null && String(commenterSubAccId) === String(ownerSubAccId);
     const isOwnerByUsername =
-      !isOwnerById && ownerUsername && username && String(username).toLowerCase() === String(ownerUsername).toLowerCase();
+      !isOwnerById && ownerUsername && profile.username && String(profile.username).toLowerCase() === String(ownerUsername).toLowerCase();
     const isOwner = isOwnerById || isOwnerByUsername;
-    const isOwn = (
-      (viewerUserId != null && row?.user_id != null && String(row.user_id) === String(viewerUserId))
-      || (viewerSubAccId != null && commenterSubAccId != null && String(commenterSubAccId) === String(viewerSubAccId))
-      || (viewerUsername && username && String(username).toLowerCase() === String(viewerUsername).toLowerCase())
-    );
+    const isOwn = isViewer(row, profile);
+    const beingEdited = editing != null && String(editing.id) === String(row.id);
+    const saving = beingEdited && String(mutatingId) === String(row.id);
+    const shownText = saving ? editing.text : (row.text || row.content || "");
     return (
-      <li key={row.id} className="av-phone-postFocus__commentRow" data-role="comment-row">
+      <li key={row.id} className={`av-phone-postFocus__commentRow${saving ? " is-pending" : ""}${beingEdited ? " is-editing" : ""}`} data-role="comment-row">
         <div className="av-phone-postFocus__commentAvatar">
-          {pfp ? <img src={resolveMediaUrl(pfp, BASE_URL)} alt="" /> : <span>{String(name)[0]}</span>}
+          <img src={normalizeAvatarSource(profile.pfp ? resolveMediaUrl(profile.pfp, BASE_URL) : "")} alt="" />
         </div>
         <div className="av-phone-postFocus__commentBody">
           <div className="av-phone-postFocus__commentName">
-            {name}
-            <em>@{username}</em>
+            {profile.name}
+            <em>@{profile.username}</em>
             {isOwner ? <i className="av-phone-postFocus__commentOwnerBadge">author</i> : null}
           </div>
-          {editing?.id === row.id ? (
-            <form className="av-phone-postFocus__commentEdit" onSubmit={(event) => { event.preventDefault(); editComment(row.id); }}>
-              <input maxLength={2000} value={editing.text} disabled={mutatingId === row.id} onChange={(event) => setEditing({ id: row.id, text: event.target.value })} />
-              <button type="submit" disabled={!editing.text.trim() || mutatingId === row.id}>Save</button>
-              <button type="button" disabled={mutatingId === row.id} onClick={() => setEditing(null)}>Cancel</button>
-            </form>
-          ) : (
-            <div className="av-phone-postFocus__commentText">{row.text || row.content || ""}{row.editedAt || row.edited_at ? <em> (edited)</em> : null}</div>
-          )}
-          {isOwn && editing?.id !== row.id ? (
+          <div className="av-phone-postFocus__commentText">{shownText}{row.editedAt || row.edited_at ? <em> (edited)</em> : null}</div>
+          {saving ? <span className="av-phone-postFocus__commentState" role="status">Saving…</span> : null}
+          {isOwn && !beingEdited ? (
             <div className="av-phone-postFocus__commentManage">
-              <button type="button" disabled={Boolean(mutatingId)} onClick={() => setEditing({ id: row.id, text: row.text || row.content || "" })}><Edit3 size={12} /> Edit</button>
+              <button type="button" disabled={Boolean(mutatingId) || Boolean(pending)} onClick={() => beginEdit(row)}><Edit3 size={12} /> Edit</button>
               {confirmRemoveId === row.id ? (
                 <>
                   <button type="button" disabled={Boolean(mutatingId)} onClick={() => setConfirmRemoveId(null)}>Keep</button>
@@ -1649,6 +1777,26 @@ function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerU
       </li>
     );
   };
+
+  const pendingRow = pending && pending.parentId == null ? (() => {
+    const own = ownComment({}, viewerRef.current).user;
+    return (
+      <li key="pending" className="av-phone-postFocus__commentRow is-pending" data-role="comment-row-pending">
+        <div className="av-phone-postFocus__commentAvatar">
+          <img src={normalizeAvatarSource(own.pfp ? resolveMediaUrl(own.pfp, BASE_URL) : "")} alt="" />
+        </div>
+        <div className="av-phone-postFocus__commentBody">
+          <div className="av-phone-postFocus__commentName">{own.displayName}<em>@{own.username}</em></div>
+          <div className="av-phone-postFocus__commentText">{pending.text}</div>
+          <span className="av-phone-postFocus__commentState" role="status">Sending…</span>
+        </div>
+      </li>
+    );
+  })() : null;
+
+  const editingRow = editing ? rows.find(row => String(row.id) === String(editing.id)) : null;
+  const composerBusy = Boolean(pending) || (editing != null && String(mutatingId) === String(editing.id));
+  const composerText = editing ? editing.text : pending ? "" : text;
 
   return (
     <BottomSheet
@@ -1677,10 +1825,9 @@ function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerU
         data-state={loading ? "loading" : !rows.length ? "empty" : "loaded"}
       >
         <HeldComments model={held} />
-        {actionError ? <p role="status">{actionError}</p> : null}
         {draftNotice ? <p role="status">{draftNotice}</p> : null}
 
-        {loading ? (
+        {loading && !pendingRow ? (
           <p className="av-phone-postFocus__commentHint">Loading comments…</p>
         ) : null}
         {!loading && error ? (
@@ -1691,37 +1838,50 @@ function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerU
             </button>
           </div>
         ) : null}
-        {!loading && !error && !rows.length ? (
+        {!loading && !error && !rows.length && !pendingRow ? (
           <p className="av-phone-postFocus__commentHint" data-role="comments-empty">
             Be the first to comment.
           </p>
         ) : null}
-        {!loading && !error && rows.length ? (
-          <ul className="av-phone-postFocus__commentRows">{rows.map(renderRow)}</ul>
+        {(!loading && !error && rows.length) || pendingRow ? (
+          <ul className="av-phone-postFocus__commentRows">{!loading && !error ? rows.map(renderRow) : null}{pendingRow}</ul>
         ) : null}
       </div>
 
       <form
         className="av-phone-postFocus__commentCompose"
         data-role="comments-compose"
+        data-editing={editing ? "true" : undefined}
         onSubmit={(event) => {
           event.preventDefault();
-          send();
+          submitComposer();
         }}
       >
+        {actionError ? <p className="av-phone-postFocus__composeError" role="alert">{actionError}</p> : null}
+        {editing ? (
+          <div className="av-phone-postFocus__editBar" data-role="comments-editing">
+            <span>{editingRow || loading ? "Editing your comment" : "This comment is no longer here to edit"}</span>
+            <button type="button" aria-label="Cancel edit" disabled={composerBusy} onClick={() => { setEditing(null); setError(""); }}>
+              Cancel
+            </button>
+          </div>
+        ) : null}
         <input
           ref={inputRef}
           type="text"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="Leave a comment"
-          aria-label="Comment text"
+          value={composerText}
+          readOnly={composerBusy}
+          maxLength={2000}
+          onChange={(event) => (editing ? setEditing({ id: editing.id, text: event.target.value }) : setText(event.target.value))}
+          placeholder={editing ? "Edit your comment" : "Leave a comment"}
+          aria-label={editing ? "Edit comment" : "Comment text"}
+          enterKeyHint={editing ? "done" : "send"}
           data-role="comments-input"
         />
         <button
           type="submit"
-          aria-label="Send comment"
-          disabled={!text.trim() || sending}
+          aria-label={editing ? "Save edit" : "Send comment"}
+          disabled={!composerText.trim() || composerBusy || sending || (editing != null && !editingRow)}
           data-role="comments-send"
         >
           <Send size={16} />
@@ -1731,12 +1891,33 @@ function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerU
   );
 }
 
-function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSaveDelta, onBoardMutation }) {
+export function SaveSheet({ open, postId, verseType, verseId, subAccId, engagement = null, onClose, onSaveDelta, onBoardMutation }) {
   const [boards, setBoards] = useState([]);
-  const [savedIds, setSavedIds] = useState(new Set());
+  const [savedIds, setSavedIds] = useState(() => new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [busyBoard, setBusyBoard] = useState(null);
+  const [actionError, setActionError] = useState("");
+  const [busy, setBusy] = useState(() => new Set());
+  const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState({ name: "", isPrivate: false });
+  const [createBusy, setCreateBusy] = useState(false);
+  const savedRef = useRef(savedIds);
+  const busyRef = useRef(busy);
+  const liveRef = useRef(true);
+  const engagementRef = useRef(engagement); engagementRef.current = engagement;
+  useEffect(() => () => { liveRef.current = false; }, []);
+
+  const commitSaved = useCallback((next) => {
+    savedRef.current = next;
+    setSavedIds(next);
+    engagementRef.current?.setSaved(next.size > 0);
+  }, []);
+  const markBusy = useCallback((key, on) => {
+    const next = new Set(busyRef.current);
+    if (on) next.add(key); else next.delete(key);
+    busyRef.current = next;
+    setBusy(next);
+  }, []);
 
   const load = useCallback(async () => {
     if (!postId || isLocalPostId(postId)) return;
@@ -1749,10 +1930,12 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
         }),
         axios.get("/verses/boards/my-saves", { params: { verseType, verseId, postId } }),
       ]);
+      if (!liveRef.current) return;
 
       if (boardsRes.status === "fulfilled") {
         const list = Array.isArray(boardsRes.value?.data?.boards) ? boardsRes.value.data.boards : [];
         setBoards(list);
+        if (!list.length) setCreating(true);
       } else {
         setError("Couldn’t load boards.");
         setBoards([]);
@@ -1760,40 +1943,43 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
 
       if (savesRes.status === "fulfilled") {
         const ids = savesRes.value?.data?.boardIds;
-        setSavedIds(new Set((Array.isArray(ids) ? ids : []).map(String)));
+        commitSaved(new Set((Array.isArray(ids) ? ids : []).map(String)));
       }
     } finally {
-      setLoading(false);
+      if (liveRef.current) setLoading(false);
     }
-  }, [postId, subAccId, verseId, verseType]);
+  }, [commitSaved, postId, subAccId, verseId, verseType]);
 
   useEffect(() => {
     load();
   }, [load]);
 
+  // 2.2.17 item 3: the star and count change at once; a refused or failed
+  // request puts them back and says so in place.
   const toggleSave = useCallback(
     async (board) => {
       const boardId = board?.id;
-      if (!boardId || busyBoard) return;
-      const key = String(boardId);
-      const wasSaved = savedIds.has(key);
-      setBusyBoard(boardId);
+      const key = String(boardId ?? "");
+      if (!key || busyRef.current.has(key)) return;
+      const wasSaved = savedRef.current.has(key);
+      const delta = wasSaved ? -1 : 1;
+      const flip = (saved) => {
+        const next = new Set(savedRef.current);
+        if (saved) next.add(key); else next.delete(key);
+        commitSaved(next);
+      };
+      flip(!wasSaved);
+      setBoards((previous) => previous.map((row) => String(row.id) === key ? { ...row, itemCount: adjustBoardItemCount(row, delta) } : row));
+      setActionError("");
+      markBusy(key, true);
+      const token = engagementRef.current?.beginSave(delta) ?? null;
       try {
         if (wasSaved) {
-          // postId is a PATH segment on this route
-          // (DELETE /verses/boards/:boardId/items/:postId) — sending it as a
-          // query param hit a non-existent route and 404'd, so unsave silently
-          // failed.
+          // postId is a PATH segment on this route.
           await axios.delete(`/verses/boards/${boardId}/items/${encodeURIComponent(postId)}`, {
             params: { verseType, verseId },
           });
-          setSavedIds((prev) => {
-            const next = new Set(prev);
-            next.delete(key);
-            return next;
-          });
-          setBoards((previous) => previous.map((row) => String(row.id) === key
-            ? { ...row, itemCount: adjustBoardItemCount(row, -1) } : row));
+          engagementRef.current?.settleSave(token, true);
           onSaveDelta?.(-1);
         } else {
           const response = await axios.post(`/verses/boards/${boardId}/items`, {
@@ -1801,27 +1987,89 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
             verseId,
             postId,
           });
-          setSavedIds((prev) => {
-            const next = new Set(prev);
-            next.add(key);
-            return next;
-          });
+          const added = response.data?.added !== false;
+          engagementRef.current?.settleSave(token, added);
           const summary = response.data?.board;
-          if (summary && String(summary.id) === key) {
+          if (liveRef.current && summary && String(summary.id) === key) {
             setBoards((previous) => previous.map((row) => String(row.id) === key
               ? { ...row, itemCount: boardItemCount(preserveBoardCount(summary, row)), countsUnavailable: summary.countsUnavailable === true } : row));
           }
-          onSaveDelta?.(response.data?.added === false ? 0 : 1);
-          toast.success(`Saved to ${board?.name || "board"}`);
+          onSaveDelta?.(added ? 1 : 0);
+          confirmRora(`Saved to ${board?.name || "board"}`);
         }
         onBoardMutation?.();
       } catch (err) {
-        setError(err?.response?.data?.error || "Couldn’t update that board.");
+        engagementRef.current?.settleSave(token, false);
+        if (!liveRef.current) return;
+        flip(wasSaved);
+        setBoards((previous) => previous.map((row) => String(row.id) === key ? { ...row, itemCount: adjustBoardItemCount(row, -delta) } : row));
+        setActionError(err?.response?.data?.error || (wasSaved ? "Couldn’t remove it from that board. Try again." : "Couldn’t save to that board. Try again."));
       } finally {
-        setBusyBoard(null);
+        if (liveRef.current) markBusy(key, false);
       }
     },
-    [busyBoard, savedIds, onSaveDelta, onBoardMutation, postId, verseId, verseType]
+    [commitSaved, markBusy, onSaveDelta, onBoardMutation, postId, verseId, verseType]
+  );
+
+  // Create a board here and save the post into it (owner, item 8). Same
+  // request as You → Boards.
+  const createBoard = useCallback(async () => {
+    const name = draft.name.trim();
+    if (!name || createBusy) return;
+    setCreateBusy(true);
+    setActionError("");
+    try {
+      const form = new FormData();
+      form.append("verseType", verseType);
+      if (verseId != null) form.append("verseId", String(verseId));
+      form.append("name", name);
+      form.append("description", "");
+      form.append("isPrivate", draft.isPrivate ? "true" : "false");
+      const response = await axios.post("/verses/boards", form);
+      const created = response.data?.board || null;
+      if (!created?.id) throw new Error("The new board could not be confirmed.");
+      if (!liveRef.current) return;
+      setBoards((previous) => [{ ...created, name: created.name || name, itemCount: boardItemCount(created) ?? 0 }, ...previous.filter((row) => String(row.id) !== String(created.id))]);
+      setDraft({ name: "", isPrivate: false });
+      setCreating(false);
+      await toggleSave({ ...created, name: created.name || name });
+    } catch (err) {
+      if (liveRef.current) setActionError(err?.response?.data?.error || "Couldn’t create that board. Try again.");
+    } finally {
+      if (liveRef.current) setCreateBusy(false);
+    }
+  }, [createBusy, draft, toggleSave, verseId, verseType]);
+
+  const createForm = (
+    <form
+      className="av-phone-postFocus__boardCreate"
+      data-role="save-create-board"
+      onSubmit={(event) => { event.preventDefault(); void createBoard(); }}
+    >
+      <input
+        type="text"
+        value={draft.name}
+        maxLength={200}
+        onChange={(event) => setDraft((previous) => ({ ...previous, name: event.target.value }))}
+        placeholder="Board name"
+        aria-label="New board name"
+        enterKeyHint="done"
+        disabled={createBusy}
+      />
+      <button
+        type="button"
+        className={`av-phone-postFocus__boardPrivacy${draft.isPrivate ? " is-on" : ""}`}
+        aria-pressed={draft.isPrivate ? "true" : "false"}
+        aria-label="Private board"
+        onClick={() => setDraft((previous) => ({ ...previous, isPrivate: !previous.isPrivate }))}
+        disabled={createBusy}
+      >
+        <Lock size={14} aria-hidden="true" />
+      </button>
+      <button type="submit" disabled={!draft.name.trim() || createBusy}>
+        {createBusy ? "Creating…" : "Create"}
+      </button>
+    </form>
   );
 
   return (
@@ -1843,6 +2091,7 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
         data-role="save-list"
         data-state={loading ? "loading" : !boards.length ? "empty" : "loaded"}
       >
+        {actionError ? <p className="av-phone-postFocus__composeError" role="alert">{actionError}</p> : null}
         {loading ? (
           <p className="av-phone-postFocus__commentHint">Loading boards…</p>
         ) : null}
@@ -1854,11 +2103,18 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
             </button>
           </div>
         ) : null}
-        {!loading && !error && !boards.length ? (
-          <div className="av-phone-postFocus__saveEmpty" data-role="save-empty">
-            <p>No boards yet.</p>
-            <em>Create your first board from You → Boards to start saving here.</em>
-          </div>
+        {!loading && !error ? (
+          creating ? (
+            <div className="av-phone-postFocus__boardCreateWrap">
+              {!boards.length ? <p className="av-phone-postFocus__commentHint">No boards yet. Name one and this post is saved to it.</p> : null}
+              {createForm}
+            </div>
+          ) : (
+            <button type="button" className="av-phone-postFocus__boardNew" data-role="save-new-board" onClick={() => setCreating(true)}>
+              <Plus size={16} aria-hidden="true" />
+              <span>Create a board</span>
+            </button>
+          )
         ) : null}
         {!loading && !error && boards.length ? (
           <ul className="av-phone-postFocus__boardRows">
@@ -1878,21 +2134,21 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
                     className={`av-phone-postFocus__boardBtn${saved ? " is-saved" : ""}`}
                     data-saved={saved ? "true" : "false"}
                     data-board-id={id}
+                    aria-pressed={saved ? "true" : "false"}
+                    aria-busy={busy.has(key) ? "true" : undefined}
                     onClick={() => toggleSave(board)}
-                    disabled={busyBoard != null && busyBoard !== id}
                   >
                     <span className="av-phone-postFocus__boardStar">
                       <Star size={16} fill={saved ? "currentColor" : "none"} />
                     </span>
                     <span className="av-phone-postFocus__boardName">
-                      {isPrivate ? <Lock size={12} aria-hidden="true" /> : null}
-                      <b>{board?.name || "Untitled board"}</b>
+                      <b>{isPrivate ? <Lock size={12} aria-hidden="true" /> : null}{board?.name || "Untitled board"}</b>
                       <em>
                         {boardCountLabel(board)} item{itemCount === 1 ? "" : "s"}
                       </em>
                     </span>
                     <span className="av-phone-postFocus__boardSavedTag">
-                      {busyBoard === id ? "…" : saved ? "Saved" : "Save"}
+                      {saved ? "Saved" : "Save"}
                     </span>
                   </button>
                 </li>
@@ -1996,27 +2252,6 @@ function PostActionsSheet({ open, post, isOwner, isSeedAsset, onClose, onHide, o
         </p>
       ) : null}
     </BottomSheet>
-  );
-}
-
-function BottomSheet({ open, children, onClose, ariaLabel, dataRole, role = "dialog" }) {
-  // Delegates to the shared verse bottom-sheet primitive. `bodyScroll={false}`
-  // because these sheets manage their own internal scroll (the comments list
-  // and breakdown body are self-contained scrollers with a pinned header +
-  // composer). Geometry, swipe-down, scroll-lock and the full-cover scrim come
-  // from the primitive; the `av-phone-postFocus__sheet*` classes stay as skin.
-  return (
-    <AestheticBottomSheet
-      open={open}
-      onClose={onClose}
-      ariaLabel={ariaLabel}
-      role={role}
-      dataRole={dataRole || "sheet"}
-      cardClassName="av-phone-postFocus__sheet"
-      bodyScroll={false}
-    >
-      {children}
-    </AestheticBottomSheet>
   );
 }
 

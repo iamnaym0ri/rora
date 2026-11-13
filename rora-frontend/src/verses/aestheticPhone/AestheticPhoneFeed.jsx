@@ -3,7 +3,7 @@ import { postMediaView } from "../../main/contracts/postAdmission.js";
 import VersePostNotice from "../VersePostNotice.jsx";
 import useProfilePullRefresh from '../../main/mobile/useProfilePullRefresh.js';
 import useAuthoredPosts from '../useAuthoredPosts.js';
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Columns2, EyeOff, Search, X } from "lucide-react";
 import { canonicalAestheticPostId, resolveAestheticFeedItems } from './curatedPosts.js';
@@ -19,6 +19,12 @@ import {
 } from "../../main/contracts/contentPacket.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import { AuthContext } from "../../authContext.js";
+import LikeBurst from "../../components/engagement/LikeBurst.jsx";
+import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
+import usePostEngagement from "../usePostEngagement.js";
+import { observeVersePosts, versePostStamp } from "../versePostCountClient.js";
+import "./aestheticEngagement.css";
 
 const FEED_EVENT_ENDPOINT = "/verses/feed/event";
 const FEED_SEED_EVENT_ENDPOINT = "/verses/feed/seed-event";
@@ -224,6 +230,10 @@ export default function AestheticPhoneFeed({
 }) {
   const { emitIntent, routeState, setRouteState, verseSettings, userSubAccount } = useVerse();
   const runtime = useVerseRuntime();
+  // 2.2.17 item 3: the feed and Post Focus share one like/comment state.
+  const account = useContext(AuthContext)?.user?.id;
+  const accountRef = useRef(account);
+  accountRef.current = account;
   const rootRef = useRef(null);
   const cursorRef = useRef(null);
   const viewEmittedRef = useRef(new Set());
@@ -305,6 +315,7 @@ export default function AestheticPhoneFeed({
       }
 
       try {
+        const stamp = versePostStamp(accountRef.current);
         const response = await axios.get("/verses/feed", {
           params: {
             verseId,
@@ -326,6 +337,7 @@ export default function AestheticPhoneFeed({
         });
         if (requestScopeRef.current !== requestKey || requestId !== requestSequenceRef.current || controller.signal.aborted) return;
         const normalized = resolved.map(normalizeItem).filter(Boolean);
+        observeVersePosts(accountRef.current, normalized, stamp);
         cursorRef.current = response.data?.nextCursor || null;
         setHasMore(Boolean(cursorRef.current) && normalized.length > 0);
         setItems((prev) => {
@@ -676,6 +688,8 @@ export default function AestheticPhoneFeed({
                   key={item.id}
                   item={item}
                   index={index}
+                  verseType={verseType}
+                  verseId={verseId}
                   ratio={tileRatioOf(item)}
                   hideMode={hideMode}
                   onOpen={openItem}
@@ -704,11 +718,26 @@ function FeedSkeleton({ compact = false }) {
   );
 }
 
-function FeedCard({ item, index, ratio, hideMode, onOpen, onHide, onOpenAuthor, onMediaSize }) {
+function FeedCard({ item, index, ratio, hideMode, verseType, verseId, onOpen, onHide, onOpenAuthor, onMediaSize }) {
   const author = item.author.displayName || `@${item.author.username}`;
   const authorSubAccId = item.verseSubaccountId || null;
   const mediaUrl = resolveMediaUrl(item.coverUrl, BASE_URL);
   const isVideo = item.mediaType.includes("video");
+  // 2.2.17 item 3: a double tap likes the post (never unlikes) with a heart
+  // burst; a single tap still opens it. Hide mode keeps its immediate tap.
+  const engagement = usePostEngagement(item, { verseType, verseId, poll: false });
+  const [likeBurst, setLikeBurst] = useState(0);
+  const canLike = !hideMode && item.entityKind !== "seed_asset" && Boolean(canonicalAestheticPostId(item.id)) && !isLocalPostId(item.id);
+  const { liked, toggleLike } = engagement;
+  const cardTap = useDoubleTapAction({
+    enabled: canLike,
+    maxDelay: 240, // keeps a single tap's open quick on a browsing grid
+    onSingleTap: () => (hideMode ? onHide(item) : onOpen(item)),
+    onDoubleTap: () => {
+      setLikeBurst((value) => value + 1);
+      if (!liked) void toggleLike(true);
+    },
+  });
   if (postMediaView(item).unavailable) return (
     <article className={`av-phone-card av-phone-card--${index % 4}`} data-role="feed-card"
       data-feed-entity-id={item.entityKind === "seed_asset" ? item.seedAssetId : item.id}
@@ -735,7 +764,12 @@ function FeedCard({ item, index, ratio, hideMode, onOpen, onHide, onOpenAuthor, 
         <button
           type="button"
           className="av-phone-card__openSurface"
-          onClick={() => (hideMode ? onHide(item) : onOpen(item))}
+          onClick={cardTap.onClick}
+          onDoubleClick={cardTap.onDoubleClick}
+          onTouchStart={cardTap.onTouchStart}
+          onTouchMove={cardTap.onTouchMove}
+          onTouchEnd={cardTap.onTouchEnd}
+          onTouchCancel={cardTap.onTouchCancel}
           aria-label={hideMode ? `Hide post by ${author}` : `Open ${item.text ? `“${item.text}”` : `post by ${author}`}`}
         />
         <div className="av-phone-card__top">
@@ -763,6 +797,7 @@ function FeedCard({ item, index, ratio, hideMode, onOpen, onHide, onOpenAuthor, 
           </p>
         ) : null}
         {hideMode ? <span className="av-phone-card__hide">Hide</span> : null}
+        <LikeBurst burst={likeBurst} size={56} />
       </div>
     </article>
   );
