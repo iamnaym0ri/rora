@@ -7,6 +7,7 @@ import { exitMs, prefersReducedMotion } from "../../platform/motionPreference.js
 import useModalFocus from "./useModalFocus.js";
 import useAnchoredSheetKeyboard from "./useAnchoredSheetKeyboard.js";
 import useSheetHandle from "./useSheetHandle.js";
+import { resolveOverlayRoot } from "./overlayRoot.js";
 
 const SHEET_EXIT_MS = 260;
 
@@ -14,7 +15,7 @@ function cx(...parts) {
   return parts.filter(Boolean).join(" ");
 }
 
-function useMobileOverlayRoot(enabled = true, portalToBody = false) {
+function useMobileOverlayRoot(enabled = true, portalToBody = false, verseRoots = false) {
   const anchorRef = useRef(null);
   const [mountNode, setMountNode] = useState(undefined);
   // A render-time document query can find the outgoing route's shell, which
@@ -26,7 +27,7 @@ function useMobileOverlayRoot(enabled = true, portalToBody = false) {
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
     const next = anchor?.isConnected
-      ? portalToBody ? document.body : enabled ? anchor.closest(".main-shell-root.is-phone, .main-settings-shell.is-phone-settings") : null
+      ? resolveOverlayRoot(anchor, { enabled, portalToBody, verseRoots, body: document.body })
       : undefined;
     if (next !== mountNode) setMountNode(next);
   });
@@ -99,7 +100,7 @@ export function MobileBottomSheet({
   const layerRef = useRef(null);
   const phaseRef = useRef(open ? "open" : "closed");
   const [phase, setPhase] = useState(open ? "open" : "closed");
-  const overlayRoot = useMobileOverlayRoot(true, portalToBody);
+  const overlayRoot = useMobileOverlayRoot(true, portalToBody, true);
   useAnchoredSheetKeyboard(sectionRef, phase !== "closed" && placement === "bottom", overlayRoot.mountNode);
   const canExpand = expandable && placement === "bottom";
   const canSwipe = (dismissible && swipeToClose) || canExpand;
