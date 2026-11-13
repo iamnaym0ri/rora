@@ -50,6 +50,8 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
     return typeof profile?.[kind] === "string" ? profile[kind] : "";
   }, [userSubAccount]);
 
+  // Profile text fields the person has typed in (see `field` below).
+  const [touchedFields, setTouchedFields] = useState(() => new Set());
   const [uploading, setUploading] = useState({});
   const [mediaError, setMediaError] = useState({});
   const [uploadPreview, setUploadPreview] = useState({});
@@ -174,23 +176,25 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
     return draftValue === savedValue ? null : "unapproved";
   };
 
-  // A new account's settings have no profile section until its first save (the server returns stored settings
-  // merged with defaults), so the fields came up EMPTY although the profile has a username and a name (A16 2.2.17
-  // dev; owner item 11: "I doubt I can even change my username or display name"). A field the settings don't
-  // carry yet starts from the live profile. Only what the person changes enters the draft, so nothing else is sent.
+  // A new account's settings carry only the defaults' EMPTY profile strings until its first save (the server returns
+  // stored settings merged with defaults), so the fields came up empty although the persona has a username and a name
+  // (A16 2.2.17 dev; owner item 11: "I doubt I can even change my username or display name"). A field the person has
+  // not touched shows the stored value, or the live persona's when the stored one is empty; a touched field shows
+  // exactly what they typed (so clearing it works). Only touched fields enter the draft, so nothing else is sent.
   const liveText = (name) => {
     const profile = userSubAccount?.profiledata || userSubAccount?.profileData || {};
     const raw = name === "displayName" ? (profile.displayName ?? profile.display_name ?? profile.name) : profile[name];
     return typeof raw === "string" ? raw : "";
   };
   const field = (name, { multiline = false } = {}) => {
-    const draftValue = getAtPath(model.draft, `profile.${name}`);
-    const value = typeof draftValue === "string" ? draftValue : liveText(name);
+    const storedRaw = getAtPath(model.settings, `profile.${name}`);
+    const stored = typeof storedRaw === "string" ? storedRaw : "";
+    const draftRaw = getAtPath(model.draft, `profile.${name}`);
+    const value = touchedFields.has(name) ? (typeof draftRaw === "string" ? draftRaw : "") : (stored || liveText(name));
     const held = heldFields.has(name);
     const error = model.fieldErrors?.[name] || "";
     const outcome = held ? null : reviewOutcome(name);
-    const storedValue = getAtPath(model.settings, `profile.${name}`);
-    const savedValue = typeof storedValue === "string" ? storedValue : liveText(name);
+    const savedValue = stored || liveText(name);
     const id = `av-profile-${name}`;
     const describedBy = [error && `${id}-error`, held && `${id}-held`, outcome && `${id}-review`].filter(Boolean).join(" ") || undefined;
     const Input = multiline ? "textarea" : "input";
@@ -207,7 +211,11 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
           autoCapitalize={name === "username" ? "none" : undefined}
           autoCorrect={name === "username" ? "off" : undefined}
           spellCheck={name === "username" ? false : undefined}
-          onChange={(event) => { model.setValue(`profile.${name}`, event.target.value); }}
+          onChange={(event) => {
+            const next = event.target.value;
+            setTouchedFields((current) => (current.has(name) ? current : new Set(current).add(name)));
+            model.setValue(`profile.${name}`, next);
+          }}
         />
         {error ? <em className="av-phone-profile-field__error" id={`${id}-error`} role="alert"><AlertCircle size={13} aria-hidden="true" />{error}</em> : null}
         {held ? (
