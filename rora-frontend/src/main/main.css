@@ -6659,6 +6659,24 @@ body.main-shell-viewport-lock {
   background: rgba(1, 2, 3, 0.94);
   overflow: hidden;
   cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 2.2.17 item 20 (owner): a tap on a picture shows no indication at all (the
+   focus ring drew a blue line above and below a full-width picture). A ring
+   remains only for keyboard use on a device with a fine pointer. */
+.main-media-tile-media:focus:not(:focus-visible),
+.main-media-tile-media .main-media-carousel-viewport:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .main-media-tile-media:focus,
+  .main-media-tile-media:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 }
 
 .main-media-like-burst {
@@ -6670,7 +6688,9 @@ body.main-shell-viewport-lock {
   color: var(--rora-hue-ff4f73-a96);
   pointer-events: none;
   filter: drop-shadow(0 10px 24px rgba(0,0,0,.42));
-  animation: main-feed-like-burst .58s cubic-bezier(.2, .84, .18, 1) both;
+  /* 2.2.17 item 3: short and GPU-friendly (transform/opacity keyframes). */
+  animation: main-feed-like-burst .44s cubic-bezier(.2, .84, .18, 1) both;
+  will-change: transform, opacity;
 }
 
 .main-media-single {
