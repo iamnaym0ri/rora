@@ -1128,8 +1128,10 @@ export default function VerseNav() {
   // away, and the page before it returns from the left (swipeGestures.js).
   // Overlays and Focus reading are dialogs, so a swipe never starts on them.
   const verseSwipePage = useCallback(() => (nativeBackGoesBack() ? verseRuntimeRef.current : null), []);
+  // Release 2.2.17 (owner item 18): the same swipe works on every Aesthetic Verse page that has somewhere to go
+  // back to (its back guard keeps it inside the Verse; at its home there is nothing to go back to, so no swipe).
   useSwipeBack({
-    enabled: isVersePhone && commandPanelRouteLockEnabled,
+    enabled: isVersePhone && (commandPanelRouteLockEnabled || isAestheticPhone),
     element: verseSwipePage,
     onBack: dismissNativeTop,
     stays: () => true,
