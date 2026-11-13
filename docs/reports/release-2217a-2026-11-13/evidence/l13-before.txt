@@ -1,0 +1,12 @@
+-[ RECORD 1 ]--------+----------------------------------------
+terms_id             | terms:2026-11-07.r10:061447ce159b0e4f
+privacy_id           | privacy:2026-11-12.r12:f93cf4653bf70133
+notice_path          | /legal/upcoming
+notice_interval_days | 31
+published_at         | 2026-10-31 15:47:40+00
+notified_at          | 2026-10-31 15:49:18+00
+effective_date       | 2026-12-02
+
+-[ RECORD 1 ]
+r13_rows | 0
+
