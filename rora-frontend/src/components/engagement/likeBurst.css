@@ -1,0 +1,40 @@
+/* 2.2.17 item 3: double-tap like. Transform and opacity only, 420ms, then gone. */
+.rora-like-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  color: var(--rora-like-burst-color, #ff2d55);
+  pointer-events: none;
+  animation: rora-like-burst 420ms cubic-bezier(.2, .84, .18, 1) both;
+  will-change: transform, opacity;
+}
+
+.rora-like-burst svg {
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .45));
+}
+
+@keyframes rora-like-burst {
+  0% { opacity: 0; transform: scale(.4); }
+  26% { opacity: 1; transform: scale(1.14); }
+  48% { opacity: 1; transform: scale(.94); }
+  70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(-10px) scale(1.06); }
+}
+
+/* The like button's heart: one short pop when the person likes. */
+.rora-like-pop {
+  animation: rora-like-pop 300ms cubic-bezier(.2, .9, .24, 1.28);
+}
+
+@keyframes rora-like-pop {
+  0% { transform: scale(.7); }
+  55% { transform: scale(1.24); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rora-like-burst { display: none; }
+  .rora-like-pop { animation: none; }
+}
