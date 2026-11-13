@@ -1,0 +1,26 @@
+{
+  "sha": "8d90ade446034d0a0a290319d34e6228870dc5e5",
+  "tree": "b06121fb87ff29e8c1bce32a818d7355468e14b8",
+  "passed": true,
+  "release": "2.2.17 (version 2.2.17, build 2217 via RORA_APP_VERSION/RORA_APP_BUILD at build time; API + apps + website)",
+  "checks": {
+    "backendNew": "reliableCommentNameKeyed 5/5, minorModeFollowRule+DM suites 64/64, release2217VerseProfileSettings 9/9, trackerEmbeddingTaste 8/8, trackerUpdateNotice 12/12, release2217VerseEngagement 6/6, publicationGateEdits 94/94, release2216ProviderSignup 24/24 (new cases RED on the old code)",
+    "backendRelated": "90 files / 1945 tests (every vitest file importing a changed module); heldPostReads 78/78 after the additive fixture regeneration",
+    "contracts": "pipelineReconstructionPhase0 109, Phase5 57, verseSettingsDeclaration 15, cs6SendContract 4; client release223HeldReads 5, mediaAdmissionClient+cs6StageMedia 25",
+    "legal": "assertLegalArtifactIntegrity verifySources PASS; 4 backend bindings re-recorded, 10 client bindings unchanged",
+    "freezeRecord": "release/2.2.17 (8d90ade44603): app 151 files 188f9e0d2ef6ac65; web-phone 192 files b168e24b35acae72",
+    "freezeCheckAndGate": "PASS against release/2.2.17 (record commit bb86c4be; again in the pre-push hook)",
+    "clientWork": "laptop/2217-client 64df3367 (laptop + iMac): test:mobile 696 pass, test:account-state 418/418 (their reports); iMac final iPhone check of b21a7afc: no fix needed",
+    "nativeOrDependencyChanges": false,
+    "ciOnR": "10/10 (runs 43362818751, 43362818850, 43362818732)"
+  },
+  "logs": {
+    "freeze-record.txt": "90d5d5c5fe981dadf6d435789babfc0e5b4a08ecebb8f5f7f8bf6eeff86db84e",
+    "freeze-check.txt": "c018b86425508f439dae0b761635709663fe420ebcd37a4f69cef6fb74c96057",
+    "freeze-gate.txt": "4579a1265802a0bc80c1ae955261330db0afb74587e7cbd0a1dbac2d299fb737",
+    "rebind.txt": "1367ccd60659a6fcce64800c3f2ceda1691a3a5dd22f22bcc0ae32294fdf32a7",
+    "vitest-related.txt": "ae3843213e94466ae252557cb65e809cca39a4460271e26ed79a1700371f8a48",
+    "ci-R.json": "427e176e900b8e0cc59900e0b9c4b94e49bd19c36436d2f47e629b5ff2fa7349",
+    "push-main.txt": "1308b435ff6558d9b56e30280ec57974373c439c97a46198e835d8c23096580a"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "at": "2026-11-13T04:46:44.619Z",
+  "sha": "8d90ade446034d0a0a290319d34e6228870dc5e5",
+  "deploymentId": "dpl_EGXzvtvagindAAnpSKqs4JhSyvHm",
+  "state": "READY",
+  "environmentUnchanged": true,
+  "hosts": [
+    {
+      "host": "rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-ypWQw4DG.js",
+      "deploymentId": "dpl_EGXzvtvagindAAnpSKqs4JhSyvHm"
+    },
+    {
+      "host": "www.rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-ypWQw4DG.js",
+      "deploymentId": "dpl_EGXzvtvagindAAnpSKqs4JhSyvHm"
+    },
+    {
+      "host": "app.rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-ypWQw4DG.js",
+      "deploymentId": "dpl_EGXzvtvagindAAnpSKqs4JhSyvHm"
+    }
+  ],
+  "associations": [
+    {
+      "host": "rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    }
+  ],
+  "pages": [
+    {
+      "route": "/main/feed",
+      "status": 200
+    },
+    {
+      "route": "/main/verses",
+      "status": 200
+    },
+    {
+      "route": "/privacy",
+      "status": 200
+    },
+    {
+      "route": "/terms",
+      "status": 200
+    },
+    {
+      "route": "/legal/upcoming",
+      "status": 200
+    },
+    {
+      "route": "/login",
+      "status": 200
+    }
+  ],
+  "markers": {
+    "resetSignedIn": true,
+    "trackerLeaning": true,
+    "trackerInboxItem": true,
+    "providersRemembered": true,
+    "commentEditInComposer": true,
+    "pendingSignupStatusStill": true,
+    "privacyR12Still": true,
+    "settledSignalStill": true,
+    "sloganStill": true
+  }
+}
