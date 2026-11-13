@@ -1,0 +1,6 @@
+{"label":"AB-opaque-tabs-run1","r":{"frames": 1108, "ms": 18588, "p50": 17, "p95": 18, "p99": 37, "max": 54, "over20": 40, "over34": 12, "scrollTop": 0}}
+{"label":"AB-glass-tabs-run1","r":{"frames": 1102, "ms": 18492, "p50": 17, "p95": 18, "p99": 38, "max": 56, "over20": 42, "over34": 12, "scrollTop": 0}}
+{"label":"AB-opaque-tabs-run2","r":{"frames": 1107, "ms": 18586, "p50": 17, "p95": 18, "p99": 34, "max": 54, "over20": 36, "over34": 11, "scrollTop": 0}}
+{"label":"AB-glass-tabs-run2","r":{"frames": 1118, "ms": 18830, "p50": 17, "p95": 18, "p99": 39, "max": 53, "over20": 41, "over34": 14, "scrollTop": 0}}
+{"label":"AB-opaque-tabs-run3","r":{"frames": 1104, "ms": 18545, "p50": 17, "p95": 18, "p99": 36, "max": 51, "over20": 36, "over34": 12, "scrollTop": 0}}
+{"label":"AB-glass-tabs-run3","r":{"frames": 1119, "ms": 18789, "p50": 17, "p95": 19, "p99": 37, "max": 53, "over20": 44, "over34": 12, "scrollTop": 0}}

@@ -1,0 +1,2 @@
+{"label":"2.2.16-opaque-tabs-run1","r":{"frames": 547, "ms": 18218, "p50": 33, "p95": 36, "p99": 55, "max": 67, "over20": 533, "over34": 37, "scrollTop": 0}}
+{"label":"2.2.16-opaque-tabs-run2","r":{"frames": 550, "ms": 18351, "p50": 33, "p95": 37, "p99": 66, "max": 78, "over20": 535, "over34": 37, "scrollTop": 0}}
