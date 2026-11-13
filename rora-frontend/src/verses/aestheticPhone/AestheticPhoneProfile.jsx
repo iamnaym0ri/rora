@@ -33,7 +33,16 @@ import {
   normalizePost,
 } from "./aestheticPhoneUtils.js";
 import { useTrackerChangeIndicator } from "../aestheticTrackerSignal.js";
-import { buildTrackerTagModel, readTrackerSnapshot } from "../aestheticTrackerTag.js";
+import { readTrackerSnapshot } from "../aestheticTrackerTag.js";
+import { buildTrackerTagView } from "../aestheticTrackerDisplay.js";
+import { loadSharedTracker } from "../aestheticTrackerShared.js";
+import { useTrackerSnapshot } from "../useTrackerSnapshot.js";
+import { dmOpenFailure, readDmThreadId, subscribeAestheticProfileSaved } from "./aestheticProfileActions.js";
+import useAestheticAutoRefresh from "./useAestheticAutoRefresh.js";
+
+const trackerTimezone = () => {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; }
+};
 
 const PROFILE_TABS = ["posts", "boards", "saved"];
 const PROFILE_VIEWER_PORTAL_SELECTOR =
@@ -141,6 +150,7 @@ export default function AestheticPhoneProfile({
   const [requestPending, setRequestPending] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [messageBusy, setMessageBusy] = useState(false);
+  const [messageError, setMessageError] = useState("");
   const [dmThreadId, setDmThreadId] = useState(null);
   const [profileViewer, setProfileViewer] = useState(null);
   const [commentsOpenByPostId, setCommentsOpenByPostId] = useState({});
@@ -241,6 +251,7 @@ export default function AestheticPhoneProfile({
     setDmThreadId(null);
     setFollowBusy(false);
     setMessageBusy(false);
+    setMessageError("");
     profileViewerHistoryRef.current = false;
     setProfileViewer(null);
     setCommentsOpenByPostId({});
@@ -274,19 +285,37 @@ export default function AestheticPhoneProfile({
   ), [isSelf, profilePayload, profileReady, userSubAccount, verseSettings]);
   const privacy = readPrivacy(profilePayload);
 
-  // Banner "core aesthetic" tag, derived from the viewer's own cached tracker
-  // snapshot. Only the viewer's snapshot is cached client-side, so this is
-  // gated to the own-profile banner (which is the only place the tag renders).
-  const trackerTag = useMemo(
-    () => buildTrackerTagModel(readTrackerSnapshot(userSubAccount)),
-    [userSubAccount]
-  );
+  // Banner tag (2.2.17 item 14): the SAME source as the tracker screen. Every
+  // tracker response lands in the shared store; the own profile asks for a
+  // light read on open (shared with any read already in flight) and on pull to
+  // refresh. The persona's cached copy only fills in until the first read.
+  const trackerOwnerId = isSelf ? viewerId : null;
+  const sharedTracker = useTrackerSnapshot({ subaccountId: trackerOwnerId, verseType: resolvedVerseType });
+  const cachedTrackerSnapshot = readTrackerSnapshot(userSubAccount);
+  const trackerSnapshot = sharedTracker.present ? sharedTracker.raw : cachedTrackerSnapshot;
+  const trackerTag = useMemo(() => buildTrackerTagView(trackerSnapshot), [trackerSnapshot]);
+  const refreshTrackerTag = useCallback((force = false) => {
+    if (trackerOwnerId == null) return Promise.resolve(null);
+    return loadSharedTracker(axios, {
+      subaccountId: trackerOwnerId,
+      verseType: resolvedVerseType,
+      verseId: resolvedVerseId,
+      timezone: trackerTimezone(),
+      force,
+    }).catch(() => null);
+  }, [resolvedVerseId, resolvedVerseType, trackerOwnerId]);
+  useEffect(() => { void refreshTrackerTag(false); }, [refreshTrackerTag]);
 
   // Tracker "your aesthetic shifted" indicator — shared signal so desktop,
-  // tablet, and mobile agree on what counts as a change. Reads the cached
-  // snapshot off the viewer's own subaccount (no extra request).
+  // tablet, and mobile agree on what counts as a change. It reads the same
+  // shared snapshot as the tag.
+  const trackerIndicatorSource = useMemo(() => (
+    userSubAccount && trackerSnapshot
+      ? { ...userSubAccount, acc_settings: { ...(userSubAccount.acc_settings || {}), aesthetic_tracker: trackerSnapshot } }
+      : userSubAccount
+  ), [trackerSnapshot, userSubAccount]);
   const { hasChange: trackerHasChange, markSeen: markTrackerSeen } = useTrackerChangeIndicator({
-    userSubAccount,
+    userSubAccount: trackerIndicatorSource,
     verseType: resolvedVerseType,
     verseId: resolvedVerseId,
     enabled: isSelf,
@@ -409,11 +438,32 @@ export default function AestheticPhoneProfile({
     if (contentContextKey) void loadContent();
   }, [contentContextKey, loadContent, routeState?.boardMutationNonce, routeState?.profileBoardsNonce]);
 
-  const refreshProfile = useCallback(() => Promise.all([loadProfile(), loadContent()]), [loadProfile, loadContent]);
+  const refreshProfile = useCallback(
+    () => Promise.all([loadProfile(), loadContent(), refreshTrackerTag(true)]),
+    [loadProfile, loadContent, refreshTrackerTag]
+  );
+  const autoRefresh = useAestheticAutoRefresh(pullRootRef, refreshProfile);
   const pullState = useProfilePullRefresh(pullRootRef, {
     enabled: true, refresh: refreshProfile, scope: profileContextKey,
-    canStart: !profileLoading && !postsLoading && !boardsLoading && !savedLoading && !profileViewer,
+    canStart: !profileLoading && !postsLoading && !boardsLoading && !savedLoading && !profileViewer && !autoRefresh.running,
   });
+  const pullSpinning = pullState === "refreshing" || autoRefresh.running;
+
+  // After a confirmed save in the editor (2.2.17 item 11) the own profile
+  // refreshes itself, with the pull spinner, once it is on screen again.
+  const savedRefreshDue = useRef(false);
+  const [savedRefreshTick, setSavedRefreshTick] = useState(0);
+  useEffect(() => subscribeAestheticProfileSaved(() => {
+    savedRefreshDue.current = true;
+    setSavedRefreshTick((tick) => tick + 1);
+  }), []);
+  const youScreenOpen = Boolean(routeState?.phoneYouScreen);
+  const runAutoRefresh = autoRefresh.run;
+  useEffect(() => {
+    if (!savedRefreshDue.current || !isSelf || !profileReady || youScreenOpen || profileViewer) return;
+    savedRefreshDue.current = false;
+    void runAutoRefresh();
+  }, [isSelf, profileReady, profileViewer, runAutoRefresh, savedRefreshTick, youScreenOpen]);
 
   const boardPreviewSavedItems = useMemo(() => {
     const seen = new Set();
@@ -589,17 +639,25 @@ export default function AestheticPhoneProfile({
     });
   }, [emitIntent, resolvedVerseType]);
 
+  // 2.2.17 item 7: success goes straight into the thread (OPEN_DM_THREAD opens
+  // the full-screen DM over Messages); every failure is said in place under the
+  // button instead of the tap silently doing nothing.
+  const messageContextRef = useRef(profileContextKey);
+  messageContextRef.current = profileContextKey;
   const openMessage = useCallback(async () => {
     if (!profileSubAccId || isSelf || messageBusy) return;
+    setMessageError("");
+    const openThread = (threadId) => emitIntent({
+      type: "OPEN_DM_THREAD",
+      from: "AestheticPhoneProfile",
+      payload: { threadId, label: identity.displayName, verseType: resolvedVerseType, verseId: resolvedVerseId },
+    });
     if (dmThreadId) {
-      emitIntent({
-        type: "OPEN_DM_THREAD",
-        from: "AestheticPhoneProfile",
-        payload: { threadId: dmThreadId, label: identity.displayName, verseType: resolvedVerseType, verseId: resolvedVerseId },
-      });
+      openThread(dmThreadId);
       return;
     }
 
+    const requestContext = profileContextKey;
     setMessageBusy(true);
     try {
       const response = await axios.post("/verses/dm/thread", {
@@ -608,21 +666,21 @@ export default function AestheticPhoneProfile({
         participantSubAccIds: [profileSubAccId],
         isGroup: false,
       });
-      const threadId = response.data?.thread?.id;
-      if (threadId) {
-        setDmThreadId(threadId);
-        emitIntent({
-          type: "OPEN_DM_THREAD",
-          from: "AestheticPhoneProfile",
-          payload: { threadId, label: identity.displayName, verseType: resolvedVerseType, verseId: resolvedVerseId },
-        });
+      if (messageContextRef.current !== requestContext) return;
+      const threadId = readDmThreadId(response);
+      if (!threadId) {
+        setMessageError("Couldn't open the conversation. Try again.");
+        return;
       }
-    } catch {
-      // The existing DM thread endpoint is authoritative; failed creates leave the UI unchanged.
+      setDmThreadId(threadId);
+      openThread(threadId);
+    } catch (error) {
+      if (messageContextRef.current !== requestContext) return;
+      setMessageError(dmOpenFailure(error, identity.displayName).message);
     } finally {
-      setMessageBusy(false);
+      if (messageContextRef.current === requestContext) setMessageBusy(false);
     }
-  }, [dmThreadId, emitIntent, identity.displayName, isSelf, messageBusy, profileSubAccId, resolvedVerseId, resolvedVerseType]);
+  }, [dmThreadId, emitIntent, identity.displayName, isSelf, messageBusy, profileContextKey, profileSubAccId, resolvedVerseId, resolvedVerseType]);
 
   const toggleFollow = useCallback(async () => {
     if (!profileSubAccId || isSelf || followBusy) return;
@@ -695,10 +753,22 @@ export default function AestheticPhoneProfile({
         <UserPlus size={16} />
         {requestPending ? "Requested" : isFollowing ? "Following" : "Follow"}
       </button>
-      <button type="button" disabled={messageBusy || privateBlocked} onClick={openMessage}>
-        <MessageCircle size={16} />
-        Message
+      <button
+        type="button"
+        disabled={messageBusy || privateBlocked}
+        onClick={openMessage}
+        aria-busy={messageBusy ? "true" : undefined}
+        aria-describedby={messageError ? `${tabIdPrefix}-message-error` : undefined}
+        data-role="profile-message"
+      >
+        {messageBusy ? <span className="av-phone-profile__btnSpinner" aria-hidden="true" /> : <MessageCircle size={16} />}
+        {messageBusy ? "Opening" : "Message"}
       </button>
+      {messageError ? (
+        <p className="av-phone-profile__actionError" id={`${tabIdPrefix}-message-error`} role="alert" data-role="profile-message-error">
+          {messageError}
+        </p>
+      ) : null}
     </div>
   );
 
@@ -716,7 +786,15 @@ export default function AestheticPhoneProfile({
       data-profile-mode={isSelf ? "own" : "other"}
       data-private-blocked={privateBlocked ? "true" : "false"}
     >
-      <span className="av-phone-pull-status" role="status">{pullState === 'refreshing' ? 'Refreshing profile…' : ''}</span>
+      {/* Rora Main's pull spinner (main.css .main-profile-pull-indicator), drawn by this stylesheet. */}
+      <div
+        className={`av-phone-pull-indicator${pullSpinning ? " is-refreshing" : ""}`}
+        role="status"
+        aria-label={pullSpinning ? "Refreshing profile" : undefined}
+        data-role="profile-pull-indicator"
+      >
+        <span />
+      </div>
       {isLayer ? (
         <header className="av-phone-fullroute__bar">
           <button
@@ -754,7 +832,7 @@ export default function AestheticPhoneProfile({
               role="alert"
             />
           ) : null}
-          {profileLoading ? (
+          {profileLoading && !pullSpinning ? (
             <p className="av-phone-profile__refreshing" role="status">Refreshing profile…</p>
           ) : null}
           <div className="av-phone-profile__hero" data-role="profile-collage-banner">
@@ -763,22 +841,25 @@ export default function AestheticPhoneProfile({
             ) : null}
             <div className="av-phone-profile__heroTexture" aria-hidden="true" />
             {!isLayer ? (
-              // A "window" into the tracker: it wears the same verse palette the
-              // phone tracker does (gold accents + cream label), so the tag and
-              // the tracker read as the same surface. The aesthetic NAME is the
-              // only variable — color is intentionally the tracker's, not the
-              // per-aesthetic snapshot accent.
-              <span
+              // A "window" into the tracker (2.2.17 items 12/14): the same words
+              // and the same aesthetic colour as the tracker hero, from the same
+              // shared snapshot. Tapping it opens the tracker.
+              <button
+                type="button"
                 className="av-phone-profile__vibe av-phone-profile__vibe--banner"
                 data-role="profile-banner-vibe"
-                data-tracker-status={trackerTag?.status || undefined}
+                data-tracker-status={trackerTag?.state || undefined}
+                style={trackerTag?.accent ? { "--trk-accent": trackerTag.accent } : undefined}
+                onClick={isSelf ? openTracker : undefined}
+                disabled={!isSelf}
+                aria-label={privacy.accountPrivate && isSelf ? "Private account. Open aesthetic tracker" : `Aesthetic tracker: ${trackerTag?.text || identity.vibe}`}
               >
-                <Sparkles size={13} />
+                <Sparkles size={13} aria-hidden="true" />
                 {privacy.accountPrivate && isSelf ? (
                   "private account"
                 ) : trackerTag ? (
                   <>
-                    <span className="av-phone-profile__vibeLabel">{trackerTag.text}</span>
+                    <span className="av-phone-profile__vibeLabel" key={trackerTag.text}>{trackerTag.text}</span>
                     {trackerTag.showStatus ? (
                       <em className="av-phone-profile__vibeStatus">{trackerTag.statusLabel}</em>
                     ) : null}
@@ -786,7 +867,7 @@ export default function AestheticPhoneProfile({
                 ) : (
                   identity.vibe
                 )}
-              </span>
+              </button>
             ) : null}
           </div>
 
@@ -819,6 +900,7 @@ export default function AestheticPhoneProfile({
                 onClick={openTracker}
                 data-rail="tracker"
                 data-has-change={trackerHasChange ? "true" : "false"}
+                style={trackerTag?.accent ? { "--trk-accent": trackerTag.accent } : undefined}
                 aria-label={trackerHasChange ? "Tracker — your aesthetic shifted" : undefined}
               >
                 <span className="av-phone-rail-icon">

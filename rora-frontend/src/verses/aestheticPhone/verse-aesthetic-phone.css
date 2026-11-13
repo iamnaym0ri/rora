@@ -8537,6 +8537,152 @@
   padding: 0;
 }
 
+/* ---------- 2.2.17: Aesthetic profile (owner items 7, 11, 14) ---------- */
+
+/* Pull to refresh on a profile: Rora Main's spinner (main.css
+   .main-profile-pull-indicator), the content moves and the spinner sits in the
+   gap. The profile's children move rather than the profile itself, so the
+   spinner is never clipped by the other-profile layer's own scroll box. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator {
+  position: absolute;
+  z-index: 4;
+  top: -16px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #000;
+  border: 1px solid #444;
+  opacity: var(--profile-pull-opacity, 0);
+  transform: translateY(calc(var(--profile-pull, 0px) / 2 - 16px));
+  pointer-events: none;
+  transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1), opacity 160ms ease;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile--layer > .av-phone-pull-indicator {
+  top: calc(var(--av-topbar-h) + var(--av-safe-top) + 7px);
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator span {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #555;
+  border-top-color: #fff;
+  border-radius: 50%;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator.is-refreshing span {
+  animation: av-phone-pull-spin 700ms linear infinite;
+}
+@keyframes av-phone-pull-spin { to { transform: rotate(360deg); } }
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile.is-pull-active {
+  translate: none;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile:not(.av-phone-profile--layer).is-pull-active > :not(.av-phone-pull-indicator),
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile--layer.is-pull-active > :not(.av-phone-pull-indicator):not(.av-phone-fullroute__bar) {
+  translate: 0 var(--profile-pull, 0px);
+  transition: translate 380ms cubic-bezier(.2, 1.2, .35, 1);
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile.is-pull-dragging > *,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile.is-pull-dragging > .av-phone-pull-indicator {
+  transition: none;
+}
+/* The spinner says it; the old text lines would shift the layout under it. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile.is-pull-active .av-phone-profile__refreshing {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator,
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile.is-pull-active > * {
+    transition-duration: 1ms;
+  }
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator.is-refreshing span {
+    animation-duration: 1500ms;
+  }
+}
+
+/* Message button: busy state and the in-place reason a conversation could not open. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__btnSpinner {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: av-phone-pull-spin 700ms linear infinite;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__actionError {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(217, 111, 104, 0.3);
+  border-radius: 12px;
+  background: rgba(217, 111, 104, 0.07);
+  color: var(--av-ink);
+  font: 0.78rem/1.4 var(--av-body);
+  text-align: center;
+  animation: av-phone-soft-in 220ms ease-out both;
+}
+@keyframes av-phone-soft-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The banner tag wears the tracker's aesthetic colour (item 14). */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner {
+  --trk-ink: color-mix(in oklab, var(--trk-accent, #d6b56a) 74%, #fff 26%);
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  font: 0.72rem var(--av-body);
+  color: var(--trk-ink);
+  border-color: color-mix(in srgb, var(--trk-accent, #d6b56a) 38%, transparent);
+  cursor: pointer;
+  transition: border-color 420ms ease, color 420ms ease;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner:disabled {
+  cursor: default;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner .av-phone-profile__vibeLabel {
+  animation: av-phone-soft-in 320ms ease-out both;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner .av-phone-profile__vibeStatus {
+  color: var(--trk-ink);
+  border-left-color: color-mix(in srgb, var(--trk-accent, #d6b56a) 45%, transparent);
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__rail button[data-rail="tracker"][data-has-change="true"] {
+  border-color: color-mix(in srgb, var(--trk-accent, #d6b56a) 42%, transparent);
+  background: color-mix(in srgb, var(--trk-accent, #d6b56a) 7%, transparent);
+}
+/* The "your aesthetic shifted" dot in the aesthetic's colour; its ring is a
+   scaled copy (transform + opacity) rather than an animated shadow. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__rail button[data-rail="tracker"] .av-phone-tracker-pulse {
+  background: var(--trk-accent, var(--av-gold));
+  box-shadow: none;
+  animation: none;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__rail button[data-rail="tracker"] .av-phone-tracker-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: av-phone-ring-out 1.9s ease-out infinite;
+}
+@keyframes av-phone-ring-out {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__btnSpinner { animation-duration: 1500ms; }
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__actionError,
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner .av-phone-profile__vibeLabel { animation: none; }
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__rail button[data-rail="tracker"] .av-phone-tracker-pulse::after { animation: none; opacity: 0; }
+}
+
 /* ---------- 2.2.17: Aesthetic tracker (owner item 12) ----------
    The tracker wears the colour of the aesthetic it shows (themeForAesthetic,
    set inline as --trk-accent) instead of fixed gold, and moves: a living ring
