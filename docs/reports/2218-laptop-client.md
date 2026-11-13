@@ -44,6 +44,7 @@
 ## Tests
 - `src/platform/aestheticLane2218.test.mjs`: 15/15.
 - `src/main/contracts/swipeBackButton.test.mjs`: 5/5.
+- On the combined branch: `npm run test:mobile` 713 tests, 709 pass, 0 fail, 4 skipped; `npm run test:account-state` 423/423. One 2.2.17 pin followed the tracker-intent code into `openActivityTarget`.
 - Lint is clean on every changed file. Legal integrity holds; `AestheticPhoneSettings.jsx` was re-recorded (`d841f6e4` → `6717039a`).
 - The helper's merge re-recorded `MainShell.jsx` (`02d3295d` → `2d1e1efd`) and `SettingsPage.jsx` (`073daadf` → `1c8e88b5`).
 
