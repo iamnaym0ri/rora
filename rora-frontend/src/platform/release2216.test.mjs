@@ -68,7 +68,9 @@ test('2: profile setup asks whether it still needs a birthday, and sends one onl
   const complete = src('../pages/RegisterComplete.jsx');
   assert.match(complete, /axios\.post\("\/rora\/main\/auth\/oauth\/pending-signup", \{ signupToken: token \}/);
   assert.match(complete, /\.\.\.\(birthdayNeeded === false \? \{\} : \{ birthDate \}\),/);
-  assert.match(complete, /if \(!needed\) setStep\(3\);/);
+  // Release 2.2.17 (owner item 2): there is no separate birthday step to skip; the answer only shows or hides the
+  // birthday on the profile step.
+  assert.match(complete, /setBirthdayNeeded\(data\?\.birthdayNeeded !== false\);/);
   assert.match(complete, /if \(code === "eligibility_review_required"\) \{ setBirthdayError\(message\); setEligibilityBlocked\(true\); return; \}/);
   // The provider's birthday never reaches the page: only the yes/no is read.
   assert.doesNotMatch(complete, /data\??\.birth(Date|day)\b(?!Needed)/);

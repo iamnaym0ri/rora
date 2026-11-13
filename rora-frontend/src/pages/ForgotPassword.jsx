@@ -3,7 +3,9 @@ import { Link, useNavigate } from "react-router";
 import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
+import { useAuth } from "../useAuth.js";
 import AuthShell from "./auth/AuthShell.jsx";
+import { signInAfterPasswordReset } from "./auth/passwordResetSignIn.js";
 
 /**
  * Password recovery.
@@ -17,6 +19,7 @@ import AuthShell from "./auth/AuthShell.jsx";
  */
 export default function ForgotPassword() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [step, setStep] = useState("request"); // request | reset
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -24,6 +27,7 @@ export default function ForgotPassword() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -67,21 +71,26 @@ export default function ForgotPassword() {
       return;
     }
 
+    const resetEmail = email.trim().toLowerCase();
     setBusy(true);
     try {
       await axios.post("/rora/main/auth/password/reset", {
-        email: email.trim().toLowerCase(),
+        email: resetEmail,
         code: code.trim(),
         newPassword,
       });
-      toast.success("Password reset. Sign in with your new password.");
-      navigate("/login", { replace: true });
     } catch (err) {
       setError(err?.response?.data?.message || "Could not reset your password.");
-    } finally {
       setBusy(false);
+      return;
     }
-  }, [email, code, newPassword, confirmPassword, navigate]);
+
+    // Release 2.2.17 (owner item 1): the reset worked, so sign in with the new password straight away.
+    setSigningIn(true);
+    const next = await signInAfterPasswordReset(login, resetEmail, newPassword);
+    toast.success(next.notice);
+    navigate(next.to, { replace: true });
+  }, [email, code, newPassword, confirmPassword, navigate, login]);
 
   return (
     <AuthShell galaxy>
@@ -184,7 +193,7 @@ export default function ForgotPassword() {
                 {busy ? (
                   <>
                     <span className="auth-entry-inline-spinner" aria-hidden="true" />
-                    Resetting...
+                    {signingIn ? "Signing in..." : "Resetting..."}
                   </>
                 ) : "Reset password"}
               </button>

@@ -30415,9 +30415,14 @@ body.main-shell-viewport-lock {
   /* ---------------------------------------------------------------------- */
   /* PROFILE (inside .main-shell-root.is-phone)                             */
   /* ---------------------------------------------------------------------- */
+  /* Release 2.2.17 (owner item 21): one glass for the whole phone profile. The activity connector's blur, a bit
+     lighter than its old 7px, is the value every blurred profile surface uses: the top bar and its buttons, Share
+     and the ellipsis, the stats island, the Verse posts / Saved switcher and the post rows. */
+  .main-shell-root.is-phone {
+    --main-profile-glass-blur: 5px;
+  }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile {
-    /* Match the desktop Profile glass and the Verse preview glass exactly. */
-    --main-profile-light-blur: 11px;
+    --main-profile-light-blur: var(--main-profile-glass-blur);
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
@@ -30425,6 +30430,19 @@ body.main-shell-viewport-lock {
     -ms-overflow-style: none;
     /* Square at the bottom: the section runs to the screen edge under the dock. */
     border-radius: 16px 16px 0 0;
+  }
+
+  /* Release 2.2.17 (owner item 21): on a profile the top bar (title, search, inbox, ellipsis) is the profile's glass:
+     almost no darkness, no gradient, the profile blur; its buttons lose their fill and take the same glass. */
+  .main-shell-root.is-phone:has(.main-profile-section.is-phone-profile) .main-mobile-topbar {
+    background: var(--rora-veil-a08);
+    backdrop-filter: blur(var(--main-profile-glass-blur)) saturate(120%);
+    -webkit-backdrop-filter: blur(var(--main-profile-glass-blur)) saturate(120%);
+  }
+  .main-shell-root.is-phone:has(.main-profile-section.is-phone-profile) .main-mobile-topbar .main-mobile-icon-btn {
+    background: transparent;
+    backdrop-filter: blur(var(--main-profile-glass-blur)) saturate(120%);
+    -webkit-backdrop-filter: blur(var(--main-profile-glass-blur)) saturate(120%);
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile::-webkit-scrollbar {
@@ -30541,16 +30559,17 @@ body.main-shell-viewport-lock {
     gap: 13px;
     padding: 8px 8px 2px;
   }
+  /* Release 2.2.17 (owner item 21): the picture slightly larger, the display name slightly smaller. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-main-avatar-wrap {
-    width: 90px;
-    height: 90px;
+    width: 96px;
+    height: 96px;
     flex: 0 0 auto;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-pfp,
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-pfp-fallback {
-    width: 90px;
-    height: 90px;
-    font-size: 32px;
+    width: 96px;
+    height: 96px;
+    font-size: 34px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-heading {
     flex: 1 1 auto;
@@ -30567,7 +30586,7 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-display-name {
     margin: 0;
     padding-bottom: 3px;
-    font-size: clamp(24px, 7vw, 30px);
+    font-size: clamp(22px, 6.4vw, 27px);
     line-height: 1.08;
     word-break: break-word;
   }
@@ -30653,6 +30672,13 @@ body.main-shell-viewport-lock {
     border-color: var(--mobile-accent);
     color: #0a0204;
   }
+  /* Release 2.2.17 (owner item 21): Share and the ellipsis (every action but the main one) lose their darkness and
+     take the top bar buttons' glass. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:not(.is-primary) {
+    background: transparent;
+    backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+    -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+  }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action.is-requested:disabled {
     opacity: 1;
     color: var(--rora-type-a72);
@@ -30681,7 +30707,8 @@ body.main-shell-viewport-lock {
     padding: 2px;
     overflow: hidden;
     border: 1px solid var(--rora-edge-a20);
-    border-radius: 17px;
+    /* Release 2.2.17 (owner item 21): rounder. */
+    border-radius: 22px;
     background: var(--rora-tone-080a0e-a38);
     backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
     -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
@@ -30760,7 +30787,7 @@ body.main-shell-viewport-lock {
      panels. The profile banner sits behind a frosted slide, and each tab carries
      a Rora presence dot so activity on the hidden panels is visible at a glance. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck {
-    --profile-activity-modal-blur: 7px;
+    --profile-activity-modal-blur: var(--main-profile-glass-blur);
     position: relative;
     border-radius: 16px;
     overflow: hidden;
@@ -31184,9 +31211,9 @@ body.main-shell-viewport-lock {
   }
 
   /* Tabs / segmented control.
-     Frosted, opaque-enough sticky bar with a single hairline divider — replaces
-     the old transparent gradient fade that let scrolled content bleed under the
-     buttons and read as an overlapping double border. */
+     Release 2.2.17 (owner item 21): the island is clear glass (no fill, the profile's blur) and the selected tab is
+     a border highlight with the slightest darkness. Measured on the iPhone 11 before choosing the full blur here:
+     see docs/reports/imac-2217-client-2026-11-13.md (item 21, scrolling). */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs {
     top: 3px;
     z-index: 4;
@@ -31196,9 +31223,16 @@ body.main-shell-viewport-lock {
     box-sizing: border-box;
     padding: 3px;
     margin-top: 12px;
-    background: var(--rora-tone-06070a-a1);
+    background: transparent;
     border: 1px solid var(--rora-edge-a20);
     border-radius: 999px;
+    box-shadow: none;
+    backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+    -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs button.is-active {
+    border-color: var(--rora-edge-a45);
+    background: var(--rora-veil-a12);
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs button {
     flex: 1 1 0;
@@ -32315,9 +32349,16 @@ body.main-shell-viewport-lock {
     padding: 0;
     scroll-padding-top: 0;
   }
+  /* Release 2.2.17 (owner item 16): the scroller scrolls and the page grows. At a fixed 100% height the content
+     column itself became the scroll box (overflow-x: hidden makes overflow-y auto) and every child but the card kept
+     flex-shrink: 1, so a long page squashed what sat above the card instead of scrolling. */
   .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-content {
+    height: auto;
     min-height: 100%;
     gap: 0;
+  }
+  .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-content > * {
+    flex-shrink: 0;
   }
   .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-card {
     flex: 1 0 auto;
@@ -32735,9 +32776,14 @@ body.main-shell-viewport-lock {
     padding: 0;
     scroll-padding-top: 0;
   }
+  /* Release 2.2.17 (owner item 16): as Main Settings, the scroller scrolls and the page grows; nothing shrinks. */
   .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-content {
+    height: auto;
     min-height: 100%;
     gap: 0;
+  }
+  .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-content > * {
+    flex-shrink: 0;
   }
   .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-card {
     flex: 1 0 auto;

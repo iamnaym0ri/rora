@@ -12,7 +12,7 @@ import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { validateUsername } from "../main/utils/usernamePolicy.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
-import { loadAuthProviderAvailability, visibleAuthProviders } from "../main/utils/authProviderAvailability.js";
+import { authProviderButtons, getRememberedAuthProviderAvailability, loadAuthProviderAvailability, visibleAuthProviders } from "../main/utils/authProviderAvailability.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
@@ -223,15 +223,18 @@ export default function Register() {
   }), []);
   // Two authorities, both required: the build flag says a provider MAY be
   // shown; the server says it is ready (registered, and for Apple able to
-  // store the token it revokes at deletion). Until the server answers, only
-  // the providers live by default are offered; Apple leads once it is ready.
-  const [providerAvailability, setProviderAvailability] = useState(null);
+  // store the token it revokes at deletion). Release 2.2.17 (owner item 26): the screen starts from the last
+  // answer this device saw; on a first-ever load the buttons' space is held, invisibly, until the server answers,
+  // and then every button appears at once.
+  const [providerAvailability, setProviderAvailability] = useState(getRememberedAuthProviderAvailability);
   useEffect(() => {
     let live = true;
     void loadAuthProviderAvailability().then((result) => { if (live) setProviderAvailability(result); });
     return () => { live = false; };
   }, []);
   const visibleProviders = useMemo(() => visibleAuthProviders(providerAvailability), [providerAvailability]);
+  const providerButtons = useMemo(() => authProviderButtons(providerAvailability), [providerAvailability]);
+  const providerReserve = providerButtons.pending ? { "aria-hidden": true, style: { visibility: "hidden" } } : null;
 
   const resetErrors = () => {
     setConfirmationChecked(false);
@@ -881,10 +884,10 @@ export default function Register() {
         {step === 1 ? (
           <>
             {stepOneErrors.form ? <AuthAlert as="p" variant="is-error" onDismiss={() => setStepOneErrors((previous) => ({ ...previous, form: "" }))}>{stepOneErrors.form}</AuthAlert> : null}
-            {!accountResumeStep && visibleProviders.length > 0 ? (
+            {!accountResumeStep && providerButtons.providers.length > 0 ? (
               <>
-                <div className="auth-entry-oauth-grid">
-                  {visibleProviders.map((provider) => (
+                <div className="auth-entry-oauth-grid" {...providerReserve}>
+                  {providerButtons.providers.map((provider) => (
                     <button
                       key={provider}
                       type="button"
@@ -907,7 +910,7 @@ export default function Register() {
                     </button>
                   ))}
                 </div>
-                <div className="auth-entry-separator" role="separator" aria-label="Or use your email"><span>or use email</span></div>
+                <div className="auth-entry-separator" role="separator" aria-label="Or use your email" {...providerReserve}><span>or use email</span></div>
               </>
             ) : null}
             <form noValidate className="auth-entry-form signup-account-form" onSubmit={handleStepOneSubmit}>
