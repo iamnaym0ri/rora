@@ -1,0 +1,25 @@
+{
+  "sha": "c49d6f96988b151037a5b7d77e8a9f2709c4dd15",
+  "tree": "c19a8dbca99791d73e1ba3e7f6efed59aa446432",
+  "passed": true,
+  "release": "2.2.17a (apps rebuild as 2.2.17 build 2217 from release/2.2.17a; API + website; Privacy Policy r13 + step L13)",
+  "checks": {
+    "ageRule": "ageSignalService + minorSignalsContracts + every age-rule suite: 23 files / 282 tests; client storeAgeSignalClient 25",
+    "legalR13": "legalR13Correction (new) + legal suites 11 files / 77 tests; client legal pages 17; L13 disposable-postgres proof 11/11",
+    "legal": "assertLegalArtifactIntegrity verifySources PASS; r13 selected (release.json) and announced (catalog.json); PhotoDNA notice covers r13",
+    "settingsContract": "76/76 (two stale checks fixed: appearance.theme consumer; reset keep-list pattern)",
+    "clientMobile": "test:mobile 698 tests, 694 pass, 0 fail, 4 skipped",
+    "freezeRecord": "release/2.2.17a (c49d6f96988b): app 151 files dc5849706d3d8277; web-phone 193 files cc40a7266ee3a905",
+    "freezeCheckAndGate": "PASS against release/2.2.17a (record commit 5f237279; again in the pre-push hook)",
+    "nativeOrDependencyChanges": false,
+    "ciOnR": "10/10 GREEN at 2026-11-13T05:36:05Z"
+  },
+  "logs": {
+    "a-freeze-record.txt": "f608312ba9f92fa37ade67a7bf12a304a972dfe98ae8d6a6a629cf46ef91be19",
+    "a-freeze-check.txt": "c1b78ff66c9d18b7ba40db278d0db45f555520cc278fb7dc89f127e8e0b4c3bc",
+    "a-freeze-gate.txt": "4579a1265802a0bc80c1ae955261330db0afb74587e7cbd0a1dbac2d299fb737",
+    "ci-Ra.json": "c9424611747b507e8bf77cfa2a6849c38a4878ea7b9025bea86ba0ed4f1e570d",
+    "a-push-main.txt": "7b614c291f53b33bebbf69fc102a470ff5f79a16a9e40ec02688b943eea1f30a",
+    "l13-before.txt": "b84e1e0ad095594192f70af44e0682ac0678f561d5b6a77fd29d071d1d17d9ff"
+  }
+}

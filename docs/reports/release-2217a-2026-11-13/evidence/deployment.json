@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-13T05:57:03.551Z",
+  "id": "dpl_H5ErN22V954Wbrx6H357hmEbBUee",
+  "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+  "state": "READY",
+  "target": "production",
+  "url": "rora-oquwv1d7r-joshua-nyamoris-projects.vercel.app",
+  "aliases": [
+    "rorasocial.com",
+    "app.rorasocial.com",
+    "www.rorasocial.com",
+    "rora-iota.vercel.app",
+    "rora-joshua-nyamoris-projects.vercel.app",
+    "rora-git-main-joshua-nyamoris-projects.vercel.app"
+  ],
+  "source": "c49d6f96988b151037a5b7d77e8a9f2709c4dd15",
+  "ref": "main"
+}

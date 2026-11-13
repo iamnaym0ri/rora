@@ -1,0 +1,100 @@
+{
+  "at": "2026-11-13T05:57:04.566Z",
+  "sha": "c49d6f96988b151037a5b7d77e8a9f2709c4dd15",
+  "deploymentId": "dpl_H5ErN22V954Wbrx6H357hmEbBUee",
+  "state": "READY",
+  "environmentUnchanged": true,
+  "hosts": [
+    {
+      "host": "rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-D93RCNT5.js",
+      "deploymentId": "dpl_H5ErN22V954Wbrx6H357hmEbBUee"
+    },
+    {
+      "host": "www.rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-D93RCNT5.js",
+      "deploymentId": "dpl_H5ErN22V954Wbrx6H357hmEbBUee"
+    },
+    {
+      "host": "app.rorasocial.com",
+      "status": 200,
+      "entry": "/assets/index-D93RCNT5.js",
+      "deploymentId": "dpl_H5ErN22V954Wbrx6H357hmEbBUee"
+    }
+  ],
+  "associations": [
+    {
+      "host": "rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "apple-app-site-association",
+      "status": 200,
+      "unchanged": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "assetlinks.json",
+      "status": 200,
+      "unchanged": true
+    }
+  ],
+  "pages": [
+    {
+      "route": "/main/feed",
+      "status": 200
+    },
+    {
+      "route": "/main/verses",
+      "status": 200
+    },
+    {
+      "route": "/privacy",
+      "status": 200
+    },
+    {
+      "route": "/terms",
+      "status": 200
+    },
+    {
+      "route": "/legal/upcoming",
+      "status": 200
+    },
+    {
+      "route": "/login",
+      "status": 200
+    }
+  ],
+  "markers": {
+    "privacyR13": true,
+    "r13Sentence": true,
+    "settingsDmSentence": true,
+    "trackerLeaningStill": true,
+    "providersRememberedStill": true,
+    "resetSignedInStill": true,
+    "sloganStill": true
+  }
+}
