@@ -1,0 +1,9 @@
+FAIL: test_approved_image_is_processed_without_screening (__main__.SeedJob.test_approved_image_is_processed_without_screening)
+FAIL: test_failures_requeue_then_give_up (__main__.SeedJob.test_failures_requeue_then_give_up)
+FAIL: test_review_or_blocked_image_is_left_as_it_is (__main__.SeedJob.test_review_or_blocked_image_is_left_as_it_is) [review]
+FAIL: test_review_or_blocked_image_is_left_as_it_is (__main__.SeedJob.test_review_or_blocked_image_is_left_as_it_is) [blocked]
+FAIL: test_review_or_blocked_image_is_left_as_it_is (__main__.SeedJob.test_review_or_blocked_image_is_left_as_it_is) [None]
+FAIL: test_refusal_and_disabled_loop_are_gone (__main__.Wiring.test_refusal_and_disabled_loop_are_gone)
+FAIL: test_startup_and_process_wake_the_drainer (__main__.Wiring.test_startup_and_process_wake_the_drainer)
+Ran 11 tests in 0.048s
+FAILED (failures=7)

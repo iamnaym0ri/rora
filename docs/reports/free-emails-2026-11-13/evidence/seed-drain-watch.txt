@@ -1,0 +1,7 @@
+00:06:33 done=2952 pending=1687 processing=1 error=0 processed1h=15 brand_posts=3188
+00:07:35 done=2984 pending=1655 processing=1 error=0 processed1h=47 brand_posts=3188
+00:08:36 done=3017 pending=1615 processing=8 error=0 processed1h=80 brand_posts=3188
+00:09:37 done=3053 pending=1583 processing=4 error=0 processed1h=116 brand_posts=3188
+00:10:39 done=3086 pending=1551 processing=3 error=0 processed1h=149 brand_posts=3248
+00:11:40 done=3118 pending=1519 processing=3 error=0 processed1h=181 brand_posts=3248
+00:12:42 done=3151 pending=1487 processing=2 error=0 processed1h=214 brand_posts=3248

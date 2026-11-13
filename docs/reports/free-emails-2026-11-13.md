@@ -186,3 +186,45 @@ change, holds refuse, a re-run is a no-op, and no notice reaches a deleted accou
   - The private key, public key and `known_hosts` were deleted on rora-Server.
   - The container's `/tmp/fe` was removed.
   - The address file on rora-Server was deleted after the final check.
+
+## 10. The Pexels feed (release 2.2.16b, embed worker only; owner question, same night)
+
+- **Symptom:** the aesthetics Verse had no new post since 9 Sep. The `scrapper` service was fine: it fetched 20
+  Pexels images every night and woke the worker (`/process ok`). 1,341 approved images waited in `queued`; 1,682 seed
+  jobs were pending; the last one finished 9 Sep 00:36Z, and the rora brand account's last post was the same day.
+- **Cause:**
+  - The 9 Sep legal release (`legal-completion-2026-09-06`, finding **L-01**, Pexels/source permissions) made
+    `process_seed_asset_job` raise `source_permission_review_required` and disabled its claim loop. Pexels' API terms
+    (26 Aug 2026) require permission for automated AI/ML use at scale, and the step computes CLIP embeddings.
+  - The 6 Oct media-safety release (`ce28e996`) then removed the loop.
+- **Owner decision (12 Nov):**
+  - Restore the processing *with* embeddings and aesthetic matching, but *without* safety screening ("its from a
+    trusted source").
+  - Release the whole backlog within a couple of hours.
+  - The owner was told this lifts their own L-01 pause, and accepted: "if it is ill cross that bridge when it comes".
+- **Fix:** `9e678961`.
+  - `embed-worker/seed_drain.py` (stdlib only):
+    - APPROVED images only; the earlier `review`/`blocked` images stay untouched;
+    - bounded requeue;
+    - one background drain thread.
+  - `process_seed_asset_job` is restored without screening.
+  - The drain is woken on worker startup and on every `/process` (the scrapper's nightly wake), and its counts are in
+    the worker's `/health`.
+  - Proof `proofs/seed_drain_contract.py`: 11 tests, 7 RED on main, 11 GREEN; the CI proof set is 10/10.
+  - The worker's legal binding was re-recorded (357 bound, PASS).
+- **Release:**
+  - CI green (branch and main).
+  - Phone freeze check and gate PASS. The gate first failed on a local tooling fault: Playwright's
+    `chromium_headless_shell-1208` had been pruned from the cache, and was reinstalled. The other registered
+    Playwright install, `rora-audience`, uses 1243, which is unaffected.
+  - main `ece8ea92..9e678961`; tag `release/2.2.16b`.
+- **Worker deploy:** `tools/deploy-worker.mjs`, CI-gated:
+  - `adorable-analysis` deployment `e5ab313f` on `9e678961`, SUCCESS 00:06Z (13 Nov);
+  - prior `8934d6d5` on `1813399e` (it was SLEEPING: Railway sleeps the idle worker) is the rollback;
+  - no `embed-worker/` change existed between the two;
+  - API, website and phone apps unchanged.
+- **Progress** (`evidence/seed-drain-watch.txt`):
+  - the drain started with the deploy, at about 33 images a minute, 0 errors;
+  - the API's promotion job (60 every 5 minutes) posted the first 60 at about 00:10Z, all public in the aesthetics
+    Verse with features attached and visible/clean;
+  - expected: all images processed by about 00:55Z, and all posted by about 02:05Z.
