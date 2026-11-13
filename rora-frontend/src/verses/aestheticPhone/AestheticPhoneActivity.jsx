@@ -7,6 +7,7 @@ import {
   CheckCheck,
   Circle,
   Image,
+  Sparkles,
   Trash2,
   UserCheck,
   X,
@@ -20,6 +21,7 @@ import {
   normalizeActivityTarget,
 } from "./aestheticPhoneUtils.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
+import { isTrackerActivity, trackerActivityCopy, trackerActivityIntent } from "../aestheticTrackerDisplay.js";
 
 function isFollowRequest(item) {
   return String(item?.activity_type || item?.type || "").toLowerCase().includes("follow_request");
@@ -281,6 +283,12 @@ export default function AestheticPhoneActivity({
       return;
     }
     void markReadOne(item.id);
+    // 2.2.17 item 14: a tracker update opens the member's own tracker, always
+    // through the fixed intent (never one carried in the item).
+    if (isTrackerActivity(item)) {
+      emitIntent(trackerActivityIntent({ verseType, verseId }));
+      return;
+    }
     const target = normalizeActivityTarget(item);
     const type = String(item?.activity_type || item?.type || "").toLowerCase();
     if (target.postId && !type.includes("follow")) {
@@ -306,7 +314,7 @@ export default function AestheticPhoneActivity({
     }
     const intent = item?.payload?.intent;
     if (intent?.type) emitIntent(intent);
-  }, [emitIntent, markReadOne, onOpenBoardsDetail, selectionMode, toggleSelected, verseType]);
+  }, [emitIntent, markReadOne, onOpenBoardsDetail, selectionMode, toggleSelected, verseId, verseType]);
 
   const closeOrClear = useCallback(() => {
     if (selectionMode) {
@@ -425,9 +433,11 @@ export default function AestheticPhoneActivity({
 }
 
 function ActivityRow({ item, selected, selectionMode, onClick }) {
-  const copy = activityCopy(item);
-  const media = firstMediaUrl(item?.payload?.post || item?.payload || item);
-  const actorAvatar = activityActorAvatar(item);
+  const tracker = isTrackerActivity(item);
+  const trackerCopy = tracker ? trackerActivityCopy(item) : null;
+  const copy = trackerCopy || activityCopy(item);
+  const media = tracker ? "" : firstMediaUrl(item?.payload?.post || item?.payload || item);
+  const actorAvatar = tracker ? "" : activityActorAvatar(item);
   const unread = item?.is_read === false || item?.read === false;
   return (
     <button
@@ -435,11 +445,17 @@ function ActivityRow({ item, selected, selectionMode, onClick }) {
       className="av-phone-activity-row"
       data-unread={unread ? "true" : "false"}
       data-selected={selected ? "true" : "false"}
+      data-kind={tracker ? "tracker" : undefined}
       onClick={onClick}
     >
       <span className="av-phone-activity-row__dot" aria-hidden="true" />
-      <span className="av-phone-activity-row__thumb">
-        {actorAvatar ? (
+      <span
+        className="av-phone-activity-row__thumb"
+        style={trackerCopy ? { "--trk-accent": trackerCopy.accent } : undefined}
+      >
+        {tracker ? (
+          <Sparkles size={18} aria-hidden="true" />
+        ) : actorAvatar ? (
           <img src={actorAvatar} alt="" loading="lazy" draggable={false} />
         ) : media ? (
           <img src={media} alt="" loading="lazy" draggable={false} />

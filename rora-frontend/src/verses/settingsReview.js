@@ -74,3 +74,49 @@ export function canonicalSettings(response) {
   if (response?.status !== 200 || response.data?.ok !== true || !object(response.data.settings) || response.data.held) throw failure();
   return response.data;
 }
+
+// Release 2.2.17 (owner item 11), used by the phone profile editor's
+// field-scoped mode. The profile text fields a confirmed hold covers, by leaf
+// name ("bio", "displayName", …): only these stay locked while it is reviewed.
+export function settingsHeldFields(items) {
+  const held = new Set();
+  for (const item of Array.isArray(items) ? items : []) {
+    for (const field of Array.isArray(item?.heldFields) ? item.heldFields : []) {
+      const leaf = String(field).split('.').at(-1);
+      if (fields.includes(leaf)) held.add(leaf);
+    }
+  }
+  return held;
+}
+// A patch without the fields that are already waiting for review: they were
+// submitted once and are never resent while held.
+export function settingsPatchWithoutHeld(patch, held) {
+  if (!held?.size || !object(patch?.profile)) return patch;
+  const profile = Object.fromEntries(Object.entries(patch.profile).filter(([field]) => !held.has(field)));
+  const next = { ...patch };
+  if (Object.keys(profile).length) next.profile = profile; else delete next.profile;
+  return next;
+}
+const isUsernameCode = code => code.startsWith('invalid_username') || code.startsWith('username_');
+// A definitive "no" from PATCH /verses/settings: the server refused before
+// anything was held, so there is nothing to recover and the draft stays for
+// editing. 5xx and network failures are not definitive and keep the recovery
+// path. Field-level refusals name the field so it can be explained in place.
+export function settingsSaveRejection(error) {
+  const response = error?.response;
+  if (!response) return null;
+  const status = Number(response.status);
+  if (![400, 403, 404, 409, 413, 422, 429].includes(status)) return null;
+  const data = object(response.data) ? response.data : {};
+  if (data.heldId || data.code === 'content_held') return null;
+  const code = String(data.code || '').trim();
+  const serverText = String(data.error || data.message || '').trim();
+  if (code === 'username_taken') return { status, code, field: 'username', message: 'That username is already taken in this Verse.' };
+  if (code === 'username_cooldown') return { status, code, field: 'username', message: serverText || 'You changed your username recently. Try again later.' };
+  if (isUsernameCode(code)) return { status, code, field: 'username', message: serverText || "That username can't be used." };
+  if (code === 'external_media_unverified') return { status, code, field: null, message: "That picture couldn't be used. Choose it again to upload it." };
+  if (status === 400) return { status, code, field: null, message: "Some of these changes couldn't be saved. Check them and try again." };
+  if (status === 404) return { status, code, field: null, message: "Your Aesthetic profile isn't available right now." };
+  if (status === 429) return { status, code, field: null, message: serverText || 'Too many changes at once. Try again in a moment.' };
+  return { status, code, field: null, message: serverText || "These changes couldn't be saved." };
+}

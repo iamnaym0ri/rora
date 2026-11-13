@@ -5,6 +5,7 @@ import {
   getPacketPostText,
   getPacketSubaccountId,
 } from "../../main/contracts/contentPacket.js";
+import { isTrackerActivity, trackerActivityCopy } from "../aestheticTrackerDisplay.js";
 
 export const API_BASE = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL || "";
 
@@ -176,8 +177,11 @@ export function buildProfileIdentity({ payload = null, userSubAccount = null, ve
     username ||
     "User"
   );
-  const avatar = safeUrl(settingsProfile.pfp || pickProfileAvatar(profile, user));
-  const banner = safeUrl(settingsProfile.banner || pickProfileBanner(profile, user));
+  // The persona row first (2.2.17 item 11): a new picture is installed there
+  // when its checks release it, while the settings copy can still hold the
+  // previous one. Settings only fill in when the row has none.
+  const avatar = safeUrl(pickProfileAvatar(profile, user) || settingsProfile.pfp);
+  const banner = safeUrl(pickProfileBanner(profile, user) || settingsProfile.banner);
   const followersCount =
     Number(acc.followers_count ?? acc.followersCount) ||
     (Array.isArray(acc.followers) ? acc.followers.length : 0);
@@ -346,6 +350,10 @@ export function normalizeActivityTarget(item) {
 }
 
 export function activityCopy(item) {
+  if (isTrackerActivity(item)) {
+    const { title, body } = trackerActivityCopy(item);
+    return { title, body };
+  }
   const payload = item?.payload || {};
   const actor = Array.isArray(payload?.actors) ? payload.actors[0] : payload?.actor || payload?.user || {};
   const actorName = asText(actor?.displayName || actor?.name || actor?.username || payload?.actorName || payload?.actorUsername || "Someone");
