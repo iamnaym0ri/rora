@@ -1,0 +1,54 @@
+BEGIN
+ personas | with_settings_row | settings_without_username | username_mismatch | displayname_mismatch | pfp_mismatch | banner_mismatch 
+----------+-------------------+---------------------------+-------------------+----------------------+--------------+-----------------
+       32 |                20 |                        20 |                 0 |                    0 |           15 |               3
+
+ state | count | latest 
+-------+-------+--------
+
+ROLLBACK
+BEGIN
+    subject_type    |      state      | count |   latest    
+--------------------+-----------------+-------+-------------
+ main_dm_message    | refused         |     1 | 11-03 18:56
+ main_dm_message    | released        |    47 | 11-07 05:58
+ user_profile       | released        |     3 | 11-12 22:46
+ verse_chat_message | awaiting_review |     4 | 11-03 18:55
+ verse_chat_message | released        |    18 | 11-08 06:28
+ verse_dm_message   | released        |     2 | 11-02 05:54
+ verse_resource     | cancelled       |     1 | 11-02 04:51
+ verse_resource     | released        |    13 | 11-08 06:09
+
+ROLLBACK
+BEGIN
+   versetype    | personas | with_nested_verse_settings | with_settings_row 
+----------------+----------+----------------------------+-------------------
+ aesthetics     |       33 |                          1 |                20
+ aesthetic_club |        9 |                          0 |                 9
+ anime          |        4 |                          0 |                 1
+ car            |        2 |                          0 |                 0
+ tech           |        2 |                          0 |                 1
+
+ROLLBACK
+BEGIN
+                 proname                  | handles_persona | names_verse_profile 
+------------------------------------------+-----------------+---------------------
+ media_safety_apply_automated_decision_v1 | f               | f
+ media_safety_install_slot_v1             | t               | f
+ media_safety_release_v1                  | f               | t
+
+                conname                | names_verse_profile 
+---------------------------------------+---------------------
+ media_admissions_assessment_check     | f
+ media_admissions_capabilities_known   | f
+ media_admissions_hold_reason_check    | f
+ media_admissions_human_decision_check | f
+ media_admissions_objects_check        | f
+ media_admissions_origin_check         | f
+ media_admissions_released_has_time    | f
+ media_admissions_revision_check       | f
+ media_admissions_state_check          | f
+ media_admissions_subject_id_check     | f
+ media_admissions_subject_type_check   | t
+
+ROLLBACK

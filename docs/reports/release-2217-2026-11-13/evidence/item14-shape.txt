@@ -1,0 +1,87 @@
+BEGIN
+                     conname                     |                                  pg_get_constraintdef                                  
+-------------------------------------------------+----------------------------------------------------------------------------------------
+ verse_activity_events_actor_sub_acc_id_fkey     | FOREIGN KEY (actor_sub_acc_id) REFERENCES verse_sub_accounts(id) ON DELETE SET NULL
+ verse_activity_events_pkey                      | PRIMARY KEY (id)
+ verse_activity_events_recipient_sub_acc_id_fkey | FOREIGN KEY (recipient_sub_acc_id) REFERENCES verse_sub_accounts(id) ON DELETE CASCADE
+
+                  tgname                  |                                                                        pg_get_triggerdef                                                                        
+------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ trg_set_updated_at_verse_activity_events | CREATE TRIGGER trg_set_updated_at_verse_activity_events BEFORE UPDATE ON public.verse_activity_events FOR EACH ROW EXECUTE FUNCTION tg_set_updated_at()
+ risk_block_contact                       | CREATE TRIGGER risk_block_contact BEFORE INSERT ON public.verse_activity_events FOR EACH ROW EXECUTE FUNCTION guard_blocked_contact_v1()
+ aa_envelope_follows_plaintext            | CREATE TRIGGER aa_envelope_follows_plaintext BEFORE UPDATE ON public.verse_activity_events FOR EACH ROW EXECUTE FUNCTION activity_preview_envelope_follows_v1()
+
+     column_name      |        data_type         | is_nullable |                  column_default                   
+----------------------+--------------------------+-------------+---------------------------------------------------
+ id                   | bigint                   | NO          | nextval('verse_activity_events_id_seq'::regclass)
+ verse_type           | text                     | NO          | 
+ recipient_sub_acc_id | bigint                   | NO          | 
+ actor_sub_acc_id     | bigint                   | YES         | 
+ activity_type        | text                     | NO          | 
+ object_type          | text                     | NO          | 
+ object_id            | text                     | NO          | 
+ payload              | jsonb                    | NO          | '{}'::jsonb
+ dedupe_key           | text                     | YES         | 
+ rollup_count         | integer                  | NO          | 1
+ is_read              | boolean                  | NO          | false
+ created_at           | timestamp with time zone | NO          | now()
+ updated_at           | timestamp with time zone | NO          | now()
+
+ activity_type | object_type | count | null_actor 
+---------------+-------------+-------+------------
+ follow        | sub_account |    11 |          0
+ comment_post  | post        |     4 |          0
+ dm_message    | dm_thread   |     4 |          0
+ like_post     | post        |     1 |          0
+
+                                                                                                             pg_get_functiondef                                                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ CREATE OR REPLACE FUNCTION public.upsert_activity_event_rollup(p_verse_type text, p_recipient_sub_acc_id bigint, p_actor_sub_acc_id bigint, p_activity_type text, p_object_type text, p_object_id text, p_payload jsonb, p_dedupe_key text)+
+  RETURNS verse_activity_events                                                                                                                                                                                                             +
+  LANGUAGE plpgsql                                                                                                                                                                                                                          +
+ AS $function$\r                                                                                                                                                                                                                            +
+ declare r verse_activity_events;\r                                                                                                                                                                                                         +
+ begin\r                                                                                                                                                                                                                                    +
+   insert into verse_activity_events (\r                                                                                                                                                                                                    +
+     verse_type,\r                                                                                                                                                                                                                          +
+     recipient_sub_acc_id,\r                                                                                                                                                                                                                +
+     actor_sub_acc_id,\r                                                                                                                                                                                                                    +
+     activity_type,\r                                                                                                                                                                                                                       +
+     object_type,\r                                                                                                                                                                                                                         +
+     object_id,\r                                                                                                                                                                                                                           +
+     payload,\r                                                                                                                                                                                                                             +
+     dedupe_key,\r                                                                                                                                                                                                                          +
+     rollup_count,\r                                                                                                                                                                                                                        +
+     is_read,\r                                                                                                                                                                                                                             +
+     updated_at\r                                                                                                                                                                                                                           +
+   ) values (\r                                                                                                                                                                                                                             +
+     p_verse_type,\r                                                                                                                                                                                                                        +
+     p_recipient_sub_acc_id,\r                                                                                                                                                                                                              +
+     p_actor_sub_acc_id,\r                                                                                                                                                                                                                  +
+     p_activity_type,\r                                                                                                                                                                                                                     +
+     p_object_type,\r                                                                                                                                                                                                                       +
+     p_object_id,\r                                                                                                                                                                                                                         +
+     coalesce(p_payload, '{}'::jsonb),\r                                                                                                                                                                                                    +
+     p_dedupe_key,\r                                                                                                                                                                                                                        +
+     1,\r                                                                                                                                                                                                                                   +
+     false,\r                                                                                                                                                                                                                               +
+     now()\r                                                                                                                                                                                                                                +
+   )\r                                                                                                                                                                                                                                      +
+   on conflict (verse_type, recipient_sub_acc_id, dedupe_key)\r                                                                                                                                                                             +
+   do update set\r                                                                                                                                                                                                                          +
+     actor_sub_acc_id = excluded.actor_sub_acc_id,\r                                                                                                                                                                                        +
+     activity_type = excluded.activity_type,\r                                                                                                                                                                                              +
+     object_type = excluded.object_type,\r                                                                                                                                                                                                  +
+     object_id = excluded.object_id,\r                                                                                                                                                                                                      +
+     payload = excluded.payload,\r                                                                                                                                                                                                          +
+     rollup_count = verse_activity_events.rollup_count + 1,\r                                                                                                                                                                               +
+     is_read = false,\r                                                                                                                                                                                                                     +
+     updated_at = now()\r                                                                                                                                                                                                                   +
+   returning * into r;\r                                                                                                                                                                                                                    +
+ \r                                                                                                                                                                                                                                         +
+   return r;\r                                                                                                                                                                                                                              +
+ end;\r                                                                                                                                                                                                                                     +
+ $function$                                                                                                                                                                                                                                 +
+ 
+
+ROLLBACK

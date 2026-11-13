@@ -1,0 +1,14 @@
+backend-logic/verseArch/verseService.js  e5a271e6… -> 7289f2c1…
+backend-logic/roraArch/contracts/directMessagePolicy.js  83bc249a… -> 56b9ed5c…
+backend-logic/roraArch/services/contactBoundary.js  92e80d30… -> be98d752…
+backend-logic/verseArch/verseModel.js  024ade60… -> 703d41f5…
+rora-frontend/src/axios.jsx  unchanged ed849a96
+rora-frontend/src/main/sections/FeedSection.jsx  unchanged f5cfa7fc
+rora-frontend/src/verseNav.jsx  unchanged 3634d0b1
+rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx  unchanged f1dc4bf5
+rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx  unchanged d841f6e4
+rora-frontend/src/pages/ForgotPassword.jsx  unchanged 6e2b10cb
+rora-frontend/src/pages/Login.jsx  unchanged 84014656
+rora-frontend/src/pages/Register.jsx  unchanged be57f2db
+rora-frontend/src/pages/RegisterComplete.jsx  unchanged caf08a35
+rora-frontend/src/pages/auth/SignupProgress.jsx  unchanged 3b69f73d

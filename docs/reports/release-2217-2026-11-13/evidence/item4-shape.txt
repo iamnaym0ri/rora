@@ -1,0 +1,60 @@
+BEGIN
+   versetype    | personas | with_pfp | with_profile_picture | with_avatar 
+----------------+----------+----------+----------------------+-------------
+ aesthetics     |       33 |       19 |                    0 |           0
+ aesthetic_club |        9 |        8 |                    0 |           0
+ anime          |        4 |        2 |                    0 |           0
+ car            |        2 |        2 |                    0 |           0
+ tech           |        2 |        2 |                    0 |           0
+
+                    pfp_shape                     | count 
+--------------------------------------------------+-------
+ https://i.pinimg.com/Nx/dN/Nb/N/H                |    20
+ https://tsghhaohnxlbdsrawsbc.supabase.co/storage |    10
+ https://api.rorasocial.com/media/vN/o/MXxtfGxlZN |     2
+ https://api.rorasocial.com/media/vN/o/MXxtfHVzZX |     1
+
+ users_with_multiple_personas 
+------------------------------
+                            6
+
+      k      | count 
+-------------+-------
+ bio         |    50
+ username    |    50
+ pfp         |    50
+ name        |    50
+ banner      |    50
+ displayName |     9
+ bannerZoom  |     2
+ bannerPosX  |     2
+ pfpZoom     |     2
+ pfpPosY     |     2
+ pfpPosX     |     2
+ bannerPosY  |     2
+
+ROLLBACK
+BEGIN
+   versetype    |   bucket   | legacy_pfps | present_in_storage 
+----------------+------------+-------------+--------------------
+ aesthetic_club | rora-media |           3 |                  3
+ aesthetics     | rora-media |           4 |                  4
+ anime          | rora-media |           1 |                  1
+ car            | rora-media |           1 |                  1
+ tech           | rora-media |           1 |                  1
+
+ROLLBACK
+ERROR:  relation "profiles" does not exist
+LINE 1: ...o/%') legacy_main_pfp, count(*) main_profiles FROM profiles;
+                                                              ^
+BEGIN
+   window    |         author_pfp         | comments | authors 
+-------------+----------------------------+----------+---------
+ last 2 days | empty                      |        4 |       2
+ older       | legacy-storage (dead host) |       51 |       2
+
+ authors_with_main_pfp | authors 
+-----------------------+---------
+                     2 |       2
+
+ROLLBACK

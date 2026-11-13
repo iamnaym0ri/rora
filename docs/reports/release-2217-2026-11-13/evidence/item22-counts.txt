@@ -1,0 +1,91 @@
+BEGIN
+ accounts | no_birthday_on_record | birthday_16_17 | sealed_without_band | held | of_28_30_no_birthday 
+----------+-----------------------+----------------+---------------------+------+----------------------
+       42 |                    31 |              1 |                   0 |    0 |                    0
+
+ id | birthday_on_record | is_minor_flag | has_band | held | store_signals | verif_required | minor_band_signal | created 
+----+--------------------+---------------+----------+------+---------------+----------------+-------------------+---------
+ 28 | t                  | false         | t        | f    |             2 |              1 |                 0 | 2026-03
+ 30 | t                  | false         | t        | f    |             1 |              1 |                 0 | 2026-03
+
+ accounts_with_signal | verification_required | minor_band | no_answer 
+----------------------+-----------------------+------------+-----------
+                    7 |                     4 |          0 |         0
+
+  month  | no_birthday | with_provider_link 
+---------+-------------+--------------------
+ 2026-03 |          20 |                  4
+ 2026-04 |           8 |                  0
+ 2026-05 |           1 |                  1
+ 2026-06 |           2 |                  2
+
+ROLLBACK
+BEGIN
+ user_id | platform |          source          |        status         |  last_report_status   | has_lower | has_upper | consent | age_range_source |  observed  | revision 
+---------+----------+--------------------------+-----------------------+-----------------------+-----------+-----------+---------+------------------+------------+----------
+      28 | android  | google_play_age_signals  | verification_required | verification_required | f         | f         | -       |                  | 2026-11-12 |        4
+      28 | ios      | apple_declared_age_range | shared                | shared                | t         | f         | unknown |                  | 2026-11-12 |       96
+      30 | android  | google_play_age_signals  | verification_required | verification_required | f         | f         | -       |                  | 2026-11-12 |       59
+
+ platform |        status         | count 
+----------+-----------------------+-------
+ android  | verification_required |     4
+ ios      | shared                |     3
+
+ERROR:  column "deleted_at" does not exist
+LINE 1: SELECT count(*) FILTER (WHERE deleted_at IS NULL) AS live_no...
+                                      ^
+ROLLBACK
+BEGIN
+   last_login   | no_birthday | has_created_via 
+----------------+-------------+-----------------
+ 2026-03        |           2 |               2
+ 2026-06        |           1 |               1
+ never recorded |          28 |              26
+
+ created_via | count 
+-------------+-------
+ discord     |     7
+ password    |    22
+ null        |     2
+
+ first_with_birthday 
+---------------------
+ 2026-03-25
+
+ last_without_birthday 
+-----------------------
+ 2026-06-17
+
+ROLLBACK
+BEGIN
+ with_usage_beat | latest_beat | usage_rows_all | oldest_beat_kept 
+-----------------+-------------+----------------+------------------
+               0 |             |              0 | 
+
+ROLLBACK
+BEGIN
+ROLLBACK
+ERROR:  column e.created_at does not exist
+LINE 2: SELECT to_char(date_trunc('month', e.created_at),'YYYY-MM') ...
+                                           ^
+HINT:  Perhaps you meant to reference the column "e.accepted_at".
+BEGIN
+ month | no_birthday_accounts_accepting 
+-------+--------------------------------
+
+ROLLBACK
+BEGIN
+ sessions | with_user_plain | with_user_id | oldest_expiry | newest_expiry 
+----------+-----------------+--------------+---------------+---------------
+       18 |               7 |            7 | 2026-11-29    | 2026-12-13
+
+ live_sessions_of_no_birthday_accounts 
+---------------------------------------
+                                     0
+
+ first_legal_acceptance | accounts_accepted 
+------------------------+-------------------
+ 2026-09-09             |                11
+
+ROLLBACK

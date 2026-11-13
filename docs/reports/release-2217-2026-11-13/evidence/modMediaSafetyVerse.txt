@@ -1,0 +1,38 @@
+file:///home/iamnaym0ri/rora-release-2217/wt/backend-logic/tests/helpers/mediaSafetySchema.mjs:155
+    if (mismatch.length) throw Object.assign(new Error(`restore count mismatch: ${mismatch.map((k) => `${k} ${catalog[k]}/${expected[k]}`).join(", ")}`), { restore: { errors, catalog, expected } });
+                                             ^
+
+Error: restore count mismatch: tables 291/0, functions 503/0, policies 163/164
+    at startMediaSafetySchema (file:///home/iamnaym0ri/rora-release-2217/wt/backend-logic/tests/helpers/mediaSafetySchema.mjs:155:46)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async openProof (file:///home/iamnaym0ri/rora-release-2217/wt/backend-logic/tests/helpers/mediaSafetySchemaProof.mjs:23:15)
+    at async file:///home/iamnaym0ri/rora-release-2217/wt/backend-logic/tests/modMediaSafetyVerse.pgproof.mjs:49:15 {
+  restore: {
+    errors: [
+      'ERROR:  schema "public" already exists',
+      'ERROR:  role "rora_media_worker" does not exist'
+    ],
+    catalog: {
+      tables: 291,
+      functions: 503,
+      security_definer: 392,
+      tables_with_acl: 0,
+      storage_functions: 17,
+      triggers: 210,
+      policies: 163,
+      rls_tables: 290,
+      indexes: 915,
+      storage_tables: 10
+    },
+    expected: {
+      tables: 0,
+      functions: 0,
+      triggers: 210,
+      policies: 164,
+      securityDefiner: 0
+    }
+  }
+}
+
+Node.js v24.14.1
+exit 1

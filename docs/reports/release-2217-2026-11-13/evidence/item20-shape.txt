@@ -1,0 +1,33 @@
+BEGIN
+ verse_id | is_predefined | template_key | visibility  | status 
+----------+---------------+--------------+-------------+--------
+        1 | t             | aesthetics   | public      | active
+        2 | t             | tech         | invite_only | active
+        3 | t             | anime        | invite_only | active
+        4 | t             | car          | invite_only | active
+
+ persona_verse_id | personas | active | with_active_membership_v1 | membership_linked 
+------------------+----------+--------+---------------------------+-------------------
+ 1                |       27 |     26 |                        26 |                26
+ NULL             |        6 |      6 |                         2 |                 2
+
+ post_verse_label | scope | count 
+------------------+-------+-------
+ aesthetics       | verse |  4548
+ grunge           | verse |    34
+ 1                | verse |     2
+
+ROLLBACK
+BEGIN
+   tag    |   created   | created_via | personas |  persona_shape  | memberships  | comments | has_bday | is_minor 
+----------+-------------+-------------+----------+-----------------+--------------+----------+----------+----------
+ 2f6f1aff | 11-12 21:55 | apple       |        1 | aesthetics:NULL | 1:active:sub |        2 | t        | f
+ fa5f8fb0 | 11-12 22:02 | google      |        1 | aesthetics:NULL | 1:active:sub |        2 | t        | f
+
+ROLLBACK
+BEGIN
+ scope | verse_type | verse_label | post_type | allow_comments | visibility | author_persona  | dummy | comments | by_brand | moderated 
+-------+------------+-------------+-----------+----------------+------------+-----------------+-------+----------+----------+-----------
+ verse | aesthetics | 1           | post      | true           | public     | aesthetics:NULL |       |        0 | f        |         0
+
+ROLLBACK

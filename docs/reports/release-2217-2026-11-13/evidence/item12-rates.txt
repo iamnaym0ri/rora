@@ -1,0 +1,4 @@
+before  focused 0% (median conf 0.18) | two 0% (median conf 0.14) | loose 0% (median conf 0.10) | scattered 0% (median conf 0.08)
+after   focused 90% (median conf 0.59) | two 40% (median conf 0.27) | loose 18% (median conf 0.19) | scattered 10% (median conf 0.16)
+real before: 16 personas with a taste embedding, 0 ready at their 60-day interaction count; 4 have >=1 interaction in 60 days
+real after: 16 personas with a taste embedding, 1 ready at their 60-day interaction count; 4 have >=1 interaction in 60 days
