@@ -125,7 +125,7 @@ const SECTION_DEFINITIONS = [
           { value: "none", label: "Nobody" },
         ],
         enforced: true,
-        description: "Who can start a new conversation with you. Existing Rora Main conversations are unaffected by this setting; minor mode limits them to friends unless a linked parent allows more. Verse one-to-one direct messages check this setting on every send.",
+        description: "Who can start a new conversation with you. Existing Rora Main conversations are unaffected by this setting; minor mode limits them to friends unless a linked parent allows more. Verse one-to-one direct messages check this setting on every send. In a Verse, Friends also includes people you follow and people who follow you there.",
       },
       {
         key: "showOnlineStatus",
