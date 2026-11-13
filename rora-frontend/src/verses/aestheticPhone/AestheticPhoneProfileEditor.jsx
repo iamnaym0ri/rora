@@ -174,12 +174,23 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
     return draftValue === savedValue ? null : "unapproved";
   };
 
+  // A new account's settings have no profile section until its first save (the server returns stored settings
+  // merged with defaults), so the fields came up EMPTY although the profile has a username and a name (A16 2.2.17
+  // dev; owner item 11: "I doubt I can even change my username or display name"). A field the settings don't
+  // carry yet starts from the live profile. Only what the person changes enters the draft, so nothing else is sent.
+  const liveText = (name) => {
+    const profile = userSubAccount?.profiledata || userSubAccount?.profileData || {};
+    const raw = name === "displayName" ? (profile.displayName ?? profile.display_name ?? profile.name) : profile[name];
+    return typeof raw === "string" ? raw : "";
+  };
   const field = (name, { multiline = false } = {}) => {
-    const value = getAtPath(model.draft, `profile.${name}`) || "";
+    const draftValue = getAtPath(model.draft, `profile.${name}`);
+    const value = typeof draftValue === "string" ? draftValue : liveText(name);
     const held = heldFields.has(name);
     const error = model.fieldErrors?.[name] || "";
     const outcome = held ? null : reviewOutcome(name);
-    const savedValue = getAtPath(model.settings, `profile.${name}`) ?? "";
+    const storedValue = getAtPath(model.settings, `profile.${name}`);
+    const savedValue = typeof storedValue === "string" ? storedValue : liveText(name);
     const id = `av-profile-${name}`;
     const describedBy = [error && `${id}-error`, held && `${id}-held`, outcome && `${id}-review`].filter(Boolean).join(" ") || undefined;
     const Input = multiline ? "textarea" : "input";
