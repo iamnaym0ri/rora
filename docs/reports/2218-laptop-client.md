@@ -47,5 +47,24 @@
 - Lint is clean on every changed file. Legal integrity holds; `AestheticPhoneSettings.jsx` was re-recorded (`d841f6e4` → `6717039a`).
 - The helper's merge re-recorded `MainShell.jsx` (`02d3295d` → `2d1e1efd`) and `SettingsPage.jsx` (`073daadf` → `1c8e88b5`).
 
-## On the A16
-See the section below, filled in as the builds are checked.
+## On the A16 (dev builds of this branch against the live 2.2.17a API; in-place installs, no data changed)
+- **dev1:**
+  - the Settings tabs stay 41px tall with their own scroller;
+  - the bio field stays above the keyboard (`--mobile-keyboard-inset` 358px);
+  - DM bubbles: yours at x 283–370, theirs at 66–160 with their avatar;
+  - Android Back and the left-edge swipe close an open chat;
+  - the tracker tabs scroll inside the island (scrollWidth 412 in 351);
+  - the name gap is 6px.
+- **dev2:** the followers page opens from "following" with the @username title. Row → profile → Back → list → Back → own profile.
+  - A deeper stack (list → profile → that profile's followers) unwinds with three edge swipes.
+- **dev2 crash found and fixed in dev3:** opening Settings threw "Cannot access 'A' before initialization" and unmounted the app.
+  - The editor's upload callback listed `startWatch` in its dependencies before it was declared.
+  - I scanned every file this lane changed for the same pattern; the other hits were props, or code in other components.
+- **dev3:**
+  - the editor shows the round 92×92 picture over the banner;
+  - it restored **"In review"** for this account's picture and banner from the server's pending view. They are held for a person, which is the "stuck" the owner saw; the server is asked why (the owner's 8 Nov rule);
+  - Android Back closes someone's post view, then the profile, then the list, with no inert left.
+- **dev4:**
+  - the edge swipe closes someone's post view (over a carousel at its first picture) and leaves their profile and the list;
+  - the Main DM's back button closes the chat to the list.
+- **Not checkable here without another account acting** (agents never follow or message): the island, the haptic tap and the Messages badge rising. They are pinned by tests and left for the owner's walk.
