@@ -8901,3 +8901,135 @@
     opacity: 0.5;
   }
 }
+
+/* ---------- 2.2.17: Aesthetic profile editor (owner item 11) ---------- */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__status {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--av-ink);
+  font: 0.68rem/1 var(--av-body);
+  letter-spacing: 0.02em;
+  animation: av-phone-soft-in 220ms ease-out both;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar .av-phone-settings-media__status {
+  top: auto;
+  bottom: 6px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 3px 7px;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar[data-state="uploading"] label,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar[data-state="checking"] label {
+  opacity: 0;
+  pointer-events: none;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__spinner {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: av-phone-pull-spin 700ms linear infinite;
+}
+/* A picture being checked is the member's own preview, shown a little quieter. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] :is(.av-phone-settings-media__banner, .av-phone-settings-media__avatar)[data-state="checking"] img,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] :is(.av-phone-settings-media__banner, .av-phone-settings-media__avatar)[data-state="uploading"] img {
+  opacity: 0.62;
+  transition: opacity 240ms ease;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media label[aria-disabled="true"] {
+  opacity: 0.5;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__note,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: -2px 2px 0;
+  color: var(--av-ink-mute);
+  font: 0.74rem/1.4 var(--av-body);
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__error {
+  color: #e7a6a1;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__error svg,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-field em svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+/* Fields: a held field reads as waiting, not broken; an error sits under its field. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-field[data-held="true"] :is(input, textarea) {
+  color: var(--av-ink-mute);
+  border-style: dashed;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-field[data-invalid="true"] :is(input, textarea) {
+  border-color: rgba(217, 111, 104, 0.6);
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-field em {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font: 0.74rem/1.4 var(--av-body);
+  font-style: normal;
+  animation: av-phone-soft-in 220ms ease-out both;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-field__error {
+  color: #e7a6a1;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-field__note {
+  color: var(--av-ink-mute);
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-field__note a {
+  color: var(--av-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-field__note.is-warning {
+  color: #e7a6a1;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-field__note button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px 9px;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--av-ink);
+  font: 0.72rem var(--av-body);
+}
+
+/* The save bar arrives from the bottom edge so an unsaved change is obvious. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings[data-role="phone-settings"] .av-phone-settings__dirty {
+  animation: av-phone-bar-up 260ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings[data-role="phone-settings"] .av-phone-settings__dirty button:last-child {
+  min-width: 112px;
+  padding: 0 14px;
+  font-weight: 600;
+}
+@keyframes av-phone-bar-up {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings[data-role="phone-settings"] .av-phone-settings__dirty,
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__status,
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-field em {
+    animation: none;
+  }
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__spinner {
+    animation-duration: 1500ms;
+  }
+}

@@ -1,20 +1,18 @@
-import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
-import NativeFileInput from "../../platform/NativeFileInput.jsx";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { ACCENT_CHOICES } from "../aestheticAccentChoices.js";
-import { ArrowLeft, ImagePlus, Save, UserRound, X } from "lucide-react";
-import axios from "../../axios.jsx";
+import { ArrowLeft, Save, X } from "lucide-react";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import {
   deepClone,
   getAtPath,
-  safeUrl,
 } from "./aestheticPhoneUtils.js";
 import useVerseSettingsReview from "../useVerseSettingsReview.js";
 import VerseSettingsReview from "../VerseSettingsReview.jsx";
-import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
+import AestheticPhoneProfileEditor from "./AestheticPhoneProfileEditor.jsx";
+import { announceAestheticProfileSaved, profileSaveMessage } from "./aestheticProfileActions.js";
+import { confirmRora, failRora } from "../../platform/confirmRora.js";
 
 // Field paths + defaults mirror the desktop/tablet settingsBlock.jsx schema
 // 1:1 so the phone writes the identical `/verses/settings` patch shape and no
@@ -137,14 +135,13 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
   const runtime = useVerseRuntime();
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype) || "aesthetics";
   const verseId = runtime.verseId;
-  const model = useVerseSettingsReview({ accountId: runtime.userId, verseId, verseType, normalize: mergeSettings,
+  // 2.2.17 item 11: field-scoped saving (a held field locks only itself) and a
+  // confirmation for every confirmed outcome; the Profile group is its own editor.
+  const model = useVerseSettingsReview({ accountId: runtime.userId, verseId, verseType, normalize: mergeSettings, fieldScoped: true,
     onApplied: data => { if (data.subAccount) patchUserSubAccount?.(data.subAccount); } });
-  const { settings, draft, loading, busy: saving, error, load, save, setValue } = model;
-  const [uploadError, setUploadError] = useState("");
-  const uploadOwner = useRef(); uploadOwner.current = JSON.stringify([runtime.userId, verseId, verseType]);
+  const { settings, draft, loading, busy: saving, error, load, setValue } = model;
   const [section, setSection] = useState(initialSection || "identity");
   const [confirmClose, setConfirmClose] = useState(false);
-  const [uploadingKind, setUploadingKind] = useState("");
 
   const dirty = model.dirtyCount > 0;
   const discard = async () => { if (!model.locked && await model.discard()) { setConfirmClose(false); return true; } return false; };
@@ -154,27 +151,21 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
     onClose?.();
   };
 
-  const uploadMedia = useCallback(async (kind, file) => {
-    if (!file || model.locked) return;
-    const owner = uploadOwner.current, generation = nativeSessionBoundary.capture();
-    const current = () => uploadOwner.current === owner && nativeSessionBoundary.current(generation);
-    setUploadingKind(kind);
-    setUploadError("");
-    try {
-      const form = new FormData();
-      form.append("file", file);
-      form.append("kind", kind);
-      form.append("verseType", verseType);
-      if (verseId != null) form.append("verseId", String(verseId));
-      const response = await axios.post("/verses/settings/profile-media", form);
-      const url = safeUrl(response.data?.url || "");
-      if (current() && url) setValue(`profile.${kind}`, url);
-    } catch (uploadError) {
-      if (current()) setUploadError(unusableFileError(uploadError) ? unusableFileMessage(uploadError.response.data.code) : uploadError?.response?.data?.error || "Could not upload profile media.");
-    } finally {
-      if (current()) setUploadingKind("");
+  const save = async () => {
+    const outcome = await model.save();
+    const kind = outcome?.outcome;
+    if (kind === "saved" || kind === "held") {
+      confirmRora(profileSaveMessage(outcome));
+      announceAestheticProfileSaved({ outcome: kind });
+    } else if (kind === "rejected" && outcome.field) {
+      setSection("identity"); // said in place, under the field
+    } else if (kind === "rejected" || kind === "refused") {
+      failRora(outcome.message);
+    } else if (kind === "unknown") {
+      failRora("Your changes couldn't be confirmed. They're kept here.");
     }
-  }, [setValue, verseId, verseType, model.locked]);
+    return outcome;
+  };
 
   const sections = useMemo(() => [
     { id: "identity", label: "Profile" },
@@ -193,7 +184,7 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
           <ArrowLeft size={20} />
         </button>
         <span>Settings</span>
-        <button type="button" className="av-phone-fullroute__icon" onClick={save} disabled={!dirty || model.locked || Boolean(uploadingKind)} aria-label="Save settings">
+        <button type="button" className="av-phone-fullroute__icon" onClick={save} disabled={!dirty || model.locked} aria-label="Save settings">
           <Save size={19} />
         </button>
       </header>
@@ -220,14 +211,12 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
             ))}
           </nav>
 
-          <VerseSettingsReview model={model} />
-          <fieldset disabled={model.locked || Boolean(uploadingKind)} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+          {/* On Profile, a hold is explained under the held field itself. */}
+          {section === "identity" && model.review.items.length && !model.saveError && !model.review.error && !model.pending ? null : <VerseSettingsReview model={model} />}
+          <fieldset disabled={model.locked} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
           {section === "identity" ? (
             <SettingsGroup title="Profile" dataRole="settings-identity">
-              <ProfileMediaPreview draft={draft} uploadingKind={uploadingKind} uploadMedia={uploadMedia} />
-              <TextField label="Username" value={getAtPath(draft, "profile.username") || ""} onChange={(value) => setValue("profile.username", value)} />
-              <TextField label="Display name" value={getAtPath(draft, "profile.displayName") || ""} onChange={(value) => setValue("profile.displayName", value)} />
-              <TextArea label="Bio" value={getAtPath(draft, "profile.bio") || ""} onChange={(value) => setValue("profile.bio", value)} />
+              <AestheticPhoneProfileEditor model={model} verseType={verseType} verseId={verseId} accountId={runtime.userId} />
             </SettingsGroup>
           ) : null}
 
@@ -365,14 +354,8 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
       {dirty ? (
         <div className="av-phone-settings__dirty" data-role="settings-dirty-bar">
           <span>{model.pending ? "Submitted changes kept" : "Unsaved changes"}</span>
-          {uploadError ? <em>{uploadError}</em> : null}
           <button type="button" onClick={discard} disabled={model.locked}>Discard</button>
-          <button type="button" onClick={save} disabled={model.locked || Boolean(uploadingKind)}>{saving ? "Saving" : "Save"}</button>
-        </div>
-      ) : uploadError ? (
-        <div className="av-phone-settings__dirty" data-role="settings-save-error">
-          <em>{uploadError}</em>
-          <button type="button" onClick={() => setUploadError("")}>Dismiss</button>
+          <button type="button" onClick={save} disabled={model.locked} aria-busy={saving ? "true" : undefined}>{saving ? "Saving…" : "Save changes"}</button>
         </div>
       ) : null}
 
@@ -381,7 +364,11 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
           <h3>Discard changes?</h3>
           <p>{model.pending ? "Your submitted changes are kept on this device. Closing does not cancel the server action." : "Your settings edits have not been saved."}</p>
           <button type="button" className="is-danger" disabled={model.locked} onClick={async () => { if (await discard()) onClose?.(); }}><X size={17} />Discard and close</button>
-          <button type="button" className="av-phone-sheet__primary" onClick={save} disabled={model.locked || Boolean(uploadingKind)}><Save size={17} />Save</button>
+          <button type="button" className="av-phone-sheet__primary" disabled={model.locked} onClick={async () => {
+            const outcome = await save();
+            setConfirmClose(false);
+            if (outcome?.outcome === "saved" || outcome?.outcome === "held") onClose?.();
+          }}><Save size={17} />Save</button>
         </AestheticBottomSheet>
       ) : null}
     </section>
@@ -394,24 +381,6 @@ function SettingsGroup({ title, dataRole, children }) {
       <h2>{title}</h2>
       {children}
     </section>
-  );
-}
-
-function TextField({ label, value, onChange }) {
-  return (
-    <label className="av-phone-settings-row">
-      <span>{label}</span>
-      <input value={value} onChange={(event) => onChange(event.target.value)} />
-    </label>
-  );
-}
-
-function TextArea({ label, value, onChange }) {
-  return (
-    <label className="av-phone-settings-row">
-      <span>{label}</span>
-      <textarea value={value} rows={4} onChange={(event) => onChange(event.target.value)} />
-    </label>
   );
 }
 
@@ -464,35 +433,5 @@ function SelectRow({ label, value, options, onChange, hint = "" }) {
         ))}
       </select>
     </label>
-  );
-}
-
-function ProfileMediaPreview({ draft, uploadingKind, uploadMedia }) {
-  const banner = safeUrl(getAtPath(draft, "profile.banner") || "");
-  const pfp = safeUrl(getAtPath(draft, "profile.pfp") || "");
-  const selectMedia = (kind, event) => {
-    const file = event.target.files?.[0] || null;
-    event.target.value = "";
-    void uploadMedia(kind, file);
-  };
-  return (
-    <div className="av-phone-settings-media" data-role="settings-profile-media">
-      <div className="av-phone-settings-media__banner">
-        {banner ? <img src={banner} alt="" draggable={false} /> : null}
-        <label>
-          <ImagePlus size={16} />
-          {uploadingKind === "banner" ? "Uploading" : "Banner"}
-          <NativeFileInput type="file" accept="image/*" onChange={(event) => selectMedia("banner", event)} />
-        </label>
-      </div>
-      <div className="av-phone-settings-media__avatar">
-        {pfp ? <img src={pfp} alt="" draggable={false} /> : <UserRound size={26} />}
-        <label>
-          <ImagePlus size={15} />
-          {uploadingKind === "pfp" ? "Uploading" : "Avatar"}
-          <NativeFileInput type="file" accept="image/*" onChange={(event) => selectMedia("pfp", event)} />
-        </label>
-      </div>
-    </div>
   );
 }

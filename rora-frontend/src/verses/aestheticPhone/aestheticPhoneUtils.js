@@ -176,8 +176,11 @@ export function buildProfileIdentity({ payload = null, userSubAccount = null, ve
     username ||
     "User"
   );
-  const avatar = safeUrl(settingsProfile.pfp || pickProfileAvatar(profile, user));
-  const banner = safeUrl(settingsProfile.banner || pickProfileBanner(profile, user));
+  // The persona row first (2.2.17 item 11): a new picture is installed there
+  // when its checks release it, while the settings copy can still hold the
+  // previous one. Settings only fill in when the row has none.
+  const avatar = safeUrl(pickProfileAvatar(profile, user) || settingsProfile.pfp);
+  const banner = safeUrl(pickProfileBanner(profile, user) || settingsProfile.banner);
   const followersCount =
     Number(acc.followers_count ?? acc.followersCount) ||
     (Array.isArray(acc.followers) ? acc.followers.length : 0);
