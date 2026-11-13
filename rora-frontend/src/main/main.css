@@ -37840,8 +37840,10 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-share-sheet-generic-body.is-post-share { display: flex; flex-direction: column; }
 .main-share-sheet-generic-body.is-post-share > .is-internal { order: -1; }
 .main-share-external-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; }
-.main-share-external-row button { display: flex; align-items: center; flex-direction: column; gap: 7px; border: 0; background: transparent; padding: 4px 0; color: #eee; font-size: 10px; white-space: nowrap; min-width: 0; }
-.main-share-external-icon { display: grid; place-items: center; width: min(42px, 100%); aspect-ratio: 1; border: 1px solid #444; border-radius: 50%; background: #000; font-size: 23px; }
+/* 2.2.17 item 4 (A16): a <button> in a grid shrinks to its label instead of filling its column, so TikTok and X
+   (short labels) got 33px and 27px circles. Each button now fills its column and every icon is the same 42px. */
+.main-share-external-row button { display: flex; align-items: center; flex-direction: column; gap: 7px; border: 0; background: transparent; padding: 4px 0; color: #eee; font-size: 10px; white-space: nowrap; min-width: 0; width: 100%; justify-self: stretch; }
+.main-share-external-icon { display: grid; place-items: center; width: min(42px, 100%); flex: none; aspect-ratio: 1; border: 1px solid #444; border-radius: 50%; background: #000; font-size: 23px; }
 /* 2.2.17 item 4: every mark sits in the same 26px box, centred on the circle. */
 .main-share-external-glyph { display: grid; place-items: center; width: 26px; height: 26px; line-height: 0; }
 .main-share-external-mark { display: block; }

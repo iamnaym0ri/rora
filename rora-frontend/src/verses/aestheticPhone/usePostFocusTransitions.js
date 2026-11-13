@@ -63,8 +63,9 @@ export default function usePostFocusTransitions({ rootRef, pullEnabled, onBack, 
     const onStart = (event) => {
       const touch = event.touches?.[0];
       if (!touch || event.touches.length > 1 || leavingRef.current) return;
-      // Only from the very top of the post, and never on the gallery (it swipes sideways) or a control.
-      if (node.scrollTop > 0 || event.target?.closest?.(".av-phone-postFocus__gallery, input, textarea, [contenteditable='true']")) return;
+      // Only from the very top of the post (the picture included, as on Pinterest: a sideways drag there is the
+      // gallery's, and it cancels this before anything moves), never in a text field.
+      if (node.scrollTop > 0 || event.target?.closest?.("input, textarea, [contenteditable='true']")) return;
       start = { x: touch.clientX, y: touch.clientY, at: performance.now() };
       dragging = false;
     };
