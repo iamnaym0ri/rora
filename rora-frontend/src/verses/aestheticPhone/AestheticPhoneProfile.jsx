@@ -46,6 +46,8 @@ import { loadSharedTracker } from "../aestheticTrackerShared.js";
 import { useTrackerSnapshot } from "../useTrackerSnapshot.js";
 import { dmOpenFailure, readDmThreadId, subscribeAestheticProfileSaved } from "./aestheticProfileActions.js";
 import useAestheticAutoRefresh from "./useAestheticAutoRefresh.js";
+import { useDismissLayer } from "../../platform/useDismissLayer.js";
+import { animateSwipeBack, swipeBackFinishing, useSwipeBack } from "../../main/mobile/swipeGestures.js";
 
 const trackerTimezone = () => {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; }
@@ -125,6 +127,7 @@ export default function AestheticPhoneProfile({
   onOpenBoardsDetail,
   onClose,
   initialTab = "posts",
+  onOpenConnections,
 }) {
   const {
     emitIntent,
@@ -165,7 +168,6 @@ export default function AestheticPhoneProfile({
   const [commentsLoadingByPostId, setCommentsLoadingByPostId] = useState({});
   const [commentsErrorByPostId, setCommentsErrorByPostId] = useState({});
   const [profilePayloadKey, setProfilePayloadKey] = useState("");
-  const profileViewerHistoryRef = useRef(false);
   const profileRequestRef = useRef({ sequence: 0, controller: null });
   const contentRequestRef = useRef({ sequence: 0, controller: null });
   const commentRequestsRef = useRef(new Map());
@@ -259,7 +261,6 @@ export default function AestheticPhoneProfile({
     setFollowBusy(false);
     setMessageBusy(false);
     setMessageError("");
-    profileViewerHistoryRef.current = false;
     setProfileViewer(null);
     setCommentsOpenByPostId({});
     setCommentsByPostId({});
@@ -509,39 +510,15 @@ export default function AestheticPhoneProfile({
       items: ordered,
       source: isSelf ? "own_profile" : "other_profile",
     });
-    if (typeof window !== "undefined" && !profileViewerHistoryRef.current) {
-      window.history.pushState(
-        { ...(window.history.state || {}), avProfilePostViewer: true },
-        "",
-        window.location.href
-      );
-      profileViewerHistoryRef.current = true;
-    }
   }, [isSelf, posts]);
 
+  // Release 2.2.18 (owner item 16): the post view is a page on Rora's native back stack (the viewer registers it),
+  // so Android Back, its back arrow and the left-edge swipe all close it, and the swipe follows the finger. It used
+  // to push a browser history entry and listen for popstate, with a quick-flick gesture of its own.
   const closeProfileViewer = useCallback(() => {
-    if (typeof window !== "undefined" && profileViewerHistoryRef.current && window.history.state?.avProfilePostViewer) {
-      window.history.back();
-      return;
-    }
-    profileViewerHistoryRef.current = false;
     setProfileViewer(null);
     setCommentsOpenByPostId({});
   }, []);
-
-  useEffect(() => {
-    if (!profileViewer) return undefined;
-    const closeNow = () => {
-      profileViewerHistoryRef.current = false;
-      setProfileViewer(null);
-      setCommentsOpenByPostId({});
-    };
-    const onPopState = () => closeNow();
-    window.addEventListener("popstate", onPopState);
-    return () => {
-      window.removeEventListener("popstate", onPopState);
-    };
-  }, [profileViewer]);
 
   const loadProfilePostComments = useCallback(async (postId, { force = false } = {}) => {
     const key = String(postId || "");
@@ -897,9 +874,17 @@ export default function AestheticPhoneProfile({
 
           {!isSelf ? headerActions : null}
 
+          {/* Release 2.2.18 (owner item 19): each count opens that list (AestheticPhoneConnections.jsx). A private
+              account you can't see keeps them as plain numbers, as Instagram does. */}
           <div className="av-phone-profile__stats" data-role="profile-stats">
-            <span data-stat="followers"><b>{formatCount(identity.followersCount)}</b><em>followers</em></span>
-            <span data-stat="following"><b>{formatCount(identity.followingCount)}</b><em>following</em></span>
+            {["followers", "following"].map((stat) => {
+              const value = <><b>{formatCount(stat === "followers" ? identity.followersCount : identity.followingCount)}</b><em>{stat}</em></>;
+              return onOpenConnections && profileSubAccId && !privateBlocked ? (
+                <button key={stat} type="button" data-stat={stat} onClick={() => onOpenConnections(profileSubAccId, stat, identity.username)}>
+                  {value}
+                </button>
+              ) : <span key={stat} data-stat={stat}>{value}</span>;
+            })}
           </div>
 
           {isSelf ? (
@@ -1167,8 +1152,15 @@ function ProfilePostScrollView({
   const viewerRef = useRef(null);
   const backButtonRef = useRef(null);
   const scrollRef = useRef(null);
-  const swipeRef = useRef(null);
   const titleId = `${useId().replace(/:/g, "")}-profile-posts-title`;
+  // Back and the arrow slide the view away as a finished swipe does; a finished swipe has moved it off already.
+  const slideClose = useCallback(() => {
+    if (swipeBackFinishing()) { onClose?.(); return; }
+    animateSwipeBack({ element: viewerRef, back: onClose });
+  }, [onClose]);
+  useDismissLayer(true, slideClose);
+  // A carousel at its first picture lets the edge swipe go back; one scrolled along keeps the swipe for itself.
+  useSwipeBack({ element: viewerRef, onBack: onClose });
   const rows = Array.isArray(items) ? items.filter((item) => item?.id) : [];
   const firstRowId = rows[0]?.id || "";
 
@@ -1233,30 +1225,6 @@ function ProfilePostScrollView({
     }
   }, [firstRowId]);
 
-  const handlePointerDown = useCallback((event) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    const carousel = event.target?.closest?.(".av-phone-profile-post__carouselViewport") || null;
-    swipeRef.current = {
-      x: event.clientX,
-      y: event.clientY,
-      time: Date.now(),
-      carousel,
-      carouselScrollLeft: carousel?.scrollLeft || 0,
-    };
-  }, []);
-
-  const handlePointerUp = useCallback((event) => {
-    const start = swipeRef.current;
-    swipeRef.current = null;
-    if (!start) return;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-    const elapsed = Date.now() - start.time;
-    if (dx < 72 || Math.abs(dx) < Math.abs(dy) * 1.35 || elapsed > 900) return;
-    if (start.carousel && start.carouselScrollLeft > 4) return;
-    onClose?.();
-  }, [onClose]);
-
   if (!rows.length) return null;
 
   return (
@@ -1269,18 +1237,13 @@ function ProfilePostScrollView({
       aria-modal="true"
       aria-labelledby={titleId}
       tabIndex={-1}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={() => {
-        swipeRef.current = null;
-      }}
     >
       <header className="av-phone-profile-post-viewer__bar">
         <button
           ref={backButtonRef}
           type="button"
           className="av-phone-profile-post-viewer__back"
-          onClick={onClose}
+          onClick={slideClose}
           aria-label="Back to profile"
         >
           <ArrowLeft size={19} />

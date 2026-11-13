@@ -40,6 +40,7 @@ import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import { EDIT_OUTCOME, editErrorOutcome } from "../../main/contracts/editOutcome.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import useVerseFieldReveal from "../../platform/useVerseFieldReveal.js";
 import { pickProfileAvatar, safeUrl } from "./aestheticPhoneUtils.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 import { cleanPostMeta } from "./aestheticPostMeta.js";
@@ -225,6 +226,9 @@ export default function AestheticPhoneComposer({ verseName }) {
   const fileInputRef = useRef(null);
   const objectUrlRef = useRef(new Set());
   const exitSwipeRef = useRef(null);
+  // Release 2.2.18 (owner item 14): the caption (or any field) being typed in is kept in view above the keyboard.
+  const composerRootRef = useRef(null);
+  useVerseFieldReveal(composerRootRef, true);
   const editRequestRef = useRef(0);
 
   const hadLiveFiles = useRef(false);
@@ -730,6 +734,7 @@ export default function AestheticPhoneComposer({ verseName }) {
 
   return (
     <section
+      ref={composerRootRef}
       className="av-phone-composer"
       data-role="phone-composer"
       data-mode={mode}

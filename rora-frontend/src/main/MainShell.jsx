@@ -68,7 +68,7 @@ import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
 import useKeyboardInset from "./mobile/useKeyboardInset.js";
 import useMobileViewport from "./mobile/useMobileViewport.js";
-import { useSwipeBack } from "./mobile/swipeGestures.js";
+import { animateSwipeBack, useSwipeBack } from "./mobile/swipeGestures.js";
 import useMessagesUnread from "./messages/useMessagesUnread.js";
 import { MobileActionSheet, MobileBottomSheet, MobileOverlayStack } from "./mobile/MobileOverlayPrimitives.jsx";
 import TutorialHost, { MAIN_SEARCH_FOCUS_EVENT } from "./tutorial/TutorialHost.jsx";
@@ -2049,7 +2049,14 @@ function MainShellInner({ customStageContent = null }) {
   const profileBackStays = useCallback(() => (
     !profileReturn?.path && window.history.length > 1
   ), [profileReturn]);
-  useSwipeBack({ enabled: isPhone && viewingOtherProfile, element: swipeBackProfilePage, onBack: returnFromProfile, stays: profileBackStays });
+  // The top bar's back button slides the profile away as a finished swipe does.
+  const goBackFromProfile = useSwipeBack({ enabled: isPhone && viewingOtherProfile, element: swipeBackProfilePage, onBack: returnFromProfile, stays: profileBackStays });
+  // So does a Verse preview's (the page registers its own swipe back,
+  // VersePreviewPage). The phone's top bar is the only caller.
+  const goBackFromVersePreview = useCallback(() => animateSwipeBack({
+    element: () => document.querySelector(".main-shell-stage > .main-verse-preview-page"),
+    back: returnFromVersePreview,
+  }), [returnFromVersePreview]);
 
   const clearShellBackgroundTransitionTimers = useCallback(() => {
     for (const timerId of shellBackgroundTransitionTimersRef.current) {
@@ -2676,7 +2683,7 @@ function MainShellInner({ customStageContent = null }) {
                   type="button"
                   className="main-mobile-icon-btn main-mobile-back-btn"
                   aria-label="Back from profile"
-                  onClick={() => returnFromProfile()}
+                  onClick={goBackFromProfile}
                 >
                   <ArrowLeft size={18} />
                 </button>
@@ -2685,7 +2692,7 @@ function MainShellInner({ customStageContent = null }) {
                   type="button"
                   className="main-mobile-icon-btn main-mobile-back-btn"
                   aria-label={previewBackLabel}
-                  onClick={returnFromVersePreview}
+                  onClick={goBackFromVersePreview}
                 >
                   <ArrowLeft size={18} />
                 </button>

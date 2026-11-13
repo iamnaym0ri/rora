@@ -340,14 +340,22 @@ export default function AestheticPhoneTracker({ onClose }) {
     [model.details, model.display.readiness]
   );
 
+  // Release 2.2.18 (owner item 2): the tab row scrolls sideways when it doesn't fit, so a chosen tab is brought into
+  // view inside the island.
+  const selectTrackerTab = useCallback((id, { focus = false } = {}) => {
+    setActiveTab(id);
+    window.requestAnimationFrame(() => {
+      const button = document.querySelector(`[data-tracker-tab="${id}"]`);
+      button?.scrollIntoView?.({ inline: "nearest", block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      if (focus) button?.focus({ preventScroll: true });
+    });
+  }, []);
+
   const moveTrackerTab = useCallback((direction) => {
     const currentIndex = Math.max(0, TABS.findIndex((tab) => tab.id === activeTab));
     const next = TABS[(currentIndex + direction + TABS.length) % TABS.length];
-    setActiveTab(next.id);
-    window.requestAnimationFrame(() => {
-      document.querySelector(`[data-tracker-tab="${next.id}"]`)?.focus();
-    });
-  }, [activeTab]);
+    selectTrackerTab(next.id, { focus: true });
+  }, [activeTab, selectTrackerTab]);
 
   const selectedCorePoint = useMemo(() => {
     const list = model.coreTimeline;
@@ -447,7 +455,7 @@ export default function AestheticPhoneTracker({ onClose }) {
                   data-active={activeTab === tab.id ? "true" : "false"}
                   data-locked={locked ? "true" : "false"}
                   className="av-phone-tracker__tab"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => selectTrackerTab(tab.id)}
                 >
                   <tab.Icon size={15} />
                   <span>{tab.label}</span>

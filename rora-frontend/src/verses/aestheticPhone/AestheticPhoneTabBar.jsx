@@ -27,6 +27,8 @@ export default function AestheticPhoneTabBar({
   activeTab,
   onSelect,
   hidden = false,
+  // Release 2.2.18 (owner item 17): "show number of message in the message icon below like in rora main".
+  badges = {},
 }) {
   const moveTabFocus = (event, index) => {
     let nextIndex = index;
@@ -57,6 +59,8 @@ export default function AestheticPhoneTabBar({
         {TABS.map((tab, index) => {
           const TabIcon = tab.Icon;
           const isActive = activeTab === tab.key;
+          const count = Math.max(0, Number(badges?.[tab.key] || 0) || 0);
+          const badge = count > 99 ? "99+" : count > 0 ? String(count) : "";
           return (
             <li
               key={tab.key}
@@ -73,7 +77,7 @@ export default function AestheticPhoneTabBar({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                aria-label={tab.label}
+                aria-label={badge ? `${tab.label}, ${count} unread` : tab.label}
                 tabIndex={hidden || !isActive ? -1 : 0}
                 className="av-phone-tabbar__btn"
                 data-tab={tab.key}
@@ -86,6 +90,7 @@ export default function AestheticPhoneTabBar({
                     size={tab.elevated ? 24 : 22}
                     strokeWidth={isActive ? 2 : 1.6}
                   />
+                  {badge ? <span className="av-phone-tabbar__badge" data-role="tabbar-badge">{badge}</span> : null}
                 </span>
                 <span className="av-phone-tabbar__label">{tab.label}</span>
               </button>

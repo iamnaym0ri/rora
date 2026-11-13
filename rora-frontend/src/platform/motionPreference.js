@@ -15,7 +15,20 @@ export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 // the same .16s for the fade).
 export const REDUCED_FADE_MS = 160;
 
+// A Verse's own "Reduce motion" setting (release 2.2.18, owner item 12): the Aesthetic phone shell turns this on
+// while it shows with the setting on, and the page carries `data-verse-reduce-motion` for the CSS half.
+let verseReducedMotion = false;
+export function setVerseReducedMotion(on) {
+  verseReducedMotion = Boolean(on);
+  try {
+    if (typeof document === "undefined") return;
+    if (verseReducedMotion) document.documentElement.dataset.verseReduceMotion = "true";
+    else delete document.documentElement.dataset.verseReduceMotion;
+  } catch { /* no document: nothing to mark */ }
+}
+
 export function prefersReducedMotion(target = typeof window !== "undefined" ? window : null) {
+  if (verseReducedMotion && (typeof window === "undefined" || target === window)) return true;
   try {
     return Boolean(target?.matchMedia?.(REDUCED_MOTION_QUERY)?.matches);
   } catch {

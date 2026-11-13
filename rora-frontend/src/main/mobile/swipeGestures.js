@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { isNativeTrial } from "../../platform/native.js";
 import { prefersReducedMotion } from "../../platform/motionPreference.js";
 
@@ -9,7 +9,9 @@ import { prefersReducedMotion } from "../../platform/motionPreference.js";
  * DM thread, Settings, someone else's profile, a Verse preview) registers its
  * element and its back action through `useSwipeBack`, and the most recently
  * registered page answers. The page follows the finger and slides away when
- * the swipe is long or quick enough; otherwise it settles back.
+ * the swipe is long or quick enough; otherwise it settles back. Its back
+ * button and Android's Back go back the same way, as a finished swipe
+ * (`animateSwipeBack`, the hook's `goBack`).
  *
  * Overlays are not pages: nothing happens while one is open, and a swipe never
  * starts on something that moves sideways itself (a horizontal shelf or
@@ -22,20 +24,26 @@ import { prefersReducedMotion } from "../../platform/motionPreference.js";
 const OPEN_OVERLAY = '[aria-modal="true"], .main-mobile-sheet-layer, .main-mobile-drawer-layer, .rora-device-overlay';
 const SELF_SWIPING = 'input, textarea, select, [contenteditable="true"], [data-swipe-ignore], .main-mobile-sheet';
 
-export function overlayOpen() {
-  return [...document.querySelectorAll(OPEN_OVERLAY)].some((node) => node.getClientRects().length > 0);
+// Release 2.2.18 (owner item 16): `page` is the page being swiped. A page that is itself a dialog (the Aesthetic
+// profile's post view) or sits inside one doesn't block its own swipe; any other overlay over it still does.
+export function overlayOpen(page = null) {
+  return [...document.querySelectorAll(OPEN_OVERLAY)].some((node) => node.getClientRects().length > 0
+    && !(page && (node === page || node.contains(page))));
 }
 
 // Whether a touch on `target` starts on something, below `boundary`, that
 // handles sideways movement itself. `extra` adds a page's own selectors.
-export function startsOnSideways(target, boundary, extra = "") {
+// Release 2.2.18 (owner item 16): with `backward`, as the back swipe asks, a sideways scroller that is already at its
+// start doesn't count: a swipe right can't scroll it, so the edge swipe goes back there (iOS and Instagram do the
+// same over a photo carousel). Other sideways gestures, which go both ways, keep the plain rule.
+export function startsOnSideways(target, boundary, extra = "", { backward = false } = {}) {
   const selector = extra ? `${SELF_SWIPING}, ${extra}` : SELF_SWIPING;
   let node = target instanceof Element ? target : target?.parentElement || null;
   for (; node && node !== boundary; node = node.parentElement) {
     if (node.matches(selector)) return true;
     if (node.scrollWidth > node.clientWidth + 1) {
       const overflowX = getComputedStyle(node).overflowX;
-      if (overflowX === "auto" || overflowX === "scroll") return true;
+      if ((overflowX === "auto" || overflowX === "scroll") && (!backward || node.scrollLeft > 1)) return true;
     }
   }
   return false;
@@ -151,8 +159,10 @@ export function settleTranslate(element, x, after, duration = 220) {
   element.style.transition = `translate ${Math.round(duration)}ms cubic-bezier(.32, .72, 0, 1)`;
   element.style.translate = `${x}px 0`;
   let done = false;
-  const finish = () => {
-    if (done) return;
+  const finish = (event) => {
+    // Only the element's own slide: a transition ending inside it bubbles here
+    // too (a pressed back button's background), which ended the slide early.
+    if (done || (event && event.target !== element)) return;
     done = true;
     element.removeEventListener("transitionend", finish);
     after?.();
@@ -169,15 +179,24 @@ export function clearTranslate(element) {
 const pages = [];
 let stopListening = null;
 let active = null;
+// The page on its way back (a released swipe or animateSwipeBack), until it
+// has settled: one back at a time, so a second press does nothing.
+let leaving = null;
 
 // In the app a swipe from the left edge always means back, even where the
 // page lets its own content take sideways swipes (a DM's swipe-to-reply).
 // Fields and things that scroll sideways keep the gesture anywhere.
 const BACK_EDGE_PX = 32;
 
+// A page's element: the element itself, a ref, or a function returning it.
+function resolveElement(source) {
+  if (typeof source === "function") return source() || null;
+  if (source && typeof source === "object" && "current" in source) return source.current || null;
+  return source || null;
+}
+
 function elementOf(page) {
-  const source = page?.element;
-  return (typeof source === "function" ? source() : source?.current) || null;
+  return resolveElement(page?.element);
 }
 
 // What the rest of the screen does while a page is swiped (main.css, "swipe
@@ -204,6 +223,8 @@ function endSwipe(element) {
 const SHADOW_REACH_PX = 56;
 // rora-swipe-return in main.css.
 const RETURN_SLIDE_MS = 300;
+// A back button's slide off the screen: an iOS navigation pop.
+const BACK_SLIDE_MS = 300;
 // A page still showing this long after `back()` is brought back anyway.
 const SWAP_WAIT_MS = 1200;
 
@@ -228,6 +249,7 @@ function settleAfterBack(element, stays) {
     window.clearTimeout(timer);
     clearTranslate(element);
     endSwipe(element);
+    if (leaving === element) leaving = null;
     if (!reused) {
       // The screen it went back to is arriving now: let its slide finish.
       endReturning(RETURN_SLIDE_MS + 40);
@@ -270,18 +292,107 @@ function settleAfterBack(element, stays) {
 }
 
 // While a whole screen goes back, the screen it goes back to slides in
-// (main.css). The class stays until that slide has run (settleAfterBack);
-// the timer here is only a backstop.
+// (main.css). A pane (an open DM) uncovers what was already showing under it
+// instead, which takes the screen without replaying its own entrance. The
+// class stays until that slide has run (settleAfterBack); the timer here is
+// only a backstop.
 let returningTimer = 0;
-function markReturning() {
+function markReturning(wholeScreen = true) {
   window.clearTimeout(returningTimer);
-  document.documentElement.classList.add("is-swipe-back-returning");
+  document.documentElement.classList.add(wholeScreen ? "is-swipe-back-returning" : "is-swipe-back-uncovering");
   returningTimer = window.setTimeout(() => endReturning(0), SWAP_WAIT_MS + RETURN_SLIDE_MS + 200);
 }
 
 function endReturning(after) {
   window.clearTimeout(returningTimer);
-  returningTimer = window.setTimeout(() => document.documentElement.classList.remove("is-swipe-back-returning"), after);
+  returningTimer = window.setTimeout(() => document.documentElement.classList.remove("is-swipe-back-returning", "is-swipe-back-uncovering"), after);
+}
+
+// How far a page at `left` moves to leave the screen, shadow included.
+function awayFrom(left) {
+  return Math.ceil(window.innerWidth - left) + SHADOW_REACH_PX;
+}
+
+// Once a page is off the screen, swiped or pressed: it goes back, and stays
+// off until React has swapped it out (settleAfterBack). A whole screen (a
+// profile, a Verse preview) goes back to another screen, which slides in as it
+// arrives (main.css). A pane inside a section (an open DM) uncovers its own
+// list instead, already showing.
+// True only while a finished swipe (or an animated back) is running its page's back action.
+let finishing = false;
+
+function goneBack(element, page) {
+  const section = element.closest(".main-section");
+  const wholeScreen = !section || section === element;
+  const stays = page.stays();
+  if (!wholeScreen) markReturning(false);
+  else if (!stays) markReturning();
+  try {
+    finishing = true;
+    page.back();
+  } finally {
+    finishing = false;
+    settleAfterBack(element, stays);
+  }
+}
+
+// Release 2.2.18 (owner item 13): a page whose back action is reached both from its own swipe and from Android's
+// Back (through the native back stack, as the Aesthetic Verse's pages are) asks this. True means a finished swipe
+// has already slid the page off and it only closes; otherwise it plays the slide with animateSwipeBack.
+export function swipeBackFinishing() {
+  return finishing;
+}
+
+// Goes back from a page the way a finished swipe does, from its start: for
+// its back button and Android's Back. The page slides off to the right,
+// shadow and all, while what it uncovers comes in from the left and brightens
+// exactly as under a finger (main.css reads --swipe-back-progress from where
+// the page is each frame), then it goes back as a released swipe does.
+// `element` is the page (an element, a ref or a function returning one),
+// `back` its back action, `stays` (a boolean, or a function asked just before
+// going back) useSwipeBack's. With motion reduced, or no page showing, it goes
+// back at once; while a back is under way another press does nothing.
+export function animateSwipeBack({ element, back, stays = false } = {}) {
+  if (leaving) return;
+  const page = {
+    back: () => back?.(),
+    stays: () => Boolean(typeof stays === "function" ? stays() : stays),
+  };
+  const node = resolveElement(element);
+  const rect = node?.isConnected ? node.getBoundingClientRect() : null;
+  if (!rect?.width || !rect.height || prefersReducedMotion()) {
+    page.back();
+    return;
+  }
+  leaving = node;
+  // A drag on the page (a finger down when Back was pressed) is let go.
+  active = null;
+  const from = Math.max(0, parseFloat(node.style.translate) || 0);
+  const left = rect.left - from;
+  node.style.transition = "none";
+  node.style.translate = `${from}px 0`;
+  showSwipe(node, from / rect.width);
+  // The start is drawn as it is, so the slide runs from it.
+  node.getBoundingClientRect();
+  let frame = 0;
+  const follow = () => {
+    const x = parseFloat(window.getComputedStyle(node).translate) || 0;
+    showSwipe(node, x / rect.width);
+    frame = window.requestAnimationFrame(follow);
+  };
+  frame = window.requestAnimationFrame(follow);
+  settleTranslate(node, awayFrom(left), () => {
+    window.cancelAnimationFrame(frame);
+    // The page left on its own meanwhile: nothing goes back from elsewhere.
+    if (!node.isConnected) {
+      clearTranslate(node);
+      endSwipe(node);
+      leaving = null;
+      return;
+    }
+    showSwipe(node, 1);
+    goneBack(node, page);
+  }, BACK_SLIDE_MS);
 }
 
 function listen() {
@@ -289,6 +400,7 @@ function listen() {
   stopListening = trackSidewaysSwipe(document, {
     canStart(target, touch) {
       active = null;
+      if (leaving) return false;
       const page = pages[pages.length - 1];
       const element = elementOf(page);
       if (!element || !(target instanceof Node)) return false;
@@ -304,7 +416,7 @@ function listen() {
       // On the website the browser's own edge swipe already goes back.
       if (!isNativeTrial() && touch.clientX < 24) return false;
       if (touch.clientX > BACK_EDGE_PX) return false;
-      if (overlayOpen() || startsOnSideways(target, element, page.ignore)) return false;
+      if (overlayOpen(element) || startsOnSideways(target, element, page.ignore, { backward: true })) return false;
       active = { page, element, width: rect.width || window.innerWidth, left: rect.left };
       return true;
     },
@@ -328,20 +440,11 @@ function listen() {
       if (dx > Math.min(120, width * 0.3) || (dx > 40 && speed > 0.5)) {
         // The rest of the way off the screen, shadow included, at the
         // finger's own pace within reason.
-        const away = Math.ceil(window.innerWidth - left) + SHADOW_REACH_PX;
+        const away = awayFrom(left);
         const duration = Math.min(260, Math.max(140, (away - dx) / Math.max(speed, 1.1)));
-        // A whole screen (a profile, a Verse preview) goes back to another
-        // screen, which slides in as it arrives (main.css). A pane inside a
-        // section (an open DM) uncovers its own list instead, already showing.
-        const section = element.closest(".main-section");
-        const wholeScreen = !section || section === element;
+        leaving = element;
         showSwipe(element, 1);
-        settleTranslate(element, away, () => {
-          const stays = page.stays();
-          if (wholeScreen && !stays) markReturning();
-          page.back();
-          settleAfterBack(element, stays);
-        }, duration);
+        settleTranslate(element, away, () => goneBack(element, page), duration);
       } else {
         showSwipe(element, 0);
         settleTranslate(element, 0, () => {
@@ -357,10 +460,16 @@ function listen() {
 // or a stable function returning the page's element; `ignore` adds selectors a
 // swipe must not start on; `stays`, asked just before going back, says whether
 // this same page then shows where it went back to (settleAfterBack).
+//
+// Returns `goBack`, a stable function for the page's back button and its
+// Android Back (useDismissLayer): it slides the page away as a finished swipe
+// does, then calls `onBack`. While the hook is not enabled (no phone) it only
+// calls `onBack`. A swipe still calls `onBack` itself, so `onBack` stays the
+// plain close: the swipe has already moved the page off.
 export function useSwipeBack({ enabled = true, element, onBack, ignore = "", stays = null }) {
-  const latest = useRef({ onBack, stays });
+  const latest = useRef({ enabled, element, onBack, stays });
   useEffect(() => {
-    latest.current = { onBack, stays };
+    latest.current = { enabled, element, onBack, stays };
   });
   useEffect(() => {
     if (!enabled) return undefined;
@@ -381,4 +490,16 @@ export function useSwipeBack({ enabled = true, element, onBack, ignore = "", sta
       }
     };
   }, [enabled, element, ignore]);
+  return useCallback(() => {
+    const now = latest.current;
+    if (!now.enabled) {
+      now.onBack?.();
+      return;
+    }
+    animateSwipeBack({
+      element: now.element,
+      back: () => latest.current.onBack?.(),
+      stays: () => Boolean(latest.current.stays?.()),
+    });
+  }, []);
 }

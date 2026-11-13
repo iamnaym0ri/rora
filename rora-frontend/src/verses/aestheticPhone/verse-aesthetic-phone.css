@@ -1247,6 +1247,7 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-user-row em {
+  margin-top: 3px;
   font-style: normal;
   font-size: 0.76rem;
   color: var(--av-ink-mute);
@@ -1732,6 +1733,32 @@
     transform 180ms cubic-bezier(.22, .72, .16, 1);
 }
 
+/* Release 2.2.18 (owner item 17): the Messages tab's unread count, the same pill as the bell's. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tabbar__icon {
+  position: relative;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tabbar__badge {
+  position: absolute;
+  top: -3px;
+  right: -7px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--av-bg, #000);
+  border-radius: 999px;
+  background: var(--av-accent);
+  color: #1a0e0a;
+  font-family: var(--av-body);
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1;
+  box-sizing: content-box;
+}
+
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tabbar__icon svg {
   display: block;
   flex: 0 0 auto;
@@ -2119,6 +2146,7 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__authorMeta {
   display: flex;
   flex-direction: column;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -3276,6 +3304,10 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer {
   position: fixed;
   inset: 0;
+  /* Release 2.2.18 (owner item 14): the composer (a new post, or editing one) ends at the keyboard, so the caption
+   * being typed stays in view. */
+  top: var(--mobile-visible-top, 0px);
+  bottom: var(--mobile-keyboard-inset, 0px);
   z-index: var(--av-z-fullroute);
   display: grid;
   grid-template-rows: auto auto 1fr auto;
@@ -4967,68 +4999,33 @@
   font-style: normal;
 }
 
-/* DM threads keep the left/right bubble format, but the requested side
- * mapping is flipped from the previous pass. */
+/* DM threads use the iMessage mapping (owner, 2.2.18 item 18): what you send sits on the right in the
+ * light bubble, with no avatar of your own; the other person is on the left in the soft bubble, with
+ * their avatar. */
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
   .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg {
-  grid-template-columns: minmax(0, 1fr) 42px;
-}
-
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__avatar {
-  order: 2;
-}
-
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__body {
-  order: 1;
-  text-align: right;
-  justify-self: end;
-}
-
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__meta {
-  justify-content: flex-end;
-}
-
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__text {
-  justify-self: end;
-  border-radius: 18px 18px 6px 18px;
-  border-color: rgba(239, 230, 216, 0.16);
-  background: var(--av-bone);
-  color: #17100d;
-}
-
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__attachments {
-  justify-content: flex-end;
-}
-
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self {
   grid-template-columns: 42px minmax(0, 1fr);
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__avatar {
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__avatar {
   order: 1;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__body {
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__body {
   order: 2;
   text-align: left;
   justify-self: start;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__meta {
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__meta {
   justify-content: flex-start;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__text {
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__text {
   justify-self: start;
   border-radius: 18px 18px 18px 6px;
   border-color: var(--av-border-soft);
@@ -5037,8 +5034,52 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
-  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__attachments {
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__attachments {
   justify-content: flex-start;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self {
+  grid-template-columns: minmax(0, 1fr);
+  padding-left: 42px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__avatar {
+  display: none;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__body {
+  order: 1;
+  text-align: right;
+  justify-self: end;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__meta {
+  justify-content: flex-end;
+}
+
+/* Your own name over your own bubbles says nothing in a one-to-one chat (iMessage and Instagram leave it off); the
+ * time stays. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__name {
+  display: none;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__text {
+  justify-self: end;
+  border-radius: 18px 18px 6px 18px;
+  border-color: rgba(239, 230, 216, 0.16);
+  background: var(--av-bone);
+  color: #17100d;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__attachments {
+  justify-content: flex-end;
 }
 
 /* Room chats mirror Main mobile's Discord-style thread: every row sits
@@ -5326,12 +5367,12 @@
 /* DM: align the quote chip to the same edge as the bubble it belongs to. */
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
   .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg .av-phone-chat-msg__quote {
-  justify-self: end;
+  justify-self: start;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
   .av-phone-chat-detail[data-kind="dm"] .av-phone-chat-msg.is-self .av-phone-chat-msg__quote {
-  justify-self: start;
+  justify-self: end;
 }
 
 /* Room: flat Main-style line — no chip fill, accent bar + copy only. */
@@ -6116,8 +6157,35 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__nameBlock {
   min-width: 0;
   display: grid;
-  gap: 3px;
+  /* 2.2.18 item 11: a slight gap between the display name and the @username. */
+  gap: 6px;
   margin-top: 46px;
+}
+
+/* 2.2.18 item 16: on your own profile the Edit button's label sits on the display name's baseline (grid baseline
+ * alignment counts the name block's top margin, so the two line up whatever the name's font). */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__identity > .av-phone-profile__nameBlock,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__identity > .av-phone-profile__actions {
+  align-self: baseline;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__identity > .av-phone-profile__actions {
+  margin-top: 0;
+}
+
+/* A flex button's baseline is its first item's: the pencil icon, whose bottom edge then sat on the name's baseline
+ * (measured on the A16: the label rode about 4px high). The icon is taken out of the flow, so the button's baseline
+ * is its label's. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__identity > .av-phone-profile__actions button {
+  position: relative;
+  padding: 0 14px 0 34px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__identity > .av-phone-profile__actions button > svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  translate: 0 -50%;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__nameBlock h2 {
@@ -6262,16 +6330,27 @@
   text-align: center;
 }
 
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats span {
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats :is(span, button) {
   min-width: 0;
   padding: 0;
   border: 0;
   background: transparent;
+  color: inherit;
+  font: inherit;
   text-align: center;
 }
 
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats span[data-stat="followers"],
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats span[data-stat="following"] {
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats button {
+  border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats button:active {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats [data-stat="followers"],
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats [data-stat="following"] {
   min-height: 46px;
   display: grid;
   place-items: center;
@@ -6294,8 +6373,8 @@
   font-size: 1.1rem;
 }
 
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats span[data-stat="followers"] b,
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats span[data-stat="following"] b {
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats [data-stat="followers"] b,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats [data-stat="following"] b {
   font-size: 1.38rem;
   line-height: 0.95;
 }
@@ -6308,8 +6387,8 @@
   font-style: normal;
 }
 
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats span[data-stat="followers"] em,
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats span[data-stat="following"] em {
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats [data-stat="followers"] em,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats [data-stat="following"] em {
   font-size: 0.74rem;
   color: rgba(245, 242, 236, 0.78);
 }
@@ -6790,7 +6869,7 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-post__authorText {
   min-width: 0;
   display: grid;
-  gap: 1px;
+  gap: 3px;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-post__authorText b {
@@ -6975,7 +7054,7 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-post__comment span:last-child {
   min-width: 0;
   display: grid;
-  gap: 1px;
+  gap: 3px;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-post__comment b {
@@ -7605,9 +7684,16 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  /* Release 2.2.18 (owner item 2): a row that scrolls sideways inside the island when the tabs (icons, labels and
+   * locks) don't fit, instead of spilling out of it. With room to spare the tabs still share the width. */
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--av-glass-border);
@@ -7616,13 +7702,20 @@
   backdrop-filter: blur(12px);
 }
 
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__tabs::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__tab {
+  flex: 1 0 auto;
+  scroll-snap-align: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   min-height: 38px;
-  padding: 0 6px;
+  padding: 0 10px;
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -7971,7 +8064,7 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-person__body {
   display: grid;
-  gap: 1px;
+  gap: 3px;
   min-width: 0;
   flex: 1;
 }
@@ -8147,15 +8240,51 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings {
   grid-template-rows: auto 1fr auto;
+  /* Release 2.2.18 (owner item 14): one viewport owner, as the chat screen does. The page ends at the keyboard, so
+   * the field being typed in (bio included) and the save bar stay in view. */
+  top: var(--mobile-visible-top, 0px);
+  bottom: var(--mobile-keyboard-inset, 0px);
+  height: auto;
 }
 
+/* Release 2.2.18 (owner item 12): the body no longer scrolls. The tabs keep their height and the settings scroll in
+ * their own invisible container below them, so a long page can't squash the tabs. */
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings__body {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
   max-width: 100%;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings__body > * {
+  flex-shrink: 0;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings__body > .av-phone-settings__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 -16px;
+  padding: 0 16px calc(var(--av-safe-bottom) + 18px);
   overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings__scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings__scroll > * {
+  flex-shrink: 0;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings__tabs {
@@ -8351,21 +8480,28 @@
   line-height: 1.35;
 }
 
+/* Release 2.2.18 (owner item 15: "make the pfp circular and just refine it"): the editor is shaped like the profile
+ * it edits. The banner runs across the top; the round picture sits over its lower edge with a small change badge,
+ * and each says "Checking" or "In review" beside itself while its check runs. */
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 10px;
-  align-items: end;
+  display: block;
+  padding-bottom: 50px;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__banner {
   position: relative;
-  height: 122px;
+  height: 128px;
   overflow: hidden;
   border: 1px solid var(--av-glass-border);
-  border-radius: 8px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.05);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__banner img {
@@ -8375,15 +8511,22 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar {
-  width: 82px;
-  height: 82px;
+  position: absolute;
+  left: 14px;
+  bottom: 0;
+  width: 92px;
+  height: 92px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar .av-phone-settings-media__frame {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 1px solid var(--av-glass-border);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(239, 230, 216, 0.72);
+  border-radius: 50%;
+  background: #0c0c0e;
   color: var(--av-ink-mute);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar img {
@@ -8408,9 +8551,42 @@
   font-size: 0.72rem;
 }
 
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar label {
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__banner label {
   left: auto;
   right: 8px;
+  top: 8px;
+  bottom: auto;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 999px;
+  padding: 6px 11px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar label {
+  left: auto;
+  right: -2px;
+  bottom: 2px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 50%;
+  background: rgba(10, 10, 12, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* The badge's words stay for screen readers. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar .av-phone-settings-media__labelText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media input[type="file"] {
@@ -8479,8 +8655,8 @@
   padding-block: 2px;
 }
 
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats span[data-stat="followers"] b,
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats span[data-stat="following"] b {
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats [data-stat="followers"] b,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats [data-stat="following"] b {
   line-height: 1.18;
 }
 
@@ -9095,13 +9271,15 @@
 }
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar .av-phone-settings-media__status {
   top: auto;
-  bottom: 6px;
-  left: 50%;
-  translate: -50% 0;
-  padding: 3px 7px;
+  bottom: 10px;
+  left: calc(100% + 12px);
+  translate: none;
+  padding: 4px 9px;
+  white-space: nowrap;
 }
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar[data-state="uploading"] label,
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar[data-state="checking"] label {
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar[data-state="checking"] label,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-settings-media__avatar[data-state="review"] label {
   opacity: 0;
   pointer-events: none;
 }
@@ -9115,6 +9293,7 @@
 }
 /* A picture being checked is the member's own preview, shown a little quieter. */
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] :is(.av-phone-settings-media__banner, .av-phone-settings-media__avatar)[data-state="checking"] img,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] :is(.av-phone-settings-media__banner, .av-phone-settings-media__avatar)[data-state="review"] img,
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] :is(.av-phone-settings-media__banner, .av-phone-settings-media__avatar)[data-state="uploading"] img {
   opacity: 0.62;
   transition: opacity 240ms ease;
@@ -9213,4 +9392,266 @@
   border: 1px solid color-mix(in srgb, var(--trk-accent, #efe6d8) 40%, transparent);
   background: color-mix(in srgb, var(--trk-accent, #efe6d8) 10%, #050507);
   color: color-mix(in oklab, var(--trk-accent, #efe6d8) 74%, #fff 26%);
+}
+
+/* Release 2.2.18 (owner item 12): the Verse's own "Reduce motion" setting. The shell marks the page while it is on;
+ * JavaScript motion reads the same flag (platform/motionPreference.js). */
+html[data-verse-reduce-motion="true"] .rora-verse-runtime *,
+html[data-verse-reduce-motion="true"] .rora-verse-runtime *::before,
+html[data-verse-reduce-motion="true"] .rora-verse-runtime *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---------- Release 2.2.18 (owner item 19): followers / following ---------- */
+
+/* A page-stack entry's wrapper takes no box of its own; the page inside is the full route. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pageStack {
+  display: contents;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections {
+  grid-template-rows: auto 1fr;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__body {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 0;
+  overflow: hidden;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__body > * {
+  flex-shrink: 0;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__tabs button {
+  /* A button in a grid shrinks to its label unless told to fill its column. */
+  width: 100%;
+  min-height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--av-ink-mute);
+  font-family: var(--av-body);
+  font-size: 0.8rem;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__tabs button b {
+  color: inherit;
+  font-weight: 600;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__tabs button[data-active="true"] {
+  background: var(--av-bone);
+  color: #19100d;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--av-ink-mute);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--av-ink);
+  font-family: var(--av-body);
+  font-size: 0.9rem;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__search button {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--av-ink);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__body > .av-phone-connections__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -16px;
+  padding: 0 16px calc(var(--av-safe-bottom) + 18px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__person {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--av-ink);
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__avatar {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 50%;
+  background: #0c0c0e;
+  color: var(--av-bone);
+  font-family: var(--av-display);
+  font-size: 1.2rem;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__names {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__names b,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__names em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__names b {
+  font-family: var(--av-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__names em {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--av-ink-mute);
+  font-family: var(--av-body);
+  font-size: 0.78rem;
+  font-style: normal;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__chip {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--av-ink);
+  font-size: 0.66rem;
+  font-style: normal;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__action {
+  min-width: 96px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 10px;
+  background: var(--av-bone);
+  color: #19100d;
+  font-family: var(--av-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__action:is([data-state="following"], [data-state="pending"], [data-kind="remove"]) {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--av-ink);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__action:disabled {
+  opacity: 0.6;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__error {
+  grid-column: 1 / -1;
+  margin: -4px 0 6px 60px;
+  color: #e7a6a1;
+  font-family: var(--av-body);
+  font-size: 0.74rem;
+  font-style: normal;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__empty {
+  margin: 40px 12px;
+  color: var(--av-ink-mute);
+  font-family: var(--av-body);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__skeleton {
+  display: grid;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-connections__skeleton span {
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
 }

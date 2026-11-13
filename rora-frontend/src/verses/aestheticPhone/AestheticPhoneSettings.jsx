@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
-import { ACCENT_CHOICES } from "../aestheticAccentChoices.js";
+import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, Save, X } from "lucide-react";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import useVerseFieldReveal from "../../platform/useVerseFieldReveal.js";
 import {
   deepClone,
   getAtPath,
@@ -95,22 +95,11 @@ const LANE_OPTIONS = [
   ["tattoos", "Tattoos"],
   ["photos", "Photos"],
 ];
-const SORT_OPTIONS = [
-  ["trending", "Trending"],
+// The phone feed has two orders: the ranked one ("trending"; the desktop's "For You" is the same order) and Latest.
+const PHONE_SORT_OPTIONS = [
+  ["trending", "For you"],
   ["latest", "Latest"],
-  ["for_you", "For You"],
 ];
-const THEME_OPTIONS = [
-  ["system", "System"],
-  ["dark", "Dark"],
-  ["light", "Light"],
-];
-// Sourced from the generated accent list, not hand-maintained. The five values
-// this used to hardcode were the old six-aesthetic vocabulary; when the
-// declaration grew to eleven family accents this file kept showing the old five,
-// which is exactly the desktop/phone drift the settings declaration exists to
-// prevent. Deprecated values stay valid but are not offered as new choices.
-const ACCENT_OPTIONS = ACCENT_CHOICES.map((c) => [c.value, c.label]);
 const FOCUS_OPTIONS = [
   ["core", "Long-term core"],
   ["balanced", "Balanced"],
@@ -122,23 +111,22 @@ const SENSITIVITY_OPTIONS = [
   ["normal", "Normal"],
   ["high", "A lot"],
 ];
-const REFRESH_OPTIONS = [
-  [20, "20 seconds"],
-  [30, "30 seconds"],
-  [45, "45 seconds"],
-  [60, "1 minute"],
-  [120, "2 minutes"],
-];
 
 export default function AestheticPhoneSettings({ onClose, initialSection = "identity" }) {
-  const { patchUserSubAccount, userSubAccount } = useVerse();
+  const { patchUserSubAccount, userSubAccount, fetchVerseSettings } = useVerse();
   const runtime = useVerseRuntime();
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype) || "aesthetics";
   const verseId = runtime.verseId;
   // 2.2.17 item 11: field-scoped saving (a held field locks only itself) and a
   // confirmation for every confirmed outcome; the Profile group is its own editor.
   const model = useVerseSettingsReview({ accountId: runtime.userId, verseId, verseType, normalize: mergeSettings, fieldScoped: true,
-    onApplied: data => { if (data.subAccount) patchUserSubAccount?.(data.subAccount); } });
+    onApplied: data => {
+      if (data.subAccount) patchUserSubAccount?.(data.subAccount);
+      // Release 2.2.18 (owner item 12): the Verse re-reads its settings, so a saved sort or Reduce motion applies now.
+      void Promise.resolve(fetchVerseSettings?.()).catch(() => {});
+    } });
+  const settingsRootRef = useRef(null);
+  useVerseFieldReveal(settingsRootRef, true);
   const { settings, draft, loading, busy: saving, error, load, setValue } = model;
   const [section, setSection] = useState(initialSection || "identity");
   const [confirmClose, setConfirmClose] = useState(false);
@@ -178,7 +166,7 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
   ], []);
 
   return (
-    <section className="av-phone-fullroute av-phone-settings" data-role="phone-settings">
+    <section ref={settingsRootRef} className="av-phone-fullroute av-phone-settings" data-role="phone-settings">
       <header className="av-phone-fullroute__bar">
         <button type="button" className="av-phone-fullroute__icon" onClick={close} aria-label="Back to profile">
           <ArrowLeft size={20} />
@@ -211,6 +199,9 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
             ))}
           </nav>
 
+          {/* Release 2.2.18 (owner item 12): the settings scroll in their own container under the tabs, so a long page
+              can't squash the tabs into a strip with the settings showing through. */}
+          <div className="av-phone-settings__scroll" data-role="settings-scroll">
           {/* On Profile, a hold is explained under the held field itself. */}
           {section === "identity" && model.review.items.length && !model.saveError && !model.review.error && !model.pending ? null : <VerseSettingsReview model={model} />}
           <fieldset disabled={model.locked} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
@@ -222,22 +213,9 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
 
           {section === "general" ? (
             <SettingsGroup title="General" dataRole="settings-general">
-              <SelectRow
-                label="Theme"
-                hint="Light, dark, or system."
-                value={getAtPath(draft, "ui.theme") || "dark"}
-                options={THEME_OPTIONS}
-                onChange={(value) => setValue("ui.theme", value)}
-              />
-              <SelectRow
-                label="Accent color"
-                hint="UI highlight color."
-                value={getAtPath(draft, "ui.accent") || "pink"}
-                options={ACCENT_OPTIONS}
-                onChange={(value) => setValue("ui.accent", value)}
-              />
+              {/* Release 2.2.18 (owner item 12): the phone shows only settings that work on the phone. Theme, accent and
+                  compact mode style the desktop Verse surface, which the phone never renders, so they stay on the desktop. */}
               <ToggleRow label="Reduce motion" hint="Cuts down animations and transitions." checked={Boolean(getAtPath(draft, "ui.reduceMotion"))} onChange={(value) => setValue("ui.reduceMotion", value)} />
-              <ToggleRow label="Compact mode" hint="Denser spacing across the verse UI." checked={Boolean(getAtPath(draft, "ui.compactMode"))} onChange={(value) => setValue("ui.compactMode", value)} />
               <ToggleRow label="Private account" hint="Only mutual follows can view your posts, boards, followers, and following." checked={Boolean(getAtPath(draft, "privacy.accountPrivate"))} onChange={(value) => setValue("privacy.accountPrivate", value)} />
             </SettingsGroup>
           ) : null}
@@ -251,13 +229,13 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
                 options={LANE_OPTIONS}
                 onChange={(value) => setValue("feed.defaultLane", value)}
               />
-              <ToggleRow label="Autoplay media" hint="Auto-play videos/GIFs while scrolling." checked={Boolean(getAtPath(draft, "feed.autoplay"))} onChange={(value) => setValue("feed.autoplay", value)} />
-              <ToggleRow label="Show sensitive content" hint="If off, sensitive posts are blurred." checked={Boolean(getAtPath(draft, "feed.showSensitive"))} onChange={(value) => setValue("feed.showSensitive", value)} />
+              {/* Autoplay and sensitive-content blurring belong to the desktop feed: the phone feed has neither. The phone
+                  feed has two orders, so "Trending" and "For You" (the same ranked order) show as one. */}
               <SelectRow
                 label="Default sort"
                 hint="How the feed is sorted when you open it."
-                value={getAtPath(draft, "feed.defaultSort") || "trending"}
-                options={SORT_OPTIONS}
+                value={getAtPath(draft, "feed.defaultSort") === "latest" ? "latest" : "trending"}
+                options={PHONE_SORT_OPTIONS}
                 onChange={(value) => setValue("feed.defaultSort", value)}
               />
             </SettingsGroup>
@@ -282,33 +260,22 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
                 onChange={(value) => setValue("discovery.emergentSensitivity", value)}
               />
               <ToggleRow label="Show emerging styles" hint="Display AI-discovered aesthetic trends in Explore." checked={getAtPath(draft, "discovery.showEmergentStyles") !== false} onChange={(value) => setValue("discovery.showEmergentStyles", value)} />
-              <ToggleRow label="Show my taste profile" hint="Display your top aesthetics at the top of Explore." checked={getAtPath(draft, "discovery.showTasteRow") !== false} onChange={(value) => setValue("discovery.showTasteRow", value)} />
               <ToggleRow label="Save search history" hint="Remember your aesthetic searches for quick access." checked={getAtPath(draft, "discovery.saveSearchHistory") !== false} onChange={(value) => setValue("discovery.saveSearchHistory", value)} />
             </SettingsGroup>
           ) : null}
 
           {section === "tracker" ? (
             <SettingsGroup title="Aesthetic Tracker" dataRole="settings-tracker">
-              <ToggleRow label="Show tracker widget" hint="Display tracker card in chat lobby and discovery surfaces." checked={getAtPath(draft, "tracker.showWidget") !== false} onChange={(value) => setValue("tracker.showWidget", value)} />
+              {/* The widget, pulse, explanation, badge and refresh settings drive the desktop tracker card; the phone's
+                  Tracker page always shows its full picture and refreshes when opened. */}
               <SelectRow
                 label="Tracker focus"
-                hint="Whether the widget leads with your long-term core or your recent mood."
+                hint="Whether your tracker leads with your long-term core or your recent mood."
                 value={getAtPath(draft, "tracker.focus") || "balanced"}
                 options={FOCUS_OPTIONS}
                 onChange={(value) => setValue("tracker.focus", value)}
               />
               <ToggleRow label="Show recent mood" hint="Include your short-term taste alongside your core identity." checked={getAtPath(draft, "tracker.showLatelyLayer") !== false} onChange={(value) => setValue("tracker.showLatelyLayer", value)} />
-              <ToggleRow label="Auto-refresh tracker" hint="Keep your tracker state fresh in the background." checked={getAtPath(draft, "tracker.autoRefresh") !== false} onChange={(value) => setValue("tracker.autoRefresh", value)} />
-              <SelectRow
-                label="Refresh interval"
-                hint="How often tracker data refreshes automatically."
-                value={Number(getAtPath(draft, "tracker.refreshIntervalSec") || 45)}
-                options={REFRESH_OPTIONS}
-                onChange={(value) => setValue("tracker.refreshIntervalSec", Number(value))}
-              />
-              <ToggleRow label="Show lately pulse" hint="Display pulse trend bars in the tracker card." checked={getAtPath(draft, "tracker.showPulse") !== false} onChange={(value) => setValue("tracker.showPulse", value)} />
-              <ToggleRow label="Show explanations" hint="Display 'Why it matters' and trend context text." checked={getAtPath(draft, "tracker.showExplanations") !== false} onChange={(value) => setValue("tracker.showExplanations", value)} />
-              <ToggleRow label="Show status badges" hint="Display core/lately status badges in the tracker card." checked={getAtPath(draft, "tracker.showBadges") !== false} onChange={(value) => setValue("tracker.showBadges", value)} />
             </SettingsGroup>
           ) : null}
 
@@ -348,6 +315,7 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
             </SettingsGroup>
           ) : null}
           </fieldset>
+          </div>
         </div>
       ) : null}
 

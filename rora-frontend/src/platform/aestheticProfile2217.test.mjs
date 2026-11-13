@@ -301,6 +301,10 @@ test("14: a tracker update in the inbox is recognised, worded, coloured, and ope
   assert.equal(trackerActivityCopy({ activity_type: "aesthetic_tracker_update" }).title, "Your aesthetic tracker updated");
   const intent = trackerActivityIntent({ verseType: "aesthetics", verseId: null });
   assert.equal(intent.type, "OPEN_AESTHETIC_TRACKER", "never the payload's own intent");
+  // 2.2.18 item 17: the opening moved into aestheticPhoneUtils.openActivityTarget, shared by the Activity list and the
+  // notice island; the tracker still opens through the fixed intent first.
+  const utils = src("../verses/aestheticPhone/aestheticPhoneUtils.js");
+  assert.match(utils, /if \(isTrackerActivity\(item\)\) \{\s*emitIntent\(trackerActivityIntent\(\{ verseType, verseId \}\)\);\s*return true;/);
   const activity = src("../verses/aestheticPhone/AestheticPhoneActivity.jsx");
-  assert.match(activity, /if \(isTrackerActivity\(item\)\) \{\s*emitIntent\(trackerActivityIntent\(\{ verseType, verseId \}\)\);\s*return;/);
+  assert.match(activity, /openActivityTarget\(item, \{ emitIntent, verseType, verseId, onOpenBoardsDetail \}\)/);
 });

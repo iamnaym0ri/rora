@@ -4,17 +4,18 @@ import axios from "../../axios.jsx";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
-import { confirmRora } from "../../platform/confirmRora.js";
+import { confirmRora, failRora } from "../../platform/confirmRora.js";
 import InfoLink from "../../pages/legal/InfoLink.jsx";
 import { useVerse } from "../../verseContext.js";
 import { getAtPath, safeUrl } from "./aestheticPhoneUtils.js";
 import {
   announceAestheticProfileSaved,
-  forgetPendingProfileMedia,
   profileMediaUploadResult,
   readPendingProfileMedia,
   rememberPendingProfileMedia,
   settlePendingProfileMedia,
+  subscribePendingProfileMedia,
+  watchPendingProfileMedia,
 } from "./aestheticProfileActions.js";
 
 // Release 2.2.17 (owner item 11): the Aesthetic profile editor.
@@ -25,9 +26,11 @@ import {
 //    the release and says when the picture is live.
 //  - Text fields save with the obvious Save; a held field alone is locked and
 //    explained in place; a taken username is said under the username.
+//  - Release 2.2.18 (owner item 15): a picture being checked is watched until it is decided, even after the editor
+//    closes (aestheticProfileActions.js), and "Checking" comes back after an app restart from the server's own
+//    pending view. The editor is shaped like the profile: the banner, with the round picture over its edge.
 const FIELD_LABELS = { username: "username", displayName: "display name", bio: "bio" };
-const RELEASE_POLL_MS = 12_000;
-const RELEASE_POLLS = 15;
+const REFUSED_MEDIA = "That picture wasn't approved. Choose another one.";
 
 function makePreview(file) {
   try { return typeof URL !== "undefined" && URL.createObjectURL ? URL.createObjectURL(file) : ""; } catch { return ""; }
@@ -60,6 +63,31 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
   const pendingFor = (kind) => settlePendingProfileMedia(ownerKey, kind, liveMedia(kind));
   const pendingKinds = ["pfp", "banner"].filter((kind) => pendingFor(kind));
 
+  // Watch a pending picture until it is decided (aestheticProfileActions.js). It keeps watching if the editor
+  // closes; when it goes live the profile refreshes and the island says so.
+  const watchArgs = useRef({});
+  watchArgs.current = { verseType, verseId, subAccId, patchUserSubAccount };
+  const startWatch = useCallback((owner, kind) => {
+    const { verseType: type, verseId: id, subAccId: persona, patchUserSubAccount: patch } = watchArgs.current;
+    if (persona == null) return;
+    const params = { verseType: type, verseId: id };
+    watchPendingProfileMedia({
+      owner,
+      kind,
+      get: async () => (await axios.get("/verses/settings", { params }))?.data || {},
+      readLive: async () => {
+        const profile = (await axios.get(`/verses/users/subacc/${persona}`, { params }))?.data?.user?.profiledata || {};
+        return typeof profile?.[kind] === "string" ? profile[kind] : "";
+      },
+      onReleased: (live) => {
+        if (live) patch?.((prev) => (prev ? { ...prev, profiledata: { ...(prev.profiledata || {}), [kind]: live } } : prev));
+        confirmRora(kind === "pfp" ? "Your new picture is live" : "Your new banner is live");
+        announceAestheticProfileSaved({ kind, released: true });
+      },
+      onRefusedUnseen: () => failRora(kind === "pfp" ? "Your new picture wasn't approved" : "Your new banner wasn't approved"),
+    });
+  }, []);
+
   const uploadMedia = useCallback(async (kind, file) => {
     if (!file || uploading[kind]) return;
     const owner = ownerRef.current;
@@ -83,9 +111,10 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
       if (result.status === "pending") {
         const previous = readPendingProfileMedia(owner, kind);
         if (previous?.preview && previous.preview !== preview) dropPreview(previous.preview);
-        rememberPendingProfileMedia(owner, kind, { preview: preview || safeUrl(result.url), liveAtUpload: liveMedia(kind) });
+        rememberPendingProfileMedia(owner, kind, { preview: preview || safeUrl(result.url), liveAtUpload: liveMedia(kind), state: result.state });
         keepPreview = true;
         setPendingTick((tick) => tick + 1);
+        startWatch(owner, kind);
         confirmRora(`${noun} uploaded. It shows once it's checked.`);
         announceAestheticProfileSaved({ kind, pending: true });
       } else if (result.status === "live") {
@@ -94,7 +123,7 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
           setMediaError((prev) => ({ ...prev, [kind]: "Wait for your other changes to finish saving, then choose the picture again." }));
         }
       } else if (result.status === "refused") {
-        setMediaError((prev) => ({ ...prev, [kind]: "That picture wasn't approved. Choose another one." }));
+        setMediaError((prev) => ({ ...prev, [kind]: REFUSED_MEDIA }));
       } else {
         setMediaError((prev) => ({ ...prev, [kind]: "The upload couldn't be confirmed. Try again." }));
       }
@@ -115,43 +144,42 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
       }
       if (!keepPreview) dropPreview(preview);
     }
-  }, [liveMedia, model, uploading, verseId, verseType]);
+  }, [liveMedia, model, startWatch, uploading, verseId, verseType]);
 
-  // While a picture is being checked, look for its release now and then.
-  const pendingKey = pendingKinds.join(",");
+  // What the watcher finds shows here at once; a refusal is said under the picture.
+  useEffect(() => subscribePendingProfileMedia((detail) => {
+    if (!mounted.current || detail.owner !== ownerRef.current) return;
+    if (detail.outcome === "refused") setMediaError((prev) => ({ ...prev, [detail.kind]: REFUSED_MEDIA }));
+    setPendingTick((tick) => tick + 1);
+  }), []);
+
+  // After an app restart the in-memory note is gone, but the server still knows: a slot it is still checking shows
+  // "Checking" again (with the member's own preview), and the watch resumes.
   useEffect(() => {
-    if (!pendingKey || subAccId == null) return undefined;
-    let polls = 0;
-    let stopped = false;
+    if (subAccId == null) return undefined;
+    let cancelled = false;
     const owner = ownerKey;
-    const check = async () => {
-      polls += 1;
+    (async () => {
       try {
-        const response = await axios.get(`/verses/users/subacc/${subAccId}`, { params: { verseType, verseId } });
-        if (stopped || ownerRef.current !== owner) return;
-        const profile = response?.data?.user?.profiledata || {};
-        for (const kind of pendingKey.split(",")) {
-          const entry = readPendingProfileMedia(owner, kind);
-          const live = typeof profile?.[kind] === "string" ? profile[kind] : "";
-          if (entry && live && live !== entry.liveAtUpload) {
-            forgetPendingProfileMedia(owner, kind);
-            patchUserSubAccount?.((prev) => (prev ? {
-              ...prev,
-              profiledata: { ...(prev.profiledata || {}), [kind]: live },
-            } : prev));
-            confirmRora(kind === "pfp" ? "Your new picture is live" : "Your new banner is live");
-            announceAestheticProfileSaved({ kind, released: true });
-            setPendingTick((tick) => tick + 1);
+        const pending = (await axios.get("/verses/settings", { params: { verseType, verseId } }))?.data?.pendingProfileMedia || {};
+        if (cancelled || ownerRef.current !== owner) return;
+        let restored = false;
+        for (const kind of ["pfp", "banner"]) {
+          const view = pending?.[kind];
+          const state = String(view?.admission?.state || "").toLowerCase();
+          if (!readPendingProfileMedia(owner, kind) && (state === "checking" || state === "awaiting_review")) {
+            rememberPendingProfileMedia(owner, kind, { preview: safeUrl(view.previewUrl), liveAtUpload: liveMedia(kind), state });
+            restored = true;
           }
+          if (readPendingProfileMedia(owner, kind)) startWatch(owner, kind);
         }
-      } catch { /* the next look tries again; nothing to tell the member yet */ }
-    };
-    const timer = setInterval(() => {
-      if (polls >= RELEASE_POLLS) { clearInterval(timer); return; }
-      void check();
-    }, RELEASE_POLL_MS);
-    return () => { stopped = true; clearInterval(timer); };
-  }, [ownerKey, patchUserSubAccount, pendingKey, subAccId, verseId, verseType]);
+        if (restored) setPendingTick((tick) => tick + 1);
+      } catch { /* the editor still works; a pending picture just isn't shown as pending */ }
+    })();
+    return () => { cancelled = true; };
+  // Once per open (and per persona): later changes come through the watcher.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownerKey, subAccId]);
 
   // A field that was waiting for review and is free again: once the saved
   // settings were re-read, an unchanged draft means it was approved; a draft
@@ -248,7 +276,7 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
     // The released picture lives on the persona row; an unsaved draft value shows until saved.
     const shown = preview || safeUrl(unsaved ? draftValue : liveMedia(kind) || draftValue);
     const busy = Boolean(uploading[kind]);
-    const state = busy ? "uploading" : pending ? "checking" : "idle";
+    const state = busy ? "uploading" : pending ? (pending.state === "awaiting_review" ? "review" : "checking") : "idle";
     const isAvatar = kind === "pfp";
     return (
       <div
@@ -256,16 +284,18 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
         data-state={state}
         data-role={isAvatar ? "settings-avatar-tile" : "settings-banner-tile"}
       >
-        {shown ? <img src={shown} alt="" draggable={false} /> : isAvatar ? <UserRound size={26} aria-hidden="true" /> : null}
+        <span className="av-phone-settings-media__frame">
+          {shown ? <img src={shown} alt="" draggable={false} /> : isAvatar ? <UserRound size={30} aria-hidden="true" /> : null}
+        </span>
         {state !== "idle" ? (
           <span className="av-phone-settings-media__status" role="status">
             {busy ? <i className="av-phone-settings-media__spinner" aria-hidden="true" /> : <Clock size={12} aria-hidden="true" />}
-            {busy ? "Uploading" : "Checking"}
+            {busy ? "Uploading" : state === "review" ? "In review" : "Checking"}
           </span>
         ) : null}
         <label aria-disabled={busy ? "true" : undefined}>
           <ImagePlus size={isAvatar ? 15 : 16} aria-hidden="true" />
-          {isAvatar ? "Picture" : "Banner"}
+          <span className="av-phone-settings-media__labelText">{isAvatar ? "Change picture" : "Change banner"}</span>
           <NativeFileInput
             type="file"
             accept="image/*"
@@ -291,7 +321,9 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
       </div>
       {pendingKinds.length ? (
         <p className="av-phone-settings-media__note" role="status">
-          New pictures are checked before they appear on your profile. Your current one stays until then.
+          {pendingKinds.some((kind) => pendingFor(kind)?.state === "awaiting_review")
+            ? "A new picture is with a reviewer before it appears on your profile. Your current one stays until then."
+            : "New pictures are checked before they appear on your profile. Your current one stays until then."}
         </p>
       ) : null}
       {mediaErrors.map((message) => (
