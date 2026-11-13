@@ -719,7 +719,10 @@ function FeedSkeleton({ compact = false }) {
 }
 
 function FeedCard({ item, index, ratio, hideMode, verseType, verseId, onOpen, onHide, onOpenAuthor, onMediaSize }) {
-  const author = item.author.displayName || `@${item.author.username}`;
+  // Release 2.2.17 (owner): the tag on each tile is the author's @handle, on every post. It showed the display name
+  // (no "@") whenever there was one, so members' posts read "AppleMade" while Rora's own read "@rora".
+  const handle = String(item.author.username || "").replace(/^@+/, "").trim();
+  const author = handle && handle !== "anon" ? `@${handle}` : (item.author.displayName || "@anon");
   const authorSubAccId = item.verseSubaccountId || null;
   const mediaUrl = resolveMediaUrl(item.coverUrl, BASE_URL);
   const isVideo = item.mediaType.includes("video");
