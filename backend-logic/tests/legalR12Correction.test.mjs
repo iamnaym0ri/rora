@@ -101,13 +101,16 @@ describe("legal r12: r11 plus only the provider sign-up correction", () => {
     expect(read("backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-12_52_provider_signup_owner.sql")).toMatch(/30-minute expires_at default/);
   });
 
-  test("the release selects r12 privacy and r10 terms (not activated); the catalog announces them as upcoming", () => {
-    expect(release.intendedSelection).toEqual({ terms: TERMS, privacy: R12 });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents[TERMS].sha256, privacy: catalog.documents[R12].sha256 });
+  // Release 2.2.17a: restated. r13 (r12 plus the owner-approved store-verification sentence, legalR13Correction.test.mjs)
+  // superseded r12 as the selected upcoming privacy policy with the same 2 December date; r12's own bytes stay pinned.
+  test("the release selects r13 (r12's successor) privacy and r10 terms (not activated); the catalog announces them as upcoming", () => {
+    const R13 = "privacy:2026-11-13.r13:8ab24fac9a24518a";
+    expect(release.intendedSelection).toEqual({ terms: TERMS, privacy: R13 });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents[TERMS].sha256, privacy: catalog.documents[R13].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
     expect(release.requirements.reviewedFinalDocuments).toBe(true);
-    expect(catalog.upcoming).toEqual({ terms: TERMS, privacy: R12 });
+    expect(catalog.upcoming).toEqual({ terms: TERMS, privacy: R13 });
   });
 
   test("the three privacy notices that cover r9, r10 and r11 also cover r12; the current-only notices are unchanged", () => {

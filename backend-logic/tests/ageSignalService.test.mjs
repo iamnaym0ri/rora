@@ -209,10 +209,18 @@ describe("031: Play Age Signals 0.0.4 wire mapping and the revocation correlatio
     ]) expect(storeAgeSignalSchema.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
   });
 
-  test("VERIFICATION_REQUIRED keeps minor protections over an adult birthday; a pending/declined significant change is carried, not an age", () => {
+  // Release 2.2.17a (owner decision 13 Nov 2026, Privacy Policy r13): VERIFICATION_REQUIRED gives no age, so an adult
+  // birthday decides (it used to keep minor mode on). An unknown birthday stays protected; a lower shared age still wins.
+  test("VERIFICATION_REQUIRED gives no age: an adult birthday decides; unknown stays protected; a lower shared age wins; a significant change is carried, not an age", () => {
     const adult = { known: true, valid: true, isMinor: false };
     const vr = effectiveAgeStatus({ birthdayStatus: adult, signals: [{ source: "google_play_age_signals", status: "verification_required" }] });
-    expect(vr).toMatchObject({ band: "adult", minorMode: true, verificationRequired: true, refused: false });
+    expect(vr).toMatchObject({ band: "adult", minorMode: false, verificationRequired: true, refused: false, restricted: false });
+    expect(effectiveAgeStatus({ birthdayStatus: null, signals: [{ source: "google_play_age_signals", status: "verification_required" }] }))
+      .toMatchObject({ band: "unknown", minorMode: true, verificationRequired: true });
+    expect(effectiveAgeStatus({ birthdayStatus: adult, signals: [{ source: "google_play_age_signals", status: "verification_required" }, { source: "apple_declared_age_range", status: "shared", lowerBound: 16, upperBound: 17 }] }))
+      .toMatchObject({ band: "16_17", minorMode: true });
+    expect(effectiveAgeStatus({ birthdayStatus: { known: true, valid: true, isMinor: true }, signals: [{ source: "google_play_age_signals", status: "verification_required" }] }))
+      .toMatchObject({ band: "16_17", minorMode: true });
     const change = effectiveAgeStatus({ birthdayStatus: adult, signals: [{ source: "google_play_age_signals", status: "shared", lowerBound: 18, significantChangeStatus: "declined" }] });
     expect(change).toMatchObject({ band: "adult", minorMode: false, significantChangeBlocked: true });
   });
@@ -291,11 +299,11 @@ describe("031 review A: protection is retained across repeated reports", () => {
       expect(await readEffectiveAgeStatus(930001, { db, now: NOW })).toMatchObject({ band: "16_17", minorMode: true });
     });
   }
-  test("verification_required stays in force after a later no-evidence report", async () => {
+  test("verification_required stays on the record after a later no-evidence report (2.2.17a: the adult birthday decides minor mode)", async () => {
     const db = fakeDb();
     await recordAgeSignal({ userId: 930002, signal: storeAgeSignalSchema.parse(playAgeSignalsToWire({ observedAt: T(10), accessStatus: "VERIFICATION_REQUIRED" })) }, { db, now: NOW });
     const after = await recordAgeSignal({ userId: 930002, signal: storeAgeSignalSchema.parse(playAgeSignalsToWire({ observedAt: T(11), error: new Error("x") })) }, { db, now: NOW });
-    expect(after.ageStatus).toMatchObject({ band: "adult", minorMode: true, verificationRequired: true });
+    expect(after.ageStatus).toMatchObject({ band: "adult", minorMode: false, verificationRequired: true });
   });
   test("a revoked consent stays revoked (and held) through a later routine minor report", async () => {
     const db = fakeDb();
@@ -448,11 +456,13 @@ describe("031 review B: every active installation stays correlated for revocatio
 
 describe("031 review C: a sign-up created held for its protective signal", () => {
   const adultBirthday = { known: true, valid: true, isMinor: false };
-  test("signalAddsProtection: minor, verification-required and revoked signals add protection over an adult birthday; adult and no-evidence ones do not", () => {
-    for (const s of [sig(), sig({ consentStatus: "revoked", lowerBound: 18, upperBound: null }), storeAgeSignalSchema.parse(playAgeSignalsToWire({ observedAt: "2026-10-29T11:00:00Z", accessStatus: "VERIFICATION_REQUIRED" }))]) {
+  // Release 2.2.17a: verification-required gives no age, so over an adult birthday it no longer adds protection.
+  test("signalAddsProtection: minor and revoked signals add protection over an adult birthday; adult, verification-required and no-evidence ones do not", () => {
+    for (const s of [sig(), sig({ consentStatus: "revoked", lowerBound: 18, upperBound: null })]) {
       expect(signalAddsProtection({ birthdayStatus: adultBirthday, signal: s }), JSON.stringify(s)).toBe(true);
     }
-    for (const s of [sig({ lowerBound: 18, upperBound: null }), noEvidence("declined"), noEvidence("error")]) {
+    for (const s of [sig({ lowerBound: 18, upperBound: null }), noEvidence("declined"), noEvidence("error"),
+      storeAgeSignalSchema.parse(playAgeSignalsToWire({ observedAt: "2026-10-29T11:00:00Z", accessStatus: "VERIFICATION_REQUIRED" }))]) {
       expect(signalAddsProtection({ birthdayStatus: adultBirthday, signal: s }), JSON.stringify(s)).toBe(false);
     }
     expect(signalAddsProtection({ birthdayStatus: { known: true, valid: true, isMinor: true }, signal: sig() })).toBe(false);

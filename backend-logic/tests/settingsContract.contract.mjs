@@ -97,6 +97,9 @@ function check(name, fn) {
  * Value is a [file, needle] pair; the needle must appear in that file.
  */
 const CONSUMERS = {
+  // Release 2.2.17a: stale since the appearance setting landed (a7528d19, 16 Sep). Its enforcement site is the client
+  // by design: the theme is applied before the first frame (mainSettingsSchema.js), from the stored value read here.
+  "appearance.theme":  ["rora-frontend/src/theme/useAppearanceTheme.js", "settings?.appearance?.theme"],
   "account.username":  ["backend-logic/roraArch/mainController.js", "/account/change-username"],
   "account.email":     ["backend-logic/roraArch/mainController.js", "/account/change-email"],
   "account.name":      ["backend-logic/roraArch/services/settingsService.js", "updateDisplayName"],
@@ -663,10 +666,15 @@ check("a password reset revokes EVERY session, not just the others", () => {
   const service = read("backend-logic/roraArch/services/accountSecurityService.js");
   const start = service.indexOf("export async function confirmPasswordReset");
   const body = service.slice(start);
+  // Release 2.2.17a: the call gained a third argument on 3 Oct (2f7dc6a2, the push binding revocation in the delete's
+  // own transaction), so the old pattern (`[]` closing the call) went stale. Still required: the empty keep-list, and
+  // the revocation covering every binding of the account.
   assert.ok(
-    /deleteOtherSessionsForUser\(\s*user\.id\s*,\s*\[\]\s*\)/.test(body),
+    /deleteOtherSessionsForUser\(\s*user\.id\s*,\s*\[\]\s*(?:\)|,\s*\{)/.test(body),
     "reset must pass an empty keep-list so no session survives",
   );
+  assert.ok(/revokeSignedOutBindings\(client, \{ userId: user\.id, all: true, reason: "password_reset" \}\)/.test(body),
+    "reset must revoke every signed-out binding of the account");
 });
 
 check("the reset request is not an account-existence oracle", () => {

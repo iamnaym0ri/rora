@@ -1,0 +1,15 @@
+{
+  "base": "privacy:2026-11-12.r12:f93cf4653bf70133",
+  "version": "2026-11-13.r13",
+  "effectiveDate": "2026-12-02",
+  "approval": "Owner, 13 Nov 2026: \"approve the wording, lets do it properly, everything but sending a notice\" (release 2.2.17a). No new notice; the 2 December 2026 date stays.",
+  "changes": [
+    {
+      "section": "p13",
+      "index": 2,
+      "sentenceBefore": "Where a store asks for further verification, minor-mode protections stay on until the store shares an age.",
+      "sentenceAfter": "If a store says it still needs to verify your age, it hasn't given us an age, so the birthday you gave decides until the store shares one."
+    }
+  ],
+  "changelog": "13 November 2026: one change to the version of 12 November 2026, with the same 2 December 2026 effective date. When an app store says it still needs to verify your age, it hasn't given us an age, so the birthday you gave now decides until the store shares one (see \"Age eligibility and younger people\"); the earlier text said minor-mode protections stay on until the store shares an age. Nothing else changed."
+}

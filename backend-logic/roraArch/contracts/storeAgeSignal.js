@@ -19,8 +19,10 @@ import { MINIMUM_AGE } from "./birthdayPolicy.js";
  *     until resolved (16-3); a client report is not cryptographic attestation,
  *     so it can only ever restrict, never lift a restriction.
  *   - VERIFICATION_REQUIRED (Play: the store must verify the age first) is
- *     never an age value: it adds no band, and it keeps minor protections on
- *     even over an adult birthday until the store shares an age;
+ *     never an age value: it adds no band, so the self-declared birthday
+ *     decides until the store shares an age (release 2.2.17a, owner decision
+ *     13 Nov 2026; Privacy Policy r13). An unknown birthday stays protected,
+ *     and a parent link still needs a store-verified adult;
  *   - a significant change PENDING or DECLINED by the parent is carried as is
  *     (never an age), for the significant-change notification flow.
  *
@@ -210,9 +212,12 @@ export function effectiveAgeStatus({ birthdayStatus = null, signals = [] } = {})
     band,
     decidedBy: lowest ? lowest.source : null,
     refused: band === AGE_BANDS.UNDER_MINIMUM,
-    // Unknown is treated as protected, exactly like a missing birthday today;
-    // so is an adult birthday the store still has to verify.
-    minorMode: band === AGE_BANDS.MINOR || band === AGE_BANDS.UNKNOWN || (band === AGE_BANDS.ADULT && verificationRequired),
+    // Unknown is treated as protected, exactly like a missing birthday today.
+    // Release 2.2.17a (owner decision 13 Nov 2026, Privacy Policy r13): a store
+    // that still has to verify the age has given no age, so an adult birthday
+    // decides (before, it kept minor mode on). `verificationRequired` is still
+    // reported, and parent eligibility still refuses it.
+    minorMode: band === AGE_BANDS.MINOR || band === AGE_BANDS.UNKNOWN,
     restricted: band === AGE_BANDS.UNDER_MINIMUM || revoked,
     consentRevoked: revoked,
     verificationRequired,

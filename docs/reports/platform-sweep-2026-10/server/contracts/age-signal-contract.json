@@ -1,6 +1,6 @@
 {
   "contract": "PS-AGE-API-031 store age signal (owner 16-1, 16-2, 16-3; 29 Oct). Server rules: backend-logic/roraArch/contracts/storeAgeSignal.js. Mock or sandbox signals only; never a real minor account.",
-  "version": "age-signal-2026-10-29.2",
+  "version": "age-signal-2026-11-13.3",
   "status": "CONTRACT published. In source: the storing endpoint (migration 07), the sign-up integration (an under-16 signal is rejected by the eligibility gate like an under-16 birthday, 403 eligibility_review_required; other signals are stored once the account exists), the restricted-state hold (migration 09) and the Play revocation import. The iMac's review of 65d3093d (A-C): reports are MERGED into a retained record (see retention), installIds are kept per installation, and a protective sign-up signal that cannot be stored holds the account. Apple revocation facts remain UNKNOWN (O-15).",
   "signal": {
     "platform": "ios | android",
@@ -26,7 +26,7 @@
     "declined, unavailable and error add NO band and never count as adult: the self-declared birthday decides, and an unknown birthday stays protected.",
     "The effective band is the LOWEST of the birthday and every shared signal (16-2). under_16: sign-up refused, an existing account restricted. 16_17: minor mode. unknown: protected like a minor.",
     "consentStatus revoked restricts the account until resolved (16-3). A client report can only restrict, never lift a restriction.",
-    "verification_required (Play VERIFICATION_REQUIRED) is never an age value: no band, and minor protections stay on even over an adult birthday until the store shares an age.",
+    "verification_required (Play VERIFICATION_REQUIRED) is never an age value: no band, so the self-declared birthday decides until the store shares an age (release 2.2.17a, owner 13 Nov 2026, Privacy Policy r13). An unknown birthday stays protected; a parent link still needs a store-verified adult.",
     "A significant change pending or declined by the parent is carried as significantChangeBlocked for the significant-change notification flow; it is never an age."
   ],
   "retention": {
@@ -45,7 +45,16 @@
     "signUp": "the same signal object as optional ageSignal in POST /rora/main/auth/signup/complete-profile and /auth/oauth/complete-profile. Under 16 by the signal: 403 eligibility_review_required (the same response and sticky rejection as an under-16 birthday). A signal that adds protection over the birthday (a minor band, verification_required, a revoked consent) makes the account be CREATED HELD in the same insert (reason store_signal_unrecorded; store_consent_revoked for a revoked consent), so no later failure can leave it unprotected. Then the signal is stored (up to 3 attempts): stored and protective, the hold is released (a revoked consent stays held) and the answer is an ordinary 201; not stored, 201 with ageSignalPending: true and user.eligibilityReviewRequired true, and the account stays held. A held account may still reach POST /account/age-signal (that reason only); the hold is released only by a stored store answer that keeps the account protected (16-17 or verification_required). An adult answer, legal acceptance, sign-in and birthday completion never release it; the operator's review does. A signal that adds no protection: ordinary creation, 201 as today, whether or not it was stored.",
     "revocation": "Google Play: no server notification. Play lists revoked installIDs on Play Console > Age signals > 'Revoked app approvals' (CSV, kept 90 days); the server correlates them through providerCorrelation (the import flow follows with O-15 console access). Apple: App Store revocation facts UNKNOWN (O-15)."
   },
-  "response": { "ageStatus": { "band": "under_16 | 16_17 | adult | unknown", "minorMode": "boolean", "restricted": "boolean", "refused": "boolean", "consentRevoked": "boolean", "verificationRequired": "boolean" } },
+  "response": {
+    "ageStatus": {
+      "band": "under_16 | 16_17 | adult | unknown",
+      "minorMode": "boolean",
+      "restricted": "boolean",
+      "refused": "boolean",
+      "consentRevoked": "boolean",
+      "verificationRequired": "boolean"
+    }
+  },
   "providerCorrelation": {
     "field": "installId (android only), stored in account_age_install_ids: one association per account and installation",
     "purpose": "ONLY to correlate Google Play's revoked-app-approval list to an account (Google: not permitted for other purposes)",
@@ -55,15 +64,249 @@
     "ios": "no installation correlation field in this contract"
   },
   "cases": [
-    { "name": "adult birthday, store 16-17: minor mode (lowest wins)", "birthday": "adult", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "shared", "lowerBound": 16, "upperBound": 17, "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "restricted": false, "refused": false } },
-    { "name": "store under 16: refused", "birthday": "adult", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "shared", "lowerBound": null, "upperBound": 15, "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "under_16", "minorMode": false, "restricted": true, "refused": true } },
-    { "name": "minor birthday, store 18+: still minor (lowest wins)", "birthday": "minor", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "shared", "lowerBound": 18, "upperBound": null, "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "restricted": false, "refused": false } },
-    { "name": "declined never becomes adult: the birthday decides", "birthday": "adult", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "declined", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "adult", "minorMode": false, "restricted": false, "refused": false } },
-    { "name": "unavailable and no birthday: unknown, protected", "birthday": null, "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "unavailable", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "unknown", "minorMode": true, "restricted": false, "refused": false } },
-    { "name": "consent revoked: restricted", "birthday": "minor", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "shared", "lowerBound": 16, "upperBound": 17, "consentStatus": "revoked", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "restricted": true, "refused": false, "consentRevoked": true } },
-    { "name": "android VERIFICATION_REQUIRED over an adult birthday: protected, not an age", "birthday": "adult", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "verification_required", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "adult", "minorMode": true, "verificationRequired": true, "refused": false, "restricted": false } },
-    { "name": "android shared 13-15 guardian-managed (TIER_B) with installId: refused", "birthday": "adult", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "shared", "lowerBound": 13, "upperBound": 15, "ageRangeSource": "TIER_B", "provenance": "guardian_declared", "installId": "inst-synthetic-1", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "under_16", "refused": true, "restricted": true } },
-    { "name": "android shared 18+ with a declined significant change: adult, change carried", "birthday": "adult", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "shared", "lowerBound": 18, "upperBound": null, "ageRangeSource": "TIER_D", "significantChangeStatus": "declined", "significantChangeApprovalDate": "2026-09-01", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "adult", "minorMode": false, "significantChangeBlocked": true } },
-    { "name": "android NOT_SHARED (declined) with a 16-17 birthday: the birthday decides", "birthday": "minor", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "declined", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "verificationRequired": false } }
+    {
+      "name": "adult birthday, store 16-17: minor mode (lowest wins)",
+      "birthday": "adult",
+      "signals": [
+        {
+          "platform": "ios",
+          "source": "apple_declared_age_range",
+          "status": "shared",
+          "lowerBound": 16,
+          "upperBound": 17,
+          "observedAt": "2026-10-29T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "16_17",
+        "minorMode": true,
+        "restricted": false,
+        "refused": false
+      }
+    },
+    {
+      "name": "store under 16: refused",
+      "birthday": "adult",
+      "signals": [
+        {
+          "platform": "android",
+          "source": "google_play_age_signals",
+          "status": "shared",
+          "lowerBound": null,
+          "upperBound": 15,
+          "observedAt": "2026-10-29T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "under_16",
+        "minorMode": false,
+        "restricted": true,
+        "refused": true
+      }
+    },
+    {
+      "name": "minor birthday, store 18+: still minor (lowest wins)",
+      "birthday": "minor",
+      "signals": [
+        {
+          "platform": "ios",
+          "source": "apple_declared_age_range",
+          "status": "shared",
+          "lowerBound": 18,
+          "upperBound": null,
+          "observedAt": "2026-10-29T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "16_17",
+        "minorMode": true,
+        "restricted": false,
+        "refused": false
+      }
+    },
+    {
+      "name": "declined never becomes adult: the birthday decides",
+      "birthday": "adult",
+      "signals": [
+        {
+          "platform": "ios",
+          "source": "apple_declared_age_range",
+          "status": "declined",
+          "observedAt": "2026-10-29T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "adult",
+        "minorMode": false,
+        "restricted": false,
+        "refused": false
+      }
+    },
+    {
+      "name": "unavailable and no birthday: unknown, protected",
+      "birthday": null,
+      "signals": [
+        {
+          "platform": "android",
+          "source": "google_play_age_signals",
+          "status": "unavailable",
+          "observedAt": "2026-10-29T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "unknown",
+        "minorMode": true,
+        "restricted": false,
+        "refused": false
+      }
+    },
+    {
+      "name": "consent revoked: restricted",
+      "birthday": "minor",
+      "signals": [
+        {
+          "platform": "ios",
+          "source": "apple_declared_age_range",
+          "status": "shared",
+          "lowerBound": 16,
+          "upperBound": 17,
+          "consentStatus": "revoked",
+          "observedAt": "2026-10-29T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "16_17",
+        "minorMode": true,
+        "restricted": true,
+        "refused": false,
+        "consentRevoked": true
+      }
+    },
+    {
+      "name": "android VERIFICATION_REQUIRED over an adult birthday: no age, the birthday decides (2.2.17a)",
+      "birthday": "adult",
+      "signals": [
+        {
+          "platform": "android",
+          "source": "google_play_age_signals",
+          "status": "verification_required",
+          "observedAt": "2026-10-29T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "adult",
+        "minorMode": false,
+        "verificationRequired": true,
+        "refused": false,
+        "restricted": false
+      }
+    },
+    {
+      "name": "android shared 13-15 guardian-managed (TIER_B) with installId: refused",
+      "birthday": "adult",
+      "signals": [
+        {
+          "platform": "android",
+          "source": "google_play_age_signals",
+          "status": "shared",
+          "lowerBound": 13,
+          "upperBound": 15,
+          "ageRangeSource": "TIER_B",
+          "provenance": "guardian_declared",
+          "installId": "inst-synthetic-1",
+          "observedAt": "2026-10-29T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "under_16",
+        "refused": true,
+        "restricted": true
+      }
+    },
+    {
+      "name": "android shared 18+ with a declined significant change: adult, change carried",
+      "birthday": "adult",
+      "signals": [
+        {
+          "platform": "android",
+          "source": "google_play_age_signals",
+          "status": "shared",
+          "lowerBound": 18,
+          "upperBound": null,
+          "ageRangeSource": "TIER_D",
+          "significantChangeStatus": "declined",
+          "significantChangeApprovalDate": "2026-09-01",
+          "observedAt": "2026-10-29T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "adult",
+        "minorMode": false,
+        "significantChangeBlocked": true
+      }
+    },
+    {
+      "name": "android NOT_SHARED (declined) with a 16-17 birthday: the birthday decides",
+      "birthday": "minor",
+      "signals": [
+        {
+          "platform": "android",
+          "source": "google_play_age_signals",
+          "status": "declined",
+          "observedAt": "2026-10-29T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "16_17",
+        "minorMode": true,
+        "verificationRequired": false
+      }
+    },
+    {
+      "name": "android VERIFICATION_REQUIRED and no birthday: unknown, protected",
+      "birthday": null,
+      "signals": [
+        {
+          "platform": "android",
+          "source": "google_play_age_signals",
+          "status": "verification_required",
+          "observedAt": "2026-11-13T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "unknown",
+        "minorMode": true,
+        "verificationRequired": true,
+        "refused": false,
+        "restricted": false
+      }
+    },
+    {
+      "name": "android VERIFICATION_REQUIRED, adult birthday, iOS shared 16-17: minor mode (lowest wins)",
+      "birthday": "adult",
+      "signals": [
+        {
+          "platform": "android",
+          "source": "google_play_age_signals",
+          "status": "verification_required",
+          "observedAt": "2026-11-13T12:00:00Z"
+        },
+        {
+          "platform": "ios",
+          "source": "apple_declared_age_range",
+          "status": "shared",
+          "lowerBound": 16,
+          "upperBound": 17,
+          "observedAt": "2026-11-13T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "band": "16_17",
+        "minorMode": true,
+        "verificationRequired": true,
+        "refused": false,
+        "restricted": false
+      }
+    }
   ]
 }

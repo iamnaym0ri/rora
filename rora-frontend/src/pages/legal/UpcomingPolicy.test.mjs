@@ -52,8 +52,9 @@ test('wrong kind and wrong version notices do not enter the upcoming reader', ()
 
 test('round 2.2.6 upcoming reader shows the edge notice and retires the old deletion correction', () => {
   const { sections } = harness('privacy');
-  // Release 2.2.16: r12 (r11 plus the owner-approved provider sign-up correction) is the 2 December policy now.
-  assert.match(original.upcoming.privacy, /2026-11-12\.r12/);
+  // Release 2.2.16: r12 (r11 plus the owner-approved provider sign-up correction). Release 2.2.17a: r13 (r12 plus the
+  // owner-approved store-verification sentence) is the 2 December policy now.
+  assert.match(original.upcoming.privacy, /2026-11-13\.r13/);
   assert.equal(sections.filter(section => section.id === 'cloudflare-edge-check').length, 1);
   assert.equal(sections.filter(section => section.id === 'deletion-interim').length, 0);
 });

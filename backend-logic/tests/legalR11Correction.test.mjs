@@ -91,8 +91,9 @@ describe("legal r11: r10 plus only the NCMEC-report correction", () => {
 
   // Release 2.2.16: restated. r12 (r11 plus the owner-approved provider sign-up correction, legalR12Correction.test.mjs)
   // superseded r11 as the selected upcoming privacy policy with the same 2 December date; r11's own bytes stay pinned above.
-  test("the release selects r12 (r11's successor) privacy and r10 terms (not activated); the catalog announces them as upcoming", () => {
-    const R12 = "privacy:2026-11-12.r12:f93cf4653bf70133";
+  // Release 2.2.17a: r13 (r12's successor) is the selected upcoming privacy policy now (legalR13Correction.test.mjs).
+  test("the release selects r13 (r11's successor's successor) privacy and r10 terms (not activated); the catalog announces them as upcoming", () => {
+    const R12 = "privacy:2026-11-13.r13:8ab24fac9a24518a";
     expect(release.intendedSelection).toEqual({ terms: R10_TERMS, privacy: R12 });
     expect(release.documentHashes).toEqual({ terms: catalog.documents[R10_TERMS].sha256, privacy: catalog.documents[R12].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
