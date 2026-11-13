@@ -28,3 +28,13 @@ button.v-chat-attachment.is-image { padding: 0; min-width: 48px; min-height: 48p
 .rora-post-gallery-nav.is-left { left: 8px; }
 .rora-post-gallery-nav.is-right { right: 8px; }
 .rora-post-gallery-count { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); left: 16px; color: #fff; pointer-events: none; }
+
+/* 2.2.17 item 20 (owner): phones swipe between pictures; no < > buttons there.
+   A change slides the new picture in from its side (transform/opacity, 220ms). */
+.rora-post-gallery-slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.rora-post-gallery-slide[data-direction="next"] { animation: rora-post-gallery-in-next 220ms cubic-bezier(.2, .7, .2, 1) both; }
+.rora-post-gallery-slide[data-direction="prev"] { animation: rora-post-gallery-in-prev 220ms cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes rora-post-gallery-in-next { from { opacity: .35; transform: translate3d(40px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes rora-post-gallery-in-prev { from { opacity: .35; transform: translate3d(-40px, 0, 0); } to { opacity: 1; transform: none; } }
+@media (hover: none) and (pointer: coarse) { .rora-post-gallery-nav { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rora-post-gallery-slide[data-direction] { animation: none; } }
