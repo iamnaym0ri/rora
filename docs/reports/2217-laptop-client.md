@@ -6,7 +6,7 @@
   - the laptop: items 5, 6, 9, 13, 15, 17, 18, 19, 23 and 25, plus fixes found on the A16;
   - helper lane "interactions": items 3, 4, 8, 10 and 20 (`docs/reports/2217-interactions.md`);
   - helper lane "profile": items 7, 11, 12 and 14 (`docs/reports/2217-profile.md`);
-  - the iMac: items 1, 2, 16, 21, 24 and 26, on `imac/2217-client`;
+  - the iMac: items 1, 2, 16, 21, 24 and 26, on `imac/2217-client` (merged here; see below);
   - the server: the backend items and the release (`rora-coordinator\sweep\brief-server-2217.md`).
 - Nothing deployed and no variables set. Rooms are switched off in the client only.
 
@@ -40,8 +40,25 @@
 - **The Command Panel freeze fingerprints `verseNav.jsx` intent handlers.** Item 17 changed OPEN_CHAT_ROOM and ENTER_CHAT_ROOM on purpose, so the record was regenerated (`7d040ec2`: 3 hashes, plus line numbers and body sizes).
   - `regenerate.mjs`'s entry check never matches on Windows. It was run through `buildAll()` instead.
 
+## The iMac's branch, merged (`b21a7afc`)
+- **Review.** `imac/2217-client` (`bde65253`) already contained this branch's head (`ffce032d`), so it was a fast-forward. Its report is `docs/reports/imac-2217-client-2026-11-13.md`.
+- **Read and accepted:**
+  - items 1 (sign in after a reset), 24 ("Return to login") and 26 (provider buttons together, remembered answer);
+  - item 16 (Settings scroll; CSS only);
+  - item 21 (the profile glass, and the picture watch keyed on the account; it never touches another person's profile).
+- **The iMac found a bug of the laptop's:** `textPostRecovery.test.mjs` failed (`cleanPostMeta is not defined` in the source harness, from item 15), and its wait loop then spun forever, so `test:mobile` never finished. Fixed in `16e574a4`: the harness gets `cleanPostMeta`, and a submit that throws now fails the test. 43/43.
+- **Changed by the laptop in `b21a7afc`:**
+  - **Item 2:** the provider profile step showed the birthday fields while the server was still answering. They then vanished when the provider had supplied the birthday, so the page jumped. The step now shows "One moment…" until the answer, and submit waits for it. `RegisterComplete.jsx` binding re-recorded.
+  - **Item 26 browser check:** the mocked answer is now 4 s, because the 1.5 s one landed mid-check on the laptop.
+- **On the A16 (dev7, `b21a7afc`, versionCode 2217, installed in place):**
+  - **Item 16:** Privacy scrolls in its scroller (495 px after one swipe; content 0), nothing is squashed, and the scan is clean.
+  - **Item 21:** the top bar is `rgba(0,0,0,.08)` with `blur(5px) saturate(1.2)`, the buttons are clear, the picture is 96 px and the switcher is clear glass. The profile scan is clean (the only off-screen entries are the activity deck's hidden slides).
+  - **Items 1, 2, 24 and 26** need a signed-out phone, so they are for the owner. The iMac covered them in WebKit.
+- **One iMac observation, not a bug:** `/verse/aesthetics?surface=activity` on the feed comes from the Main Overview entry link (`main/utils/overviewEntry.js`). The query stays in the address, and the feed behaves normally. It was the same before 2.2.17.
+
 ## Legal bindings (re-recorded on the branch for dev builds; the server re-records at the release)
 - **Re-recorded:** `axios.jsx`, `FeedSection.jsx`, `verseNav.jsx`, `AestheticPhonePostFocus.jsx` (three times) and `AestheticPhoneSettings.jsx`.
+- **The iMac re-recorded** `ForgotPassword.jsx`, `Login.jsx`, `Register.jsx`, `RegisterComplete.jsx` and `SignupProgress.jsx`. The laptop re-recorded `RegisterComplete.jsx` again after the item 2 change.
 - None of these changes touches legal copy.
 
 ## Tests
@@ -54,7 +71,8 @@
   - legal integrity: PASS;
   - eslint: 0 errors on every changed file.
 - **Lanes' `npm run test:mobile`:** 647 and 653 passing, 0 failing.
-- **A full `test:mobile` on the merged head** is still to run; two attempts were cut off by session restarts.
+- **The full `test:mobile` on the merged head `b21a7afc`:** 696 tests, 692 passed, 0 failed, 4 skipped. `test:account-state`: 418/418.
+- **The iMac's browser checks** (`tests/imac-2217.config.ts`, Chromium on the laptop): 21/21 after the item 26 timing fix; item 2 also 5/5 in WebKit.
 
 ## For the owner to test (after the release; the A16 and iPhone run dev builds meanwhile)
 - **Reactions** (Aesthetic feed, post and someone's profile): like, double-tap, save to a board, comment, edit a comment. Agents never react on real accounts.
@@ -62,3 +80,9 @@
 - **Item 19:** a Showcase work's discussion sheet, typing with the keyboard up.
 - **Confirmations in the island:** friend request send, accept and decline; any Settings change.
 - **Item 6:** airplane mode for 5+ seconds shows "Can't reach Rora"; a brief blip shows nothing.
+- **The iMac's sign-in items (signed out):**
+  - item 26: every provider button appears at once;
+  - item 24: "Return to login" on the confirm-link step;
+  - item 2: a provider sign-up opens on "Make it yours", with the birthday there only when the provider didn't give one;
+  - item 1: after a password reset, you're signed in.
+- **Item 21:** change the Main profile picture; the new picture appears on its own once checked, without a refresh.
