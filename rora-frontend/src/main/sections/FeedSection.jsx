@@ -12,6 +12,7 @@ import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { createPacketActionVersions, preserveNewerPacketActions, reconcilePacketAction } from "../feed/packetReconciliation.js";
+import { joinedFeedParams, newFeedSeed } from "../feed/feedShuffleSeed.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -371,6 +372,8 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [hiddenAppeals, setHiddenAppeals] = useState({});
   const [commentsSelection, setCommentsSelection] = useState(null);
   const packetVersions = useRef(createPacketActionVersions());
+  // Release 2.2.18 (owner item 22): the mix this list was read with (feed/feedShuffleSeed.js). None on a cold open.
+  const feedSeedRef = useRef(null);
   const advancePacket = useCallback((packet, action) => packetVersions.current.advance(packet, action), []);
   const reconcilePacket = useCallback(async (packet, action) => {
     const current = recoveryOwner(user?.id);
@@ -379,7 +382,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     const ownsRead = () => current() && packetVersions.current.current(packet, action, version);
     try {
       // Existing authorized feed projection; do not borrow Main-only reads for Verse works.
-      const response = await axios.get("/rora/main/feed/joined-verses", { params: { limit: FEED_LIMIT } });
+      const response = await axios.get("/rora/main/feed/joined-verses", { params: joinedFeedParams({ limit: FEED_LIMIT, seed: feedSeedRef.current }) });
       if (!ownsRead()) return false;
       const fresh = response.data?.packets?.find(row => String(row.packetId) === String(packet.packetId));
       if (!fresh || !reconcilePacketAction(packet, fresh, action)) return false;
@@ -616,12 +619,14 @@ export default function FeedSection({ versePriorityContext = null }) {
   };
   const failedFeedAppend = useRef(false);
   useEffect(() => { feedMounted.current = true; return () => { feedMounted.current = false; }; }, []);
-  const loadFeed = useCallback(async ({ append = false, throwOnError = false } = {}) => {
+  const loadFeed = useCallback(async ({ append = false, throwOnError = false, reshuffle = false } = {}) => {
     const owner = recoveryOwner(user?.id);
     const sequence = ++feedReadSequence.current;
     const actionSnapshot = packetVersions.current.snapshot();
     const current = () => feedMounted.current && owner() && sequence === feedReadSequence.current;
     const before = append ? nextCursorRef.current : null;
+    // A pull to refresh asks for a new mix; it becomes this list's mix only once that page has arrived.
+    const seed = reshuffle && !append ? newFeedSeed(Math.random, feedSeedRef.current) : feedSeedRef.current;
     if (append) {
       if (!before) return;
       setLoadingMore(true);
@@ -633,9 +638,10 @@ export default function FeedSection({ versePriorityContext = null }) {
 
     try {
       const res = await axios.get("/rora/main/feed/joined-verses", {
-        params: { limit: FEED_LIMIT, ...(before ? { before } : {}) },
+        params: joinedFeedParams({ limit: FEED_LIMIT, before, seed }),
       });
       if (!current()) return;
+      feedSeedRef.current = seed;
       setFeedDenial(null); setFeedError(""); setFeedFeedback(false);
       const nextPackets = Array.isArray(res.data?.packets) ? res.data.packets : [];
       setPackets(previous => {
@@ -665,7 +671,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     }
   }, [user?.id]);
   useServiceReadRecovery("/rora/main/feed/joined-verses", () => loadFeed({ append: failedFeedAppend.current }));
-  const refreshFeedRead = useCallback(() => loadFeed({ throwOnError: true }), [loadFeed]);
+  const refreshFeedRead = useCallback(() => loadFeed({ throwOnError: true, reshuffle: true }), [loadFeed]);
   const pullRefreshState = useProfilePullRefresh(packetListRef, {
     enabled: isPhoneFeedLayout && !feedDenial,
     canStart: !loadingFeed && !loadingMore && !mobileFriendsOpen && !postOverlayState && !commentsSelection?.open && !shareModalState.open && !appealModalState.open,
@@ -693,6 +699,8 @@ export default function FeedSection({ versePriorityContext = null }) {
   useServiceReadRecovery("/rora/main/friends-corner", loadFriends);
   useServiceReadRecovery("/rora/main/verses/metadata", loadMetadata);
 
+  // Another account starts from the newest posts again.
+  useEffect(() => { feedSeedRef.current = null; }, [user?.id]);
   useEffect(() => {
     loadMetadata();
     loadFeed({ append: false });

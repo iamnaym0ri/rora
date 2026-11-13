@@ -472,12 +472,14 @@ export default function SettingsPage() {
     // would navigate the WebView off the bundled document to the API origin,
     // and the redirect back has nowhere to land. The system-browser handoff
     // runs instead: same server decision, same sentences, different transport.
-    // It also cannot carry the Discord profile import, because that needs the
-    // `connections` scope the connect start route requests and this path does
-    // not - the sign-in link is what gets made here.
+    // Release 2.2.18 (owner item 7): the Discord profile import is asked for
+    // here as on the web (`profile_import=1`), so the app can fill the profile
+    // connector too. The handoff carries it once platform/mobileOAuth.js sends
+    // it with the attempt; until then this argument is ignored and the sign-in
+    // link alone is made, as before.
     if (isNativeTrial()) {
       try {
-        await startMobileOAuth(cleanProvider, "link");
+        await startMobileOAuth(cleanProvider, "link", undefined, { profileImport: importProfile === true && cleanProvider === "discord" });
       } catch (error) {
         setConnectingProvider("");
         // Release 2.2.15: the web's sentence, in place; Cancel on iOS says nothing.

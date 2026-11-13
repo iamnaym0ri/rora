@@ -20,6 +20,7 @@ import { createPortal } from "react-dom";
 import {
   Archive,
   ArrowUpRight,
+  ExternalLink,
   Eye,
   Globe2,
   Heart,
@@ -35,6 +36,8 @@ import axios from "../../axios.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.js";
+import { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from "../utils/deepLinkReturn.js";
+import { getPacketVerseIdentity } from "../feed/joinedVerseBundles.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { buildProfileVerseTimeline } from "./profileVerseTimeline.js";
 import SavedContentFocusOverlay from "./SavedContentFocusOverlay.jsx";
@@ -47,6 +50,7 @@ import {
   getSavedMediaItems,
   getSavedPacketAction,
   getSavedRecipeKey,
+  getSavedStats,
   getSavedTitle,
   packetFromSaved,
 } from "./savedContentPresentation.js";
@@ -279,7 +283,6 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
   const engagement = useVerseEngagement(verse.verseId, viewer?.id);
   const stats = engagement.item?.stats || verse.stats || {};
   const liked = stats.viewerLiked === true, likeCount = Number(stats.likeCount || 0), shareCount = Number(stats.shareCount || 0), commentCount = Number(stats.commentCount || 0);
-  const likePending = engagement.busy;
   // A library passes one shared open card, so opening a card's comments
   // closes the others the same way their own button would.
   const [ownCommentsOpen, setOwnCommentsOpen] = useState(false);
@@ -325,7 +328,8 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
   };
 
   const toggleLike = async () => {
-    if (requireAccount() || likePending) return;
+    // Release 2.2.18 (owner item 21): the heart and count move at once (verseEngagementStore.like); never disabled.
+    if (requireAccount()) return;
     try { await engagement.like(); } catch (error) { toast.error(error.message); }
   };
 
@@ -344,7 +348,7 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
       {/* Each count shows only a number; the names say what it counts. */}
       <div className="main-profile-verse-actions" ref={engagement.activityRef}>
         <div>
-          <button type="button" className={liked ? "is-liked" : ""} onClick={toggleLike} disabled={likePending} aria-label={`${liked ? "Unlike" : "Like"} Verse, ${countLabel(likeCount)} like${Number(likeCount) === 1 ? "" : "s"}`}>
+          <button type="button" className={liked ? "is-liked" : ""} onClick={toggleLike} aria-label={`${liked ? "Unlike" : "Like"} Verse, ${countLabel(likeCount)} like${Number(likeCount) === 1 ? "" : "s"}`}>
             <Heart size={23} fill={liked ? "currentColor" : "none"} /><span>{countLabel(likeCount)}</span>
           </button>
           <button type="button" onClick={toggleComments} aria-expanded={commentsOpen} aria-label={`${countLabel(commentCount)} comment${Number(commentCount) === 1 ? "" : "s"}`}>
@@ -391,6 +395,7 @@ function SavedLibraryItem({
   onShareTarget,
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { openProfileByUsername, openProfileForUser } = useMain();
   const [localPacket, setLocalPacket] = useState(null);
   const savedPacket = packetFromSaved(item);
@@ -420,8 +425,15 @@ function SavedLibraryItem({
       return;
     }
     setFocusOpen(false);
-    navigate(toClientPath(safeTarget));
+    // Release 2.2.18 (owner item 5): as the joined feed's Enter (FeedSection enterVerseFromPacket), the Verse lands
+    // on this post and remembers where it was entered from, so its Back returns here.
+    const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin(location));
+    navigate(toClientPath(safeTarget), {
+      state: deepLinkDestinationState(origin, { verseId: getPacketVerseIdentity(packet).verseId || undefined }),
+    });
   };
+  const savedStats = getSavedStats(packet);
+  const canEnter = Boolean(getSavedDestination(item, packet));
   const unsave = async () => {
     if (onRequireAuth?.() === true || !viewer?.id) return;
     try {
@@ -578,6 +590,22 @@ function SavedLibraryItem({
           <span className="main-profile-saved-strip-copy">
             <strong>{title}</strong>
             {mediaItems.length > 1 ? <small>{mediaItems.length} media items</small> : null}
+          </span>
+          {/* Release 2.2.18 (owner item 5): the joined feed's stats row and Enter. The counts are the saved
+              snapshot's, so they are shown, not tapped; Enter lands on this post inside its Verse. */}
+          <span className="main-profile-saved-strip-actions">
+            <span className="main-profile-saved-strip-stats">
+              <span className="main-profile-saved-stat" aria-label={`${savedStats.likeCount} likes`}><Heart size={14} aria-hidden="true" />{savedStats.likeCount}</span>
+              <span className="main-profile-saved-stat" aria-label={`${savedStats.commentCount} comments`}><MessageCircle size={14} aria-hidden="true" />{savedStats.commentCount}</span>
+              <span className="main-profile-saved-stat" aria-label={`${savedStats.shareCount} shares`}><Share2 size={14} aria-hidden="true" />{savedStats.shareCount}</span>
+            </span>
+            {canEnter ? (
+              <button type="button" className="main-profile-saved-enter" aria-label={`Enter Verse at this post: ${title}`}
+                onClick={(event) => { event.stopPropagation(); enter(); }}
+                onKeyDown={(event) => event.stopPropagation()}>
+                <ExternalLink size={14} aria-hidden="true" />Enter
+              </button>
+            ) : null}
           </span>
         </div>
       )}

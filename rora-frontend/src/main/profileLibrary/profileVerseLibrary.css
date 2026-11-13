@@ -8,3 +8,71 @@
   max-width: 100%;
   white-space: normal;
 }
+
+/* Release 2.2.18 (owner item 5): a saved post carries the joined feed's row along its foot: its likes, comments and
+   shares (from the saved snapshot, shown, not tapped) and Enter, which lands on the post inside its Verse. The
+   strip grows by that row; its title sits above it. */
+.main-profile-saved-native-card .main-profile-saved-strip:has(.main-profile-saved-strip-actions) {
+  height: calc(clamp(132px, 14vw, 176px) + 44px);
+}
+.main-shell-root.is-phone .main-profile-saved-native-card .main-profile-saved-strip:has(.main-profile-saved-strip-actions) {
+  height: 170px;
+}
+.main-profile-saved-native-card .main-profile-saved-strip:has(.main-profile-saved-strip-actions) .main-profile-saved-strip-copy {
+  bottom: 52px;
+}
+.main-profile-saved-strip-actions {
+  position: absolute;
+  z-index: 2;
+  left: 11px;
+  right: 11px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.main-profile-saved-strip-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.main-profile-saved-stat,
+.main-profile-saved-enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+}
+.main-profile-saved-stat {
+  padding: 0 10px;
+  border: 1px solid var(--rora-edge-a20);
+  background: rgba(0, 0, 0, .3);
+  cursor: inherit;
+}
+.main-profile-saved-enter {
+  flex: 0 0 auto;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 79, 115, .42);
+  background: rgba(255, 79, 115, .16);
+  font: inherit;
+  font-size: .74rem;
+  font-weight: 650;
+}
+.main-profile-saved-enter:active { transform: scale(.96); }
+/* The corner menu (⋮, JoinedPostChrome) sits over the head's right end; the head stops short of it, so the time
+   it holds is no longer hidden under the button. */
+.main-profile-saved-native-card .main-profile-saved-strip-head {
+  right: 52px;
+}

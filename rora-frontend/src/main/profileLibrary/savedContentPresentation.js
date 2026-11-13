@@ -146,6 +146,19 @@ export function getSavedDestination(item = {}, packet = {}) {
   return `/verse/${encodeURIComponent(slug)}${surface ? `/${encodeURIComponent(surface)}` : ""}${query}`;
 }
 
+/**
+ * Release 2.2.18 (owner item 5): the counts a saved post shows, as the snapshot taken when it was saved holds them
+ * (`mediaSnapshot.packet.payload.stats`). Shown as they are; never a guess.
+ */
+export function getSavedStats(packet = {}) {
+  const stats = packet?.payload?.stats || {};
+  const count = (value) => {
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 ? Math.floor(number) : 0;
+  };
+  return { likeCount: count(stats.likeCount), commentCount: count(stats.commentCount), shareCount: count(stats.shareCount) };
+}
+
 export function getSavedInteractionEndpoints(packet = {}, item = {}) {
   const contentId = packet?.content?.contentId || item?.contentId || null;
   const commentAction = getSavedPacketAction(packet, "comment");

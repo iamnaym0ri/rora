@@ -65,7 +65,8 @@ test("7: the profile no longer swallows a failed Message tap and shows Main's pu
   assert.match(profile, /className=\{`av-phone-pull-indicator\$\{pullSpinning \? " is-refreshing" : ""\}`\}/);
   assert.doesNotMatch(profile, /Refreshing profile…' : ''/);
   const css = src("../verses/aestheticPhone/verse-aesthetic-phone.css");
-  assert.match(css, /\.av-phone-pull-indicator \{[^}]*border-radius: 50%;[^}]*background: #000;[^}]*border: 1px solid #444;/s);
+  // 2.2.18 item 8: Main's spinner is now a 40px glass disc with a thin white edge, and this copy matches it.
+  assert.match(css, /\.av-phone-pull-indicator \{[^}]*width: 40px;[^}]*border-radius: 50%;[^}]*background: transparent;[^}]*border: 1px solid rgba\(255, 255, 255, \.7\);/s);
 });
 
 // ── Item 11: profile editor ─────────────────────────────────────────────────

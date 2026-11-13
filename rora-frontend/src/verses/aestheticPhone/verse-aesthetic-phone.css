@@ -8555,21 +8555,26 @@
 /* Pull to refresh on a profile: Rora Main's spinner (main.css
    .main-profile-pull-indicator), the content moves and the spinner sits in the
    gap. The profile's children move rather than the profile itself, so the
-   spinner is never clipped by the other-profile layer's own scroll box. */
+   spinner is never clipped by the other-profile layer's own scroll box.
+   Release 2.2.18 (owner item 8): the same 40px glass disc as Rora Main, its
+   centre where the 32px disc's was (top stays, the lift is half the disc). */
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator {
   position: absolute;
   z-index: 4;
   top: -16px;
-  left: calc(50% - 16px);
-  width: 32px;
-  height: 32px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #000;
-  border: 1px solid #444;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, .7);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
   opacity: var(--profile-pull-opacity, 0);
-  transform: translateY(calc(var(--profile-pull, 0px) / 2 - 16px));
+  transform: translateY(calc(var(--profile-pull, 0px) / 2 - 20px));
   pointer-events: none;
   transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1), opacity 160ms ease;
 }
@@ -8577,14 +8582,18 @@
   top: calc(var(--av-topbar-h) + var(--av-safe-top) + 7px);
 }
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator span {
-  width: 14px;
-  height: 14px;
-  border: 2px solid #555;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, .28);
   border-top-color: #fff;
   border-radius: 50%;
 }
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator.is-refreshing span {
   animation: av-phone-pull-spin 700ms linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator.is-refreshing span { animation: none; }
 }
 @keyframes av-phone-pull-spin { to { transform: rotate(360deg); } }
 

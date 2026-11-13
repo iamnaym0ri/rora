@@ -42,6 +42,7 @@ import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import { announceFirstStepProgress, requestFirstStepHint } from "../tutorial/tutorialEvents.js";
 import axios from "../../axios.jsx";
+import { createDefaultSwitch, sendDefaultVerse } from "../utils/defaultVerse.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import { UsernameWithBadge, resolveBackerBadgeState } from "../../components/BackerBadge.jsx";
 import { CrownI } from "../../assets/svg.jsx";
@@ -2745,24 +2746,36 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     }
   }, [cockpit, payloadFor, slotDraft, slotEditOptions, syncPoll]);
 
-  const setDefault = useCallback(async () => {
+  // Release 2.2.18 (owner item 10): "Set as default" is now an inset switch on the same row. On: this Verse is the
+  // default; off: no default at all. It moves at once and returns, with the reason in place, if the server refuses
+  // (utils/defaultVerse.js). The DELETE that clears the default is the server's half of the item.
+  const [defaultSwitch, setDefaultSwitch] = useState({ key: "", wanted: null, pending: false, error: "" });
+  const defaultSwitchRef = useRef(null);
+  const selectedDefaultKey = selectedSubaccount ? String(selectedSubaccount.id ?? `${selectedSubaccount.verseKey}:${selectedSubaccount.verseId}`) : "";
+  const selectedServerDefault = !!selectedSubaccount && (selectedSubaccount.isDefault === true || selectedSubaccount.is_default === true);
+  const shownDefault = defaultSwitch.key === selectedDefaultKey && defaultSwitch.wanted !== null ? defaultSwitch.wanted : selectedServerDefault;
+  const defaultSwitchError = defaultSwitch.key === selectedDefaultKey ? defaultSwitch.error : "";
+  const toggleDefault = useCallback(() => {
     const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
-    if (!verseType) return;
+    if (!verseType || !selectedDefaultKey) return;
     const verseId = normalizeVerseId(selectedSubaccount?.verseId);
-    try {
-      await axios.post("/rora/main/verses/subaccounts/default", {
-        verseType,
-        verseId: verseId || undefined,
-      });
-      toast.success("Default subaccount updated.");
-      await syncPoll();
-      if (typeof refreshVersePriorityContext === "function") {
-        await refreshVersePriorityContext();
-      }
-    } catch {
-      toast.error("Failed to set default.");
+    const key = selectedDefaultKey;
+    if (defaultSwitchRef.current?.key !== key) {
+      defaultSwitchRef.current = { key, control: createDefaultSwitch({
+        send: (on) => sendDefaultVerse(axios, on, { verseType, verseId }),
+        afterSuccess: async (on) => {
+          toast.success(on ? "Default Verse set." : "No default Verse now.");
+          // The switch keeps the answer until the subaccounts carry it, so it never flickers back.
+          try {
+            await syncPoll();
+            if (typeof refreshVersePriorityContext === "function") await refreshVersePriorityContext();
+          } catch { /* the next poll brings it */ }
+        },
+        publish: (next) => setDefaultSwitch({ key, ...next }),
+      }) };
     }
-  }, [syncPoll, refreshVersePriorityContext, selectedSubaccount?.verseId, selectedSubaccount?.verseKey]);
+    void defaultSwitchRef.current.control.toggle(shownDefault, selectedServerDefault);
+  }, [refreshVersePriorityContext, selectedDefaultKey, selectedServerDefault, selectedSubaccount?.verseId, selectedSubaccount?.verseKey, shownDefault, syncPoll]);
 
   const togglePin = useCallback(async () => {
     const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
@@ -3421,12 +3434,13 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
             : "Verse unmuted. New Verse notifications are active again.";
           break;
         case "set-default":
-          await axios.post("/rora/main/verses/subaccounts/default", {
+          // Release 2.2.18 (owner item 10): offered on the default Verse too, the same control clears it.
+          await sendDefaultVerse(axios, !selectedIsDefault, {
             verseType: normalizeVerseKey(selectedSubaccount?.verseKey),
             verseId,
           });
           refreshPriority = true;
-          successMessage = "Default subaccount updated.";
+          successMessage = selectedIsDefault ? "No default Verse now." : "Default subaccount updated.";
           break;
         case "pin":
         case "unpin":
@@ -3517,7 +3531,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     } finally {
       setBusyControl("");
     }
-  }, [enterVerse, refreshVersePriorityContext, selectedSubaccount, syncPoll]);
+  }, [enterVerse, refreshVersePriorityContext, selectedIsDefault, selectedSubaccount, syncPoll]);
 
   // Minting the link is what "Invite someone to a Verse" watches for; once the
   // sheet closes, the first-steps list ticks (and celebrates) straight away.
@@ -3954,7 +3968,17 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     const phoneSubaccountActions = selectedSubaccount ? [
       { key: "open", label: "Open panel", variant: "primary", onClick: () => openPhonePanel(selectedSubaccount) },
       { key: "enter", label: "Enter verse", onClick: () => enterVerse(selectedSubaccount) },
-      { key: "default", label: selectedIsDefault ? "Already default" : "Set as default", disabled: selectedIsDefault, onClick: setDefault },
+      { key: "default", closeOnSelect: false, onClick: toggleDefault,
+        label: <span className="main-overview-default-switch-row">
+          <span className="main-overview-default-switch-copy">
+            {/* The row is the button; its name carries the switch's state. */}
+            <span>Default Verse<span className="main-overview-default-switch-state">{shownDefault ? ", on" : ", off"}</span></span>
+            {defaultSwitchError ? <small role="alert">{defaultSwitchError}</small> : null}
+          </span>
+          <span className={`main-overview-default-switch${shownDefault ? " is-on" : ""}`} aria-hidden="true">
+            <span className="main-overview-default-switch-thumb" />
+          </span>
+        </span> },
       { key: "pin", label: selectedSubaccount.isPinned ? "Unpin subaccount" : "Pin subaccount", onClick: togglePin },
       ...(canDeactivatePersona(selectedSubaccount) ? [{ key: "deactivate", label: "Deactivate", variant: "destructive", onClick: () => { setDeactivateError(''); setDeactivatePrompt(true); } }] : []),
       ...(isDormantPersona(selectedSubaccount) ? [{ key: 'reactivate', label: 'Reactivate', onClick: () => { openPhonePanel(selectedSubaccount); void runMembershipControl({ key: 'reactivate' }, selectedPayload); } }] : []),

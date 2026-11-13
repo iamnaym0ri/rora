@@ -7,6 +7,7 @@ import { restoreElementScroll } from '../../platform/restoreElementScroll.js';
 import { verseDisplayName, verseDescription, verseDisplayPacket, NO_VERSE_DESCRIPTION } from '../utils/verseDisplay.js';
 import { likeVerseEngagement } from '../engagement/useVerseEngagement.js';
 import VerseEngagementActions from '../engagement/VerseEngagementActions.jsx';
+import VerseCardTapArea from '../engagement/VerseCardTapArea.jsx';
 import useBackgroundRefresh from '../../components/discussion/useBackgroundRefresh.js';
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
@@ -1423,11 +1424,18 @@ export default function VersesSection({ versePriorityContext = null }) {
 
     const verseId = positiveVerseId(verse);
     if (verseId) {
+      // Release 2.2.18 (owner item 21): the heart moves at once; the shared engagement store sends one request at a
+      // time and settles it, and a refusal puts the heart back.
+      const wanted = !likesSet.has(stateKey);
+      setLikesSet(current => updateRecommendationLikeSet(current, verse, wanted));
       try {
-        const outcome = await likeVerseEngagement(user?.id, verseId);
+        const outcome = await likeVerseEngagement(user?.id, verseId, { want: wanted });
         if (outcome?.item) setLikesSet(current => updateRecommendationLikeSet(current, verse, outcome.item.stats?.viewerLiked === true));
         if (outcome?.result === 'checked') confirmRora('Like status checked');
-      } catch (error) { toast.error(error.message); }
+      } catch (error) {
+        setLikesSet(current => updateRecommendationLikeSet(current, verse, !wanted));
+        toast.error(error.message);
+      }
       return;
     }
     const previousLiked = likesSet.has(stateKey);
@@ -2066,8 +2074,9 @@ export default function VersesSection({ versePriorityContext = null }) {
       <article key={`${descriptor.kind}-${descriptor.identityKey || descriptor.verseId || descriptor.verseKey}`}
         data-verse-id={descriptor.verseId || undefined} className="main-verses-mobile-card" data-tutorial-anchor="verse-card">
         <div className="main-verses-mobile-card-media" style={phoneHeroStyle(descriptor.heroImage)}>
-          <button type="button" className="main-verses-mobile-card-media-open"
-            onClick={() => { setPhoneActions(null); setPhoneDetail(descriptor); }} aria-label={`Open details for ${descriptor.title}`} />
+          {/* Release 2.2.18 (owner item 21): a double tap on the picture likes the Verse; one tap still opens it. */}
+          <VerseCardTapArea verseId={descriptor.verseId || positiveVerseId(descriptor.raw)} className="main-verses-mobile-card-media-open"
+            onOpen={() => { setPhoneActions(null); setPhoneDetail(descriptor); }} ariaLabel={`Open details for ${descriptor.title}`} />
           {renderPhoneHeroOverlays(descriptor)}
           <div className="main-verses-mobile-card-copy">
             <NativeVerseTitle as="strong" packet={verseDisplayPacket(descriptor.raw)}>{descriptor.title}</NativeVerseTitle>
@@ -2588,21 +2597,21 @@ export default function VersesSection({ versePriorityContext = null }) {
                         key={`${shelf.key}-${row.verse_id}`}
                         className={`main-verse-library-card${comingSoon ? " is-coming-soon" : ""}`}
                       >
-                        <button
-                          type="button"
+                        <VerseCardTapArea
+                          verseId={row.verse_id}
                           className="main-verse-library-cardMedia"
                           style={heroStyle}
-                          onClick={() => {
+                          onOpen={() => {
                             openVersePreview(row.slug);
                           }}
-                          aria-label={`Preview ${row.name || row.slug}`}
+                          ariaLabel={`Preview ${row.name || row.slug}`}
                         >
                           <span className="main-verse-library-cardBadgeRow">
                             <span className="main-verse-library-cardBadge">{resolveLibraryMetadataLabel(row)}</span>
                             <FoundingBadge foundingAt={foundingAtOf(row)} />
                             <span className={`main-verse-library-cardStatus${comingSoon ? " is-coming-soon" : ""}`}>{statusLabel}</span>
                           </span>
-                        </button>
+                        </VerseCardTapArea>
                         <div className="main-verse-library-cardBody">
                           <div className="main-verse-library-cardCopy">
                             <NativeVerseTitle as="strong" packet={verseDisplayPacket(row)} className={rowNativeTitleClass}>{rowNativeTitle}</NativeVerseTitle>

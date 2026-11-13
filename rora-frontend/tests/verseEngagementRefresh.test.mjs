@@ -16,7 +16,8 @@ for (const likeCount of [0, 9, null]) test(`like ACK ${likeCount} updates before
     post: async () => { posts++; return { data: { liked: true, likeCount } }; } });
   await store.read(['7']); const action = store.like(7); await tick(); const state = store.snapshot(7);
   gate.resolve(answer(item(7, { likeCount: 11, viewerLiked: true }))); await action;
-  assert.equal(state.item.stats.likeCount, likeCount ?? 3); assert.equal(state.item.stats.viewerLiked, true); assert.equal(posts, 1);
+  // 2.2.18 item 21: a tap moves the count at once (+1); an ACK without a count keeps that until the read.
+  assert.equal(state.item.stats.likeCount, likeCount ?? 4); assert.equal(state.item.stats.viewerLiked, true); assert.equal(posts, 1);
 });
 test('a read started before a like cannot roll back its ACK, even while next read is held', async () => {
   const old = deferred(), fresh = deferred(); let reads = 0;
@@ -77,10 +78,15 @@ test('unmounted like ACK cannot publish, refresh or produce an obsolete action e
   const stop = store.subscribe(7, () => {}); await tick(); const action = store.like(7); stop(); gate.resolve({ data: { liked: true, likeCount: 99 } }); await action;
   assert.equal(store.snapshot(7).item.stats.likeCount, 3); assert.equal(reads, 1); assert.equal(store.snapshot(7).busy, false);
 });
-test('uncertain action survives unmount; next like checks only, never sends again', async () => {
-  let posts = 0; const store = new VerseEngagementStore({ get: () => answer(item()), post: async () => { posts++; throw Error('lost ACK'); } });
+test('uncertain action survives unmount; next like checks first and never sends again when it had landed', async () => {
+  let posts = 0, liked = false; const store = new VerseEngagementStore({ get: () => answer(item(7, { viewerLiked: liked, likeCount: liked ? 4 : 3 })), post: async () => { posts++; liked = true; throw Error('lost ACK'); } });
   const stop = store.subscribe(7, () => {}); await tick(); await assert.rejects(store.like(7)); stop();
-  const stop2 = store.subscribe(7, () => {}); await tick(); assert.equal(await store.like(7), 'checked'); assert.equal(posts, 1); stop2();
+  const stop2 = store.subscribe(7, () => {}); await tick(); assert.equal(await store.like(7, { want: true }), 'checked'); assert.equal(posts, 1); stop2();
+});
+test('2.2.18 item 21: after a lost answer the next tap checks, then sends once when the like had not landed', async () => {
+  let posts = 0, fail = true, liked = false; const store = new VerseEngagementStore({ get: () => answer(item(7, { viewerLiked: liked, likeCount: liked ? 4 : 3 })), post: async () => { posts++; if (fail) throw Error('lost ACK'); liked = true; return { data: { liked: true, likeCount: 4 } }; } });
+  await store.read(['7']); await assert.rejects(store.like(7)); fail = false;
+  assert.equal(await store.like(7), 'updated'); assert.equal(posts, 2); assert.equal(store.snapshot(7).item.stats.viewerLiked, true);
 });
 test('failed uncertainty check keeps uncertainty and never retries write', async () => {
   let failRead = false, posts = 0; const store = new VerseEngagementStore({ get: () => { if (failRead) throw Error('offline'); return answer(item()); }, post: () => { posts++; throw Error('lost'); } });
@@ -127,7 +133,42 @@ test('remount during an unresolved toggle cannot start a second toggle or an ear
   let posts = 0, liked = false; const gate = deferred();
   const store = new VerseEngagementStore({ get: () => answer(item(7, { viewerLiked: liked, likeCount: liked ? 4 : 3 })), post: () => { posts++; return gate.promise; } });
   const stop = store.subscribe(7, () => {}); await tick(); const action = store.like(7); stop();
-  const stop2 = store.subscribe(7, () => {}); await tick(); await store.like(7); assert.equal(posts, 1); assert.equal(store.snapshot(7).busy, true);
-  liked = true; gate.resolve({ data: { liked: true, likeCount: 4 } }); await action; await tick(); await store.reading;
+  const stop2 = store.subscribe(7, () => {}); await tick(); const waiting = store.like(7); assert.equal(posts, 1);
+  liked = true; gate.resolve({ data: { liked: true, likeCount: 4 } }); await action; await waiting; await tick(); await store.reading;
   assert.equal(store.snapshot(7).busy, false); assert.equal(store.snapshot(7).item.stats.likeCount, 4); assert.equal(posts, 1); stop2();
+});
+
+// Release 2.2.18 (owner item 21): Instagram's heart on Verse cards.
+test('2.2.18 item 21: the heart and count change at once, before the server answers; the button is never busy', async () => {
+  const gate = deferred(); const store = new VerseEngagementStore({ get: () => answer(item()), post: () => gate.promise });
+  await store.read(['7']); const action = store.like(7);
+  assert.equal(store.snapshot(7).item.stats.viewerLiked, true); assert.equal(store.snapshot(7).item.stats.likeCount, 4); assert.equal(store.snapshot(7).busy, false);
+  assert.equal(store.snapshot(7).pop, 1);
+  gate.resolve({ data: { liked: true, likeCount: 4 } }); assert.equal(await action, 'updated');
+});
+test('2.2.18 item 21: a refused like rolls the heart and count back to the server\'s last answer', async () => {
+  const store = new VerseEngagementStore({ get: () => answer(item()), post: async () => { throw { response: { status: 429 } }; } });
+  await store.read(['7']); const action = store.like(7); assert.equal(store.snapshot(7).item.stats.viewerLiked, true);
+  await assert.rejects(action, /Tap again to check/);
+  assert.equal(store.snapshot(7).item.stats.viewerLiked, false); assert.equal(store.snapshot(7).item.stats.likeCount, 3); assert.equal(store.uncertain.has('7'), false);
+});
+test('2.2.18 item 21: a double tap only ever likes; on a liked Verse it sends nothing and still pops the heart', async () => {
+  let posts = 0; const store = new VerseEngagementStore({ get: () => answer(item(7, { viewerLiked: true, likeCount: 4 })), post: async () => { posts++; return { data: { liked: false, likeCount: 3 } }; } });
+  await store.read(['7']); assert.equal(await store.like(7, { want: true }), 'unchanged'); assert.equal(await store.like(7, { want: true }), 'unchanged');
+  assert.equal(posts, 0); assert.equal(store.snapshot(7).item.stats.viewerLiked, true); assert.equal(store.snapshot(7).pop, 2);
+});
+test('2.2.18 item 21: tapping back before the first answer sends the second toggle once, and the card ends as wanted', async () => {
+  let posts = 0, liked = false; const gate = deferred();
+  const store = new VerseEngagementStore({ get: () => answer(item(7, { viewerLiked: liked, likeCount: liked ? 4 : 3 })),
+    post: async () => { posts++; if (posts === 1) await gate.promise; liked = !liked; return { data: { liked, likeCount: liked ? 4 : 3 } }; } });
+  await store.read(['7']); const action = store.like(7); store.like(7); store.like(7);
+  assert.equal(store.snapshot(7).item.stats.viewerLiked, true); gate.resolve(); await action;
+  assert.equal(posts, 1); assert.equal(store.snapshot(7).item.stats.viewerLiked, true); assert.equal(store.snapshot(7).item.stats.likeCount, 4);
+});
+test('2.2.18 item 21: a read arriving mid-like never flips the heart back while the person is still liking', async () => {
+  const gate = deferred(); let liked = false;
+  const store = new VerseEngagementStore({ get: () => answer(item(7, { viewerLiked: liked, likeCount: liked ? 4 : 3 })), post: async () => { await gate.promise; liked = true; return { data: { liked: true, likeCount: 4 } }; } });
+  await store.read(['7']); const action = store.like(7); await store.read(['7'], { quiet: true });
+  assert.equal(store.snapshot(7).item.stats.viewerLiked, true); assert.equal(store.snapshot(7).item.stats.likeCount, 4);
+  gate.resolve(); await action; assert.equal(store.snapshot(7).item.stats.viewerLiked, true);
 });

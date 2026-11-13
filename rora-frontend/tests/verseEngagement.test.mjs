@@ -24,11 +24,16 @@ test('one like flight, authoritative counts, uncertain toggle is checked without
   assert.equal(await store.like(7), 'checked');
   assert.equal(posts, 1); assert.equal(store.snapshot(7).item.stats.likeCount, 4);
 });
-test('in-flight duplication is suppressed and vanished/private cards discard stale permissions', async () => {
-  let release, available = true, posts = 0;
-  const store = new VerseEngagementStore({ get: async () => ({ data: { items: available ? [item(8)] : [] } }), post: async () => { posts++; await new Promise(resolve => release = resolve); } });
-  await store.read(['8']); const first = store.like(8); await store.like(8); assert.equal(posts, 1);
+// Release 2.2.18 (owner item 21): a second tap while the first is in flight is the person changing their mind (the
+// Aesthetic heart's rule), no longer a duplicate to drop: one more request follows, never a third.
+test('a second tap in flight is a change of mind (one more request); vanished/private cards discard stale permissions', async () => {
+  let release, available = true, posts = 0, liked = false;
+  const store = new VerseEngagementStore({ get: async () => ({ data: { items: available ? [{ ...item(8), stats: { likeCount: liked ? 4 : 3, viewerLiked: liked } }] : [] } }),
+    post: async () => { posts++; if (posts === 1) await new Promise(resolve => release = resolve); liked = !liked; return { data: { liked, likeCount: liked ? 4 : 3 } }; } });
+  await store.read(['8']); const first = store.like(8); const second = store.like(8);
+  assert.equal(first, second); assert.equal(store.snapshot(8).item.stats.viewerLiked, false); assert.equal(store.snapshot(8).item.stats.likeCount, 3);
   available = false; release(); await first;
+  assert.equal(posts, 2);
   assert.equal(store.snapshot(8).item, null); assert.match(store.snapshot(8).error, /no longer available/);
 });
 test('disposed account never accepts late data', async () => {

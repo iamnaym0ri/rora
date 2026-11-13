@@ -38,3 +38,12 @@ button.v-chat-attachment.is-image { padding: 0; min-width: 48px; min-height: 48p
 @keyframes rora-post-gallery-in-prev { from { opacity: .35; transform: translate3d(-40px, 0, 0); } to { opacity: 1; transform: none; } }
 @media (hover: none) and (pointer: coarse) { .rora-post-gallery-nav { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rora-post-gallery-slide[data-direction] { animation: none; } }
+
+/* 2.2.18 item 9 (owner): a swipe down on a picture at rest size closes the full view (useShowcaseFullZoom.js). While
+   the finger is down the black fades with the pull and the other controls step aside; every full view is a
+   <dialog> (this viewer, the post gallery, Showcase's full work), so these rules key on the dialog. */
+@property --rora-viewer-fade { syntax: '<number>'; inherits: true; initial-value: 1; }
+dialog[data-pull-dismiss] { background: rgb(5 5 5 / var(--rora-viewer-fade, 1)); }
+dialog[data-pull-dismiss]::backdrop { background: transparent; }
+dialog[data-pull-settling] { transition: --rora-viewer-fade 200ms ease; }
+dialog[data-pull-dismiss] > :not([data-pull-stage]) { opacity: 0; transition: opacity 120ms ease; }
