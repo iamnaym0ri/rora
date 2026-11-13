@@ -37842,6 +37842,9 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-share-external-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; }
 .main-share-external-row button { display: flex; align-items: center; flex-direction: column; gap: 7px; border: 0; background: transparent; padding: 4px 0; color: #eee; font-size: 10px; white-space: nowrap; min-width: 0; }
 .main-share-external-icon { display: grid; place-items: center; width: min(42px, 100%); aspect-ratio: 1; border: 1px solid #444; border-radius: 50%; background: #000; font-size: 23px; }
+/* 2.2.17 item 4: every mark sits in the same 26px box, centred on the circle. */
+.main-share-external-glyph { display: grid; place-items: center; width: 26px; height: 26px; line-height: 0; }
+.main-share-external-mark { display: block; }
 .main-share-external-row button:disabled { opacity: .45; }
 .main-share-send-island { display: flex; justify-content: center; padding: 16px 0 4px; }
 .main-share-send-island button { border: 1px solid #444; border-radius: 24px; background: #161616; color: #fff; min-width: 112px; padding: 10px 24px; }
