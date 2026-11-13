@@ -131,6 +131,7 @@ import { announceMessagesRead } from "./useMessagesUnread.js";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { DEFAULT_PFP_URL } from "../utils/profileDefaults.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import { usePersonaHeartbeat } from "../../platform/personaPresence.js";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -591,6 +592,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const workDiscussionReader = useRef(null);
   const [activeMode, setActiveMode] = useState(lookIntoReturnMemory ? "lookInto" : "main");
   const draftScope = activeMode === 'main' ? `message:main:${selectedThreadId || 'none'}` : `message:lookInto:${lookIntoThread?.verseKey || ''}:${lookIntoThread?.threadId || ''}`;
+  // Release 2.2.18 (owner item 20): reading a Verse conversation through Look Into is being in that Verse for the
+  // person on the other side, who can't tell the two apart; your persona there shows as active meanwhile.
+  usePersonaHeartbeat({
+    verseType: activeMode === "lookInto" && lookIntoThread?.threadId ? (lookIntoThread?.verseKey || null) : null,
+    verseId: lookIntoThread?.verseId ?? null,
+  });
   const [savedDraft, setSavedDraft, draftRecovery] = useDurableDraft(draftScope, { text: '', reply: null, files: [], selection: 0 },
     { isEmpty: activeMode === 'lookInto' ? isEmptyMessageDraft : undefined });
   const composerText = savedDraft.text || '';

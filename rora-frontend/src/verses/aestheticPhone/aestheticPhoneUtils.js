@@ -5,7 +5,7 @@ import {
   getPacketPostText,
   getPacketSubaccountId,
 } from "../../main/contracts/contentPacket.js";
-import { isTrackerActivity, trackerActivityCopy } from "../aestheticTrackerDisplay.js";
+import { isTrackerActivity, trackerActivityCopy, trackerActivityIntent } from "../aestheticTrackerDisplay.js";
 
 export const API_BASE = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL || "";
 
@@ -363,5 +363,48 @@ export function activityCopy(item) {
   if (type.includes("follow_request")) return { title: `${actorName} requested to follow you`, body: "Review the request" };
   if (type.includes("follow")) return { title: `${actorName} followed you`, body: asText(actor?.username ? `@${actor.username}` : "Open profile") };
   if (type.includes("mention")) return { title: `${actorName} mentioned you`, body: asText(payload?.preview || "Tap to open") };
+  // Release 2.2.18 (owner item 17): a Verse DM's row read "liked your post" (the fallback below).
+  if (type === "dm_message" || type.startsWith("dm_")) return { title: `${actorName} sent you a message`, body: asText(payload?.messagePreview || payload?.preview || "Tap to read") };
   return { title: `${actorName} liked your post`, body: asText(actor?.username ? `@${actor.username}` : "Tap to see the post") };
+}
+
+/**
+ * Release 2.2.18 (owner item 17): opens what an activity item is about, the same way from the Activity list and from
+ * the notice island. A tracker update opens the member's own tracker (never an intent carried in the item); a DM opens
+ * its chat; a post opens the post; a board opens the board; a person opens their profile.
+ */
+export function openActivityTarget(item, { emitIntent, verseType, verseId = null, onOpenBoardsDetail, from = "AestheticPhoneActivity" } = {}) {
+  if (!item || typeof emitIntent !== "function") return false;
+  if (isTrackerActivity(item)) {
+    emitIntent(trackerActivityIntent({ verseType, verseId }));
+    return true;
+  }
+  const type = asText(item?.activity_type || item?.type).toLowerCase();
+  const payload = item?.payload || {};
+  if (type === "dm_message" || type.startsWith("dm_")) {
+    const threadId = asText(payload?.threadId || payload?.intent?.payload?.threadId || item?.object_id);
+    if (threadId) {
+      emitIntent({ type: "OPEN_DM_THREAD", from, payload: { threadId, label: asText(payload?.intent?.payload?.label) || "Message", verseType, verseId } });
+      return true;
+    }
+  }
+  const target = normalizeActivityTarget(item);
+  if (target.postId && !type.includes("follow")) {
+    emitIntent({ type: "OPEN_POST_FOCUS", from, payload: { postId: target.postId, verseType }, meta: { source: "phone_activity" } });
+    return true;
+  }
+  if (target.boardId && typeof onOpenBoardsDetail === "function") {
+    onOpenBoardsDetail(target.boardId, { readOnly: true });
+    return true;
+  }
+  if (target.subAccId) {
+    emitIntent({ type: "OPEN_USER_OVERLAY", from, payload: { subAccId: target.subAccId, verseType } });
+    return true;
+  }
+  const intent = payload?.intent;
+  if (intent?.type) {
+    emitIntent(intent);
+    return true;
+  }
+  return false;
 }

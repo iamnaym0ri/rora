@@ -25,7 +25,8 @@ import AestheticPhoneExplore from "./AestheticPhoneExplore.jsx";
 import AestheticPhoneFeed from "./AestheticPhoneFeed.jsx";
 import AestheticPhoneMessages, { AestheticPhoneMessagesDetailLayer } from "./AestheticPhoneMessages.jsx";
 import AestheticPhonePostFocus from "./AestheticPhonePostFocus.jsx";
-import AestheticPhoneProfile, { AestheticPhoneProfileLayer } from "./AestheticPhoneProfile.jsx";
+import AestheticPhoneProfile from "./AestheticPhoneProfile.jsx";
+import AestheticPhoneConnections from "./AestheticPhoneConnections.jsx";
 import AestheticPhoneSettings from "./AestheticPhoneSettings.jsx";
 import AestheticPhoneTopbar from "./AestheticPhoneTopbar.jsx";
 import AestheticPhoneTabBar from "./AestheticPhoneTabBar.jsx";
@@ -35,6 +36,11 @@ import useDismissLayer from "../../platform/useDismissLayer.js";
 import { escapeTopModal } from "../../platform/backStack.js";
 import { isAestheticRoomRoute } from "./aestheticRooms.js";
 import { setVerseReducedMotion } from "../../platform/motionPreference.js";
+import { slideAestheticBack } from "./aestheticSlideBack.js";
+import useAestheticNotices from "./useAestheticNotices.js";
+import { usePersonaHeartbeat } from "../../platform/personaPresence.js";
+import AestheticNoticeIsland from "./AestheticNoticeIsland.jsx";
+import { openActivityTarget } from "./aestheticPhoneUtils.js";
 
 const TAB_TO_PATH = {
   feed: "feed",
@@ -147,7 +153,6 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
   const runtime = useVerseRuntime();
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
   const verseId = runtime.verseId;
-  const [activityUnread, setActivityUnread] = useState(0);
   const contentRef = useRef(null);
 
   const pathTab = readTabFromPath(location.pathname);
@@ -391,21 +396,6 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
     [handleSelect]
   );
 
-  const fetchActivityUnread = useCallback(async () => {
-    try {
-      const response = await axios.get("/verses/activity/unread-count", {
-        params: { verseType, verseId },
-      });
-      setActivityUnread(Number(response.data?.unread || 0) || 0);
-    } catch {
-      setActivityUnread(0);
-    }
-  }, [verseId, verseType]);
-
-  useEffect(() => {
-    void fetchActivityUnread();
-  }, [fetchActivityUnread, routeState?.activityUnreadNonce]);
-
   const bumpActivityUnread = useCallback(() => {
     setRouteState((state) => ({
       ...(state || {}),
@@ -506,6 +496,7 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
           onOpenScreen={openYouScreen}
           onOpenActivity={handleOpenActivity}
           onOpenBoardsDetail={openBoardsDetail}
+          onOpenConnections={openConnections}
         />
       );
     }
@@ -544,7 +535,56 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
   const trackerOpen = phoneYouScreen === "tracker";
   const settingsOpen = phoneYouScreen === "settings";
   const activityOpen = renderedTab === "activity";
-  const profileStackOpen = Boolean(routeState?.phoneProfileStack?.subAccId || routeState?.phoneProfileStack?.id);
+  // Release 2.2.18 (owner item 19): someone's profile and a followers / following list open as a stack of pages, so
+  // a profile opened from a list returns to the list, and that profile's own lists open above it, Instagram-style.
+  // A profile still opens through OPEN_USER_OVERLAY (verseNav sets routeState.phoneProfileStack); each new one is put
+  // on top. Back, the page's arrow and the edge swipe take one page off. When verseNav clears the profile (opening a
+  // chat or a post, changing tab) the stack goes with it, as before.
+  const [pageStack, setPageStack] = useState([]);
+  const stackProfile = routeState?.phoneProfileStack || null;
+  const stackProfileId = stackProfile?.subAccId || stackProfile?.id || null;
+  const stackProfileKey = stackProfileId ? `profile:${stackProfileId}:${stackProfile?.openedAt || ""}` : "";
+  useEffect(() => {
+    if (!stackProfileKey) {
+      setPageStack((pages) => (pages.length ? [] : pages));
+      return;
+    }
+    setPageStack((pages) => (pages.some((page) => page.key === stackProfileKey) ? pages : [
+      ...pages,
+      { kind: "profile", key: stackProfileKey, subAccId: stackProfileId, tab: stackProfile?.tab || "posts" },
+    ]));
+  // The key carries the profile and when it was opened.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stackProfileKey]);
+  const profileStackOpen = pageStack.length > 0;
+
+  // Release 2.2.18 (owner item 17): the bell, the Messages badge and the notice island stay live while you are in the
+  // Verse (useAestheticNotices.js).
+  const notices = useAestheticNotices({
+    verseType,
+    verseId,
+    activeThreadId: routeState?.activeDmThreadId || null,
+    viewingActivity: activityOpen,
+    refreshNonce: Number(routeState?.activityUnreadNonce || 0),
+  });
+  const { activityUnread, dmUnread, refresh: refreshNotices, dismiss: dismissNotice } = notices;
+  // Release 2.2.18 (owner item 20): while you are in the Verse, your persona is active (idle after five quiet
+  // minutes), so the people you message see it (platform/personaPresence.js).
+  usePersonaHeartbeat({ verseType, verseId });
+  const openNotice = useCallback((shown) => {
+    dismissNotice();
+    if (!shown) return;
+    if (shown.kind === "dm") {
+      emitIntent({ type: "OPEN_DM_THREAD", from: "AestheticNoticeIsland", payload: { threadId: shown.threadId, label: shown.name, verseType, verseId } });
+      return;
+    }
+    if (shown.item?.id) {
+      void axios.post("/verses/activity/read", { verseType, verseId, ids: [shown.item.id] })
+        .then(() => refreshNotices())
+        .catch(() => {});
+    }
+    openActivityTarget(shown.item, { emitIntent, verseType, verseId, onOpenBoardsDetail: openBoardsDetail, from: "AestheticNoticeIsland" });
+  }, [dismissNotice, emitIntent, openBoardsDetail, refreshNotices, verseId, verseType]);
   const phase6FullRouteOpen =
     boardsOpen || trackerOpen || settingsOpen || activityOpen || profileStackOpen;
 
@@ -562,12 +602,34 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
   // with somewhere to go back to. It had no place on the native back stack, so the edge swipe never started there,
   // and Android Back went one history step, which from Activity (opened like a tab, replacing its entry) landed on
   // the feed. Back and the edge swipe now do exactly what the page's own back arrow does.
+  const popPage = useCallback(() => {
+    if (pageStack.length <= 1) {
+      setPageStack([]);
+      if (routeState?.phoneProfileStack) closeProfileStack();
+      return;
+    }
+    setPageStack((pages) => pages.slice(0, -1));
+  }, [closeProfileStack, pageStack.length, routeState?.phoneProfileStack]);
+  const openConnections = useCallback((subAccId, tab = "followers", title = "") => {
+    if (!subAccId) return;
+    setPageStack((pages) => [...pages, { kind: "connections", key: `connections:${subAccId}:${tab}:${Date.now()}`, subAccId, tab, title }]);
+  }, []);
+  const openProfileFromList = useCallback((subAccId) => {
+    if (!subAccId) return;
+    emitIntent({ type: "OPEN_USER_OVERLAY", from: "AestheticPhoneConnections", payload: { subAccId, verseType: verseName } });
+  }, [emitIntent, verseName]);
+
   const closeFullRoute = useCallback(() => {
-    if (profileStackOpen) closeProfileStack();
+    if (profileStackOpen) popPage();
     else if (activityOpen) closeActivity();
     else closeYouScreen();
-  }, [activityOpen, closeActivity, closeProfileStack, closeYouScreen, profileStackOpen]);
-  useDismissLayer(phase6FullRouteOpen && !postFocusOpen && !composerOpen && !messagesDetailOpen, closeFullRoute);
+  }, [activityOpen, closeActivity, closeYouScreen, popPage, profileStackOpen]);
+  // Release 2.2.18 (owner item 13): Back and each page's back arrow slide the page away as a finished swipe does.
+  const slideCloseFullRoute = useCallback(() => slideAestheticBack(closeFullRoute, contentRef.current), [closeFullRoute]);
+  const slideCloseActivity = useCallback(() => slideAestheticBack(closeActivity, contentRef.current), [closeActivity]);
+  const slideClosePage = useCallback(() => slideAestheticBack(popPage, contentRef.current), [popPage]);
+  const slideCloseYouScreen = useCallback(() => slideAestheticBack(closeYouScreen, contentRef.current), [closeYouScreen]);
+  useDismissLayer(phase6FullRouteOpen && !postFocusOpen && !composerOpen && !messagesDetailOpen, slideCloseFullRoute);
 
   return (
     <div
@@ -613,7 +675,7 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
 
       {activityOpen ? (
         <AestheticPhoneActivity
-          onClose={closeActivity}
+          onClose={slideCloseActivity}
           onOpenBoardsDetail={openBoardsDetail}
           onUnreadChanged={bumpActivityUnread}
         />
@@ -628,27 +690,50 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
         />
       ) : null}
 
-      {profileStackOpen ? (
-        <AestheticPhoneProfileLayer
-          onClose={closeProfileStack}
-          onOpenBoardsDetail={openBoardsDetail}
-        />
-      ) : null}
+      {pageStack.map((page, index) => {
+        const top = index === pageStack.length - 1;
+        const under = top ? {} : { inert: true, "aria-hidden": "true" };
+        if (page.kind === "connections") {
+          return (
+            <div key={page.key} className="av-phone-pageStack" data-role="phone-page-connections" {...under}>
+              <AestheticPhoneConnections
+                subAccId={page.subAccId}
+                initialTab={page.tab}
+                title={page.title}
+                onClose={slideClosePage}
+                onOpenProfile={openProfileFromList}
+              />
+            </div>
+          );
+        }
+        return (
+          <div key={page.key} className="av-phone-fullroute av-phone-fullroute--profile" data-role="phone-profile-fullroute" {...under}>
+            <AestheticPhoneProfile
+              subAccId={page.subAccId}
+              mode="other"
+              initialTab={page.tab}
+              onClose={slideClosePage}
+              onOpenBoardsDetail={openBoardsDetail}
+              onOpenConnections={openConnections}
+            />
+          </div>
+        );
+      })}
 
       {boardsOpen ? (
         <AestheticPhoneBoards
-          onClose={closeYouScreen}
+          onClose={slideCloseYouScreen}
           initialBoardId={routeState?.phoneBoardDetailId || null}
           readOnly={routeState?.phoneBoardReadOnly === true}
           ownerSubAccId={routeState?.phoneBoardOwnerSubAccId || null}
         />
       ) : null}
 
-      {trackerOpen ? <AestheticPhoneTracker onClose={closeYouScreen} /> : null}
+      {trackerOpen ? <AestheticPhoneTracker onClose={slideCloseYouScreen} /> : null}
 
       {settingsOpen ? (
         <AestheticPhoneSettings
-          onClose={closeYouScreen}
+          onClose={slideCloseYouScreen}
           initialSection={routeState?.phoneSettingsSection || "identity"}
         />
       ) : null}
@@ -665,6 +750,13 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
         activeTab={renderedTab}
         onSelect={handleSelect}
         hidden={tabBarHidden}
+        badges={{ messages: dmUnread }}
+      />
+
+      <AestheticNoticeIsland
+        notice={composerOpen ? null : notices.notice}
+        onOpen={openNotice}
+        onDismiss={dismissNotice}
       />
     </div>
   );

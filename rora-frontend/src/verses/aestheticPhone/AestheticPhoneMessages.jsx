@@ -66,6 +66,7 @@ import useRoomFailureRemoval from '../../platform/useRoomFailureRemoval.jsx';
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 import { useDismissLayer } from "../../platform/useDismissLayer.js";
+import { slideAestheticBack } from "./aestheticSlideBack.js";
 import useHeldText from "../../platform/useHeldText.js";
 import { verseHeldScope, verseHeldItems, verseHeldReceipt } from "../../platform/verseHeldMessages.js";
 import { useDurableFields } from "../../platform/useDurableFields.js";
@@ -2494,12 +2495,22 @@ export function AestheticPhoneMessagesDetailLayer({ verseName }) {
   useEffect(() => {
     if (isDmDetailOpen) void refreshThreads();
   }, [isDmDetailOpen, refreshThreads]);
+  // Release 2.2.18 (owner item 20): the other person's Active / Idle / "Active 5m ago" stays current while the
+  // chat is open (the thread list carries each member's presence).
+  useEffect(() => {
+    if (!isDmDetailOpen) return undefined;
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") void refreshThreads();
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [isDmDetailOpen, refreshThreads]);
 
+  // Release 2.2.18 (owner items 13 and 18): leaving a chat slides it away as a finished swipe does.
   const handleBackFromRoom = useCallback(() => {
-    emitIntent({ type: "LEAVE_CHAT_ROOM", from: "AestheticPhoneMessagesDetailLayer", payload: {} });
+    slideAestheticBack(() => emitIntent({ type: "LEAVE_CHAT_ROOM", from: "AestheticPhoneMessagesDetailLayer", payload: {} }));
   }, [emitIntent]);
   const handleBackFromDm = useCallback(() => {
-    emitIntent({ type: "LEAVE_DM_THREAD", from: "AestheticPhoneMessagesDetailLayer", payload: {} });
+    slideAestheticBack(() => emitIntent({ type: "LEAVE_DM_THREAD", from: "AestheticPhoneMessagesDetailLayer", payload: {} }));
   }, [emitIntent]);
 
   // Both chat send endpoints already accept multipart with `attachments`

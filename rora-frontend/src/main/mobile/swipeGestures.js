@@ -24,8 +24,11 @@ import { prefersReducedMotion } from "../../platform/motionPreference.js";
 const OPEN_OVERLAY = '[aria-modal="true"], .main-mobile-sheet-layer, .main-mobile-drawer-layer, .rora-device-overlay';
 const SELF_SWIPING = 'input, textarea, select, [contenteditable="true"], [data-swipe-ignore], .main-mobile-sheet';
 
-export function overlayOpen() {
-  return [...document.querySelectorAll(OPEN_OVERLAY)].some((node) => node.getClientRects().length > 0);
+// Release 2.2.18 (owner item 16): `page` is the page being swiped. A page that is itself a dialog (the Aesthetic
+// profile's post view) or sits inside one doesn't block its own swipe; any other overlay over it still does.
+export function overlayOpen(page = null) {
+  return [...document.querySelectorAll(OPEN_OVERLAY)].some((node) => node.getClientRects().length > 0
+    && !(page && (node === page || node.contains(page))));
 }
 
 // Whether a touch on `target` starts on something, below `boundary`, that
@@ -312,6 +315,9 @@ function awayFrom(left) {
 // profile, a Verse preview) goes back to another screen, which slides in as it
 // arrives (main.css). A pane inside a section (an open DM) uncovers its own
 // list instead, already showing.
+// True only while a finished swipe (or an animated back) is running its page's back action.
+let finishing = false;
+
 function goneBack(element, page) {
   const section = element.closest(".main-section");
   const wholeScreen = !section || section === element;
@@ -319,10 +325,19 @@ function goneBack(element, page) {
   if (!wholeScreen) markReturning(false);
   else if (!stays) markReturning();
   try {
+    finishing = true;
     page.back();
   } finally {
+    finishing = false;
     settleAfterBack(element, stays);
   }
+}
+
+// Release 2.2.18 (owner item 13): a page whose back action is reached both from its own swipe and from Android's
+// Back (through the native back stack, as the Aesthetic Verse's pages are) asks this. True means a finished swipe
+// has already slid the page off and it only closes; otherwise it plays the slide with animateSwipeBack.
+export function swipeBackFinishing() {
+  return finishing;
 }
 
 // Goes back from a page the way a finished swipe does, from its start: for
@@ -398,7 +413,7 @@ function listen() {
       // On the website the browser's own edge swipe already goes back.
       if (!isNativeTrial() && touch.clientX < 24) return false;
       if (touch.clientX > BACK_EDGE_PX) return false;
-      if (overlayOpen() || startsOnSideways(target, element, page.ignore)) return false;
+      if (overlayOpen(element) || startsOnSideways(target, element, page.ignore)) return false;
       active = { page, element, width: rect.width || window.innerWidth, left: rect.left };
       return true;
     },
