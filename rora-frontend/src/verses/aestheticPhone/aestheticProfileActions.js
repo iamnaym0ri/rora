@@ -80,7 +80,7 @@ const pendingMedia = new Map();
 const mediaKey = (owner, kind) => `${owner ?? "self"}::${kind}`;
 
 export function rememberPendingProfileMedia(owner, kind, entry) {
-  pendingMedia.set(mediaKey(owner, kind), { ...entry, at: Date.now() });
+  pendingMedia.set(mediaKey(owner, kind), { state: "checking", ...entry, at: Date.now() });
 }
 
 export function readPendingProfileMedia(owner, kind) {
@@ -100,6 +100,124 @@ export function settlePendingProfileMedia(owner, kind, liveUrl) {
 
 export function forgetPendingProfileMedia(owner, kind) {
   pendingMedia.delete(mediaKey(owner, kind));
+}
+
+// ── Pictures being checked (release 2.2.18, owner item 15: "checks are stuck") ──
+// A new picture or banner is watched until its check is decided, whether or not the editor stays open. The
+// settings read says whether the slot is still being checked (`pendingProfileMedia`, "awaiting_review" once a
+// person has to look); once it isn't, the persona says whether the picture went live, and the server's decision
+// (`profileMediaDecisions`, when it sends one) says whether it was refused. "Checking" can no longer outlive its
+// check: a slot that is no longer pending but shows no change is let go after a few looks.
+
+/** What one look found, for the entry remembered at upload. Pure, so tests can pin it. */
+export function pendingMediaOutcome({ entry, pendingView, decision, live }) {
+  if (!entry) return { outcome: "none" };
+  const state = text(pendingView?.admission?.state).toLowerCase();
+  if (state === "checking" || state === "awaiting_review") return { outcome: "pending", state };
+  const decided = text(decision?.state).toLowerCase();
+  const liveNow = text(live);
+  if (decided === "refused" || decided === "failed") return { outcome: "refused" };
+  if (liveNow && liveNow !== text(entry.liveAtUpload)) return { outcome: "released", live: liveNow };
+  if (decided === "released") return { outcome: "released", live: liveNow };
+  return { outcome: "unsettled" };
+}
+
+export const PENDING_WATCH_STEPS_MS = Object.freeze([3_000, 5_000, 8_000, 12_000]);
+export const PENDING_WATCH_EVERY_MS = 15_000;
+export const PENDING_WATCH_FOR_MS = 20 * 60_000;
+export const PENDING_UNSETTLED_LOOKS = 4;
+
+const watchers = new Map();
+const mediaListeners = new Set();
+
+/** Hear every change to a watched picture: `{ owner, kind, outcome, state? }`. Returns the unsubscribe. */
+export function subscribePendingProfileMedia(listener) {
+  if (typeof listener !== "function") return () => {};
+  mediaListeners.add(listener);
+  return () => { mediaListeners.delete(listener); };
+}
+
+function notifyMedia(detail) {
+  for (const listener of [...mediaListeners]) {
+    try { listener(detail); } catch { /* one listener must not break the others */ }
+  }
+  return mediaListeners.size;
+}
+
+/**
+ * Watch one pending picture. `get()` resolves the settings read's data, `readLive()` the persona's current URL for
+ * this kind. `onReleased(live)` runs once it is live; `onRefusedUnseen()` runs when it was refused and no editor is
+ * listening to say so in place. One watcher per picture; calling again while one runs just returns its stop.
+ */
+export function watchPendingProfileMedia({
+  owner, kind, get, readLive, onReleased, onRefusedUnseen,
+  schedule = (fn, ms) => setTimeout(fn, ms), cancel = (id) => clearTimeout(id), now = () => Date.now(),
+}) {
+  const key = mediaKey(owner, kind);
+  if (watchers.has(key)) return watchers.get(key).stop;
+  let step = 0;
+  let unsettled = 0;
+  let timer = null;
+  let stopped = false;
+  const startedAt = now();
+  const stop = () => {
+    stopped = true;
+    if (timer != null) cancel(timer);
+    timer = null;
+    if (watchers.get(key)?.stop === stop) watchers.delete(key);
+  };
+  const settle = (detail) => {
+    pendingMedia.delete(key);
+    stop();
+    return notifyMedia({ owner, kind, ...detail });
+  };
+  const next = () => {
+    if (stopped) return;
+    // Past the window it stays "Checking" quietly; opening the editor again starts a new watch.
+    if (now() - startedAt > PENDING_WATCH_FOR_MS) { stop(); return; }
+    timer = schedule(tick, PENDING_WATCH_STEPS_MS[step] ?? PENDING_WATCH_EVERY_MS);
+    step += 1;
+  };
+  const tick = async () => {
+    timer = null;
+    if (stopped) return;
+    const entry = pendingMedia.get(key);
+    if (!entry) { stop(); return; }
+    try {
+      const settings = await get();
+      if (stopped) return;
+      const pendingView = settings?.pendingProfileMedia?.[kind] || null;
+      const decision = settings?.profileMediaDecisions?.[kind] || null;
+      const live = pendingView ? "" : await readLive();
+      if (stopped) return;
+      const result = pendingMediaOutcome({ entry, pendingView, decision, live });
+      if (result.outcome === "pending") {
+        if (entry.state !== result.state) {
+          pendingMedia.set(key, { ...entry, state: result.state });
+          notifyMedia({ owner, kind, outcome: "pending", state: result.state });
+        }
+      } else if (result.outcome === "released") {
+        settle(result);
+        onReleased?.(result.live);
+        return;
+      } else if (result.outcome === "refused") {
+        if (!settle(result)) onRefusedUnseen?.();
+        return;
+      } else if (result.outcome === "unsettled") {
+        unsettled += 1;
+        if (unsettled >= PENDING_UNSETTLED_LOOKS) { settle(result); return; }
+      }
+    } catch { /* the next look tries again; nothing to tell the member yet */ }
+    next();
+  };
+  watchers.set(key, { stop });
+  next();
+  return stop;
+}
+
+/** Whether a picture is being watched now (tests and diagnostics). */
+export function isWatchingProfileMedia(owner, kind) {
+  return watchers.has(mediaKey(owner, kind));
 }
 
 // ── "My profile changed" signal ─────────────────────────────────────────────

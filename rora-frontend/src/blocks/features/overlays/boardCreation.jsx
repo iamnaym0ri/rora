@@ -184,6 +184,8 @@ export default function BoardCreationBlock({
       if (imageClearedInEdit && !file) params.append("clearCoverImage", "true");
 
       const fd = new FormData();
+      // The route validates the multipart body, so verseType goes in it as well (2.2.18 item 1).
+      fd.append("verseType", verseType);
       if (file) fd.append("coverImage", file);
 
       const res = await axios.patch(

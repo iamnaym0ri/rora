@@ -65,6 +65,7 @@ import { senderMediaView, MEDIA_REMOVED_MESSAGE } from '../../main/messages/lib/
 import useRoomFailureRemoval from '../../platform/useRoomFailureRemoval.jsx';
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
+import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import useHeldText from "../../platform/useHeldText.js";
 import { verseHeldScope, verseHeldItems, verseHeldReceipt } from "../../platform/verseHeldMessages.js";
 import { useDurableFields } from "../../platform/useDurableFields.js";
@@ -1621,6 +1622,10 @@ export function AestheticPhoneChatDetail({
     }
     onBack?.();
   }, [activeSheet, closeLightbox, lightbox, onBack]);
+  // Release 2.2.18 (owner item 18): an open chat is a page with somewhere to go back to. Without a layer on the
+  // native back stack, Android Back skipped it and the left-edge swipe never started (verseNav's swipe answers the
+  // top layer). The picture viewer and sheets register above this one, so Back closes them first.
+  useDismissLayer(true, handleBackPress);
 
   // Group manage actions reuse existing endpoints.
   const [groupBusy, setGroupBusy] = useState(false);

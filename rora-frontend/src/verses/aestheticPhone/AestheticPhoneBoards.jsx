@@ -203,6 +203,9 @@ export default function AestheticPhoneBoards({
         params.set("description", draft.description || "");
         params.set("isPrivate", draft.isPrivate ? "true" : "false");
         const form = new FormData();
+        // The route validates the multipart body, so it must carry verseType too (2.2.18 item 1: every
+        // board edit, a new cover included, was refused as "Invalid request body"). The query keeps it for older servers.
+        form.append("verseType", verseType);
         if (draft.coverImage) form.append("coverImage", draft.coverImage);
         const response = await axios.patch(`/verses/boards/${sheet.board.id}?${params.toString()}`, form);
         setBoardDetail(response.data?.board || boardDetail);

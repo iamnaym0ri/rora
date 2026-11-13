@@ -196,6 +196,10 @@ const GENERATED = "rora-frontend/src/verses/aestheticAccentChoices.js";
 check("both clients source accent options from the generated list", () => {
   for (const file of [PHONE, DESKTOP]) {
     const src = read(file);
+    // Release 2.2.18 (owner item 12): the phone shows only settings that work on the phone, and the accent styles
+    // the desktop Verse surface only, so the phone offers no accent at all. If it ever offers one again, it must
+    // come from the generated list.
+    if (file === PHONE && !/ui\.accent/.test(src)) continue;
     assert.ok(src.includes("ACCENT_CHOICES"), `${file} does not import the generated accent list`);
     assert.ok(
       !/\{\s*value:\s*"goth-black"|\["goth-black"/.test(src),

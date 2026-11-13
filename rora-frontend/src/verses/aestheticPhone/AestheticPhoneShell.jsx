@@ -34,6 +34,7 @@ import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import useDismissLayer from "../../platform/useDismissLayer.js";
 import { escapeTopModal } from "../../platform/backStack.js";
 import { isAestheticRoomRoute } from "./aestheticRooms.js";
+import { setVerseReducedMotion } from "../../platform/motionPreference.js";
 
 const TAB_TO_PATH = {
   feed: "feed",
@@ -135,7 +136,14 @@ function clearPhoneProfileStack(state = {}) {
 export default function AestheticPhoneShell({ verseName, keyboardOpen = false }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { routeState, setRouteState, emitIntent } = useVerse();
+  const { routeState, setRouteState, emitIntent, verseSettings } = useVerse();
+  // Release 2.2.18 (owner item 12): the Verse's "Reduce motion" setting works on the phone. While this shell shows
+  // with it on, the app's motion check says reduced and the page's CSS drops animations (motionPreference.js).
+  const verseReduceMotion = Boolean(verseSettings?.ui?.reduceMotion);
+  useEffect(() => {
+    setVerseReducedMotion(verseReduceMotion);
+    return () => setVerseReducedMotion(false);
+  }, [verseReduceMotion]);
   const runtime = useVerseRuntime();
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
   const verseId = runtime.verseId;
