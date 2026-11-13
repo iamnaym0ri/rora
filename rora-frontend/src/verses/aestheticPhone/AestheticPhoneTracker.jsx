@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { projectTrackerSnapshot } from "../trackerStore.js";
 import { useAestheticTracker } from "../useAestheticTracker.js";
+import { buildTrackerDisplay, trackerSectionState } from "../aestheticTrackerDisplay.js";
 import {
   ArrowLeft,
+  Check,
   Clock,
   Compass,
   Lock,
@@ -12,6 +14,8 @@ import {
   Users,
 } from "lucide-react";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
+import { prefersReducedMotion } from "../../platform/motionPreference.js";
+import { confirmRora } from "../../platform/confirmRora.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import { clampPercent, prettyLabel, safeUrl } from "./aestheticPhoneUtils.js";
 
@@ -50,19 +54,6 @@ function identityLabel(identity) {
   );
 }
 
-// Status-aware eyebrow for the hero, mirroring the backend's core evolution.
-function heroEyebrow(status) {
-  const raw = String(status || "").trim().toLowerCase();
-  if (raw === "ready" || raw === "formed" || raw === "stable") return "your core aesthetic";
-  if (raw === "evolving" || raw === "changing" || raw === "changed") return "your aesthetic is evolving";
-  return "core aesthetic is still forming";
-}
-
-function isFormedLabel(label) {
-  const raw = String(label || "").trim().toLowerCase();
-  return raw.length > 0 && raw !== "forming";
-}
-
 function uniquenessCopy(score) {
   const value = clamp01(score);
   if (value >= 0.82) return "Rare signature versus the broader verse.";
@@ -73,7 +64,8 @@ function uniquenessCopy(score) {
 }
 
 // Display-trust formulas ported from the desktop overlay so the meters read
-// identically across desktop / tablet / phone.
+// identically across desktop / tablet / phone. The backend-authored
+// `metrics.core.displayed` wins when the snapshot carries it.
 function coreConfidenceForDisplay({ status = "forming", rawConfidence = 0, interactionCount = 0, stabilityStatus = "forming" }) {
   const raw = clamp01(rawConfidence);
   const support = clamp01(Math.log1p(Math.max(0, Number(interactionCount || 0))) / Math.log1p(40));
@@ -138,6 +130,49 @@ function describeUserReason(user, lane = "core") {
   return "Close to your long-term taste";
 }
 
+// Numbers glide to their new value instead of jumping (2.2.17 item 12). With
+// reduced motion they are simply shown.
+function useCountUp(target, duration = 720) {
+  const goal = Number.isFinite(Number(target)) ? Number(target) : 0;
+  const [value, setValue] = useState(() => (prefersReducedMotion() ? goal : 0));
+  const current = useRef(value);
+  useEffect(() => {
+    const from = current.current;
+    if (prefersReducedMotion() || from === goal || typeof window === "undefined" || !window.requestAnimationFrame) {
+      current.current = goal;
+      setValue(goal);
+      return undefined;
+    }
+    let frame = 0;
+    const start = window.performance?.now?.() ?? Date.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - t) ** 3;
+      const next = from + (goal - from) * eased;
+      current.current = next;
+      setValue(next);
+      if (t < 1) frame = window.requestAnimationFrame(step);
+    };
+    frame = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frame);
+  }, [duration, goal]);
+  return value;
+}
+
+function CountUp({ value, suffix = "%" }) {
+  const shown = useCountUp(value);
+  return <>{Math.round(shown)}{suffix}</>;
+}
+
+// A bar that fills by transform (no layout work), from empty on first show.
+function Fill({ fraction, className = "" }) {
+  return (
+    <span className={`av-phone-tracker-fill ${className}`.trim()} aria-hidden="true">
+      <i style={{ "--fill": clamp01(fraction) }} />
+    </span>
+  );
+}
+
 const TABS = [
   { id: "aesthetic", label: "Aesthetic", availKey: "yourAesthetic", Icon: Sparkles },
   { id: "timeline", label: "Timeline", availKey: "evolution", Icon: Clock },
@@ -151,8 +186,11 @@ export default function AestheticPhoneTracker({ onClose }) {
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
   const verseId = runtime.verseId ?? null;
   const trackerSubAccId = runtime.subaccountId || userSubAccount?.id || null;
-  const { tracker, loading, refreshing, error, load } = useAestheticTracker({ verseType, verseId });
-  const refresh = useCallback(() => load({ force: true, post: true, announce: true }), [load]);
+  const { tracker, loading, refreshing, error, load } = useAestheticTracker({ verseType, verseId, seed: true });
+  const refresh = useCallback(async () => {
+    const result = await load({ force: true, post: true });
+    if (result?.fresh) confirmRora("Tracker refreshed");
+  }, [load]);
   const [activeTab, setActiveTab] = useState("aesthetic");
   const [selectedCore, setSelectedCore] = useState(null);
   const [selectedLately, setSelectedLately] = useState(null);
@@ -196,7 +234,6 @@ export default function AestheticPhoneTracker({ onClose }) {
     const summary = tracker?.summary || {};
     const details = tracker?.details || {};
     const sections = details?.sections || {};
-    const avail = details?.sectionAvailability || {};
 
     const core = snapshot?.layers?.core || null;
     const lately = snapshot?.layers?.lately || null;
@@ -210,16 +247,21 @@ export default function AestheticPhoneTracker({ onClose }) {
     const people = sections?.people || {};
     const recs = sections?.recommendations || {};
 
+    // One reading of the snapshot for the hero, the tabs and the profile tag.
+    const display = buildTrackerDisplay(snapshot);
+
     const coreStatus = core?.status || snapshot?.status || "forming";
     const coreStability = coreBlock?.stabilityStatus || core?.signals?.evolutionStatus || "forming";
     const coreInteractions = Number(core?.stats?.interactionCount ?? snapshot?.stats?.interactionCount ?? 0);
     const coreRawConfidence = clamp01(coreBlock?.confidence ?? coreIdentity?.confidence ?? 0);
-    const coreTrust = coreConfidenceForDisplay({
-      status: coreStatus,
-      rawConfidence: coreRawConfidence,
-      interactionCount: coreInteractions,
-      stabilityStatus: coreStability,
-    });
+    const coreTrust = display.coreDisplayed != null
+      ? clamp01(display.coreDisplayed / 100)
+      : coreConfidenceForDisplay({
+          status: coreStatus,
+          rawConfidence: coreRawConfidence,
+          interactionCount: coreInteractions,
+          stabilityStatus: coreStability,
+        });
     const uniqueness = clamp01(coreBlock?.distinctiveness ?? core?.signals?.distinctiveness ?? summary?.quickSignal?.distinctiveness ?? 0);
 
     const latelyStatus = lately?.status || "forming";
@@ -254,10 +296,11 @@ export default function AestheticPhoneTracker({ onClose }) {
       : (recs?.lately?.posts || [])).slice(0, 6);
 
     return {
+      display,
+      details: tracker?.details || null,
       status: tracker?.status || summary?.status || coreStatus,
       coreStatus,
       latelyStatus,
-      coreLabel: identityLabel(coreIdentity),
       latelyLabel: identityLabel(latelyIdentity),
       coreTrust,
       latelyTrust,
@@ -286,33 +329,25 @@ export default function AestheticPhoneTracker({ onClose }) {
         latelyContent: recs?.lately?.posts || [],
         latelyCreators: recs?.lately?.creators || [],
       },
-      avail,
       hasDetails: Boolean(details?.sections),
     };
   }, [tracker]);
 
-  const isLocked = useCallback((key) => {
-    const a = model.avail?.[key];
-    return a && a.available === false;
-  }, [model.avail]);
-
-  useEffect(() => {
-    const current = TABS.find((tab) => tab.id === activeTab);
-    if (!current || !isLocked(current.availKey)) return;
-    const firstAvailable = TABS.find((tab) => !isLocked(tab.availKey));
-    if (firstAvailable) setActiveTab(firstAvailable.id);
-  }, [activeTab, isLocked]);
+  // Locked sections stay reachable: tapping one says what opens it and how
+  // close the member is, instead of a disabled tab that explains nothing.
+  const sectionState = useCallback(
+    (key) => trackerSectionState(key, { details: model.details, readiness: model.display.readiness }),
+    [model.details, model.display.readiness]
+  );
 
   const moveTrackerTab = useCallback((direction) => {
-    const available = TABS.filter((tab) => !isLocked(tab.availKey));
-    if (!available.length) return;
-    const currentIndex = Math.max(0, available.findIndex((tab) => tab.id === activeTab));
-    const next = available[(currentIndex + direction + available.length) % available.length];
+    const currentIndex = Math.max(0, TABS.findIndex((tab) => tab.id === activeTab));
+    const next = TABS[(currentIndex + direction + TABS.length) % TABS.length];
     setActiveTab(next.id);
     window.requestAnimationFrame(() => {
       document.querySelector(`[data-tracker-tab="${next.id}"]`)?.focus();
     });
-  }, [activeTab, isLocked]);
+  }, [activeTab]);
 
   const selectedCorePoint = useMemo(() => {
     const list = model.coreTimeline;
@@ -326,8 +361,16 @@ export default function AestheticPhoneTracker({ onClose }) {
     return list[selectedLately ?? list.length - 1] || list[list.length - 1];
   }, [model.latelyTimeline, selectedLately]);
 
+  const activeSection = TABS.find((tab) => tab.id === activeTab) || TABS[0];
+  const activeState = sectionState(activeSection.availKey);
+
   return (
-    <section className="av-phone-fullroute av-phone-tracker" data-role="phone-tracker">
+    <section
+      className="av-phone-fullroute av-phone-tracker"
+      data-role="phone-tracker"
+      data-tracker-state={model.display.state}
+      style={{ "--trk-accent": model.display.accent }}
+    >
       <header className="av-phone-fullroute__bar">
         <button type="button" className="av-phone-fullroute__icon" onClick={onClose} aria-label="Back to profile">
           <ArrowLeft size={20} />
@@ -358,8 +401,13 @@ export default function AestheticPhoneTracker({ onClose }) {
       ) : null}
 
       {tracker ? (
-        <div className="av-phone-tracker__body">
-          {refreshing ? <div className="av-phone-tracker__refreshing" role="status">Refreshing your tracker…</div> : null}
+        <div className="av-phone-tracker__body" aria-busy={refreshing ? "true" : "false"}>
+          {refreshing ? (
+            <div className="av-phone-tracker__refreshing" role="status">
+              <span className="av-phone-tracker__refreshLine" aria-hidden="true"><i /></span>
+              <span className="av-phone-tracker__srOnly">Refreshing your tracker</span>
+            </div>
+          ) : null}
           {error ? (
             <div className="av-phone-state is-inline" data-state="error" role="alert">
               <h3>Tracker couldn’t refresh.</h3>
@@ -367,11 +415,8 @@ export default function AestheticPhoneTracker({ onClose }) {
               <button type="button" onClick={() => load({ force: true })}>Try again</button>
             </div>
           ) : null}
-          <section className="av-phone-tracker__hero" data-role="tracker-status-hero">
-            <Sparkles size={22} />
-            <p>{heroEyebrow(model.coreStatus)}</p>
-            <h2>{isFormedLabel(model.coreLabel) ? model.coreLabel : prettyLabel(model.status, "Forming")}</h2>
-          </section>
+
+          <TrackerHero display={model.display} />
 
           <nav
             className="av-phone-tracker__tabs"
@@ -388,7 +433,7 @@ export default function AestheticPhoneTracker({ onClose }) {
             }}
           >
             {TABS.map((tab) => {
-              const locked = isLocked(tab.availKey);
+              const locked = !sectionState(tab.availKey).available;
               return (
                 <button
                   key={tab.id}
@@ -396,31 +441,39 @@ export default function AestheticPhoneTracker({ onClose }) {
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   aria-controls="av-phone-tracker-panel"
-                  aria-disabled={locked ? "true" : undefined}
-                  disabled={locked}
+                  aria-label={locked ? `${tab.label}, locked` : undefined}
                   tabIndex={activeTab === tab.id ? 0 : -1}
                   data-tracker-tab={tab.id}
                   data-active={activeTab === tab.id ? "true" : "false"}
+                  data-locked={locked ? "true" : "false"}
                   className="av-phone-tracker__tab"
                   onClick={() => setActiveTab(tab.id)}
                 >
                   <tab.Icon size={15} />
                   <span>{tab.label}</span>
-                  {locked ? <Lock size={11} className="av-phone-tracker__tabLock" /> : null}
+                  {locked ? <Lock size={11} className="av-phone-tracker__tabLock" aria-hidden="true" /> : null}
                 </button>
               );
             })}
           </nav>
 
-          <div id="av-phone-tracker-panel" role="tabpanel" tabIndex={0} aria-label={`${TABS.find((tab) => tab.id === activeTab)?.label || "Tracker"} section`}>
+          <div
+            id="av-phone-tracker-panel"
+            key={activeTab}
+            className="av-phone-tracker__panel"
+            role="tabpanel"
+            tabIndex={0}
+            aria-label={`${activeSection.label} section`}
+          >
             {activeTab === "aesthetic" ? (
               <AestheticTab model={model} onOpenPost={openPost} />
             ) : null}
 
-            {activeTab === "timeline" ? (
-            isLocked("evolution") ? (
-              <LockedPanel label="Timeline" />
-            ) : (
+            {activeTab !== "aesthetic" && !activeState.available ? (
+              <LockedPanel label={activeSection.label} state={activeState} />
+            ) : null}
+
+            {activeTab === "timeline" && activeState.available ? (
               <div className="av-phone-tracker__sections">
                 <TimelineLane
                   title="Core timeline"
@@ -439,24 +492,16 @@ export default function AestheticPhoneTracker({ onClose }) {
                   emptyHint="Recent pulse points appear from day-to-day activity."
                 />
               </div>
-            )
             ) : null}
 
-            {activeTab === "people" ? (
-            isLocked("people") ? (
-              <LockedPanel label="People discovery" />
-            ) : (
+            {activeTab === "people" && activeState.available ? (
               <div className="av-phone-tracker__sections">
                 <PeopleGroup title="Core matches" lane="core" people={model.people.core} emptyText={model.people.coreEmpty} onOpen={openProfile} />
                 <PeopleGroup title="Lately matches" lane="lately" people={model.people.lately} emptyText={model.people.latelyEmpty} onOpen={openProfile} />
               </div>
-            )
             ) : null}
 
-            {activeTab === "recs" ? (
-            isLocked("recommendations") ? (
-              <LockedPanel label="Recommendations" />
-            ) : (
+            {activeTab === "recs" && activeState.available ? (
               <div className="av-phone-tracker__sections">
                 <RecLane
                   title="Core recommendations"
@@ -479,9 +524,64 @@ export default function AestheticPhoneTracker({ onClose }) {
                   onOpenCreator={openProfile}
                 />
               </div>
-            )
             ) : null}
           </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+// The hero: a living mark in the aesthetic's colour, the honest state, and —
+// while the core forms — how close it is and what still holds it back.
+function TrackerHero({ display }) {
+  const readiness = display.readiness;
+  const forming = display.state === "forming" || display.state === "empty";
+  const gates = [
+    { key: "interactions", label: "Activity", value: `${Math.min(readiness.have.interactions, readiness.need.interactions)}/${readiness.need.interactions}`, hint: "likes, saves, views" },
+    { key: "tasteKeys", label: "Range", value: `${Math.min(readiness.have.tasteKeys, readiness.need.tasteKeys)}/${readiness.need.tasteKeys}`, hint: "styles explored" },
+    { key: "confidence", label: "Clarity", value: `${Math.round(readiness.ratios.confidence * 100)}%`, hint: "how clear your lead is" },
+  ];
+  return (
+    <section
+      className="av-phone-tracker__hero"
+      data-role="tracker-status-hero"
+      data-state={display.state}
+      data-evolution={display.evolution}
+    >
+      <div className="av-phone-tracker__heroTop">
+        <span className="av-phone-tracker__mark" aria-hidden="true">
+          <i className="av-phone-tracker__markRing" />
+          <i className="av-phone-tracker__markRing av-phone-tracker__markRing--late" />
+          <Sparkles size={18} />
+        </span>
+        <p className="av-phone-tracker__eyebrow">{display.eyebrow}</p>
+      </div>
+      <h2 key={display.headline} className="av-phone-tracker__headline">{display.headline}</h2>
+      {display.subline ? <p className="av-phone-tracker__subline">{display.subline}</p> : null}
+      {forming ? (
+        <div className="av-phone-tracker__readiness" data-role="tracker-readiness">
+          <div className="av-phone-tracker__readinessTop">
+            <span>Core forming</span>
+            <b><CountUp value={readiness.fraction * 100} /></b>
+          </div>
+          <Fill fraction={readiness.fraction} className="is-hero" />
+          <ul className="av-phone-tracker__gates">
+            {gates.map((gate) => {
+              const met = readiness.ratios[gate.key] >= 1;
+              return (
+                <li key={gate.key} data-met={met ? "true" : "false"} data-blocker={readiness.blocker === gate.key ? "true" : "false"}>
+                  <span className="av-phone-tracker__gateMark" aria-hidden="true">{met ? <Check size={11} /> : null}</span>
+                  <span className="av-phone-tracker__gateCopy">
+                    <b>{gate.label}</b>
+                    <em>{gate.hint}</em>
+                  </span>
+                  <span className="av-phone-tracker__gateValue">{gate.value}</span>
+                  <Fill fraction={readiness.ratios[gate.key]} />
+                </li>
+              );
+            })}
+          </ul>
         </div>
       ) : null}
     </section>
@@ -498,12 +598,14 @@ function AestheticTab({ model, onOpenPost }) {
         <div className="av-phone-tracker-signals">
           <div className="av-phone-tracker-signal">
             <span>Trust</span>
-            <b>{pct(model.coreTrust)}</b>
+            <b><CountUp value={model.coreTrust * 100} /></b>
+            <Fill fraction={model.coreTrust} />
             <em>trust calibrated</em>
           </div>
           <div className="av-phone-tracker-signal">
             <span>Uniqueness</span>
-            <b>{pct(model.uniqueness)}</b>
+            <b><CountUp value={model.uniqueness * 100} /></b>
+            <Fill fraction={model.uniqueness} />
             <em>{uniquenessCopy(model.uniqueness)}</em>
           </div>
           <div className="av-phone-tracker-signal">
@@ -529,9 +631,7 @@ function AestheticTab({ model, onOpenPost }) {
           <span>Core × Lately</span>
           <b>{prettyLabel(relationship?.state || "forming")}</b>
         </div>
-        <div className="av-phone-tracker-relationship__meter" aria-hidden>
-          <i style={{ inlineSize: pct(alignment) }} />
-        </div>
+        <Fill fraction={alignment} className="av-phone-tracker-relationship__fill" />
         <small>Alignment {pct(alignment)}{relationship?.driftTargetLabel ? ` · leaning toward ${prettyLabel(relationship.driftTargetLabel)}` : ""}</small>
       </section>
 
@@ -552,7 +652,7 @@ function AestheticTab({ model, onOpenPost }) {
       </section>
 
       <section className="av-phone-tracker__chips" data-role="tracker-taste-chips">
-        <h3>reading your taste as</h3>
+        <h3>{model.display.state === "formed" ? "reading your taste as" : "your taste so far"}</h3>
         <div>
           {model.chips.length ? model.chips.map((chip) => <span key={chip}>{chip}</span>) : <span>forming</span>}
         </div>
@@ -744,12 +844,19 @@ function RecLane({ title, lane, boards, posts, creators, onOpenPost, onOpenBoard
   );
 }
 
-function LockedPanel({ label }) {
+function LockedPanel({ label, state }) {
   return (
     <div className="av-phone-tracker__locked" data-role="tracker-locked">
       <span className="av-phone-tracker__lockGlyph"><Lock size={20} /></span>
-      <h3>{label} unlocking</h3>
-      <p>Keep interacting with your feed to build your core aesthetic. This surface opens once your core identity is formed.</p>
+      <h3>{label} opens with your core</h3>
+      <p>{state.reason}</p>
+      {state.progressLabel ? (
+        <div className="av-phone-tracker__lockProgress">
+          <Fill fraction={state.fraction} />
+          <small>{state.progressLabel}</small>
+        </div>
+      ) : null}
+      {state.hint ? <p className="av-phone-tracker__lockHint">{state.hint}</p> : null}
     </div>
   );
 }
