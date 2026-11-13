@@ -1822,6 +1822,19 @@
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
+/* Release 2.2.17 (owner item 5): the post you go back to returns from the left, the way a previous page does
+   after an edge swipe (swipeGestures.js), instead of rising like a new one. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus[data-direction="back"] {
+  animation: av-phone-route-return 280ms cubic-bezier(.32, .72, 0, 1) both;
+}
+@keyframes av-phone-route-return {
+  from { opacity: .55; transform: translate3d(-22%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus[data-direction="back"] { animation: none; }
+}
+
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus[data-viewer-open="true"] {
   /* Immersive viewer renders above the hero/drawer; the drawer hides
    * to give media the full viewport. */

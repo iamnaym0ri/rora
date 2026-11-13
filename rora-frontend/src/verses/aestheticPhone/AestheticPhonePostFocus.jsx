@@ -4,6 +4,7 @@ import ImageSaveAction from '../../components/media/ImageSaveAction.jsx';
 import PostViewerImage from '../../components/media/PostViewerImage.jsx';
 import useDismissLayer from '../../platform/useDismissLayer.js';
 import { useSwipeBack } from '../../main/mobile/swipeGestures.js';
+import usePostFocusTransitions from './usePostFocusTransitions.js';
 import useBodyScrollLock from '../../main/mobile/useBodyScrollLock.js';
 import useModalFocus from '../../main/mobile/useModalFocus.js';
 import { observeVersePosts, versePostStamp, withVersePostCounts } from "../versePostCountClient.js";
@@ -588,6 +589,18 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
   // unmounts when the URL no longer matches. This keyboard handler
   // is the desktop-class fallback (also reached when a hardware back
   // dispatches Escape on some Android shells).
+  // Release 2.2.17 (owner item 5): Back slides the post away; a pull down from its top closes the whole chain.
+  const { closeBack } = usePostFocusTransitions({
+    rootRef,
+    pullEnabled: !viewerPresent && !activeSheet && !keyboardOpen,
+    onBack: () => emitIntent({ type: "CLOSE_POST_FOCUS", from: "AestheticPhonePostFocus" }),
+    onDismissStack: () => emitIntent({
+      type: "CLOSE_POST_FOCUS",
+      from: "AestheticPhonePostFocus",
+      payload: { ignorePFReturnTo: true },
+    }),
+  });
+
   const handleBack = useCallback(() => {
     if (activeSheet) {
       setActiveSheet(null);
@@ -597,8 +610,8 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
       setViewerOpen(false);
       return;
     }
-    emitIntent({ type: "CLOSE_POST_FOCUS", from: "AestheticPhonePostFocus" });
-  }, [activeSheet, emitIntent, viewerPresent]);
+    closeBack();
+  }, [activeSheet, closeBack, viewerPresent]);
 
   useEffect(() => {
     const onKey = (event) => {
@@ -885,14 +898,16 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
     [breakdown, post]
   );
 
-  const onCloseRequest = useCallback(() => {
+  // The back button slides the post away (closeBack); an edge swipe has already moved it off, so it only closes.
+  const onCloseRequest = closeBack;
+  const onSwipedBack = useCallback(() => {
     emitIntent({ type: "CLOSE_POST_FOCUS", from: "AestheticPhonePostFocus" });
   }, [emitIntent]);
 
   useSwipeBack({
     enabled: !viewerPresent && !activeSheet,
     element: rootRef,
-    onBack: onCloseRequest,
+    onBack: onSwipedBack,
     ignore: '.av-phone-postFocus__gallery, button, a',
   });
 
@@ -914,6 +929,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
       data-viewer-open={viewerPresent ? "true" : "false"}
       data-active-sheet={activeSheet || "none"}
       data-post-id={postId || ""}
+      data-direction={routeState?.postFocus?.transitionDirection === "back" ? "back" : undefined}
     >
       {/* Media hero column: gallery + floating back / more controls */}
       <div
