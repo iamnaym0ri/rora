@@ -8751,9 +8751,15 @@
 }
 
 /* Hero */
+/* The tracker body is a scrolling flex column: its sections keep their own height and the body scrolls (a hero with
+   min-height 0 and overflow hidden was squashed to a 35px strip under the tabs, A16 2.2.17 dev). */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__body > * {
+  flex-shrink: 0;
+}
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__hero {
   position: relative;
   min-height: 0;
+  flex-shrink: 0;
   display: grid;
   align-content: start;
   justify-items: stretch;

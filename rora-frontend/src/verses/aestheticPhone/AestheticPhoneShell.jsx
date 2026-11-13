@@ -550,6 +550,12 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
   useDismissLayer(!postFocusOpen && !composerOpen && !messagesDetailOpen && !phase6FullRouteOpen,
     () => { escapeTopModal(); }, true);
 
+  // Release 2.2.17 (owner item 18): a full route (Tracker, Boards, Settings, Activity, someone's profile) is a page
+  // with somewhere to go back to. It had no place on the native back stack, so the edge swipe never started there
+  // (Android Back still worked, through history). It now sits on the stack and goes back exactly as Android Back
+  // did, one history step, so steps inside a route (a board, then the boards) are kept.
+  useDismissLayer(phase6FullRouteOpen && !postFocusOpen && !composerOpen && !messagesDetailOpen, () => { navigate(-1); });
+
   return (
     <div
       className="av-phone-shell"

@@ -613,6 +613,11 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
     closeBack();
   }, [activeSheet, closeBack, viewerPresent]);
 
+  // Release 2.2.17 (owner item 5): Android Back closes the post in one press, with the slide. The post had no
+  // place on the native back stack, so Back fell through to browser history, where the Aesthetic back guard's
+  // same-URL entry absorbed the first press. Its sheets and image viewer register after it and close first.
+  useDismissLayer(true, handleBack);
+
   useEffect(() => {
     const onKey = (event) => {
       if (event.key !== "Escape") return;
