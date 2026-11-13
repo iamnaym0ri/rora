@@ -13,6 +13,7 @@ import { normalizeAtlasEntry } from '../blocks/features/collection-atlas/collect
 import { normalizeSignal } from '../blocks/features/discovery-loop/discoveryLoopPost.js';
 import { EDIT_OUTCOME } from '../main/contracts/editOutcome.js';
 import { sourceFunction } from '../../tests/contracts/cpSourceHarness.mjs';
+import { cleanPostMeta } from '../verses/aestheticPhone/aestheticPostMeta.js';
 const samples = JSON.parse(readFileSync(new URL('../../../backend-logic/tests/fixtures/textPostReceipt225.json', import.meta.url)));
 const uuid = samples.committed.body.operation.id;
 function fixture(options = {}) {
@@ -290,9 +291,11 @@ test('actual Aesthetic submit callback presents and navigates before deferred HT
     media: [], verseId: 1, verseType: 'aesthetics', caption: 'original', runtime: { userId: 7, subaccountId: 10 }, userSubAccount: { id: 10 },
     primaryAesthetic: null, vibeTags: [], derivedHashtags: [], visibility: 'private', contentWarning: false, mode: 'create', postId: null,
     CREATE_ENDPOINT: '/verses/aesthetic/posts/create', UPDATE_ENDPOINT: '/verses/aesthetic/posts/update', postStages: api,
-    discardSavedDraft: () => { state.discarded = true; }, emitIntent: intent => { intents.push(intent); h.unmount(); }, unusableFileError,
+    discardSavedDraft: () => { state.discarded = true; }, emitIntent: intent => { intents.push(intent); h.unmount(); }, unusableFileError, cleanPostMeta,
   });
-  const pending = submit(); while (!finish) await tick();
+  // A submit that throws before its POST must fail the test, never leave this wait spinning.
+  let failed; const pending = submit(); pending.catch(error => { failed = error; });
+  while (!finish) { if (failed) throw failed; await tick(); }
   assert.equal(state.uploading, false); assert.equal(intents.length, 1); assert.equal(intents[0].type, 'POST_CREATED');
   assert.equal(intents[0].payload.postId, `local:${f.row().id}`);
   assert.equal(h.authoredPosts.read(ownScope)[0].id, intents[0].payload.postId);
