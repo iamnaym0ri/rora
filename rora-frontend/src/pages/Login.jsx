@@ -6,7 +6,7 @@ import axios from "../axios.jsx";
 import { serviceFailureText } from '../api/servicePresentation.js';
 import { useAuth } from "../useAuth.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
-import { loadAuthProviderAvailability, visibleAuthProviders } from "../main/utils/authProviderAvailability.js";
+import { authProviderButtons, getRememberedAuthProviderAvailability, loadAuthProviderAvailability, visibleAuthProviders } from "../main/utils/authProviderAvailability.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import { isNativeTrial } from '../platform/native.js';
@@ -200,15 +200,18 @@ export default function Login() {
   }), []);
   // Two authorities, both required: the build flag says a provider MAY be
   // shown; the server says it is ready (registered, and for Apple able to
-  // store the token it revokes at deletion). Until the server answers, only
-  // the providers live by default are offered; Apple leads once it is ready.
-  const [providerAvailability, setProviderAvailability] = useState(null);
+  // store the token it revokes at deletion). Release 2.2.17 (owner item 26): the screen starts from the last
+  // answer this device saw; on a first-ever load the buttons' space is held, invisibly, until the server answers,
+  // and then every button appears at once.
+  const [providerAvailability, setProviderAvailability] = useState(getRememberedAuthProviderAvailability);
   useEffect(() => {
     let live = true;
     void loadAuthProviderAvailability().then((result) => { if (live) setProviderAvailability(result); });
     return () => { live = false; };
   }, []);
   const visibleProviders = useMemo(() => visibleAuthProviders(providerAvailability), [providerAvailability]);
+  const providerButtons = useMemo(() => authProviderButtons(providerAvailability), [providerAvailability]);
+  const providerReserve = providerButtons.pending ? { "aria-hidden": true, style: { visibility: "hidden" } } : null;
   // Release 2.2.15 (owner brief 8): every ending of an app sign-in (success, any error, the browser closed on
   // Android, Cancel on iOS) resets "Redirecting...".
   useEffect(() => {
@@ -466,6 +469,30 @@ export default function Login() {
     }
   };
 
+  // The confirm-link step's two exits. Both end the server's pending connection; "Return to login" also empties
+  // the fields, so the person is back on the ordinary login with every provider.
+  const cancelOauthLink = async ({ returnToLogin = false } = {}) => {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      await axios.delete("/rora/main/auth/oauth/link-context");
+      setOauthLink(null);
+      setOauthNotice(null);
+      setSuggestedProviders([]);
+      if (returnToLogin) {
+        clearPendingOAuthIntent();
+        setIdentifier("");
+        setPassword("");
+        setPasswordVisible(false);
+      }
+      setErrors({ identifier: "", password: "", form: "" });
+    } catch {
+      setErrors((prev) => ({ ...prev, form: "Could not cancel the connection request. Please try again." }));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleTwoFactorSubmit = async (event) => {
     event.preventDefault();
     if (submitting) return;
@@ -613,47 +640,45 @@ export default function Login() {
           </div>
         ) : null}
 
-        {oauthNotice ? (
+        {oauthNotice || (oauthLink && !twoFactorPending) ? (
           <div className="auth-entry-inline-actions">
             {oauthLink && !twoFactorPending ? (
-              <button
-                type="button"
-                className="auth-entry-secondary-btn"
-                disabled={submitting}
-                onClick={async () => {
-                  setSubmitting(true);
-                  try {
-                    await axios.delete("/rora/main/auth/oauth/link-context");
-                    setOauthLink(null);
-                    setOauthNotice(null);
-                    setErrors({ identifier: "", password: "", form: "" });
-                  } catch {
-                    setErrors((prev) => ({ ...prev, form: "Could not cancel the connection request. Please try again." }));
-                  } finally {
-                    setSubmitting(false);
-                  }
-                }}
-              >Continue without connecting</button>
+              <>
+                <button
+                  type="button"
+                  className="auth-entry-secondary-btn"
+                  disabled={submitting}
+                  onClick={() => cancelOauthLink()}
+                >Continue without connecting</button>
+                {/* Release 2.2.17 (owner item 24): changed their mind. The same cancel, then the ordinary
+                    login with every provider and empty fields. Kept even after the notice is closed. */}
+                <button
+                  type="button"
+                  className="auth-entry-secondary-btn"
+                  disabled={submitting}
+                  onClick={() => cancelOauthLink({ returnToLogin: true })}
+                >Return to login</button>
+              </>
             ) : null}
             {/* Actions come from the notice's `action`, not its code, so every
                 retryable failure offers a retry rather than only the handful of
                 codes that happened to be spelled out here. */}
-            {oauthNotice.action === "retry" && oauthNoticeProvider ? (
+            {oauthNotice?.action === "retry" && oauthNoticeProvider ? (
               <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider, "login")}>
                 {`Try ${oauthNoticeProviderLabel} again`}
               </button>
             ) : null}
-            {oauthNotice.action === "retry" || oauthNotice.action === "password_login" ? (
+            {oauthNotice?.action === "retry" || oauthNotice?.action === "password_login" ? (
               <button type="button" className="auth-entry-secondary-btn" onClick={focusPasswordLogin}>
                 Sign in with password
               </button>
             ) : null}
-            {oauthNotice.action === "link_or_signup" ? (
+            {oauthNotice?.action === "link_or_signup" ? (
               <button type="button" className="auth-entry-secondary-btn" onClick={focusPasswordLogin}>
                 Sign in with password
               </button>
             ) : null}
-            {oauthNotice.action === "link_or_signup" && oauthNoticeProvider ? (
+            {oauthNotice?.action === "link_or_signup" && oauthNoticeProvider ? (
               <button
                 type="button"
                 className="auth-entry-secondary-btn"
@@ -662,16 +687,16 @@ export default function Login() {
                 {signupGateChecking ? "Checking signup..." : `Create account with ${oauthNoticeProviderLabel}`}
               </button>
             ) : null}
-            {oauthNotice.action === "waitlist" ? (
+            {oauthNotice?.action === "waitlist" ? (
               <Link className="auth-entry-secondary-btn" to="/register">
                 Join the waitlist
               </Link>
             ) : null}
-            {oauthNotice.code === "needs_complete" ? (
+            {oauthNotice?.code === "needs_complete" ? (
               <button
                 type="button"
                 className="auth-entry-secondary-btn"
-                onClick={() => navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(oauthNotice.token)}&via=${encodeURIComponent(oauthNotice.via)}`, nextPath))}
+                onClick={() => navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(oauthNotice?.token)}&via=${encodeURIComponent(oauthNotice?.via)}`, nextPath))}
               >
                 Continue signup
               </button>
@@ -808,13 +833,13 @@ export default function Login() {
         </form>
         )}
 
-        {!twoFactorPending && !oauthLink && visibleProviders.length > 0 ? (
+        {!twoFactorPending && !oauthLink && providerButtons.providers.length > 0 ? (
           <>
-            <div className="auth-entry-separator" role="separator" aria-label="Or continue with">
+            <div className="auth-entry-separator" role="separator" aria-label="Or continue with" {...providerReserve}>
               <span>or</span>
             </div>
-            <div className="auth-entry-oauth-grid">
-              {visibleProviders.map((provider) => (
+            <div className="auth-entry-oauth-grid" {...providerReserve}>
+              {providerButtons.providers.map((provider) => (
                 <button
                   key={provider}
                   type="button"

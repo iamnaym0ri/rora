@@ -41,6 +41,7 @@ import useBodyScrollLock from "./main/mobile/useBodyScrollLock.js";
 import { useSwipeBack } from "./main/mobile/swipeGestures.js";
 import { dismissNativeTop, nativeBackGoesBack } from "./platform/backStack.js";
 import { sealAestheticBack } from "./verses/aestheticPhone/aestheticBackBoundary.js";
+import { AESTHETIC_ROOMS_ENABLED } from "./verses/aestheticPhone/aestheticRooms.js";
 import { rememberVerseLeft, verseEntryIndex } from "./platform/verseHistory.js";
 // AESTHETIC PHONE — Phase 1. Runtime-owned phone shell for the Aesthetic
 // Verse. Mounted ONLY when `normalizedVerseName === "aesthetics"` and the
@@ -99,6 +100,7 @@ import { dispatchRecipeRuntimeAction } from "./commands/recipeRuntimeActionRegis
 import "./verses/aestheticPhone/verse-aesthetic-phone.css";
 import "./verseNav.css";
 import { DESTRUCTIVE_ACTION, confirmDestructive } from "./commands/commandConfirmation.js";
+import { holdBackgroundInertAll } from "./utils/backgroundInert.js";
 
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
 const AESTHETIC_TABLET_MEDIA_QUERY = [
@@ -315,11 +317,8 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
     const previouslyFocused = document.activeElement;
     const background = document.querySelector(".rora-verse-runtime .verse-surface");
     const dock = document.querySelector(".aest-tablet-bottom-dock");
-    const hiddenNodes = [background, dock].filter(Boolean);
-    hiddenNodes.forEach((node) => {
-      node.setAttribute("aria-hidden", "true");
-      node.setAttribute("inert", "");
-    });
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
+    const releaseHidden = holdBackgroundInertAll([background, dock].filter(Boolean), { ariaHidden: true });
 
     const focusFrame = window.requestAnimationFrame(() => {
       widgetRef.current?.querySelector("button")?.focus();
@@ -353,10 +352,7 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
     return () => {
       window.cancelAnimationFrame(focusFrame);
       window.removeEventListener("keydown", onKeyDown);
-      hiddenNodes.forEach((node) => {
-        node.removeAttribute("aria-hidden");
-        node.removeAttribute("inert");
-      });
+      releaseHidden();
       const restoreTarget = triggerRef.current || previouslyFocused;
       window.requestAnimationFrame(() => restoreTarget?.focus?.());
     };
@@ -1132,8 +1128,10 @@ export default function VerseNav() {
   // away, and the page before it returns from the left (swipeGestures.js).
   // Overlays and Focus reading are dialogs, so a swipe never starts on them.
   const verseSwipePage = useCallback(() => (nativeBackGoesBack() ? verseRuntimeRef.current : null), []);
+  // Release 2.2.17 (owner item 18): the same swipe works on every Aesthetic Verse page that has somewhere to go
+  // back to (its back guard keeps it inside the Verse; at its home there is nothing to go back to, so no swipe).
   useSwipeBack({
-    enabled: isVersePhone && commandPanelRouteLockEnabled,
+    enabled: isVersePhone && (commandPanelRouteLockEnabled || isAestheticPhone),
     element: verseSwipePage,
     onBack: dismissNativeTop,
     stays: () => true,
@@ -2131,6 +2129,16 @@ export default function VerseNav() {
           // AESTHETIC PHONE Phase 5 — phone Messages owns the room chat
           // detail. We update routeState only; no regionOverride is set.
           // The shell hides the tab bar while a room/DM detail is active.
+          if (isAestheticPhone && !AESTHETIC_ROOMS_ENABLED) {
+            // Release 2.2.17 (owner item 17): no rooms in the Aesthetic Verse; a room intent opens the DMs.
+            {
+              const inboxState = { ...stripLiveChatState(stripEphemeral(routeStateRef.current || {})), verseId: resolvedVerseId, phoneTab: "messages", chatMode: null, activeRoomId: null, activeRoomKey: null, activeRoomLabel: null, activeRoom: null, activeDmThreadId: null, activeDmThreadLabel: null };
+              routeStateRef.current = inboxState;
+              setRouteState(inboxState);
+              navigate(`/verse/${verseName}/messages`, { state: inboxState });
+            }
+            break;
+          }
           if (isAestheticPhone) {
             const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
             const nextState = {
@@ -3070,6 +3078,16 @@ export default function VerseNav() {
           // AESTHETIC PHONE Phase 5 — same mapping as OPEN_CHAT_ROOM. We
           // never install the desktop `chat` regionOverride on phone; the
           // phone Messages component reads routeState directly.
+          if (isAestheticPhone && !AESTHETIC_ROOMS_ENABLED) {
+            // Release 2.2.17 (owner item 17): no rooms in the Aesthetic Verse; a room intent opens the DMs.
+            {
+              const inboxState = { ...stripLiveChatState(stripEphemeral(routeStateRef.current || {})), verseId: resolvedVerseId, phoneTab: "messages", chatMode: null, activeRoomId: null, activeRoomKey: null, activeRoomLabel: null, activeRoom: null, activeDmThreadId: null, activeDmThreadLabel: null };
+              routeStateRef.current = inboxState;
+              setRouteState(inboxState);
+              navigate(`/verse/${verseName}/messages`, { state: inboxState });
+            }
+            return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
+          }
           if (isAestheticPhone) {
             const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
             const nextState = {

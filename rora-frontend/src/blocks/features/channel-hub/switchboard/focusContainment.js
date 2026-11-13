@@ -1,3 +1,4 @@
+import { holdBackgroundInertAll } from "../../../../utils/backgroundInert.js";
 // Channel Hub Switchboard — modal focus containment (Phase 4A-R6A).
 //
 // ISOLATED. The DOM helper (`collectFocusableElements`) reads a container's
@@ -122,22 +123,7 @@ export function collectModalBackgroundElements(pane, rootSelector = MODAL_ISOLAT
 
 // Apply reversible modal isolation and return its exact cleanup. Existing
 // `inert` / `aria-hidden` attributes are preserved rather than assumed absent.
+// Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
 export function isolateModalBackground(pane, rootSelector = MODAL_ISOLATION_ROOT_SELECTOR) {
-  const prior = collectModalBackgroundElements(pane, rootSelector).map((element) => ({
-    element,
-    inert: element.hasAttribute("inert"),
-    ariaHidden: element.getAttribute("aria-hidden"),
-  }));
-  for (const { element } of prior) {
-    element.setAttribute("inert", "");
-    element.setAttribute("aria-hidden", "true");
-  }
-  return () => {
-    for (const { element, inert, ariaHidden } of prior) {
-      if (inert) element.setAttribute("inert", "");
-      else element.removeAttribute("inert");
-      if (ariaHidden == null) element.removeAttribute("aria-hidden");
-      else element.setAttribute("aria-hidden", ariaHidden);
-    }
-  };
+  return holdBackgroundInertAll(collectModalBackgroundElements(pane, rootSelector), { ariaHidden: true });
 }

@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
+import { holdBackgroundInertAll } from "../../utils/backgroundInert.js";
 
 // A deferred return must not steal focus after another modal takes ownership.
 let focusEpoch = 0;
 const activeContainers = new Set();
-// Overlapping exits can hold the same background inert. Each live owner must
-// release only its own hold; an older modal cannot unlock a newer one's page.
-const inertOwners = new WeakMap();
+// Overlapping exits can hold the same background inert. Each live owner
+// releases only its own hold (utils/backgroundInert.js, shared app-wide).
 
 export const FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -113,17 +113,11 @@ export default function useModalFocus({ active, containerRef, layerRef, portalRo
     // A viewport-sized panel may sit inside a full-coverage modal layer.
     // Isolation belongs to that outer layer, not its sizing wrapper.
     const layer = layerRef?.current || container.parentElement;
-    const changed = [];
-    if (layer?.parentElement) {
-      for (const node of Array.from(layer.parentElement.children)) {
-        if (node === layer) continue;
-        const ownership = inertOwners.get(node) || { count: 0, original: node.inert };
-        ownership.count += 1;
-        inertOwners.set(node, ownership);
-        node.inert = true;
-        changed.push(node);
-      }
-    }
+    // Release 2.2.17 (owner item 9, freezes): the counted holds are now shared with every other overlay system
+    // (utils/backgroundInert.js), not only with other useModalFocus layers.
+    const releaseChanged = holdBackgroundInertAll(
+      layer?.parentElement ? Array.from(layer.parentElement.children).filter((node) => node !== layer) : [],
+    );
 
     const frame = window.requestAnimationFrame(() => {
       if (!container.isConnected || container.closest('[inert]')) return;
@@ -170,13 +164,7 @@ export default function useModalFocus({ active, containerRef, layerRef, portalRo
     return () => {
       window.cancelAnimationFrame(frame);
       document.removeEventListener("keydown", onKeyDown, true);
-      for (const node of changed) {
-        const ownership = inertOwners.get(node);
-        if (ownership && --ownership.count === 0) {
-          node.inert = ownership.original;
-          inertOwners.delete(node);
-        }
-      }
+      releaseChanged();
       activeContainers.delete(container);
       const releaseEpoch = ++focusEpoch;
       window.requestAnimationFrame(() => {

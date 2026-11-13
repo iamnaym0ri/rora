@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef } from 'react';
 import useDismissLayer from '../../platform/useDismissLayer.js';
+import { holdBackgroundInert } from '../../utils/backgroundInert.js';
 
 export const CommandPageGuard = createContext(null);
 // Nested task pages share the panel's existing visible/native Back owner.
@@ -26,8 +27,9 @@ export function useCommandDecision(open, close) {
     const origin = document.activeElement;
     const panel = origin?.closest?.('.v-command-panel');
     const page = origin?.closest?.('.ch-tasks');
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
     const isolated = new Map();
-    const isolate = node => { if (node && !isolated.has(node)) { isolated.set(node, node.inert); node.inert = true; } };
+    const isolate = node => { if (node && !isolated.has(node)) isolated.set(node, holdBackgroundInert(node)); };
     if (panel && page) {
       isolate(panel.querySelector('.v-command-panel-search'));
       let branch = page;
@@ -38,7 +40,7 @@ export function useCommandDecision(open, close) {
     }
     return () => {
       if (guard?.current === handler) guard.current = null;
-      for (const [node, inert] of isolated) node.inert = inert;
+      for (const release of isolated.values()) release();
       if (origin?.isConnected && (document.activeElement === document.body || !document.activeElement?.isConnected)) origin.focus({ preventScroll: true });
     };
   }, [guard, open]);

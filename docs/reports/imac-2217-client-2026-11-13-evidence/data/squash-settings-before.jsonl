@@ -1,0 +1,15 @@
+{"page":"Account","r":{"path": "/settings", "title": "Account", "kids": [{"cls": "main-settings-card", "h": 764, "sh": 764, "fs": "0"}], "squashed": [], "scrollers": []}}
+{"page":"Appearance","r":{"path": "/settings", "title": "Appearance", "kids": [{"cls": "main-settings-card", "h": 764, "sh": 764, "fs": "0"}], "squashed": [], "scrollers": []}}
+{"page":"Privacy","r":{"path": "/settings", "title": "Privacy", "kids": [{"cls": "main-settings-card", "h": 2304, "sh": 2304, "fs": "0"}], "squashed": [], "scrollers": [{"cls": "main-settings-content", "ch": 764, "sh": 2304}]}}
+{"page":"Notifications","r":{"path": "/settings", "title": "Notifications", "kids": [{"cls": "main-settings-card", "h": 1257, "sh": 1257, "fs": "0"}], "squashed": [], "scrollers": [{"cls": "main-settings-content", "ch": 764, "sh": 1257}]}}
+{"page":"Social & Feed","r":{"path": "/settings", "title": "Social & Feed", "kids": [{"cls": "main-settings-card", "h": 764, "sh": 764, "fs": "0"}], "squashed": [], "scrollers": []}}
+{"page":"Platform","r":{"path": "/settings", "title": "Platform", "kids": [{"cls": "main-settings-card", "h": 764, "sh": 764, "fs": "0"}], "squashed": [], "scrollers": []}}
+{"page":"Verses","r":{"path": "/settings", "title": "Verses", "kids": [{"cls": "main-settings-card", "h": 764, "sh": 764, "fs": "0"}], "squashed": [], "scrollers": []}}
+{"page":"Platform Intelligence","r":{"path": "/settings", "title": "Platform Intelligence", "kids": [{"cls": "main-settings-card", "h": 759, "sh": 759, "fs": "0"}], "squashed": [], "scrollers": []}}
+{"page":"Backer Badge","r":{"path": "/settings", "title": "Backer Badge", "kids": [{"cls": "main-settings-card", "h": 764, "sh": 764, "fs": "0"}], "squashed": [], "scrollers": []}}
+{"page":"Parent links","r":{"path": "/settings", "title": "Parent links", "kids": [{"cls": "main-settings-card", "h": 764, "sh": 764, "fs": "0"}], "squashed": [], "scrollers": []}}
+{"page":"Support","r":{"path": "/settings", "title": "Support", "kids": [{"cls": "main-settings-card", "h": 764, "sh": 764, "fs": "0"}, {"cls": "", "h": 0, "sh": 0, "fs": "1"}, {"cls": "", "h": 0, "sh": 0, "fs": "1"}], "squashed": [], "scrollers": []}}
+{"page":"Legal","r":{"path": "/settings", "title": "Legal", "kids": [{"cls": "main-settings-card", "h": 764, "sh": 764, "fs": "0"}], "squashed": [], "scrollers": []}}
+{"page":"Connected Accounts","r":{"path": "/settings", "title": "Connected Accounts", "kids": [{"cls": "main-settings-card", "h": 963, "sh": 963, "fs": "0"}], "squashed": [], "scrollers": [{"cls": "main-settings-content", "ch": 759, "sh": 963}]}}
+{"page":"Sessions & Password","r":{"path": "/settings", "title": "Sessions & Password", "kids": [{"cls": "main-settings-card", "h": 759, "sh": 759, "fs": "0"}], "squashed": [], "scrollers": []}}
+{"page":"Account Lifecycle","r":{"path": "/settings", "title": "Account Lifecycle", "kids": [{"cls": "main-settings-card", "h": 759, "sh": 759, "fs": "0"}], "squashed": [], "scrollers": []}}

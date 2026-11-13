@@ -29,11 +29,15 @@ export function isFullViewExitSwipe(swipe, point) {
   return dx >= 72 && dx > Math.abs(dy) * 1.5;
 }
 
-export default function useShowcaseFullZoom(stageRef, onClose, onNext) {
+// `onPrev` (2.2.17 item 20): with a previous image, a swipe right goes back to
+// it instead of closing; on the first image it still closes.
+export default function useShowcaseFullZoom(stageRef, onClose, onNext, onPrev) {
   const close = useRef(onClose);
   close.current = onClose;
   const nextImage = useRef(onNext);
   nextImage.current = onNext;
+  const previousImage = useRef(onPrev);
+  previousImage.current = onPrev;
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
@@ -115,7 +119,7 @@ export default function useShowcaseFullZoom(stageRef, onClose, onNext) {
       tap = null;
       if (pointers.size) { begin(); return; }
       gesture = null;
-      if (dismiss) { lastTap = null; close.current?.(); return; }
+      if (dismiss) { lastTap = null; if (previousImage.current) previousImage.current(); else close.current?.(); return; }
       if (advance) { lastTap = null; nextImage.current?.(); return; }
       if (view.scale < 1.02) apply({ scale: 1, x: 0, y: 0 }, true);
       if (!ended || event.timeStamp - ended.at > FULL_ZOOM.TAP_MS) return;

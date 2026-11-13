@@ -5,9 +5,9 @@ import './image-viewer.css';
 
 // A carousel still owns its index. Only this image owns zoom/pan and exit;
 // video controls and native video gestures retain their existing path.
-export default function PostViewerImage({ post, src, onClose, onNext }) {
+export default function PostViewerImage({ post, src, onClose, onNext, onPrev }) {
   const stage = useRef(null);
-  useShowcaseFullZoom(stage, onClose, onNext);
+  useShowcaseFullZoom(stage, onClose, onNext, onPrev);
   return <div ref={stage} className="rora-post-image-stage"
     onPointerDown={event => event.stopPropagation()}>
     <PostImage post={post} src={src} alt="" draggable={false} />

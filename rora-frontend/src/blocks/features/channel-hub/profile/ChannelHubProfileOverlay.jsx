@@ -45,6 +45,8 @@ import {
 } from "./profileParts.jsx";
 import "./profile.css";
 import "./profileEdit.css";
+import { holdBackgroundInertAll } from "../../../../utils/backgroundInert.js";
+import { acquireBodyScrollLock } from "../../../../main/mobile/useBodyScrollLock.js";
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -77,27 +79,14 @@ function useInertBackground(active, dialogRootRef) {
       branch = branch.parentElement;
       if (branch === document.body) break;
     }
-    const prior = siblings.map((element) => ({
-        element,
-        inert: element.hasAttribute("inert"),
-        ariaHidden: element.getAttribute("aria-hidden"),
-      }));
-
-    for (const { element } of prior) {
-      element.setAttribute("inert", "");
-      element.setAttribute("aria-hidden", "true");
-    }
-    const priorOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds and the shared scroll lock, so closing in any
+    // order never leaves the page untouchable or unscrollable.
+    const releaseSiblings = holdBackgroundInertAll(siblings, { ariaHidden: true });
+    const releaseScroll = acquireBodyScrollLock({ touchAction: false });
 
     return () => {
-      for (const { element, inert, ariaHidden } of prior) {
-        if (inert) element.setAttribute("inert", "");
-        else element.removeAttribute("inert");
-        if (ariaHidden == null) element.removeAttribute("aria-hidden");
-        else element.setAttribute("aria-hidden", ariaHidden);
-      }
-      document.body.style.overflow = priorOverflow;
+      releaseSiblings();
+      releaseScroll();
     };
   }, [active, dialogRootRef]);
 }

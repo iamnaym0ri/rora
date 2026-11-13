@@ -18,6 +18,7 @@ import useDismissLayer from "../../../platform/useDismissLayer.js";
 
 import { useCallback, useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
+import { holdBackgroundInertAll } from "../../../utils/backgroundInert.js";
 
 const FOCUSABLE = [
   "a[href]", "button:not([disabled])", "input:not([disabled])",
@@ -79,20 +80,13 @@ export default function ReaderDialog({
     let branch = scrim;
     do {
       for (const node of branch.parentElement?.children || []) {
-        if (node === branch || node.hasAttribute('inert')) continue;
-        silenced.push([node, node.getAttribute('aria-hidden')]);
-        node.setAttribute('inert', '');
-        node.setAttribute('aria-hidden', 'true');
+        if (node === branch) continue;
+        silenced.push(node);
       }
       branch = branch.parentElement;
     } while (isolateFrame && branch?.parentElement && branch !== document.body);
-    return () => {
-      for (const [node, ariaHidden] of silenced) {
-        node.removeAttribute('inert');
-        if (ariaHidden === null) node.removeAttribute('aria-hidden');
-        else node.setAttribute('aria-hidden', ariaHidden);
-      }
-    }
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
+    return holdBackgroundInertAll(silenced, { ariaHidden: true });
   }, []);
 
   // Initial focus lands inside the overlay; on close it returns to the exact

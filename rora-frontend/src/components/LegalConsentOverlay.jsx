@@ -2,6 +2,7 @@ import useDismissLayer from "../platform/useDismissLayer.js";
 import { useEffect, useState } from "react";
 import InfoLink from "../pages/legal/InfoLink.jsx";
 import Galaxy from "../pages/auth/Galaxy.jsx";
+import { acquireBodyScrollLock } from "../main/mobile/useBodyScrollLock.js";
 
 export default function LegalConsentOverlay({
   visible,
@@ -25,11 +26,8 @@ export default function LegalConsentOverlay({
       setConfirmChecked(false);
       return;
     }
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
+    // Release 2.2.17 (owner item 9): the shared, counted scroll lock (main/mobile/useBodyScrollLock.js).
+    return acquireBodyScrollLock({ touchAction: false });
   }, [visible]);
 
   if (!visible) return null;

@@ -1,9 +1,16 @@
 import { boardCountLabel, preserveBoardCounts } from "../boardCounts.js";
-import VersePostCount from "../VersePostCount.jsx";
+import usePostEngagement from "../usePostEngagement.js";
+import { observeVersePosts, versePostStamp } from "../versePostCountClient.js";
+import { isLocalPostId } from "../postIdentity.js";
+import { AuthContext } from "../../authContext.js";
+import LikeBurst from "../../components/engagement/LikeBurst.jsx";
+import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
+import { canonicalAestheticPostId } from "./curatedPosts.js";
+import { CommentsSheet, SaveSheet } from "./AestheticPhonePostFocus.jsx";
 import useProfilePullRefresh from '../../main/mobile/useProfilePullRefresh.js';
 import { PostImage, PostVideo } from '../../main/feed/PostMedia.jsx';
 import useAuthoredPosts from '../useAuthoredPosts.js';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Activity,
@@ -22,6 +29,7 @@ import {
 } from "lucide-react";
 import axios from "../../axios.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
+import { holdBackgroundInertAll } from "../../utils/backgroundInert.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticPhoneBoardCover from "./AestheticPhoneBoardCover.jsx";
 import {
@@ -32,7 +40,16 @@ import {
   normalizePost,
 } from "./aestheticPhoneUtils.js";
 import { useTrackerChangeIndicator } from "../aestheticTrackerSignal.js";
-import { buildTrackerTagModel, readTrackerSnapshot } from "../aestheticTrackerTag.js";
+import { readTrackerSnapshot } from "../aestheticTrackerTag.js";
+import { buildTrackerTagView } from "../aestheticTrackerDisplay.js";
+import { loadSharedTracker } from "../aestheticTrackerShared.js";
+import { useTrackerSnapshot } from "../useTrackerSnapshot.js";
+import { dmOpenFailure, readDmThreadId, subscribeAestheticProfileSaved } from "./aestheticProfileActions.js";
+import useAestheticAutoRefresh from "./useAestheticAutoRefresh.js";
+
+const trackerTimezone = () => {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; }
+};
 
 const PROFILE_TABS = ["posts", "boards", "saved"];
 const PROFILE_VIEWER_PORTAL_SELECTOR =
@@ -140,6 +157,7 @@ export default function AestheticPhoneProfile({
   const [requestPending, setRequestPending] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [messageBusy, setMessageBusy] = useState(false);
+  const [messageError, setMessageError] = useState("");
   const [dmThreadId, setDmThreadId] = useState(null);
   const [profileViewer, setProfileViewer] = useState(null);
   const [commentsOpenByPostId, setCommentsOpenByPostId] = useState({});
@@ -240,6 +258,7 @@ export default function AestheticPhoneProfile({
     setDmThreadId(null);
     setFollowBusy(false);
     setMessageBusy(false);
+    setMessageError("");
     profileViewerHistoryRef.current = false;
     setProfileViewer(null);
     setCommentsOpenByPostId({});
@@ -273,19 +292,37 @@ export default function AestheticPhoneProfile({
   ), [isSelf, profilePayload, profileReady, userSubAccount, verseSettings]);
   const privacy = readPrivacy(profilePayload);
 
-  // Banner "core aesthetic" tag, derived from the viewer's own cached tracker
-  // snapshot. Only the viewer's snapshot is cached client-side, so this is
-  // gated to the own-profile banner (which is the only place the tag renders).
-  const trackerTag = useMemo(
-    () => buildTrackerTagModel(readTrackerSnapshot(userSubAccount)),
-    [userSubAccount]
-  );
+  // Banner tag (2.2.17 item 14): the SAME source as the tracker screen. Every
+  // tracker response lands in the shared store; the own profile asks for a
+  // light read on open (shared with any read already in flight) and on pull to
+  // refresh. The persona's cached copy only fills in until the first read.
+  const trackerOwnerId = isSelf ? viewerId : null;
+  const sharedTracker = useTrackerSnapshot({ subaccountId: trackerOwnerId, verseType: resolvedVerseType });
+  const cachedTrackerSnapshot = readTrackerSnapshot(userSubAccount);
+  const trackerSnapshot = sharedTracker.present ? sharedTracker.raw : cachedTrackerSnapshot;
+  const trackerTag = useMemo(() => buildTrackerTagView(trackerSnapshot), [trackerSnapshot]);
+  const refreshTrackerTag = useCallback((force = false) => {
+    if (trackerOwnerId == null) return Promise.resolve(null);
+    return loadSharedTracker(axios, {
+      subaccountId: trackerOwnerId,
+      verseType: resolvedVerseType,
+      verseId: resolvedVerseId,
+      timezone: trackerTimezone(),
+      force,
+    }).catch(() => null);
+  }, [resolvedVerseId, resolvedVerseType, trackerOwnerId]);
+  useEffect(() => { void refreshTrackerTag(false); }, [refreshTrackerTag]);
 
   // Tracker "your aesthetic shifted" indicator — shared signal so desktop,
-  // tablet, and mobile agree on what counts as a change. Reads the cached
-  // snapshot off the viewer's own subaccount (no extra request).
+  // tablet, and mobile agree on what counts as a change. It reads the same
+  // shared snapshot as the tag.
+  const trackerIndicatorSource = useMemo(() => (
+    userSubAccount && trackerSnapshot
+      ? { ...userSubAccount, acc_settings: { ...(userSubAccount.acc_settings || {}), aesthetic_tracker: trackerSnapshot } }
+      : userSubAccount
+  ), [trackerSnapshot, userSubAccount]);
   const { hasChange: trackerHasChange, markSeen: markTrackerSeen } = useTrackerChangeIndicator({
-    userSubAccount,
+    userSubAccount: trackerIndicatorSource,
     verseType: resolvedVerseType,
     verseId: resolvedVerseId,
     enabled: isSelf,
@@ -408,11 +445,32 @@ export default function AestheticPhoneProfile({
     if (contentContextKey) void loadContent();
   }, [contentContextKey, loadContent, routeState?.boardMutationNonce, routeState?.profileBoardsNonce]);
 
-  const refreshProfile = useCallback(() => Promise.all([loadProfile(), loadContent()]), [loadProfile, loadContent]);
+  const refreshProfile = useCallback(
+    () => Promise.all([loadProfile(), loadContent(), refreshTrackerTag(true)]),
+    [loadProfile, loadContent, refreshTrackerTag]
+  );
+  const autoRefresh = useAestheticAutoRefresh(pullRootRef, refreshProfile);
   const pullState = useProfilePullRefresh(pullRootRef, {
     enabled: true, refresh: refreshProfile, scope: profileContextKey,
-    canStart: !profileLoading && !postsLoading && !boardsLoading && !savedLoading && !profileViewer,
+    canStart: !profileLoading && !postsLoading && !boardsLoading && !savedLoading && !profileViewer && !autoRefresh.running,
   });
+  const pullSpinning = pullState === "refreshing" || autoRefresh.running;
+
+  // After a confirmed save in the editor (2.2.17 item 11) the own profile
+  // refreshes itself, with the pull spinner, once it is on screen again.
+  const savedRefreshDue = useRef(false);
+  const [savedRefreshTick, setSavedRefreshTick] = useState(0);
+  useEffect(() => subscribeAestheticProfileSaved(() => {
+    savedRefreshDue.current = true;
+    setSavedRefreshTick((tick) => tick + 1);
+  }), []);
+  const youScreenOpen = Boolean(routeState?.phoneYouScreen);
+  const runAutoRefresh = autoRefresh.run;
+  useEffect(() => {
+    if (!savedRefreshDue.current || !isSelf || !profileReady || youScreenOpen || profileViewer) return;
+    savedRefreshDue.current = false;
+    void runAutoRefresh();
+  }, [isSelf, profileReady, profileViewer, runAutoRefresh, savedRefreshTick, youScreenOpen]);
 
   const boardPreviewSavedItems = useMemo(() => {
     const seen = new Set();
@@ -583,22 +641,32 @@ export default function AestheticPhoneProfile({
         text: post?.text || post?.raw?.caption || "",
         thumbnailUrl: Array.isArray(post?.mediaUrls) ? post.mediaUrls[0] : (post?.media || post?.mediaUrl || null),
         verseType: resolvedVerseType,
+        // 2.2.17 item 8: the card names this profile's owner, not the sharer.
+        title: identity.displayName ? `${identity.displayName} · ${resolvedVerseType}` : undefined,
       },
       meta: { source: "phone_profile_post_viewer" },
     });
-  }, [emitIntent, resolvedVerseType]);
+  }, [emitIntent, identity.displayName, resolvedVerseType]);
 
+  // 2.2.17 item 7: success goes straight into the thread (OPEN_DM_THREAD opens
+  // the full-screen DM over Messages); every failure is said in place under the
+  // button instead of the tap silently doing nothing.
+  const messageContextRef = useRef(profileContextKey);
+  messageContextRef.current = profileContextKey;
   const openMessage = useCallback(async () => {
     if (!profileSubAccId || isSelf || messageBusy) return;
+    setMessageError("");
+    const openThread = (threadId) => emitIntent({
+      type: "OPEN_DM_THREAD",
+      from: "AestheticPhoneProfile",
+      payload: { threadId, label: identity.displayName, verseType: resolvedVerseType, verseId: resolvedVerseId },
+    });
     if (dmThreadId) {
-      emitIntent({
-        type: "OPEN_DM_THREAD",
-        from: "AestheticPhoneProfile",
-        payload: { threadId: dmThreadId, label: identity.displayName, verseType: resolvedVerseType, verseId: resolvedVerseId },
-      });
+      openThread(dmThreadId);
       return;
     }
 
+    const requestContext = profileContextKey;
     setMessageBusy(true);
     try {
       const response = await axios.post("/verses/dm/thread", {
@@ -607,21 +675,21 @@ export default function AestheticPhoneProfile({
         participantSubAccIds: [profileSubAccId],
         isGroup: false,
       });
-      const threadId = response.data?.thread?.id;
-      if (threadId) {
-        setDmThreadId(threadId);
-        emitIntent({
-          type: "OPEN_DM_THREAD",
-          from: "AestheticPhoneProfile",
-          payload: { threadId, label: identity.displayName, verseType: resolvedVerseType, verseId: resolvedVerseId },
-        });
+      if (messageContextRef.current !== requestContext) return;
+      const threadId = readDmThreadId(response);
+      if (!threadId) {
+        setMessageError("Couldn't open the conversation. Try again.");
+        return;
       }
-    } catch {
-      // The existing DM thread endpoint is authoritative; failed creates leave the UI unchanged.
+      setDmThreadId(threadId);
+      openThread(threadId);
+    } catch (error) {
+      if (messageContextRef.current !== requestContext) return;
+      setMessageError(dmOpenFailure(error, identity.displayName).message);
     } finally {
-      setMessageBusy(false);
+      if (messageContextRef.current === requestContext) setMessageBusy(false);
     }
-  }, [dmThreadId, emitIntent, identity.displayName, isSelf, messageBusy, profileSubAccId, resolvedVerseId, resolvedVerseType]);
+  }, [dmThreadId, emitIntent, identity.displayName, isSelf, messageBusy, profileContextKey, profileSubAccId, resolvedVerseId, resolvedVerseType]);
 
   const toggleFollow = useCallback(async () => {
     if (!profileSubAccId || isSelf || followBusy) return;
@@ -694,10 +762,22 @@ export default function AestheticPhoneProfile({
         <UserPlus size={16} />
         {requestPending ? "Requested" : isFollowing ? "Following" : "Follow"}
       </button>
-      <button type="button" disabled={messageBusy || privateBlocked} onClick={openMessage}>
-        <MessageCircle size={16} />
-        Message
+      <button
+        type="button"
+        disabled={messageBusy || privateBlocked}
+        onClick={openMessage}
+        aria-busy={messageBusy ? "true" : undefined}
+        aria-describedby={messageError ? `${tabIdPrefix}-message-error` : undefined}
+        data-role="profile-message"
+      >
+        {messageBusy ? <span className="av-phone-profile__btnSpinner" aria-hidden="true" /> : <MessageCircle size={16} />}
+        {messageBusy ? "Opening" : "Message"}
       </button>
+      {messageError ? (
+        <p className="av-phone-profile__actionError" id={`${tabIdPrefix}-message-error`} role="alert" data-role="profile-message-error">
+          {messageError}
+        </p>
+      ) : null}
     </div>
   );
 
@@ -715,7 +795,15 @@ export default function AestheticPhoneProfile({
       data-profile-mode={isSelf ? "own" : "other"}
       data-private-blocked={privateBlocked ? "true" : "false"}
     >
-      <span className="av-phone-pull-status" role="status">{pullState === 'refreshing' ? 'Refreshing profile…' : ''}</span>
+      {/* Rora Main's pull spinner (main.css .main-profile-pull-indicator), drawn by this stylesheet. */}
+      <div
+        className={`av-phone-pull-indicator${pullSpinning ? " is-refreshing" : ""}`}
+        role="status"
+        aria-label={pullSpinning ? "Refreshing profile" : undefined}
+        data-role="profile-pull-indicator"
+      >
+        <span />
+      </div>
       {isLayer ? (
         <header className="av-phone-fullroute__bar">
           <button
@@ -753,7 +841,7 @@ export default function AestheticPhoneProfile({
               role="alert"
             />
           ) : null}
-          {profileLoading ? (
+          {profileLoading && !pullSpinning ? (
             <p className="av-phone-profile__refreshing" role="status">Refreshing profile…</p>
           ) : null}
           <div className="av-phone-profile__hero" data-role="profile-collage-banner">
@@ -762,22 +850,25 @@ export default function AestheticPhoneProfile({
             ) : null}
             <div className="av-phone-profile__heroTexture" aria-hidden="true" />
             {!isLayer ? (
-              // A "window" into the tracker: it wears the same verse palette the
-              // phone tracker does (gold accents + cream label), so the tag and
-              // the tracker read as the same surface. The aesthetic NAME is the
-              // only variable — color is intentionally the tracker's, not the
-              // per-aesthetic snapshot accent.
-              <span
+              // A "window" into the tracker (2.2.17 items 12/14): the same words
+              // and the same aesthetic colour as the tracker hero, from the same
+              // shared snapshot. Tapping it opens the tracker.
+              <button
+                type="button"
                 className="av-phone-profile__vibe av-phone-profile__vibe--banner"
                 data-role="profile-banner-vibe"
-                data-tracker-status={trackerTag?.status || undefined}
+                data-tracker-status={trackerTag?.state || undefined}
+                style={trackerTag?.accent ? { "--trk-accent": trackerTag.accent } : undefined}
+                onClick={isSelf ? openTracker : undefined}
+                disabled={!isSelf}
+                aria-label={privacy.accountPrivate && isSelf ? "Private account. Open aesthetic tracker" : `Aesthetic tracker: ${trackerTag?.text || identity.vibe}`}
               >
-                <Sparkles size={13} />
+                <Sparkles size={13} aria-hidden="true" />
                 {privacy.accountPrivate && isSelf ? (
                   "private account"
                 ) : trackerTag ? (
                   <>
-                    <span className="av-phone-profile__vibeLabel">{trackerTag.text}</span>
+                    <span className="av-phone-profile__vibeLabel" key={trackerTag.text}>{trackerTag.text}</span>
                     {trackerTag.showStatus ? (
                       <em className="av-phone-profile__vibeStatus">{trackerTag.statusLabel}</em>
                     ) : null}
@@ -785,7 +876,7 @@ export default function AestheticPhoneProfile({
                 ) : (
                   identity.vibe
                 )}
-              </span>
+              </button>
             ) : null}
           </div>
 
@@ -818,6 +909,7 @@ export default function AestheticPhoneProfile({
                 onClick={openTracker}
                 data-rail="tracker"
                 data-has-change={trackerHasChange ? "true" : "false"}
+                style={trackerTag?.accent ? { "--trk-accent": trackerTag.accent } : undefined}
                 aria-label={trackerHasChange ? "Tracker — your aesthetic shifted" : undefined}
               >
                 <span className="av-phone-rail-icon">
@@ -1085,18 +1177,12 @@ function ProfilePostScrollView({
     if (!viewer || typeof document === "undefined") return undefined;
     const restoreFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const runtimeRoot = viewer.parentElement;
-    const background = Array.from(runtimeRoot?.children || [])
-      .filter((node) => node !== viewer && !node.hasAttribute("data-av-sheet-surface"))
-      .map((node) => ({
-        node,
-        inert: Boolean(node.inert),
-        hadAriaHidden: node.hasAttribute("aria-hidden"),
-        ariaHidden: node.getAttribute("aria-hidden"),
-      }));
-    background.forEach(({ node }) => {
-      node.inert = true;
-      node.setAttribute("aria-hidden", "true");
-    });
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
+    const releaseBackground = holdBackgroundInertAll(
+      Array.from(runtimeRoot?.children || [])
+        .filter((node) => node !== viewer && !node.hasAttribute("data-av-sheet-surface")),
+      { ariaHidden: true },
+    );
 
     const focusFrame = window.requestAnimationFrame(() => {
       backButtonRef.current?.focus?.({ preventScroll: true });
@@ -1132,12 +1218,7 @@ function ProfilePostScrollView({
     return () => {
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", onKeyDown);
-      background.forEach(({ node, inert, hadAriaHidden, ariaHidden }) => {
-        if (!node.isConnected) return;
-        node.inert = inert;
-        if (hadAriaHidden) node.setAttribute("aria-hidden", ariaHidden || "true");
-        else node.removeAttribute("aria-hidden");
-      });
+      releaseBackground();
       if (restoreFocus?.isConnected) restoreFocus.focus({ preventScroll: true });
     };
   }, [onClose]);
@@ -1212,90 +1293,20 @@ function ProfilePostScrollView({
       <div ref={scrollRef} className="av-phone-profile-post-viewer__scroll" data-role="profile-post-scroll-container">
         {rows.map((post, index) => {
           const postId = String(post.id || `profile-post-${index}`);
-          const commentsOpen = !!commentsOpenByPostId[postId];
-          const comments = Array.isArray(commentsByPostId[postId]) ? commentsByPostId[postId] : [];
-          const commentsLoading = !!commentsLoadingByPostId[postId];
-          const commentsError = commentsErrorByPostId[postId] || "";
-          const commentCount = metricFromPost(post, ["commentCount", "comment_count", "comments"], 0);
-          const likeCount = metricFromPost(post, ["likeCount", "like_count", "likes"], 0);
-          const saveCount = metricFromPost(post, ["saveCount", "save_count", "saves"], 0);
-          const caption = post.text || post.raw?.caption || "";
-          // Subaccount posts come back without author identity (the
-          // /subacc/:id/posts endpoint selects post columns only), so
-          // normalizePost falls back to the "anon" sentinel. Every post in this
-          // viewer belongs to the profile we already loaded, so resolve the
-          // author from `identity` whenever the post's subaccount matches it
-          // (the avatar above already assumes this).
-          const postAuthorSubAccId = post.authorSubAccId ?? post.raw?.subAccId ?? post.raw?.verse_subaccount_id;
-          const isOwnerPost =
-            identity.subAccId != null &&
-            (postAuthorSubAccId == null || String(postAuthorSubAccId) === String(identity.subAccId));
-          const authorName = (isOwnerPost ? identity.displayName : post.authorName) || identity.displayName || "User";
-          const authorUsername = (isOwnerPost ? identity.username : post.authorUsername) || identity.username || "user";
-          const createdAt = post.raw?.createdAt || post.raw?.created_at || post.createdAt || post.created_at;
-
           return (
-            <article
+            <ProfilePostArticle
               key={`profile-post-view-${postId}`}
-              className="av-phone-profile-post"
-              data-role="profile-post-view-item"
-              data-post-id={postId}
-            >
-              <header className="av-phone-profile-post__author">
-                <span className="av-phone-profile-post__avatar">
-                  {identity.avatar ? (
-                    <img src={identity.avatar} alt={`${authorName}'s profile picture`} />
-                  ) : <em aria-hidden="true">{authorName.slice(0, 1)}</em>}
-                </span>
-                <span className="av-phone-profile-post__authorText">
-                  <b>{authorName}</b>
-                  <em>@{authorUsername}{createdAt ? ` · ${formatProfilePostDate(createdAt)}` : ""}</em>
-                </span>
-              </header>
-
-              <ProfilePostNativeCarousel post={post} />
-
-              <div className="av-phone-profile-post__meta">
-                <div className="av-phone-profile-post__stats" data-role="profile-post-inline-stats">
-                  <span className="av-phone-profile-post__stat" aria-label="Likes">
-                    <Heart size={17} />
-                    <VersePostCount item={post} field="likeCount" value={likeCount} format={formatCount} />
-                  </span>
-                  <span className="av-phone-profile-post__stat" aria-label="Comments">
-                    <MessageCircle size={17} />
-                    <VersePostCount item={post} field="commentCount" value={commentCount} format={formatCount} />
-                  </span>
-                  <span className="av-phone-profile-post__stat" aria-label={`${formatCount(saveCount)} saves`}>
-                    <Bookmark size={17} />
-                    {formatCount(saveCount)}
-                  </span>
-                  <button type="button" aria-label="Share" onClick={() => onSharePost?.(post)}>
-                    <Share2 size={17} />
-                    Share
-                  </button>
-                </div>
-
-                {caption ? <p className="av-phone-profile-post__caption">{caption}</p> : null}
-
-                <button
-                  type="button"
-                  className="av-phone-profile-post__commentsToggle"
-                  data-open={commentsOpen ? "true" : "false"}
-                  onClick={() => onToggleComments?.(postId)}
-                >
-                  {commentsOpen ? "Hide comments" : <>View comments<VersePostCount item={post} field="commentCount" value={commentCount} format={count => count ? ` (${formatCount(count)})` : ""} /></>}
-                </button>
-
-                {commentsOpen ? (
-                  <ProfilePostComments
-                    comments={comments}
-                    loading={commentsLoading}
-                    error={commentsError}
-                    onRetry={() => onRetryComments?.(postId)}
-                  />
-                ) : null}
-              </div>
-            </article>
+              post={post}
+              postId={postId}
+              identity={identity}
+              commentsOpen={!!commentsOpenByPostId[postId]}
+              comments={Array.isArray(commentsByPostId[postId]) ? commentsByPostId[postId] : []}
+              commentsLoading={!!commentsLoadingByPostId[postId]}
+              commentsError={commentsErrorByPostId[postId] || ""}
+              onToggleComments={onToggleComments}
+              onRetryComments={onRetryComments}
+              onSharePost={onSharePost}
+            />
           );
         })}
       </div>
@@ -1303,10 +1314,251 @@ function ProfilePostScrollView({
   );
 }
 
-function ProfilePostNativeCarousel({ post }) {
+// Requests for liked/saved state already in flight (one per post and account).
+const profileEngagementReads = new Set();
+
+// 2.2.17 item 8 (owner): in someone's profile, like and save act at once (as in
+// Post Focus), a double tap on the picture likes, the comment icon opens the
+// comments as a half overlay, and "View comments" keeps its inline dropdown.
+function ProfilePostArticle({
+  post,
+  postId,
+  identity,
+  commentsOpen,
+  comments,
+  commentsLoading,
+  commentsError,
+  onToggleComments,
+  onRetryComments,
+  onSharePost,
+}) {
+  const { userSubAccount, emitIntent, setRouteState } = useVerse();
+  const runtime = useVerseRuntime();
+  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype) || "aesthetics";
+  const verseId = runtime.verseId;
+  const account = useContext(AuthContext)?.user?.id;
+  const articleRef = useRef(null);
+  const counted = useMemo(() => ({
+    ...post,
+    likeCount: metricFromPost(post, ["likeCount", "like_count", "likes"], 0),
+    commentCount: metricFromPost(post, ["commentCount", "comment_count", "comments"], 0),
+    saveCount: metricFromPost(post, ["saveCount", "save_count", "saves"], 0),
+  }), [post]);
+  const engagement = usePostEngagement(counted, { verseType, verseId });
+  const { liked, likeKnown, saved, toggleLike: toggleEngagementLike } = engagement;
+  const [sheet, setSheet] = useState(null);
+  const [presentSheet, setPresentSheet] = useState(null);
+  const [likeBurst, setLikeBurst] = useState(0);
+  const [likePulse, setLikePulse] = useState(0);
+  const canEngage = Boolean(canonicalAestheticPostId(post?.id)) && !isLocalPostId(post?.id);
+
+  // Keep a closing sheet mounted for its exit, as Post Focus does.
+  useEffect(() => {
+    let timer = 0;
+    if (sheet) setPresentSheet(sheet);
+    else if (presentSheet) timer = window.setTimeout(() => setPresentSheet(null), 220);
+    return () => { if (timer) window.clearTimeout(timer); };
+  }, [sheet, presentSheet]);
+
+  // A profile list carries no liked/saved state for the viewer. Read it from
+  // the post's own endpoints the first time the card is on screen.
+  const needsState = canEngage && account != null && (!likeKnown || saved === undefined);
+  useEffect(() => {
+    const node = articleRef.current;
+    if (!needsState || !node) return undefined;
+    const key = `${account}:${verseId}:${post.id}`;
+    const hydrate = () => {
+      if (profileEngagementReads.has(key)) return;
+      profileEngagementReads.add(key);
+      const stamp = versePostStamp(account);
+      Promise.allSettled([
+        axios.get("/verses/feed/item", { params: { verseType, verseId, postId: post.id, relatedLimit: 1 } }),
+        axios.get("/verses/boards/my-saves", { params: { verseType, verseId, postId: post.id } }),
+      ]).then(([item, saves]) => {
+        const data = item.status === "fulfilled" ? item.value?.data || {} : {};
+        const raw = data.post || data.item?.post || data.item || null;
+        if (raw) observeVersePosts(account, [{ id: post.id, raw }], stamp);
+        const ids = saves.status === "fulfilled" ? saves.value?.data?.boardIds : null;
+        if (Array.isArray(ids)) observeVersePosts(account, [{ id: post.id, raw: { savedByMe: ids.length > 0 } }], stamp);
+      }).finally(() => profileEngagementReads.delete(key));
+    };
+    if (typeof IntersectionObserver === "undefined") {
+      hydrate();
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      hydrate();
+    }, { threshold: 0.2 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [account, needsState, post.id, verseId, verseType]);
+
+  const toggleLike = useCallback(() => {
+    if (!canEngage) return;
+    if (!liked) setLikePulse((value) => value + 1);
+    void toggleEngagementLike();
+  }, [canEngage, liked, toggleEngagementLike]);
+  const likeFromMedia = useCallback(() => {
+    if (!canEngage) return;
+    setLikeBurst((value) => value + 1);
+    if (liked) return;
+    setLikePulse((value) => value + 1);
+    void toggleEngagementLike(true);
+  }, [canEngage, liked, toggleEngagementLike]);
+
+  const closeSheet = useCallback(() => {
+    setSheet((current) => {
+      // New comments from the overlay show in the open dropdown too.
+      if (current === "comments" && commentsOpen) onRetryComments?.(postId);
+      return null;
+    });
+  }, [commentsOpen, onRetryComments, postId]);
+
+  const caption = post.text || post.raw?.caption || "";
+  // Subaccount posts come back without author identity (the
+  // /subacc/:id/posts endpoint selects post columns only), so
+  // normalizePost falls back to the "anon" sentinel. Every post in this
+  // viewer belongs to the profile we already loaded, so resolve the
+  // author from `identity` whenever the post's subaccount matches it
+  // (the avatar above already assumes this).
+  const postAuthorSubAccId = post.authorSubAccId ?? post.raw?.subAccId ?? post.raw?.verse_subaccount_id;
+  const isOwnerPost =
+    identity.subAccId != null &&
+    (postAuthorSubAccId == null || String(postAuthorSubAccId) === String(identity.subAccId));
+  const authorName = (isOwnerPost ? identity.displayName : post.authorName) || identity.displayName || "User";
+  const authorUsername = (isOwnerPost ? identity.username : post.authorUsername) || identity.username || "user";
+  const createdAt = post.raw?.createdAt || post.raw?.created_at || post.createdAt || post.created_at;
+  const profileData = userSubAccount?.profiledata || {};
+
+  return (
+    <article
+      ref={articleRef}
+      className="av-phone-profile-post"
+      data-role="profile-post-view-item"
+      data-post-id={postId}
+    >
+      <header className="av-phone-profile-post__author">
+        <span className="av-phone-profile-post__avatar">
+          {identity.avatar ? (
+            <img src={identity.avatar} alt={`${authorName}'s profile picture`} />
+          ) : <em aria-hidden="true">{authorName.slice(0, 1)}</em>}
+        </span>
+        <span className="av-phone-profile-post__authorText">
+          <b>{authorName}</b>
+          <em>@{authorUsername}{createdAt ? ` · ${formatProfilePostDate(createdAt)}` : ""}</em>
+        </span>
+      </header>
+
+      <ProfilePostNativeCarousel post={post} onDoubleTap={canEngage ? likeFromMedia : undefined} likeBurst={likeBurst} />
+
+      <div className="av-phone-profile-post__meta">
+        <div ref={engagement.ref} className="av-phone-profile-post__stats" data-role="profile-post-inline-stats">
+          <button
+            type="button"
+            className={`av-phone-profile-post__action${liked ? " is-on" : ""}`}
+            data-action="like"
+            aria-pressed={liked ? "true" : "false"}
+            aria-label={`${liked ? "Unlike" : "Like"} post, ${formatCount(engagement.likeCount)} likes`}
+            disabled={!canEngage}
+            onClick={toggleLike}
+          >
+            <Heart key={likePulse} className={likePulse ? "rora-like-pop" : undefined} size={17} fill={liked ? "currentColor" : "none"} />
+            {formatCount(engagement.likeCount)}
+          </button>
+          <button
+            type="button"
+            className="av-phone-profile-post__action"
+            data-action="comment"
+            aria-label={`Open comments, ${formatCount(engagement.commentCount)} comments`}
+            disabled={!canEngage}
+            onClick={() => setSheet("comments")}
+          >
+            <MessageCircle size={17} />
+            {formatCount(engagement.commentCount)}
+          </button>
+          <button
+            type="button"
+            className={`av-phone-profile-post__action${saved ? " is-saved" : ""}`}
+            data-action="save"
+            aria-label={`${saved ? "Saved. Change boards" : "Save to board"}, ${formatCount(engagement.saveCount)} saves`}
+            disabled={!canEngage}
+            onClick={() => setSheet("save")}
+          >
+            <Bookmark size={17} fill={saved ? "currentColor" : "none"} />
+            {formatCount(engagement.saveCount)}
+          </button>
+          <button type="button" aria-label="Share" onClick={() => onSharePost?.(post)}>
+            <Share2 size={17} />
+            Share
+          </button>
+        </div>
+
+        {caption ? <p className="av-phone-profile-post__caption">{caption}</p> : null}
+
+        <button
+          type="button"
+          className="av-phone-profile-post__commentsToggle"
+          data-open={commentsOpen ? "true" : "false"}
+          onClick={() => onToggleComments?.(postId)}
+        >
+          {commentsOpen ? "Hide comments" : <>View comments{engagement.commentCount ? ` (${formatCount(engagement.commentCount)})` : ""}</>}
+        </button>
+
+        {commentsOpen ? (
+          <ProfilePostComments
+            comments={comments}
+            loading={commentsLoading}
+            error={commentsError}
+            onRetry={() => onRetryComments?.(postId)}
+          />
+        ) : null}
+      </div>
+
+      {presentSheet === "comments" && canEngage ? (
+        <CommentsSheet
+          open={sheet === "comments"}
+          postId={String(post.id)}
+          verseType={verseType}
+          verseId={verseId}
+          ownerSubAccId={postAuthorSubAccId ?? identity.subAccId ?? null}
+          ownerUsername={authorUsername}
+          viewerUserId={runtime.userId || null}
+          viewerSubAccId={userSubAccount?.id || runtime.subaccountId || null}
+          viewerUsername={profileData.username || userSubAccount?.username || null}
+          viewerProfile={{
+            username: profileData.username || userSubAccount?.username || null,
+            displayName: profileData.displayName || profileData.name || null,
+            pfp: profileData.pfp || profileData.profile_picture || null,
+          }}
+          onClose={closeSheet}
+        />
+      ) : null}
+      {presentSheet === "save" && canEngage ? (
+        <SaveSheet
+          open={sheet === "save"}
+          postId={String(post.id)}
+          verseType={verseType}
+          verseId={verseId}
+          subAccId={userSubAccount?.id || runtime.subaccountId || null}
+          engagement={engagement}
+          onClose={closeSheet}
+          onBoardMutation={() => {
+            emitIntent?.({ type: "BOARD_CONTENT_UPDATED", from: "AestheticPhoneProfile", payload: { source: "profile_save_sheet" } });
+            setRouteState?.((state) => ({ ...(state || {}), boardMutationNonce: Date.now() }));
+          }}
+        />
+      ) : null}
+    </article>
+  );
+}
+
+function ProfilePostNativeCarousel({ post, onDoubleTap, likeBurst = 0 }) {
   const viewportRef = useRef(null);
   const media = useMemo(() => profilePostMedia(post), [post]);
   const [active, setActive] = useState(0);
+  const doubleTap = useDoubleTapAction({ enabled: typeof onDoubleTap === "function", onDoubleTap });
 
   useEffect(() => {
     setActive(0);
@@ -1347,6 +1599,11 @@ function ProfilePostNativeCarousel({ post }) {
         ref={viewportRef}
         className="av-phone-profile-post__carouselViewport"
         onScroll={onScroll}
+        onDoubleClick={doubleTap.onDoubleClick}
+        onTouchStart={doubleTap.onTouchStart}
+        onTouchMove={doubleTap.onTouchMove}
+        onTouchEnd={doubleTap.onTouchEnd}
+        onTouchCancel={doubleTap.onTouchCancel}
       >
         <div className="av-phone-profile-post__carouselTrack">
           {media.map((entry, index) => {
@@ -1368,6 +1625,7 @@ function ProfilePostNativeCarousel({ post }) {
           })}
         </div>
       </div>
+      <LikeBurst burst={likeBurst} />
       {media.length > 1 ? (
         <div className="av-phone-profile-post__dots" aria-label="Post media">
           {media.map((_, index) => (

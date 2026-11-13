@@ -47,19 +47,20 @@ test('departed rooms response cannot mutate new context',async()=>{const h=rooms
 test('later room refresh wins',async()=>{const h=roomsHarness(),p=h.refresh();const release=h.resolve;h.seq.current++;release({rooms:[{id:92}]});await p;assert.deepEqual(h.state.payload.verse.rooms,[{id:91}]);});
 function trackerHarness(answer, failure=0) {
  const state={scope:'a',tracker:previous,source:'snapshot',stale:false},stateRef={current:state},scopeRef={current:'a'},flight={current:null},sequence={current:0};
- const calls=[],patches=[],toasts=[];let release;
+ const calls=[],patches=[],toasts=[],published=[];let release;
  const bindings={cachedRef:{current:null},scope:'a',scopeRef,flight,sequence,stateRef,subaccountId:9001,verseId:81,verseType:'aesthetics',detail:1,
+ seeded:()=>null,publishSharedTracker:value=>{published.push(value);return {applied:true};},
  empty:scope=>({scope,tracker:null,loading:true}),setState:value=>{stateRef.current=value;},timezone:()=> 'UTC',readTrackerResponse,
  trackerRevision:s=>Number.isSafeInteger(s?.revision)?s.revision:null,patchRef:{current:fn=>patches.push(fn({id:9001,acc_settings:{}}))},
  toast:{success:x=>toasts.push(x)},axios:{get:async(...args)=>{calls.push(args);if(failure)throw {response:{status:failure}};return answer==='held'?new Promise(r=>{release=r;}):{data:answer};},post:async(...args)=>{calls.push(args);return {data:answer};}}};
- return {stateRef,scopeRef,flight,calls,patches,toasts,sequence,release:data=>release({data}),load:sourceFunction('verses/useAestheticTracker.js','load',bindings)};
+ return {stateRef,scopeRef,flight,calls,patches,toasts,published,sequence,release:data=>release({data}),load:sourceFunction('verses/useAestheticTracker.js','load',bindings)};
 }
 test('tracker load suppresses duplicate dispatch while request is in flight',async()=>{const h=trackerHarness('held');const p=h.load();await h.load({force:true});assert.equal(h.calls.length,1);h.release({tracker:previous});await p;});
 for(const value of [500,403,404])test(`tracker ${value} retains only when permitted`,async()=>{const h=trackerHarness(null,value);await h.load();assert.equal(h.stateRef.current.tracker,value===500?previous:null);assert.equal(h.toasts.length,0);assert.equal(h.patches.length,0);});
 test('tracker late account reply cannot publish or announce',async()=>{const h=trackerHarness('held');const p=h.load({announce:true});h.scopeRef.current='b';h.release({tracker:previous});await p;assert.equal(h.patches.length,0);assert.equal(h.toasts.length,0);});
 test('tracker cancelled reply cannot publish',async()=>{const h=trackerHarness('held');const p=h.load();h.flight.current.controller.abort();h.release({tracker:previous});await p;assert.equal(h.patches.length,0);});
 test('tracker stale and empty refresh never announce success',async()=>{for(const data of [{tracker:null},{tracker:previous,stale:true}]){const h=trackerHarness(data);await h.load({post:true,announce:true});assert.equal(h.toasts.length,0);assert.equal(h.patches.length,0);assert.equal(h.stateRef.current.tracker,previous);}});
-test('tracker fresh reply publishes the exact committed snapshot and one success',async()=>{const h=trackerHarness({tracker:previous,source:'superseded'});await h.load({post:true,announce:true});assert.equal(h.patches[0].acc_settings.aesthetic_tracker,previous.snapshot);assert.equal(h.toasts.length,1);assert.equal(h.stateRef.current.source,'superseded');});
+test('tracker fresh reply publishes the exact committed snapshot and one success',async()=>{const h=trackerHarness({tracker:previous,source:'superseded'});await h.load({post:true,announce:true});assert.equal(h.patches[0].acc_settings.aesthetic_tracker,previous.snapshot);assert.equal(h.toasts.length,1);assert.equal(h.stateRef.current.source,'superseded');assert.equal(h.published[0].snapshot,previous.snapshot);assert.equal(h.published[0].subaccountId,9001);});
 import { buildCommands as hubCommands } from '../../src/commands/providers/channelHubCommands.js';
 import { accepted, failed, COMMAND_REASON } from '../../src/commands/commandResult.js';
 for (const cap of [true,false,undefined]) test(`actual Hub provider room capability ${cap}`,()=>{

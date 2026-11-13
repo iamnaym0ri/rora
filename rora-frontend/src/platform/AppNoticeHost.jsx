@@ -4,6 +4,8 @@ import toast, { resolveValue, useToaster } from "react-hot-toast";
 import { AlertCircle, Check, Info } from "lucide-react";
 import "./appNotices.css";
 import { RORA_CONFIRMATION } from "./confirmRora.js";
+import RoraConfirmation from "./RoraConfirmation.jsx";
+import { islandNotice, newestIslandId } from "./appNoticeRouting.js";
 
 /**
  * The app's own messages (owner, 8B): "no more toasts since they are a web
@@ -17,6 +19,10 @@ import { RORA_CONFIRMATION } from "./confirmRora.js";
  *    closed, a card);
  *  - anything else, and anything from the app's own bars, shows in a slim line
  *    under the screen's header.
+ * Release 2.2.17 (owner items 13, 23, 25: "the same internal toast island instead of the fixed ones"): every
+ * confirmation (success or info), from a tap or not, now shows in the Rora island pill (RoraConfirmation, the one
+ * confirmRora uses), one at a time. An error after a tap still shows in place at what was tapped; an error with no
+ * tap behind it shows in the island in red instead of the fixed line. The slim line is no longer used.
  * A screen that already shows a failure in place (a DM that was not sent)
  * raises nothing here. Server-side notices stay off (serverNotices.js).
  */
@@ -213,18 +219,29 @@ export default function AppNoticeHost() {
     if (!toasts.some((item) => item.id === id)) placements.current.delete(id);
   }
 
-  // One line under the header at a time: the newest.
-  const headerItems = shown.filter((item) => placements.current.get(item.id)?.header);
-  const headerItem = headerItems[0] || null;
+  // The island: confirmations raised through confirmRora plus every other notice routed there. One at a time:
+  // the newest stays, older ones are dismissed so they fade out underneath it.
+  const islandItems = shown.filter((item) => islandNotice(item, placements.current.get(item.id), resolveValue(item.message, item)));
+  const newestId = newestIslandId([...confirmations, ...islandItems]);
+  useEffect(() => {
+    if (!newestId) return;
+    for (const item of [...confirmations, ...islandItems]) {
+      if (item.id !== newestId && item.visible) toast.dismiss(item.id);
+    }
+  });
 
   return createPortal(
     <>
       {confirmations.map((item) => <div key={item.id}>{resolveValue(item.message, item)}</div>)}
+      {islandItems.map((item) => (
+        <RoraConfirmation key={item.id} item={item} message={resolveValue(item.message, item)} error={item.type === "error"} animationKey={item.createdAt} />
+      ))}
       {shown.map((item) => {
+        if (islandItems.includes(item)) return null;
         const place = placements.current.get(item.id);
-        return place?.path ? <AtControl key={item.id} item={item} path={place.path} area={area.current} /> : null;
+        if (place?.path) return <AtControl key={item.id} item={item} path={place.path} area={area.current} />;
+        return place?.header ? <UnderHeader key={item.id} item={item} area={area.current} /> : null;
       })}
-      {headerItem ? <UnderHeader key={headerItem.id} item={headerItem} area={area.current} /> : null}
     </>,
     document.body,
   );

@@ -72,6 +72,7 @@ import { isEmptyMessageDraft } from "../../platform/emptyMessageDraft.js";
 import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
+import { AESTHETIC_ROOMS_ENABLED, isAestheticRoomRoute } from "./aestheticRooms.js";
 
 const ROOM_POLL_MS = 2500;
 const DM_POLL_MS = 2500;
@@ -527,13 +528,13 @@ function AestheticPhoneMessagesInbox({
       className="av-phone-messages-inbox"
       data-role="phone-messages-inbox"
       data-segment={selectedSegment}
-      onTouchStart={handleSwipeStart}
-      onTouchEnd={handleSwipeEnd}
+      onTouchStart={AESTHETIC_ROOMS_ENABLED ? handleSwipeStart : undefined}
+      onTouchEnd={AESTHETIC_ROOMS_ENABLED ? handleSwipeEnd : undefined}
     >
       <header className="av-phone-messages-inbox__header">
         <div className="av-phone-messages-inbox__titleGroup">
           <span className="av-phone-messages-inbox__kicker">{displayName} DMs</span>
-          <p className="av-phone-messages-inbox__sub">Direct messages and rooms</p>
+          <p className="av-phone-messages-inbox__sub">{AESTHETIC_ROOMS_ENABLED ? "Direct messages and rooms" : "Direct messages"}</p>
         </div>
         <div className="av-phone-messages-inbox__headerActions">
           {threadsLoading ? (
@@ -541,7 +542,7 @@ function AestheticPhoneMessagesInbox({
               <Loader2 size={16} />
             </span>
           ) : null}
-          {selectedSegment === "dms" ? (
+          {!AESTHETIC_ROOMS_ENABLED || selectedSegment === "dms" ? (
             <button
               type="button"
               className="av-phone-messages-inbox__groupBtn"
@@ -555,7 +556,7 @@ function AestheticPhoneMessagesInbox({
         </div>
       </header>
 
-      <div
+      {AESTHETIC_ROOMS_ENABLED ? (<div
         className="av-phone-messages-inbox__segments"
         role="tablist"
         data-role="phone-messages-segments"
@@ -584,7 +585,7 @@ function AestheticPhoneMessagesInbox({
           <Hash size={14} />
           <span>Rooms</span>
         </button>
-      </div>
+      </div>) : null}
 
       {threadsError ? (
         <div
@@ -599,7 +600,7 @@ function AestheticPhoneMessagesInbox({
         </div>
       ) : null}
 
-      {selectedSegment === "rooms" ? (
+      {AESTHETIC_ROOMS_ENABLED && selectedSegment === "rooms" ? (
         <div
           className="av-phone-messages-inbox__rooms"
           data-role="phone-messages-rooms"
@@ -2306,8 +2307,8 @@ function useActiveMessagesDetail(routeState) {
   const activeRoomId = Number(routeState?.activeRoomId || 0) || null;
   const activeRoomKey = safeStr(routeState?.activeRoomKey || "");
   const activeDmThreadId = routeState?.activeDmThreadId || null;
-  const isRoomDetailOpen =
-    routeState?.chatMode === "room" || !!activeRoomId || (!!activeRoomKey && activeRoomKey !== "__pm__");
+  // Release 2.2.17 (owner item 17): rooms are off in the Aesthetic Verse (aestheticRooms.js).
+  const isRoomDetailOpen = isAestheticRoomRoute(routeState);
   const isDmDetailOpen = !!activeDmThreadId;
   return {
     activeRoomId,
@@ -2341,7 +2342,7 @@ export default function AestheticPhoneMessages({ verseName }) {
     runtime?.subaccount?.profiledata?.username ||
     "Your";
 
-  const initialSegment = routeState?.chatMode === "room" ? "rooms" : "dms";
+  const initialSegment = AESTHETIC_ROOMS_ENABLED && routeState?.chatMode === "room" ? "rooms" : "dms";
   const [selectedSegment, setSelectedSegment] = useState(initialSegment);
 
   const [threads, setThreads] = useState([]);

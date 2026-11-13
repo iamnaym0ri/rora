@@ -1,6 +1,6 @@
 import axios from '../axios.jsx';
 import { nativeSessionBoundary as boundary } from '../platform/sessionBoundary.js';
-import { PostCountsStore } from './postCountsStore.js';
+import { PostCountsStore, postEngagementFields, versePostCountId } from './postCountsStore.js';
 
 const stores = new Map();
 export function storeFor(account) {
@@ -21,4 +21,18 @@ export async function withVersePostCounts(id, field, write, delta = 0) {
   const token = store?.begin(id, field, delta);
   try { const response = await write(); store?.finish(token, response?.data); return response; }
   catch (error) { store?.finish(token); throw error; }
+}
+
+// 2.2.17 item 3: what a list read says about each canonical post, stamped with
+// the moment that read started (store.stamp() before the request).
+export function versePostStamp(account) {
+  return account == null ? 0 : storeFor(account).stamp();
+}
+export function observeVersePosts(account, items, stamp) {
+  if (account == null || !(stamp > 0)) return;
+  const store = storeFor(account);
+  for (const item of items || []) {
+    const id = versePostCountId(item);
+    if (id) store.observe(id, postEngagementFields(item?.raw ?? item), stamp);
+  }
 }

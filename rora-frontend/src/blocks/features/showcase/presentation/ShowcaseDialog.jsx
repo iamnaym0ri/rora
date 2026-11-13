@@ -2,6 +2,7 @@ import useDismissLayer from "../../../../platform/useDismissLayer.js";
 /* eslint-disable react-hooks/exhaustive-deps -- restoreFocusRef is intentionally sampled at unmount so navigation can suppress trigger restoration. */
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { holdBackgroundInertAll } from "../../../../utils/backgroundInert.js";
 
 const FOCUSABLE = [
   "button:not([disabled])",
@@ -46,13 +47,13 @@ export default function ShowcaseDialog({
     let branch = scrim;
     do {
       for (const node of branch?.parentElement?.children || []) {
-        if (node === branch || node.hasAttribute('inert')) continue;
-        isolated.push([node, node.getAttribute('aria-hidden')]);
-        node.setAttribute('inert', '');
-        node.setAttribute('aria-hidden', 'true');
+        if (node === branch) continue;
+        isolated.push(node);
       }
       branch = branch?.parentElement;
     } while (phone && branch?.parentElement && branch !== document.body);
+    // Release 2.2.17 (owner item 9, freezes): shared, counted holds; see utils/backgroundInert.js.
+    const releaseIsolated = holdBackgroundInertAll(isolated, { ariaHidden: true });
     // Initial focus goes to the dialog's first MEANINGFUL control, not to the
     // header Close button that merely happens to come first in the DOM. An
     // explicit `[data-autofocus]` still wins; otherwise the first focusable
@@ -93,11 +94,7 @@ export default function ShowcaseDialog({
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      for (const [node, ariaHidden] of isolated) {
-        node.removeAttribute('inert');
-        if (ariaHidden === null) node.removeAttribute('aria-hidden');
-        else node.setAttribute('aria-hidden', ariaHidden);
-      }
+      releaseIsolated();
       if (restoreFocusRef?.current === false) return;
       returnFrameRef.current = window.requestAnimationFrame(() => {
         const active = document.activeElement;

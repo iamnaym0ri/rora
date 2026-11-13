@@ -17,6 +17,7 @@ import {
 } from "./api/serviceError.js";
 import { quietServerFailure, serverNoticesHidden } from "./platform/serverNotices.js";
 import { serviceNotices } from './api/serviceNoticeStore.js';
+import { createOutageConfirmer } from './api/outageConfirmation.js';
 import { readNetworkEvidence } from './platform/networkEvidence.js';
 import { nativeSessionBoundary } from './platform/sessionBoundary.js';
 import { captureServiceReturnFocus } from './platform/serviceNoticeFocus.js';
@@ -134,11 +135,23 @@ function requestId() {
     return `client-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+// Release 2.2.17 (owner item 6): the full-screen "Can't reach Rora" notice only for a confirmed outage
+// (api/outageConfirmation.js). The check is a connection-check request, which never raises a notice itself.
+const confirmOutage = createOutageConfirmer({
+    probe: () => axios.get('/health', { roraConnectionCheck: true, timeout: 5000 }),
+});
+
 async function reportServiceFailure(error) {
     const evidence = await readNetworkEvidence(error);
     const details = classifyServiceError(error, { ...evidence, suspended: interruptedByBackground(error?.config) });
     error.roraServiceError = details;
-    if (!interruptedByBackground(error?.config)) serviceNotices.fail(error?.config?.roraServiceTicket, details);
+    if (!interruptedByBackground(error?.config)) {
+        const ticket = error?.config?.roraServiceTicket;
+        // Not awaited: the caller gets its error at once and shows it in place. A later success for the same
+        // request supersedes the ticket inside the store, so a recovered read never raises the notice.
+        if (details?.notify) void confirmOutage().then((real) => { if (real) serviceNotices.fail(ticket, details); });
+        else serviceNotices.fail(ticket, details);
+    }
     return details;
 }
 

@@ -42,6 +42,7 @@ import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailabilit
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import { pickProfileAvatar, safeUrl } from "./aestheticPhoneUtils.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
+import { cleanPostMeta } from "./aestheticPostMeta.js";
 
 const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
 const UPDATE_ENDPOINT = "/verses/aesthetic/posts/update";
@@ -587,7 +588,8 @@ export default function AestheticPhoneComposer({ verseName }) {
     if (isEdit) meta.postId = postId;
 
     const fd = new FormData();
-    fd.append("meta", JSON.stringify(meta));
+    // Release 2.2.17 (owner item 15): always matches the edit route's schema (no nulls; see aestheticPostMeta.js).
+    fd.append("meta", JSON.stringify(cleanPostMeta(meta)));
     for (const m of media) {
       if (m.file && m.status !== "removed") {
         fd.append("media", m.file, m.file.name || "media");

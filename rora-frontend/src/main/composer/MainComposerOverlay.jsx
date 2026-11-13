@@ -15,6 +15,7 @@ import PublishStep from "./steps/PublishStep.jsx";
 import ComposerProgressHeader from "./components/ComposerProgressHeader.jsx";
 import ComposerFooterNav from "./components/ComposerFooterNav.jsx";
 import UploadProgressModal from "./components/UploadProgressModal.jsx";
+import { acquireBodyScrollLock } from "../mobile/useBodyScrollLock.js";
 
 function toMsFromSeconds(value) {
   const next = Number(value);
@@ -145,8 +146,8 @@ export default function MainComposerOverlay({
   useEffect(() => {
     if (!open) return undefined;
 
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Release 2.2.17 (owner item 9): the shared, counted scroll lock (main/mobile/useBodyScrollLock.js).
+    const releaseScroll = acquireBodyScrollLock({ touchAction: false });
 
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -163,7 +164,7 @@ export default function MainComposerOverlay({
 
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = originalOverflow;
+      releaseScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [resetComposer, contentCreate.uploading, dirty, onClose, open, publishBusy]);

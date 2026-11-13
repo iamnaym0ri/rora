@@ -797,6 +797,15 @@ export default function FeedSection({ versePriorityContext = null }) {
       return;
     }
     advancePacket(packet, "save");
+    // 2.2.17 item 3 (owner): the bookmark changes at once, like the heart, and
+    // returns to its last confirmed state if the server refuses or fails.
+    const savedBefore = packet?.meta?.isSaved === true;
+    const restoreSaved = (uncertain = false) => setPackets(previous => previous.map(row => {
+      if (row.packetId !== packet.packetId) return row;
+      const restored = patchPacketSaved(row, savedBefore);
+      return uncertain ? { ...restored, meta: { ...restored.meta, saveUncertain: true } } : restored;
+    }));
+    setPackets((prev) => prev.map((p) => p.packetId === packet.packetId ? patchPacketSaved(p, !savedBefore) : p));
     try {
       const identity = getPacketVerseIdentity(packet);
       const recipe = getPacketFeedPresentation(packet).recipeKey;
@@ -814,10 +823,11 @@ export default function FeedSection({ versePriorityContext = null }) {
       if (![400, 403, 404, 409, 422, 429].includes(error?.response?.status)) {
         const confirmed = await reconcilePacket(packet, "save");
         if (!current()) return;
-        if (!confirmed) setPackets(previous => previous.map(row => row.packetId === packet.packetId ? { ...row, meta: { ...row.meta, saveUncertain: true } } : row));
+        if (!confirmed) restoreSaved(true);
         failRora(confirmed ? "Save request interrupted. Its current state has been refreshed." : "The save outcome is unknown. Tap Save to check before trying again.");
       } else {
         advancePacket(packet, "save");
+        restoreSaved();
         failRora("Could not update save state.");
       }
     } finally { packetActionsRef.current.delete(key); }

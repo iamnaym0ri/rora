@@ -1,0 +1,200 @@
+/* 2.2.17 items 3, 8, 10: instant like / comment / save in the Aesthetic Verse.
+   Pure black look, existing tokens, no gradients; motion is transform/opacity. */
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .rora-like-burst {
+  --rora-like-burst-color: #FF2400;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__action.is-saved {
+  color: var(--av-gold);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__action svg {
+  transition: transform 120ms ease-out;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__action:active:not(:disabled) svg {
+  transform: scale(.88);
+}
+
+/* Comments: a comment or an edit being sent shows at once, dimmed. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentRow {
+  transition: opacity 160ms ease-out;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentRow.is-pending {
+  opacity: .55;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentRow[data-role="comment-row-pending"] {
+  animation: av-comment-in 200ms ease-out both;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentRow.is-editing .av-phone-postFocus__commentText {
+  padding-left: 8px;
+  border-left: 2px solid var(--av-glass-border);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentState {
+  font-family: var(--av-body);
+  font-size: 0.68rem;
+  color: var(--av-ink-mute);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentAvatar img {
+  background: #000;
+}
+
+/* The composer edits in place: a bar says so and offers Cancel. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__editBar,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentCompose .av-phone-postFocus__composeError {
+  grid-column: 1 / -1;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__editBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 4px 0 6px;
+  font-family: var(--av-body);
+  font-size: 0.76rem;
+  color: var(--av-ink-mute);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentCompose .av-phone-postFocus__editBar button {
+  width: auto;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 999px;
+  background: transparent;
+  color: #ffb6b6;
+  font: inherit;
+  font-size: 0.74rem;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__composeError {
+  margin: 0 0 6px;
+  padding: 0 6px;
+  font-family: var(--av-body);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: #ffb6b6;
+}
+
+/* Save sheet: create a board without leaving the sheet. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardNew {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px dashed var(--av-glass-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--av-ink);
+  font-family: var(--av-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardCreateWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardCreateWrap .av-phone-postFocus__commentHint {
+  margin: 4px 4px 6px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardCreate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardCreate input {
+  min-width: 0;
+  height: 42px;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 999px;
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--av-ink);
+  font-family: var(--av-body);
+  font-size: 16px; /* keyboard-safe */
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardCreate button {
+  height: 42px;
+  min-width: 42px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--av-bone);
+  color: #1a110a;
+  font-family: var(--av-body);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardCreate .av-phone-postFocus__boardPrivacy {
+  padding: 0;
+  border: 1px solid var(--av-glass-border);
+  background: transparent;
+  color: var(--av-ink-mute);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardCreate .av-phone-postFocus__boardPrivacy.is-on {
+  color: var(--av-gold);
+  border-color: rgba(214, 181, 106, 0.5);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardCreate button:disabled {
+  opacity: .45;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardBtn .av-phone-postFocus__boardStar svg {
+  transition: transform 140ms ease-out;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardBtn.is-saved .av-phone-postFocus__boardStar svg {
+  transform: scale(1.12);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardBtn[aria-busy="true"] {
+  opacity: .78;
+}
+
+/* Profile post viewer (item 8): like, comment and save are real buttons. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-post__stats .av-phone-profile-post__action.is-on {
+  color: #FF2400;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-post__stats .av-phone-profile-post__action.is-saved {
+  color: var(--av-gold);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-post__media {
+  position: relative;
+}
+
+@keyframes av-comment-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: .55; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentRow[data-role="comment-row-pending"] { animation: none; }
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__action svg,
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__boardBtn .av-phone-postFocus__boardStar svg { transition: none; }
+}

@@ -40,3 +40,32 @@ export function visibleAuthProviders(availability, flags) {
     return DEFAULT_LIVE[provider] === true;
   });
 }
+
+/**
+ * Release 2.2.17 (owner item 26): every provider button appears at once. Before the first answer
+ * (`availability` null: no server answer yet and nothing remembered), the screen reserves the buttons
+ * the build allows, invisibly, so nothing shows and nothing jumps; it shows them when the answer lands.
+ * @returns {{providers: string[], pending: boolean}}
+ */
+export function authProviderButtons(availability, flags) {
+  if (!availability) return { providers: PROVIDER_ORDER.filter((provider) => Boolean(flags?.[provider])), pending: true };
+  return { providers: visibleAuthProviders(availability, flags), pending: false };
+}
+
+/** The last server answer, remembered so the next load starts from it. Only a real answer is kept. */
+export function encodeRememberedProviders(availability) {
+  if (!availability?.resolved || !availability.providers) return null;
+  return JSON.stringify({ v: 1, providers: Object.fromEntries(PROVIDER_ORDER.map((provider) => [provider, availability.providers[provider] === true])) });
+}
+
+export function decodeRememberedProviders(raw) {
+  try {
+    const parsed = JSON.parse(String(raw || ""));
+    if (parsed?.v !== 1 || !parsed.providers || typeof parsed.providers !== "object") return null;
+    if (!PROVIDER_ORDER.every((provider) => typeof parsed.providers[provider] === "boolean")) return null;
+    const providers = Object.freeze(Object.fromEntries(PROVIDER_ORDER.map((provider) => [provider, parsed.providers[provider]])));
+    return { resolved: true, providers, remembered: true };
+  } catch {
+    return null;
+  }
+}

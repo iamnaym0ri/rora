@@ -33,6 +33,7 @@ import AestheticPhoneTracker from "./AestheticPhoneTracker.jsx";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import useDismissLayer from "../../platform/useDismissLayer.js";
 import { escapeTopModal } from "../../platform/backStack.js";
+import { isAestheticRoomRoute } from "./aestheticRooms.js";
 
 const TAB_TO_PATH = {
   feed: "feed",
@@ -515,10 +516,12 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
   const messagesDetailOpen = useMemo(() => {
     if (renderedTab !== "messages") return false;
     if (routeState?.activeDmThreadId) return true;
-    if (routeState?.chatMode === "room") return true;
-    if (Number(routeState?.activeRoomId || 0) > 0) return true;
-    const key = String(routeState?.activeRoomKey || "").trim();
-    return key.length > 0 && key !== "__pm__";
+    // Release 2.2.17 (owner item 17): rooms are off in the Aesthetic Verse; a stale room route is not a detail.
+    return isAestheticRoomRoute({
+      chatMode: routeState?.chatMode,
+      activeRoomId: routeState?.activeRoomId,
+      activeRoomKey: routeState?.activeRoomKey,
+    });
   }, [
     renderedTab,
     routeState?.activeDmThreadId,
@@ -546,6 +549,17 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
   // their own dismiss action; the topbar Exit continues through the runtime.
   useDismissLayer(!postFocusOpen && !composerOpen && !messagesDetailOpen && !phase6FullRouteOpen,
     () => { escapeTopModal(); }, true);
+
+  // Release 2.2.17 (owner item 18): a full route (Tracker, Boards, Settings, Activity, someone's profile) is a page
+  // with somewhere to go back to. It had no place on the native back stack, so the edge swipe never started there,
+  // and Android Back went one history step, which from Activity (opened like a tab, replacing its entry) landed on
+  // the feed. Back and the edge swipe now do exactly what the page's own back arrow does.
+  const closeFullRoute = useCallback(() => {
+    if (profileStackOpen) closeProfileStack();
+    else if (activityOpen) closeActivity();
+    else closeYouScreen();
+  }, [activityOpen, closeActivity, closeProfileStack, closeYouScreen, profileStackOpen]);
+  useDismissLayer(phase6FullRouteOpen && !postFocusOpen && !composerOpen && !messagesDetailOpen, closeFullRoute);
 
   return (
     <div

@@ -6,15 +6,22 @@ import { heldTextDisposition, readHeldOperation } from '../platform/heldText.js'
 import useHeldText from '../platform/useHeldText.js';
 import { textScreeningOutcome } from '../platform/textScreeningOutcome.js';
 import { SETTINGS_OPERATION, settingsReviewScope, settingsRecoveryKey, settingsPatch, settingsKeptPatch,
-  settingsHeldReceipt, settingsHeldItems, canonicalSettings, cloneSettings, mergeSettingsPatch } from './settingsReview.js';
+  settingsHeldReceipt, settingsHeldItems, canonicalSettings, cloneSettings, mergeSettingsPatch,
+  settingsHeldFields, settingsPatchWithoutHeld, settingsSaveRejection } from './settingsReview.js';
 
 const UNKNOWN = 'This settings change could not be confirmed. Your draft is kept. Check status before saving again.';
 const identity = value => value;
-export default function useVerseSettingsReview({ accountId, verseId, verseType, normalize = identity, onApplied }) {
+const NONE = new Set();
+// `fieldScoped` (the phone profile editor, release 2.2.17 item 11): a confirmed
+// hold locks only the fields it holds instead of the whole form, a definitive
+// refusal (taken username, invalid patch) keeps the draft without the
+// "could not be confirmed" lock, and the held fields are never resent. Without
+// it (desktop settings) the behaviour is unchanged. `save` reports its outcome.
+export default function useVerseSettingsReview({ accountId, verseId, verseType, normalize = identity, onApplied, fieldScoped = false }) {
   const scope = useMemo(() => settingsReviewScope(verseId, verseType), [verseId, verseType]);
   const key = settingsRecoveryKey(scope), identityKey = JSON.stringify([accountId, scope]);
   const draftKey = key.replace('mutation:', 'draft:');
-  const [state, setState] = useState({ identityKey, settings: {}, draft: {}, loading: true, busy: false, error: '', saveError: '', pending: null, sections: null });
+  const [state, setState] = useState({ identityKey, settings: {}, draft: {}, loading: true, busy: false, error: '', saveError: '', fieldErrors: {}, pending: null, sections: null });
   const latest = useRef({}); latest.current = { identityKey, state, normalize, onApplied };
   const flight = useRef(null), epoch = useRef(0), active = useRef(true);
   const owns = () => active.current && latest.current.identityKey === identityKey && accountId != null && String(boundary.account()) === String(accountId);
@@ -49,7 +56,7 @@ export default function useVerseSettingsReview({ accountId, verseId, verseType, 
   useEffect(() => {
     active.current = true;
     const retire = () => { epoch.current++; flight.current?.abort(); flight.current = null; };
-    const reset = () => { retire(); setState({ identityKey, settings: {}, draft: {}, loading: true, busy: false, error: '', saveError: '', pending: null, sections: null }); };
+    const reset = () => { retire(); setState({ identityKey, settings: {}, draft: {}, loading: true, busy: false, error: '', saveError: '', fieldErrors: {}, pending: null, sections: null }); };
     reset(); const release = boundary.onReset(reset); void load();
     return () => { active.current = false; release(); retire(); };
   }, [identityKey, load]);
@@ -62,6 +69,14 @@ export default function useVerseSettingsReview({ accountId, verseId, verseType, 
   }, [identityKey]);
   const review = useHeldText(accountId, scope, !state.loading && !state.error && state.identityKey === identityKey,
     refreshCanonical, 'profile changes', { read: settingsHeldItems });
+  // Field-scoped mode needs one completed review read before it can say which
+  // fields are free; later background re-reads must not lock the form (they
+  // used to swallow keystrokes mid-typing).
+  const reviewRead = useRef('');
+  if (!review.loading && !review.error && !state.loading && !state.error && state.identityKey === identityKey) reviewRead.current = identityKey;
+  const heldFields = fieldScoped ? settingsHeldFields(review.items) : NONE;
+  const heldOperations = new Set(fieldScoped ? review.items.map(item => item.operation?.id).filter(Boolean) : []);
+  const settledHeld = Boolean(fieldScoped && state.pending?.operation?.id && heldOperations.has(state.pending.operation.id));
   const clear = async (run, keepDraft = false) => {
     if (!run.current()) throw Error(UNKNOWN);
     if (keepDraft) {
@@ -83,7 +98,10 @@ export default function useVerseSettingsReview({ accountId, verseId, verseType, 
       // Preserve exact field receipt even when the original ACK was lost.
       const held = settingsHeldItems({ ok: true, items: [item] }, scope)[0];
       if (!held || held.heldFields.length !== kept.fields.length || kept.fields.some(field => !held.heldFields.includes(field))) throw Error(UNKNOWN);
-      review.accept(held); patchState({ saveError: held.deliveryUnconfirmed ? UNKNOWN : '' }); return;
+      review.accept(held); patchState({ saveError: held.deliveryUnconfirmed ? UNKNOWN : '' });
+      // The outcome is known (held, server-durable): release the form, keep the draft.
+      if (fieldScoped && !held.deliveryUnconfirmed) await clear(run, true);
+      return;
     }
     const data = await read(run); if (!run.current()) return;
     apply(data);
@@ -104,54 +122,84 @@ export default function useVerseSettingsReview({ accountId, verseId, verseType, 
     } catch { if (run.current()) patchState({ saveError: UNKNOWN }); }
     finally { if (run.current()) { flight.current = null; patchState({ busy: false }); void review.refresh(); } }
   };
-  const locked = state.loading || state.busy || Boolean(state.error || state.pending || review.loading || review.error || review.items.length);
+  const locked = fieldScoped
+    ? state.loading || state.busy || Boolean(state.error || (state.pending && !settledHeld) || (review.loading && reviewRead.current !== identityKey) || review.error)
+    : state.loading || state.busy || Boolean(state.error || state.pending || review.loading || review.error || review.items.length);
+  const draftPatch = () => settingsPatchWithoutHeld(settingsPatch(state.settings, state.draft), heldFields);
   const save = async () => {
-    if (locked) return;
-    const patch = settingsPatch(state.settings, state.draft); if (!Object.keys(patch).length) return;
-    const run = begin(); if (!run) return;
+    const skipped = { outcome: 'skipped' };
+    if (locked) return skipped;
+    const patch = draftPatch(); if (!Object.keys(patch).length) return skipped;
+    const run = begin(); if (!run) return skipped;
     patchState({ busy: true, saveError: '' });
     let dispatched = false, kept;
     try {
-      await recoveryReady; if (!run.current()) return;
+      await recoveryReady; if (!run.current()) return skipped;
+      // A hold confirmed earlier is settled; its record would only block the next save.
+      if (settledHeld) { await clear(run, true); if (!run.current()) return skipped; }
       if (recoveryStore.get(accountId, key)) throw Error(UNKNOWN);
       kept = { v: 1, operation: { scope: SETTINGS_OPERATION, id: crypto.randomUUID() }, ...settingsKeptPatch(patch),
         fields: Object.keys(patch.profile || {}).map(field => `patch.profile.${field}`) };
       if (!recoveryStore.put(accountId, key, kept, 'mutation')) throw Error(UNKNOWN);
       patchState({ pending: kept });
       if (!await recoveryStore.flush()) throw Error(UNKNOWN);
-      if (!run.current()) return;
+      if (!run.current()) return skipped;
       dispatched = true;
       const response = await axios.patch('/verses/settings', { verseType, verseId, patch },
         { headers: { 'Idempotency-Key': kept.operation.id }, signal: run.signal });
-      if (!run.current()) return;
+      if (!run.current()) return skipped;
       const held = settingsHeldReceipt(response, scope, patch, kept.operation);
-      if (held) { review.accept(held); patchState({ saveError: held.deliveryUnconfirmed ? UNKNOWN : '' }); return; }
+      if (held) {
+        review.accept(held); patchState({ saveError: held.deliveryUnconfirmed ? UNKNOWN : '' });
+        // Field-scoped: the hold is the confirmed outcome. Release the rest of the form now.
+        if (fieldScoped && !held.deliveryUnconfirmed) await clear(run, true);
+        return { outcome: held.deliveryUnconfirmed ? 'unknown' : 'held', fields: held.heldFields.map(field => field.split('.').at(-1)) };
+      }
       const data = canonicalSettings(response);
-      await clear(run); if (run.current()) apply(data, { saved: true });
+      await clear(run); if (run.current()) { apply(data, { saved: true }); patchState({ fieldErrors: {} }); }
+      return { outcome: 'saved', profile: Boolean(patch.profile) };
     } catch (error) {
-      if (!run.current()) return;
+      if (!run.current()) return skipped;
       const refusal = textScreeningOutcome(error);
+      const rejection = fieldScoped && dispatched && !refusal ? settingsSaveRejection(error) : null;
       if (dispatched && refusal && !error?.response?.data?.heldId) {
         try { await clear(run, true); if (run.current()) patchState({ saveError: refusal.message }); }
         catch { if (run.current()) patchState({ saveError: UNKNOWN }); }
+        return { outcome: 'refused', message: refusal.message };
+      } else if (rejection) {
+        // The server said no before anything was held: nothing to recover.
+        try {
+          await clear(run, true);
+          if (run.current()) patchState(rejection.field
+            ? { fieldErrors: { ...latest.current.state.fieldErrors, [rejection.field]: rejection.message } }
+            : { saveError: rejection.message });
+        } catch { if (run.current()) patchState({ saveError: UNKNOWN }); }
+        return { outcome: 'rejected', ...rejection };
       } else if (dispatched) {
         try { await recover(kept, run); } catch { if (run.current()) patchState({ saveError: UNKNOWN }); }
       } else patchState({ saveError: 'Your changes could not be saved on this device. Copy them before leaving.' });
+      return { outcome: 'unknown' };
     } finally { if (run.current()) { flight.current = null; patchState({ busy: false }); } }
   };
   const setValue = (path, value) => {
-    if (!owns() || locked || flight.current || latest.current.state.pending || latest.current.state.busy) return;
-    const patch = {}; let cursor = patch; const parts = path.split('.');
+    const pendingBlocks = latest.current.state.pending && !settledHeld;
+    if (!owns() || locked || flight.current || pendingBlocks || latest.current.state.busy) return false;
+    const parts = path.split('.');
+    if (parts[0] === 'profile' && heldFields.has(parts.at(-1))) return false;
+    const patch = {}; let cursor = patch;
     for (const part of parts.slice(0, -1)) cursor = cursor[part] = {};
     cursor[parts.at(-1)] = value;
-    setState(prev => ({ ...prev, draft: mergeSettingsPatch(prev.draft, patch) }));
+    const field = parts[0] === 'profile' ? parts.at(-1) : null;
+    setState(prev => ({ ...prev, draft: mergeSettingsPatch(prev.draft, patch),
+      ...(field && prev.fieldErrors?.[field] ? { fieldErrors: { ...prev.fieldErrors, [field]: '' } } : {}) }));
+    return true;
   };
   const discard = async () => {
     const run = !locked && begin(); if (!run) return false;
     patchState({ busy: true });
     try {
       if (!await recoveryStore.removeAndFlush(accountId, draftKey)) throw Error(UNKNOWN);
-      if (run.current()) { patchState({ draft: cloneSettings(state.settings), saveError: '' }); return true; }
+      if (run.current()) { patchState({ draft: cloneSettings(state.settings), saveError: '', fieldErrors: {} }); return true; }
       return false;
     } catch { if (run.current()) patchState({ saveError: 'The saved draft could not be discarded. It is kept.' }); return false; }
     finally { if (run.current()) { flight.current = null; patchState({ busy: false }); } }
@@ -168,7 +216,7 @@ export default function useVerseSettingsReview({ accountId, verseId, verseType, 
     finally { if (run.current()) { flight.current = null; patchState({ busy: false }); } }
   };
   const visible = owns() && state.identityKey === identityKey;
-  return { ...(visible ? state : { settings: {}, draft: {}, loading: true, busy: false, error: '', saveError: '', pending: null, sections: null }),
-    dirtyCount: visible ? Object.keys(settingsPatch(state.settings, state.draft)).length : 0, locked: !visible || locked,
-    review, load, save, check, setValue, discard, reset };
+  return { ...(visible ? state : { settings: {}, draft: {}, loading: true, busy: false, error: '', saveError: '', fieldErrors: {}, pending: null, sections: null }),
+    dirtyCount: visible ? Object.keys(draftPatch()).length : 0, locked: !visible || locked,
+    heldFields: visible ? heldFields : NONE, review, load, save, check, setValue, discard, reset };
 }

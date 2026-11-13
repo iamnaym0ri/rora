@@ -7,6 +7,7 @@ import useVisiblePostCounts from '../feed/useVisiblePostCounts.js';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import { confirmRora } from '../../platform/confirmRora.js';
 import useHeldText from '../../platform/useHeldText.js';
 import { mainProfileHeldItems, mainProfileHeldReceipt, mainProfileHeldScope } from '../../platform/profileHeldSave.js';
 import ProfileSaveReview from '../components/ProfileSaveReview.jsx';
@@ -37,6 +38,7 @@ import { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";
 import { AUTH_PROVIDER_FLAGS } from "../utils/authProviders.js";
 import { buildBackendUrl } from "../utils/backendUrl.js";
 import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
+import { changedProfileVisuals, checkingProfileSlots, profileMediaRecheckDelay, withPublishedProfileVisuals } from "../utils/profileMediaPublishWatch.js";
 import { withNextQuery } from "../utils/authNext.js";
 import { setPendingOAuthIntent } from "../utils/oauthIntent.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
@@ -2143,6 +2145,8 @@ export default function ProfileSection() {
         action: "accept",
       });
       setFriendRequestState("friends");
+      // Release 2.2.17 (owner item 23): friend request outcomes confirm in the Rora island.
+      confirmRora("Friend request accepted");
       await loadViewerFriendIds();
       await reloadProfileSurface();
     } catch (err) {
@@ -2177,6 +2181,7 @@ export default function ProfileSection() {
         action: "reject",
       });
       setFriendRequestState("idle");
+      confirmRora("Friend request declined");
       await reloadProfileSurface();
     } catch (err) {
       const fallbackMessage = err?.message === "No pending friend request."
@@ -2968,6 +2973,71 @@ export default function ProfileSection() {
     const release = nativeSessionBoundary.onReset(retire);
     return () => { release(); invalidate(); };
   }, [user?.id]);
+  // Release 2.2.17 (owner item 21): after a save, a new picture is first a pending slot that the media worker
+  // publishes once its automatic check passes. Re-read on a short backoff while that check runs, load the published
+  // pictures out of sight, then swap them in: the owner never refreshes by hand, and nothing blanks on the way.
+  const [visualPreload, setVisualPreload] = useState(null);
+  const profileNowRef = useRef(profile);
+  useEffect(() => { profileNowRef.current = profile; }, [profile]);
+  const mediaWatchRef = useRef(null);
+  const stopProfileMediaWatch = useCallback(() => {
+    const watch = mediaWatchRef.current;
+    mediaWatchRef.current = null;
+    if (watch) { clearTimeout(watch.timer); watch.release?.(); }
+  }, []);
+  // Keyed on the account, not on the profile on screen: a save re-resolves the route, and the owner may look at
+  // another profile meanwhile. Only the owner's own profile ever takes the published pictures.
+  useEffect(() => stopProfileMediaWatch, [stopProfileMediaWatch, user?.id]);
+  const watchProfileMediaPublish = useCallback((pendingMedia) => {
+    stopProfileMediaWatch();
+    const ownerId = Number(user?.id);
+    if (!isSelf || !Number.isFinite(ownerId) || ownerId <= 0 || !checkingProfileSlots(pendingMedia).length) return;
+    const isOwn = (shown) => Number(shown?.core?.userId ?? shown?.core?.id) === ownerId;
+    const generation = nativeSessionBoundary.capture();
+    const watch = { startedAt: Date.now(), attempt: 0, timer: 0, release: null };
+    mediaWatchRef.current = watch;
+    const live = () => mediaWatchRef.current === watch && nativeSessionBoundary.current(generation);
+    const schedule = () => {
+      const delay = profileMediaRecheckDelay(watch.attempt++, Date.now() - watch.startedAt);
+      if (delay === null) { if (mediaWatchRef.current === watch) mediaWatchRef.current = null; return; }
+      watch.timer = setTimeout(async () => {
+        if (!live()) return;
+        let read = null;
+        try {
+          read = (await axios.get(`/rora/main/profile/${ownerId}`, { params: { contentLimit: 1, savedLimit: 1 } })).data || null;
+        } catch { /* Offline or a hiccup: the next beat tries again. */ }
+        if (!live()) return;
+        if (read) {
+          const urls = isOwn(profileNowRef.current) ? changedProfileVisuals(profileNowRef.current, read) : [];
+          if (urls.length) {
+            // Swap only once the new pictures have loaded (or after 10 s, whichever is first).
+            await new Promise((resolve) => {
+              const fallback = setTimeout(resolve, 10_000);
+              watch.release = () => { clearTimeout(fallback); resolve(); };
+              setVisualPreload({ urls, loaded: [], release: watch.release });
+            });
+            if (!live()) return;
+          }
+          setProfile((previous) => (isOwn(previous) ? withPublishedProfileVisuals(previous, read) : previous));
+          if (urls.length && typeof refreshUser === "function") void refreshUser({ clearOnError: false });
+          if (!checkingProfileSlots(read.pendingMedia).length) { mediaWatchRef.current = null; return; }
+        }
+        schedule();
+      }, delay);
+    };
+    schedule();
+  }, [isSelf, refreshUser, stopProfileMediaWatch, user?.id]);
+  const markVisualLoaded = useCallback((url) => {
+    setVisualPreload((current) => (!current || current.loaded.includes(url) ? current : { ...current, loaded: [...current.loaded, url] }));
+  }, []);
+  useEffect(() => {
+    if (!visualPreload || visualPreload.loaded.length < visualPreload.urls.length) return undefined;
+    visualPreload.release?.();
+    // The visible pictures take the same loaded bytes; let them take over before the preloaders let go.
+    const timer = setTimeout(() => setVisualPreload((current) => (current === visualPreload ? null : current)), 3000);
+    return () => clearTimeout(timer);
+  }, [visualPreload]);
+
   const saveProfileVisuals = useCallback(async () => {
     if (!isSelf || profileEditSaving || !user?.id || heldProfile.loading || heldProfile.error || heldProfile.items.length) return;
 
@@ -3000,6 +3070,8 @@ export default function ProfileSection() {
       if (!current()) return;
       const held = mainProfileHeldReceipt(response, user.id, form, profileEditBaseline);
       if (held) { heldProfile.accept(held); return; }
+      // Pictures still being checked: watch for them from here, whatever the editor does next.
+      watchProfileMediaPublish(response?.data?.pendingMedia);
 
       if (typeof refreshUser === "function") {
         await refreshUser();
@@ -3047,6 +3119,7 @@ export default function ProfileSection() {
     user?.id,
     user?.name,
     user?.username,
+    watchProfileMediaPublish,
   ]);
   const linkedPostId = new URLSearchParams(location.search).get('post') || '';
   const linkedPostKey = `${user?.id || ''}:${targetUserId}:${linkedPostId}:${location.state?.nativeLinkToken || ''}`;
@@ -5409,6 +5482,13 @@ export default function ProfileSection() {
       data-phone-profile-view={isPhone ? (phonePostViewerOpen ? "post" : isSelf ? "self" : isLimitedPrivateProfile ? "limited" : isFriend ? "friend" : "outsider") : undefined}
     >
       <div className={`main-profile-pull-indicator${pullRefreshState === 'refreshing' ? ' is-refreshing' : ''}`} role="status" aria-label={pullRefreshState === 'refreshing' ? 'Refreshing profile' : undefined}><span /></div>
+      {visualPreload ? (
+        <div aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 1, height: 1, overflow: "hidden", opacity: 0, pointerEvents: "none" }}>
+          {visualPreload.urls.map((url) => (
+            <ProtectedImage key={url} src={url} alt="" onLoad={() => markVisualLoaded(url)} onError={() => markVisualLoaded(url)} />
+          ))}
+        </div>
+      ) : null}
       {pullRefreshState === 'failed' ? <p role="alert" className="main-profile-refresh-error">Could not refresh this profile. Pull down to try again.</p> : null}
       <div className="main-profile-grid">
         <div className="main-profile-content-panel">

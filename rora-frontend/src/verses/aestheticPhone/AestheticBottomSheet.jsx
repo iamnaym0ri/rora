@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import useBodyScrollLock from "../../main/mobile/useBodyScrollLock.js";
 import useAnchoredSheetKeyboard from "../../main/mobile/useAnchoredSheetKeyboard.js";
+import { holdBackgroundInertAll } from "../../utils/backgroundInert.js";
 
 const SHEET_EXIT_MS = 180;
 const FOCUSABLE_SELECTOR = [
@@ -69,21 +70,13 @@ function acquireRuntimeLock(root) {
     return () => releaseRuntimeLock(root);
   }
 
-  const siblings = Array.from(root.children)
-    .filter((node) => !node.hasAttribute("data-av-sheet-surface"))
-    .map((node) => ({
-      node,
-      inert: Boolean(node.inert),
-      hadAriaHidden: node.hasAttribute("aria-hidden"),
-      ariaHidden: node.getAttribute("aria-hidden"),
-    }));
+  // Release 2.2.17 (owner item 9, freezes): shared, counted holds instead of a saved-and-restored snapshot.
+  const release = holdBackgroundInertAll(
+    Array.from(root.children).filter((node) => !node.hasAttribute("data-av-sheet-surface")),
+    { ariaHidden: true },
+  );
 
-  siblings.forEach(({ node }) => {
-    node.inert = true;
-    node.setAttribute("aria-hidden", "true");
-  });
-
-  runtimeLocks.set(root, { count: 1, siblings });
+  runtimeLocks.set(root, { count: 1, release });
   root.setAttribute("data-av-sheet-open", "1");
   root.setAttribute("data-av-sheet-host", "true");
   return () => releaseRuntimeLock(root);
@@ -98,12 +91,7 @@ function releaseRuntimeLock(root) {
     return;
   }
 
-  current.siblings.forEach(({ node, inert, hadAriaHidden, ariaHidden }) => {
-    if (!node.isConnected) return;
-    node.inert = inert;
-    if (hadAriaHidden) node.setAttribute("aria-hidden", ariaHidden || "true");
-    else node.removeAttribute("aria-hidden");
-  });
+  current.release();
   root.removeAttribute("data-av-sheet-open");
   root.removeAttribute("data-av-sheet-host");
   runtimeLocks.delete(root);

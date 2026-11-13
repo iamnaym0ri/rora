@@ -1,0 +1,2 @@
+{"label":"2.2.17-glass-tabs-run1","r":{"frames": 1106, "ms": 18584, "p50": 17, "p95": 18, "p99": 35, "max": 54, "over20": 37, "over34": 12, "scrollTop": 0}}
+{"label":"2.2.17-glass-tabs-run2","r":{"frames": 1110, "ms": 18568, "p50": 17, "p95": 18, "p99": 33, "max": 51, "over20": 37, "over34": 9, "scrollTop": 0}}
