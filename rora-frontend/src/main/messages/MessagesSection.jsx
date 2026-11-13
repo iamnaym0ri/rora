@@ -4574,10 +4574,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     onLookInto: switchToLookIntoRail,
     onBack: returnToPreviousMainPage,
   });
-  // Chat screen: swipe right, from anywhere in the chat, goes back to
-  // whichever list it came from (the app-wide swipe back).
+  // Chat screen: a swipe right from the left edge of the chat (the first
+  // 32px, BACK_EDGE_PX in swipeGestures.js) goes back to whichever list it
+  // came from (the app-wide swipe back). Elsewhere in the chat a sideways
+  // swipe on a message is swipe-to-reply (useMessageGestures).
   const phoneThreadPaneRef = useRef(null);
-  useSwipeBack({
+  // The back button slides the chat away as a finished swipe does; a swipe
+  // has already moved it off, so it only closes.
+  const goBackFromPhoneThread = useSwipeBack({
     enabled: phoneThreadScreen,
     element: phoneThreadPaneRef,
     onBack: closePhoneThread,
@@ -4588,7 +4592,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // altogether (Feed -> Messages -> a DM -> Back landed on Feed; from a
   // notification tap it minimised the app). A no-op on the web and on iOS,
   // which have no hardware back (useDismissLayer).
-  useDismissLayer(phoneThreadScreen, closePhoneThread);
+  useDismissLayer(phoneThreadScreen, goBackFromPhoneThread);
 
   return (
     <section className={`main-section main-messages-section${isPhone ? " is-phone-messages" : ""}`} data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}>
@@ -4758,7 +4762,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     <button
                       type="button"
                       className="main-messages-mobile-back"
-                      onClick={closePhoneThread}
+                      onClick={goBackFromPhoneThread}
                       aria-label="Back to conversations"
                     >
                       <ChevronLeft size={26} />
