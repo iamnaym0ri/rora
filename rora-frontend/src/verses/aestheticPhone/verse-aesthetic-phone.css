@@ -9179,3 +9179,10 @@
     animation-duration: 1500ms;
   }
 }
+
+/* 2.2.17 item 14: a tracker update in the Aesthetic inbox wears the colour of the aesthetic it names. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-activity-row[data-kind="tracker"] .av-phone-activity-row__thumb {
+  border: 1px solid color-mix(in srgb, var(--trk-accent, #efe6d8) 40%, transparent);
+  background: color-mix(in srgb, var(--trk-accent, #efe6d8) 10%, #050507);
+  color: color-mix(in oklab, var(--trk-accent, #efe6d8) 74%, #fff 26%);
+}

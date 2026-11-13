@@ -5,6 +5,7 @@ import {
   getPacketPostText,
   getPacketSubaccountId,
 } from "../../main/contracts/contentPacket.js";
+import { isTrackerActivity, trackerActivityCopy } from "../aestheticTrackerDisplay.js";
 
 export const API_BASE = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL || "";
 
@@ -349,6 +350,10 @@ export function normalizeActivityTarget(item) {
 }
 
 export function activityCopy(item) {
+  if (isTrackerActivity(item)) {
+    const { title, body } = trackerActivityCopy(item);
+    return { title, body };
+  }
   const payload = item?.payload || {};
   const actor = Array.isArray(payload?.actors) ? payload.actors[0] : payload?.actor || payload?.user || {};
   const actorName = asText(actor?.displayName || actor?.name || actor?.username || payload?.actorName || payload?.actorUsername || "Someone");
