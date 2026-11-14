@@ -135,7 +135,10 @@ export const isMobileOAuthCancel = error => error?.mobileOAuthCancelled === true
  * anonymous throughout - it proves the provider identity and nothing else - and
  * the link itself is performed by this app's own session at redemption.
  */
-export async function startMobileOAuth(provider, intent = 'login', next = '/app') {
+// `options.profileImport` (release 2.2.18, owner item 7): Settings' Discord "Import profile" asks for the profile
+// import as the web's connect start does (`profile_import=1`). Sent only for a Discord link; a server without the
+// field ignores it (handoffStore.create reads named fields only) and makes the plain link, as before.
+export async function startMobileOAuth(provider, intent = 'login', next = '/app', options = {}) {
   if (!['login', 'signup', 'link'].includes(intent)) throw new Error('Unsupported sign-in intent');
   // Mirrors backend mobileArch/handoffProviders.js. Apple rides the same
   // system-browser round trip as the others: its start route already carries
@@ -153,7 +156,8 @@ export async function startMobileOAuth(provider, intent = 'login', next = '/app'
     account: nativeSessionBoundary.account() };
   let data;
   // `version: 2` (release 2.2.15): this app understands the stop reasons and the link confirmation outcome.
-  try { ({ data } = await axios.post('/rora/main/mobile-trial/attempt', { challenge, state, provider, intent, version: 2 })); }
+  try { ({ data } = await axios.post('/rora/main/mobile-trial/attempt', { challenge, state, provider, intent, version: 2,
+    ...(options?.profileImport === true && provider === 'discord' && intent === 'link' ? { profileImport: true } : {}) })); }
   catch (error) {
     const attempt = pending?.state === state ? pending : null;
     if (attempt) { pending = null; forget(); settled(attempt, 'failed'); }

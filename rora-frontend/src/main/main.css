@@ -38206,6 +38206,8 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 @media (prefers-reduced-motion: reduce) { .main-profile-pull-indicator.is-refreshing span { animation: none; } }
 
 .main-dm-feed-post { width: min(100%, 420px); min-width: 220px; }
+/* Release 2.2.18: a shared post that was deleted after it was shared (SharedFeedPost.jsx), said quietly, no retry. */
+.main-dm-feed-post-gone { margin: 0; padding: 10px 12px; border: 1px solid var(--rora-edge-a10); border-radius: 14px; color: var(--main-muted); font-size: .86rem; }
 /* Release 2.2.18 (owner item 4): a post shared in a chat is seen whole without scrolling. Its picture is capped
    (the feed's own cap is the whole phone), its caption keeps three lines (the opened post has the rest), and like,
    comment, share and Enter sit on one row in smaller pills, down to a 320px screen. */

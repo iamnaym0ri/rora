@@ -219,3 +219,25 @@ test("18: in a DM, what you send is on the right and the chat is on the back sta
   assert.match(css, /data-kind="dm"\] \.av-phone-chat-msg\.is-self \.av-phone-chat-msg__text \{\n  justify-self: end;/);
   assert.match(src("../verses/aestheticPhone/AestheticPhoneMessages.jsx"), /useDismissLayer\(true, handleBackPress\)/);
 });
+
+// After the iMac's push (a8f2b84c): the pieces it left for the laptop's files.
+test("7: the app's Discord link asks for the profile import only when Settings asks", () => {
+  const oauth = src("./mobileOAuth.js");
+  assert.match(oauth, /export async function startMobileOAuth\(provider, intent = 'login', next = '\/app', options = \{\}\)/);
+  assert.match(oauth, /options\?\.profileImport === true && provider === 'discord' && intent === 'link' \? \{ profileImport: true \} : \{\}/);
+  assert.match(src("../main/settings/SettingsPage.jsx"), /startMobileOAuth\(cleanProvider, "link", undefined, \{ profileImport: importProfile === true && cleanProvider === "discord" \}\)/);
+});
+
+test("a shared post deleted after it was shared says so, with no Try again", () => {
+  const card = src("../main/messages/components/SharedFeedPost.jsx");
+  assert.match(card, /error\?\.response\?\.status === 404 && error\?\.response\?\.data\?\.code === 'post_unavailable'/);
+  assert.match(card, /current\?\.gone \? <p className="main-dm-feed-post-gone" role="status">This post is no longer available\.<\/p>/);
+});
+
+test("5: the post a Verse is entered on shows at once, not rising over the feed", () => {
+  const shell = src("../verses/aestheticPhone/AestheticPhoneShell.jsx");
+  assert.match(shell, /entryQuery\.get\("focusPostId"\)/);
+  assert.match(shell, /arrival=\{postFocusArrival\}/);
+  assert.match(src("../verses/aestheticPhone/AestheticPhonePostFocus.jsx"), /arrival \? "arrive" : undefined/);
+  assert.match(src("../verses/aestheticPhone/verse-aesthetic-phone.css"), /\.av-phone-postFocus\[data-direction="arrive"\] \{\n  animation: none;/);
+});

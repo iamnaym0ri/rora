@@ -185,6 +185,23 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
   // back + scroll restoration still work.
   const postFocusOpen = Boolean(statePostId || (onPostFocusUrl && urlPostId));
 
+  // Release 2.2.18 (item 5, the owner's deep-link rule): the post this Verse was entered on (Enter from Main's feed or
+  // Saved, `/feed/item?postId=`, or a DM's shared post, `/feed?focusPostId=`) is the destination itself. It shows at
+  // once instead of rising over the feed, which let the feed show through for a moment. Read once, at the shell's
+  // first render; after that post closes, posts open with their usual rise.
+  const arrivalPostIdRef = useRef(null);
+  const arrivalShownRef = useRef(false);
+  if (arrivalPostIdRef.current === null) {
+    const entryQuery = new URLSearchParams(String(location.search || ""));
+    arrivalPostIdRef.current = String((onPostFocusUrl ? urlPostId : "") || entryQuery.get("focusPostId") || "").trim();
+  }
+  const focusPostId = urlPostId || statePostId;
+  const postFocusArrival = postFocusOpen && Boolean(arrivalPostIdRef.current) && String(focusPostId) === arrivalPostIdRef.current;
+  useEffect(() => {
+    if (postFocusArrival) arrivalShownRef.current = true;
+    else if (arrivalShownRef.current && !postFocusOpen) { arrivalPostIdRef.current = ""; arrivalShownRef.current = false; }
+  }, [postFocusArrival, postFocusOpen]);
+
   // URL repair for the deep-link race described above. When postFocus is open
   // by state but the URL is still the bare /feed landing, drive it to
   // /feed/item so the shell's URL contract (FEED_ITEM_PATH_REGEX) holds.
@@ -683,10 +700,11 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
 
       {postFocusOpen ? (
         <AestheticPhonePostFocus
-          key={urlPostId || statePostId}
-          postId={urlPostId || statePostId}
+          key={focusPostId}
+          postId={focusPostId}
           verseType={routeState?.postFocus?.verseType || verseName}
           initialPost={routeState?.postFocus?.post || null}
+          arrival={postFocusArrival}
         />
       ) : null}
 

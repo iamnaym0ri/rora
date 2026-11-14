@@ -47,19 +47,23 @@ test('older read cannot replace a like ACK; unrelated comment field still update
   d.resolve(answer({ postId: '71', counts: counts('71', 1, 10) })); await read;
   assert.equal(s.snapshot('71').likeCount, 20); assert.equal(s.snapshot('71').commentCount, 10);
 });
-test('read begun during write cannot replace its unavailable ACK', async () => {
+// 2.2.17 item 3 (one state per post, src/platform/postCountsStore.test.mjs): every value is stamped when its request
+// STARTS. A read begun after the write began is the newer answer, and an unavailable ACK holds no total to protect.
+test('read begun during write is the newer answer when the write ACK has no total', async () => {
   const d = deferred(), s = new PostCountsStore(() => d.promise); attach(s); const token = s.begin('71', 'likeCount');
   const read = s.read(10000); s.finish(token, { counts: null }); d.resolve(answer({ postId: '71', counts: counts('71', 99) })); await read;
-  assert.equal(s.snapshot('71').likeCount, 3);
+  assert.equal(s.snapshot('71').likeCount, 99);
 });
 test('old mutation receipt cannot replace a newer receipt', () => {
   const s = new PostCountsStore(); attach(s); const old = s.begin('71', 'likeCount'), fresh = s.begin('71', 'likeCount');
   s.finish(fresh, { counts: counts('71', 15) }); s.finish(old, { counts: counts('71', 1) }); assert.equal(s.snapshot('71').likeCount, 15);
 });
-test('unmount/remount invalidates old read and old write', async () => {
+// 2.2.17 item 3: the server's total for a write outlives a remount (the "liked but 0 on reopen" fix); the read the
+// old view started does not land in the new one.
+test('unmount/remount keeps the write total and drops the old view read', async () => {
   const d = deferred(), s = new PostCountsStore(() => d.promise); const off = attach(s); const token = s.begin('71', 'likeCount'); const read = s.read(10000);
   off(); attach(s); s.finish(token, { counts: counts('71', 42) }); d.resolve(answer({ postId: '71', counts: counts('71', 88) })); await read;
-  assert.equal(s.snapshot('71').likeCount, 3);
+  assert.equal(s.snapshot('71').likeCount, 42);
 });
 test('account retirement aborts and ignores late read and write', async () => {
   const d = deferred(); let signal; const s = new PostCountsStore((_, config) => { signal = config.signal; return d.promise; });
@@ -77,7 +81,9 @@ test('seeds, noncanonical IDs and identity-only coordinates never become post ID
   assert.equal(versePostCountId({ id: 71 }), '71');
 });
 
-for (const path of ['verses/aestheticPhone/AestheticPhonePostFocus.jsx', 'blocks/features/grunge/postFocusBlock.jsx',
+// The phone Post Focus left this list in 2.2.17: its like is the shared store's (usePostEngagement), pinned in
+// src/platform/postCountsStore.test.mjs.
+for (const path of ['blocks/features/grunge/postFocusBlock.jsx',
   'blocks/features/grunge/aestheticProfileSharedView.jsx', 'blocks/features/grunge/AestheticProfileExpandedBlock.jsx', 'blocks/features/postBlock.jsx']) {
   for (const value of [0, 17, null]) test(`actual ${path} ACK ${value}`, async () => {
     let post = { id: 71, likedByMe: false, likeCount: 3 }, totals = { likes: 3 }, liked = false, local = 3, writes = 0;

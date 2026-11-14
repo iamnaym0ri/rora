@@ -1861,6 +1861,11 @@
 @media (prefers-reduced-motion: reduce) {
   .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus[data-direction="back"] { animation: none; }
 }
+/* Release 2.2.18 (item 5): the post a Verse is entered on is the destination, so it is simply there
+   (AestheticPhoneShell postFocusArrival); a rise from transparent let the feed show through it. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus[data-direction="arrive"] {
+  animation: none;
+}
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus[data-viewer-open="true"] {
   /* Immersive viewer renders above the hero/drawer; the drawer hides
@@ -8793,9 +8798,6 @@
   .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator,
   .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile.is-pull-active > * {
     transition-duration: 1ms;
-  }
-  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-indicator.is-refreshing span {
-    animation-duration: 1500ms;
   }
 }
 
