@@ -23,12 +23,17 @@ export function postOpenState(packet, startIndex = 0) {
     text: String(packet?.payload?.text || 'Shared on Main.'), nativeContent: packet?.payload?.extra?.recipeContent || {} };
 }
 
-// This is the Joined feed's open view, shared unchanged by Saved and DMs.
+// This is the Joined feed's open view, shared by Saved and DMs.
 // The caller owns packet authorization and actions; this component only presents it.
+// Release 2.2.19 (owner item 15): `savedLayout` (Saved only) lays a post out as the Reader preview is: the X in a
+// header above the picture, "1/2" over the picture's top right, the caption from the start, then its stats and
+// Enter along the foot. The joined feed and DMs keep the view as it was.
 export default function PostOpenView({ state, packet = state.packet, onClose, onToggleLike: togglePacketLike,
-  onComment: openComments, onSave: toggleSave, onShare: openShareModal, onEnterVerse: enterVerseFromPacket, onMention: openMentionProfile }) {
+  onComment: openComments, onSave: toggleSave, onShare: openShareModal, onEnterVerse: enterVerseFromPacket, onMention: openMentionProfile,
+  savedLayout = false }) {
   const postOverlayState = postOpenState(packet, state.startIndex);
   const removed = postMediaView(packet).removed;
+  const savedOpen = savedLayout && !removed && !['reader', 'showcase_wall'].includes(postOverlayState.recipeKey);
   const previewPresentation = useVersePresentation(packet, state.recipeKey === 'reader', { workTitle: true });
   const portalRoot = useRef(document.querySelector('.main-shell-root') || document.body);
   const [postOverlayClosing, setPostOverlayClosing] = useState(false);
@@ -66,7 +71,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
         >
           <div
             ref={postOverlayShellRef}
-            className={`main-feed-post-overlay-shell${postOverlayState.recipeKey === "reader" ? " is-reader-preview" : ""}`}
+            className={`main-feed-post-overlay-shell${postOverlayState.recipeKey === "reader" ? " is-reader-preview" : ""}${savedOpen ? " is-saved-open" : ""}`}
             onMouseDown={(event) => event.stopPropagation()}
           >
             {imageGallery.viewer}
@@ -74,9 +79,9 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
               <button type="button" className="main-subtle-close" style={{ justifySelf: 'end', width: 48, height: 48, display: 'grid', placeItems: 'center' }} aria-label="Close post" onClick={closePostOverlay}><X size={17} /></button>
               <RemovedPost post={packet} />
             </> : <>
-            {postOverlayState.recipeKey === "reader" ? <header className="main-reader-preview-header">
+            {postOverlayState.recipeKey === "reader" || savedOpen ? <header className="main-reader-preview-header">
               <strong><VerseName packet={postOverlayState.packet} presentation={previewPresentation} /></strong>
-              <button type="button" className="main-subtle-close" aria-label="Close preview" onClick={closePostOverlay}><X size={17} /></button>
+              <button type="button" className="main-subtle-close" aria-label={savedOpen ? "Close post" : "Close preview"} onClick={closePostOverlay}><X size={17} /></button>
             </header> : null}
             <div className={`main-feed-post-overlay-frame${postOverlayState.recipeKey === "reader" ? " is-reader-work" : ""}${postOverlayState.recipeKey === "showcase_wall" ? " is-showcase-work" : ""}`}>
               {postOverlayState.recipeKey === "reader" ? (
@@ -183,9 +188,19 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
                 <MentionRichText text={postOverlayState.text || "Shared on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
               </p>
             )}
+            {savedOpen ? (
+              <div className="main-feed-reader-overlay-footer">
+                <RecipeActions packet={packet}
+                  onToggleLike={togglePacketLike}
+                  onComment={openComments} onSave={toggleSave} onShare={openShareModal} onEnterVerse={enterVerseFromPacket} hideEnter compact />
+                <button type="button" className="main-saved-open-enter" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
+                  <ExternalLink size={14} aria-hidden="true" />Enter
+                </button>
+              </div>
+            ) : null}
             {/* Release 2.2.18 (owner item 4): every opened post has its X at the top right (Reader's is in its
                 header). Last in the order, so focus still starts on the post; Back and the backdrop also close. */}
-            {postOverlayState.recipeKey !== "reader" ? (
+            {postOverlayState.recipeKey !== "reader" && !savedOpen ? (
               <button type="button" className="main-feed-post-overlay-close" aria-label="Close post" onClick={closePostOverlay}>
                 <X size={20} aria-hidden="true" />
               </button>

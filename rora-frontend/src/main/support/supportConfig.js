@@ -184,6 +184,14 @@ export function getSupportOriginLabel(originArchitecture, verseType = "") {
   return "Rora Main";
 }
 
+// Release 2.2.19 (owner item 20): the server refuses a subject or title over 200 characters and a body or description
+// over 5000 ("Invalid request body"). The guided forms add their own lines to what is typed (the feedback's header; a
+// report's area, context and steps), so their typed fields stop short enough that the sent text always fits.
+export const SUPPORT_LIMITS = {
+  title: 200, subject: 200, body: 5000, description: 5000, steps: 2000, affectedArea: 200,
+  guidedFeedback: 4800, guidedDescription: 2400, guidedSteps: 1500, guidedSpot: 100,
+};
+
 export function getSupportAreaOptions(originArchitecture) {
   return originArchitecture === "verse" ? VERSE_AREA_OPTIONS : MAIN_AREA_OPTIONS;
 }
@@ -194,7 +202,9 @@ export function getSupportAreaLabel(originArchitecture, areaKey) {
 }
 
 export function getBugCategoryLabel(category) {
-  return BUG_CATEGORY_OPTIONS.find((option) => option.value === category)?.label || "Issue";
+  // Release 2.2.19 (owner item 20): every category's own words, the Verse-only ones too. Looking only in Main's list
+  // titled "The verse behaved oddly" reports "Issue in …".
+  return Object.values(CATEGORY_LIBRARY).find((option) => option.value === category)?.label || "Issue";
 }
 
 export function getVerseSupportOptions() {

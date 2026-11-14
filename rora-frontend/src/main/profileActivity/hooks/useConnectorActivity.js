@@ -11,15 +11,17 @@ import {
 
 const FALLBACK_COMING_SOON = {
   discord: { key: "discord", label: "Discord", description: "Show your Discord identity and verified accounts", status: "available" },
-  steam: { key: "steam", label: "Steam", description: "Coming soon", status: "planned" },
   spotify: { key: "spotify", label: "Spotify", description: "Coming soon", status: "planned" },
   xbox: { key: "xbox", label: "Xbox", description: "Coming soon", status: "planned" },
   playstation: { key: "playstation", label: "PlayStation", description: "Coming soon", status: "planned" },
   youtube: { key: "youtube", label: "YouTube", description: "Coming soon", status: "planned" },
 };
 
-const COMING_SOON_ORDER = ["discord", "steam", "spotify", "xbox", "playstation", "youtube"];
-const FORCED_COMING_SOON_KEYS = new Set(["steam", "spotify", "xbox"]);
+// Release 2.2.19 (owner item 18): Steam is no longer offered as coming soon. A Steam account Discord has verified
+// still shows ("Verified via Discord"), because it is not a coming-soon placeholder but something the person has.
+const COMING_SOON_ORDER = ["discord", "spotify", "xbox", "playstation", "youtube"];
+const FORCED_COMING_SOON_KEYS = new Set(["spotify", "xbox"]);
+const RETIRED_COMING_SOON = { steam: { key: "steam", label: "Steam", status: "planned" } };
 const ALLOWED_CONNECTOR_ORIGINS = ["https://accounts.spotify.com"];
 
 function normalizeLinkedConnectorRow(row = {}) {
@@ -64,8 +66,10 @@ function buildComingSoonTiles(catalogRows = [], unlockedTileKeys = []) {
   const unlocked = new Set(unlockedTileKeys || []);
   const rows = [];
 
-  for (const key of COMING_SOON_ORDER) {
-    const source = byKey.get(key) || FALLBACK_COMING_SOON[key];
+  // The server's catalog may still list Steam (older apps keep their own list): it only ever shows here unlocked.
+  const order = [...COMING_SOON_ORDER, ...Object.keys(RETIRED_COMING_SOON).filter((key) => unlocked.has(key))];
+  for (const key of order) {
+    const source = byKey.get(key) || FALLBACK_COMING_SOON[key] || RETIRED_COMING_SOON[key];
     if (!source) continue;
 
     const status = String(source.status || "").trim().toLowerCase();

@@ -20,7 +20,6 @@ import { createPortal } from "react-dom";
 import {
   Archive,
   ArrowUpRight,
-  ExternalLink,
   Eye,
   Globe2,
   Heart,
@@ -50,7 +49,6 @@ import {
   getSavedMediaItems,
   getSavedPacketAction,
   getSavedRecipeKey,
-  getSavedStats,
   getSavedTitle,
   packetFromSaved,
 } from "./savedContentPresentation.js";
@@ -432,8 +430,6 @@ function SavedLibraryItem({
       state: deepLinkDestinationState(origin, { verseId: getPacketVerseIdentity(packet).verseId || undefined }),
     });
   };
-  const savedStats = getSavedStats(packet);
-  const canEnter = Boolean(getSavedDestination(item, packet));
   const unsave = async () => {
     if (onRequireAuth?.() === true || !viewer?.id) return;
     try {
@@ -587,31 +583,21 @@ function SavedLibraryItem({
             <small>{verseName}</small>
             <time dateTime={item.savedAt || undefined}>{relativeTime(item.savedAt)}</time>
           </span>
+          {/* Release 2.2.19 (owner item 15): the row is the picture, who posted it and the caption. Its stats and
+              Enter are in the post it opens (PostOpenView's Saved layout). */}
           <span className="main-profile-saved-strip-copy">
             <strong>{title}</strong>
-            {mediaItems.length > 1 ? <small>{mediaItems.length} media items</small> : null}
-          </span>
-          {/* Release 2.2.18 (owner item 5): the joined feed's stats row and Enter. The counts are the saved
-              snapshot's, so they are shown, not tapped; Enter lands on this post inside its Verse. */}
-          <span className="main-profile-saved-strip-actions">
-            <span className="main-profile-saved-strip-stats">
-              <span className="main-profile-saved-stat" aria-label={`${savedStats.likeCount} likes`}><Heart size={14} aria-hidden="true" />{savedStats.likeCount}</span>
-              <span className="main-profile-saved-stat" aria-label={`${savedStats.commentCount} comments`}><MessageCircle size={14} aria-hidden="true" />{savedStats.commentCount}</span>
-              <span className="main-profile-saved-stat" aria-label={`${savedStats.shareCount} shares`}><Share2 size={14} aria-hidden="true" />{savedStats.shareCount}</span>
-            </span>
-            {canEnter ? (
-              <button type="button" className="main-profile-saved-enter" aria-label={`Enter Verse at this post: ${title}`}
-                onClick={(event) => { event.stopPropagation(); enter(); }}
-                onKeyDown={(event) => event.stopPropagation()}>
-                <ExternalLink size={14} aria-hidden="true" />Enter
-              </button>
-            ) : null}
           </span>
         </div>
       )}
       </JoinedPostChrome>
       {focusOpen && (packet?.verse?.verseKey || item.sourceVerseKey) ? (
-        <SharedVersePostDialog shared={{ contentId: packet?.content?.contentId || item.contentId }} onClose={() => setFocusOpen(false)} />
+        <SharedVersePostDialog onClose={() => setFocusOpen(false)} shared={{
+          contentId: packet?.content?.contentId || item.contentId,
+          savedLayout: true,
+          // Enter from the opened post comes back here, on Saved, as the row's Enter did (2.2.18 item 5).
+          conversationReturn: { path: `${location.pathname}${location.search}`, state: { ...(location.state || {}), profileStream: "saved" } },
+        }} />
       ) : focusOpen ? (
         <SavedContentFocusOverlay
           item={item}

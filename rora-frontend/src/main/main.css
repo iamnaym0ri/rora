@@ -1119,6 +1119,15 @@ body.main-shell-viewport-lock {
     max-height: min(calc(80dvh - 92px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 128px));
   }
 
+  /* Release 2.2.19 (owner item 15): a post opened from Saved has a header and a footer row: its picture is about
+     96px shorter, so the footer (stats and Enter) is never cut off. */
+  .main-shell-root.is-phone .main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-frame {
+    max-height: min(calc(80dvh - 172px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 208px));
+  }
+  .main-shell-root.is-phone .main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-media {
+    max-height: min(calc(80dvh - 188px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 224px));
+  }
+
   .main-shell-root.is-phone .main-feed-moderation-notice {
     align-items: flex-start;
     flex-direction: column;
@@ -12396,6 +12405,26 @@ body.main-shell-viewport-lock {
     radial-gradient(circle at top left, rgba(255,255,255,.12) 0%, transparent 32%);
 }
 
+/* Release 2.2.19 (owner item 13): the Verse card's stats on the preview hero, top right, at the phone card's sizes
+   (the hub hero's rule would put them bottom left, over Enter). The layer under them takes the double tap that likes;
+   Enter and the stats sit above it and keep their own taps. */
+.main-hero-box.is-preview-page > .main-verse-engagement {
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+  left: auto;
+  flex-wrap: nowrap;
+  gap: 13px;
+  font-size: 12px;
+}
+.main-hero-box.is-preview-page > .main-verse-engagement svg { width: 24px; height: 24px; }
+.main-hero-box.is-preview-page > .main-verse-hero-like-area {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: auto;
+}
+
 .main-myverses-showcaseInfoCard {
   border: none;
   border-radius: inherit;
@@ -16358,13 +16387,28 @@ body.main-shell-viewport-lock {
 .profile-connector-top-row.is-discord .profile-connector-thumb-fallback {
   border-radius: 50%;
 }
+/* Release 2.2.19 (owner item 16): the Discord picture half as big again (38 → 56px), still on the row's one line. */
+.profile-connector-top-row.is-discord :is(.profile-connector-thumb, .profile-connector-thumb-fallback) {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+}
 .profile-connector-state-pill.is-connected {
   flex: 0 0 auto;
   align-self: center;
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+}
+/* Release 2.2.19 (owner item 16): the connected state's green dot, in place of the check. */
+.profile-connector-state-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3ecf6e;
+  box-shadow: 0 0 0 2px rgba(62, 207, 110, .18);
 }
 .profile-connector-recent-list {
   display: grid;
@@ -19812,6 +19856,17 @@ body.main-shell-viewport-lock {
   --main-support-accent-fill-strong: color-mix(in srgb, var(--main-support-accent) 24%, transparent);
   --main-support-accent-fill-soft: color-mix(in srgb, var(--main-support-accent) 9%, transparent);
   --main-support-accent-glow: color-mix(in srgb, var(--main-support-accent) 20%, transparent);
+}
+
+/* Release 2.2.19 (owner item 20): on a phone the support forms take Rora's accent, the logo pink every other phone
+   control uses (--mobile-accent): the segment, the chosen kind or problem, the stars, the focus ring and the Send
+   button. Measured on the iPhone 11, Send feedback and Report a bug were both still in the desktop theme's blue. */
+@media (max-width: 599.98px) {
+  .main-support-menu-card,
+  .main-support-success,
+  .main-support-sheet {
+    --main-support-accent: var(--mobile-accent, #ff4f73);
+  }
 }
 
 .main-support-modal-card {
@@ -25646,11 +25701,12 @@ body.main-shell-viewport-lock {
   text-shadow: inherit;
   cursor: pointer;
 }
+/* Release 2.2.19 (owner item 15): a bigger picture (29 → 36px, phone 27 → 34px). */
 .main-profile-saved-author-link > img,
 .main-profile-saved-author-link > span {
   font-family: var(--main-font-name);
-  width: 29px;
-  height: 29px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--rora-edge-a20);
   border-radius: 50%;
   object-fit: cover;
@@ -26044,7 +26100,7 @@ body.main-shell-viewport-lock {
   .main-profile-saved-strip { height: 126px; border-radius: 12px; }
   .main-profile-saved-strip-head { top: 9px; left: 10px; right: 10px; grid-template-columns: auto minmax(0,1fr) auto; gap: 6px; }
   .main-profile-saved-author-link > img,
-  .main-profile-saved-author-link > span { width: 27px; height: 27px; }
+  .main-profile-saved-author-link > span { width: 34px; height: 34px; }
   .main-profile-saved-strip-copy { left: 11px; right: 11px; bottom: 10px; }
   .main-feed-post-overlay-shell.main-profile-saved-focus-shell,
   .main-feed-post-overlay-shell.main-profile-saved-focus-shell:has(.is-showcase-work) {
@@ -30530,6 +30586,17 @@ body.main-shell-viewport-lock {
        blur alone is invisible over a flat black profile, so every glass control on the profile carries this fill. */
     --main-profile-glass-fill: var(--rora-ink-a045);
   }
+  /* Release 2.2.19 (owner item 14): the profile's glass sees the banner. Every phone section is named for the section
+     cross-fade (view-transition-name: main-section-stage), and in WebKit a named element is a backdrop root, so Share,
+     the ellipsis and the Verses / Saved island blurred only the empty section, never the banner the shell paints
+     behind it. The top bar sits outside the section, which is why its glass worked. On the iPhone 11 the section's
+     paint containment is a backdrop root too: a test blur over the display name only blurred it with both unset. The
+     Verse preview opts out of both for the same reason. Nothing starts a view transition for the profile, and its
+     sheets are already pinned to the viewport (below), which is what they now get. */
+  .main-shell-root.is-phone .main-shell-stage > .main-profile-section.is-phone-profile {
+    contain: none;
+    view-transition-name: none;
+  }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile {
     --main-profile-light-blur: var(--main-profile-glass-blur);
     overflow-y: auto;
@@ -30784,6 +30851,8 @@ body.main-shell-viewport-lock {
   /* Release 2.2.17 (owner item 21): Share and the ellipsis (every action but the main one) lose their darkness and
      take the top bar buttons' glass. 2.2.18 (item 6): with the buttons' faint fill, so the glass shows on black too. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:not(.is-primary) {
+    /* Release 2.2.19 (owner item 14): the top bar buttons' edge too (.08, not .20). */
+    border-color: var(--mobile-border);
     background: var(--main-profile-glass-fill);
     backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
     -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
@@ -31182,10 +31251,12 @@ body.main-shell-viewport-lock {
     border-color: rgba(29, 185, 84, .35);
     background: rgba(29, 185, 84, .12);
   }
+  /* Release 2.2.19 (owner item 16): half as big again (42 → 63px); the name, @username and "Member since" lines
+     beside it are about as tall, so the row keeps its one line. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-top-row.is-discord :is(.profile-connector-thumb, .profile-connector-thumb-fallback) {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
+    width: 63px;
+    height: 63px;
+    min-width: 63px;
     border-radius: 50%;
   }
 
@@ -31338,8 +31409,9 @@ body.main-shell-viewport-lock {
     box-sizing: border-box;
     padding: 3px;
     margin-top: 12px;
-    background: transparent;
-    border: 1px solid var(--rora-edge-a20);
+    /* Release 2.2.19 (owner item 14): the top bar buttons' glass, fill and edge. */
+    background: var(--main-profile-glass-fill);
+    border: 1px solid var(--mobile-border);
     border-radius: 999px;
     box-shadow: none;
     backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);

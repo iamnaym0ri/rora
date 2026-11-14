@@ -7,6 +7,7 @@ import {
   FEEDBACK_PLACEHOLDER,
   FREQUENCY_OPTIONS,
   IMPACT_OPTIONS,
+  SUPPORT_LIMITS,
   describeClientContext,
   formatRatingLabel,
   getBugCategoryOptions,
@@ -129,6 +130,7 @@ export function FeedbackPanel({
           value={form.body}
           onChange={(event) => setForm((current) => ({ ...current, body: event.target.value }))}
           placeholder={FEEDBACK_PLACEHOLDER}
+          maxLength={SUPPORT_LIMITS.guidedFeedback}
           rows={6}
           disabled={submitting}
           required
@@ -317,6 +319,7 @@ export function BugReportPanel({
           value={form.description}
           onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
           placeholder="What you were doing, what you expected, and what happened instead."
+          maxLength={SUPPORT_LIMITS.guidedDescription}
           rows={5}
           disabled={submitting}
           required
@@ -333,6 +336,7 @@ export function BugReportPanel({
               value={form.areaDetail}
               onChange={(event) => setForm((current) => ({ ...current, areaDetail: event.target.value }))}
               placeholder="Example: the profile card, or the comment box"
+              maxLength={SUPPORT_LIMITS.guidedSpot}
               disabled={submitting}
             />
           </label>
@@ -342,6 +346,7 @@ export function BugReportPanel({
               value={form.stepsToReproduce}
               onChange={(event) => setForm((current) => ({ ...current, stepsToReproduce: event.target.value }))}
               placeholder="A few quick steps, if you can retrace them."
+              maxLength={SUPPORT_LIMITS.guidedSteps}
               rows={3}
               disabled={submitting}
             />

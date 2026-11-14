@@ -946,9 +946,13 @@ export default function FeedSection({ versePriorityContext = null }) {
     () => orderedFriends.reduce((sum, friend) => sum + Number(friend.unseenCount || 0), 0),
     [orderedFriends]
   );
+  // Release 2.2.19 (owner item 11): a pull to refresh shuffles the bundles too, by the same seed as the page's mix.
+  // The seed is set just before the page's packets, so this runs with the seed those packets were read with.
   const feedBundles = useMemo(() => buildJoinedVerseBundles(packets, {
     preferredVerseId: defaultPriorityVerseId,
     preferredVerseKey: defaultPriorityVerse,
+    seed: feedSeedRef.current,
+    seedWindow: FEED_LIMIT,
   }), [defaultPriorityVerse, defaultPriorityVerseId, packets]);
 
   const canOpenCommentProfile = useCallback((actorUserId) => {

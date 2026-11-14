@@ -82,12 +82,22 @@ export function useDoubleTapAction({
 
     const touch = event.changedTouches?.[0];
     const start = touchStartRef.current;
-    const moved = touchMovedRef.current;
+    // Release 2.2.19 (owner item 17): judge the whole path, not only the moves this element saw. A pull to refresh
+    // stops the touchmoves before they reach a tile, and its finger then lifted far from where it went down; that
+    // was counted as a tap and opened the first post. A touch that moved is never a tap, nor is the click after it.
+    const moved = touchMovedRef.current || Boolean(touch && start && (
+      Math.abs(touch.clientX - start.x) > moveThreshold
+      || Math.abs(touch.clientY - start.y) > moveThreshold
+    ));
 
     touchStartRef.current = null;
     touchMovedRef.current = false;
 
-    if (!touch || !start || moved) return;
+    if (!touch || !start) return;
+    if (moved) {
+      ignoreClickUntilRef.current = Date.now() + maxDelay + 80;
+      return;
+    }
 
     ignoreClickUntilRef.current = Date.now() + maxDelay + 80;
 
@@ -109,7 +119,7 @@ export function useDoubleTapAction({
       y: touch.clientY,
     };
     scheduleSingleTap();
-  }, [enabled, fireDoubleTap, maxDelay, maxDistance, scheduleSingleTap]);
+  }, [enabled, fireDoubleTap, maxDelay, maxDistance, moveThreshold, scheduleSingleTap]);
 
   const onClick = useCallback((event) => {
     if (typeof onSingleTap !== "function") return;
