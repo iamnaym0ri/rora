@@ -1,7 +1,7 @@
 import { verseDisplayName, verseDisplayPacket } from '../utils/verseDisplay.js';
 import { postAudienceLabel } from '../components/sharePresentation.js';
 import ProtectedImage from '../../components/media/ProtectedImage.jsx';
-import { EllipsisVertical, Users, Heart, MessageCircle, Send as Share2 } from 'lucide-react';
+import { ArrowUpRight, EllipsisVertical, Eye, Users, Heart, MessageCircle, Send as Share2 } from 'lucide-react';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import roraStar from '../../assets/star.png';
 import VerseDescription from '../engagement/VerseDescription.jsx';
@@ -28,18 +28,29 @@ function audienceLabel(publication = {}) {
 }
 
 
-export function VersePostStats({ stats = {} }) {
+// Release 2.2.18 (owner item 3): a shared Verse's row is the profile post's row, display only (no like from inside a
+// message), with the same "Preview Verse" button.
+export function VersePostStats({ stats = {}, onPreview, verseName = "" }) {
   return <div className="main-profile-verse-actions is-static"><div>
-    <span className="main-verse-static-stat"><Heart size={23} /><span>{countLabel(stats.likeCount)}</span></span>
-    <span className="main-verse-static-stat"><MessageCircle size={23} /><span>{countLabel(stats.commentCount)}</span></span>
-    <span className="main-verse-static-stat"><Share2 size={23} /><span>{countLabel(stats.shareCount)}</span></span>
-  </div></div>;
+    <span className="main-verse-static-stat" aria-label={`${countLabel(stats.likeCount)} likes`}><Heart size={23} aria-hidden="true" /><span>{countLabel(stats.likeCount)}</span></span>
+    <span className="main-verse-static-stat" aria-label={`${countLabel(stats.commentCount)} comments`}><MessageCircle size={23} aria-hidden="true" /><span>{countLabel(stats.commentCount)}</span></span>
+    <span className="main-verse-static-stat" aria-label={`${countLabel(stats.shareCount)} shares`}><Share2 size={23} aria-hidden="true" /><span>{countLabel(stats.shareCount)}</span></span>
+  </div>
+  {onPreview ? (
+    <button type="button" className="main-profile-verse-preview-btn" onClick={onPreview} aria-label={`Preview Verse: ${verseName}`}>
+      <Eye size={16} /> Preview Verse <ArrowUpRight size={14} />
+    </button>
+  ) : null}
+  </div>;
 }
 
 // The profile post and shared Verse presentations render this exact hero/body.
 export default function VersePostPresentation({ verse, owner = {}, packet, publication = verse.publication || {}, timeline,
   onManage, commentPreview, onComments, onAuthor, shared = false, children }) {
   const platform = owner.kind === 'rora' || verse.isRoraVerse === true || verse.is_predefined === true || verse.isPredefined === true;
+  // Release 2.2.18 (owner item 3): a shared Verse shows its owner as the profile post does (picture, else initial).
+  // Only a Verse that is anonymous to this reader keeps the blank avatar, so it never hints at who owns it.
+  const anonymous = shared && verse.anonymous === true;
   const heroStyle = { '--profile-verse-accent': verse.accentColor || '#9ea6b6', '--profile-verse-palette': verse.heroPalette || 'slate' };
   return (
     <article className="main-profile-verse-card" data-profile-verse-id={verse.verseId} style={heroStyle}>
@@ -55,7 +66,7 @@ export default function VersePostPresentation({ verse, owner = {}, packet, publi
           <div className="main-profile-verse-hero-fallback" aria-hidden="true" />
         )}
         <header className="main-profile-verse-owner">
-          {platform ? <span className="main-rora-star"><img src={roraStar} alt="" /></span> : avatar(owner) ? <ProtectedImage src={avatar(owner)} alt="" /> : <span className={shared ? "main-verse-anonymous-avatar" : undefined}>{shared ? null : ownerName(owner).charAt(0).toUpperCase()}</span> }
+          {platform ? <span className="main-rora-star"><img src={roraStar} alt="" /></span> : avatar(owner) ? <ProtectedImage src={avatar(owner)} alt="" /> : <span className={anonymous ? "main-verse-anonymous-avatar" : undefined}>{anonymous ? null : ownerName(owner).charAt(0).toUpperCase()}</span> }
           <div>
             {onAuthor && !platform && owner.tappable !== false ? <button type="button" className="main-verse-author-link" onClick={onAuthor}>{ownerName(owner)}</button> : <strong>{platform ? "Rora" : ownerName(owner)}</strong>}
           </div>
@@ -73,7 +84,7 @@ export default function VersePostPresentation({ verse, owner = {}, packet, publi
           <NativeVerseTitle as="h3" packet={packet || verseDisplayPacket(verse)}>{verseDisplayName(verse)}</NativeVerseTitle>
           <VerseDescription as="p" verse={verse} />
           <small>
-            {shared ? `${countLabel(verse?.stats?.memberCount)} members` : audienceLabel(publication)} · {verse.visibility === "invite_only" ? "Invite-only Verse" : verse.visibility === "unlisted" ? "Unlisted Verse" : verse.visibility === "private" ? "Private Verse" : "Public Verse"}
+            {audienceLabel(publication)} · {verse.visibility === "invite_only" ? "Invite-only Verse" : verse.visibility === "unlisted" ? "Unlisted Verse" : verse.visibility === "private" ? "Private Verse" : "Public Verse"}
             {timeline?.inlineLabel ? (
               <> · <time dateTime={timeline.dateTime} title={new Date(verse.createdAt).toLocaleString()}>{timeline.inlineLabel}</time></>
             ) : null}

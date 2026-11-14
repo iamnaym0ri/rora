@@ -1,7 +1,7 @@
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { Link } from "react-router";
 import {
-  Gamepad2, Github, Link2, Loader2, Lock, Music2, Tv, Twitch,
+  Check, Gamepad2, Github, Link2, Loader2, Lock, Music2, Tv, Twitch,
 } from "lucide-react";
 import DiscordIcon from "../../components/DiscordIcon.jsx";
 import { formatConnectorState, formatRelativeTimeShort } from "../lib/activityFormatters.js";
@@ -53,7 +53,7 @@ function connectionLabel(type) {
 }
 
 /**
- * "Discord member since Mar 2016". Month + year only — a precise timestamp
+ * "Member since Mar 2016" (beside the Discord mark). Month + year only — a precise timestamp
  * reads as surveillance, and the year is the part people are proud of.
  */
 function formatMemberSince(iso) {
@@ -76,10 +76,15 @@ function ConnectorSkeletonRows() {
 /**
  * The Discord block: identity hero, then the verified accounts it vouches for.
  *
- * Discord does not expose presence over OAuth, so nothing here pretends to be
- * live — the pill says "Linked", not "Online". What it can honestly show is who
- * the account is, how long it has existed, and which other accounts Discord has
+ * Discord does not expose presence over OAuth (only a bot sharing a server
+ * with the person could see it), so nothing here pretends to be live: the
+ * status is the connection itself. What it can honestly show is who the
+ * account is, how long it has existed, and which other accounts Discord has
  * verified and the person has already chosen to display publicly.
+ *
+ * Release 2.2.18 (owner item 7): one row, as Discord's own Connections list
+ * lays it out: the Discord picture (or Discord's mark until there is one),
+ * the display name over @username, and the connection status on the far right.
  */
 function DiscordConnectorBlock({ card }) {
   const identity = card.identity || {};
@@ -88,7 +93,7 @@ function DiscordConnectorBlock({ card }) {
 
   return (
     <div className="profile-connector-identity">
-      <div className="profile-connector-top-row">
+      <div className="profile-connector-top-row is-discord">
         {identity.avatar ? (
           <ProtectedImage
             src={identity.avatar}
@@ -98,17 +103,20 @@ function DiscordConnectorBlock({ card }) {
             referrerPolicy="no-referrer"
           />
         ) : (
-          <div className="profile-connector-thumb-fallback"><DiscordIcon size={16} /></div>
+          <div className="profile-connector-thumb-fallback"><DiscordIcon size={18} /></div>
         )}
 
         <div className="profile-connector-top-copy">
-          <div className="profile-connector-top-head">
-            <strong>{identity.displayName || identity.username || "Discord"}</strong>
-            <span className="profile-connector-state-pill">Linked</span>
-          </div>
+          <strong>{identity.displayName || identity.username || "Discord"}</strong>
           {identity.username ? <p>@{identity.username}</p> : null}
-          {memberSince ? <small>Discord member since {memberSince}</small> : null}
+          {/* The Discord mark already says whose account it is; the shorter line keeps the row to one line. */}
+          {memberSince ? <small>Member since {memberSince}</small> : null}
         </div>
+
+        {/* A check, not a green dot: a dot would read as "online", which Discord never tells us. */}
+        <span className="profile-connector-state-pill is-connected">
+          <Check size={11} strokeWidth={3} aria-hidden="true" />Connected
+        </span>
       </div>
 
       {connections.length > 0 ? (

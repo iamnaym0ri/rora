@@ -49,6 +49,7 @@ import {
 import { useMain } from "./useMain.js";
 import { catalogPage, catalogQuery, mergeCatalogRows } from './utils/verseCatalog.js';
 import { sortVerseHubRows } from "./utils/verseHubOrder.js";
+import { sendDefaultVerse } from "./utils/defaultVerse.js";
 import { isComingSoonVerse } from "./utils/verseAvailability.js";
 import { buildVersePreviewPath, resolveVersePreviewReturn } from "./utils/versePreviewRoute.js";
 import { resolveVerseEntryPath } from "./utils/verseEntryPath.js";
@@ -67,7 +68,7 @@ import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
 import useKeyboardInset from "./mobile/useKeyboardInset.js";
 import useMobileViewport from "./mobile/useMobileViewport.js";
-import { useSwipeBack } from "./mobile/swipeGestures.js";
+import { animateSwipeBack, useSwipeBack } from "./mobile/swipeGestures.js";
 import useMessagesUnread from "./messages/useMessagesUnread.js";
 import { MobileActionSheet, MobileBottomSheet, MobileOverlayStack } from "./mobile/MobileOverlayPrimitives.jsx";
 import TutorialHost, { MAIN_SEARCH_FOCUS_EVENT } from "./tutorial/TutorialHost.jsx";
@@ -461,12 +462,15 @@ function VerseSettingsPanel({
               aria-label="Default verse"
               value={defaultVerse ? verseSettingValue(defaultVerse) : ""}
               onChange={(event) => {
-                const target = resolveSelectedVerse(String(event.target.value || ""));
+                // Release 2.2.18 (owner item 10): "None" means no default Verse at all.
+                const value = String(event.target.value || "");
+                if (!value) { onSetDefault(null); return; }
+                const target = resolveSelectedVerse(value);
                 if (target) onSetDefault(target.verseType, target.verseId);
               }}
               disabled={updating.startsWith("default:")}
             >
-              <option value="" disabled>Choose a joined verse</option>
+              <option value="">None</option>
               {joined.map((verse) => {
                 const value = verseSettingValue(verse);
                 return <option key={`default-opt-${value}`} value={value}>{verse.title}</option>;
@@ -1872,19 +1876,18 @@ function MainShellInner({ customStageContent = null }) {
   // sharing a template do not collide on the user's preference flags.
   const setDefaultVerse = useCallback(async (verseType, verseId = null) => {
     const key = normalizeVerseKey(verseType);
-    if (!key) return;
+    // Release 2.2.18 (owner item 10): no Verse type is "None", which clears the default (utils/defaultVerse.js).
+    // The select shows the server's answer, so a refusal leaves it where it was.
+    if (!key && verseType !== null) return;
     const idNum = Number(verseId);
     const safeVerseId = Number.isFinite(idNum) && idNum > 0 ? idNum : null;
-    setUpdatingVerseSetting(`default:${key}`);
+    setUpdatingVerseSetting(`default:${key || "none"}`);
     try {
-      await axios.post("/rora/main/verses/subaccounts/default", {
-        verseType: key,
-        ...(safeVerseId ? { verseId: safeVerseId } : {}),
-      });
-      toast.success(`${titleCaseVerse(key)} set as default`);
+      await sendDefaultVerse(axios, Boolean(key), { verseType: key, verseId: safeVerseId });
+      toast.success(key ? `${titleCaseVerse(key)} set as default` : "No default verse");
       await loadVerseSettings({ silent: true });
     } catch (error) {
-      toast.error(error?.response?.data?.message || "Failed to set default verse.");
+      toast.error(error?.response?.data?.message || (key ? "Failed to set default verse." : "Couldn't clear the default verse."));
     } finally {
       setUpdatingVerseSetting("");
     }
@@ -2046,7 +2049,14 @@ function MainShellInner({ customStageContent = null }) {
   const profileBackStays = useCallback(() => (
     !profileReturn?.path && window.history.length > 1
   ), [profileReturn]);
-  useSwipeBack({ enabled: isPhone && viewingOtherProfile, element: swipeBackProfilePage, onBack: returnFromProfile, stays: profileBackStays });
+  // The top bar's back button slides the profile away as a finished swipe does.
+  const goBackFromProfile = useSwipeBack({ enabled: isPhone && viewingOtherProfile, element: swipeBackProfilePage, onBack: returnFromProfile, stays: profileBackStays });
+  // So does a Verse preview's (the page registers its own swipe back,
+  // VersePreviewPage). The phone's top bar is the only caller.
+  const goBackFromVersePreview = useCallback(() => animateSwipeBack({
+    element: () => document.querySelector(".main-shell-stage > .main-verse-preview-page"),
+    back: returnFromVersePreview,
+  }), [returnFromVersePreview]);
 
   const clearShellBackgroundTransitionTimers = useCallback(() => {
     for (const timerId of shellBackgroundTransitionTimersRef.current) {
@@ -2673,7 +2683,7 @@ function MainShellInner({ customStageContent = null }) {
                   type="button"
                   className="main-mobile-icon-btn main-mobile-back-btn"
                   aria-label="Back from profile"
-                  onClick={() => returnFromProfile()}
+                  onClick={goBackFromProfile}
                 >
                   <ArrowLeft size={18} />
                 </button>
@@ -2682,7 +2692,7 @@ function MainShellInner({ customStageContent = null }) {
                   type="button"
                   className="main-mobile-icon-btn main-mobile-back-btn"
                   aria-label={previewBackLabel}
-                  onClick={returnFromVersePreview}
+                  onClick={goBackFromVersePreview}
                 >
                   <ArrowLeft size={18} />
                 </button>

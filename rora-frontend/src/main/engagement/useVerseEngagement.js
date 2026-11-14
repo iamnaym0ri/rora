@@ -14,11 +14,12 @@ function viewerStore(accountId) {
   if (!stores.has(key)) stores.set(key, new VerseEngagementStore(axios));
   return stores.get(key);
 }
-export async function likeVerseEngagement(accountId, verseId) {
+// `options.want` (2.2.18 item 21): true only ever likes (a double tap), false only ever unlikes.
+export async function likeVerseEngagement(accountId, verseId, options = {}) {
   if (!accountId || !verseId) return null;
   const store = viewerStore(accountId);
   if (!store.snapshot(verseId)?.item) await store.read([String(verseId)]);
-  const result = await store.like(verseId);
+  const result = await store.like(verseId, options);
   return { result, item: store.snapshot(verseId)?.item };
 }
 export default function useVerseEngagement(verseId, accountId, { overlay = false } = {}) {
@@ -31,5 +32,5 @@ export default function useVerseEngagement(verseId, accountId, { overlay = false
   const snapshot = useCallback(() => store.snapshot(id), [store, id]);
   const state = useSyncExternalStore(subscribe, snapshot, snapshot);
   useBackgroundRefresh(() => store.refresh(id, { quiet: true, visibleOnly: true }), Boolean(viewer && id));
-  return { ...state, activityRef, like: () => store.like(id), refresh: () => store.refresh(id) };
+  return { ...state, activityRef, like: (options) => store.like(id, options), refresh: () => store.refresh(id) };
 }

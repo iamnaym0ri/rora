@@ -1090,7 +1090,8 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-feed-post-overlay-shell {
     width: 100%;
     max-width: 100%;
-    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 36px);
+    /* Release 2.2.18 (owner item 4): at most 80% of the screen. */
+    max-height: min(80dvh, calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 36px));
     margin: auto;
     padding: 8px;
     border: 1px solid var(--rora-edge-a10);
@@ -1100,7 +1101,7 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-feed-post-overlay-frame {
-    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 112px);
+    max-height: min(calc(80dvh - 76px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 112px));
   }
 
   .main-shell-root.is-phone .main-feed-post-overlay-frame.is-reader-work {
@@ -1115,7 +1116,7 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-feed-post-overlay-media {
-    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 128px);
+    max-height: min(calc(80dvh - 92px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 128px));
   }
 
   .main-shell-root.is-phone .main-feed-moderation-notice {
@@ -1865,6 +1866,73 @@ body.main-shell-viewport-lock {
     border-color: rgba(255, 79, 115, .35);
     background: rgba(255, 79, 115, .14);
     color: var(--rora-tonetype-ffffff-a1);
+  }
+
+  /* Release 2.2.18 (owner item 10): the default Verse row carries an inset switch (the phone Settings switch: pink
+     when on), and the server's refusal in place under its name. */
+  .main-shell-root.is-phone .main-mobile-action-row > span:has(> .main-overview-default-switch-row) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .main-overview-default-switch-row {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .main-overview-default-switch-copy {
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+    text-align: left;
+  }
+  .main-overview-default-switch-state {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .main-overview-default-switch-copy small {
+    color: #ef9399;
+    font-size: .74rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .main-overview-default-switch {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 48px;
+    height: 28px;
+    padding: 2px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--rora-edge-a08);
+    background: var(--rora-ink-a12);
+    transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .main-overview-default-switch.is-on {
+    border-color: #ff4f9a;
+    background: #ff4f9a;
+    box-shadow: 0 0 18px rgba(255, 79, 154, .22);
+  }
+  .main-overview-default-switch-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    transform: translateX(0);
+    transition: transform .2s ease;
+  }
+  .main-overview-default-switch.is-on .main-overview-default-switch-thumb {
+    transform: translateX(20px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .main-overview-default-switch,
+    .main-overview-default-switch-thumb { transition: none; }
   }
 
   .main-shell-root.is-phone .main-mobile-action-row.is-destructive {
@@ -6824,6 +6892,32 @@ body.main-shell-viewport-lock {
   opacity: 0;
   transform: translateY(12px) scale(.98);
 }
+
+/* Release 2.2.18 (owner item 4): an opened post is never taller than 80% of the screen, and it has an X at the top
+   right: a 44px glass control over the picture, inside the card (so inside the safe area). */
+.main-feed-post-overlay-shell {
+  position: relative;
+  max-height: min(80vh, calc(100vh - 96px));
+}
+.main-feed-post-overlay-close {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--rora-edge-a22);
+  background: rgba(0, 0, 0, .32);
+  color: #fff;
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+}
+.main-feed-post-overlay-close:active { transform: scale(.94); }
 
 .main-feed-post-overlay-frame {
   position: relative;
@@ -16263,6 +16357,20 @@ body.main-shell-viewport-lock {
   color: var(--rora-hue-c8f5d0-a95);
   background: rgba(58,116,70,.28);
 }
+/* Release 2.2.18 (owner item 7): the Discord row. A round picture as Discord shows it, and the connection status
+   on the far right of the row. */
+.profile-connector-top-row.is-discord .profile-connector-thumb,
+.profile-connector-top-row.is-discord .profile-connector-thumb-fallback {
+  border-radius: 50%;
+}
+.profile-connector-state-pill.is-connected {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .profile-connector-recent-list {
   display: grid;
   gap: 5px;
@@ -16820,9 +16928,12 @@ body.main-shell-viewport-lock {
   color: var(--main-muted);
   transition: background-color .18s ease, color .18s ease, transform .18s ease;
 }
-.main-profile-tabs button:hover {
-  background: var(--rora-ink-a08);
-  color: var(--main-text);
+/* Release 2.2.18 (owner item 6): a touch leaves :hover on the last tab tapped, so the tint is for real pointers only. */
+@media (hover: hover) {
+  .main-profile-tabs button:hover {
+    background: var(--rora-ink-a08);
+    color: var(--main-text);
+  }
 }
 .main-profile-tabs button:active {
   transform: scale(.97);
@@ -30420,6 +30531,9 @@ body.main-shell-viewport-lock {
      and the ellipsis, the stats island, the Verse posts / Saved switcher and the post rows. */
   .main-shell-root.is-phone {
     --main-profile-glass-blur: 5px;
+    /* Release 2.2.18 (owner item 6): the faint light fill of the top bar's buttons (.main-mobile-icon-btn). A clear
+       blur alone is invisible over a flat black profile, so every glass control on the profile carries this fill. */
+    --main-profile-glass-fill: var(--rora-ink-a045);
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile {
     --main-profile-light-blur: var(--main-profile-glass-blur);
@@ -30440,7 +30554,7 @@ body.main-shell-viewport-lock {
     -webkit-backdrop-filter: blur(var(--main-profile-glass-blur)) saturate(120%);
   }
   .main-shell-root.is-phone:has(.main-profile-section.is-phone-profile) .main-mobile-topbar .main-mobile-icon-btn {
-    background: transparent;
+    background: var(--main-profile-glass-fill);
     backdrop-filter: blur(var(--main-profile-glass-blur)) saturate(120%);
     -webkit-backdrop-filter: blur(var(--main-profile-glass-blur)) saturate(120%);
   }
@@ -30673,9 +30787,9 @@ body.main-shell-viewport-lock {
     color: #0a0204;
   }
   /* Release 2.2.17 (owner item 21): Share and the ellipsis (every action but the main one) lose their darkness and
-     take the top bar buttons' glass. */
+     take the top bar buttons' glass. 2.2.18 (item 6): with the buttons' faint fill, so the glass shows on black too. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:not(.is-primary) {
-    background: transparent;
+    background: var(--main-profile-glass-fill);
     backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
     -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
   }
@@ -31073,6 +31187,12 @@ body.main-shell-viewport-lock {
     border-color: rgba(29, 185, 84, .35);
     background: rgba(29, 185, 84, .12);
   }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-top-row.is-discord :is(.profile-connector-thumb, .profile-connector-thumb-fallback) {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+  }
 
   /* ----- Recent connector activity (compact list) ----- */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-recent-list {
@@ -31230,9 +31350,12 @@ body.main-shell-viewport-lock {
     backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
     -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
   }
+  /* Release 2.2.18 (owner item 6): the selected tab is a glass highlight (the buttons' faint light fill and the
+     border), never a darkening. No blur of its own: the island's blur is its backdrop root, so a nested one would not
+     render. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs button.is-active {
     border-color: var(--rora-edge-a45);
-    background: var(--rora-veil-a12);
+    background: var(--main-profile-glass-fill);
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs button {
     flex: 1 1 0;
@@ -31399,8 +31522,12 @@ body.main-shell-viewport-lock {
     height: 36px;
     box-sizing: border-box;
     padding: 0;
-    backdrop-filter: blur(var(--main-profile-light-blur));
-    -webkit-backdrop-filter: blur(var(--main-profile-light-blur));
+    /* Release 2.2.18 (owner item 6): the profile's glass, not the old dark fill. The glass blur is set on the shell,
+       so it also holds where this card is placed outside the profile (a Verse shared in a DM). */
+    border-color: var(--rora-edge-a20);
+    background: var(--main-profile-glass-fill);
+    backdrop-filter: blur(var(--main-profile-glass-blur)) saturate(120%);
+    -webkit-backdrop-filter: blur(var(--main-profile-glass-blur)) saturate(120%);
   }
   .main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-title-overlay {
     left: 14px;
@@ -37209,7 +37336,9 @@ small.main-thread-restricted {
    dimmed like a previous screen; a profile's banner (the shell background)
    leaves with the profile rather than staying behind on its own. When a whole
    screen has gone back, html carries `is-swipe-back-returning` briefly and the
-   screen it went back to slides in from the left. */
+   screen it went back to slides in from the left; when an open DM has gone
+   back, `is-swipe-back-uncovering`. A back button and Android's Back play the
+   same slide (animateSwipeBack). */
 @media (max-width: 599.98px) {
   .main-shell-root.is-phone .rora-swipe-page,
   .main-settings-shell.rora-swipe-page {
@@ -37252,6 +37381,15 @@ small.main-thread-restricted {
 
   html.is-swipe-back-returning .main-shell-root.is-phone .main-shell-stage > .main-section:not(.rora-swipe-page) {
     animation: rora-swipe-return .3s cubic-bezier(.32, .72, 0, 1) both;
+  }
+
+  /* The DM list was already showing, in place, under the chat: as the chat
+     closes its entrance (main-messages-phone-list-in) ends at once instead of
+     replaying from transparent, which blinked the list out as the slide
+     landed. Only the duration changes, so the class leaving (well after the
+     entrance's .3s) does not start it again. */
+  html.is-swipe-back-uncovering .main-shell-root.is-phone .main-messaging-core[data-phone-view="list"] .main-messages-left {
+    animation-duration: 0s;
   }
 }
 
@@ -37873,7 +38011,8 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-live::after { border-color: rgba(70,212,111,.5); }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-verse-card { gap: 8px; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-verse-timeline-list { gap: 4px; max-height: none; overflow: visible; }
-.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-verse-timeline-row { padding: 3px 0; }
+/* Release 2.2.18 (owner item 7): the sides get the session row's inset, so the text never touches the row's border. */
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-verse-timeline-row { padding: 3px 8px; }
 @media (prefers-reduced-motion: reduce) { .main-feed-zoom-media::backdrop { transition: none; } }
 
 html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tabs { flex-wrap: nowrap; }
@@ -37930,6 +38069,10 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-profile-verse-owner .main-rora-star img { width: 180px; height: 90px; max-width: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .main-verse-anonymous-avatar { background: #000 !important; }
 .main-verse-author-link { border: 0; background: none; color: inherit; padding: 0; font: inherit; }
+/* Release 2.2.18 (owner item 3): in a shared Verse the owner's name is a link; it sits and reads as the profile
+   post's name does (left, in the name face and size), never centred like a plain button. */
+.main-profile-verse-owner .main-verse-author-link { display: block; max-width: 100%; text-align: left; font-family: var(--main-font-name); font-size: clamp(1.05rem, 1.75vw, 1.35rem); font-weight: 400; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-owner .main-verse-author-link { font-size: 1.15rem; }
 .main-live-feed-post { width: 100%; min-width: 0; }
 .main-saved-tile-static { pointer-events: none; }
 .main-profile-comments-compact .main-comments-threads { touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
@@ -38042,7 +38185,10 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 /* Pull to refresh: the profile follows the finger, holds a short gap with the
    spinner centred in it while refreshing, then springs back up. */
 .main-profile-section { position: relative; }
-.main-profile-pull-indicator { position: absolute; z-index: 4; top: 0; left: calc(50% - 16px); width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #000; border: 1px solid #444; opacity: var(--profile-pull-opacity, 0); transform: translateY(calc(var(--profile-pull, 0px) / 2 - 16px)); pointer-events: none; transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1), opacity 160ms ease; }
+/* Release 2.2.18 (owner item 8): a small quiet glass disc, as iOS's own pull to refresh: 40px, clear with Rora's
+   glass blur and a thin white edge, an 18px ring, still centred on the gap (half the disc each way). The Aesthetic
+   Verse's copy (verse-aesthetic-phone.css .av-phone-pull-indicator) is the same disc. */
+.main-profile-pull-indicator { position: absolute; z-index: 4; top: 0; left: calc(50% - 20px); width: 40px; height: 40px; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; background: transparent; border: 1px solid rgba(255, 255, 255, .7); backdrop-filter: blur(var(--main-profile-glass-blur, 5px)) saturate(120%); -webkit-backdrop-filter: blur(var(--main-profile-glass-blur, 5px)) saturate(120%); opacity: var(--profile-pull-opacity, 0); transform: translateY(calc(var(--profile-pull, 0px) / 2 - 20px)); pointer-events: none; transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1), opacity 160ms ease; }
 .main-profile-section.is-pull-active > .main-profile-grid,
 .main-packet-list.is-pull-active > .main-feed-pull-content { transform: translate3d(0, var(--profile-pull, 0px), 0); transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1); will-change: transform; }
 .main-profile-section.is-pull-dragging > .main-profile-grid,
@@ -38052,13 +38198,62 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 @media (prefers-reduced-motion: reduce) {
   .main-profile-section.is-pull-active > .main-profile-grid, .main-packet-list.is-pull-active > .main-feed-pull-content, .main-profile-pull-indicator { transition-duration: 1ms; }
 }
-.main-profile-pull-indicator span { width: 14px; height: 14px; border: 2px solid #555; border-top-color: #fff; border-radius: 50%; }
+.main-profile-pull-indicator span { width: 18px; height: 18px; box-sizing: border-box; border: 2px solid rgba(255, 255, 255, .28); border-top-color: #fff; border-radius: 50%; }
 .main-profile-pull-indicator.is-refreshing span { animation: main-profile-refresh-spin 700ms linear infinite; }
 .main-profile-refresh-error { color: #cf858c; font-size: 13px; }
 @keyframes main-profile-refresh-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .main-profile-pull-indicator.is-refreshing span { animation-duration: 1500ms; } }
+/* Reduce Motion: the ring holds still; the disc itself still says it is refreshing. */
+@media (prefers-reduced-motion: reduce) { .main-profile-pull-indicator.is-refreshing span { animation: none; } }
 
 .main-dm-feed-post { width: min(100%, 420px); min-width: 220px; }
+/* Release 2.2.18: a shared post that was deleted after it was shared (SharedFeedPost.jsx), said quietly, no retry. */
+.main-dm-feed-post-gone { margin: 0; padding: 10px 12px; border: 1px solid var(--rora-edge-a10); border-radius: 14px; color: var(--main-muted); font-size: .86rem; }
+/* Release 2.2.18 (owner item 4): a post shared in a chat is seen whole without scrolling. Its picture is capped
+   (the feed's own cap is the whole phone), its caption keeps three lines (the opened post has the rest), and like,
+   comment, share and Enter sit on one row in smaller pills, down to a 320px screen. */
+.main-shell-root.is-phone .main-dm-feed-post .main-live-feed-post :is(.main-media-asset.is-single, .main-media-asset) {
+  max-height: min(45dvh, 360px);
+  object-fit: cover;
+}
+.main-shell-root.is-phone .main-dm-feed-post .main-live-feed-post .main-media-tile-caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-actions {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-actions-main {
+  gap: 5px;
+}
+.main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action {
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 8px;
+  gap: 4px;
+  font-size: .68rem;
+}
+.main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action.is-enter {
+  padding: 0 10px;
+}
+.main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action svg {
+  width: 14px;
+  height: 14px;
+}
+/* A chat bubble on a 320px phone leaves the card about 220px: the row tightens further there (by the card's own
+   width, so a wide bubble keeps the sizes above) and Enter keeps its word but drops its icon. */
+.main-shell-root.is-phone .main-dm-feed-post { container-type: inline-size; }
+@container (max-width: 259.98px) {
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-actions { gap: 4px; }
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-actions-main { gap: 4px; }
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action { padding: 0 5px; gap: 2px; font-size: .62rem; }
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action svg { width: 12px; height: 12px; }
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action.is-enter { padding: 0 7px; }
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action.is-enter svg { display: none; }
+}
 .main-shared-verse-choices { padding: 16px 0 0; gap: 10px; flex-wrap: wrap; }
 .main-shared-verse-choices button { border: 1px solid #484848; border-radius: 999px; padding: 10px 20px; background: #171717; }
 .main-shared-verse-choices button.is-join { background: #23834d; border-color: #369a61; }

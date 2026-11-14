@@ -282,6 +282,9 @@ export default function AestheticPhoneFeed({
     setTileRatios((prev) => (Math.abs((prev[id] || 0) - ratio) < 0.001 ? prev : { ...prev, [id]: ratio }));
   }, []);
 
+  // Release 2.2.18 (owner item 12, every setting must work): "Default sort" was saved but the phone never sent it.
+  // The feed has two real orders: Latest, and the ranked default that "Trending" and "For You" both mean.
+  const feedSort = verseSettings?.feed?.defaultSort === "latest" ? "latest" : null;
   const requestKey = useMemo(
     () => JSON.stringify({
       account: runtime.userId,
@@ -293,8 +296,9 @@ export default function AestheticPhoneFeed({
       feedNonce,
       hiddenIds,
       lane: verseSettings?.feed?.defaultLane || null,
+      sort: feedSort,
     }),
-    [runtime.userId, runtime.subaccountId, activeAestheticId, feedNonce, feedSeed, hiddenIds, verseId, verseSettings?.feed?.defaultLane, verseType]
+    [runtime.userId, runtime.subaccountId, activeAestheticId, feedNonce, feedSeed, feedSort, hiddenIds, verseId, verseSettings?.feed?.defaultLane, verseType]
   );
 
   const requestScopeRef = useRef(requestKey);
@@ -325,6 +329,7 @@ export default function AestheticPhoneFeed({
             cursor: reset ? null : cursorRef.current,
             aestheticId: activeAestheticId || undefined,
             lane: verseSettings?.feed?.defaultLane || undefined,
+            sort: feedSort || undefined,
             excludeIds: hiddenIds.filter(canonicalAestheticPostId).join(",") || undefined,
             ...buildSeedParams(feedSeed),
           },
@@ -362,7 +367,7 @@ export default function AestheticPhoneFeed({
         }
       }
     },
-    [requestKey, activeAestheticId, feedSeed, hiddenIds, verseId, verseSettings?.feed?.defaultLane, verseType]
+    [requestKey, activeAestheticId, feedSeed, feedSort, hiddenIds, verseId, verseSettings?.feed?.defaultLane, verseType]
   );
 
   useEffect(() => {

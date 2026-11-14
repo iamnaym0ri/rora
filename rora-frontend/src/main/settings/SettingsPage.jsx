@@ -472,12 +472,14 @@ export default function SettingsPage() {
     // would navigate the WebView off the bundled document to the API origin,
     // and the redirect back has nowhere to land. The system-browser handoff
     // runs instead: same server decision, same sentences, different transport.
-    // It also cannot carry the Discord profile import, because that needs the
-    // `connections` scope the connect start route requests and this path does
-    // not - the sign-in link is what gets made here.
+    // Release 2.2.18 (owner item 7): the Discord profile import is asked for
+    // here as on the web (`profile_import=1`), so the app can fill the profile
+    // connector too. The handoff carries it once platform/mobileOAuth.js sends
+    // it with the attempt; until then this argument is ignored and the sign-in
+    // link alone is made, as before.
     if (isNativeTrial()) {
       try {
-        await startMobileOAuth(cleanProvider, "link");
+        await startMobileOAuth(cleanProvider, "link", undefined, { profileImport: importProfile === true && cleanProvider === "discord" });
       } catch (error) {
         setConnectingProvider("");
         // Release 2.2.15: the web's sentence, in place; Cancel on iOS says nothing.
@@ -856,12 +858,14 @@ export default function SettingsPage() {
     contentScrollerRef.current?.closest(".main-settings-shell") || null
   ), []);
   // An open section closes onto the list: the same page, with new content.
-  useSwipeBack({ enabled: isPhone, element: settingsPageElement, onBack: handleBackToPrevious, stays: () => Boolean(phoneSectionKey) });
+  // The header button slides the page away as a finished swipe does (only on
+  // a phone; elsewhere it just goes back).
+  const goBackInSettings = useSwipeBack({ enabled: isPhone, element: settingsPageElement, onBack: handleBackToPrevious, stays: () => Boolean(phoneSectionKey) });
   // Android's system Back agrees with the swipe and the header button: an open
   // section closes to the settings list first. Without this, Back from a
   // section left Settings altogether (8B integration test). A no-op on the web
   // and on iOS, which have no hardware back (useDismissLayer).
-  useDismissLayer(isPhone && Boolean(phoneSectionKey), () => setPhoneSectionKey(""));
+  useDismissLayer(isPhone && Boolean(phoneSectionKey), goBackInSettings);
 
   const phoneSectionTitle = useMemo(() => (
     railSections.find((section) => section.key === phoneSectionKey)?.label || "Settings"
@@ -878,7 +882,7 @@ export default function SettingsPage() {
           type="button"
           className="main-circle-btn main-settings-back-btn"
           aria-label={isPhone && phoneSectionKey ? "Back to settings" : "Back to Main"}
-          onClick={handleBackToPrevious}
+          onClick={goBackInSettings}
         >
           <ArrowLeft size={18} />
         </button>

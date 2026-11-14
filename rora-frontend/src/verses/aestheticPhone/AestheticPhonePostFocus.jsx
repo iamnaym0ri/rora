@@ -364,7 +364,7 @@ function carouselScrollBehavior() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
 }
 
-export default function AestheticPhonePostFocus({ postId: requestedPostId, verseType: verseTypeProp, initialPost = null }) {
+export default function AestheticPhonePostFocus({ postId: requestedPostId, verseType: verseTypeProp, initialPost = null, arrival = false }) {
   const { emitIntent, routeState, setRouteState, userSubAccount } = useVerse();
   const runtime = useVerseRuntime();
   const verseId = runtime.verseId;
@@ -934,7 +934,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
       data-viewer-open={viewerPresent ? "true" : "false"}
       data-active-sheet={activeSheet || "none"}
       data-post-id={postId || ""}
-      data-direction={routeState?.postFocus?.transitionDirection === "back" ? "back" : undefined}
+      data-direction={routeState?.postFocus?.transitionDirection === "back" ? "back" : arrival ? "arrive" : undefined}
     >
       {/* Media hero column: gallery + floating back / more controls */}
       <div

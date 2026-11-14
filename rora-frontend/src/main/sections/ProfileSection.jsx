@@ -3666,6 +3666,18 @@ export default function ProfileSection() {
     savedPosts,
   ]);
 
+  // Release 2.2.18 (owner item 5): Enter on a saved post leaves for its Verse with `profileStream: "saved"` in the
+  // way back (profileLibrary/ProfileVerseLibrary.jsx, SavedLibraryItem); the Verse's Back returns here on Saved, once.
+  // Only once this profile is the one loaded: its reset (targetUserId above) would put the Verses tab back.
+  const savedReturn = location.state?.profileStream === "saved" ? location.state?.roraDeepLinkRestore?.createdAt || null : null;
+  const handledSavedReturnRef = useRef(null);
+  const savedReturnReady = !loading && Number(profile?.core?.userId ?? profile?.core?.id) === Number(targetUserId);
+  useEffect(() => {
+    if (!savedReturn || !savedReturnReady || handledSavedReturnRef.current === savedReturn) return;
+    handledSavedReturnRef.current = savedReturn;
+    selectProfileMode("saved");
+  }, [savedReturn, savedReturnReady, selectProfileMode]);
+
   // Phone: a sideways swipe on the stream moves between the Verses and Saved
   // tabs, and the list leans with the finger before the next tab slides in
   // (owner, 8B: the switch was too instant). The app's left edge stays the

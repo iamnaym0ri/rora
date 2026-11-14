@@ -18,7 +18,8 @@ test("the post view wires Back, the edge swipe and the pull-down to the right cl
   assert.match(focus, /payload: \{ ignorePFReturnTo: true \}/, "the pull-down closes the whole stack");
   assert.match(focus, /closeBack\(\);\s*\}, \[activeSheet, closeBack, viewerPresent\]\);/, "hardware Back slides");
   assert.match(focus, /onBack: onSwipedBack,/, "an edge swipe is not animated twice");
-  assert.match(focus, /data-direction=\{routeState\?\.postFocus\?\.transitionDirection === "back" \? "back" : undefined\}/);
+  // 2.2.18 (item 5): the post a Verse is entered on is marked "arrive" and shows at once (AestheticPhoneShell).
+  assert.match(focus, /data-direction=\{routeState\?\.postFocus\?\.transitionDirection === "back" \? "back" : arrival \? "arrive" : undefined\}/);
   const css = readFileSync(new URL("../verses/aestheticPhone/verse-aesthetic-phone.css", import.meta.url), "utf8");
   assert.match(css, /\.av-phone-postFocus\[data-direction="back"\] \{\s*animation: av-phone-route-return/);
 });

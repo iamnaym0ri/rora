@@ -7,6 +7,7 @@ import { dateKeyFromIso, formatDateHeading } from "../lib/cursorUtils.js";
 import { isImageMime, isImageUrl, messageMedia, normalizeMessageMeta } from "../lib/messageNormalize.js";
 import CallBanner from "./CallBanner.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
+import { personaPresenceLabel } from "../../../platform/personaPresence.js";
 
 function linkifyMessage(text) {
   const source = String(text || "");
@@ -205,6 +206,7 @@ export default function MessageView({
   showDevRealtimeLabel,
 }) {
   const activeLookIntoVerseMeta = getVerseMeta(lookIntoThread?.verseKey, metaMap);
+  const lookIntoPresence = personaPresenceLabel(lookIntoThread?.presence || lookIntoThread?.thread?.presence || null);
   const activeMessages = activeMode === "main" ? messages : lookIntoMessages;
   const isLoading = activeMode === "main" ? loadingThread : loadingLookIntoThread;
   const activeError = activeMode === "main" ? threadError : lookIntoThreadError;
@@ -237,6 +239,9 @@ export default function MessageView({
                       <NativeVerseTitle packet={verseDisplayPacket(lookIntoThread)}>{lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || lookIntoThread?.verseKey}</NativeVerseTitle>
                     </span>
                     {lookIntoParticipants ? ` ${lookIntoParticipants}` : ""}
+                    {/* Release 2.2.18 (owner item 20): the other persona's activity shows here as it does in the
+                        Verse, so reading through Look Into tells the same story. */}
+                    {lookIntoPresence ? <span className="main-look-into-presence"> · {lookIntoPresence}</span> : null}
                   </p>
                 </div>
               )}

@@ -1,6 +1,13 @@
 .main-verse-engagement { display:flex; align-items:center; gap:12px; position:relative; flex-wrap:wrap; }
 .main-verse-engagement > button { display:inline-flex; align-items:center; gap:5px; min-height:40px; padding:3px 0; border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
 .main-verse-engagement > button[aria-pressed=true] { color:#FF2400; }
+/* Release 2.2.18 (owner item 21): Instagram's heart. The fill changes with the colour; on a like the icon itself
+   springs (1 → 1.25 → .95 → 1, 300ms). Reduce Motion keeps the change of fill and drops the spring. */
+.main-verse-engagement > button { transition:color .18s ease; }
+.main-verse-like-heart { transition:fill .18s ease; transform-origin:50% 55%; }
+.main-verse-like-heart.is-popping { animation:main-verse-like-pop .3s cubic-bezier(.2,.9,.24,1.28); }
+@keyframes main-verse-like-pop { 0% { transform:scale(1); } 40% { transform:scale(1.25); } 70% { transform:scale(.95); } 100% { transform:scale(1); } }
+@media (prefers-reduced-motion:reduce) { .main-verse-like-heart.is-popping { animation:none; } }
 .main-verse-engagement > button:disabled { opacity:.5; cursor:default; }
 .main-verse-engagement-retry { font-size:11px!important; }
 .main-verses-mobile-card-actions .main-verse-engagement { flex:1; flex-wrap:nowrap; gap:10px; font-size:12px; }

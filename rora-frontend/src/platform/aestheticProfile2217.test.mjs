@@ -65,7 +65,8 @@ test("7: the profile no longer swallows a failed Message tap and shows Main's pu
   assert.match(profile, /className=\{`av-phone-pull-indicator\$\{pullSpinning \? " is-refreshing" : ""\}`\}/);
   assert.doesNotMatch(profile, /Refreshing profile…' : ''/);
   const css = src("../verses/aestheticPhone/verse-aesthetic-phone.css");
-  assert.match(css, /\.av-phone-pull-indicator \{[^}]*border-radius: 50%;[^}]*background: #000;[^}]*border: 1px solid #444;/s);
+  // 2.2.18 item 8: Main's spinner is now a 40px glass disc with a thin white edge, and this copy matches it.
+  assert.match(css, /\.av-phone-pull-indicator \{[^}]*width: 40px;[^}]*border-radius: 50%;[^}]*background: transparent;[^}]*border: 1px solid rgba\(255, 255, 255, \.7\);/s);
 });
 
 // ── Item 11: profile editor ─────────────────────────────────────────────────
@@ -300,6 +301,10 @@ test("14: a tracker update in the inbox is recognised, worded, coloured, and ope
   assert.equal(trackerActivityCopy({ activity_type: "aesthetic_tracker_update" }).title, "Your aesthetic tracker updated");
   const intent = trackerActivityIntent({ verseType: "aesthetics", verseId: null });
   assert.equal(intent.type, "OPEN_AESTHETIC_TRACKER", "never the payload's own intent");
+  // 2.2.18 item 17: the opening moved into aestheticPhoneUtils.openActivityTarget, shared by the Activity list and the
+  // notice island; the tracker still opens through the fixed intent first.
+  const utils = src("../verses/aestheticPhone/aestheticPhoneUtils.js");
+  assert.match(utils, /if \(isTrackerActivity\(item\)\) \{\s*emitIntent\(trackerActivityIntent\(\{ verseType, verseId \}\)\);\s*return true;/);
   const activity = src("../verses/aestheticPhone/AestheticPhoneActivity.jsx");
-  assert.match(activity, /if \(isTrackerActivity\(item\)\) \{\s*emitIntent\(trackerActivityIntent\(\{ verseType, verseId \}\)\);\s*return;/);
+  assert.match(activity, /openActivityTarget\(item, \{ emitIntent, verseType, verseId, onOpenBoardsDetail \}\)/);
 });

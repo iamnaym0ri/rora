@@ -8,8 +8,9 @@ const foreground = () => typeof document === 'undefined' || document.visibilityS
 export class VerseEngagementStore {
   constructor(client) {
     this.client = client; this.rows = new Map(); this.listeners = new Map();
-    this.queue = new Map(); this.uncertain = new Set(); this.flights = new Set(); this.closed = false;
+    this.queue = new Map(); this.uncertain = new Set(); this.closed = false;
     this.versions = new Map(); this.lifetimes = new Map(); this.controllers = new Set(); this.quietAt = new Map();
+    this.likeOps = new Map();
   }
   snapshot(id) { return this.rows.get(String(id)) || null; }
   advance(id) { this.versions.set(id, (this.versions.get(id) || 0) + 1); }
@@ -96,7 +97,13 @@ export class VerseEngagementStore {
                 else delete stats[field];
               }
             }
-            this.publish(id, { item: item ? { ...item, stats } : null, error: item ? '' : 'This Verse is no longer available.', busy: previous?.busy || false });
+            // A like the person is still making keeps showing over a read (unless the read is its own check).
+            const op = this.likeOps.get(id);
+            if (op && !op.checking && previous?.item) {
+              stats.viewerLiked = previous.item.stats?.viewerLiked;
+              if (count(previous.item.stats?.likeCount)) stats.likeCount = previous.item.stats.likeCount;
+            }
+            this.publish(id, { item: item ? { ...item, stats } : null, error: item ? '' : 'This Verse is no longer available.', busy: false, pop: previous?.pop || 0 });
             results.set(id, Boolean(item));
           }
         } catch (error) {
@@ -104,7 +111,7 @@ export class VerseEngagementStore {
             if (!current(id)) continue;
             const previous = this.snapshot(id);
             const denied = [401, 403, 404].includes(error?.response?.status);
-            this.publish(id, { ...previous, item: denied ? null : previous?.item || null, busy: previous?.busy || false,
+            this.publish(id, { ...previous, item: denied ? null : previous?.item || null, busy: false,
               error: denied ? 'This Verse is no longer available.' : policy(id).quiet && previous?.item ? previous.error : 'Could not load Verse activity.' });
           }
         } finally { this.controllers.delete(controller); }
@@ -115,47 +122,106 @@ export class VerseEngagementStore {
     await this.reading;
     return results;
   }
-  async like(id) {
+  // Release 2.2.18 (owner item 21): a Verse like answers at once, as the Aesthetic heart does
+  // (verses/postCountsStore.js toggleLike). A tap moves the wanted state and the card shows it straight away, heart
+  // and count; the button is never disabled. One request is in flight at a time and another follows only if the
+  // person changed their mind meanwhile. A failure returns the card to the server's last answer. A request whose
+  // answer was lost is checked by a read the next time, never sent again blind. `want: true` (a double tap) only
+  // ever likes. Every like (even of a Verse already liked) bumps `pop`, which the heart animates on.
+  like(id, { want } = {}) {
     id = verseId(id);
     const state = this.snapshot(id);
-    if (this.closed || !id || this.flights.has(id) || state?.busy || !state?.item?.viewer?.canLike) return;
-    const lifetime = this.lifetimes.get(id);
-    const owned = () => !this.closed && lifetime === this.lifetimes.get(id);
-    this.flights.add(id);
-    this.advance(id);
-    this.publish(id, { ...state, busy: true });
+    if (this.closed || !id || !state?.item?.viewer?.canLike) return Promise.resolve();
+    let op = this.likeOps.get(id);
+    // A like started by a view that has since gone is not this view's to change: its answer is not applied here
+    // and a read follows it (runLike). A tap meanwhile waits for it rather than sending a second toggle.
+    if (op && op.lifetime !== this.lifetimes.get(id)) return op.done.then(() => undefined, () => undefined);
+    const shown = op ? op.desired : state.item.stats?.viewerLiked === true;
+    const desired = typeof want === 'boolean' ? want : !shown;
+    if (!op) {
+      const confirmed = { liked: state.item.stats?.viewerLiked === true, count: state.item.stats?.likeCount };
+      if (desired === confirmed.liked && !this.uncertain.has(id)) {
+        if (desired) this.publish(id, { ...state, pop: (state.pop || 0) + 1 });
+        return Promise.resolve('unchanged');
+      }
+      op = { desired, confirmed, original: confirmed, lifetime: this.lifetimes.get(id) };
+      this.likeOps.set(id, op);
+      this.showLike(id, op, desired);
+      op.done = this.runLike(id, op);
+    } else {
+      op.desired = desired;
+      this.showLike(id, op, desired);
+    }
+    return op.done;
+  }
+  showLike(id, op, pop = false) {
+    const state = this.snapshot(id);
+    if (!state?.item) return;
+    const { liked, count: base } = op.confirmed;
+    const stats = { ...state.item.stats, viewerLiked: op.desired };
+    if (count(base)) stats.likeCount = Math.max(0, base + (op.desired === liked ? 0 : op.desired ? 1 : -1));
+    this.publish(id, { ...state, item: { ...state.item, stats }, busy: false, pop: (state.pop || 0) + (pop ? 1 : 0) });
+  }
+  async runLike(id, op) {
+    const owned = () => !this.closed && op.lifetime === this.lifetimes.get(id);
+    let posts = 0, rounds = 0;
+    const settle = () => { if (this.likeOps.get(id) === op) this.likeOps.delete(id); };
+    // The view that tapped has gone: never apply its answer, put back what it showed before the tap, and let a
+    // view mounted since read the truth.
+    const departed = () => {
+      settle();
+      if (this.closed) return undefined;
+      op.desired = op.original.liked; op.confirmed = op.original;
+      this.showLike(id, op);
+      if (this.listeners.get(id)?.size) this.refresh(id, { quiet: true });
+      return undefined;
+    };
     try {
       if (this.uncertain.has(id)) {
+        op.checking = true;
         const checked = await this.read([id]);
-        if (!owned()) return;
+        op.checking = false;
+        if (!owned()) return departed();
         if (!checked.get(id)) throw Error('Could not check this like. Try again to check.');
         this.uncertain.delete(id);
-        return 'checked';
+        const fresh = this.snapshot(id)?.item?.stats || {};
+        op.confirmed = { liked: fresh.viewerLiked === true, count: fresh.likeCount };
+        this.showLike(id, op);
       }
-      this.uncertain.add(id);
-      const response = await this.client.post(`/rora/main/verses/${id}/like`);
-      this.uncertain.delete(id);
-      if (!owned()) return;
-      this.advance(id);
-      const latest = this.snapshot(id), stats = { ...latest?.item?.stats };
-      if (typeof response?.data?.liked === 'boolean') stats.viewerLiked = response.data.liked;
-      if (count(response?.data?.likeCount)) stats.likeCount = response.data.likeCount;
-      if (latest?.item) this.publish(id, { ...latest, item: { ...latest.item, stats } });
-      await this.read([id], { quiet: true });
-      return owned() ? 'updated' : undefined;
+      while (op.desired !== op.confirmed.liked && rounds < 3) {
+        rounds++;
+        // Retire any read already in flight: it started before this answer.
+        this.advance(id);
+        this.uncertain.add(id);
+        const response = await this.client.post(`/rora/main/verses/${id}/like`);
+        this.uncertain.delete(id);
+        posts++;
+        if (!owned()) return departed();
+        this.advance(id);
+        const base = op.confirmed;
+        const liked = typeof response?.data?.liked === 'boolean' ? response.data.liked : !base.liked;
+        const next = count(response?.data?.likeCount) ? response.data.likeCount
+          : count(base.count) ? Math.max(0, base.count + (liked === base.liked ? 0 : liked ? 1 : -1)) : base.count;
+        op.confirmed = { liked, count: next };
+        this.showLike(id, op);
+      }
     } catch (error) {
+      op.checking = false;
       if ([400, 401, 403, 404, 409, 422, 429].includes(error?.response?.status)) this.uncertain.delete(id);
-      if (!owned()) return;
+      if (!owned()) return departed();
+      settle();
+      op.desired = op.confirmed.liked;
+      this.showLike(id, op);
       throw Error('Could not confirm this like. Tap again to check.', { cause: error });
-    } finally {
-      this.flights.delete(id);
-      // Only release the flight, never apply the departed view's response.
-      this.publish(id, { ...this.snapshot(id), busy: false });
-      if (!owned() && !this.closed && this.listeners.get(id)?.size) this.refresh(id, { quiet: true });
     }
+    if (!owned()) return departed();
+    settle();
+    if (op.desired !== op.confirmed.liked) { op.desired = op.confirmed.liked; this.showLike(id, op); }
+    if (posts) await this.read([id], { quiet: true });
+    return owned() ? (posts ? 'updated' : 'checked') : undefined;
   }
   dispose() {
-    this.closed = true; this.queue.clear(); this.quietAt.clear(); this.controllers.forEach(controller => controller.abort());
+    this.closed = true; this.queue.clear(); this.quietAt.clear(); this.likeOps.clear(); this.controllers.forEach(controller => controller.abort());
     this.controllers.clear(); this.rows.clear();
     this.listeners.forEach(rows => rows.forEach((_, fn) => fn())); this.listeners.clear();
   }

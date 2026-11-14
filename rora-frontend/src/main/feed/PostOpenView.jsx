@@ -183,6 +183,13 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
                 <MentionRichText text={postOverlayState.text || "Shared on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
               </p>
             )}
+            {/* Release 2.2.18 (owner item 4): every opened post has its X at the top right (Reader's is in its
+                header). Last in the order, so focus still starts on the post; Back and the backdrop also close. */}
+            {postOverlayState.recipeKey !== "reader" ? (
+              <button type="button" className="main-feed-post-overlay-close" aria-label="Close post" onClick={closePostOverlay}>
+                <X size={20} aria-hidden="true" />
+              </button>
+            ) : null}
             </>}
           </div>
         </div>

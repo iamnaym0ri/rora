@@ -10,6 +10,8 @@
   position: absolute; z-index: 2; right: max(12px, env(safe-area-inset-right)); top: calc(max(env(safe-area-inset-top), var(--verse-safe-top, 0px)) + 12px);
   display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid #ffffff55; border-radius: 50%; background: #080808d9; color: #fff;
 }
+/* Release 2.2.18: the X takes focus as the view opens; its ring is Rora's white, not the browser's blue. */
+.rora-image-viewer-close:focus-visible { outline: 2px solid rgba(255, 255, 255, .85); outline-offset: 3px; }
 .rora-image-save { position: absolute; z-index: 2; bottom: calc(env(safe-area-inset-bottom) + 12px); left: 12px; right: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .rora-image-save button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border: 1px solid #ffffff55; border-radius: 24px; background: #080808e6; color: #fff; font: inherit; }
 .rora-image-save small { color: #aaa; background: #080808df; padding: 4px 8px; border-radius: 8px; font-size: .8rem; text-align: center; }
@@ -38,3 +40,15 @@ button.v-chat-attachment.is-image { padding: 0; min-width: 48px; min-height: 48p
 @keyframes rora-post-gallery-in-prev { from { opacity: .35; transform: translate3d(-40px, 0, 0); } to { opacity: 1; transform: none; } }
 @media (hover: none) and (pointer: coarse) { .rora-post-gallery-nav { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rora-post-gallery-slide[data-direction] { animation: none; } }
+
+/* 2.2.18 item 9 (owner): a swipe down on a picture at rest size closes the full view (useShowcaseFullZoom.js). While
+   the finger is down the black fades with the pull and the other controls step aside; every full view is a
+   <dialog> (this viewer, the post gallery, Showcase's full work), so these rules key on the dialog. */
+@property --rora-viewer-fade { syntax: '<number>'; inherits: true; initial-value: 1; }
+/* For the length of the gesture this wins over each viewer's own black (the Aesthetic viewer's is a far more
+   specific rule), hence !important; it ends with the gesture. */
+dialog[data-pull-dismiss] { background: rgb(0 0 0 / var(--rora-viewer-fade, 1)) !important; }
+dialog[data-pull-dismiss]::backdrop { background: transparent !important; }
+dialog[data-pull-dismiss] [data-pull-clear] { background: transparent !important; }
+dialog[data-pull-settling] { transition: --rora-viewer-fade 200ms ease; }
+dialog[data-pull-dismiss] > :not([data-pull-stage]) { opacity: 0; transition: opacity 120ms ease; }

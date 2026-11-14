@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "../../../platform/motionPreference.js";
+import { pullDownDecision } from "../../../verses/aestheticPhone/postFocusPull.js";
 
 // Zoom in the full-screen work (owner, 25 Oct): two fingers pinch it from 1×
 // to 5× about the point between them, one finger moves a zoomed work about,
@@ -23,6 +24,16 @@ export function zoomAbout(start, scale, from, to) {
   return { scale, x: to.x - (from.x - start.x) * ratio, y: to.y - (from.y - start.y) * ratio };
 }
 
+/**
+ * Release 2.2.18 (owner item 9): how far a pull down on a picture at rest size has gone. The picture follows the
+ * finger, shrinks a little (to .85 at a full pull, about 45% of the screen) and the black behind it fades with it.
+ */
+export function pullDownProgress(dy, viewportHeight = 800) {
+  const pull = Math.max(0, Number(dy) || 0);
+  const progress = Math.min(1, pull / Math.max(1, viewportHeight * 0.45));
+  return { y: pull, scale: 1 - 0.15 * progress, fade: 1 - progress };
+}
+
 export function isFullViewExitSwipe(swipe, point) {
   if (!swipe || swipe.cancelled) return false;
   const dx = point.x - swipe.x, dy = point.y - swipe.y;
@@ -31,6 +42,9 @@ export function isFullViewExitSwipe(swipe, point) {
 
 // `onPrev` (2.2.17 item 20): with a previous image, a swipe right goes back to
 // it instead of closing; on the first image it still closes.
+// 2.2.18 item 9 (owner): at rest size a swipe down closes the view, as in
+// Instagram and Photos; the decision is the Aesthetic post's own pull-down
+// (pullDownDecision). A swipe up does nothing; zoomed in, a drag still pans.
 export default function useShowcaseFullZoom(stageRef, onClose, onNext, onPrev) {
   const close = useRef(onClose);
   close.current = onClose;
@@ -46,8 +60,45 @@ export default function useShowcaseFullZoom(stageRef, onClose, onNext, onPrev) {
     let tap = null;
     let lastTap = null;
     let exitSwipe = null;
+    let settle = null;
     const pointers = new Map();
     const image = () => stage.querySelector("img");
+    // The full view is a <dialog>: its black (and its ::backdrop, image-viewer.css) fades as the picture is
+    // pulled, and its other controls step aside while the finger is down.
+    const viewer = stage.closest?.("dialog") || null;
+    const viewerChild = () => { let node = stage; while (viewer && node?.parentElement && node.parentElement !== viewer) node = node.parentElement; return node; };
+    // The picture's own wrappers inside the view (a viewer's slide may paint its own black) clear with it.
+    const wrappers = () => { const nodes = []; for (let node = stage.parentElement; viewer && node && node !== viewer; node = node.parentElement) nodes.push(node); return nodes; };
+    // `motion`: none while the finger leads; "back" springs home; "out" carries the picture off.
+    const pullFrame = (dy, motion = null, fadeTo = null) => {
+      const img = image();
+      const { y, scale, fade } = pullDownProgress(dy, window.innerHeight || 800);
+      if (img) {
+        img.style.transition = motion === "back" ? "transform 240ms cubic-bezier(.2, 1.2, .35, 1)"
+          : motion === "out" ? "transform 160ms cubic-bezier(.4, 0, 1, 1)" : "none";
+        img.style.transform = y ? `translate3d(0, ${y}px, 0) scale(${scale})` : "";
+      }
+      if (!viewer) return;
+      viewer.dataset.pullDismiss = "true";
+      if (motion) viewer.dataset.pullSettling = "true"; else delete viewer.dataset.pullSettling;
+      viewerChild().dataset.pullStage = "true";
+      for (const node of wrappers()) node.dataset.pullClear = "true";
+      viewer.style.setProperty("--rora-viewer-fade", String(fadeTo ?? fade));
+    };
+    const endPull = () => {
+      if (!viewer) return;
+      delete viewer.dataset.pullDismiss;
+      delete viewer.dataset.pullSettling;
+      viewer.style.removeProperty("--rora-viewer-fade");
+      delete viewerChild().dataset.pullStage;
+      for (const node of wrappers()) delete node.dataset.pullClear;
+    };
+    const springBack = () => {
+      if (prefersReducedMotion()) { pullFrame(0); endPull(); return; }
+      pullFrame(0, "back");
+      clearTimeout(settle);
+      settle = setTimeout(endPull, 240);
+    };
     const centre = () => {
       const rect = stage.getBoundingClientRect();
       return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -81,9 +132,12 @@ export default function useShowcaseFullZoom(stageRef, onClose, onNext, onPrev) {
     const down = (event) => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
       stage.setPointerCapture?.(event.pointerId);
+      clearTimeout(settle);
+      // A second finger during a pull turns it into a pinch: the picture returns first.
+      if (exitSwipe?.direction === 'down') { pullFrame(0); endPull(); }
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       exitSwipe = pointers.size === 1 && view.scale === 1
-        ? { x: event.clientX, y: event.clientY, direction: null } : null;
+        ? { x: event.clientX, y: event.clientY, direction: null, trail: [{ y: event.clientY, at: event.timeStamp }] } : null;
       tap = pointers.size === 1 ? { x: event.clientX, y: event.clientY, at: event.timeStamp } : null;
       begin();
     };
@@ -93,9 +147,14 @@ export default function useShowcaseFullZoom(stageRef, onClose, onNext, onPrev) {
       if (exitSwipe && exitSwipe.direction === null) {
         const dx = event.clientX - exitSwipe.x, dy = event.clientY - exitSwipe.y;
         if (Math.abs(dx) >= 10 || Math.abs(dy) >= 10) {
-          exitSwipe.direction = dx > Math.abs(dy) * 1.2 ? 'right' : dx < -Math.abs(dy) * 1.2 && nextImage.current ? 'left' : 'other';
+          exitSwipe.direction = dx > Math.abs(dy) * 1.2 ? 'right' : dx < -Math.abs(dy) * 1.2 && nextImage.current ? 'left'
+            : dy > Math.abs(dx) * 1.2 ? 'down' : 'other';
           exitSwipe.cancelled = exitSwipe.direction === 'other';
         }
+      }
+      if (exitSwipe?.direction === 'down' && pointers.size === 1) {
+        exitSwipe.trail = [...exitSwipe.trail, { y: event.clientY, at: event.timeStamp }].slice(-5);
+        pullFrame(event.clientY - exitSwipe.y);
       }
       if (tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > FULL_ZOOM.TAP_SLOP_PX) tap = null;
       if (gesture?.kind === "pinch" && pointers.size >= 2) {
@@ -109,6 +168,19 @@ export default function useShowcaseFullZoom(stageRef, onClose, onNext, onPrev) {
     };
     const up = (event) => {
       if (!pointers.delete(event.pointerId)) return;
+      if (exitSwipe?.direction === 'down' && !pointers.size) {
+        const dy = event.clientY - exitSwipe.y;
+        const first = exitSwipe.trail.find(point => event.timeStamp - point.at <= 100) || exitSwipe.trail[exitSwipe.trail.length - 1];
+        const speed = (event.clientY - first.y) / Math.max(1, event.timeStamp - first.at);
+        exitSwipe = null; tap = null; lastTap = null; gesture = null;
+        if (event.type !== 'pointerup' || pullDownDecision(dy, speed, window.innerHeight || 800) !== 'dismiss') { springBack(); return; }
+        if (prefersReducedMotion()) { endPull(); close.current?.(); return; }
+        // On its way out the picture keeps going down and the rest of the black goes with it.
+        pullFrame(dy + (window.innerHeight || 800) * 0.25, "out", 0);
+        clearTimeout(settle);
+        settle = setTimeout(() => { if (stage.isConnected !== false) close.current?.(); }, 160);
+        return;
+      }
       const dismiss = event.type === 'pointerup' && !pointers.size && view.scale === 1
         && isFullViewExitSwipe(exitSwipe, { x: event.clientX, y: event.clientY });
       const advance = event.type === 'pointerup' && !pointers.size && view.scale === 1
@@ -146,6 +218,7 @@ export default function useShowcaseFullZoom(stageRef, onClose, onNext, onPrev) {
     stage.addEventListener("pointercancel", up);
     window.addEventListener("resize", fit);
     return () => {
+      clearTimeout(settle);
       stage.removeEventListener("pointerdown", down);
       stage.removeEventListener("pointermove", move);
       stage.removeEventListener("pointerup", up);

@@ -17,11 +17,13 @@ import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailabilit
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import {
   activityCopy,
+  openActivityTarget,
   firstMediaUrl,
   normalizeActivityTarget,
 } from "./aestheticPhoneUtils.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
-import { isTrackerActivity, trackerActivityCopy, trackerActivityIntent } from "../aestheticTrackerDisplay.js";
+import { isDmActivity } from "./aestheticNotices.js";
+import { isTrackerActivity, trackerActivityCopy } from "../aestheticTrackerDisplay.js";
 
 function isFollowRequest(item) {
   return String(item?.activity_type || item?.type || "").toLowerCase().includes("follow_request");
@@ -155,7 +157,8 @@ export default function AestheticPhoneActivity({
   }, [load, routeState?.activityUnreadNonce]);
 
   const followRequests = useMemo(() => items.filter(isFollowRequest), [items]);
-  const events = useMemo(() => items.filter((item) => !isFollowRequest(item)), [items]);
+  // Release 2.2.18 (owner item 17): a Verse DM's row belongs to Messages (its own badge), as on Instagram.
+  const events = useMemo(() => items.filter((item) => !isFollowRequest(item) && !isDmActivity(item)), [items]);
   const grouped = useMemo(() => {
     const groups = new Map();
     events
@@ -283,37 +286,9 @@ export default function AestheticPhoneActivity({
       return;
     }
     void markReadOne(item.id);
-    // 2.2.17 item 14: a tracker update opens the member's own tracker, always
-    // through the fixed intent (never one carried in the item).
-    if (isTrackerActivity(item)) {
-      emitIntent(trackerActivityIntent({ verseType, verseId }));
-      return;
-    }
-    const target = normalizeActivityTarget(item);
-    const type = String(item?.activity_type || item?.type || "").toLowerCase();
-    if (target.postId && !type.includes("follow")) {
-      emitIntent({
-        type: "OPEN_POST_FOCUS",
-        from: "AestheticPhoneActivity",
-        payload: { postId: target.postId, verseType },
-        meta: { source: "phone_activity" },
-      });
-      return;
-    }
-    if (target.boardId) {
-      onOpenBoardsDetail?.(target.boardId, { readOnly: true });
-      return;
-    }
-    if (target.subAccId) {
-      emitIntent({
-        type: "OPEN_USER_OVERLAY",
-        from: "AestheticPhoneActivity",
-        payload: { subAccId: target.subAccId, verseType },
-      });
-      return;
-    }
-    const intent = item?.payload?.intent;
-    if (intent?.type) emitIntent(intent);
+    // 2.2.17 item 14 (a tracker update opens the member's own tracker) and the rest: aestheticPhoneUtils.js, shared
+    // with the notice island (2.2.18 item 17).
+    openActivityTarget(item, { emitIntent, verseType, verseId, onOpenBoardsDetail });
   }, [emitIntent, markReadOne, onOpenBoardsDetail, selectionMode, toggleSelected, verseId, verseType]);
 
   const closeOrClear = useCallback(() => {

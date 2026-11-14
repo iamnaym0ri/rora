@@ -711,6 +711,28 @@
   margin: -18px -18px 16px;
 }
 
+/* Release 2.2.18 (owner item 23): on a phone the finale's header (kicker, count and the way out) floats over the
+   logo's band, and the band was too short for both: the lockup sat on top of the kicker. The lockup now stays in
+   its band below the header, centred in the room left (about 10px clear of the header and of the band's edge),
+   and the header is drawn above it. The welcome has no header, so it keeps its band. */
+.rora-tour.is-phone .rora-tour-card.has-art:not(.is-intro) .rora-tour-card__head {
+  z-index: 2;
+}
+.rora-tour.is-phone .rora-tour-card.has-art:not(.is-intro) .rora-tour-logo {
+  height: 148px;
+}
+.rora-tour.is-phone .rora-tour-card.has-art:not(.is-intro) .rora-tour-logo img {
+  top: calc(50% + 28px);
+  height: 250px;
+}
+.rora-tour.is-compact.is-phone .rora-tour-card.has-art:not(.is-intro) .rora-tour-logo {
+  height: 116px;
+}
+.rora-tour.is-compact.is-phone .rora-tour-card.has-art:not(.is-intro) .rora-tour-logo img {
+  top: calc(50% + 28px);
+  height: 152px;
+}
+
 /* Fingers, not cursors: every action is at least 44px tall on touch. */
 .rora-tour.is-tablet .rora-tour-btn {
   min-height: 44px;
