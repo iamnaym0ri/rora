@@ -122,10 +122,10 @@ function normalizeSavedPostRow(row) {
 // Release 2.2.19 (owner item 9): your display name and Edit share one row with a fixed gap. A long name keeps one
 // line: it steps its size down (to 1.15rem) until it fits beside Edit, then ends in an ellipsis rather than breaking.
 const NAME_SIZES = ["1.65rem", "1.5rem", "1.38rem", "1.26rem", "1.15rem"];
-function useFitNameRow(rowRef, nameRef, text) {
+function useFitNameRow(row, text) {
   const [size, setSize] = useState(NAME_SIZES[0]);
   useEffect(() => {
-    const row = rowRef.current, name = nameRef.current;
+    const name = row?.querySelector("h2");
     if (!row || !name) return undefined;
     let frame = 0;
     const fit = () => {
@@ -145,7 +145,7 @@ function useFitNameRow(rowRef, nameRef, text) {
     observer?.observe(row);
     document.fonts?.ready?.then(fit).catch(() => {});
     return () => { cancelAnimationFrame(frame); observer?.disconnect(); };
-  }, [rowRef, nameRef, text]);
+  }, [row, text]);
   return size;
 }
 
@@ -172,8 +172,8 @@ export default function AestheticPhoneProfile({
   const targetSubAccId = subAccId || runtime.subaccountId || userSubAccount?.id || null;
   const isLayer = mode === "other";
   const pullRootRef = useRef(null);
-  const nameRowRef = useRef(null);
-  const nameRef = useRef(null);
+  // The name row is an element in state, so the fit runs whenever the row appears (after a load, say).
+  const [nameRow, setNameRow] = useState(null);
 
   const [activeTab, setActiveTab] = useState(PROFILE_TABS.includes(initialTab) ? initialTab : "posts");
   const [profilePayload, setProfilePayload] = useState(null);
@@ -323,7 +323,7 @@ export default function AestheticPhoneProfile({
       verseSettings: isSelf ? verseSettings : null,
     })
   ), [isSelf, profilePayload, profileReady, userSubAccount, verseSettings]);
-  const nameSize = useFitNameRow(nameRowRef, nameRef, `${identity.displayName}|${isSelf}`);
+  const nameSize = useFitNameRow(nameRow, `${identity.displayName}|${isSelf}`);
   const privacy = readPrivacy(profilePayload);
 
   // Banner tag (2.2.17 item 14): the SAME source as the tracker screen. Every
@@ -898,8 +898,8 @@ export default function AestheticPhoneProfile({
             </div>
             <div className="av-phone-profile__nameBlock">
               {isSelf ? (
-                <div className="av-phone-profile__nameRow" ref={nameRowRef} data-role="profile-name-row">
-                  <h2 ref={nameRef} style={{ "--av-name-size": nameSize }} title={identity.displayName}>{identity.displayName}</h2>
+                <div className="av-phone-profile__nameRow" ref={setNameRow} data-role="profile-name-row">
+                  <h2 style={{ "--av-name-size": nameSize }} title={identity.displayName}>{identity.displayName}</h2>
                   {headerActions}
                 </div>
               ) : <h2>{identity.displayName}</h2>}
