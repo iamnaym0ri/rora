@@ -191,7 +191,10 @@ export default function AestheticPhoneTracker({ onClose }) {
   // Release 2.2.19 (owner item 2): pull down to refresh, as on the Aesthetic profile, instead of a refresh button.
   // The spinner says it; a refresh that fails keeps the saved tracker and says so in place.
   const bodyRef = useRef(null);
-  const refresh = useCallback(() => load({ force: true, post: true }), [load]);
+  // 2.2.19a: the pull is the forced read ("Try again" makes the same one): it recomputes the tracker and returns this
+  // surface's details in one answer. The refresh POST answers without details, so People and For You emptied after a
+  // pull until the tracker was reopened. A recompute that fails still says so in place (readTrackerResponse).
+  const refresh = useCallback(() => load({ force: true }), [load]);
   const pullState = useProfilePullRefresh(bodyRef, {
     enabled: Boolean(tracker), refresh, scope: `${verseType}:${verseId ?? ""}`,
     canStart: !loading && !refreshing,
