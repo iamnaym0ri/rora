@@ -1,9 +1,14 @@
 import toast from "react-hot-toast";
 
+// Release 2.2.19 (owner item 19): the Verse lifecycle routes answer `{ error }`, not `{ message }`; reading only
+// `message` fell through to axios's own "Request failed with status code 409" when Archive or Restore was refused.
 export function extractApiErrorMessage(error, fallback = "Request failed.") {
   const data = error?.response?.data || {};
   if (typeof data?.message === "string" && data.message.trim()) {
     return data.message.trim();
+  }
+  if (typeof data?.error === "string" && data.error.trim()) {
+    return data.error.trim();
   }
   if (Array.isArray(data?.errors) && data.errors.length > 0) {
     const first = data.errors[0];
@@ -13,9 +18,7 @@ export function extractApiErrorMessage(error, fallback = "Request failed.") {
       if (message) return message;
     }
   }
-  if (typeof error?.message === "string" && error.message.trim()) {
-    return error.message.trim();
-  }
+  // A transport failure has no server sentence; the caller's own words read better than axios's.
   return fallback;
 }
 

@@ -151,44 +151,27 @@ test("verse settings keeps a wide single-line header, static cards, and unclippe
 
   await backdrop.click({ position: { x: 10, y: 10 } });
   await expect(drawer).toHaveCount(0);
+});
 
+// Release 2.2.19 (owner item 19): a phone has no Verse-settings overlay. The menu's Verse Settings row opens the
+// Verse Settings page, as its Settings row opens Settings. IMAC_2219_SHOTS=<folder> saves the before/after shots.
+test("on a phone the menu's Verse Settings row opens the Verse Settings page, with no overlay", async ({ page }) => {
+  const shots = process.env.IMAC_2219_SHOTS || "";
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("button", { name: "Verse Settings", exact: true }).click();
-  await expect(drawer).toBeVisible();
-  const compactHeaderGeometry = await drawer.evaluate((node) => {
-    const drawerRect = node.getBoundingClientRect();
-    const titleNode = node.querySelector(".main-verse-settings-head h3");
-    const actionNode = node.querySelector(".main-verse-settings-open-full");
-    const titleRect = titleNode?.getBoundingClientRect();
-    const actionRect = actionNode?.getBoundingClientRect();
-    return {
-      actionInside: Boolean(actionRect && actionRect.right <= drawerRect.right - 8),
-      actionSingleLine: Boolean(actionNode && actionNode.scrollWidth <= actionNode.clientWidth),
-      actionRight: actionRect?.right || 0,
-      drawerRight: drawerRect.right,
-      drawerWidth: drawerRect.width,
-      titleRight: titleRect?.right || 0,
-      actionLeft: actionRect?.left || 0,
-      titleActionOverlap: Boolean(titleRect && actionRect && titleRect.right > actionRect.left),
-    };
-  });
-  expect(compactHeaderGeometry.actionInside, JSON.stringify(compactHeaderGeometry)).toBe(true);
-  expect(compactHeaderGeometry.actionSingleLine).toBe(true);
-  expect(compactHeaderGeometry.titleActionOverlap).toBe(false);
+  await mockAuthenticatedApi(page);
+  await page.goto("/main/verses");
+  await waitForAppReady(page, ".main-shell-root");
 
-  await page.getByRole("button", { name: "About the default verse" }).click();
-  await expect(infoPopover).toBeVisible();
-  const touchInfoGeometry = await page.evaluate(() => {
-    const trigger = document.querySelector(".main-verse-settings-info")?.getBoundingClientRect();
-    const popover = document.querySelector(".main-verse-settings-info-popover")?.getBoundingClientRect();
-    return {
-      triggerRight: trigger?.right || 0,
-      popoverLeft: popover?.left || 0,
-      popoverRight: popover?.right || 0,
-      viewportWidth: window.innerWidth,
-    };
-  });
-  expect(touchInfoGeometry.popoverLeft).toBeGreaterThan(touchInfoGeometry.triggerRight);
-  expect(touchInfoGeometry.popoverRight).toBeLessThanOrEqual(touchInfoGeometry.viewportWidth);
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const row = page.getByRole("button", { name: "Verse Settings", exact: true });
+  await expect(row).toBeVisible();
+  if (shots) await page.screenshot({ path: `${shots}/22-phone-menu.png` });
+  await row.click();
+
+  await expect(page).toHaveURL(/\/verse-settings$/);
+  await expect(page.getByRole("heading", { name: "Verse Settings", level: 1 })).toBeVisible();
+  await expect(page.locator(".main-verse-settings-drawer")).toHaveCount(0);
+  await expect(page.locator(".main-verse-settings-overlay-backdrop")).toHaveCount(0);
+  await expect(page.locator(".main-verse-root-rail-btn").first()).toBeVisible();
+  if (shots) await page.screenshot({ path: `${shots}/23-phone-menu-opened-verse-settings.png` });
 });

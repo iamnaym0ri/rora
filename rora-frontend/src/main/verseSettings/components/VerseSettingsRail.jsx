@@ -1,10 +1,11 @@
 import {
-  Ban,
+  BellRing,
   BrainCircuit,
   LifeBuoy,
   LibraryBig,
   Settings2,
   Sparkles,
+  Star,
   UsersRound,
 } from "lucide-react";
 
@@ -14,7 +15,8 @@ const SECTION_ICONS = {
   "verse-lifecycle": LibraryBig,
   "support-access": LifeBuoy,
   "joined-manager": UsersRound,
-  blocks: Ban,
+  shortcuts: Star,
+  "owner-notifications": BellRing,
 };
 
 export default function VerseSettingsRail({ sections, activeSection, onSelect }) {
