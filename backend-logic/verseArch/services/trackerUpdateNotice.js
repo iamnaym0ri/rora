@@ -3,9 +3,10 @@
  *
  * Called once per committed tracker snapshot (after its compare-and-swap write), with the snapshot it replaced.
  * Sends at most one item, and only for a real change between the two:
- *   core_formed    the core became ready;
- *   core_changed   a ready core's aesthetic changed (a leader that moves while the core is still forming is not news);
- *   core_evolving  a ready core started evolving (towards the lately drift);
+ *   core_formed    the core became ready (2.2.18: for the first time; a core back from a forming dip is not news);
+ *   core_changed   a ready core's committed aesthetic changed (2.2.18: only after the engine's hysteresis confirms it,
+ *                  or when the core comes back from a forming dip as another aesthetic);
+ *   core_evolving  a ready core started evolving toward a drift target (2.2.18: only with one);
  *   lately_shift   with a ready core, a ready lately layer moved to a new aesthetic other than the core's.
  * Nothing on an ordinary refresh, a paused tracker, a first snapshot that is still forming, or a flap: one item per
  * persona, event and aesthetic per UTC day (lately_shift: one per persona per day), checked before writing and keyed
@@ -38,6 +39,16 @@ export function trackerUpdateNotice({ previous = null, next = null, engineWidget
   const engine = (eventType) => (engineWidget?.eventType === eventType ? engineWidget : null);
 
   if (!ready(prevCore)) {
+    // 2.2.18 item 2: a core back from a forming dip (layers.core.committedCore) is not newly formed: as itself it is no
+    // news, and as another aesthetic it is a change.
+    const carried = prevCore?.committedCore?.id ? prevCore.committedCore : null;
+    if (carried && carried.id === idOf(core)) return null;
+    if (carried) {
+      const previousLabel = carried.label || pretty(carried.id) || null;
+      return { ...base, eventType: "core_changed", previousAestheticId: carried.id, previousAestheticLabel: previousLabel,
+        headline: clip(`Your core aesthetic moved to ${label}`, 140),
+        subline: clip(previousLabel ? `It moved on from ${previousLabel}.` : "Your long-term identity shifted after a sustained change.", 180) };
+    }
     return { ...base, eventType: "core_formed",
       headline: clip(`Your core aesthetic is now ${label}`, 140),
       subline: clip(engine("core_formed")?.subline || "You now have a stable long-term anchor.", 180) };
@@ -49,10 +60,14 @@ export function trackerUpdateNotice({ previous = null, next = null, engineWidget
       subline: clip(previousLabel ? `It moved on from ${previousLabel}.` : "Your long-term identity shifted after a sustained change.", 180) };
   }
   const was = prevCore?.signals?.evolutionStatus || null, now = core?.signals?.evolutionStatus || null;
-  if (now === "evolving" && was !== "evolving") {
-    const drift = next?.layers?.relationship?.driftTargetLabel || null;
-    return { ...base, eventType: "core_evolving", ...(drift ? { driftTargetLabel: clip(drift, 80) } : {}),
-      headline: clip(drift ? `Your core is evolving toward ${drift}` : `Your core aesthetic, ${label}, is evolving`, 140),
+  // 2.2.18 item 2: "evolving" is news only when the core is pulled toward another aesthetic (a drift target). The
+  // status alone also turns "evolving" whenever the vector moves a little between two recomputes, which sent an
+  // item nearly every day to a member whose core was not going anywhere.
+  const drift = next?.layers?.relationship?.driftTargetLabel || null;
+  const driftId = next?.layers?.relationship?.driftTargetId || null;
+  if (now === "evolving" && was !== "evolving" && drift && driftId !== idOf(core)) {
+    return { ...base, eventType: "core_evolving", driftTargetLabel: clip(drift, 80),
+      headline: clip(`Your core is evolving toward ${drift}`, 140),
       subline: clip("What you've been into lately is shaping your long-term aesthetic.", 180) };
   }
   const prevLately = layer(previous, "lately"), lately = layer(next, "lately");

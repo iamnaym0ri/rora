@@ -124,6 +124,12 @@ function identityRulesForLayer(layer = "core") {
       tuned.minReadyConfidence,
       layer === "core" ? TRACKER_CONFIG.minReadyConfidence : 0.2
     ),
+    // 2.2.18 item 2: the confidence a READY layer must keep to stay ready (defaults to the entry gate, so the lately
+    // layer, which declares none, behaves exactly as before).
+    stayReadyConfidence: toNum(
+      tuned.stayReadyConfidence,
+      toNum(tuned.minReadyConfidence, layer === "core" ? TRACKER_CONFIG.minReadyConfidence : 0.2)
+    ),
   };
 }
 
@@ -197,14 +203,28 @@ function deriveIdentityLayer({
   aesthetics = [],
   interactionCount = 0,
   rules = identityRulesForLayer("core"),
+  // 2.2.18 item 2. `wasReady`: the layer was ready on the previous snapshot, so it stays ready down to
+  // rules.stayReadyConfidence. `holdPrimaryId`: the committed core the hysteresis keeps while a challenger has not yet
+  // confirmed its lead; the identity is then presented around it (label, clarity, blend), while confidence and
+  // readiness stay the vector's own (computed from its natural leader), so holding never changes readiness.
+  wasReady = false,
+  holdPrimaryId = null,
 }) {
-  const ranked = rankedTasteEntries(tasteVec, rules.topN);
+  const natural = rankedTasteEntries(tasteVec, rules.topN);
+  const naturalPrimary = natural[0] || null;
+  const nonZeroCount = Object.keys(normalizeTasteVec(tasteVec)).length;
+  const naturalClarity = naturalPrimary ? clamp01((naturalPrimary.score || 0) - (natural[1]?.score || 0)) : 0;
+  const confidence = naturalPrimary ? identityConfidence(tasteVec, naturalPrimary, naturalClarity, rules) : 0;
+
+  let ranked = natural;
+  const heldShare = holdPrimaryId ? toNum(normalizeTasteVec(tasteVec)[holdPrimaryId], 0) : 0;
+  if (holdPrimaryId && heldShare > 0 && naturalPrimary?.id !== holdPrimaryId) {
+    ranked = [{ id: String(holdPrimaryId), score: clamp01(heldShare) }, ...natural.filter((x) => x.id !== holdPrimaryId)]
+      .slice(0, Math.max(1, Number(rules.topN) || 1));
+  }
   const primary = ranked[0] || null;
   const secondary = ranked[1] || null;
-  const nonZeroCount = Object.keys(normalizeTasteVec(tasteVec)).length;
-
   const clarity = primary ? clamp01((primary.score || 0) - (secondary?.score || 0)) : 0;
-  const confidence = primary ? identityConfidence(tasteVec, primary, clarity, rules) : 0;
 
   const blendCandidates = ranked.filter((entry, idx) => {
     if (idx === 0) return true;
@@ -218,11 +238,12 @@ function deriveIdentityLayer({
     aesthetics
   );
   const primaryMeta = primary ? getAestheticMeta(aesthetics, primary.id) : null;
+  const confidenceGate = wasReady ? toNum(rules.stayReadyConfidence, rules.minReadyConfidence) : rules.minReadyConfidence;
   const isReady =
     !!primary &&
     interactionCount >= rules.minReadyInteractions &&
     nonZeroCount >= rules.minReadyTasteKeys &&
-    confidence >= rules.minReadyConfidence;
+    confidence >= confidenceGate;
 
   return {
     status: isReady ? "ready" : "forming",
@@ -235,7 +256,7 @@ function deriveIdentityLayer({
     blend,
     isBlend: blend.length > 1,
     nonZeroCount,
-    ranking: ranked,
+    ranking: natural,
     formingReason: isReady
       ? null
       : interactionCount < rules.minReadyInteractions
@@ -244,6 +265,71 @@ function deriveIdentityLayer({
       ? "not_enough_signal_diversity"
       : "low_confidence",
   };
+}
+
+/**
+ * Release 2.2.18 (owner item 2, "tracker core logic too sensitive to change"): the core's hysteresis.
+ *
+ * The core used to be whichever aesthetic led the taste vector at that moment. The taste embedding moves up to 35%
+ * per interaction (verseService blendEmb), so between two close aesthetics the leader swapped back and forth, and
+ * every swap of a ready core was reported as "changed" (the core_changed inbox item, the "Core shift" widget, the
+ * timeline). Now a ready core is COMMITTED and kept:
+ *   - while it is still in the taste vector, a challenger must lead it by at least v2.core.driftFlipGuardClarity
+ *     (share), at a confidence of at least driftFlipGuardConfidence, on flipConfirmRecomputes consecutive recomputes
+ *     spanning at least flipConfirmMinHours; any recompute that misses the guard resets the count;
+ *   - a core that has left the taste vector entirely is replaced at once (nothing is left to hold);
+ *   - a core that is not ready has nothing committed: the leader is shown as it forms (no inbox item is sent then).
+ * The challenger is stored on the snapshot as layers.core.pendingCore { id, count, since }, so the count survives
+ * between recomputes, and the committed core as layers.core.committedCore { id, label, since }, which a forming dip
+ * carries (committedCoreOf). Pure; returns { holdId, pendingCore, decision }.
+ */
+export function committedCoreOf(previousCore = null) {
+  if (previousCore?.status === "ready" && previousCore?.identity?.primaryAestheticId) {
+    return {
+      id: String(previousCore.identity.primaryAestheticId),
+      label: previousCore.identity.label || null,
+      since: previousCore?.committedCore?.id === previousCore.identity.primaryAestheticId ? previousCore.committedCore.since || null : null,
+    };
+  }
+  const carried = previousCore?.committedCore;
+  return carried?.id ? { id: String(carried.id), label: carried.label || null, since: carried.since || null } : null;
+}
+
+export function resolveCoreHysteresis({
+  natural,
+  tasteVec = {},
+  previousCore = null,
+  nowIso = new Date().toISOString(),
+} = {}) {
+  const guards = TRACKER_CONFIG?.v2?.core || {};
+  // The committed core: the previous ready core, or the one carried through a forming dip (layers.core.committedCore),
+  // so a core that dips to forming and comes back with another leader still needs the confirmation below.
+  const committedId = committedCoreOf(previousCore)?.id || null;
+  const leaderId = natural?.primaryAestheticId || null;
+  if (!committedId || natural?.status !== "ready" || !leaderId) return { holdId: null, pendingCore: null, decision: "none" };
+  if (leaderId === committedId) return { holdId: null, pendingCore: null, decision: "steady" };
+
+  const shares = normalizeTasteVec(tasteVec);
+  const committedShare = toNum(shares[committedId], 0);
+  if (!(committedShare > 0)) return { holdId: null, pendingCore: null, decision: "commit_unranked" };
+
+  const lead = toNum(shares[leaderId], 0) - committedShare;
+  const guarded =
+    lead >= toNum(guards.driftFlipGuardClarity, 0.07) &&
+    toNum(natural?.confidence, 0) >= toNum(guards.driftFlipGuardConfidence, 0.35);
+  if (!guarded) return { holdId: committedId, pendingCore: null, decision: "hold_below_guard" };
+
+  const prior = previousCore?.pendingCore;
+  const continuing = prior && prior.id === leaderId && Number.isFinite(Date.parse(prior.since || ""));
+  const count = continuing ? Math.max(1, Math.floor(toNum(prior.count, 0))) + 1 : 1;
+  const since = continuing ? prior.since : nowIso;
+  const heldMs = msFromDateInput(nowIso) - msFromDateInput(since);
+  const needCount = Math.max(1, Math.floor(toNum(guards.flipConfirmRecomputes, 3)));
+  const needMs = Math.max(0, toNum(guards.flipConfirmMinHours, 24)) * 3_600_000;
+  if (count >= needCount && Number.isFinite(heldMs) && heldMs >= needMs) {
+    return { holdId: null, pendingCore: null, decision: "commit" };
+  }
+  return { holdId: committedId, pendingCore: { id: leaderId, count, since }, decision: "hold_pending" };
 }
 
 /**
@@ -937,12 +1023,36 @@ export function buildTrackerSnapshot({
   );
   const shortInteractions = Math.max(0, Number(latelyInteractionCount || 0));
 
-  const coreIdentity = deriveIdentityLayer({
+  // 2.2.18 item 2: the core is derived with hysteresis against the previous snapshot's committed core
+  // (resolveCoreHysteresis); a ready core also stays ready down to v2.core.stayReadyConfidence.
+  const coreRules = identityRulesForLayer("core");
+  const prevCoreForHysteresis = previousSnapshot?.layers?.core
+    || (previousSnapshot?.identity ? { status: previousSnapshot?.status, identity: previousSnapshot.identity } : null);
+  const coreWasReady = prevCoreForHysteresis?.status === "ready";
+  const naturalCoreIdentity = deriveIdentityLayer({
     tasteVec: coreVec,
     aesthetics,
     interactionCount: coreInteractions,
-    rules: identityRulesForLayer("core"),
+    rules: coreRules,
+    wasReady: coreWasReady,
   });
+  const coreHysteresis = resolveCoreHysteresis({
+    natural: naturalCoreIdentity,
+    tasteVec: coreVec,
+    previousCore: prevCoreForHysteresis,
+    nowIso,
+  });
+  const prevCommittedCore = committedCoreOf(prevCoreForHysteresis);
+  const coreIdentity = coreHysteresis.holdId
+    ? deriveIdentityLayer({
+        tasteVec: coreVec,
+        aesthetics,
+        interactionCount: coreInteractions,
+        rules: coreRules,
+        wasReady: coreWasReady,
+        holdPrimaryId: coreHysteresis.holdId,
+      })
+    : naturalCoreIdentity;
 
   const shortIdentity = deriveIdentityLayer({
     tasteVec: shortVec,
@@ -1023,7 +1133,9 @@ export function buildTrackerSnapshot({
       ? previousSnapshot.timelines.core
       : historyToCoreTimeline(previousHistory, aesthetics);
   const previousCoreStatus = previousSnapshot?.layers?.core?.status || previousSnapshot?.status || "forming";
-  const coreFormedNow = previousCoreStatus !== "ready" && coreIdentity?.status === "ready";
+  // 2.2.18 item 2: a core that comes back from a forming dip as the core it already was has not newly formed.
+  const coreFormedNow = previousCoreStatus !== "ready" && coreIdentity?.status === "ready"
+    && !(prevCommittedCore?.id && prevCommittedCore.id === coreIdentity.primaryAestheticId);
 
   const corePoint = normalizeCoreTimelinePoint(
     {
@@ -1116,7 +1228,17 @@ export function buildTrackerSnapshot({
       nonZeroTasteKeys: coreIdentity.nonZeroCount,
     },
     // Release 2.2.17 (owner item 12): what "ready" still needs, which the client shows while the core forms.
-    readiness: layerReadiness(coreIdentity, coreInteractions, identityRulesForLayer("core")),
+    readiness: layerReadiness(coreIdentity, coreInteractions, coreRules),
+    // Release 2.2.18 (owner item 2): the challenger the hysteresis is counting (or null), and the committed core,
+    // which a forming dip carries so the hysteresis and the inbox still know it.
+    pendingCore: coreHysteresis.pendingCore,
+    committedCore: coreIdentity.status === "ready" && coreIdentity.primaryAestheticId
+      ? {
+          id: coreIdentity.primaryAestheticId,
+          label: coreIdentity.label || null,
+          since: prevCommittedCore?.id === coreIdentity.primaryAestheticId ? (prevCommittedCore.since || nowIso) : nowIso,
+        }
+      : prevCommittedCore,
     tasteVec: coreVec,
   };
 

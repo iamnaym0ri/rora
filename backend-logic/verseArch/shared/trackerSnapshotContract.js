@@ -64,7 +64,10 @@ export const TRACKER_SCHEMA_VERSION = 3;
  */
 // 2026-11-13.sharpened.r2 (release 2.2.17, owner item 12): the embedding taste vector is sharpened before it is
 // normalised (trackerEmbeddingTaste.js), and the core layer carries `readiness`; every r1 snapshot is rebuilt.
-export const TRACKER_ENGINE_REVISION = "2026-11-13.sharpened.r2";
+// 2026-11-13.core-hysteresis.r3 (release 2.2.18, owner item 2): the core has hysteresis (layers.core.pendingCore and
+// layers.core.committedCore) and a ready core stays ready down to v2.core.stayReadyConfidence; every r2 snapshot is
+// rebuilt, against its own committed core.
+export const TRACKER_ENGINE_REVISION = "2026-11-13.core-hysteresis.r3";
 
 /** Backend-authored status. Clients render it; they never re-derive it. */
 export const TRACKER_STATUS = Object.freeze({

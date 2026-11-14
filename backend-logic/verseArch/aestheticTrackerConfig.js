@@ -70,8 +70,18 @@ export const TRACKER_CONFIG = {
       stableDelta: 0.07,
       changingDelta: 0.17,
       driftHintMin: 0.14,
+      // Release 2.2.18 (owner item 2, "core logic too sensitive to change"): the core's hysteresis
+      // (aestheticTrackerEngine.js resolveCoreHysteresis). A ready core is kept while it is still in the taste vector,
+      // unless a challenger leads it by at least driftFlipGuardClarity (a share of the vector), at a confidence of at
+      // least driftFlipGuardConfidence, on flipConfirmRecomputes consecutive recomputes spanning at least
+      // flipConfirmMinHours. Before 2.2.18 these two guards were declared and never read.
       driftFlipGuardClarity: 0.07,
       driftFlipGuardConfidence: 0.35,
+      flipConfirmRecomputes: 3,
+      flipConfirmMinHours: 24,
+      // A ready core stays ready until its confidence falls under this (it becomes ready at minReadyConfidence), so a
+      // confidence hovering at the gate no longer flips the core between ready and forming on every recompute.
+      stayReadyConfidence: 0.25,
     },
     lately: {
       minReadyInteractions: 5,

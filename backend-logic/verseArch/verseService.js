@@ -36,6 +36,7 @@ import {
   roomOperationStamp, ROOM_OPERATION_CONTRACT, ROOM_OPERATION_HELD_SCOPE, ROOM_OPERATION_RETENTION_MS,
 } from "./chat/roomOperation.js";
 import { ownerAdmissionView as ownerRoomAdmissionView, withOwnerAdmission as withOwnerRoomAdmission } from "../shared/mediaAdmission.js";
+import { mediaClassForMime } from "../shared/mediaClasses.js";
 import { getOwnHeldOperation, withdrawHeldText } from "../moderationArch/textSafety/heldTextService.js";
 import { compatibilityFor } from "./shared/recipeCompatibilityGate.js";
 
@@ -192,7 +193,7 @@ import {
   withInsertedAdmissionView,
 } from "./shared/verseMediaAdmission.js";
 import { noteMediaAdmissionPending } from "../roraArch/services/mediaReleaseDrainer.js";
-import { admitVerseProfileSlot, sanitizeVerseProfileMediaFields, verseProfileSlotState } from "./services/verseProfileMediaAdmission.js";
+import { admitVerseProfileSlot, profileMediaDecisionsFrom, sanitizeVerseProfileMediaFields, verseProfileSlotState } from "./services/verseProfileMediaAdmission.js";
 import { embSimilaritiesToTasteVec } from "./trackerEmbeddingTaste.js";
 import { presentVerseComment, presentVerseComments } from "./shared/verseCommentPresenter.js";
 import { sendTrackerUpdateNotice } from "./services/trackerUpdateNotice.js";
@@ -10027,7 +10028,7 @@ export async function getVerseUserProfile(req, res) {
       }
     }
     const profileSettingsPatch = normalizeProfileSettingsPatch(
-      rawProfileSettings,
+      profileSettingsForRead(rawProfileSettings, targetProfileBase),
       targetProfileBase
     );
     const targetProfileMerged = normalizePublicProfileMedia({
@@ -16617,6 +16618,9 @@ export async function uploadVerseProfileMedia(req, res) {
     if (!String(file?.mimetype || "").startsWith("image/")) {
       return sendError(res, traceId, 400, "Profile media must be an image file");
     }
+    // 2.2.18 item 15: Main's profile-picture rule (admitProfileSlotFile): only the image class, which the worker
+    // screens and releases by itself. An image/* type Rora can't screen is refused here instead of waiting for a person.
+    if (mediaClassForMime(file.mimetype) !== "image") return sendVerseMediaError(res, mediaError("unsupported_media_type"));
 
     const subAcc = ctx
       ? await ensureSubaccount(ctx)
@@ -16678,7 +16682,36 @@ function withPersonaProfile(settings, subAcc) {
       changed = true;
     }
   }
+  // 2.2.18 item 15: the persona row is the picture and banner the profile shows (the media worker installs a released
+  // picture there). The settings copy is only a fallback when the persona has none, so a stale copy can no longer
+  // keep the editor's check on the old picture.
+  for (const key of PERSONA_MEDIA_KEYS) {
+    if (hasPersonaMedia(live[key]) && JSON.stringify(profile[key] ?? null) !== JSON.stringify(live[key])) {
+      profile[key] = live[key];
+      changed = true;
+    }
+  }
   return changed ? { ...settings, profile } : settings;
+}
+
+const PERSONA_MEDIA_KEYS = Object.freeze(["pfp", "banner"]);
+/** A persona picture value that is really there (a URL, or a Channel Hub/Reader resource descriptor). */
+function hasPersonaMedia(value) {
+  if (typeof value === "string") return value.trim() !== "";
+  return isPlainObj(value) && Object.keys(value).length > 0;
+}
+
+/**
+ * 2.2.18 item 15: a profile read's merge of the persona row with the settings copy. The persona wins for the
+ * picture and banner; the settings copy fills them only where the persona has none (it used to override a released
+ * picture with the old value it had stored while the new one was pending).
+ */
+export function profileSettingsForRead(rawProfileSettings, personaProfile) {
+  const out = { ...rawProfileSettings };
+  for (const key of PERSONA_MEDIA_KEYS) {
+    if (hasPersonaMedia(personaProfile?.[key])) delete out[key];
+  }
+  return out;
 }
 
 /**
@@ -16688,16 +16721,17 @@ function withPersonaProfile(settings, subAcc) {
  */
 async function pendingProfileMediaView(subAcc, traceId, req) {
   try {
-    const { pending } = await verseProfileSlotState(subAcc.id);
+    const { pending, latest } = await verseProfileSlotState(subAcc.id);
     const out = {};
     for (const [slot, row] of Object.entries(pending || {})) {
       const view = ownerRoomAdmissionView(row);
       if (!view) continue;
-      const value = row?.pending_target?.value;
-      const previewUrl = typeof value === "string" && value ? projectMediaUrl(value) : null;
-      out[slot] = { ...view, ...(previewUrl ? { previewUrl } : {}) };
+      // 2.2.18 item 15: no previewUrl. It named the staged, unreleased object, which the media gateway serves only to
+      // the owner's signed-in session; the app's image requests carry none, so it showed "Image unavailable". The
+      // client keeps its own preview from the upload.
+      out[slot] = view;
     }
-    return out;
+    return { pending: out, decisions: profileMediaDecisionsFrom(latest) };
   } catch (err) {
     logError({ traceId, where: "getVerseSettings.pendingProfileMedia", req, extra: { subAccId: subAcc?.id }, err });
     return null;
@@ -16725,8 +16759,12 @@ export async function getVerseSettings(req, res) {
       ? await ensureSubaccount(ctx)
       : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
-    const pendingProfileMedia = await pendingProfileMediaView(subAcc, traceId, req);
-    const pendingField = pendingProfileMedia ? { pendingProfileMedia } : {};
+    // 2.2.18 item 15: also the latest decision per slot from the last 24 hours (profileMediaDecisions), so the
+    // editor can say "That picture wasn't approved" instead of waiting.
+    const profileMediaState = await pendingProfileMediaView(subAcc, traceId, req);
+    const pendingField = profileMediaState
+      ? { pendingProfileMedia: profileMediaState.pending, profileMediaDecisions: profileMediaState.decisions }
+      : {};
 
     if (isSelfVerseInstance(verseType, numericVerseId)) {
       const settings = await getRuntimeViewerSettings({
@@ -16760,7 +16798,7 @@ export async function getVerseSettings(req, res) {
       return res.json({
         ok: true,
         verseType,
-        settings: withPersonaProfile(defaults, subAcc),
+        settings: projectMediaDeep(withPersonaProfile(defaults, subAcc)),
         declaration: getVerseSettingsDeclaration(verseType),
         updatedAt: created?.updated_at ?? null,
         ...pendingField,
@@ -17130,6 +17168,8 @@ export async function setVerseSettingPath(req, res) {
       }
     }
     // Persona picture/banner: only admitted values go live (see PATCH).
+    // 2.2.18 item 15: a slot that stays pending writes nothing (the sanitizer leaves it out).
+    let slotPending = false;
     if (!channelHubProfileHandled && (pathText === "profile" || pathText === "profile.pfp" || pathText === "profile.banner")) {
       if (pathText === "profile" && isPlainObj(cleanValue)) {
         const sanitized = await sanitizeVerseProfileMediaFields({ subAcc, profile: cleanValue });
@@ -17138,10 +17178,11 @@ export async function setVerseSettingPath(req, res) {
       } else if (pathText !== "profile") {
         const slot = pathText.slice("profile.".length);
         const sanitized = await sanitizeVerseProfileMediaFields({ subAcc, profile: { [slot]: cleanValue } });
-        cleanValue = sanitized.profile[slot];
         pendingProfileMedia = sanitized.pending;
+        if (hasOwn(sanitized.profile, slot)) cleanValue = sanitized.profile[slot];
+        else slotPending = true;
       }
-      nextSettings = setNestedSettingValue(currentSettings, path, cleanValue);
+      nextSettings = slotPending ? currentSettings : setNestedSettingValue(currentSettings, path, cleanValue);
     }
     // 2.2.17 item 11: a refused username saves nothing (the profile this path would sync is the merged one).
     if (pathText.startsWith("profile") && !channelHubProfileHandled && isPlainObj(nextSettings?.profile)) {
@@ -17156,9 +17197,16 @@ export async function setVerseSettingPath(req, res) {
     });
     subAcc = persisted.subAcc || subAcc;
 
-    if (String(path).startsWith("profile") && !channelHubProfileHandled) {
+    if (String(path).startsWith("profile") && !channelHubProfileHandled && !slotPending) {
       const settingsFromRow = persisted.settings && isPlainObj(persisted.settings) ? persisted.settings : {};
-      profileSettings = isPlainObj(settingsFromRow.profile) ? settingsFromRow.profile : profileSettings;
+      const storedProfile = isPlainObj(settingsFromRow.profile) ? settingsFromRow.profile : null;
+      // 2.2.18 item 15: a sub-path ("profile.bio") syncs only the field it wrote. It used to push the whole stored
+      // profile, so the settings copy's picture (possibly older than a released one) was written back over the
+      // persona's on an unrelated save.
+      const field = pathText.startsWith("profile.") ? pathText.slice("profile.".length).split(".")[0] : null;
+      profileSettings = field
+        ? (storedProfile && hasOwn(storedProfile, field) ? { [field]: storedProfile[field] } : null)
+        : (storedProfile || profileSettings);
       if (isPlainObj(profileSettings)) {
         subAcc = await syncProfileSettingsToSubAccount({
           subAcc,

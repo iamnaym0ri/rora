@@ -118,11 +118,13 @@ describe("GET /verses/settings for the owner", () => {
     h.settings.set(`${USER}:aesthetics`, { settings: { profile: { bio: "stored bio" } } });
     expect((await get()).body.settings.profile).toMatchObject({ username: "new_roran", bio: "stored bio" });
   });
-  test("pendingProfileMedia: the owner's checking picture survives a restart (state, since, preview)", async () => {
+  test("pendingProfileMedia: the owner's checking picture survives a restart (state, since)", async () => {
     h.pending = { pfp: { state: "checking", admitted_at: "2026-11-13T01:00:00Z", pending_target: { value: "https://cdn.example.test/p.jpg" } } };
     const res = await get();
     expect(res.body.pendingProfileMedia.pfp.admission).toMatchObject({ state: "checking" });
-    expect(res.body.pendingProfileMedia.pfp.previewUrl).toBe("https://cdn.example.test/p.jpg");
+    // 2.2.18 item 15: no previewUrl. It named the staged, unreleased object, which the app could not load ("Image
+    // unavailable" on the A16); the client keeps its own preview from the upload.
+    expect(res.body.pendingProfileMedia.pfp).not.toHaveProperty("previewUrl");
     h.pending = {};
     expect((await get()).body.pendingProfileMedia).toEqual({});
   });

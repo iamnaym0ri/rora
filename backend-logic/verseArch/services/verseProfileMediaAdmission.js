@@ -17,6 +17,20 @@
  * else's object, a staged object that was never admitted — is refused with
  * `external_media_unverified`. Without this a client could write any URL into
  * the persona (and its settings copy), which binds the object and serves it.
+ *
+ * Release 2.2.18 (owner item 15, owner decision 13 Nov: "it should function like rora mains"): a Verse picture or
+ * banner takes exactly Main's profile-picture path. Layer 1 (known-content and child-safety matching) runs at upload
+ * as for every staged file; layer 2 is the worker's SafeSearch under the 8 Nov rule (refused only when certain,
+ * published when unsure or uncheckable); then the database releases it. It never starts with a person:
+ *   - the admission object now carries the stored bucket and key. The Verse upload helper returns them as
+ *     storageBucket/storageObjectKey (and the ready object as `admissionObject`), and this module rebuilt the
+ *     object from the reshaped upload, so both fields were null. The worker reads an object by bucket and key, so
+ *     every Verse picture failed `object_reference_missing`, was recorded `screening_unavailable` and waited for a
+ *     person: the "checks are stuck" the owner saw. Main's objects always carried both;
+ *   - the admission is Main's (buildMediaAdmission, no "start with a person" wrapper): the upload route refuses a
+ *     non-image class first, exactly as Main's does, so an image always names its capability;
+ *   - a save that names the pending value no longer writes the kept old value into the settings copy;
+ *   - the owner's settings read carries the latest decision per slot (profileMediaDecisions, last 24 hours).
  */
 
 import { admitSlotMedia, latestAdmissions } from "../../roraArch/models/mediaAdmissionModel.js";
@@ -30,7 +44,7 @@ import {
 } from "../../shared/mediaAdmission.js";
 import { mediaError } from "../../shared/mediaErrors.js";
 import { canonicalizeMediaUrl } from "../../mediaArch/mediaProjection.js";
-import { releasableSlotAdmission, slotAdmissionError } from "./verseSlotMediaAdmission.js";
+import { slotAdmissionError } from "./verseSlotMediaAdmission.js";
 import { supabase } from "../../shared/db.js";
 
 export const VERSE_PROFILE_SUBJECT = "verse_profile";
@@ -58,13 +72,36 @@ function profileOf(subAcc) {
   try { return JSON.parse(pd) || {}; } catch { return {}; }
 }
 
-/** Pending and released values for this persona's slots. */
+export const PROFILE_MEDIA_DECISION_WINDOW_MS = 24 * 60 * 60 * 1000;
+const DECIDED_STATES = new Set(["released", "refused", "failed"]);
+
+/**
+ * Release 2.2.18 (owner item 15): the latest decision per slot from the last 24 hours, `{ pfp?: { state, since } }`,
+ * from the newest admission of each slot. A slot whose newest admission is still open (or was superseded or
+ * cancelled) has none: a pending slot is in pendingProfileMedia instead. Pure.
+ */
+export function profileMediaDecisionsFrom(latestBySlot, { now = Date.now() } = {}) {
+  const out = {};
+  for (const slot of VERSE_PROFILE_SLOTS) {
+    const row = latestBySlot?.[slot];
+    if (!row || !DECIDED_STATES.has(row.state)) continue;
+    const since = (row.state === "released" ? row.released_at : null) || row.decided_at || null;
+    const at = Date.parse(since || "");
+    if (!Number.isFinite(at) || now - at > PROFILE_MEDIA_DECISION_WINDOW_MS || at - now > 60_000) continue;
+    out[slot] = { state: row.state, since: new Date(at).toISOString() };
+  }
+  return out;
+}
+
+/** Pending and released values for this persona's slots, and each slot's newest admission (`latest`). */
 export async function verseProfileSlotState(subAccId, { db = supabase } = {}) {
   const ids = VERSE_PROFILE_SLOTS.map((slot) => verseProfileSlotSubjectId(subAccId, slot));
-  const latest = await latestAdmissions(VERSE_PROFILE_SUBJECT, ids, { db });
+  const latestRows = await latestAdmissions(VERSE_PROFILE_SUBJECT, ids, { db });
   const pending = {};
+  const latest = {};
   for (const slot of VERSE_PROFILE_SLOTS) {
-    const row = latest.get(verseProfileSlotSubjectId(subAccId, slot));
+    const row = latestRows.get(verseProfileSlotSubjectId(subAccId, slot));
+    if (row) latest[slot] = row;
     if (row && (row.state === "checking" || row.state === "awaiting_review")) pending[slot] = row;
   }
   const released = {};
@@ -78,14 +115,26 @@ export async function verseProfileSlotState(subAccId, { db = supabase } = {}) {
       if (VERSE_PROFILE_SLOTS.includes(slot) && typeof value === "string" && value) (released[slot] ||= []).push(value);
     }
   }
-  return { pending, released };
+  return { pending, released, latest };
 }
 
 /** Stage-and-admit one slot. `uploaded` is the `uploadToBucket` result. */
 export async function admitVerseProfileSlot({ subAcc, slot, uploaded, mode, db = supabase }) {
   if (!VERSE_PROFILE_SLOTS.includes(slot)) throw new Error(`unknown Verse profile slot: ${slot}`);
-  const object = admissionObjectFromUpload(uploaded);
-  const admission = releasableSlotAdmission(buildMediaAdmission({ objects: [object], mode }));
+  // 2.2.18 item 15: the Verse upload helper (verseService uploadChatAttachmentWithFallback) returns the stored
+  // location as storageBucket/storageObjectKey and the ready admission object as `admissionObject`; a plain
+  // uploadToBucket result carries bucket/objectKey. Either way the object names where the worker reads it.
+  const object = uploaded?.admissionObject?.bucket && uploaded?.admissionObject?.objectKey
+    ? uploaded.admissionObject
+    : admissionObjectFromUpload({
+        ...uploaded,
+        bucket: uploaded?.bucket ?? uploaded?.storageBucket ?? null,
+        objectKey: uploaded?.objectKey ?? uploaded?.storageObjectKey ?? null,
+      });
+  if (!object.bucket || !object.objectKey) throw mediaError("media_upload_transient", { reason: "admission_object_location_missing" });
+  // Main's admission exactly (roraArch/services/profileMediaAdmission.js): the route has already refused any class
+  // but an image, so the admission always names suitability.image and never starts with a person.
+  const admission = buildMediaAdmission({ objects: [object], mode });
   const value = canonicalizeMediaUrl(uploaded.publicUrl) || uploaded.publicUrl;
   const row = await admitSlotMedia({
     subjectType: VERSE_PROFILE_SUBJECT,
@@ -148,11 +197,15 @@ export async function sanitizeVerseProfileMediaFields({ subAcc, profile, state =
       pendingValue: pendingRow?.pending_target?.value || null,
       released: slotState.released?.[slot] || [],
     });
-    out[slot] = resolved.value ?? null;
     if (resolved.pending && pendingRow) {
+      // 2.2.18 item 15: the slot stays as it is until release. The kept live value is NOT written back: the settings
+      // copy used to store it, and the profile read let that copy override the picture the release installed.
+      delete out[slot];
       const view = ownerAdmissionView(pendingRow);
       if (view) pending[slot] = view;
+      continue;
     }
+    out[slot] = resolved.value ?? null;
   }
   return { profile: out, pending };
 }
