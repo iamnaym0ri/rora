@@ -49,5 +49,6 @@ button.v-chat-attachment.is-image { padding: 0; min-width: 48px; min-height: 48p
    specific rule), hence !important; it ends with the gesture. */
 dialog[data-pull-dismiss] { background: rgb(0 0 0 / var(--rora-viewer-fade, 1)) !important; }
 dialog[data-pull-dismiss]::backdrop { background: transparent !important; }
+dialog[data-pull-dismiss] [data-pull-clear] { background: transparent !important; }
 dialog[data-pull-settling] { transition: --rora-viewer-fade 200ms ease; }
 dialog[data-pull-dismiss] > :not([data-pull-stage]) { opacity: 0; transition: opacity 120ms ease; }

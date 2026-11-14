@@ -67,6 +67,8 @@ export default function useShowcaseFullZoom(stageRef, onClose, onNext, onPrev) {
     // pulled, and its other controls step aside while the finger is down.
     const viewer = stage.closest?.("dialog") || null;
     const viewerChild = () => { let node = stage; while (viewer && node?.parentElement && node.parentElement !== viewer) node = node.parentElement; return node; };
+    // The picture's own wrappers inside the view (a viewer's slide may paint its own black) clear with it.
+    const wrappers = () => { const nodes = []; for (let node = stage.parentElement; viewer && node && node !== viewer; node = node.parentElement) nodes.push(node); return nodes; };
     // `motion`: none while the finger leads; "back" springs home; "out" carries the picture off.
     const pullFrame = (dy, motion = null, fadeTo = null) => {
       const img = image();
@@ -80,6 +82,7 @@ export default function useShowcaseFullZoom(stageRef, onClose, onNext, onPrev) {
       viewer.dataset.pullDismiss = "true";
       if (motion) viewer.dataset.pullSettling = "true"; else delete viewer.dataset.pullSettling;
       viewerChild().dataset.pullStage = "true";
+      for (const node of wrappers()) node.dataset.pullClear = "true";
       viewer.style.setProperty("--rora-viewer-fade", String(fadeTo ?? fade));
     };
     const endPull = () => {
@@ -88,6 +91,7 @@ export default function useShowcaseFullZoom(stageRef, onClose, onNext, onPrev) {
       delete viewer.dataset.pullSettling;
       viewer.style.removeProperty("--rora-viewer-fade");
       delete viewerChild().dataset.pullStage;
+      for (const node of wrappers()) delete node.dataset.pullClear;
     };
     const springBack = () => {
       if (prefersReducedMotion()) { pullFrame(0); endPull(); return; }

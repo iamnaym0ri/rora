@@ -9,6 +9,7 @@ import SharedVerseCard from '../../src/main/components/SharedVerseCard.jsx';
 import { VerseLibraryCard } from '../../src/main/profileLibrary/ProfileVerseLibrary.jsx';
 import SharedFeedPost from '../../src/main/messages/components/SharedFeedPost.jsx';
 import VerseEngagementActions from '../../src/main/engagement/VerseEngagementActions.jsx';
+import PostImageGallery from '../../src/components/media/PostImageGallery.jsx';
 import '../../src/index.css';
 import '../../src/mobile/mobileExperience.css';
 import '../../src/App.css';
@@ -31,6 +32,13 @@ const view = new URLSearchParams(location.search).get('view') || 'both';
 const screens = {
   dmpost: () => <div className="main-chat-panel" style={{ paddingLeft: 66, maxWidth: '100%' }}><SharedFeedPost sharedContent={{ contentId: '4870', contentType: 'verse_post' }} threadId={2} messageId={9} onOpenPost={() => {}} /></div>,
   like: () => <div className="main-verses-mobile-card-actions" style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#fff' }}><VerseEngagementActions verseId={41} verse={verse} /></div>,
+  // Item 9: the shared full-screen viewer; `?black=1` gives its slide its own black, as the Aesthetic viewer's has.
+  viewer: () => <>
+    {new URLSearchParams(location.search).get('black') ? <style>{'.rora-post-gallery-slide { background: #000; }'}</style> : null}
+    <p style={{ color: '#fff', font: '20px system-ui' }}>The page under the viewer</p>
+    <PostImageGallery post={{ packetId: 'p-1', verse: { verseKey: 'aesthetics' } }} items={[{ url: hero, type: 'image', name: 'Picture' }]} verseId={41}
+      onClose={() => { window.fixtureClosed = (window.fixtureClosed || 0) + 1; }} />
+  </>,
 };
 const Extra = screens[view];
 createRoot(document.getElementById('root')).render(Extra ? <BrowserRouter><MainContext.Provider value={{ user: { id: 2, username: 'viewer' } }}>
