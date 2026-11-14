@@ -43,6 +43,7 @@ import { dmGroupLeaveSchema } from "./schemas/dmGroupLeaveSchema.js";
 import { createBoardSchema } from "./schemas/createBoardSchema.js";
 import { updateBoardSchema } from "./schemas/updateBoardSchema.js";
 import { removeFollowerSchema } from "./schemas/removeFollowerSchema.js";
+import { presenceHeartbeatSchema } from "./schemas/presenceHeartbeatSchema.js";
 import { addPostToBoardSchema } from "./schemas/addPostToBoardSchema.js";
 import { patchVerseSettingsSchema } from "./schemas/patchVerseSettingsSchema.js";
 // parking2 — channel-hub trust/ops sub-router (moderation, audit, analytics).
@@ -489,6 +490,9 @@ router.get("/aesthetic/discovery", requireAuth, verseService.getAestheticDiscove
 
 //GET  private msg threads
 router.get("/dm/threads", requireAuth, attachVerseRuntimeContext, verseService.getDmThreads);
+// Release 2.2.18 (owner item 20): the persona's activity, every 45 s while the Verse (or a Look Into conversation of
+// it) is on screen.
+router.post("/presence/heartbeat", requireAuth, rateLimit("vpresence", 60, 12), validate(presenceHeartbeatSchema), attachVerseRuntimeContext, verseService.heartbeatVersePresence);
 
 //POST create thread
 router.post("/dm/thread", requireAuth, validate(createDmThreadSchema), attachVerseRuntimeContext, verseService.createDmThread);

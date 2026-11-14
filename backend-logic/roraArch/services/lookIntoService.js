@@ -12,6 +12,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { noteVersePersonaActivity, versePresenceFor } from "../../verseArch/services/versePresence.js";
 import { unreadCount } from "../contracts/unreadCount.js";
 import { discoverLookInto, readLookIntoRowsByIds } from "./lookIntoDiscovery.js";
 import * as blockModel from "../models/blockModel.js";
@@ -60,7 +61,7 @@ import { fetchVerifiedProviderGif } from "../../shared/externalMediaImport.js";
 import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
 import { withOptionalColumn } from "../../shared/schemaCapabilities.js";
 import { afterDeliveryCursor, deliveredAtOf, deliveredBetween, orderByDelivery } from "../contracts/deliveryOrder.js";
-import { recipientWantsDmActivity, verseDmActivityDedupeKey } from "../contracts/verseDmActivity.js";
+import { recipientWantsDmActivity, verseDmActivityDedupeKey, verseDmActor } from "../contracts/verseDmActivity.js";
 import { latestAdmission } from "../models/mediaAdmissionModel.js";
 import { noteMediaAdmissionPending, wakeMediaReleaseDrainer } from "./mediaReleaseDrainer.js";
 import { afterMessageCursor } from "../contracts/messageCursor.js";
@@ -648,10 +649,24 @@ export async function getLookIntoThread(req, res) {
       ? buildLookIntoEnterUrl(instanceRef, { threadId, surface: lookIntoContext.defaultSurface })
       : buildEnterVerseUrl(verseKey, threadId);
 
+    // Release 2.2.18 (owner item 20): the other persona's activity, as in the Verse itself (lookIntoThread.presence).
+    // A one-to-one thread only; a group has no single "other". Best-effort: a failure leaves it out.
+    let presence = null;
+    try {
+      const { data: members } = await supabase.from("dm_members").select("subaccount_id").eq("thread_id", threadId);
+      const others = (members || []).map((m) => Number(m.subaccount_id)).filter((id) => id !== Number(sa.id));
+      if (others.length === 1 && thread && !thread.is_group) {
+        const { data: other } = await supabase.from("verse_sub_accounts").select("id, user_id, last_active_at").eq("id", others[0]).maybeSingle();
+        if (other) presence = (await versePresenceFor({ personas: [other], viewerUserId: userId })).get(String(other.id)) || null;
+      }
+    } catch (presenceErr) {
+      logger.warn({ err: presenceErr, context: "lookInto.getLookIntoThread.presence" }, "Look Into presence unavailable");
+    }
+
     return res.json({
       threadId,
       verseKey,
-      thread: thread || null,
+      thread: thread ? { ...thread, ...(presence ? { presence } : {}) } : null,
       messages: filtered,
       selfSubaccountId: sa.id,
       pagination: { hasMore, nextCursor },
@@ -751,9 +766,15 @@ export async function sendLookIntoMessage(req, res) {
     // Fire-and-forget write-time moderation
     moderateVerseDm(message, verseKey).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
+    // Release 2.2.18 (owner item 20, "receiver can't tell the difference"): the thread preview and the activity row
+    // are written exactly as the Verse's own send writes them (verseService.sendDmMessage): the same preview text,
+    // the same actor (picture and username included) and the same OPEN_DM_THREAD deep link. Before, a Look Into
+    // message's row had a name-only actor and no deep link (checked read-only on production, 13 Nov), so the
+    // receiver could tell it apart and the row opened nothing.
+    const versePreview = messageText ? messageText.trim().slice(0, 280) : "[media]";
     await touchDmThread({
       threadId,
-      lastMessageText: messageText ? messageText.slice(0, 100) : "[attachment]",
+      lastMessageText: versePreview,
       lastSenderSubAccId: sa.id,
     });
 
@@ -767,8 +788,8 @@ export async function sendLookIntoMessage(req, res) {
     try {
       const memberIds = await getDmThreadMemberSubAccIds({ threadId });
       const otherMembers = memberIds.filter((id) => id !== sa.id);
-      const senderName = sa.profiledata?.displayName || sa.profiledata?.username || "Someone";
-      const preview = messageText ? messageText.slice(0, 60) : "[attachment]";
+      const actor = verseDmActor(sa);
+      const preview = versePreview.slice(0, 120);
 
       for (const recipientId of otherMembers) {
         // Verse's rules (contracts/verseDmActivity.js): the recipient's
@@ -781,13 +802,17 @@ export async function sendLookIntoMessage(req, res) {
           actorSubAccId: sa.id,
           threadId,
           messagePreview: preview,
-          actor: { subAccId: sa.id, name: senderName },
+          actor,
+          intent: { type: "OPEN_DM_THREAD", payload: { threadId, label: actor.name || "DM" } },
           dedupeKey: verseDmActivityDedupeKey({ verseType: verseKey, threadId, senderSubaccountId: sa.id }),
         });
       }
     } catch (actErr) {
       logger.error({ err: actErr, context: "lookInto.sendLookIntoMessage" }, "Activity creation failed");
     }
+
+    // Release 2.2.18 (owner item 20): a Look Into send is the sender persona's activity, as a Verse send is.
+    void noteVersePersonaActivity(sa.id);
 
     // Ring the recipients' Messages badge. Look Into threads are keyed by
     // subaccount, so the model resolves seats back to the people who own them

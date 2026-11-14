@@ -236,6 +236,7 @@ import {
   emitVersePresenceChanged,
 } from "../realtimeArch/realtimeEmit.js";
 import * as messageSignalModel from "../roraArch/models/messageSignalModel.js";
+import { noteVersePersonaActivity, recordVersePersonaHeartbeat, withDmMemberPresence } from "./services/versePresence.js";
 import { attachSafeChannelHubAttachmentDescriptors } from "./channelHub/attachments/attachmentProjection.js";
 // parking2 §7 — opportunistic verse audit emission for Channel Hub
 // mutations. The helper is best-effort and itself swallows missing-table
@@ -8849,9 +8850,12 @@ export async function getMessages(req, res) {
       verseType,
       selfSubAccId: subAcc.id,
     });
+    const normalized = threads.map(normalizeVerseDmThread).filter(Boolean);
+    // 2.2.18 item 20: each other member's presence.
+    await withDmMemberPresence(normalized, { viewerUserId: userId, selfSubAccId: subAcc.id }).catch(() => null);
 
     return res.json({
-      threads: threads.map(normalizeVerseDmThread).filter(Boolean),
+      threads: normalized,
       traceId,
     });
   } catch (err) {
@@ -9099,6 +9103,8 @@ export async function getDmThreads(req, res) {
 
     // best-effort cache refresh
     await tryUpdateDmCacheForUser({ subAccId: subAcc.id, verseType, threads: normalizedThreads });
+    // 2.2.18 item 20: each other member's presence (after the cache write, which keeps no presence).
+    await withDmMemberPresence(normalizedThreads, { viewerUserId: userId, selfSubAccId: subAcc.id }).catch(() => null);
 
     return res.json({ threads: normalizedThreads, subAccId: subAcc.id });
   } catch (err) {
@@ -9269,9 +9275,12 @@ export async function getDmMessages(req, res) {
 
     // return oldest->newest for UI
     const filtered = await filterVerseDmMessages(messages.slice().reverse(), userId);
+    const normalizedThread = normalizeVerseDmThread(thread);
+    // 2.2.18 item 20: an open chat's read carries the other members' presence too.
+    if (normalizedThread) await withDmMemberPresence([normalizedThread], { viewerUserId: userId, selfSubAccId: subAcc.id }).catch(() => null);
     return res.json({
       messages: filtered.map(projectVerseMessageForResponse),
-      thread: normalizeVerseDmThread(thread),
+      thread: normalizedThread,
     });
   } catch (err) {
     logger.error({ err, context: 'getDmMessages' }, 'Failed to load DM messages');
@@ -9457,6 +9466,8 @@ export async function sendDmMessage(req, res) {
       p_thread_id: threadId,
       p_subaccount_id: subAcc.id,
     });
+    // 2.2.18 item 20: a send is the sender persona's activity (best-effort, never fails the send).
+    void noteVersePersonaActivity(subAcc.id);
 
     // A held submission produces no recipient effect: no thread preview, no
     // activity row, no doorbell. Release performs them once.
@@ -9638,6 +9649,31 @@ export async function deleteDmMessage(req, res) {
  * Mark a verse DM thread as read for the user's subaccount.
  * Body: { verseType, threadId }
  */
+/**
+ * Release 2.2.18 (owner item 20): POST /verses/presence/heartbeat { verseType, verseId, state: "active" | "idle" }.
+ * Records the viewer's persona in this Verse as seen now, in that state (services/versePresence.js). Answers
+ * { ok, recorded }: `recorded` is false while the presence table is not there yet (nothing else changes).
+ */
+export async function heartbeatVersePresence(req, res) {
+  try {
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
+    const state = String(req.body?.state || "");
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (state !== "active" && state !== "idle") return res.status(400).json({ error: "state must be active or idle" });
+    const subAcc = ctx ? await ensureSubaccount(ctx) : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+    const recorded = await recordVersePersonaHeartbeat({ subAccId: subAcc.id, state });
+    return res.json({ ok: true, recorded });
+  } catch (err) {
+    logger.warn({ err, context: "heartbeatVersePresence" }, "Persona heartbeat failed");
+    return res.status(503).json({ error: "Presence is unavailable right now" });
+  }
+}
+
 export async function markDmThreadRead(req, res) {
   try {
     const ctx = req.verseCtx;

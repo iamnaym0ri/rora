@@ -127,3 +127,22 @@ describe("doorbells", () => {
     expect(drainer).toMatch(/emitLookIntoThreadChanged\(\{ threadId \}\)[\s\S]*source: sources\.LOOK_INTO/);
   });
 });
+
+describe("Look Into stays indistinguishable (owner: no origin marker)", () => {
+  test("a Look Into send writes the activity row and thread preview exactly as a Verse send does (source)", () => {
+    const li = fs.readFileSync(new URL("../roraArch/services/lookIntoService.js", import.meta.url), "utf8");
+    const vs = fs.readFileSync(new URL("../verseArch/verseService.js", import.meta.url), "utf8");
+    const send = li.slice(li.indexOf("export async function sendLookIntoMessage"));
+    // Production (read-only, 13 Nov): Look Into rows had a name-only actor and a null intent; Verse rows the full actor
+    // and OPEN_DM_THREAD. Both now come from the same rule.
+    expect(send).toMatch(/const versePreview = messageText \? messageText\.trim\(\)\.slice\(0, 280\) : "\[media\]";/);
+    expect(send).toMatch(/const actor = verseDmActor\(sa\);/);
+    expect(send).toMatch(/intent: \{ type: "OPEN_DM_THREAD", payload: \{ threadId, label: actor\.name \|\| "DM" \} \},/);
+    expect(send).toMatch(/const preview = versePreview\.slice\(0, 120\);/);
+    const verseSend = vs.slice(vs.indexOf("export async function sendDmMessage"));
+    expect(verseSend).toMatch(/const preview = hasText \? trimmed\.slice\(0, 280\) : "\[media\]";/);
+    expect(verseSend).toMatch(/messagePreview: preview\.slice\(0, 120\),/);
+    expect(verseSend).toMatch(/intent: \{ type: "OPEN_DM_THREAD", payload: \{ threadId, label: actor\.name \|\| "DM" \} \},/);
+  });
+});
+

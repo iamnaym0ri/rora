@@ -212,6 +212,31 @@ export async function getPresenceBatch(userIds, requestingUserId = null) {
 }
 
 /**
+ * Release 2.2.18 (owner item 20): who among `userIds` the requester may not see as online: Main's own rule, as
+ * getPresenceBatch applies it (privacy.showOnlineStatus === false, a block either way, or a restriction of the
+ * requester), failing closed. The requester is never hidden from themselves. Used for Verse personas, whose owners'
+ * Main setting decides.
+ */
+export async function presenceHiddenUserIds(userIds, requestingUserId = null) {
+  const ids = [...new Set((userIds || []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))];
+  if (!ids.length) return new Set();
+  const [hidden, blocked, restrictors] = await Promise.all([
+    getHiddenUserIds(ids, requestingUserId),
+    requestingUserId
+      ? blockModel.getBidirectionalBlockedIds(requestingUserId).then((list) => ({ list, failed: false })).catch(() => ({ list: [], failed: true }))
+      : Promise.resolve({ list: [], failed: false }),
+    requestingUserId
+      ? blockModel.filterRestrictorsOf(requestingUserId, ids).then((list) => ({ list, failed: false })).catch(() => ({ list: [], failed: true }))
+      : Promise.resolve({ list: [], failed: false }),
+  ]);
+  for (const lookup of [blocked, restrictors]) {
+    const listed = lookup.failed ? ids : (lookup.list || []).map(Number);
+    for (const id of listed) if (id !== Number(requestingUserId)) hidden.add(id);
+  }
+  return hidden;
+}
+
+/**
  * Mark user as offline (on logout / session end).
  */
 export async function goOffline(userId) {
