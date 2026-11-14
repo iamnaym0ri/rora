@@ -1449,6 +1449,67 @@ function computeLatelyTasteEmb(recentEvents, featureByPostId, maxAgeDays = 10, h
   return { emb: Array.from(latelyEmb), totalWeight, eventsUsed };
 }
 
+/**
+ * Release 2.2.19 (owner item 4): "Lately" as the posts themselves read. Each event's post counts for its own top
+ * aesthetic (the embedding worker's label, the one the tracker shows on the post; else its nearest canonical) and that
+ * aesthetic gets the event's weight (its type's weight, decayed by the Lately half-life). Before, Lately classified the decayed MEAN embedding of
+ * the window, and the mean of many different posts lands nearest a broad aesthetic: on account 28 the mean said boho
+ * (14.7%, scene 12.4%, goth 11.4%) while the posts' own top aesthetics said goth (18.7%, scene 12.1%, boho 10.6%), so
+ * "Lately: <x>" sat over posts labelled with other aesthetics. Returns shares summing to 1 over aesthetics with a
+ * positive vote (a "hide" subtracts), the top three, and the events used. Pure.
+ */
+export function computeLatelyTopVote(recentEvents, featureByPostId, canonicals, maxAgeDays = 10, halfLifeHours = 30) {
+  const eventsCfg = TRACKER_CONFIG?.v2?.events || {};
+  const defaultWeight = Number(eventsCfg.default ?? 0.08) || 0.08;
+  const seeds = [];
+  for (const c of Array.isArray(canonicals) ? canonicals : []) {
+    const seed = parseVectorLiteral(c?.seed_emb);
+    if (Array.isArray(seed) && seed.length === 512) seeds.push({ slug: c.id || c.seed_key, v: l2Normalize(seed) });
+  }
+  const empty = { tasteVec: {}, top3: [], eventsUsed: 0 };
+  const topByPost = new Map();
+  const topOf = (postId) => {
+    if (topByPost.has(postId)) return topByPost.get(postId);
+    const feat = featureByPostId?.get(postId);
+    // The label the tracker shows on the post (the embedding worker's classification) when it has one.
+    const labelled = String(feat?.top_aesthetic || "").trim();
+    if (labelled) { const known = { slug: labelled, sim: Number(feat?.top_aesthetic_sim) || null }; topByPost.set(postId, known); return known; }
+    const emb = parseVectorLiteral(feat?.img_emb) || parseVectorLiteral(feat?.txt_emb);
+    let best = null;
+    if (seeds.length && Array.isArray(emb) && emb.length === 512) {
+      const v = l2Normalize(emb);
+      for (const seed of seeds) { const sim = dot(v, seed.v); if (!best || sim > best.sim) best = { slug: seed.slug, sim }; }
+    }
+    topByPost.set(postId, best);
+    return best;
+  };
+  const now = Date.now();
+  const votes = new Map();
+  let eventsUsed = 0;
+  for (const evt of recentEvents || []) {
+    const createdAt = evt?.created_at || evt?.createdAt;
+    const atMs = createdAt ? Date.parse(String(createdAt)) : now;
+    if (!Number.isFinite(atMs)) continue;
+    const ageHours = Math.max(0, (now - atMs) / 3600000);
+    if (ageHours / 24 > maxAgeDays) continue;
+    const top = topOf(String(evt?.post_id || ""));
+    if (!top?.slug) continue;
+    const rawWeight = Number(eventsCfg[evt?.event_type] ?? defaultWeight);
+    const weight = (Number.isFinite(rawWeight) ? rawWeight : defaultWeight) * Math.exp(-ageHours * Math.LN2 / halfLifeHours);
+    votes.set(top.slug, (votes.get(top.slug) || 0) + weight);
+    eventsUsed += 1;
+  }
+  const positive = [...votes].filter(([, w]) => w > 0);
+  const total = positive.reduce((acc, [, w]) => acc + w, 0);
+  if (!(total > 0)) return { ...empty, eventsUsed };
+  const ranked = positive.map(([slug, w]) => ({ slug, share: w / total })).sort((a, b) => b.share - a.share);
+  return {
+    tasteVec: Object.fromEntries(ranked.map(({ slug, share }) => [slug, Number(share.toFixed(6))])),
+    top3: ranked.slice(0, 3).map(({ slug, share }) => ({ slug, sim: Number(share.toFixed(4)) })),
+    eventsUsed,
+  };
+}
+
 //CLIP helpers
 function getAestheticPrompt(aestheticId) {
   const a = (_aesthetics || []).find((x) => x.id === aestheticId);
@@ -3161,7 +3222,17 @@ async function computeAestheticTrackerSnapshot({
       : [];
     const featureByPostId = new Map((eventFeatures || []).map((f) => [String(f.post_id), f]));
 
-    const tasteTracking = getAtPath(trackerPrefs, "taste.tracking") !== false;
+    // Release 2.2.19 (U1): an account that may not learn (its Data & Learning switches off, a hidden account) has its
+    // tracker paused. The database's learning-write guard drops a tracker write for it without an error, and the
+    // refresh used to answer that as a 500 forever ("Tracker snapshot superseded but unavailable"), serving a months-old
+    // legacy copy as stale. Unreadable: the database remains the authority (the write is attempted and handled below).
+    let learningAllowed = true;
+    try {
+      learningAllowed = await verseModel.accountLearningAllowed({ userId: resolvedSubAcc.user_id ?? userId, verseType });
+    } catch (gateErr) {
+      trackerLog(traceId, "learning_gate_unreadable", { userId, verseType, err: safeErr(gateErr) });
+    }
+    const tasteTracking = learningAllowed && getAtPath(trackerPrefs, "taste.tracking") !== false;
     const tasteResetAt = getAtPath(trackerPrefs, "taste.resetAt") || null;
 
     // PHASE 5: pause/reset must gate EVERY lately path, not just the keyword
@@ -3274,11 +3345,14 @@ async function computeAestheticTrackerSnapshot({
     const shortHalfLife = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.lately?.recencyHalfLifeHours, 30));
     const latelyEmbResult = computeLatelyTasteEmb(gatedRecentEvents, featureByPostId, shortWindowDays, shortHalfLife);
 
+    // The mean embedding still measures how close lately sits to the core (coreLateSim below); the Lately IDENTITY
+    // is the posts' own top aesthetics, decayed (2.2.19 item 4, computeLatelyTopVote).
     const latelyEmbClassification = latelyEmbResult.eventsUsed > 0
       ? classifyEmbAgainstCanonicals(latelyEmbResult.emb, canonicals)
       : null;
-    const latelyTasteVecFromEmb = latelyEmbClassification
-      ? embClassificationToTasteVec(latelyEmbClassification)
+    const latelyVote = computeLatelyTopVote(gatedRecentEvents, featureByPostId, canonicals, shortWindowDays, shortHalfLife);
+    const latelyTasteVecFromEmb = latelyVote.eventsUsed > 0 && Object.keys(latelyVote.tasteVec).length
+      ? latelyVote.tasteVec
       : null;
 
     // Use embedding-derived taste vectors when available, fall back to keyword-based. 2.2.18a: the core has no
@@ -3346,7 +3420,7 @@ async function computeAestheticTrackerSnapshot({
       core_top3: coreEmbClassification?.top3 || snapshot?.layers?.core?.identity?.blend?.slice(0, 3) || [],
       core_confidence: snapshot?.layers?.core?.identity?.confidence ?? null,
       lately_primary: snapshot?.layers?.lately?.identity?.primaryAestheticId || null,
-      lately_top3: latelyEmbClassification?.top3 || snapshot?.layers?.lately?.identity?.blend?.slice(0, 3) || [],
+      lately_top3: (latelyVote.top3.length ? latelyVote.top3 : null) || latelyEmbClassification?.top3 || snapshot?.layers?.lately?.identity?.blend?.slice(0, 3) || [],
       lately_confidence: snapshot?.layers?.lately?.identity?.confidence ?? null,
       relationship: snapshot?.layers?.relationship?.state || null,
       core_lately_sim: coreLateSim,
@@ -3479,6 +3553,14 @@ async function computeAestheticTrackerSnapshot({
     // A refused write is a normal outcome under coalescing, not an error:
     // another refresh got there first, and its result is at least as fresh as
     // this one. Retrying would just race again.
+    //
+    // Release 2.2.19 (U1): nothing is written for an account that may not learn (the guard would drop it); the paused
+    // snapshot is served as computed, unpersisted, and the row (if any) stays as it was.
+    if (!learningAllowed) {
+      trackerLog(traceId, "snapshot_not_persisted_learning_off", { userId, subAccId: resolvedSubAcc.id, verseType });
+      if (Number.isSafeInteger(existingSnapshotRevision)) snapshot.revision = existingSnapshotRevision;
+      return { subAcc: resolvedSubAcc, snapshot: publicTrackerSnapshot(snapshot), source: "learning_off" };
+    }
     const written = await verseModel.writeTrackerSnapshot({
       subaccountId: resolvedSubAcc.id,
       verseType,
@@ -3496,7 +3578,18 @@ async function computeAestheticTrackerSnapshot({
       const winner = trackerSnapshotFromRow(await verseModel.readTrackerSnapshot({
         subaccountId: resolvedSubAcc.id, verseType,
       }));
-      if (!winner) throw new Error("Tracker snapshot superseded but unavailable");
+      if (!winner) {
+        // 2.2.19 (U1): a first write that left no row was dropped by the learning guard (learning turned off between
+        // the check above and the write): serve what was computed, as paused, rather than failing the refresh.
+        let allowedNow = true;
+        try { allowedNow = await verseModel.accountLearningAllowed({ userId: resolvedSubAcc.user_id ?? userId, verseType }); } catch { allowedNow = true; }
+        if (!allowedNow) {
+          snapshot.status = TRACKER_STATUS.PAUSED;
+          if (snapshot.widget) { snapshot.widget.headline = "Tracking paused"; snapshot.widget.mayDisplayIdentity = false; }
+          return { subAcc: resolvedSubAcc, snapshot: publicTrackerSnapshot(snapshot), source: "learning_off" };
+        }
+        throw new Error("Tracker snapshot superseded but unavailable");
+      }
       return { subAcc: resolvedSubAcc, snapshot: winner, source: "superseded" };
     }
     // Revision is row authority and is attached only after a successful write.
@@ -3506,7 +3599,10 @@ async function computeAestheticTrackerSnapshot({
     // Release 2.2.17 (owner item 14): one Aesthetic-inbox item for a real tracker change, at most one per committed
     // revision (this point is reached once per successful compare-and-swap write). Never fatal, never on a
     // superseded or paused snapshot; in-app only.
-    if (!trackingControls.paused && !definitionChange) {
+    // 2.2.19: nor on the first compute under a new engine definition (r5 reads Lately from the posts' own top
+    // aesthetics): a different reading is not a change in the person's taste.
+    const engineRevisionChange = !!existingSnapshot?.engineRevision && existingSnapshot.engineRevision !== TRACKER_ENGINE_REVISION;
+    if (!trackingControls.paused && !definitionChange && !engineRevisionChange) {
       await sendTrackerUpdateNotice({
         model: verseModel, subAccId: resolvedSubAcc.id, verseType, previous: existingSnapshot, next: snapshot,
         engineWidget, revision: snapshot.revision, now: Date.parse(nowIso) || Date.now(),
@@ -3568,10 +3664,13 @@ async function ensureTrackerSnapshot({
   if (!subAcc) return { subAcc: null, snapshot: null, source: "missing_subaccount", stale: false };
 
   let cached;
+  let cachedFromRow = false;
   try {
-    cached = trackerSnapshotFromRow(await verseModel.readTrackerSnapshot({
+    const fromRow = trackerSnapshotFromRow(await verseModel.readTrackerSnapshot({
       subaccountId: subAcc.id, verseType,
-    })) || getTrackerFromAccSettings(subAcc.acc_settings || {});
+    }));
+    cachedFromRow = !!fromRow;
+    cached = fromRow || getTrackerFromAccSettings(subAcc.acc_settings || {});
   } catch (err) {
     trackerLog(traceId, "snapshot_read_failed", { userId, verseType, err: safeErr(err) });
     return {
@@ -3626,14 +3725,24 @@ async function ensureTrackerSnapshot({
     }
   }
 
-  if (forceRefresh || !cached) {
+  // Release 2.2.19 (U1): a persona with only the legacy acc_settings copy (no verse_tracker_snapshots row) recomputes
+  // now, into the table (or paused, unpersisted, when it may not learn), instead of serving that frozen copy as stale
+  // on every open while a background refresh never lands.
+  const legacyOnly = !!cached && !cachedFromRow;
+  // ...and a stale row of an account that may no longer learn is answered with its paused snapshot now: a background
+  // refresh would never replace it (nothing is written), so the app would say "couldn't refresh" on every open.
+  let learningOffStale = false;
+  if (!forceRefresh && cached && !legacyOnly && isTrackerSnapshotStale(cached)) {
+    try { learningOffStale = !(await verseModel.accountLearningAllowed({ userId, verseType })); } catch { learningOffStale = false; }
+  }
+  if (forceRefresh || !cached || legacyOnly || learningOffStale) {
     try {
       const fresh = await refreshAestheticTrackerSnapshot({
         userId,
         subAcc,
         verseType,
         traceId,
-        reason: forceRefresh ? "force_refresh" : "cache_miss",
+        reason: forceRefresh ? "force_refresh" : legacyOnly ? "legacy_copy" : learningOffStale ? "learning_off" : "cache_miss",
         force: true,
         timezone,
       });
@@ -3911,18 +4020,54 @@ function buildCoreInsightCards({ snapshot, coreIdentity, relationship, corePosts
   return cards.slice(0, Math.max(2, toFinite(TRACKER_CONFIG?.v2?.details?.insightCards, 5)));
 }
 
-function buildLatelyInsight({ latelyIdentity, relationship, latelyPosts = [] }) {
+/**
+ * Release 2.2.19 (owner item 4): Lately's posts are chosen the way the core's images are. Posts of the lately
+ * aesthetic come first (in rank order), then posts of its blend, and the ranked rest only tops up when there are too
+ * few. Before, they were simply the top lately recommendations, unfiltered, so "Lately: Scene Queen" sat over posts
+ * labelled with other aesthetics. `items` are rankTrackerPostsForLayer items (mode "lately"). Pure.
+ */
+export function selectLatelyRecentPosts(items, latelyIdentity, limit = 4) {
+  const max = Math.max(1, Number(limit) || 4);
+  const key = (value) => normalizeAestheticKey(value || null);
+  const primary = new Set([key(latelyIdentity?.primaryAestheticId), key(latelyIdentity?.label)].filter(Boolean));
+  const blend = new Set((Array.isArray(latelyIdentity?.blend) ? latelyIdentity.blend : []).slice(0, 3)
+    .flatMap((b) => [key(b?.id), key(b?.label)]).filter((k) => k && !primary.has(k)));
+  const tierOf = (item) => {
+    const id = key(item?.topAestheticId);
+    const label = key(item?.topAestheticId ? resolveAestheticLabel(item.topAestheticId) : null);
+    if ((id && primary.has(id)) || (label && primary.has(label))) return 0;
+    if ((id && blend.has(id)) || (label && blend.has(label))) return 1;
+    return 2;
+  };
+  return (Array.isArray(items) ? items : [])
+    .map((item, index) => ({ item, index, tier: tierOf(item) }))
+    .sort((a, b) => a.tier - b.tier || a.index - b.index)
+    .slice(0, max)
+    .map(({ item }) => item);
+}
+
+// 2.2.19 (owner item 4): the sentence names an aesthetic only when a shown post has it.
+export function buildLatelyInsight({ latelyIdentity, relationship, latelyPosts = [] }) {
   if (!latelyIdentity?.label) {
     return "Your recent vibe is still forming. A few more interactions will sharpen it.";
   }
 
+  const shown = new Set((latelyPosts || [])
+    .flatMap((p) => [normalizeAestheticKey(p?.topAestheticId || null), normalizeAestheticKey(p?.topAestheticLabel || null)])
+    .filter(Boolean));
+  const showsLately = shown.has(normalizeAestheticKey(latelyIdentity.primaryAestheticId || null))
+    || shown.has(normalizeAestheticKey(latelyIdentity.label || null));
   const topPost = (latelyPosts || [])[0] || null;
   const relState = relationship?.state || "forming";
-  if (relState === "aligned") {
+  if (relState === "aligned" && showsLately) {
     return `Lately you are reinforcing your core through ${latelyIdentity.label}.`;
   }
-  if (relationship?.driftTargetLabel) {
+  const driftKey = normalizeAestheticKey(relationship?.driftTargetLabel || null);
+  if (relationship?.driftTargetLabel && driftKey && shown.has(driftKey)) {
     return `Your short-term behavior is drifting toward ${relationship.driftTargetLabel}.`;
+  }
+  if (!showsLately) {
+    return "These are the posts closest to what you've been into lately.";
   }
   if (topPost?.caption) {
     return `Recent interactions suggest a ${latelyIdentity.label} mood, led by what you engaged with most recently.`;
@@ -4788,8 +4933,11 @@ async function buildTrackerDetails({
       limit: Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.representativeImages, 3)),
     });
 
-    const latelyRecentPosts = out.sections.recommendations.lately.posts
-      .slice(0, Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.latelyRecentPosts, 4)));
+    const latelyRecentPosts = selectLatelyRecentPosts(
+      latelyPostBundle.items,
+      latelyIdentity,
+      Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.latelyRecentPosts, 4)),
+    ).map(toPostDto);
 
     // Enrich yourAesthetic with data from recommendations (only reached when core is ready)
     out.sections.yourAesthetic.core.representativeImages = coreRepresentativeImages;
@@ -12904,8 +13052,8 @@ export async function logFeedEvent(req, res) {
       }).catch(() => {});
     }
 
-    // PS-SAFE-API-014 (16-7): the event is kept; a 16-17 account's taste is
-    // not learned from it unless a linked parent allowed learning.
+    // PS-SAFE-API-014 (16-7), 2.2.19: the event is kept; its taste is learned at
+    // every age unless a linked parent turned learning off for a teen.
     if (!(await minorModeOrDefault(userId)).tasteLearning) {
       return res.json({ ok: true, traceId, tasteUpdated: false });
     }
@@ -13389,8 +13537,9 @@ async function applyTasteSignalFromPostInteraction({
   if (!userId || !verseType || !eventType || !Number.isFinite(pid) || pid <= 0) {
     return { ok: false, reason: "invalid_input" };
   }
-  // PS-SAFE-API-014 (16-7): no taste learning for a 16-17 account unless a linked parent allowed it.
-  if (!(await minorModeOrDefault(userId)).tasteLearning) return { ok: false, reason: "learning_off_minor_mode" };
+  // PS-SAFE-API-014 (16-7), 2.2.19: taste learning at every age unless a linked parent turned it off (or the rules
+  // cannot be read); the account's own switches are enforced by the database's learning guard.
+  if (!(await minorModeOrDefault(userId)).tasteLearning) return { ok: false, reason: "learning_off_by_parent_or_unreadable" };
 
   const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
   if (!subAcc?.id) return { ok: false, reason: "subacc_missing" };
@@ -14399,9 +14548,9 @@ export async function submitSearch(req, res) {
       }
     }
 
-    // 4) Taste vec update (keyword vec). PS-SAFE-API-014 (16-7): not for a
-    // 16-17 account unless a linked parent allowed learning (here and the
-    // CLIP blend in step 5).
+    // 4) Taste vec update (keyword vec). PS-SAFE-API-014 (16-7), 2.2.19: at
+    // every age unless a linked parent turned learning off for a teen (here
+    // and the CLIP blend in step 5).
     const learnTaste = (await minorModeOrDefault(userId)).tasteLearning;
     const profile = learnTaste ? await verseModel.getFeedUserProfile(subAcc.id, verseType) : null;
     const alpha = eventAlpha("search_submit", 1);
@@ -19380,7 +19529,10 @@ async function enrichOwnedRowsWithManifestSurface(rows) {
           default_surface: runtime?.defaultSurface || null,
           archetype:       runtime?.archetype || null,
           recipe_key:      row?.compiled_payload?.manifest?.recipe?.key || null,
-          author_description: String(row?.builder_config?.authorDescription || "").trim() || null,
+          // Release 2.2.19 (owner item 19): the note from the Verse's authoritative surface. A recipe-assembled
+          // (canonical) Verse keeps its edits in compiled_payload, so the frozen builder_config made the saved note
+          // look unsaved here.
+          author_description: String(effectiveBuilderSurface(row).authorDescription || "").trim() || null,
         });
       }
     }

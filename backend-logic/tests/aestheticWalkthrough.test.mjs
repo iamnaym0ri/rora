@@ -123,10 +123,15 @@ test('forced GET keeps the last persisted snapshot and labels it stale when refr
   const res = await call('getAestheticTracker', { query: { forceRefresh: '1' } });
   expect(res.body.stale).toBe(true); expect(res.body.tracker.snapshot).toMatchObject({ marker: 'persisted', revision: 5 });
 });
-test('legacy snapshot is still readable if no dedicated row exists', async () => {
+// Release 2.2.19 (U1): restated. A persona with only the legacy copy no longer serves it as stale while a background
+// refresh may never land: it recomputes at once into the dedicated table (the legacy copy stays readable as the
+// bootstrap source the compute starts from).
+test('a persona with only the legacy snapshot recomputes into the dedicated table on read', async () => {
   const res = await call('getAestheticTracker');
-  expect(res.body.tracker.snapshot.marker).toBe('legacy');
-  expect(h.calls.filter(([k]) => k === 'write')).toHaveLength(0);
+  expect(res.statusCode).toBe(200);
+  expect(res.body.stale).toBe(false);
+  expect(res.body.tracker.snapshot.marker).toBeUndefined();
+  expect(h.calls.filter(([k]) => k === 'write')).toHaveLength(1);
 });
 test.each(['getAestheticTracker', 'refreshAestheticTracker', 'createVerseRoomHandler', 'addAestheticChatroom', 'setAestheticChatrooms'])('%s requires authentication without mutations', async name => {
   expect((await call(name, { user: null })).statusCode).toBe(401);

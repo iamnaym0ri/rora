@@ -1586,6 +1586,17 @@ export async function readTrackerSnapshot({ subaccountId, verseType }) {
 }
 
 /**
+ * Release 2.2.19 (U1): whether the account may learn at all (the database's own answer, account_learning_allowed, the
+ * function its learning-write guard applies to verse_tracker_snapshots). When it may not, the guard drops a tracker
+ * write without an error, so the tracker must know before it writes. Throws on a read error.
+ */
+export async function accountLearningAllowed({ userId, verseType = null }) {
+  const { data, error } = await supabase.rpc("account_learning_allowed", { p_user_id: Number(userId), p_verse_type: verseType });
+  if (error) throw error;
+  return data === true;
+}
+
+/**
  * Write a snapshot under compare-and-swap.
  *
  * `expectedRevision` is the revision the caller READ. Pass null for a first

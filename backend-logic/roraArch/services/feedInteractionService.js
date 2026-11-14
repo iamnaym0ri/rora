@@ -38,6 +38,8 @@ import * as messageSignalModel from "../models/messageSignalModel.js";
 import { moderateMainDm, moderateComment, filterComments } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
+import { TRACKER_SHARE_MESSAGE, trackerCardSnapshot, trackerShareLegacyFields } from "../../verseArch/shared/trackerShareCard.js";
+import { servedTrackerSnapshot } from "../../verseArch/services/trackerShareSnapshot.js";
 import {
   getAccessibleVerseForShare,
   recordShare as recordProfileVerseShare,
@@ -593,18 +595,22 @@ export async function shareContent(req, res) {
         return reject(404, { error: "Verse not found" });
       }
     } else if (normalizedContentType === "tracker") {
-      // Tracker share — the contentId is the verse seat (subaccount) id. Pull
-      // the cached snapshot headline so the DM embed can render a real
-      // tracker card instead of a bare "shared something" line.
+      // Tracker share — the contentId is the verse seat (subaccount) id.
+      // Release 2.2.19 (owner item 8): a person shares only their own
+      // persona's tracker, and the card reads the snapshot the tracker serves
+      // (verse_tracker_snapshots), not the frozen acc_settings copy.
       if (Number.isFinite(numericContentId) && numericContentId > 0) {
         const { data, error: trackerErr } = await supabase
           .from("verse_sub_accounts")
-          .select("id, versetype, profiledata, acc_settings")
+          .select("id, user_id, versetype, profiledata, acc_settings, deactivated_at")
           .eq("id", numericContentId)
           .maybeSingle();
 
         if (trackerErr) throw trackerErr;
         trackerData = data;
+      }
+      if (!trackerData || Number(trackerData.user_id) !== Number(userId) || trackerData.deactivated_at) {
+        return reject(404, { error: "Tracker not found", code: "share_tracker_unavailable" });
       }
     } else if (normalizedContentType === "board") {
       // Board share — load board details from verse_boards
@@ -722,13 +728,10 @@ export async function shareContent(req, res) {
     }
 
     const trackerSnapshot = trackerData
-      ? (trackerData.acc_settings?.aesthetic_tracker || trackerData.acc_settings?.aestheticTracker || null)
+      ? await servedTrackerSnapshot({ subaccountId: trackerData.id, verseType: trackerData.versetype, accSettings: trackerData.acc_settings })
       : null;
-    const trackerCoreIdentity = trackerSnapshot?.layers?.core?.identity || trackerSnapshot?.identity || null;
-    const trackerLabel = trackerCoreIdentity?.label
-      || trackerCoreIdentity?.primaryAestheticLabel
-      || trackerCoreIdentity?.primaryAestheticId
-      || null;
+    // The fields an installed 2.2.18 app reads, from the same snapshot as the card.
+    const trackerLegacy = trackerShareLegacyFields(trackerSnapshot);
     const sharedPostText = pickSharedPostText(postData, contentPreview);
     const sharedPostMedia = collectSharedPostMedia(postData?.media);
     const sourceManifest = sourceVerseData?.compiled_payload?.manifest || {};
@@ -799,13 +802,13 @@ export async function shareContent(req, res) {
           contentId: String(contentId),
           contentType: "tracker",
           verseType: trackerData?.versetype || navTarget?.verseType || null,
-          trackerLabel: trackerLabel,
-          trackerStatus: trackerSnapshot?.layers?.core?.signals?.evolutionStatus
-            || trackerSnapshot?.status
-            || "forming",
+          trackerLabel: trackerLegacy.trackerLabel,
+          trackerStatus: trackerLegacy.trackerStatus,
+          // 2.2.19: the card subset at send time; the app renders it through the tracker's own display.
+          trackerCard: trackerCardSnapshot(trackerSnapshot),
           ownerName: trackerData?.profiledata?.name || trackerData?.profiledata?.displayName || null,
           ownerPfp: trackerData?.profiledata?.pfp || null,
-          accent: trackerSnapshot?.theme?.accent || null,
+          accent: trackerLegacy.accent,
           navTarget: navTarget || null,
         }
       : normalizedContentType === "board"
@@ -864,7 +867,9 @@ export async function shareContent(req, res) {
       : normalizedContentType === "verse"
       ? contentPreview || `Shared ${sharedContentMeta.verseName} with you.`
       : normalizedContentType === "tracker"
-      ? contentPreview || (trackerLabel ? `Shared an aesthetic: ${trackerLabel}` : "Shared an aesthetic tracker with you.")
+      // 2.2.19 (owner item 7): always these words, whatever the preview says, so the DM list, the message island and
+      // push previews all say it.
+      ? TRACKER_SHARE_MESSAGE
       : normalizedContentType === "board"
       ? contentPreview || boardData?.name || "Shared a board with you."
       : contentPreview || sharedPostText || "Shared a post with you.";
@@ -960,7 +965,7 @@ export async function shareContent(req, res) {
           ...sharerIdentity,
           contentId: String(contentId),
           contentType,
-          contentPreview: contentPreview || null,
+          contentPreview: normalizedContentType === "tracker" ? TRACKER_SHARE_MESSAGE : (contentPreview || null),
           navTarget: canonicalNavTarget || navTarget || null,
         }) : null;
     shareEvent?.catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));

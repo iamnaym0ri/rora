@@ -9,6 +9,7 @@
  */
 
 import { supabase } from "../shared/db.js";
+import { servedTrackerSnapshot } from "../verseArch/services/trackerShareSnapshot.js";
 import {
   getEffectiveProfileVisibility,
   toProfileVisibilityField,
@@ -435,10 +436,10 @@ export async function getTrackerForShare(subaccountId) {
   if (subErr) throw subErr;
   if (!subAcc) return null;
 
-  // The cached snapshot lives under acc_settings.aesthetic_tracker (snake) with
-  // a legacy camelCase fallback — mirror the reader used everywhere else.
-  const acc = subAcc.acc_settings || {};
-  const snapshot = acc.aesthetic_tracker || acc.aestheticTracker || null;
+  // Release 2.2.19 (owner item 8): the snapshot the tracker serves
+  // (verse_tracker_snapshots, its public projection); the frozen
+  // acc_settings copy only for a persona without a row.
+  const snapshot = await servedTrackerSnapshot({ subaccountId: subAcc.id, verseType: subAcc.versetype, accSettings: subAcc.acc_settings });
 
   let user = null;
   if (subAcc.user_id) {

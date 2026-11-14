@@ -106,7 +106,8 @@ describe("wiring in verseService (read from source)", () => {
     expect(send).toBeGreaterThan(write);
     expect(superseded).toBeLessThan(write);
     // 2.2.18a: nor on the first compute on the long-term core (a change of definition, not of taste).
-    expect(src.slice(write, send)).toContain("if (!trackingControls.paused && !definitionChange)");
+    // 2.2.19: nor on the first compute under a new engine definition (r5 reads Lately from the posts' own labels).
+    expect(src.slice(write, send)).toContain("if (!trackingControls.paused && !definitionChange && !engineRevisionChange)");
     expect(src.slice(send, send + 400)).toContain("previous: existingSnapshot, next: snapshot");
   });
   test("the engine's widget event is kept for the notice before the service replaces the widget", () => {
