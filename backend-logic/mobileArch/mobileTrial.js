@@ -163,6 +163,12 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
         provider: proof.provider,
         providerUserId: proof.providerUserId,
         email: proof.email || null,
+        // Release 2.2.18 (owner item 7): the app's Discord "Import profile" writes the connector row here, by the app's
+        // own signed-in session, exactly as the web Connect with profile_import=1 does; a plain link keeps a minimal
+        // owner-only row. Any other provider: exactly as before.
+        ...(proof.provider === 'discord' && proof.connectorSnapshot && typeof proof.connectorSnapshot === 'object'
+          ? { connectorSnapshot: proof.connectorSnapshot, profileImport: result.profileImport === true }
+          : {}),
         trace: 'mobile-link',
       });
       const ok = linked.outcome === LINK_OUTCOMES.SUCCESS || linked.outcome === LINK_OUTCOMES.ALREADY_MINE;
@@ -355,7 +361,11 @@ export function captureMobileTrialCallback(req, res, next) {
         const encryptedLinkProof = encryptField({
           purpose: 'mobile-handoff',
           context: context.id,
-          plaintext: JSON.stringify({ provider: proof.provider, providerUserId: proof.providerUserId, email: proof.email || null }),
+          plaintext: JSON.stringify({
+            provider: proof.provider, providerUserId: proof.providerUserId, email: proof.email || null,
+            // 2.2.18 item 7: a Discord link's connector snapshot (connections only when the attempt asked for the import).
+            ...(proof.provider === 'discord' && proof.connectorSnapshot ? { connectorSnapshot: proof.connectorSnapshot } : {}),
+          }),
         });
         return finish({ outcome: OUTCOMES.LINK, encryptedLinkProof });
       }

@@ -802,7 +802,9 @@ check("basic Discord links keep basic scopes; explicit import selects the extra 
   // justified only by the explicit Import profile action.
   assert.ok(/login:\s*\{[^}]*discord:\s*\["identify",\s*"email"\]/s.test(controllerSrc));
   assert.ok(/connect:\s*\{[^}]*discord:\s*\["identify",\s*"email"\]/s.test(controllerSrc));
-  assert.ok(controllerSrc.includes("discordScopes(req.session?.oauthIntent?.profileImport === true)"));
+  // Release 2.2.18 (owner item 7): the app's Discord link that recorded the import asks for `connections` too
+  // (mobileDiscordImportRequested reads the attempt record, never the query string).
+  assert.ok(controllerSrc.includes("discordScopes(req.session?.oauthIntent?.profileImport === true || mobileDiscordImportRequested(req))"));
 });
 
 check("linking writes the connector without being able to fail the link", () => {

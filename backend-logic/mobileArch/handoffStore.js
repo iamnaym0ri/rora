@@ -95,7 +95,7 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
     if (!equal(record.state, state)) throw new HandoffError('mobile_attempt_invalid', 400, 'state');
   }
   return {
-    async create({ challenge, state, provider, sessionId, intent = INTENTS.LOGIN, eligibilityKey = null, linkUserId = null, version = 1 }) {
+    async create({ challenge, state, provider, sessionId, intent = INTENTS.LOGIN, eligibilityKey = null, linkUserId = null, version = 1, profileImport = false }) {
       if (!validToken(challenge) || !validToken(state) || !isHandoffProvider(provider) || !sessionId) throw new HandoffError();
       if (!INTENT_OUTCOMES[intent]) throw new HandoffError();
       // A signup attempt carries the app session's screened-birthday decision,
@@ -114,6 +114,9 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
         appSession: digest(sessionId),
         ...(intent === INTENTS.SIGNUP ? { eligibilityKey } : {}),
         ...(intent === INTENTS.LINK ? { linkUserId } : {}),
+        // Release 2.2.18 (owner item 7): Settings' Discord "Import profile" in the app (the web route's
+        // profile_import=1). Recorded only for a Discord link, and only as the literal true.
+        ...(intent === INTENTS.LINK && provider === 'discord' && profileImport === true ? { profileImport: true } : {}),
         // Release 2.2.15: an app that declares handoff version 2 understands the stop reasons and the link
         // confirmation outcome. Older apps (2.2.14 and before) get exactly what they got before.
         ...(Number(version) === 2 ? { appVersion: 2 } : {}),
@@ -133,6 +136,7 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
         eligibilityKey: record.eligibilityKey || null,
         linkUserId: record.linkUserId || null,
         appVersion: record.appVersion || 1,
+        profileImport: record.profileImport === true,
       };
     },
     async complete(context, payload) {
@@ -199,7 +203,8 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
         return { outcome, userId: record.userId, encryptedSessionId: record.encryptedSessionId };
       }
       if (outcome === OUTCOMES.LINK) {
-        return { outcome, provider: record.provider, encryptedLinkProof: record.encryptedLinkProof, linkUserId: record.linkUserId || null };
+        return { outcome, provider: record.provider, encryptedLinkProof: record.encryptedLinkProof, linkUserId: record.linkUserId || null,
+          profileImport: record.profileImport === true };
       }
       return { outcome, provider: record.provider, encryptedSignupToken: record.encryptedSignupToken, eligibilityKey: record.eligibilityKey || null };
     },

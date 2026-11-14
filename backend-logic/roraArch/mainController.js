@@ -10,7 +10,7 @@ import { authorizeMainMessageUpload, stageMainMessageAttachment, getMainMessageA
 import { getOperationResult, cancelOperationRequest } from "./reliability/operationService.js";
 import { pendingProfileView, profileSlotState } from "./services/profileMediaAdmission.js";
 import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
-import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
+import {discordScopes,mayShowDiscordImport,mobileDiscordImportRequested} from "./contracts/discordImport.js";
 import { googleSignInScopes } from "./contracts/providerSignup.js";
 import { assertProviderSignupStart, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import { COUNTRY_NOT_AVAILABLE, countryGateDecision } from "./contracts/signupRegions.js";
@@ -470,7 +470,8 @@ function beginOAuth(provider, strategy, options = {}, forcedIntent = "") {
     return passport.authenticate(strategy, {
       session: false,
       ...options,
-      ...(provider === "discord" ? {scope: discordScopes(req.session?.oauthIntent?.profileImport === true)} : {}),
+      // 2.2.18 item 7: the app's Discord link that asked for the profile import needs `connections` too.
+      ...(provider === "discord" ? {scope: discordScopes(req.session?.oauthIntent?.profileImport === true || mobileDiscordImportRequested(req))} : {}),
       // Release 2.2.16: the Google birthday scope only while RORA_GOOGLE_BIRTHDAY_ENABLED is "true" (providerSignup.js).
       ...(provider === "google" && Array.isArray(options.scope) ? { scope: googleSignInScopes(options.scope, {
         intent: normalizeOAuthIntent(req.session?.oauthIntent?.intent), appLink: req.session?.mobileTrialOAuth?.intent === "link" }) } : {}),
@@ -2041,7 +2042,8 @@ router.post("/presence/batch", requireAuth, validate(presenceBatchSchema), async
 
 router.get("/connectors", requireAuth, async (req, res) => {
   try {
-    const data = await connectors.getUserConnectors(req.session.user.id);
+    // 2.2.18 item 7: a Discord account linked without an import shows on the owner's own card ("only me").
+    const data = await connectors.withPlainDiscordLink(req.session.user.id, await connectors.getUserConnectors(req.session.user.id));
     // `cards` is the rendered shape the profile connector card consumes, built
     // here so the self view and the viewer view (in /profile/:username/activity)
     // cannot drift apart. `unlockedTileKeys` is what a linked Discord's verified
@@ -2615,7 +2617,10 @@ router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
       // What a connector reports you doing — Spotify listening history — is
       // behaviour, and keeps its own self-by-default key.
       visible("linked_accounts_visibility")
-        ? connectors.getUserConnectors(profileUserId).catch(() => [])
+        ? connectors.getUserConnectors(profileUserId)
+            // 2.2.18 item 7: the owner's own view also shows a plain-linked Discord; nobody else does (audience "self").
+            .then((rows) => (viewerRelation === "self" ? connectors.withPlainDiscordLink(profileUserId, rows) : rows))
+            .catch(() => [])
         : Promise.resolve([]),
     ]);
 

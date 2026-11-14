@@ -255,6 +255,82 @@ export async function linkDiscordConnector(userId, snapshot) {
   });
 }
 
+/**
+ * Release 2.2.18 (owner item 7): a Discord account linked WITHOUT the profile import still shows on the owner's own
+ * connector. A minimal row (the identity Discord gave on the link round trip, no connections), written only when the
+ * account has no Discord connector row at all (in any status: one the owner removed stays removed), with audience
+ * "self", so nobody else sees anything new until the owner changes it. Returns true when it wrote the row.
+ */
+export async function ensureDiscordLinkConnector(userId, snapshot) {
+  if (!snapshot || !snapshot.externalId) return false;
+  const existing = await supabase.from("user_connectors").select("id").eq("user_id", userId)
+    .eq("connector_type", CONNECTOR_TYPES.SOCIAL).eq("connector_key", "discord").maybeSingle();
+  if (existing.error) throw existing.error;
+  if (existing.data) return false;
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("user_connectors").insert({
+    user_id: userId,
+    connector_type: CONNECTOR_TYPES.SOCIAL,
+    connector_key: "discord",
+    display_name: "Discord",
+    external_username: snapshot.username || snapshot.displayName || null,
+    linked_at: now,
+    status: "linked",
+    metadata: { importAudience: "self", linkedOnly: true, identity: discordIdentity(snapshot), connections: [], syncedAt: now },
+  });
+  if (error) {
+    if (String(error.code) === "23505") return false;
+    throw error;
+  }
+  return true;
+}
+
+function discordSnowflakeDate(snowflake) {
+  try {
+    const id = BigInt(String(snowflake || "").trim());
+    return id > 0n ? new Date(Number((id >> 22n) + 1420070400000n)).toISOString() : null;
+  } catch { return null; }
+}
+
+/**
+ * Release 2.2.18 (owner item 7): the owner's OWN connector rows, plus a card for a Discord account linked before
+ * 2.2.18 without the import (it has no row; production had 7 such links and no Discord connector row at all). Not
+ * stored: built from the sign-in identity (the Discord id gives "Member since"; no name was ever kept), audience
+ * "self", marked `linkedOnly`. Nothing is added when any Discord connector row exists (one the owner removed stays
+ * removed) or when the account has no Discord identity. Only the owner's reads call this.
+ */
+export async function withPlainDiscordLink(userId, rows = []) {
+  const list = Array.isArray(rows) ? rows : [];
+  if (list.some((row) => String(row?.connector_key || "").toLowerCase() === "discord")) return list;
+  try {
+    const anyRow = await supabase.from("user_connectors").select("id").eq("user_id", userId).eq("connector_key", "discord").limit(1);
+    if (anyRow.error || (anyRow.data || []).length) return list;
+    const identity = await supabase.from("oauth_identities").select("provider_user_id, created_at").eq("user_id", userId).eq("provider", "discord").maybeSingle();
+    if (identity.error || !identity.data?.provider_user_id) return list;
+    return [...list, {
+      id: null,
+      user_id: userId,
+      connector_type: CONNECTOR_TYPES.SOCIAL,
+      connector_key: "discord",
+      display_name: "Discord",
+      external_username: null,
+      linked_at: identity.data.created_at || null,
+      last_sync_at: null,
+      status: "linked",
+      metadata: {
+        importAudience: "self",
+        linkedOnly: true,
+        identity: { externalId: String(identity.data.provider_user_id), username: null, displayName: null, avatarHash: null,
+          accountCreatedAt: discordSnowflakeDate(identity.data.provider_user_id) },
+        connections: [],
+      },
+    }];
+  } catch (error) {
+    logger.warn({ err: error, context: "withPlainDiscordLink" }, "Plain Discord link card unavailable");
+    return list;
+  }
+}
+
 // CS-1 (PS-SAFE-API-906): the identity a Discord connector stores. Discord's avatar is kept as its hash only,
 // never as a cdn.discordapp.com URL, so Rora never shows an external image it hasn't scanned. An imported
 // image (`avatarMedia`, written only by the media-safety release of an admitted import) is kept while it is

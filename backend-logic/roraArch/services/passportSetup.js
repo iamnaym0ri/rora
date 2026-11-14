@@ -1,4 +1,4 @@
-import {discordImportRequested,mayReadDiscordConnections} from "../contracts/discordImport.js";
+import {discordImportRequested,discordLinkRequested,mayReadDiscordConnections} from "../contracts/discordImport.js";
 /**
  * Passport Setup — Google + Discord + Apple OAuth strategies.
  *
@@ -184,7 +184,9 @@ if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
           // produce. The connector snapshot rides alongside it and is read only
           // by the account-linking and re-sync paths.
           const normalized = extractDiscordProfile(profile);
-          const snapshot = discordImportRequested(req) ? buildDiscordConnectorSnapshot({
+          // 2.2.18 item 7: a link round trip keeps the profile (identity only unless the import was asked for), so
+          // the owner's own connector can show a plain link; a sign-in builds none, as before.
+          const snapshot = discordImportRequested(req) || discordLinkRequested(req) ? buildDiscordConnectorSnapshot({
             ...profile,
             connections: connections || [],
           }) : null;

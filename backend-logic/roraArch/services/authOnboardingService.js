@@ -38,7 +38,7 @@ import {
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
-import { linkDiscordConnector, refreshDiscordConnectorOnSignIn } from "../contracts/connectorContract.js";
+import { ensureDiscordLinkConnector, linkDiscordConnector, refreshDiscordConnectorOnSignIn } from "../contracts/connectorContract.js";
 import { describeProviders, isValidProvider } from "../contracts/oauthContracts.js";
 import { stageOAuthAccountLink } from "./oauthAccountLinkService.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
@@ -926,7 +926,12 @@ export async function handleOAuthCallback(req, res, profile) {
     // and never by the query string, so a crafted ?intent cannot turn a sign-in
     // into a silent link.
     if (req.mobileTrialContext?.intent === "link") {
-      req.mobileLinkProof = { provider, providerUserId, email: email || null };
+      req.mobileLinkProof = {
+        provider, providerUserId, email: email || null,
+        // 2.2.18 item 7: a Discord link carries its connector snapshot (identity, and the connections when the
+        // attempt recorded the profile import) to the app's redemption, sealed in the link proof.
+        ...(provider === "discord" && profile.connectorSnapshot ? { connectorSnapshot: profile.connectorSnapshot } : {}),
+      };
       setOAuthTripwireSnapshot(req, {
         trace,
         provider,
@@ -1536,7 +1541,18 @@ export async function linkProviderIdentity({
   // Non-fatal by design: the link itself is durable once written. A failed
   // connector write must not undo a successful link over a display concern.
   const importConnector = async () => {
-    if (!profileImport || !connectorSnapshot) return null;
+    if (!connectorSnapshot) return null;
+    // 2.2.18 item 7: a plain Discord link (no import) still gives the owner's own connector a card: a minimal row,
+    // written only when none exists, audience "self" (nobody else sees it until the owner changes it).
+    if (!profileImport) {
+      if (provider !== "discord") return null;
+      try {
+        return (await ensureDiscordLinkConnector(account, connectorSnapshot)) ? "linked" : null;
+      } catch (error) {
+        logger.warn({ code: error?.code, context: "authOnboarding.link.connectorPlain", trace }, "Provider linked; the plain connector row could not be written");
+        return null;
+      }
+    }
     try {
       await linkDiscordConnector(account, connectorSnapshot);
       return connectorSnapshot.connectionsFetched === false ? "partial" : "saved";
