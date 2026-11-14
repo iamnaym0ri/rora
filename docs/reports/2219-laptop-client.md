@@ -2,8 +2,12 @@
 
 **Scope:** the Aesthetic Verse items of the owner's 2.2.19 list (`rora-coordinator/sweep/owner-list-2219.md`, items 1–10), item 12 (a Verse shared in a DM, on Android), the cause of item 17 (pull to refresh), and what came up on the way. The iMac takes the Rora Main items (`brief-imac-2219-client.md`); the server takes the backend halves and the release (`brief-server-2219.md`).
 
-**Branch:** `laptop/2219-client` from `origin/main` `9ef9992c`. Commits `fd92bbe4`, `2f5f0f46`.
-**A16:** built from this branch as 2.2.19 (2219), installed in place (first install 1 Oct 2026 kept). APK SHA-256 `8E47E40A…9204C6` (first build; a rebuild follows the iMac merge).
+**Branch:** `laptop/2219-client` from `origin/main` `9ef9992c`. Commits `fd92bbe4`, `2f5f0f46`, `3da101c9` (this report), `d78d4c4e`.
+**A16:** built from this branch as 2.2.19 (2219), installed in place twice (first install 1 Oct 2026 kept):
+- from `fd92bbe4`: APK SHA-256 `8E47E40A…9204C6`;
+- from `d78d4c4e`: APK SHA-256 `91768AAD…8E6782`.
+
+A final build follows the iMac merge.
 
 ## Items
 
