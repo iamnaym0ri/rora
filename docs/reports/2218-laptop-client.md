@@ -69,3 +69,46 @@
   - the edge swipe closes someone's post view (over a carousel at its first picture) and leaves their profile and the list;
   - the Main DM's back button closes the chat to the list.
 - **Not checkable here without another account acting** (agents never follow or message): the island, the haptic tap and the Messages badge rising. They are pinned by tests and left for the owner's walk.
+
+## After the iMac's push (`imac/2218-client` = `a8f2b84c`)
+**Merge:** the iMac had already merged this branch (`49178d0b`), so this branch fast-forwarded to `a8f2b84c`. **This branch is now the one client head for the server:** both lanes are in it.
+
+**Delta review of the iMac's code:** items 3–10, 21–23 and the shared viewer's swipe-down. I found nothing blocking.
+- **Like store (item 21):** one request in flight; a change of mind sends only what is needed; it rolls back to the server's last answer; a lost answer is checked before anything is resent; a departed view's answer is never applied.
+- **Swipe-down (item 9):** a pinch, a cancel or a short pull all spring back. Its markers are cleared after every gesture.
+- **Default switch (item 10):** off is a `DELETE`. The action sheet already honours `closeOnSelect: false`.
+- **Imports and wiring checked:** `useLocation`, `X`, `closeOnSelect`.
+- **Legal:** the iMac's re-recorded bindings hold.
+
+**What the iMac left for this lane's files, now done:**
+
+| What | Change |
+|---|---|
+| Item 7, the app's Discord import | `platform/mobileOAuth.js`: `startMobileOAuth` takes a 4th `options`. Settings' Discord "Import profile" sends `profileImport: true` with `POST /rora/main/mobile-trial/attempt` (Discord link only). Today's server ignores it (`handoffStore.create` reads named fields only), so the plain link is made as before; the server half is in its brief. |
+| A shared post deleted after it was shared | `SharedFeedPost.jsx`: a `404 post_unavailable` now says "This post is no longer available." with no Try again (it could never succeed). Other failures keep Try again. |
+| Item 5, the warm-Enter feed glimpse | The post a Verse is entered on (Enter from Main's feed or Saved, or a DM's shared post) shows at once (`data-direction="arrive"`, no rise). The 320 ms rise from transparent let the feed show through. Later posts still rise. `AestheticPhonePostFocus.jsx` re-recorded (`f1dc4bf5` → `9a090d5e`). |
+| Dead CSS | The Aesthetic spinner's old Reduce Motion "slower spin" rule, made dead by the iMac's block, is removed. |
+| `tests/versePostCounts.test.mjs` (5 failures since 2.2.17, on main too) | These were old pins of the pre-2.2.17 like handling; no npm script or CI runs that folder. Two now follow 2.2.17's one-state-per-post rules (a newer read fills a write's missing total; a write's total outlives a remount), and the phone Post Focus left the source-harness list (its like is the shared store's, pinned in `src/platform/postCountsStore.test.mjs`). 33/33. |
+
+**Tests on the combined head:**
+- `npm run test:mobile`: 716 tests, 712 pass, 0 fail, 4 skipped (Windows).
+- `npm run test:account-state`: 434/434.
+- `npm run test:mobile-oauth`: 16/16.
+- The iMac's engagement and viewer tests (`verseEngagement*`, `postImageGestures`): 55/55.
+- `aestheticLane2218.test.mjs`: 18/18.
+- Lint clean on the changed files; legal integrity holds.
+
+**On the A16 (dev5, the combined head, in place, against the live 2.2.17a API):**
+- **Item 9:**
+  - a swipe down on the joined feed's full-screen picture closes it, with no pull markers left;
+  - a short slow pull springs back and the viewer stays open;
+  - Back closes it.
+- **Items 5, 6 and 7:**
+  - the Saved strip shows its counts and Enter;
+  - Share, ⋮ and the selected Saved tab are glass (no darkening);
+  - the timeline rows have side padding.
+- **Item 5 Enter, recorded and checked frame by frame (15 fps):** profile → a black "Loading…" post layer → the post. No feed frame appears. The post layer reports `data-direction="arrive"`, no animation, opacity 1.
+  - Back from the post lands on the Verse's feed: the owner's 6 Nov rule is that Back never leaves a Verse.
+  - Exit Verse returns to the profile with Saved selected.
+- **Item 10:** the Overview sheet shows "Default Verse" with the pink inset switch, on. It was viewed only, never tapped.
+- **The phone was left as found:** on Main Messages, lock released. Nothing was sent, liked, saved or followed.
