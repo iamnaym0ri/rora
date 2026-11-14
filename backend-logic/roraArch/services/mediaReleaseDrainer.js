@@ -217,11 +217,18 @@ async function releaseGroupAvatar(row, { deps, once }) {
   return { delivered: true };
 }
 
+// Release 2.2.18a (migration 54): the Discord picture is installed on the connector row by the database; the card
+// reads it on its next load, and nothing is announced (no doorbell, no friend activity).
+async function releaseConnectorAvatar() {
+  return { delivered: true };
+}
+
 const handlers = new Map([
   ["main_dm_message", releaseMainDmMessage],
   ["verse_dm_message", releaseVerseDmMessage],
   ["user_profile", releaseUserProfileSlot],
   ["main_group_avatar", releaseGroupAvatar],
+  ["connector_avatar", releaseConnectorAvatar],
 ]);
 
 /**

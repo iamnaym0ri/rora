@@ -8,7 +8,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
-import { classifyMediaValue } from "../../mediaArch/mediaProjection.js";
+import { classifyMediaValue, projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { MEDIA_CLASS } from "../../mediaArch/mediaContract.js";
 
 // --- Connector Types ---
@@ -297,7 +297,8 @@ function discordSnowflakeDate(snowflake) {
  * 2.2.18 without the import (it has no row; production had 7 such links and no Discord connector row at all). Not
  * stored: built from the sign-in identity (the Discord id gives "Member since"; no name was ever kept), audience
  * "self", marked `linkedOnly`. Nothing is added when any Discord connector row exists (one the owner removed stays
- * removed) or when the account has no Discord identity. Only the owner's reads call this.
+ * removed) or when the account has no Discord identity. 2.2.18a (owner): the owner's reads call this, and so do
+ * other people's reads, which are already gated by the person's Linked accounts setting.
  */
 export async function withPlainDiscordLink(userId, rows = []) {
   const list = Array.isArray(rows) ? rows : [];
@@ -359,7 +360,8 @@ function importedAvatarUrl(identity) {
   if (!url || !identity.avatarHash || media.avatarHash !== identity.avatarHash) return null;
   if (/^\/media\/owned\/[0-9a-f-]{36}$/.test(url)) return url;
   const kind = classifyMediaValue(url).class;
-  return kind === MEDIA_CLASS.RORA_MEDIA_REFERENCE || kind === MEDIA_CLASS.RORA_STORAGE ? url : null;
+  // 2.2.18a: the import stores the canonical storage reference (as every slot does); the card carries its gateway URL.
+  return kind === MEDIA_CLASS.RORA_MEDIA_REFERENCE || kind === MEDIA_CLASS.RORA_STORAGE ? projectMediaUrl(url) : null;
 }
 
 /**

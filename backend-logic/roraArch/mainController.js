@@ -2618,8 +2618,9 @@ router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
       // behaviour, and keeps its own self-by-default key.
       visible("linked_accounts_visibility")
         ? connectors.getUserConnectors(profileUserId)
-            // 2.2.18 item 7: the owner's own view also shows a plain-linked Discord; nobody else does (audience "self").
-            .then((rows) => (viewerRelation === "self" ? connectors.withPlainDiscordLink(profileUserId, rows) : rows))
+            // 2.2.18 item 7 / 2.2.18a (owner): a plain-linked Discord shows as connected, to whoever the person's
+            // Linked accounts setting lets see linked accounts (this whole read is gated by it).
+            .then((rows) => connectors.withPlainDiscordLink(profileUserId, rows))
             .catch(() => [])
         : Promise.resolve([]),
     ]);

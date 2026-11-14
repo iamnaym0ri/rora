@@ -295,16 +295,16 @@ describe("the app's Discord Import profile", () => {
 });
 
 describe("a Discord linked before 2.2.18 (no connector row)", () => {
-  test("the owner's read shows it, from the sign-in identity, audience self; a viewer filter hides it", async () => {
+  test("the owner's read shows it, from the sign-in identity; others see it only as the Linked accounts setting allows", async () => {
     mem.store = createMemoryTables({ user_connectors: [], oauth_identities: [{ id: 9, user_id: USER.id, provider: "discord", provider_user_id: "175928847299117063", created_at: "2026-09-01T00:00:00Z" }] });
     const rows = await connectors.withPlainDiscordLink(USER.id, []);
     expect(rows).toHaveLength(1);
     const card = connectors.buildConnectorCardView(rows[0]);
     expect(card).toMatchObject({ connectorKey: "discord", identity: { avatar: null, accountCreatedAt: "2016-04-30T11:18:25.796Z" }, connections: [] });
     const { mayShowDiscordImport } = await import("../roraArch/contracts/discordImport.js");
+    // 2.2.18a: no Discord-only gate; the caller's linked_accounts_visibility check decides for everyone else.
     expect(mayShowDiscordImport(rows[0], "self")).toBe(true);
-    expect(mayShowDiscordImport(rows[0], "friend")).toBe(false);
-    expect(mayShowDiscordImport(rows[0], "public")).toBe(false);
+    expect(mayShowDiscordImport(rows[0], "friend")).toBe(true);
   });
   test("nothing is added when any Discord connector row exists (a removed card stays removed) or there is no identity", async () => {
     mem.store = createMemoryTables({ user_connectors: [{ id: 1, user_id: USER.id, connector_type: "social", connector_key: "discord", status: "unlinked", metadata: {} }],
@@ -313,10 +313,10 @@ describe("a Discord linked before 2.2.18 (no connector row)", () => {
     mem.store = createMemoryTables({ user_connectors: [], oauth_identities: [] });
     expect(await connectors.withPlainDiscordLink(USER.id, [])).toEqual([]);
   });
-  test("wiring (source): only the owner's reads add it", () => {
+  test("wiring (source): the owner's reads, and others' reads behind the Linked accounts setting, add it", () => {
     const ctl = fs.readFileSync(new URL("../roraArch/mainController.js", import.meta.url), "utf8");
     expect(ctl).toMatch(/connectors\.withPlainDiscordLink\(req\.session\.user\.id, await connectors\.getUserConnectors\(req\.session\.user\.id\)\)/);
-    expect(ctl).toMatch(/viewerRelation === "self" \? connectors\.withPlainDiscordLink\(profileUserId, rows\) : rows/);
+    expect(ctl).toMatch(/visible\("linked_accounts_visibility"\)\s*\? connectors\.getUserConnectors\(profileUserId\)\s*[\s\S]{0,300}\.then\(\(rows\) => connectors\.withPlainDiscordLink\(profileUserId, rows\)\)/);
     const passport = fs.readFileSync(new URL("../roraArch/services/passportSetup.js", import.meta.url), "utf8");
     expect(passport).toMatch(/const snapshot = discordImportRequested\(req\) \|\| discordLinkRequested\(req\) \? buildDiscordConnectorSnapshot\(\{/);
   });

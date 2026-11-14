@@ -39,6 +39,7 @@ import { validateUsername, validateEmail, validatePassword } from "../contracts/
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
 import { ensureDiscordLinkConnector, linkDiscordConnector, refreshDiscordConnectorOnSignIn } from "../contracts/connectorContract.js";
+import { importDiscordAvatarForUser } from "./discordAvatarImport.js";
 import { describeProviders, isValidProvider } from "../contracts/oauthContracts.js";
 import { stageOAuthAccountLink } from "./oauthAccountLinkService.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
@@ -1035,6 +1036,8 @@ export async function handleOAuthCallback(req, res, profile) {
         if (profile.connectorSnapshot) {
           try {
             const outcome = await refreshDiscordConnectorOnSignIn(userRow.id, profile.connectorSnapshot);
+            // 2.2.18a: a new avatar hash is imported through admission (a no-op when the picture is current).
+            if (outcome === "updated") void importDiscordAvatarForUser(userRow.id);
             if (outcome === "updated") {
               logger.info(
                 { userId: userRow.id, provider, trace, context: "authOnboarding.connectorResync" },
@@ -1547,7 +1550,10 @@ export async function linkProviderIdentity({
     if (!profileImport) {
       if (provider !== "discord") return null;
       try {
-        return (await ensureDiscordLinkConnector(account, connectorSnapshot)) ? "linked" : null;
+        const wrote = await ensureDiscordLinkConnector(account, connectorSnapshot);
+        // 2.2.18a: the Discord picture, through admission (best-effort, after the link).
+        if (wrote) void importDiscordAvatarForUser(account);
+        return wrote ? "linked" : null;
       } catch (error) {
         logger.warn({ code: error?.code, context: "authOnboarding.link.connectorPlain", trace }, "Provider linked; the plain connector row could not be written");
         return null;
@@ -1555,6 +1561,8 @@ export async function linkProviderIdentity({
     }
     try {
       await linkDiscordConnector(account, connectorSnapshot);
+      // 2.2.18a: the Discord picture, through admission (best-effort, after the import).
+      void importDiscordAvatarForUser(account);
       return connectorSnapshot.connectionsFetched === false ? "partial" : "saved";
     } catch (error) {
       logger.warn(

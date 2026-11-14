@@ -99,6 +99,8 @@ const SUBJECT_ID_SHAPE = Object.freeze({
   post: NUMERIC, comment: NUMERIC, main_dm_message: NUMERIC, user_profile: PROFILE_OR_SLOT, verse_profile: PROFILE_OR_SLOT,
   verse_dm_message: UUID, verse_chat_message: UUID, seed_asset: UUID,
   board_cover: UUID, verse_visual: SLOT_ID, verse_resource: UUID, main_group_avatar: NUMERIC,
+  // Release 2.2.18a (migration 54): the Discord picture of a connector row, `<connector id>:avatarMedia`.
+  connector_avatar: SLOT_ID,
 });
 
 export function isReviewSubject(subjectType, subjectId) {

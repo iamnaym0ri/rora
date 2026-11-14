@@ -25,8 +25,15 @@ export function discordScopes(importProfile=false) {
 export function mayReadDiscordConnections(req,grantedScopes) {
  return discordImportRequested(req)&&String(grantedScopes||'').split(/[\s,+]+/).includes('connections');
 }
+// Release 2.2.18a (owner, 14 Nov: "discord connected status along with pfp should be visible to others and the user
+// can set it to private in settings"): the Discord card follows the person's Linked accounts setting, which the caller
+// checks (linked_accounts_visibility) and which is the one control Settings offers. Before, a second, Discord-only
+// audience (importAudience, written "self" by the code and settable nowhere) kept the card from everyone else even when
+// the person had chosen to show linked accounts. An audience the person sets on the card itself (importAudienceChosen)
+// still narrows it.
 export function mayShowDiscordImport(row,relation) {
  if(row?.connector_key!=='discord'||relation==='self')return true;
- const audience=row.metadata?.importAudience||'self';
- return audience==='public'||(audience==='friends'&&relation==='friend');
+ const chosen=row.metadata?.importAudienceChosen===true?row.metadata?.importAudience:null;
+ if(!chosen)return true;
+ return chosen==='public'||(chosen==='friends'&&relation==='friend');
 }
