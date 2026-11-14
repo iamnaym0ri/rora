@@ -58,13 +58,26 @@ export const TRACKER_CONFIG = {
       defaultTimeZone: "UTC",
       coreCadenceHours: 48,
       latelyCadenceHours: 24,
-      shortWindowDays: 10,
+      // Release 2.2.18a (owner: "lately ... shows what you're into currently"): the lately window is the last 4 days,
+      // with a 12-hour half-life (was 10 days / 30 hours, which followed an evening of something new in 5 of 24
+      // simulated members; now 23 of 24, after about 12 interactions, and returns after).
+      shortWindowDays: 4,
       shortEventLimit: 240,
       coreTimelineMaxPoints: 32,
       latelyTimelineMaxPoints: 18,
     },
     core: {
-      minReadyInteractions: 18,
+      // Release 2.2.18a (owner: "a core should take time to form ... hours of data"): the core reads its long-term
+      // state (trackerCoreLongTerm.js), and forms only once that state spans minReadyActiveHours distinct active hours
+      // over minReadyActiveDays days and minReadyInteractions interactions (production: 22-41 interactions per active
+      // hour). Was 18 interactions, reached inside the first hour.
+      minReadyInteractions: 150,
+      minReadyActiveHours: 8,
+      minReadyActiveDays: 3,
+      longTerm: {
+        // The long-term sum halves every halfLifeDays: weeks of history stand behind the core.
+        halfLifeDays: 21,
+      },
       minReadyTasteKeys: 2,
       minReadyConfidence: 0.34,
       stableDelta: 0.07,
@@ -78,7 +91,10 @@ export const TRACKER_CONFIG = {
       driftFlipGuardClarity: 0.07,
       driftFlipGuardConfidence: 0.35,
       flipConfirmRecomputes: 3,
-      flipConfirmMinHours: 24,
+      flipConfirmMinHours: 72,
+      // 2.2.18a: "drifting toward X" (the core's evolving status and its inbox item) is shown only once the lately layer
+      // has pulled toward the same other aesthetic for driftConfirmHours; one evening of something else is not drift.
+      driftConfirmHours: 24,
       // A ready core stays ready until its confidence falls under this (it becomes ready at minReadyConfidence), so a
       // confidence hovering at the gate no longer flips the core between ready and forming on every recompute.
       stayReadyConfidence: 0.25,
@@ -89,7 +105,7 @@ export const TRACKER_CONFIG = {
       minReadyConfidence: 0.2,
       stableDelta: 0.14,
       changingDelta: 0.34,
-      recencyHalfLifeHours: 30,
+      recencyHalfLifeHours: 12,
       minimumSignalWeight: 0.025,
       dailyMinEvents: 1,
     },

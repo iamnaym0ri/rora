@@ -23,15 +23,22 @@
  * Run: npx vitest run tests/release2218TrackerCore.test.mjs
  */
 import fs from "node:fs";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterAll, afterEach, describe, expect, test } from "vitest";
 import { TRACKER_CONFIG } from "../verseArch/aestheticTrackerConfig.js";
 import { buildTrackerSnapshot, resolveCoreHysteresis, committedCoreOf } from "../verseArch/aestheticTrackerEngine.js";
 import { trackerUpdateNotice } from "../verseArch/services/trackerUpdateNotice.js";
 
 const fixture = JSON.parse(fs.readFileSync(new URL("./fixtures/tracker-core-sequences-2218.json", import.meta.url), "utf8"));
-const CORE_DEFAULTS = { ...TRACKER_CONFIG.v2.core };
+// Release 2.2.18a: the core now also needs time (8 active hours over 3 days, 150 interactions) and a 72-hour
+// confirmation; these sequences and cases test the hysteresis MECHANISM with the 2.2.18 values (18 interactions, no
+// time gate, 24 hours). tests/release2218aTrackerLongTerm.test.mjs covers the long-term core with today's values.
+const SHIPPED = { ...TRACKER_CONFIG.v2.core };
+const MECHANISM = { minReadyInteractions: 18, minReadyActiveHours: 0, minReadyActiveDays: 0, flipConfirmMinHours: 24 };
+const CORE_DEFAULTS = { ...SHIPPED, ...MECHANISM };
+Object.assign(TRACKER_CONFIG.v2.core, CORE_DEFAULTS);
 const HYSTERESIS_OFF = { flipConfirmRecomputes: 1, flipConfirmMinHours: 0, driftFlipGuardClarity: 0, driftFlipGuardConfidence: 0, stayReadyConfidence: 0.34 };
 afterEach(() => { Object.assign(TRACKER_CONFIG.v2.core, CORE_DEFAULTS); });
+afterAll(() => { Object.assign(TRACKER_CONFIG.v2.core, SHIPPED); });
 
 function replay(scenario, override = null) {
   if (override) Object.assign(TRACKER_CONFIG.v2.core, override);

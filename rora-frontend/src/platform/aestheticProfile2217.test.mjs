@@ -22,6 +22,8 @@ import {
   buildTrackerDisplay,
   buildTrackerTagView,
   coreReadiness,
+  readinessProgressLabel,
+  readinessSentence,
   isTrackerActivity,
   trackerActivityCopy,
   trackerActivityIntent,
@@ -163,12 +165,13 @@ test("12: a forming core is never presented as the core; it leans, with honest p
   assert.equal(display.headline, "Leaning towards Dark Academia");
   assert.equal(display.readiness.blocker, "interactions");
   assert.equal(display.readiness.remainingInteractions, CORE_READINESS.interactions - 12);
-  assert.match(display.subline, /^6 more likes, saves or views/);
+  // 2.2.18a: the fallback threshold is 150 (the server's own readiness, when sent, decides).
+  assert.match(display.subline, new RegExp(`^${CORE_READINESS.interactions - 12} more likes, saves or views`));
   assert.ok(display.readiness.fraction > 0 && display.readiness.fraction < 1);
 });
 
 test("12: enough activity but no clear lead says why (the embedding-wide taste case)", () => {
-  const display = buildTrackerDisplay(snapshot({ interactions: 40, keys: 100, confidence: 0.06 }));
+  const display = buildTrackerDisplay(snapshot({ interactions: CORE_READINESS.interactions + 10, keys: 100, confidence: 0.06 }));
   assert.equal(display.state, "forming");
   assert.equal(display.readiness.blocker, "confidence");
   assert.match(display.subline, /spread across several aesthetics/);
@@ -200,12 +203,28 @@ test("12: server readiness, when sent, replaces the client copy of the threshold
   assert.equal(readiness.blocker, "interactions");
 });
 
+test("2.2.18a: a core held back by time says how many hours and days are left", () => {
+  const snap = snapshot({ interactions: 200 });
+  snap.layers.core.readiness = { interactions: { have: 200, need: 150 }, tasteKeys: { have: 6, need: 2 }, confidence: { have: 0.6, need: 0.34 },
+    activeHours: { have: 3, need: 8 }, activeDays: { have: 2, need: 3 }, reason: "not_enough_time" };
+  const readiness = coreReadiness(snap);
+  assert.equal(readiness.blocker, "time");
+  assert.equal(readiness.remainingHours, 5);
+  assert.equal(readiness.remainingDays, 1);
+  assert.ok(readiness.fraction < 0.4);
+  assert.equal(readinessSentence(readiness), "Your core takes time: about 5 more hours of exploring, over 1 more day.");
+  assert.equal(readinessProgressLabel(readiness), `3 of 8 active hours · ${Math.round(readiness.fraction * 100)}%`);
+  snap.layers.core.readiness.activeHours.have = 9;
+  assert.equal(readinessSentence(coreReadiness(snap)), "Your core settles over a few days. Come back on 1 more day to set it.");
+});
+
 test("12: locked sections say what opens them and how close; details win when present", () => {
   const readiness = coreReadiness(snapshot({ interactions: 9 }));
   const locked = trackerSectionState("people", { readiness });
   assert.equal(locked.available, false);
   assert.match(locked.reason, /core aesthetic forms/);
-  assert.equal(locked.progressLabel, "9 of 18 interactions · 50%");
+  // Release 2.2.18a: the fallback (an older server sending no readiness) is today's 150 interactions.
+  assert.equal(locked.progressLabel, "9 of 150 interactions · 6%");
   assert.equal(trackerSectionState("yourAesthetic", { readiness }).available, true);
   const details = { sectionAvailability: { people: { available: false, lockedReason: "Server reason.", lockedHint: "Server hint." } } };
   assert.deepEqual([trackerSectionState("people", { details, readiness }).reason, trackerSectionState("people", { details, readiness }).hint],

@@ -1461,6 +1461,8 @@ export async function listRecentFeedEventsForSubAcc({
   verseType,
   windowDays = 10,
   limit = 240,
+  // 2.2.18a: page older events (strictly before this created_at), for the tracker's long-term core bootstrap.
+  before = null,
 }) {
   let q = supabase
     .from("verse_feed_events")
@@ -1469,6 +1471,7 @@ export async function listRecentFeedEventsForSubAcc({
     .eq("verse_type", verseType)
     .order("created_at", { ascending: false })
     .limit(Math.max(1, Math.min(Number(limit) || 240, 1000)));
+  if (before) q = q.lt("created_at", before);
 
   if (windowDays != null && Number(windowDays) > 0) {
     const cutoff = new Date(Date.now() - (Number(windowDays) * 86400 * 1000)).toISOString();

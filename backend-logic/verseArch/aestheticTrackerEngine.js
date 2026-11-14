@@ -130,6 +130,10 @@ function identityRulesForLayer(layer = "core") {
       tuned.stayReadyConfidence,
       toNum(tuned.minReadyConfidence, layer === "core" ? TRACKER_CONFIG.minReadyConfidence : 0.2)
     ),
+    // 2.2.18a (owner: the core takes hours of data to form): distinct active clock hours and days the evidence spans.
+    // Only the core declares them; a layer without them (lately) needs none.
+    minReadyActiveHours: toNum(tuned.minReadyActiveHours, 0),
+    minReadyActiveDays: toNum(tuned.minReadyActiveDays, 0),
   };
 }
 
@@ -209,6 +213,8 @@ function deriveIdentityLayer({
   // readiness stay the vector's own (computed from its natural leader), so holding never changes readiness.
   wasReady = false,
   holdPrimaryId = null,
+  // 2.2.18a: { activeHours, activeDays } behind this layer's vector (the core's long-term state); absent = not gated.
+  evidence = null,
 }) {
   const natural = rankedTasteEntries(tasteVec, rules.topN);
   const naturalPrimary = natural[0] || null;
@@ -239,9 +245,14 @@ function deriveIdentityLayer({
   );
   const primaryMeta = primary ? getAestheticMeta(aesthetics, primary.id) : null;
   const confidenceGate = wasReady ? toNum(rules.stayReadyConfidence, rules.minReadyConfidence) : rules.minReadyConfidence;
+  const needHours = toNum(rules.minReadyActiveHours, 0);
+  const needDays = toNum(rules.minReadyActiveDays, 0);
+  const enoughTime = !(needHours > 0 || needDays > 0)
+    || (toNum(evidence?.activeHours, 0) >= needHours && toNum(evidence?.activeDays, 0) >= needDays);
   const isReady =
     !!primary &&
     interactionCount >= rules.minReadyInteractions &&
+    enoughTime &&
     nonZeroCount >= rules.minReadyTasteKeys &&
     confidence >= confidenceGate;
 
@@ -261,6 +272,8 @@ function deriveIdentityLayer({
       ? null
       : interactionCount < rules.minReadyInteractions
       ? "not_enough_interactions"
+      : !enoughTime
+      ? "not_enough_time"
       : nonZeroCount < rules.minReadyTasteKeys
       ? "not_enough_signal_diversity"
       : "low_confidence",
@@ -337,24 +350,31 @@ export function resolveCoreHysteresis({
  * forming (null when ready), and `progress`: the least-met requirement's share (1 when ready, at most 0.99 while
  * forming). Numbers only; the client words them.
  */
-export function layerReadiness(identity, interactionCount, rules = identityRulesForLayer("core")) {
+export function layerReadiness(identity, interactionCount, rules = identityRulesForLayer("core"), evidence = null) {
   const have = {
     interactions: Math.max(0, Math.floor(toNum(interactionCount, 0))),
     tasteKeys: Math.max(0, Math.floor(toNum(identity?.nonZeroCount, 0))),
     confidence: Number(clamp01(toNum(identity?.confidence, 0)).toFixed(4)),
+    activeHours: Math.max(0, Math.floor(toNum(evidence?.activeHours, 0))),
+    activeDays: Math.max(0, Math.floor(toNum(evidence?.activeDays, 0))),
   };
   const need = {
     interactions: toNum(rules.minReadyInteractions, 18),
     tasteKeys: toNum(rules.minReadyTasteKeys, 2),
     confidence: toNum(rules.minReadyConfidence, 0.34),
+    activeHours: toNum(rules.minReadyActiveHours, 0),
+    activeDays: toNum(rules.minReadyActiveDays, 0),
   };
   const ratio = (key) => (need[key] > 0 ? clamp01(have[key] / need[key]) : 1);
   const ready = identity?.status === "ready";
-  const progress = ready ? 1 : Math.min(0.99, ratio("interactions"), ratio("tasteKeys"), ratio("confidence"));
+  const progress = ready ? 1 : Math.min(0.99, ratio("interactions"), ratio("tasteKeys"), ratio("confidence"), ratio("activeHours"), ratio("activeDays"));
   return {
     interactions: { have: have.interactions, need: need.interactions },
     tasteKeys: { have: have.tasteKeys, need: need.tasteKeys },
     confidence: { have: have.confidence, need: need.confidence },
+    // 2.2.18a: the time the core's evidence spans (only when the layer asks for it).
+    ...(need.activeHours > 0 ? { activeHours: { have: have.activeHours, need: need.activeHours } } : {}),
+    ...(need.activeDays > 0 ? { activeDays: { have: have.activeDays, need: need.activeDays } } : {}),
     reason: ready ? null : (identity?.formingReason || null),
     progress: Number(progress.toFixed(4)),
   };
@@ -364,12 +384,14 @@ export function deriveIdentity({
   tasteVec = {},
   aesthetics = [],
   interactionCount = 0,
+  evidence = null,
 }) {
   return deriveIdentityLayer({
     tasteVec,
     aesthetics,
     interactionCount,
     rules: identityRulesForLayer("core"),
+    evidence,
   });
 }
 
@@ -468,6 +490,7 @@ function buildCoreEvolutionStatus({
   coreEvolution,
   relationship,
   previousCoreIdentity,
+  driftConfirmed = true,
 }) {
   if (coreIdentity.status !== "ready") return "forming";
 
@@ -476,6 +499,7 @@ function buildCoreEvolutionStatus({
   if (prevPrimary && nextPrimary && prevPrimary !== nextPrimary) return "changed";
 
   if (
+    driftConfirmed &&
     relationship?.state !== "aligned" &&
     relationship?.driftStrength >= toNum(TRACKER_CONFIG?.v2?.core?.driftHintMin, 0.14)
   ) {
@@ -1008,6 +1032,10 @@ export function buildTrackerSnapshot({
   // instead of silently falling back to lately-only.
   trackerFocus = "balanced",
   showLatelyLayer = true,
+  // 2.2.18a: the core's long-term state (trackerCoreLongTerm.js), stored on layers.core.longTerm, and the evidence it
+  // carries ({ activeHours, activeDays }), which the core's readiness reads.
+  coreLongTerm = null,
+  coreEvidence = null,
 }) {
   const resolvedTz = normalizeTrackerTimeZone(
     timezone || previousSnapshot?.timelines?.timezone || previousSnapshot?.timezone || DEFAULT_TIME_ZONE,
@@ -1035,6 +1063,7 @@ export function buildTrackerSnapshot({
     interactionCount: coreInteractions,
     rules: coreRules,
     wasReady: coreWasReady,
+    evidence: coreEvidence,
   });
   const coreHysteresis = resolveCoreHysteresis({
     natural: naturalCoreIdentity,
@@ -1051,6 +1080,7 @@ export function buildTrackerSnapshot({
         rules: coreRules,
         wasReady: coreWasReady,
         holdPrimaryId: coreHysteresis.holdId,
+        evidence: coreEvidence,
       })
     : naturalCoreIdentity;
 
@@ -1091,11 +1121,20 @@ export function buildTrackerSnapshot({
     latelyVec: shortVec,
   });
 
+  // 2.2.18a: a drift target counts as drift once it has held for v2.core.driftConfirmHours (layers.core.drift).
+  const prevDrift = previousSnapshot?.layers?.core?.drift || null;
+  const driftId = relationship?.driftTargetId || null;
+  const drift = driftId
+    ? { id: driftId, since: prevDrift?.id === driftId && prevDrift?.since ? prevDrift.since : nowIso }
+    : null;
+  const driftHeldMs = drift ? msFromDateInput(nowIso) - msFromDateInput(drift.since) : 0;
+  const driftConfirmed = !drift || driftHeldMs >= toNum(TRACKER_CONFIG?.v2?.core?.driftConfirmHours, 24) * 3_600_000;
   const coreEvolutionStatus = buildCoreEvolutionStatus({
     coreIdentity,
     coreEvolution,
     relationship,
     previousCoreIdentity: prevCoreIdentity,
+    driftConfirmed,
   });
 
   const coreSignals = {
@@ -1228,7 +1267,7 @@ export function buildTrackerSnapshot({
       nonZeroTasteKeys: coreIdentity.nonZeroCount,
     },
     // Release 2.2.17 (owner item 12): what "ready" still needs, which the client shows while the core forms.
-    readiness: layerReadiness(coreIdentity, coreInteractions, coreRules),
+    readiness: layerReadiness(coreIdentity, coreInteractions, coreRules, coreEvidence),
     // Release 2.2.18 (owner item 2): the challenger the hysteresis is counting (or null), and the committed core,
     // which a forming dip carries so the hysteresis and the inbox still know it.
     pendingCore: coreHysteresis.pendingCore,
@@ -1240,6 +1279,10 @@ export function buildTrackerSnapshot({
         }
       : prevCommittedCore,
     tasteVec: coreVec,
+    // 2.2.18a: the long-term state the next recompute advances (its sum is never served: publicTrackerSnapshot), and
+    // the drift target with when it began.
+    ...(coreLongTerm ? { longTerm: coreLongTerm } : {}),
+    drift,
   };
 
   const latelyLayer = {

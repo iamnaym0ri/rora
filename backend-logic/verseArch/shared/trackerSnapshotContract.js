@@ -67,7 +67,11 @@ export const TRACKER_SCHEMA_VERSION = 3;
 // 2026-11-13.core-hysteresis.r3 (release 2.2.18, owner item 2): the core has hysteresis (layers.core.pendingCore and
 // layers.core.committedCore) and a ready core stays ready down to v2.core.stayReadyConfidence; every r2 snapshot is
 // rebuilt, against its own committed core.
-export const TRACKER_ENGINE_REVISION = "2026-11-13.core-hysteresis.r3";
+// 2026-11-14.long-term-core.r4 (release 2.2.18a, owner 14 Nov): the core reads its own long-term state
+// (trackerCoreLongTerm.js: a 21-day-half-life sum of every interaction) and forms after 8 active hours over 3 days;
+// the lately layer is the last 4 days (12-hour half-life). Every r3 snapshot is rebuilt; the first r4 compute is a
+// change of definition (no hold, no inbox item).
+export const TRACKER_ENGINE_REVISION = "2026-11-14.long-term-core.r4";
 
 /** Backend-authored status. Clients render it; they never re-derive it. */
 export const TRACKER_STATUS = Object.freeze({

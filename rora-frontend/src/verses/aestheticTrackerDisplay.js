@@ -12,7 +12,9 @@ import { projectTrackerSnapshot } from "./trackerStore.js";
 // Mirrors backend-logic/verseArch/aestheticTrackerConfig.js `v2.core`. Used
 // only when the snapshot does not carry its own `layers.core.readiness` block
 // (proposed to the server in docs/reports/2217-profile.md).
-export const CORE_READINESS = Object.freeze({ interactions: 18, tasteKeys: 2, confidence: 0.34 });
+// Release 2.2.18a: the server's core needs 150 interactions and time (8 active hours over 3 days); these are only the
+// fallback when an older server sends no readiness.
+export const CORE_READINESS = Object.freeze({ interactions: 150, tasteKeys: 2, confidence: 0.34 });
 
 // Bone: the neutral tracker colour before any aesthetic leads.
 export const NEUTRAL_TRACKER_ACCENT = "#efe6d8";
@@ -73,9 +75,10 @@ function nonNegative(value, fallback) {
 }
 
 /**
- * How close the core layer is to "ready". The backend gates readiness on three
+ * How close the core layer is to "ready". The backend gates readiness on several
  * things at once (aestheticTrackerEngine.js deriveIdentityLayer): enough
- * interactions, more than one aesthetic touched, and a clear enough lead. The
+ * interactions, enough time (2.2.18a: active hours over days), more than one
+ * aesthetic touched, and a clear enough lead. The
  * overall fraction is the weakest of the three, because that is the one
  * actually holding the core back.
  */
@@ -93,22 +96,30 @@ export function coreReadiness(snapshot, rules = CORE_READINESS) {
     tasteKeys: count(server?.tasteKeys?.have ?? core?.stats?.nonZeroTasteKeys ?? snapshot?.stats?.nonZeroTasteKeys),
     confidence: clamp01(server?.confidence?.have ?? core?.identity?.confidence ?? snapshot?.identity?.confidence),
   };
+  // Release 2.2.18a: the time the core's evidence spans (distinct active hours and days), when the server asks for it.
+  const time = {
+    needHours: count(server?.activeHours?.need), haveHours: count(server?.activeHours?.have),
+    needDays: count(server?.activeDays?.need), haveDays: count(server?.activeDays?.have),
+  };
   const ratios = {
     interactions: Math.min(1, have.interactions / need.interactions),
     tasteKeys: Math.min(1, have.tasteKeys / need.tasteKeys),
     confidence: Math.min(1, have.confidence / need.confidence),
+    time: Math.min(1, time.needHours > 0 ? time.haveHours / time.needHours : 1, time.needDays > 0 ? time.haveDays / time.needDays : 1),
   };
   const ready = status === "ready";
   const serverReason = text(server?.reason);
   const blocker = ready ? null
     : serverReason === "not_enough_interactions" ? "interactions"
+    : serverReason === "not_enough_time" ? "time"
     : serverReason === "not_enough_signal_diversity" ? "tasteKeys"
     : serverReason === "low_confidence" ? "confidence"
     : ratios.interactions < 1 ? "interactions"
+    : ratios.time < 1 ? "time"
     : ratios.tasteKeys < 1 ? "tasteKeys"
     : ratios.confidence < 1 ? "confidence"
     : "pending";
-  const fraction = ready ? 1 : Math.min(ratios.interactions, ratios.tasteKeys, ratios.confidence);
+  const fraction = ready ? 1 : Math.min(ratios.interactions, ratios.tasteKeys, ratios.confidence, ratios.time);
   return {
     ready,
     have,
@@ -119,6 +130,9 @@ export function coreReadiness(snapshot, rules = CORE_READINESS) {
     // server's next computation.
     fraction: ready ? 1 : Math.min(0.99, fraction),
     remainingInteractions: Math.max(0, Math.ceil(need.interactions - have.interactions)),
+    time,
+    remainingHours: Math.max(0, time.needHours - time.haveHours),
+    remainingDays: Math.max(0, time.needDays - time.haveDays),
   };
 }
 
@@ -128,6 +142,14 @@ export function readinessSentence(readiness) {
   if (!readiness || readiness.ready) return "";
   if (readiness.blocker === "interactions") {
     return `${plural(readiness.remainingInteractions, "more like, save or view", "more likes, saves or views")} to set your core.`;
+  }
+  if (readiness.blocker === "time") {
+    // 2.2.18a: the core is a long-term signal; it forms over hours of exploring on different days.
+    const hours = readiness.remainingHours || 0, days = readiness.remainingDays || 0;
+    if (hours > 0 && days > 0) return `Your core takes time: about ${plural(hours, "more hour", "more hours")} of exploring, over ${plural(days, "more day", "more days")}.`;
+    if (hours > 0) return `About ${plural(hours, "more hour", "more hours")} of exploring to set your core.`;
+    if (days > 0) return `Your core settles over a few days. Come back on ${plural(days, "more day", "more days")} to set it.`;
+    return "Your core is almost set. It updates as you keep exploring.";
   }
   if (readiness.blocker === "tasteKeys") return "Explore a few different styles so your core is more than one look.";
   if (readiness.blocker === "confidence") return "Your taste is spread across several aesthetics. Saving what you love sharpens it.";
@@ -143,6 +165,9 @@ export function readinessProgressLabel(readiness) {
   }
   if (readiness.blocker === "tasteKeys") {
     return `${readiness.have.tasteKeys} of ${readiness.need.tasteKeys} styles explored · ${percent}%`;
+  }
+  if (readiness.blocker === "time" && readiness.time?.needHours > 0) {
+    return `${Math.min(readiness.time.haveHours, readiness.time.needHours)} of ${readiness.time.needHours} active hours · ${percent}%`;
   }
   return `${percent}% of the way to your core`;
 }

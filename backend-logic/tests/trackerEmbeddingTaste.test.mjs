@@ -27,9 +27,13 @@ function before(all) {
   return vec;
 }
 const after = (all) => embSimilaritiesToTasteVec(all, TRACKER_CONFIG.v2.embedding);
+// Release 2.2.18a: the core also needs time (8 active hours over 3 days) and 150 interactions; these tests are about the
+// vector's shape and confidence, so every member here has enough of both.
+const N = TRACKER_CONFIG.v2.core.minReadyInteractions;
+const TIME = { activeHours: TRACKER_CONFIG.v2.core.minReadyActiveHours, activeDays: TRACKER_CONFIG.v2.core.minReadyActiveDays };
 function outcome(kind, toVec) {
   const members = fixture.members[kind];
-  const ids = members.map((m) => deriveIdentity({ tasteVec: toVec(similarities(m)), aesthetics, interactionCount: 40 }));
+  const ids = members.map((m) => deriveIdentity({ tasteVec: toVec(similarities(m)), aesthetics, interactionCount: N, evidence: TIME }));
   return {
     ready: ids.filter((id) => id.status === "ready").length / members.length,
     leaderIsTheirs: ids.filter((id, i) => id.primaryAestheticId === members[i].target).length / members.length,
@@ -82,16 +86,24 @@ describe("the sharpened vector", () => {
 });
 
 describe("layers.core.readiness (the client reads it while the core forms)", () => {
-  test("forming: have/need for the three requirements, the reason, and progress < 1", () => {
-    const id = deriveIdentity({ tasteVec: before(similarities(fixture.members.focused[0])), aesthetics, interactionCount: 9 });
-    const r = layerReadiness(id, 9);
-    expect(r).toMatchObject({ interactions: { have: 9, need: 18 }, tasteKeys: { need: 2 }, confidence: { need: 0.34 }, reason: "not_enough_interactions" });
+  test("forming: have/need for the requirements (2.2.18a: and the time), the reason, and progress < 1", () => {
+    const evidence = { activeHours: 2, activeDays: 1 };
+    const id = deriveIdentity({ tasteVec: before(similarities(fixture.members.focused[0])), aesthetics, interactionCount: 9, evidence });
+    const r = layerReadiness(id, 9, undefined, evidence);
+    expect(r).toMatchObject({ interactions: { have: 9, need: N }, tasteKeys: { need: 2 }, confidence: { need: 0.34 },
+      activeHours: { have: 2, need: 8 }, activeDays: { have: 1, need: 3 }, reason: "not_enough_interactions" });
     expect(r.progress).toBeLessThan(1);
-    expect(r.progress).toBeCloseTo(Math.min(9 / 18, r.confidence.have / 0.34), 3);
+    expect(r.progress).toBeCloseTo(Math.min(9 / N, r.confidence.have / 0.34, 2 / 8, 1 / 3), 3);
   });
   test("ready: progress 1, no reason", () => {
-    const member = fixture.members.focused.find((m) => deriveIdentity({ tasteVec: after(similarities(m)), aesthetics, interactionCount: 40 }).status === "ready");
-    const id = deriveIdentity({ tasteVec: after(similarities(member)), aesthetics, interactionCount: 40 });
-    expect(layerReadiness(id, 40)).toMatchObject({ reason: null, progress: 1, interactions: { have: 40, need: 18 } });
+    const member = fixture.members.focused.find((m) => deriveIdentity({ tasteVec: after(similarities(m)), aesthetics, interactionCount: N, evidence: TIME }).status === "ready");
+    const id = deriveIdentity({ tasteVec: after(similarities(member)), aesthetics, interactionCount: N, evidence: TIME });
+    expect(layerReadiness(id, N, undefined, TIME)).toMatchObject({ reason: null, progress: 1, interactions: { have: N, need: N } });
+  });
+  test("2.2.18a: enough interactions and confidence, but not enough time, is still forming (not_enough_time)", () => {
+    const member = fixture.members.focused.find((m) => deriveIdentity({ tasteVec: after(similarities(m)), aesthetics, interactionCount: N, evidence: TIME }).status === "ready");
+    const id = deriveIdentity({ tasteVec: after(similarities(member)), aesthetics, interactionCount: N * 4, evidence: { activeHours: 7, activeDays: 9 } });
+    expect(id).toMatchObject({ status: "forming", formingReason: "not_enough_time" });
+    expect(deriveIdentity({ tasteVec: after(similarities(member)), aesthetics, interactionCount: N * 4, evidence: { activeHours: 30, activeDays: 2 } }).formingReason).toBe("not_enough_time");
   });
 });

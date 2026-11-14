@@ -195,6 +195,7 @@ import {
 import { noteMediaAdmissionPending } from "../roraArch/services/mediaReleaseDrainer.js";
 import { admitVerseProfileSlot, profileMediaDecisionsFrom, sanitizeVerseProfileMediaFields, verseProfileSlotState } from "./services/verseProfileMediaAdmission.js";
 import { embSimilaritiesToTasteVec } from "./trackerEmbeddingTaste.js";
+import { advanceCoreLongTerm, coreEvidence, publicTrackerSnapshot, readCoreLongTerm } from "./trackerCoreLongTerm.js";
 import { presentVerseComment, presentVerseComments } from "./shared/verseCommentPresenter.js";
 import { sendTrackerUpdateNotice } from "./services/trackerUpdateNotice.js";
 import { admitBoardCover, admitVerseVisual, pendingVerseVisuals } from "./services/verseSlotMediaAdmission.js";
@@ -2494,8 +2495,9 @@ function getTrackerFromAccSettings(accSettings = {}) {
 }
 
 function trackerSnapshotFromRow(row) {
+  // 2.2.18a: as served (the core's long-term sum stays on the server; the compute reads row.payload itself).
   return row?.payload && typeof row.payload === "object" && !Array.isArray(row.payload)
-    ? { ...row.payload, revision: row.revision }
+    ? publicTrackerSnapshot({ ...row.payload, revision: row.revision })
     : null;
 }
 
@@ -3214,9 +3216,54 @@ async function computeAestheticTrackerSnapshot({
     const canonicals = _aesthetics || [];
     const userTasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
 
-    // Core: classify user's taste_emb against canonical seed_embs
-    const coreEmbClassification = userTasteEmb
-      ? classifyEmbAgainstCanonicals(userTasteEmb, canonicals)
+    // Release 2.2.18a (owner: the core is a long-term signal; trackerCoreLongTerm.js): the core is classified from its
+    // own long-term state, advanced here with only the interactions it has not seen. The feed's taste_emb (which every
+    // interaction moves by up to 35%) no longer decides it. A first compute (no state yet) reads up to 3000
+    // interactions of the last 90 days once.
+    const previousLongTerm = existingSnapshot?.layers?.core?.longTerm || null;
+    const longTermBootstrap = !readCoreLongTerm(previousLongTerm);
+    let longTerm = { state: previousLongTerm, emb: null };
+    {
+      const prev = readCoreLongTerm(previousLongTerm);
+      const latelyLimit = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.time?.shortEventLimit, 240));
+      const oldestRecent = (recentEvents || []).map((e) => e?.created_at).filter(Boolean).sort()[0] || null;
+      // The recent page covers everything since the watermark only when it did not hit its limit, or reaches back
+      // past the watermark; otherwise (and on a first compute) the history is read in pages.
+      const recentCovers = prev?.watermark && ((recentEvents || []).length < latelyLimit || (oldestRecent && oldestRecent <= prev.watermark));
+      let events = gatedRecentEvents;
+      let features = featureByPostId;
+      if (trackingControls.mayAdvance && !recentCovers) {
+        const pages = [];
+        let before = null;
+        for (let page = 0; page < 3; page += 1) {
+          const rows = await verseModel.listRecentFeedEventsForSubAcc({ subAccId: resolvedSubAcc.id, verseType, windowDays: 90, limit: 1000, before });
+          pages.push(...rows);
+          const oldest = rows[rows.length - 1]?.created_at || null;
+          if (rows.length < 1000 || !oldest || (prev?.watermark && oldest <= prev.watermark)) break;
+          before = oldest;
+        }
+        events = pages;
+        const missing = Array.from(new Set(pages.map((e) => Number(e?.post_id)).filter((x) => Number.isFinite(x) && x > 0 && !featureByPostId.has(String(x)))));
+        const extra = missing.length ? await chunkedGetFeedPostFeatures(missing, verseType, 300) : [];
+        features = new Map([...featureByPostId, ...(extra || []).map((f) => [String(f.post_id), f])]);
+      }
+      const embOf = (event) => {
+        const f = features.get(String(event?.post_id || ""));
+        return parseVectorLiteral(f?.img_emb) || parseVectorLiteral(f?.txt_emb) || null;
+      };
+      longTerm = trackingControls.mayAdvance
+        ? advanceCoreLongTerm({ previous: previousLongTerm, events, embOf, nowIso, resetAt: tasteResetAt })
+        : { state: previousLongTerm, emb: null };
+      if (!trackingControls.mayAdvance && prev) {
+        // Paused: the state is kept as it is, and the core still reads it.
+        const n = Math.sqrt(prev.sum.reduce((acc, x) => acc + x * x, 0));
+        longTerm.emb = n > 0 ? prev.sum.map((x) => x / n) : null;
+      }
+    }
+
+    // Core: classify the long-term embedding against canonical seed_embs
+    const coreEmbClassification = longTerm.emb
+      ? classifyEmbAgainstCanonicals(longTerm.emb, canonicals)
       : null;
     const coreTasteVecFromEmb = coreEmbClassification
       ? embClassificationToTasteVec(coreEmbClassification)
@@ -3234,8 +3281,9 @@ async function computeAestheticTrackerSnapshot({
       ? embClassificationToTasteVec(latelyEmbClassification)
       : null;
 
-    // Use embedding-derived taste vectors when available, fall back to keyword-based
-    const effectiveCoreTasteVec = coreTasteVecFromEmb || profile?.taste_vec || {};
+    // Use embedding-derived taste vectors when available, fall back to keyword-based. 2.2.18a: the core has no
+    // fallback; without long-term evidence it is still forming.
+    const effectiveCoreTasteVec = coreTasteVecFromEmb || {};
     const effectiveLatelyTasteVec = latelyTasteVecFromEmb || latelyBundle?.tasteVec || {};
 
     trackerLog(traceId, "compute_inputs", {
@@ -3252,15 +3300,25 @@ async function computeAestheticTrackerSnapshot({
       wave2_latelyEmbEvents: latelyEmbResult.eventsUsed,
     });
 
+    // 2.2.18a: the first compute on the long-term core is a change of definition, not a change of taste: the core
+    // built from the short-memory embedding is not committed against the new one (no hysteresis hold, no carried
+    // core) and that compute sends no inbox item.
+    const definitionChange = longTermBootstrap && !!existingSnapshot;
+    const previousForEngine = definitionChange && existingSnapshot?.layers?.core
+      ? { ...existingSnapshot, layers: { ...existingSnapshot.layers, core: { ...existingSnapshot.layers.core, status: "forming", committedCore: null, pendingCore: null } } }
+      : existingSnapshot;
+    const longTermState = longTerm.state || null;
     const snapshot = buildTrackerSnapshot({
       verseType,
       tasteVec: effectiveCoreTasteVec,
       latelyTasteVec: effectiveLatelyTasteVec,
       interactionCount,
-      coreInteractionCount: interactionCount,
+      coreInteractionCount: coreEvidence(longTermState).interactions,
+      coreLongTerm: longTermState,
+      coreEvidence: coreEvidence(longTermState),
       latelyInteractionCount: latelyBundle?.interactionCount || 0,
       aesthetics: _aesthetics || [],
-      previousSnapshot: existingSnapshot,
+      previousSnapshot: previousForEngine,
       previousHistory: existingHistory,
       population,
       nowIso,
@@ -3448,7 +3506,7 @@ async function computeAestheticTrackerSnapshot({
     // Release 2.2.17 (owner item 14): one Aesthetic-inbox item for a real tracker change, at most one per committed
     // revision (this point is reached once per successful compare-and-swap write). Never fatal, never on a
     // superseded or paused snapshot; in-app only.
-    if (!trackingControls.paused) {
+    if (!trackingControls.paused && !definitionChange) {
       await sendTrackerUpdateNotice({
         model: verseModel, subAccId: resolvedSubAcc.id, verseType, previous: existingSnapshot, next: snapshot,
         engineWidget, revision: snapshot.revision, now: Date.parse(nowIso) || Date.now(),
@@ -3483,7 +3541,7 @@ async function computeAestheticTrackerSnapshot({
       timezone: snapshot?.timelines?.timezone || resolvedTimeZone,
     });
 
-    return { subAcc: updatedSubAcc, snapshot, source: "fresh" };
+    return { subAcc: updatedSubAcc, snapshot: publicTrackerSnapshot(snapshot), source: "fresh" };
   } catch (err) {
     trackerLog(traceId, "compute_failed", {
       userId,
