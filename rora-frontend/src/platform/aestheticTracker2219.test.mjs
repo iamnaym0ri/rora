@@ -106,3 +106,17 @@ test("tracker notifications take the aesthetic's researched colour", () => {
   const copy = trackerActivityCopy({ activity_type: "aesthetic_tracker_update", payload: { eventType: "core_formed", aestheticId: "scene" } });
   assert.equal(copy.accent, "#ff2bd6");
 });
+
+test("a forming core shows the same progress in the shared card as in the tracker, older snapshots included", () => {
+  const legacy = {
+    status: "forming",
+    stats: { interactionCount: 2, nonZeroTasteKeys: 2 },
+    layers: { core: { status: "forming", identity: { primaryAestheticId: "softgirl", label: "soft girl", confidence: 0.75 }, signals: { evolutionStatus: "forming" } } },
+  };
+  const tracker = buildTrackerDisplay(legacy);
+  const shared = buildTrackerDisplay(trackerCardSnapshot(legacy));
+  assert.equal(tracker.state, "forming");
+  assert.equal(shared.readiness.fraction, tracker.readiness.fraction);
+  assert.ok(tracker.readiness.fraction > 0);
+  assert.equal(shared.headline, tracker.headline);
+});

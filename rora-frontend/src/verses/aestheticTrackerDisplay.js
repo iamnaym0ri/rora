@@ -402,6 +402,7 @@ export function trackerCardSnapshot(snapshot) {
           primaryAestheticId: text(identity.primaryAestheticId) || null,
           label: text(identity.label) || null,
           primaryAestheticLabel: text(identity.primaryAestheticLabel) || null,
+          confidence: clamp01(identity.confidence),
           blend: Array.isArray(identity.blend) ? identity.blend.slice(0, 2).map((x) => ({ id: text(x?.id) || null, label: text(x?.label) || null })) : undefined,
         } : null,
         signals: {
@@ -413,7 +414,11 @@ export function trackerCardSnapshot(snapshot) {
           interactions: pair(readiness.interactions), tasteKeys: pair(readiness.tasteKeys), confidence: pair(readiness.confidence),
           activeHours: pair(readiness.activeHours), activeDays: pair(readiness.activeDays),
         } : null,
-        stats: { interactionCount: count(core?.stats?.interactionCount), nonZeroTasteKeys: count(core?.stats?.nonZeroTasteKeys) },
+        // An older snapshot keeps its counts at the top level; the card carries them on the core either way.
+        stats: {
+          interactionCount: count(core?.stats?.interactionCount ?? snapshot?.stats?.interactionCount),
+          nonZeroTasteKeys: count(core?.stats?.nonZeroTasteKeys ?? snapshot?.stats?.nonZeroTasteKeys),
+        },
       },
       relationship: { driftTargetLabel: text(snapshot?.layers?.relationship?.driftTargetLabel) || null },
     },
