@@ -27,10 +27,13 @@
  * how an aesthetic reads, and no amount of palette parsing produces it.
  */
 import fs from "node:fs";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { MOTIF_DEFAULTS, MOTIF_FONTS, PALETTE_RESEARCH } from "./aestheticPaletteResearch.mjs";
 
-const BUNDLES = "/home/iamnaym0ri/projects/rora/aestheticBuilder/canonical_bundles_101.py";
-const OUT = "/home/iamnaym0ri/projects/rora/rora-frontend/src/verses/aestheticThemeMap.js";
+// 2.2.19: resolved from this script, so it runs from any checkout (it held the dev server's absolute paths).
+const REPO = fileURLToPath(new URL("../../", import.meta.url));
+const BUNDLES = `${REPO}aestheticBuilder/canonical_bundles_101.py`;
+const OUT = `${REPO}rora-frontend/src/verses/aestheticThemeMap.js`;
 
 // Colour vocabulary. Ordered longest-first at match time so "deep purple" wins
 // over "purple" and "oxblood" is never shadowed by "blood".
@@ -239,64 +242,165 @@ function legible(hex) {
   return "#" + [r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("");
 }
 
-const rows = bundles.map((b) => ({
-  key: b.key,
-  title: b.title,
-  accent: legible(accentFor(b.palette) || "#9cb5d8"),
-  font: fontOf[b.key] || F.grotesk,
-  family: famOf[b.key] || "grotesk",
-  emoji: EMOJI[b.key] || emojiOf[b.key] || "✦",
-  derived: !!accentFor(b.palette),
-}));
+// ── 2.2.19 (owner item 4): researched colours, lifted to read on Rora's pure black ─────────────────────────────────
+// The signature colour (`glow`) can be dark — trad goth's oxblood, dark academia's brown — and is used where it is a
+// light source (the core card's glow and art). `accent` is the same hue lifted in OKLab lightness until it reads on
+// #000 at WCAG 4.5:1, for text, rings, fills and notification tints. Chroma is eased only as far as sRGB needs.
+const srgbToLinear = (c) => { const x = c / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+const linearToSrgb = (x) => {
+  const v = x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055;
+  return Math.round(Math.max(0, Math.min(1, v)) * 255);
+};
+const hexToRgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const rgbToHex = (rgb) => "#" + rgb.map((c) => c.toString(16).padStart(2, "0")).join("");
+const relLum = ([r, g, b]) => 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b);
+const contrastOnBlack = (rgb) => (relLum(rgb) + 0.05) / 0.05;
+function toOklab([r, g, b]) {
+  const R = srgbToLinear(r), G = srgbToLinear(g), B = srgbToLinear(b);
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  return [
+    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+  ];
+}
+function fromOklab([L, a, b]) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  const lin = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+  ];
+  return { rgb: lin.map(linearToSrgb), inGamut: lin.every((x) => x >= -1e-4 && x <= 1 + 1e-4) };
+}
+function readableOnBlack(hex, minContrast = 4.5) {
+  const rgb = hexToRgb(hex);
+  if (contrastOnBlack(rgb) >= minContrast) return hex;
+  const [L0, a0, b0] = toOklab(rgb);
+  const C0 = Math.hypot(a0, b0), h = Math.atan2(b0, a0);
+  for (let L = L0; L <= 1.0001; L += 0.004) {
+    for (let k = 1; k >= -0.0001; k -= 0.04) {
+      const C = Math.max(0, C0 * k);
+      const { rgb: next, inGamut } = fromOklab([L, C * Math.cos(h), C * Math.sin(h)]);
+      if (!inGamut) continue;
+      if (contrastOnBlack(next) >= minContrast) return rgbToHex(next);
+      break;
+    }
+  }
+  return hex;
+}
+const prettyTitle = (title) => {
+  const raw = String(title || "").trim();
+  if (raw !== raw.toLowerCase()) return raw;
+  return raw.split(/\s+/).map((w) => (w === "y2k" ? "Y2K" : w === "mcbling" ? "McBling" : w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
+};
+
+const rows = bundles.map((b) => {
+  const research = PALETTE_RESEARCH[b.key] || null;
+  const legacyAccent = legible(accentFor(b.palette) || "#9cb5d8");
+  const glow = research?.base || legacyAccent;
+  const motif = research?.motif || "minimal";
+  return {
+    key: b.key,
+    title: b.title,
+    displayTitle: prettyTitle(b.title),
+    accent: readableOnBlack(glow),
+    glow,
+    gradient: Array.isArray(research?.gradient) && research.gradient.length > 1 ? research.gradient : null,
+    // A gradient may colour the headline itself only when every stop reads on black; goth's dark gradient is a glow.
+    textGradient: Array.isArray(research?.gradient) && research.gradient.length > 1
+      && research.gradient.every((hex) => contrastOnBlack(hexToRgb(hex)) >= 4.5),
+    motif,
+    stickers: (research?.stickers || MOTIF_DEFAULTS[motif] || ["sparkle"]).slice(0, 5),
+    cardFont: MOTIF_FONTS[motif] || MOTIF_FONTS.minimal,
+    legacyAccent,
+    font: fontOf[b.key] || F.grotesk,
+    family: famOf[b.key] || "grotesk",
+    emoji: EMOJI[b.key] || emojiOf[b.key] || "✦",
+    derived: !!accentFor(b.palette),
+    researched: !!research,
+    why: research?.why || "",
+  };
+});
 
 const missingFamily = rows.filter((r) => !famOf[r.key]).map((r) => r.key);
-const missingAccent = rows.filter((r) => !r.derived).map((r) => r.key);
+const missingResearch = rows.filter((r) => !r.researched).map((r) => r.key);
+const unknownResearch = Object.keys(PALETTE_RESEARCH).filter((k) => !rows.some((r) => r.key === k));
 
 const L = [];
 L.push("// GENERATED by backend-logic/scripts/buildAestheticThemes.mjs — do not hand-edit.");
 L.push("//");
-L.push("// One explicit theme per canonical aesthetic. This replaces the seven regex");
-L.push("// buckets that previously drove the tracker's tinting, under which 68 of the 100");
-L.push("// aesthetics fell through to a generic white default — `scene` among them, now the");
-L.push("// largest aesthetic on the platform.");
-L.push("//");
-L.push("// `accent` is derived from each bundle's own palette prompt (its third positive,");
-L.push("// which is written to name real colours), preferring a chromatic colour over the");
-L.push("// black/white/grey nearly every palette also mentions. `font` and `emoji` are");
-L.push("// authored per family.");
+L.push("// One explicit theme per canonical aesthetic. Release 2.2.19 (owner item 4): the colours are researched per");
+L.push("// aesthetic (backend-logic/scripts/aestheticPaletteResearch.mjs) instead of parsed from the first colour word of");
+L.push("// each palette prompt, which had turned scene's \"neon pink, lime and electric blue\" into teal.");
+L.push("//   accent    readable on pure black (WCAG 4.5:1): text, rings, fills, notification tints");
+L.push("//   glow      the signature colour itself (may be dark): the core card's glow and art");
+L.push("//   gradient  only for aesthetics that are several colours at once; null otherwise");
+L.push("//   motif / stickers / cardFont   the core aesthetic card's decoration (verses/aestheticPhone/TrackerCoreCard.jsx)");
 L.push("");
 L.push("export const AESTHETIC_THEMES = {");
-for (const r of rows.sort((a, b) => a.key.localeCompare(b.key)))
-  L.push(`  ${r.key}: { accent: "${r.accent}", font: ${JSON.stringify(r.font)}, emoji: "${r.emoji}", family: "${r.family}" },`);
+for (const r of [...rows].sort((a, b) => a.key.localeCompare(b.key))) {
+  L.push(`  ${r.key}: { title: ${JSON.stringify(r.displayTitle)}, accent: "${r.accent}", glow: "${r.glow}", gradient: ${JSON.stringify(r.gradient)}, textGradient: ${r.textGradient}, motif: "${r.motif}", stickers: ${JSON.stringify(r.stickers)}, cardFont: ${JSON.stringify(r.cardFont)}, font: ${JSON.stringify(r.font)}, emoji: "${r.emoji}", family: "${r.family}" },`);
+}
 L.push("};");
 L.push("");
-L.push(`export const AESTHETIC_THEME_FALLBACK = { accent: "#9cb5d8", font: ${JSON.stringify(F.grotesk)}, emoji: "✦", family: "grotesk" };`);
-L.push("");
-L.push("/** Look up a theme by seed_key, or by title when only a label is on hand. */");
-L.push("export function themeForAesthetic(idOrLabel) {");
-L.push("  const raw = String(idOrLabel || '').trim();");
-L.push("  if (!raw) return AESTHETIC_THEME_FALLBACK;");
-L.push("  const key = raw.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');");
-L.push("  return AESTHETIC_THEMES[key] || AESTHETIC_THEMES[TITLE_INDEX[raw.toLowerCase()]] || AESTHETIC_THEME_FALLBACK;");
-L.push("}");
+L.push(`export const AESTHETIC_THEME_FALLBACK = { title: "", accent: "#9cb5d8", glow: "#9cb5d8", gradient: null, textGradient: false, motif: "minimal", stickers: ["sparkle"], cardFont: ${JSON.stringify(MOTIF_FONTS.minimal)}, font: ${JSON.stringify(F.grotesk)}, emoji: "✦", family: "grotesk" };`);
 L.push("");
 L.push("const TITLE_INDEX = {");
 for (const r of rows) L.push(`  ${JSON.stringify(String(r.title).toLowerCase())}: "${r.key}",`);
 L.push("};");
-fs.mkdirSync(OUT.replace(/\/[^/]+$/, ""), { recursive: true });
+L.push("");
+L.push("/** The canonical seed key for an id or a label (\"softgirl\", \"Soft Girl\", \"soft girl\" -> \"softgirl\"), or \"\". */");
+L.push("export function canonicalAestheticKey(idOrLabel) {");
+L.push("  const raw = String(idOrLabel || '').trim();");
+L.push("  if (!raw) return '';");
+L.push("  const key = raw.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');");
+L.push("  if (AESTHETIC_THEMES[key]) return key;");
+L.push("  const titled = TITLE_INDEX[raw.toLowerCase()];");
+L.push("  if (titled) return titled;");
+L.push("  const squashed = key.replace(/_/g, '');");
+L.push("  return Object.prototype.hasOwnProperty.call(AESTHETIC_THEMES, squashed) ? squashed : '';");
+L.push("}");
+L.push("");
+L.push("/** Look up a theme by seed_key, or by title when only a label is on hand. */");
+L.push("export function themeForAesthetic(idOrLabel) {");
+L.push("  const key = canonicalAestheticKey(idOrLabel);");
+L.push("  return key ? AESTHETIC_THEMES[key] : AESTHETIC_THEME_FALLBACK;");
+L.push("}");
+fs.mkdirSync(OUT.replace(/[\\/][^\\/]+$/, ""), { recursive: true });
 fs.writeFileSync(OUT, L.join("\n") + "\n");
 
 console.log(`wrote ${OUT}`);
 console.log(`  aesthetics themed : ${rows.length}`);
-console.log(`  accent derived    : ${rows.filter((r) => r.derived).length}/${rows.length}`);
+console.log(`  researched        : ${rows.filter((r) => r.researched).length}/${rows.length}`);
+console.log(`  with a gradient   : ${rows.filter((r) => r.gradient).length}`);
+console.log(`  accents lifted    : ${rows.filter((r) => r.accent !== r.glow).length}`);
 console.log(`  distinct accents  : ${new Set(rows.map((r) => r.accent)).size}`);
-console.log(`  distinct fonts    : ${new Set(rows.map((r) => r.font)).size}`);
-console.log(`  distinct emoji    : ${new Set(rows.map((r) => r.emoji)).size}`);
 if (missingFamily.length) console.log(`  NO FAMILY (fallback font): ${missingFamily.join(", ")}`);
-if (missingAccent.length) console.log(`  NO COLOUR IN PALETTE: ${missingAccent.join(", ")}`);
+if (missingResearch.length) console.log(`  NOT RESEARCHED (palette-word fallback): ${missingResearch.join(", ")}`);
+if (unknownResearch.length) console.log(`  RESEARCH FOR UNKNOWN KEYS: ${unknownResearch.join(", ")}`);
 
-// Emit the accent choice list + its CSS alongside the theme map.
-const choices = accentChoices(rows);
+// The research as a table for the owner (`--doc <path>`).
+const docAt = process.argv.indexOf("--doc");
+if (docAt > 0 && process.argv[docAt + 1]) {
+  const D = [];
+  D.push("| Aesthetic | Signature | Accent on black | Gradient | Stickers | Why |");
+  D.push("|---|---|---|---|---|---|");
+  for (const r of [...rows].sort((a, b) => a.displayTitle.localeCompare(b.displayTitle))) {
+    D.push(`| ${r.displayTitle} | \`${r.glow}\` | \`${r.accent}\` | ${r.gradient ? r.gradient.map((c) => `\`${c}\``).join(" → ") : "—"} | ${r.motif}: ${r.stickers.join(", ")} | ${r.why} |`);
+  }
+  fs.writeFileSync(process.argv[docAt + 1], D.join("\n") + "\n");
+  console.log(`wrote ${process.argv[docAt + 1]}`);
+}
+
+// Emit the accent choice list + its CSS alongside the theme map. The Verse shell's accent setting keeps the family
+// colours it has always had (2.2.19 changes the tracker's colours, not that setting).
+const choices = accentChoices(rows.map((r) => ({ ...r, accent: r.legacyAccent })));
+
 const A = [];
 A.push("// GENERATED by backend-logic/scripts/buildAestheticThemes.mjs — do not hand-edit.");
 A.push("//");

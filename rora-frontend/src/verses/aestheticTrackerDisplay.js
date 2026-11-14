@@ -1,4 +1,4 @@
-import { AESTHETIC_THEME_FALLBACK, themeForAesthetic } from "./aestheticThemeMap.js";
+import { AESTHETIC_THEMES, AESTHETIC_THEME_FALLBACK, canonicalAestheticKey, themeForAesthetic } from "./aestheticThemeMap.js";
 import { projectTrackerSnapshot } from "./trackerStore.js";
 
 // Release 2.2.17 (owner items 12 and 14): ONE reading of a tracker snapshot for
@@ -38,16 +38,23 @@ export function prettyAestheticLabel(value) {
     .replace(/\b[a-z]/g, (char) => char.toUpperCase());
 }
 
+// 2.2.19: a canonical aesthetic reads as its own title ("scene queen" -> "Scene Queen", "softgirl" -> "Soft Girl").
+function canonicalTitle(value) {
+  const key = canonicalAestheticKey(value);
+  return key ? (AESTHETIC_THEMES[key].title || "") : "";
+}
+
 function primaryName(identity) {
   if (!identity || typeof identity !== "object") return "";
-  return text(identity.label || identity.primaryAestheticLabel) || prettyAestheticLabel(identity.primaryAestheticId || identity.id);
+  const raw = text(identity.label || identity.primaryAestheticLabel);
+  return canonicalTitle(raw) || canonicalTitle(identity.primaryAestheticId) || raw || prettyAestheticLabel(identity.primaryAestheticId || identity.id);
 }
 
 function blendName(identity) {
   if (!identity || typeof identity !== "object") return "";
   if (Array.isArray(identity.blend) && identity.blend.length > 1) {
     const names = identity.blend.slice(0, 2)
-      .map((entry) => text(entry?.label) || prettyAestheticLabel(entry?.id))
+      .map((entry) => canonicalTitle(entry?.label) || canonicalTitle(entry?.id) || text(entry?.label) || prettyAestheticLabel(entry?.id))
       .filter(Boolean);
     if (names.length > 1) return names.join(" + ");
   }
@@ -67,6 +74,28 @@ export function trackerAccentFor(aestheticIdOrLabel, snapshotTheme = null) {
     if (HEX.test(server)) return server;
   }
   return NEUTRAL_TRACKER_ACCENT;
+}
+
+/**
+ * Release 2.2.19 (owner item 7): the whole look of an aesthetic for the core card (colours, gradient, sticker motif,
+ * headline face), from the same researched map as its accent. An emergent aesthetic (no canonical key) keeps the
+ * server palette's accent and the quiet motif.
+ */
+export function trackerThemeFor(aestheticIdOrLabel, snapshotTheme = null) {
+  const key = canonicalAestheticKey(aestheticIdOrLabel);
+  if (key) return { key, ...AESTHETIC_THEMES[key] };
+  const accent = trackerAccentFor(aestheticIdOrLabel, snapshotTheme);
+  return { ...AESTHETIC_THEME_FALLBACK, key: "", accent, glow: accent };
+}
+
+/** One taste chip per aesthetic: an id and its label ("softgirl", "Soft Girl") are the same chip, read as the label. */
+export function tasteChipKey(value) {
+  const raw = text(value);
+  if (!raw) return null;
+  const key = canonicalAestheticKey(raw);
+  if (key) return { key, label: AESTHETIC_THEMES[key].title || prettyAestheticLabel(raw) };
+  const loose = raw.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  return loose ? { key: `x:${loose}`, label: prettyAestheticLabel(raw) } : null;
 }
 
 function nonNegative(value, fallback) {
@@ -202,6 +231,8 @@ export function buildTrackerDisplay(snapshot) {
       driftLabel: "",
       readiness,
       coreDisplayed: null,
+      aestheticKey: "",
+      theme: { ...AESTHETIC_THEME_FALLBACK, key: "", accent: NEUTRAL_TRACKER_ACCENT, glow: NEUTRAL_TRACKER_ACCENT },
     };
   }
   const core = snapshot?.layers?.core || null;
@@ -211,9 +242,13 @@ export function buildTrackerDisplay(snapshot) {
   const label = blendName(identity);
   const formed = projected.mayDisplayIdentity && Boolean(label);
   const leaningLabel = formed ? "" : primaryName(identity);
-  const accent = trackerAccentFor(identity?.primaryAestheticId || (formed ? label : leaningLabel), snapshot?.theme);
+  const aestheticSource = identity?.primaryAestheticId || (formed ? label : leaningLabel);
+  const accent = trackerAccentFor(aestheticSource, snapshot?.theme);
+  const theme = aestheticSource ? trackerThemeFor(aestheticSource, snapshot?.theme)
+    : { ...AESTHETIC_THEME_FALLBACK, key: "", accent: NEUTRAL_TRACKER_ACCENT, glow: NEUTRAL_TRACKER_ACCENT };
   const coreDisplayed = Number.isFinite(Number(projected.metrics?.core?.displayed)) ? Number(projected.metrics.core.displayed) : null;
-  const base = { label: formed ? label : "", leaningLabel, accent, evolution, driftLabel, readiness, coreDisplayed };
+  const base = { label: formed ? label : "", leaningLabel, accent, evolution, driftLabel, readiness, coreDisplayed,
+    aestheticKey: theme.key || "", theme };
 
   if (projected.status === "paused") {
     return {
@@ -325,7 +360,9 @@ export function trackerActivityCopy(item) {
   const title = text(payload.headline).slice(0, 140) || fallbackTitle;
   const fallbackBody = event === "core_changed" && previous ? `It moved on from ${previous}. Open your tracker.` : "Open your tracker to see what changed.";
   const body = text(payload.subline).slice(0, 180) || fallbackBody;
-  return { title, body, accent: trackerAccentFor(payload.aestheticId || label) };
+  // 2.2.19 (owner item 7): the notification wears the aesthetic's own colour and sticker, as its core card does.
+  const theme = trackerThemeFor(payload.aestheticId || label);
+  return { title, body, accent: trackerAccentFor(payload.aestheticId || label), theme };
 }
 
 export function trackerActivityIntent({ verseType = "aesthetics", verseId = null } = {}) {
@@ -336,3 +373,78 @@ export function trackerActivityIntent({ verseType = "aesthetics", verseId = null
     meta: { source: "phone_activity_tracker_update" },
   };
 }
+
+// ── Release 2.2.19 (owner items 7 and 8): the shared tracker card ──────────────────────────────────────────────────
+// "when u share ur aesthetic, that card is what gets displayed in the chat verbatim" and "sending the aesthetic shows
+// its still forming in dm chat when it says its stable in the actual tracker ... have them completely in sync".
+//
+// A share carries this subset of the snapshot the sender's tracker showed (the server takes it from the tracker's own
+// table at send time), and every surface runs it through buildTrackerDisplay, the same reading the tracker uses, so the
+// card in the chat says exactly what the tracker said. Only what the core card shows is kept.
+export function trackerCardSnapshot(snapshot) {
+  if (!snapshot || typeof snapshot !== "object") return null;
+  const projected = projectTrackerSnapshot(snapshot);
+  const core = snapshot?.layers?.core || {};
+  const identity = core?.identity || snapshot?.identity || null;
+  const readiness = core?.readiness && typeof core.readiness === "object" ? core.readiness : null;
+  const pair = (value) => (value && typeof value === "object" ? { have: Number(value.have) || 0, need: Number(value.need) || 0 } : undefined);
+  return {
+    v: 1,
+    revision: Number.isSafeInteger(snapshot?.revision) ? snapshot.revision : null,
+    status: text(snapshot?.status) || "forming",
+    widget: { mayDisplayIdentity: Boolean(projected.mayDisplayIdentity) },
+    metrics: { core: { displayed: Number.isFinite(Number(projected.metrics?.core?.displayed)) ? Number(projected.metrics.core.displayed) : null } },
+    theme: { accent: HEX.test(text(snapshot?.theme?.accent)) ? text(snapshot.theme.accent) : null },
+    layers: {
+      core: {
+        status: text(core?.status) || text(snapshot?.status) || "forming",
+        identity: identity ? {
+          primaryAestheticId: text(identity.primaryAestheticId) || null,
+          label: text(identity.label) || null,
+          primaryAestheticLabel: text(identity.primaryAestheticLabel) || null,
+          confidence: clamp01(identity.confidence),
+          blend: Array.isArray(identity.blend) ? identity.blend.slice(0, 2).map((x) => ({ id: text(x?.id) || null, label: text(x?.label) || null })) : undefined,
+        } : null,
+        signals: {
+          evolutionStatus: text(core?.signals?.evolutionStatus || snapshot?.signals?.evolutionStatus) || "forming",
+          driftTargetLabel: text(core?.signals?.driftTargetLabel) || null,
+        },
+        readiness: readiness ? {
+          reason: text(readiness.reason) || null,
+          interactions: pair(readiness.interactions), tasteKeys: pair(readiness.tasteKeys), confidence: pair(readiness.confidence),
+          activeHours: pair(readiness.activeHours), activeDays: pair(readiness.activeDays),
+        } : null,
+        // An older snapshot keeps its counts at the top level; the card carries them on the core either way.
+        stats: {
+          interactionCount: count(core?.stats?.interactionCount ?? snapshot?.stats?.interactionCount),
+          nonZeroTasteKeys: count(core?.stats?.nonZeroTasteKeys ?? snapshot?.stats?.nonZeroTasteKeys),
+        },
+      },
+      relationship: { driftTargetLabel: text(snapshot?.layers?.relationship?.driftTargetLabel) || null },
+    },
+  };
+}
+
+/**
+ * The card a shared tracker message shows. A share made by 2.2.19 carries `trackerCard` (above). An older share carries
+ * only a label and an evolution word, and the oldest read the label from a stale copy and said "Still forming" while
+ * the sender's tracker was set; for those the label the sender's app wrote into the message ("<name>'s aesthetic is
+ * <label>") is the one the tracker showed, so it is used.
+ */
+export function sharedTrackerDisplay(sharedContent = {}, messageBody = "") {
+  const card = sharedContent?.trackerCard;
+  if (card && typeof card === "object" && card.layers) return buildTrackerDisplay(card);
+  const fromBody = /(?:'s aesthetic is|^Aesthetic:)\s+(.+?)\s*$/i.exec(text(messageBody));
+  const label = text(sharedContent?.trackerLabel) || (fromBody ? fromBody[1] : "");
+  if (!label) return buildTrackerDisplay({ status: "forming", layers: { core: { status: "forming", identity: null } } });
+  const key = canonicalAestheticKey(label);
+  const evolution = text(sharedContent?.trackerStatus).toLowerCase();
+  return buildTrackerDisplay({
+    status: "ready",
+    widget: { mayDisplayIdentity: true },
+    layers: { core: { status: "ready", identity: { primaryAestheticId: key || null, label }, signals: { evolutionStatus: ["evolving", "changing", "changed"].includes(evolution) ? evolution : "stable" } } },
+  });
+}
+
+/** The words a tracker share is sent with: the DM list, the message island and notifications show them. */
+export const TRACKER_SHARE_MESSAGE = "Sent their current aesthetic status";

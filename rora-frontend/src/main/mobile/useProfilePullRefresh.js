@@ -55,10 +55,14 @@ export default function useProfilePullRefresh(ref, { enabled, refresh, scope, ca
       gesture.distance = Math.max(0, Math.min(MAX, dy * .45));
       setPull(gesture.distance);
     };
-    const end = () => {
+    const end = event => {
       const pulled = gesture?.pulling, ready = gesture?.distance >= TRIGGER;
       gesture = null;
       if (!pulled) return;
+      // Release 2.2.19 (owner item 17): the pull owned this touch. Its moves were kept from the content below, so the
+      // finger lifting must be too, or the post it started on reads a tap and opens in full view as the feed reloads.
+      event?.stopPropagation?.();
+      if (event?.cancelable) event.preventDefault();
       if (!ready || !allowed.current || busy.current) { settle(); return; }
       busy.current = true;
       root.classList.remove('is-pull-dragging');

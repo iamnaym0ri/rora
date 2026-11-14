@@ -10171,57 +10171,52 @@ body.main-shell-viewport-lock {
   text-overflow: ellipsis;
 }
 
-/* Shared aesthetic-tracker card in chat — baseline only; the dedicated
-   tracker-share UI pass owns the final card. */
-.main-chat-shared-tracker-card {
-  display: grid;
-  gap: 4px;
-  max-width: 280px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--shared-tracker-accent, var(--rora-edge-a14)) 45%, var(--rora-edge-a10));
-  background:
-    radial-gradient(130% 130% at 0% 0%, color-mix(in srgb, var(--shared-tracker-accent, transparent) 18%, transparent), transparent 62%),
-    rgba(255,255,255,.04);
+/* Release 2.2.19 (owner items 7 and 8): a shared aesthetic tracker is the sender's core aesthetic card itself
+   (verses/aestheticPhone/TrackerCoreCard.jsx + trackerCoreCard.css), at chat width. */
+.main-chat-shared-tracker {
+  width: min(100%, 320px);
+  min-width: min(100%, 240px);
 }
-.main-chat-shared-tracker-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+
+/* Release 2.2.19 (owner item 12): a Verse shared in a DM keeps its stats and "Preview Verse" on ONE row, as on the
+   iPhone. On the A16 the card is 274px wide (vs about 300px on an iPhone 11), and the profile rule that lets the row
+   wrap for enlarged text (profileLibrary/profileVerseLibrary.css) broke it in two. In a chat the row never wraps:
+   every size follows the screen width instead (the card is a fixed share of a phone screen: equal to today on screens of 434px and up, smaller below), so all of it fits with
+   no overflow, clipping or sideways scroll. */
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions {
+  flex-wrap: nowrap;
+  gap: min(8px, 1.84vw);
+  padding-inline: min(10px, 2.3vw);
 }
-.main-chat-shared-tracker-avatar {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  object-fit: cover;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--rora-ink-a08);
-  color: var(--rora-tonetype-ffffff-a1);
-  font-weight: 600;
-}
-.main-chat-shared-tracker-copy {
-  display: grid;
-  gap: 3px;
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions > div {
+  flex: 0 1 auto;
   min-width: 0;
+  gap: min(2px, .46vw);
 }
-.main-chat-shared-tracker-kicker {
-  font-size: .68rem;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--rora-type-a55);
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions > div .main-verse-static-stat {
+  padding-inline: min(5px, 1.15vw);
+  gap: min(4px, .92vw);
+  font-size: min(.77rem, 2.83vw);
 }
-.main-chat-shared-tracker-label {
-  font-size: 1.02rem;
-  color: var(--rora-tonetype-ffffff-a1);
-  text-transform: capitalize;
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions > div .main-verse-static-stat svg {
+  width: min(20px, 4.6vw);
+  height: min(20px, 4.6vw);
 }
-.main-chat-shared-tracker-status {
-  font-size: .76rem;
-  text-transform: capitalize;
-  color: var(--shared-tracker-accent, var(--rora-type-a60));
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions .main-profile-verse-preview-btn {
+  flex: 0 0 auto;
+  max-width: none;
+  padding-inline: min(8px, 1.84vw);
+  gap: min(4px, .92vw);
+  font-size: min(.72rem, 2.65vw);
+  white-space: nowrap;
+}
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions .main-profile-verse-preview-btn svg {
+  width: min(14px, 3.23vw);
+  height: min(14px, 3.23vw);
+}
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions .main-profile-verse-preview-btn svg:last-child {
+  width: min(12px, 2.76vw);
+  height: min(12px, 2.76vw);
 }
 
 .main-chat-text a {

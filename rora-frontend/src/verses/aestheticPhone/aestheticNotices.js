@@ -78,6 +78,12 @@ export function activityNoticeView(item, copy) {
     name: text(copy?.title) || "New activity",
     preview: text(copy?.body),
     avatar: text(actor?.pfp || actor?.avatar || payload?.actorPfp) || null,
+    // 2.2.19: a tracker update shows its aesthetic's sticker and colour (trackerActivityCopy), not an initial.
+    tracker: copy?.theme ? {
+      accent: text(copy.accent) || text(copy.theme.accent),
+      sticker: (Array.isArray(copy.theme.stickers) && copy.theme.stickers[0]) || "sparkle",
+      gradient: Array.isArray(copy.theme.gradient) ? copy.theme.gradient : null,
+    } : null,
   };
 }
 
