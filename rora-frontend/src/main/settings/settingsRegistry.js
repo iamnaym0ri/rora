@@ -332,7 +332,7 @@ const SECTION_DEFINITIONS = [
   {
     key: "notifications",
     label: "Notifications",
-    description: "Choose which inbox events should notify you. To silence a single Verse instead, open that Verse's own settings.",
+    description: "Choose which inbox events should notify you. To silence a single Verse instead, open that Verse's own settings. Alerts about Verses you run are in Verse Settings, under Owner Notifications.",
     fields: [
       {
         key: "friendRequests",
@@ -378,6 +378,8 @@ const SECTION_DEFINITIONS = [
         defaultValue: true,
         control: "toggle",
         enforced: true,
+        surface: "verse",
+        verseSection: "owner-notifications",
       },
       {
         key: "verseJoinRequests",
@@ -387,6 +389,8 @@ const SECTION_DEFINITIONS = [
         defaultValue: true,
         control: "toggle",
         enforced: true,
+        surface: "verse",
+        verseSection: "owner-notifications",
       },
       {
         key: "directMessages",
@@ -463,6 +467,10 @@ const SECTION_DEFINITIONS = [
         idCompanion: "quickSwitchPinnedVerseIds",
         enforced: true,
         helperText: "You can pin verses from the Verse gear drawer too.",
+        surface: "verse",
+        verseSection: "shortcuts",
+        // Quick Switch is the desktop and tablet top bar's Verse menu; a phone has none.
+        hideOnPhone: true,
       },
       {
         key: "quickSwitchPinnedVerseIds",
@@ -501,6 +509,8 @@ const SECTION_DEFINITIONS = [
         idCompanion: "defaultVerseId",
         enforced: true,
         description: "The Verse Rora opens into.",
+        surface: "verse",
+        verseSection: "shortcuts",
       },
       {
         key: "defaultVerseId",
@@ -521,6 +531,9 @@ const SECTION_DEFINITIONS = [
         itemPattern: VERSE_KEY_PATTERN,
         idCompanion: "favouriteVerseIds",
         enforced: true,
+        description: "Kept near the top of your Verse Hub.",
+        surface: "verse",
+        verseSection: "shortcuts",
       },
       {
         key: "favouriteVerseIds",
@@ -545,6 +558,8 @@ const SECTION_DEFINITIONS = [
         defaultValue: true,
         control: "toggle",
         enforced: true,
+        surface: "verse",
+        mirrors: "verseSystem.recommendations.enabled",
       },
       {
         key: "explainRecommendations",
@@ -553,6 +568,8 @@ const SECTION_DEFINITIONS = [
         defaultValue: true,
         control: "toggle",
         enforced: true,
+        surface: "verse",
+        mirrors: "verseSystem.recommendations.explain",
       },
     ],
   },
@@ -599,18 +616,52 @@ export function isCompanionField(field) {
   return field?.companion === true;
 }
 
-export function shouldRenderField(field) {
+/**
+ * Release 2.2.19 (owner item 19): "settings that are entirely suited for Verses should be moved to Verse Settings".
+ * A field marked `surface: "verse"` still lives in the Main settings document and still saves through
+ * PATCH /rora/main/settings under its own section, so the server sees no change; only the page that shows it moves.
+ * `verseSection` names the Verse Settings section it appears in, and `mirrors` marks the two Platform Intelligence
+ * switches the server ANDs with Verse Settings' own: Verse Settings shows one control for each pair.
+ */
+export function fieldSurface(field) {
+  return field?.surface === "verse" ? "verse" : "main";
+}
+
+export function shouldRenderField(field, surface = "main") {
   if (isCompanionField(field)) return false;
+  if (fieldSurface(field) !== surface) return false;
   if (!field?.comingSoon) return true;
   if (field.uiPreference) return true;
   return STORED_ONLY_POLICY !== "hide";
 }
 
-/** Fields that participate in a saved patch: everything editable, companions included. */
+/** Fields that participate in a saved patch: everything editable, companions included, whichever page shows it. */
 export function isPatchableField(field) {
   if (!field || field.readOnly) return false;
   if (isCompanionField(field)) return true;
-  return shouldRenderField(field);
+  return shouldRenderField(field, fieldSurface(field));
+}
+
+/** The Main settings fields Verse Settings shows in one of its sections, in registry order. */
+export function getVerseSettingsFields(verseSection) {
+  const rows = [];
+  for (const section of SECTION_DEFINITIONS) {
+    for (const field of section.fields) {
+      if (fieldSurface(field) !== "verse" || field.verseSection !== verseSection) continue;
+      if (!shouldRenderField(field, "verse")) continue;
+      rows.push({ sectionKey: section.key, field });
+    }
+  }
+  return rows;
+}
+
+/** The Main settings section and field a Verse Settings switch mirrors (`verseSystem.<group>.<field>`), if any. */
+export function getMirrorField(verseKeyPath) {
+  for (const section of SECTION_DEFINITIONS) {
+    const field = section.fields.find((entry) => entry.mirrors === verseKeyPath);
+    if (field) return { sectionKey: section.key, field };
+  }
+  return null;
 }
 
 export function getSectionDefinitions() {
@@ -640,11 +691,11 @@ export function getSectionFields(sectionKey, options = {}) {
   });
 }
 
-export function getRenderableSections() {
+export function getRenderableSections(surface = "main") {
   return SECTION_DEFINITIONS
     .map((section) => ({
       ...section,
-      fields: section.fields.filter((field) => shouldRenderField(field)),
+      fields: section.fields.filter((field) => shouldRenderField(field, surface)),
     }))
     .filter((section) => section.fields.length > 0);
 }

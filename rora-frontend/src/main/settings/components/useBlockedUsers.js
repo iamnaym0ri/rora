@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "../../../axios.jsx";
 
-export default function useBlocks() {
+// The platform-wide block and restrict list. Release 2.2.19 (owner item 19): moved from Verse Settings to Main
+// Settings (a block applies across all of Rora), and it loads when its section is shown, not before.
+// The lookup is exact: POST /rora/main/pullUser resolves one username (or id), so a miss says so (`notFound`).
+export default function useBlockedUsers() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [blocks, setBlocks] = useState([]);
@@ -15,6 +18,7 @@ export default function useBlocks() {
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
   const [candidate, setCandidate] = useState(null);
+  const [notFound, setNotFound] = useState(false);
 
   const loadBlocks = useCallback(async () => {
     setLoading(true);
@@ -42,6 +46,7 @@ export default function useBlocks() {
       setSearching(false);
       setSearchError("");
       setCandidate(null);
+      setNotFound(false);
       return undefined;
     }
 
@@ -49,6 +54,7 @@ export default function useBlocks() {
     const timer = setTimeout(async () => {
       setSearching(true);
       setSearchError("");
+      setNotFound(false);
       try {
         const res = await axios.post("/rora/main/pullUser", { identifier: nextQuery });
         if (cancelled) return;
@@ -65,6 +71,7 @@ export default function useBlocks() {
         if (status === 404) {
           setCandidate(null);
           setSearchError("");
+          setNotFound(true);
         } else {
           setCandidate(null);
           setSearchError(error?.response?.data?.message || "User search failed.");
@@ -120,6 +127,7 @@ export default function useBlocks() {
     setQuery,
     searching,
     searchError,
+    notFound,
     candidate,
     addBlock,
     removeBlock,

@@ -1,8 +1,7 @@
 import {
   Award,
+  Ban,
   Bell,
-  BookOpen,
-  BrainCircuit,
   Crown,
   KeyRound,
   LifeBuoy,
@@ -21,11 +20,11 @@ const SECTION_ICONS = {
   account: UserRound,
   appearance: SunMoon,
   privacy: ShieldCheck,
+  // Release 2.2.19 (owner item 19): moved here from Verse Settings; Verses and Platform Intelligence moved there.
+  blockedUsers: Ban,
   notifications: Bell,
   social: Newspaper,
   platform: MonitorCog,
-  verses: BookOpen,
-  intelligence: BrainCircuit,
   backerBadge: Award,
   backerPrivileges: Crown,
   support: LifeBuoy,

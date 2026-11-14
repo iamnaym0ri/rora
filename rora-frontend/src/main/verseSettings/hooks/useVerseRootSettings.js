@@ -7,7 +7,6 @@ import { parentLinkChanges } from '../../settings/parentLinkRuntime.js';
 import { reconcileSettingsDraft } from '../../settings/settingsRefresh.js';
 import {
   buildVerseSystemDefaults,
-  normalizeJoinedVerses,
   normalizeVerseSystem,
   VERSE_SYSTEM_GROUPS,
 } from "../verseSettingsRegistry.js";
@@ -114,45 +113,6 @@ async function sendVerseRootPatch(payload) {
   }
 }
 
-async function fetchMetadataMap() {
-  try {
-    const res = await axios.get("/rora/main/verses/metadata");
-    const raw = res.data?.metadata;
-    const map = new Map();
-    if (!raw || typeof raw !== "object") return map;
-    for (const [key, row] of Object.entries(raw)) {
-      const verseKey = String(row?.verseKey || row?.verseType || key || "").trim().toLowerCase();
-      if (!verseKey) continue;
-      const label = String(row?.displayName || row?.title || "").trim();
-      if (label) map.set(verseKey, label);
-    }
-    return map;
-  } catch {
-    return new Map();
-  }
-}
-
-async function fetchJoinedVersesFallback(metadataMap) {
-  try {
-    const joinedListRes = await axios.get("/rora/main/verses/joined-list");
-    return normalizeJoinedVerses(joinedListRes.data?.joined || [], metadataMap);
-  } catch (joinedListError) {
-    const status = Number(joinedListError?.response?.status || 0);
-    if (status !== 404 && status !== 405) throw joinedListError;
-  }
-
-  try {
-    const joinedRes = await axios.get("/rora/main/verses/joined");
-    return normalizeJoinedVerses(joinedRes.data?.subaccounts || [], metadataMap);
-  } catch (joinedError) {
-    const status = Number(joinedError?.response?.status || 0);
-    if (status !== 404 && status !== 405) throw joinedError;
-  }
-
-  const hubRes = await axios.get("/rora/main/verses/hub");
-  return normalizeJoinedVerses(hubRes.data?.joined || [], metadataMap);
-}
-
 function mergePatchIntoVerseSystem(base, patch) {
   const next = deepClone(base);
   for (const [groupKey, groupPatch] of Object.entries(patch || {})) {
@@ -165,7 +125,12 @@ function mergePatchIntoVerseSystem(base, patch) {
   return next;
 }
 
-export default function useVerseRootSettings() {
+// Release 2.2.19 (owner item 19): this read was the one gate the whole page waited behind, and it ran serially:
+// /verses/metadata, then settings-root, then a joined-list → joined → hub fallback whose result the page never read.
+// It is now settings-root alone, started when Data & Learning or Recommendations first opens (`enabled`).
+export default function useVerseRootSettings(enabled = true) {
+  const [requested, setRequested] = useState(false);
+  const requestedRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
@@ -174,7 +139,6 @@ export default function useVerseRootSettings() {
 
   const [serverVerseSystem, setServerVerseSystem] = useState(() => buildVerseSystemDefaults());
   const [draftVerseSystem, setDraftVerseSystem] = useState(() => buildVerseSystemDefaults());
-  const [joinedVerses, setJoinedVerses] = useState([]);
   const [meta, setMeta] = useState(DEFAULT_META);
   const latest = useRef(null), loadSequence = useRef(0), saveSequence = useRef(0), initialized = useRef(false), savingRef = useRef(false), queuedRefresh = useRef(false), loader = useRef(null);
   latest.current = { serverVerseSystem, draftVerseSystem, meta };
@@ -193,25 +157,12 @@ export default function useVerseRootSettings() {
     setUnavailable(false);
 
     try {
-      const metadataMap = await fetchMetadataMap();
-      if (!owns()) return;
       const response = await axios.get("/rora/main/verses/settings-root");
       if (!owns()) return;
       const payload = response?.data || {};
 
       const normalizedSystem = normalizeVerseSystem(payload?.verseSystem);
 
-      const payloadJoined = normalizeJoinedVerses(payload?.joinedVerses || [], metadataMap);
-      let fallbackJoined = payloadJoined;
-      if (fallbackJoined.length === 0) {
-        try {
-          fallbackJoined = await fetchJoinedVersesFallback(metadataMap);
-        } catch {
-          fallbackJoined = [];
-        }
-      }
-
-      if (!owns()) return;
       const nextMeta = {
         ...settingsPolicyMeta(payload?.meta), preserveDraftOnReload: true,
         version: payload?.meta?.version || payload?.version || null,
@@ -223,7 +174,6 @@ export default function useVerseRootSettings() {
       initialized.current = true;
       setServerVerseSystem(normalizedSystem);
       setDraftVerseSystem(merge.draft);
-      setJoinedVerses(fallbackJoined);
       setErrors([]);
       setMeta(nextMeta);
     } catch (error) {
@@ -247,6 +197,8 @@ export default function useVerseRootSettings() {
     const invalidateRead = () => { loadSequence.current++; };
     const invalidateSave = () => { saveSequence.current++; savingRef.current = false; };
     const subscribeChanges = () => parentLinkChanges.subscribe(boundary.account(), () => {
+      // Not opened yet: the first open reads the changed controls anyway.
+      if (!requestedRef.current) return;
       invalidateRead();
       latest.current = { ...latest.current, meta: { ...latest.current.meta, policyRefresh: 'pending' } };
       setMeta(previous => ({ ...previous, policyRefresh: 'pending' }));
@@ -259,15 +211,18 @@ export default function useVerseRootSettings() {
       invalidateSave(); setSaving(false);
       unchange(); unchange = subscribeChanges(); initialized.current = false;
       setServerVerseSystem(buildVerseSystemDefaults()); setDraftVerseSystem(buildVerseSystemDefaults());
-      setJoinedVerses([]); setErrors([]); setMeta(DEFAULT_META); setLoading(true);
-      if (boundary.account()) void loader.current();
+      setErrors([]); setMeta(DEFAULT_META); setLoading(true);
+      if (boundary.account() && requestedRef.current) void loader.current();
     });
     return () => { clearTimeout(timer); unchange(); unreset(); invalidateRead(); invalidateSave(); };
   }, []);
 
   useEffect(() => {
-    loadSettings();
-  }, [loadSettings]);
+    if (!enabled || requestedRef.current) return;
+    requestedRef.current = true;
+    setRequested(true);
+    void loadSettings();
+  }, [enabled, loadSettings]);
 
   const setVerseSystemField = useCallback((groupKey, fieldKey, nextValue) => {
     if (loading || saving || !settingRestriction(meta, `verseSystem.${groupKey}.${fieldKey}`).permits(Boolean(nextValue))) return;
@@ -392,7 +347,15 @@ export default function useVerseRootSettings() {
     loading,
   ]);
 
+  // The read's state for the section that needs it (lib/sectionLoads.js). A failed quiet refresh is not a load error:
+  // the switches stay, and SettingsPolicyNotice asks for a reload.
+  const status = !requested ? "idle"
+    : loading ? "loading"
+      : (unavailable || loadError) ? "error"
+        : "ready";
+
   return {
+    status,
     loading,
     saving,
     unavailable,
@@ -401,7 +364,6 @@ export default function useVerseRootSettings() {
     meta,
     serverVerseSystem,
     draftVerseSystem,
-    joinedVerses,
     dirtyVerseSystemGroups,
     hasDirty,
     setVerseSystemField,
