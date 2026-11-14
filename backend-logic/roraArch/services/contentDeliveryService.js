@@ -9,6 +9,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { isAfterInRawOrder, parseFeedSeed, parseSeededCursor, seededCursor, seededFeedOrder } from "../contracts/joinedFeedShuffle.js";
 import { buildContentPacket, PACKET_TYPES, RENDER_VARIANTS } from "../contracts/contentPacket.js";
 import { nativeFontFamilyOf } from "../contracts/verseNativeFont.js";
 import { serializeUtcPostTimestamp } from "../../shared/postTimestamp.js";
@@ -96,6 +97,13 @@ export async function getJoinedVerseFeed(req, res) {
     const userId = req.session.user.id;
     const limit = parseInt(req.query.limit) || 30;
     const before = req.query.before || null;
+    // Release 2.2.18 (owner item 22, contracts/joinedFeedShuffle.js): an optional seed reshuffles the feed. The app
+    // sends it on every page; a seeded cursor carries it too. Without one, everything below is today's order exactly.
+    const seededBefore = before ? parseSeededCursor(before) : null;
+    const seed = parseFeedSeed(req.query.seed) ?? seededBefore?.seed ?? null;
+    const shownAhead = new Set(seed ? (seededBefore?.shownAhead || []) : []);
+    // With a seed, page 1 is the whole over-fetched window, mixed; later pages are the usual raw segments.
+    const pageTarget = seed && !before ? limit * 2 : limit;
 
     // 1. Get user's active subaccounts (include verse_id for instance identity
     //    and acc_settings for follow lists)
@@ -217,7 +225,7 @@ export async function getJoinedVerseFeed(req, res) {
       }
 
       if (currentCursor) {
-        const parsed = parseFeedCursor(currentCursor);
+        const parsed = parseFeedCursor(currentCursor) || (seed ? parseSeededCursor(currentCursor) : null);
         if (parsed) {
           query = query.or(
             `created_at.lt.${parsed.ts},and(created_at.eq.${parsed.ts},id.lt.${parsed.id})`
@@ -236,7 +244,7 @@ export async function getJoinedVerseFeed(req, res) {
       const batchRaw = (posts || []).slice(0, batchSize);
       const batchHasMore = (posts || []).length > batchSize;
       const filtered = await filterReadableJoinedPosts(batchRaw, userId, req.viewerEligibility);
-      const remaining = limit - trimmed.length;
+      const remaining = pageTarget - trimmed.length;
       const selected = filtered.slice(0, remaining);
       trimmed.push(...selected);
 
@@ -253,7 +261,7 @@ export async function getJoinedVerseFeed(req, res) {
       // keeps an empty filtered page from falsely ending the collection.
       paginationLastItem = batchRaw.at(-1) || paginationLastItem;
       hasMore = batchHasMore;
-      if (trimmed.length >= limit || !batchHasMore || batchRaw.length === 0) break;
+      if (trimmed.length >= pageTarget || !batchHasMore || batchRaw.length === 0) break;
       currentCursor = `${paginationLastItem.created_at}|${paginationLastItem.id}`;
     }
 
@@ -263,6 +271,8 @@ export async function getJoinedVerseFeed(req, res) {
     // leaving the client-side round-robin bundler with nothing to alternate.
     // Pagination still advances from the global page below; representative rows
     // are additive and deduped so they cannot move or corrupt the cursor.
+    const pulledForward = new Set();
+    const representativeAdded = new Set();
     if (!before) {
       const representativeRaw = await fetchRepresentativeJoinedVersePosts({
         selfVerseIds: selfVerseIdStrings,
@@ -280,9 +290,19 @@ export async function getJoinedVerseFeed(req, res) {
           const id = String(post.id);
           if (seenPostIds.has(id)) return false;
           seenPostIds.add(id);
+          representativeAdded.add(id);
+          // 2.2.18 item 22: a representative row from below the scanned window would come again on a later page;
+          // with a seed the cursor names it so that page leaves it out.
+          if (seed && hasMore && paginationLastItem && isAfterInRawOrder(post, paginationLastItem)) pulledForward.add(id);
           return true;
         }),
       ];
+    }
+
+    if (seed) {
+      // 2.2.18 item 22: a later page leaves out what page 1 pulled forward, then the page is mixed by the seed.
+      if (shownAhead.size) trimmed = trimmed.filter((post) => !shownAhead.has(String(post.id)));
+      trimmed = seededFeedOrder(trimmed, seed, { limit, pulledForward: representativeAdded });
     }
 
     const packets = await buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, metaMap });
@@ -290,9 +310,12 @@ export async function getJoinedVerseFeed(req, res) {
     // ── Read-time moderation filter + annotation ──
     const filteredPackets = await annotatePacketsForFeed(packets, userId);
 
-    // Composite cursor for next page
+    // Composite cursor for next page (2.2.18 item 22: a seeded one also carries the seed and the pulled-forward rows;
+    // always from the raw scan, never the mixed order).
     const nextCursor = hasMore && paginationLastItem
-      ? `${paginationLastItem.created_at}|${paginationLastItem.id}`
+      ? (seed
+          ? seededCursor(paginationLastItem, seed, [...shownAhead, ...pulledForward])
+          : `${paginationLastItem.created_at}|${paginationLastItem.id}`)
       : null;
 
     return res.json(projectMediaDeep({
