@@ -53,7 +53,7 @@ function connectionLabel(type) {
 }
 
 /**
- * "Discord member since Mar 2016". Month + year only — a precise timestamp
+ * "Member since Mar 2016" (beside the Discord mark). Month + year only — a precise timestamp
  * reads as surveillance, and the year is the part people are proud of.
  */
 function formatMemberSince(iso) {
@@ -109,7 +109,8 @@ function DiscordConnectorBlock({ card }) {
         <div className="profile-connector-top-copy">
           <strong>{identity.displayName || identity.username || "Discord"}</strong>
           {identity.username ? <p>@{identity.username}</p> : null}
-          {memberSince ? <small>Discord member since {memberSince}</small> : null}
+          {/* The Discord mark already says whose account it is; the shorter line keeps the row to one line. */}
+          {memberSince ? <small>Member since {memberSince}</small> : null}
         </div>
 
         {/* A check, not a green dot: a dot would read as "online", which Discord never tells us. */}

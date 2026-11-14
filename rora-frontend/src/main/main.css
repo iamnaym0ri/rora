@@ -38069,6 +38069,10 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-profile-verse-owner .main-rora-star img { width: 180px; height: 90px; max-width: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .main-verse-anonymous-avatar { background: #000 !important; }
 .main-verse-author-link { border: 0; background: none; color: inherit; padding: 0; font: inherit; }
+/* Release 2.2.18 (owner item 3): in a shared Verse the owner's name is a link; it sits and reads as the profile
+   post's name does (left, in the name face and size), never centred like a plain button. */
+.main-profile-verse-owner .main-verse-author-link { display: block; max-width: 100%; text-align: left; font-family: var(--main-font-name); font-size: clamp(1.05rem, 1.75vw, 1.35rem); font-weight: 400; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-owner .main-verse-author-link { font-size: 1.15rem; }
 .main-live-feed-post { width: 100%; min-width: 0; }
 .main-saved-tile-static { pointer-events: none; }
 .main-profile-comments-compact .main-comments-threads { touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
@@ -38236,6 +38240,17 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action svg {
   width: 14px;
   height: 14px;
+}
+/* A chat bubble on a 320px phone leaves the card about 220px: the row tightens further there (by the card's own
+   width, so a wide bubble keeps the sizes above) and Enter keeps its word but drops its icon. */
+.main-shell-root.is-phone .main-dm-feed-post { container-type: inline-size; }
+@container (max-width: 259.98px) {
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-actions { gap: 4px; }
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-actions-main { gap: 4px; }
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action { padding: 0 5px; gap: 2px; font-size: .62rem; }
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action svg { width: 12px; height: 12px; }
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action.is-enter { padding: 0 7px; }
+  .main-shell-root.is-phone .main-dm-feed-post .main-media-tile.is-mobile-feed-card .main-media-tile-action.is-enter svg { display: none; }
 }
 .main-shared-verse-choices { padding: 16px 0 0; gap: 10px; flex-wrap: wrap; }
 .main-shared-verse-choices button { border: 1px solid #484848; border-radius: 999px; padding: 10px 20px; background: #171717; }
