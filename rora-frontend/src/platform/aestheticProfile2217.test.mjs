@@ -215,7 +215,11 @@ test("2.2.18a: a core held back by time says how many hours and days are left", 
   assert.equal(readinessSentence(readiness), "Your core takes time: about 5 more hours of exploring, over 1 more day.");
   assert.equal(readinessProgressLabel(readiness), `3 of 8 active hours · ${Math.round(readiness.fraction * 100)}%`);
   snap.layers.core.readiness.activeHours.have = 9;
-  assert.equal(readinessSentence(coreReadiness(snap)), "Your core settles over a few days. Come back on 1 more day to set it.");
+  const daysLeft = coreReadiness(snap);
+  assert.equal(readinessSentence(daysLeft), "Your core settles over a few days. Come back another day to set it.");
+  assert.equal(readinessProgressLabel(daysLeft), `2 of 3 days · ${Math.round(daysLeft.fraction * 100)}%`);
+  snap.layers.core.readiness.activeDays.have = 1;
+  assert.equal(readinessSentence(coreReadiness(snap)), "Your core settles over a few days. Come back on 2 different days to set it.");
 });
 
 test("12: locked sections say what opens them and how close; details win when present", () => {
