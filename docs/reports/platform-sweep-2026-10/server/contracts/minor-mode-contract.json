@@ -1,7 +1,7 @@
 {
   "contract": "minor-mode",
-  "version": "minor-mode-2026-10-30.2",
-  "register": "PS-SAFE-API-014 (owner 16-6, 16-7, 16-9; 16-10 unchanged and recorded) and PS-AGE-API-907 (CS-2 / 16-6b calls); .2 = the owner decision of 31 Oct 2026 (the follow rule replaces mutual friends)",
+  "version": "minor-mode-2026-11-14.3",
+  "register": "PS-SAFE-API-014 (owner 16-6, 16-7, 16-9; 16-10 unchanged and recorded) and PS-AGE-API-907 (CS-2 / 16-6b calls); .2 = the owner decision of 31 Oct 2026 (the follow rule replaces mutual friends); .3 = the owner decision of 14 Nov 2026 (release 2.2.19, item 19: taste learning for every account, minor mode included; personalised ordering stays off)",
   "status": "IMPLEMENTED on source (server-work). .1: phase3-round2.md section 40. .2: phase3-round3.md section 9. Fixture and source proofs only; no real minor accounts. Not reviewed or live yet.",
   "who": "Every account the server treats as minor mode: 16-17 by birthday or by a store signal (lowest-age rule, age-signal contract), an unknown age, or a restricted account (effectiveAgeStatus). An adult account has no rule; its own settings decide.",
   "rules": {
@@ -17,14 +17,16 @@
       "parentControl": "verseSystem.data.allowPersonalization"
     },
     "tasteLearning": {
-      "default": false,
-      "meaning": "no taste learning (Verse Hub events, Verse feed events, interactions and searches). Needs personalization too.",
-      "parentControl": "verseSystem.data.allowTasteLearning"
+      "default": true,
+      "meaning": ".3: taste learning follows the account's own Data & Learning switches, as for every account (on by default); a linked parent can turn it off for the teen. The switches are not limited by minor mode. Unreadable rules: no learning (fail closed).",
+      "parentControl": "verseSystem.data.allowTasteLearning (a parent's off turns it off)",
+      "was": ".1/.2: no taste learning (Verse Hub events, Verse feed events, interactions and searches) unless a parent allowed it; needed personalization too."
     },
     "cooccurrenceLearning": {
-      "default": false,
-      "meaning": "no co-occurrence learning. Needs personalization too.",
-      "parentControl": "verseSystem.data.allowCooccurrenceLearning"
+      "default": true,
+      "meaning": ".3: as tasteLearning (the account's own switch; a parent can turn it off).",
+      "parentControl": "verseSystem.data.allowCooccurrenceLearning (a parent's off turns it off)",
+      "was": ".1/.2: no co-occurrence learning unless a parent allowed it; needed personalization too."
     },
     "adultDiscovery": {
       "default": false,
@@ -35,7 +37,7 @@
   "failClosed": "A consumer that cannot read the rules refuses (DMs: 403 dm_policy_blocked, policy 'unavailable'; settings save: 500), hides (people search: empty list; share recipients: 503; Verse recommendations: no user-owned Verses), or serves the non-personalised answer (feeds, learning). Never the adult answer.",
   "wire": {
     "GET /rora/main/settings": {
-      "change": "settings show the ENFORCED values (everyone → friends; personalisation and learning → false). New meta.minorMode.",
+      "change": "settings show the ENFORCED values (everyone → friends; .3: the Data & Learning switches as set, a parent's off reads off; .1/.2 read personalisation and learning as false). New meta.minorMode.",
       "meta.minorMode": {
         "active": "true | false | null (null with state 'unavailable': the rules could not be read; the values are the stored ones)",
         "limits": {
@@ -98,7 +100,7 @@
     "people search (GET /rora/main/users/search), profile-share recipients": "hidden accounts are simply absent (no placeholder, no count).",
     "Verse feed (GET feed, sort unset or for_you)": "for a minor-mode viewer without the parent's personalisation: meta.ranking.mode 'latest', meta.ranking.personalization 'off_minor_mode', meta.querySource 'none', meta.clipApplied false. A search, a chosen aesthetic and 'more like this' are the viewer's own request and are unchanged.",
     "Aesthetic discovery and explore": "the same shapes; the order and the taste row are the defaults for a minor-mode viewer.",
-    "learning": "POST feed events still answer {ok: true, tasteUpdated: false}; nothing about the teen's taste is learned.",
+    "learning": ".3: POST feed events learn the teen's taste as for every account; only a parent's off (or unreadable rules) answers {ok: true, tasteUpdated: false}. (.1/.2: nothing about the teen's taste was learned.)",
     "calls (CS-2 / 16-6b, PS-AGE-API-907)": {
       "rule": "the same follow rule, both directions, against every other person in the call: at POST /rora/main/calls/create (everyone in the conversation), /calls/join (the creator and everyone in the call now) and /calls/token (again, against the call as it is now; the token is what opens the room). In a Verse call the parties are personas (the teen's persona must follow the other persona); in a Main call accounts (friends stand in). Blocks are checked at the same three points.",
       "refusal": "403 {error: \"This call isn't available.\", code: \"call_not_allowed\"} (token: the same plus status 'not_allowed'). Never says why.",

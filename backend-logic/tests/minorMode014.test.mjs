@@ -54,6 +54,9 @@ beforeEach(() => seed());
 const friendsOnly = resolveDirectMessagePolicy({ policy: "friends", isFriend: false }).reason;
 const down = { code: "08006", message: "connection lost" };
 
+// Release 2.2.19 (owner, 14 Nov 2026: "allow taste learning for all accounts"): restated where learning was a minor-mode
+// rule. Minor mode keeps its DM, discovery and personalised-ordering rules; learning follows the account's own switches
+// at every age, a linked parent may turn it off, and unreadable rules still fail closed (UNREADABLE_RULES).
 describe("the rules (pure)", () => {
   test("an adult has no rule; a 16-17, unknown or restricted account has the minor defaults; a parent loosens each one", () => {
     expect(rules.rulesFrom({ band: "adult", minorMode: false, restricted: false })).toBe(rules.ADULT_RULES);
@@ -63,24 +66,31 @@ describe("the rules (pure)", () => {
     expect(rules.rulesFrom(null)).toEqual(rules.MINOR_DEFAULT_RULES);
     expect(rules.rulesFrom({ minorMode: true }, { "minorMode.dmsFromFollowedOnly": false, "minorMode.adultDiscovery": true,
       "verseSystem.data.allowPersonalization": true, "verseSystem.data.allowTasteLearning": true }))
-      .toEqual({ minorMode: true, dmsFromFollowedOnly: false, adultDiscovery: true, personalization: true, tasteLearning: true, cooccurrenceLearning: false });
-    // Learning needs personalisation too.
-    expect(rules.rulesFrom({ minorMode: true }, { "verseSystem.data.allowTasteLearning": true }).tasteLearning).toBe(false);
+      .toEqual({ minorMode: true, dmsFromFollowedOnly: false, adultDiscovery: true, personalization: true, tasteLearning: true, cooccurrenceLearning: true });
+    // 2.2.19: learning no longer needs a parent's personalisation; a parent can turn it off.
+    expect(rules.rulesFrom({ minorMode: true }, {}).tasteLearning).toBe(true);
+    expect(rules.rulesFrom({ minorMode: true }, { "verseSystem.data.allowTasteLearning": false, "verseSystem.data.allowCooccurrenceLearning": false }))
+      .toMatchObject({ tasteLearning: false, cooccurrenceLearning: false, personalization: false });
+    expect(rules.UNREADABLE_RULES).toMatchObject({ minorMode: true, personalization: false, tasteLearning: false, cooccurrenceLearning: false });
   });
-  test("clampSettings narrows everyone to friends and switches personalisation off; an adult's document is untouched", () => {
+  test("clampSettings narrows everyone to friends and keeps the person's learning switches; ordering is clamped apart; an adult's document is untouched", () => {
     const doc = { privacy: { directMessagePolicy: "everyone", showOnlineStatus: true }, verseSystem: { data: { allowPersonalization: true, allowTasteLearning: true, allowCooccurrenceLearning: true }, recommendations: { enabled: true } } };
     const clamped = rules.clampSettings(doc, rules.MINOR_DEFAULT_RULES);
     expect(clamped.privacy).toEqual({ directMessagePolicy: "friends", showOnlineStatus: true });
-    expect(clamped.verseSystem).toEqual({ data: { allowPersonalization: false, allowTasteLearning: false, allowCooccurrenceLearning: false }, recommendations: { enabled: true } });
+    expect(clamped.verseSystem).toEqual(doc.verseSystem);
+    // Personalised ordering (Verse Hub ranking) stays off for minor mode, whatever the switches say.
+    expect(rules.clampForOrdering(doc, rules.MINOR_DEFAULT_RULES).verseSystem).toEqual({ data: { allowPersonalization: false, allowTasteLearning: false, allowCooccurrenceLearning: false }, recommendations: { enabled: true } });
+    // Unreadable rules (and a parent's off) switch learning off.
+    expect(rules.clampSettings(doc, rules.UNREADABLE_RULES).verseSystem.data).toEqual({ allowPersonalization: true, allowTasteLearning: false, allowCooccurrenceLearning: false });
     expect(doc.privacy.directMessagePolicy).toBe("everyone");
     expect(rules.clampSettings(doc, rules.ADULT_RULES)).toBe(doc);
     expect(rules.clampSettings({ privacy: { directMessagePolicy: "none" } }, rules.MINOR_DEFAULT_RULES).privacy.directMessagePolicy).toBe("none");
   });
   test("the limits and the 409: a minor's own patch can't loosen a rule; a parent-set path is the parent's", () => {
     expect(rules.settingLimits(rules.ADULT_RULES)).toEqual({});
-    expect(rules.settingLimits(rules.MINOR_DEFAULT_RULES)).toEqual({
-      "privacy.directMessagePolicy": ["friends", "none"], "verseSystem.data.allowPersonalization": [false],
-      "verseSystem.data.allowTasteLearning": [false], "verseSystem.data.allowCooccurrenceLearning": [false] });
+    // 2.2.19: only the DM audience is limited; the Data & Learning switches are the person's own.
+    expect(rules.settingLimits(rules.MINOR_DEFAULT_RULES)).toEqual({ "privacy.directMessagePolicy": ["friends", "none"] });
+    expect(rules.minorModeRefusal({ verseSystem: { data: { allowPersonalization: true, allowTasteLearning: true } } }, rules.MINOR_DEFAULT_RULES)).toBeNull();
     expect(rules.minorModeRefusal({ privacy: { directMessagePolicy: "Everyone" } }, rules.MINOR_DEFAULT_RULES))
       .toMatchObject({ ok: false, code: "setting_limited_by_minor_mode", key: "privacy.directMessagePolicy", allowed: ["friends", "none"] });
     expect(rules.minorModeRefusal({ privacy: { directMessagePolicy: "none" }, verseSystem: { data: { allowPersonalization: false } } }, rules.MINOR_DEFAULT_RULES)).toBeNull();
@@ -103,10 +113,10 @@ describe("one account's rules from the database (birthday, store signal, parent)
     expect(await rules.minorModeFor(ADULT_OPEN)).toBe(rules.ADULT_RULES);
     expect(await rules.minorModeFor(TEEN_LOOSE)).toMatchObject({ minorMode: true, dmsFromFollowedOnly: false, adultDiscovery: true, personalization: false });
   });
-  test("unreadable: minorModeFor throws; minorModeOrDefault answers the minor defaults (never the adult answer)", async () => {
+  test("unreadable: minorModeFor throws; minorModeOrDefault answers the fail-closed rules (never the adult answer)", async () => {
     seed({ rora: down });
     await expect(rules.minorModeFor(ADULT_OPEN)).rejects.toMatchObject({ code: "age_status_unavailable" });
-    expect(await rules.minorModeOrDefault(ADULT_OPEN)).toBe(rules.MINOR_DEFAULT_RULES);
+    expect(await rules.minorModeOrDefault(ADULT_OPEN)).toBe(rules.UNREADABLE_RULES);
     seed({ parent_link_controls: down });
     await expect(rules.minorModeFor(TEEN)).rejects.toBeTruthy();
   });
@@ -166,11 +176,11 @@ describe("the consumers are wired to the rules (source)", () => {
   test.each([
     ["Main DMs, existing thread, after the receipt", "roraArch/services/messagingService.js", /const previous = await readOperationResult\(operation\);[\s\S]{0,1000}checkMinorDirectThread\(dmCounterpartId, userId\)/],
     ["people search", "roraArch/services/identityService.js", /hiddenFromViewer\(viewerId, visibleCandidates\.map/],
-    ["Verse Hub recommendations: personalisation", "roraArch/services/recommendationService.js", /clampSettings\(\(await loadUserSettings\(userId\)\)\.settings, await minorModeOrDefault\(userId\)\)/],
+    ["Verse Hub recommendations: personalisation", "roraArch/services/recommendationService.js", /clampForOrdering\(\(await loadUserSettings\(userId\)\)\.settings, await minorModeOrDefault\(userId\)\)/],
     ["Verse Hub recommendations: minor-owned Verses", "roraArch/services/recommendationV2Service.js", /discoverableFleetRows = hiddenOwners \? safeFleetRows\.filter/],
     ["Verse Hub learning", "roraArch/services/verseEventService.js", /minorModeOrDefault\(userId\)\)\.tasteLearning\) allowPersonalization = false/],
     ["Verse feed 'for you'", "verseArch/verseService.js", /if \(selection\.mode === "for_you"\) \{\s*const served = feedModeFor\(selection\.mode, await minorModeOrDefault\(ctx\.userId\)\)/],
-    ["Verse taste learning from interactions", "verseArch/verseService.js", /tasteLearning\) return \{ ok: false, reason: "learning_off_minor_mode" \}/],
+    ["Verse taste learning from interactions", "verseArch/verseService.js", /tasteLearning\) return \{ ok: false, reason: "learning_off_by_parent_or_unreadable" \}/],
     ["Verse taste learning from feed events", "verseArch/verseService.js", /tasteLearning\) \{\s*return res\.json\(\{ ok: true, traceId, tasteUpdated: false \}\);/],
     ["Verse taste learning from search", "verseArch/verseService.js", /const learnTaste = \(await minorModeOrDefault\(userId\)\)\.tasteLearning;[\s\S]{0,2500}if \(queryEmb && learnTaste\)/],
     ["Aesthetic discovery suggestions", "verseArch/verseService.js", /const personalized = \(await minorModeOrDefault\(userId\)\)\.personalization;/],

@@ -80,12 +80,16 @@ describe("legal r10: r9 plus only the deletion correction", () => {
 
   // Release 2.2.13: the privacy selection moved on to r11 (r10 plus the NCMEC-report correction; pinned in
   // legalR11Correction.test.mjs). The r10 terms stay selected, and both r10 documents stay in the catalog.
-  test("the release selects the r10 terms (not activated), and the catalog announces them as upcoming", () => {
-    expect(release.intendedSelection.terms).toBe(R10.terms);
-    expect(release.documentHashes.terms).toBe(catalog.documents[R10.terms].sha256);
+  // Release 2.2.19: restated. r14 privacy and r11 terms (r13 and r10 plus the owner-directed learning sentences,
+  // legalR14Correction.test.mjs) superseded them as the selected upcoming pair, same 2 December date.
+  test("the release selects the r11 terms (r10's successor; not activated), and the catalog announces them as upcoming", () => {
+    const T11 = "terms:2026-11-14.r11:b2559880b4ee2b0c";
+    expect(catalog.documents[R10.terms]).toBeTruthy();
+    expect(release.intendedSelection.terms).toBe(T11);
+    expect(release.documentHashes.terms).toBe(catalog.documents[T11].sha256);
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
-    expect(catalog.upcoming.terms).toBe(R10.terms);
+    expect(catalog.upcoming.terms).toBe(T11);
     expect(catalog.documents[R10.privacy].sha256).toBe("d9d31006a4682a3df91cfb4901c726cbd1bb7f00582099f0becc8829cfe4b222");
   });
 });

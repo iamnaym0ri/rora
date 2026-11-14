@@ -56,14 +56,18 @@ describe("the teen's settings save under a parent's locks", () => {
     expect(r.statusCode).toBe(200);
     expect(mocks.saved.at(-1).privacy.directMessagePolicy).toBe("everyone");
   });
-  test("no link, 16-17 account: its own patch cannot widen DMs or turn personalisation on (409 setting_limited_by_minor_mode, PS-SAFE-API-014)", async () => {
-    for (const patch of [{ privacy: { directMessagePolicy: "everyone" } }, { privacy: { showOnlineStatus: false }, verseSystem: { data: { allowPersonalization: true } } }]) {
-      const r = res();
-      await updateSettings(req(patch), r);
-      expect([r.statusCode, r.body.code]).toEqual([409, "setting_limited_by_minor_mode"]);
-    }
+  // Release 2.2.19 (owner, 14 Nov 2026: "allow taste learning for all accounts"): restated. A 16-17 account's own patch
+  // still cannot widen DMs; its Data & Learning switches are its own now (on by default, a parent may lock them).
+  test("no link, 16-17 account: its own patch cannot widen DMs (409 setting_limited_by_minor_mode, PS-SAFE-API-014); its learning switches are its own", async () => {
+    let r = res();
+    await updateSettings(req({ privacy: { directMessagePolicy: "everyone" } }), r);
+    expect([r.statusCode, r.body.code]).toEqual([409, "setting_limited_by_minor_mode"]);
     expect(mocks.saved).toHaveLength(0);
-    const r = res();
+    r = res();
+    await updateSettings(req({ privacy: { showOnlineStatus: false }, verseSystem: { data: { allowPersonalization: true } } }), r);
+    expect(r.statusCode).toBe(200);
+    expect(mocks.saved.at(-1).verseSystem.data.allowPersonalization).toBe(true);
+    r = res();
     await updateSettings(req({ privacy: { directMessagePolicy: "none" } }), r);
     expect(r.statusCode).toBe(200);
   });
@@ -84,16 +88,14 @@ describe("the teen's settings save under a parent's locks", () => {
 
 describe("PS-SAFE-API-014: the settings reads show what the server enforces", () => {
   const stored = { settings_version: 99, privacy: { directMessagePolicy: "everyone" }, verseSystem: { data: { allowPersonalization: true, allowTasteLearning: true } } };
-  test("a 16-17 account: everyone reads friends, personalisation reads off, and meta.minorMode lists what it may choose", async () => {
+  test("a 16-17 account: everyone reads friends, the learning switches read as set (2.2.19), and meta.minorMode lists what it may choose", async () => {
     mocks.row = { settings: stored, updatedAt: "2026-10-30T00:00:00Z", source: "db" };
     const r = res();
     await getSettings(req(), r);
     expect(r.statusCode).toBe(200);
     expect(r.body.settings.privacy.directMessagePolicy).toBe("friends");
-    expect(r.body.settings.verseSystem.data).toMatchObject({ allowPersonalization: false, allowTasteLearning: false });
-    expect(r.body.meta.minorMode).toEqual({ active: true, adultDiscovery: false, limits: {
-      "privacy.directMessagePolicy": ["friends", "none"], "verseSystem.data.allowPersonalization": [false],
-      "verseSystem.data.allowTasteLearning": [false], "verseSystem.data.allowCooccurrenceLearning": [false] } });
+    expect(r.body.settings.verseSystem.data).toMatchObject({ allowPersonalization: true, allowTasteLearning: true });
+    expect(r.body.meta.minorMode).toEqual({ active: true, adultDiscovery: false, limits: { "privacy.directMessagePolicy": ["friends", "none"] } });
   });
   test("an adult account: the stored values, and minor mode inactive", async () => {
     mocks.birth = "1990-01-01";
@@ -103,15 +105,20 @@ describe("PS-SAFE-API-014: the settings reads show what the server enforces", ()
     expect(r.body.settings.privacy.directMessagePolicy).toBe("everyone");
     expect(r.body.meta.minorMode).toEqual({ active: false, adultDiscovery: true, limits: {} });
   });
-  test("the Verse settings read clamps the same way; its save refuses a minor's own loosening and a parent-set value (904 gap closed)", async () => {
+  test("the Verse settings read shows the same values; its save takes a minor's own learning switch and refuses a parent-set value (904 gap closed)", async () => {
     mocks.row = { settings: stored, updatedAt: "2026-10-30T00:00:00Z", source: "db" };
     let r = res();
     await getVerseRootSettings(req(), r);
-    expect(r.body.verseSystem.data).toMatchObject({ allowPersonalization: false, allowTasteLearning: false });
+    expect(r.body.verseSystem.data).toMatchObject({ allowPersonalization: true, allowTasteLearning: true });
     expect(r.body.meta.minorMode.active).toBe(true);
+    expect(r.body.joinedVerses).toBeUndefined();
     r = res();
-    await patchVerseRootSettings(req({ verseSystem: { data: { allowPersonalization: true } } }), r);
-    expect([r.statusCode, r.body.code]).toEqual([409, "setting_limited_by_minor_mode"]);
+    await patchVerseRootSettings(req({ verseSystem: { data: { allowTasteLearning: false } } }), r);
+    expect(r.statusCode).toBe(200);
+    // 2.2.19 (true values): the PATCH answers what GET answers, with meta.minorMode.
+    expect(r.body.verseSystem.data.allowTasteLearning).toBe(false);
+    expect(r.body.meta.minorMode.active).toBe(true);
+    mocks.saved.length = 0;
     mocks.locks = { "verseSystem.data.allowPersonalization": false };
     r = res();
     await patchVerseRootSettings(req({ verseSystem: { data: { allowPersonalization: true } } }), r);

@@ -34,10 +34,12 @@ export const CONTROLS = Object.freeze({
   "privacy.showOnlineStatus": { values: [true, false], rank: { true: 0, false: 1 }, minorDefault: true },
   "privacy.verseActivityVisibility": { values: ["public", "friends", "self"], rank: { public: 0, friends: 1, self: 2 }, minorDefault: "friends" },
   "privacy.friendsActivityVisibility": { values: ["public", "friends", "self"], rank: { public: 0, friends: 1, self: 2 }, minorDefault: "self" },
-  // The personalised feed and learning (owner 16-7): off for 16-17 unless the parent turns them on.
+  // The personalised feed (owner 16-7): off for 16-17 unless the parent turns it on.
   "verseSystem.data.allowPersonalization": { values: [true, false], rank: { true: 0, false: 1 }, minorDefault: false },
-  "verseSystem.data.allowTasteLearning": { values: [true, false], rank: { true: 0, false: 1 }, minorDefault: false },
-  "verseSystem.data.allowCooccurrenceLearning": { values: [true, false], rank: { true: 0, false: 1 }, minorDefault: false },
+  // Learning (2.2.19, owner 14 Nov 2026: "allow taste learning for all accounts"): on for 16-17 as for everyone;
+  // the parent can turn it off for the teen.
+  "verseSystem.data.allowTasteLearning": { values: [true, false], rank: { true: 0, false: 1 }, minorDefault: true },
+  "verseSystem.data.allowCooccurrenceLearning": { values: [true, false], rank: { true: 0, false: 1 }, minorDefault: true },
   // Rora's server-side 16-17 rules that are not settings (owner 16-6, 16-9): read by the minor-mode
   // consumers (PS-SAFE-API-014). Not written to the settings document; they end with the controls.
   "minorMode.dmsFromFollowedOnly": { values: [true, false], rank: { false: 0, true: 1 }, minorDefault: true, rule: true },

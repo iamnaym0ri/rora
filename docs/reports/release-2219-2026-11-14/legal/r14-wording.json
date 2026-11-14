@@ -1,0 +1,49 @@
+{
+  "approval": "Owner, 14 Nov 2026 (release 2.2.19, item 19): \"We should change the policy, its not like we are sending the data anywhere outside of rora plus we already have the parental controls so no need to be too uptight, can be change and allow taste learning for all accounts\" and \"also no notice, we arent big enough to be concerned about that,yet, there arent any real users on the platform so lets just work\". The brief's directed edits: learning is available on every account (the person turns it off in Verse Settings > Data & Learning, a linked parent for a teen in parent tools); keep minor mode's feed rule and drop \"and no taste learning\"; learning starts on, personalised ordering for minor mode stays off; drop \"or enable learning\" from turning 18; add one plain sentence that what taste learning learns stays inside Rora, is not sold or shared, and is never used for advertising. No notice of any kind; the 2 December 2026 date stays.",
+  "privacy": {
+    "base": "privacy:2026-11-13.r13:8ab24fac9a24518a",
+    "version": "2026-11-14.r14",
+    "effectiveDate": "2026-12-02",
+    "changes": [
+      {
+        "section": "p3",
+        "index": 7,
+        "sentenceBefore": "Learning is off for accounts in minor mode.",
+        "sentenceAfter": "Learning is available on every account, minor mode included, and starts on: you can turn it off in Verse Settings › Data & Learning, and a linked parent can turn it off for a teen in parent tools. What taste learning learns stays inside Rora: it is not sold or shared, and it is never used for advertising."
+      },
+      {
+        "section": "p7",
+        "index": 1,
+        "sentenceBefore": "Accounts in minor mode get no personalised feed or recommendations and no taste learning: feeds are chronological or based on who you follow.",
+        "sentenceAfter": "Accounts in minor mode get no personalised feed or recommendations: feeds are chronological or based on who you follow."
+      },
+      {
+        "section": "p18",
+        "index": 4,
+        "sentenceBefore": "• No personalised feed or recommendations, and no taste learning.",
+        "sentenceAfter": "• No personalised feed or recommendations."
+      },
+      {
+        "section": "p18",
+        "index": 8,
+        "sentenceBefore": "Turning 18 does not publish anything or turn on learning automatically.",
+        "sentenceAfter": "Turning 18 does not publish anything automatically."
+      }
+    ],
+    "changelog": "14 November 2026: changes to the version of 13 November 2026, with the same 2 December 2026 effective date. Learning is now available on every account, minor mode included, and starts on: you can turn it off in Verse Settings › Data & Learning, and a linked parent can turn it off for a teen. What taste learning learns stays inside Rora; it is not sold or shared and never used for advertising (see \"Learning and recommendations\"). Minor mode still gets no personalised feed or recommendations; the earlier text also said it gets no taste learning, and that turning 18 does not turn learning on. Nothing else changed."
+  },
+  "terms": {
+    "base": "terms:2026-11-07.r10:061447ce159b0e4f",
+    "version": "2026-11-14.r11",
+    "effectiveDate": "2026-12-02",
+    "changes": [
+      {
+        "section": "t23",
+        "index": 2,
+        "sentenceBefore": "• no personalised feed or recommendations, and no taste learning;",
+        "sentenceAfter": "• no personalised feed or recommendations;"
+      }
+    ],
+    "changelog": "14 November 2026: one change to the version of 7 November 2026, with the same 2 December 2026 effective date. The minor-mode list no longer says \"no taste learning\": learning is available on every account, as the Privacy Policy describes. Nothing else changed."
+  }
+}

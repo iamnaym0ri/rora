@@ -45,7 +45,7 @@ describe("legal interim notices", () => {
     // (r9, r10 and r11 are the same policy apart from the deletion and NCMEC-report corrections). Release 2.2.16: r12
     // (the 2 December policy now; r11 plus the owner-approved provider sign-up correction) is listed after r11, which
     // stays listed until the owner's grant step L12 repoints the served notice row to r12.
-    expect(notice.appliesTo).toEqual([catalog.current.privacy, "privacy:2026-10-31.r9:9540fa379d3d13ba", "privacy:2026-11-07.r10:d9d31006a4682a3d", "privacy:2026-11-10.r11:d28d9ff3fd6170fe", "privacy:2026-11-12.r12:f93cf4653bf70133", catalog.upcoming.privacy]);
+    expect(notice.appliesTo).toEqual([catalog.current.privacy, "privacy:2026-10-31.r9:9540fa379d3d13ba", "privacy:2026-11-07.r10:d9d31006a4682a3d", "privacy:2026-11-10.r11:d28d9ff3fd6170fe", "privacy:2026-11-12.r12:f93cf4653bf70133", "privacy:2026-11-13.r13:8ab24fac9a24518a", catalog.upcoming.privacy]);
     expect(notice.paragraphs.at(-1)).toMatch(/corrects the updated Privacy Policy that takes effect on 2 December 2026/);
     // The v2 sentences it corrects are still the noticed text (unchanged document and hash).
     const v2 = JSON.stringify(catalog.documents[catalog.upcoming.privacy]);
@@ -87,7 +87,7 @@ describe("legal interim notices", () => {
 
   test("round 2.2.6 S-09: the Cloudflare notice lists the current and 2 December policies and states what the notice intake does", () => {
     const notice = catalog.interimNotices["cloudflare-edge-check"];
-    expect(notice.appliesTo).toEqual([catalog.current.privacy, "privacy:2026-10-31.r9:9540fa379d3d13ba", "privacy:2026-11-07.r10:d9d31006a4682a3d", "privacy:2026-11-10.r11:d28d9ff3fd6170fe", "privacy:2026-11-12.r12:f93cf4653bf70133", catalog.upcoming.privacy]);
+    expect(notice.appliesTo).toEqual([catalog.current.privacy, "privacy:2026-10-31.r9:9540fa379d3d13ba", "privacy:2026-11-07.r10:d9d31006a4682a3d", "privacy:2026-11-10.r11:d28d9ff3fd6170fe", "privacy:2026-11-12.r12:f93cf4653bf70133", "privacy:2026-11-13.r13:8ab24fac9a24518a", catalog.upcoming.privacy]);
     const text = notice.paragraphs.join(" ");
     const intake = read("backend-logic/mediaArch/knownContent/cloudflareNotice.js");
     // "we stop serving the file and ask Cloudflare to remove its copies": the withhold, then the CDN purge.

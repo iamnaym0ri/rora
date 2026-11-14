@@ -269,8 +269,9 @@ export async function recordEvent(userId, params = {}) {
     allowPersonalization = false;
     logger.warn({ err, context: "recordEvent.settings" }, "Settings read failed, denying personalization by policy");
   }
-  // PS-SAFE-API-014 (16-7): no learning for a 16-17 account unless a linked
-  // parent allowed it, whatever its own settings say (unreadable: no learning).
+  // PS-SAFE-API-014 (16-7), 2.2.19: learning follows the account's own
+  // switches at every age; a linked parent may turn it off for a teen
+  // (rules.tasteLearning). Unreadable rules: no learning.
   if (allowPersonalization && !(await minorModeOrDefault(userId)).tasteLearning) allowPersonalization = false;
 
   // The event log carries the canonical instance context so consumers can

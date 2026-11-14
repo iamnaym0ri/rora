@@ -34,7 +34,8 @@ export const PHOTODNA_NOTICE = Object.freeze({
     "privacy:2026-09-05:067c5d437baa43d7", // the policy in force until 2 December 2026
     "privacy:2026-11-10.r11:d28d9ff3fd6170fe", // the upcoming policy until release 2.2.16 superseded it
     "privacy:2026-11-12.r12:f93cf4653bf70133", // the upcoming policy until release 2.2.17a superseded it (release 2.2.16)
-    "privacy:2026-11-13.r13:8ab24fac9a24518a", // the policy in force from 2 December 2026 (release 2.2.17a, owner-approved)
+    "privacy:2026-11-13.r13:8ab24fac9a24518a", // the upcoming policy until release 2.2.19 superseded it (release 2.2.17a)
+    "privacy:2026-11-14.r14:ac71fb433b5e8a59", // the policy in force from 2 December 2026 (release 2.2.19, owner-directed)
   ]),
   title: "PhotoDNA",
   paragraphs: PARAGRAPHS,

@@ -41,6 +41,32 @@ function isPlainObject(value) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
+/** The Verse System defaults for this account (the age defaults applied; 2.2.19: the same for every age). */
+async function verseSystemDefaultsFor(userId) {
+  return applyAgePrivacyDefaults({ privacy: {}, verseSystem: buildVerseSystemDefaults() }, await findUserById(userId)).verseSystem;
+}
+
+/**
+ * Release 2.2.19 (owner item 19, "true values"): what GET and PATCH both answer, from the same source enforcement
+ * reads: the stored document over the account's defaults, as the minor-mode rules and a linked parent leave it (a
+ * learning switch a parent turned off reads off), with meta.minorMode. Before, PATCH answered the stored values over
+ * the plain schema defaults and no minorMode.
+ */
+async function effectiveVerseRoot(userId, stored, defaults) {
+  let verseSystem = deepMerge(defaults || await verseSystemDefaultsFor(userId), clone(stored?.verseSystem || {}));
+  // PS-SAFE-API-014: a 16-17 account sees what the server enforces and which values it may choose (as GET /settings).
+  let minorMode;
+  try {
+    const rules = await minorModeFor(userId);
+    verseSystem = clampSettings({ verseSystem }, rules).verseSystem;
+    minorMode = { active: rules.minorMode, limits: settingLimits(rules) };
+  } catch (rulesError) {
+    logger.warn({ code: rulesError?.code, context: "verseRootSettings.minorMode" }, "Minor-mode rules unavailable for the settings read");
+    minorMode = { active: null, state: "unavailable" };
+  }
+  return { verseSystem, verseOverrides: clone(stored?.verseOverrides || {}), minorMode };
+}
+
 // ─── Route Handlers ────────────────────────────────────────────────
 
 export async function getVerseRootSettings(req, res) {
@@ -50,38 +76,14 @@ export async function getVerseRootSettings(req, res) {
   try {
     const row = await settingsModel.getSettingsRow(userId);
     const stored = row?.settings || {};
+    const { verseSystem, verseOverrides, minorMode } = await effectiveVerseRoot(userId, stored);
 
-    // Extract verse root sections with defaults
-    const defaults = applyAgePrivacyDefaults({privacy:{},verseSystem:buildVerseSystemDefaults()}, await findUserById(userId));
-    let verseSystem = deepMerge(defaults.verseSystem, clone(stored.verseSystem || {}));
-    const verseOverrides = clone(stored.verseOverrides || {});
-    // PS-SAFE-API-014: a 16-17 account sees the personalisation the server
-    // enforces and which values it may choose (as GET /settings does).
-    let minorMode;
-    try {
-      const rules = await minorModeFor(userId);
-      verseSystem = clampSettings({ verseSystem }, rules).verseSystem;
-      minorMode = { active: rules.minorMode, limits: settingLimits(rules) };
-    } catch (rulesError) {
-      logger.warn({ code: rulesError?.code, context: "getVerseRootSettings.minorMode" }, "Minor-mode rules unavailable for the settings read");
-      minorMode = { active: null, state: "unavailable" };
-    }
-
-    // Also load joined verses for the UI
-    const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
-    const joinedVerses = (joinedRows || [])
-      .filter((r) => !r.deactivated_at)
-      .map((r) => ({
-        verseKey: normalizeVerseType(r.versetype),
-        joinedAt: r.created_at || null,
-      }))
-      .filter((r) => r.verseKey);
-
+    // 2.2.19: no joinedVerses list any more. The 2.2.19 page reads this alone, and an installed 2.2.18 app reads the
+    // joined list from its own fallback when this one is absent.
     return res.status(200).json({
       message: "Verse root settings fetched",
       verseSystem,
       verseOverrides,
-      joinedVerses,
       meta: {
         version: stored.verse_root_version || VERSE_ROOT_SETTINGS_VERSION,
         updatedAt: row?.updatedAt || null,
@@ -156,11 +158,13 @@ export async function patchVerseRootSettings(req, res) {
 
     const row = await settingsModel.getSettingsRow(userId);
     const existing = clone(row?.settings || {});
+    // 2.2.19: the same defaults the read applies (the account's), not the bare schema defaults.
+    const defaults = await verseSystemDefaultsFor(userId);
 
     // Deep-merge verseSystem
     if (patch.verseSystem) {
       existing.verseSystem = deepMerge(
-        deepMerge(buildVerseSystemDefaults(), existing.verseSystem || {}),
+        deepMerge(defaults, existing.verseSystem || {}),
         patch.verseSystem
       );
     }
@@ -233,8 +237,8 @@ export async function patchVerseRootSettings(req, res) {
       invalidateSnapshotCache(userId);
     }
 
-    const verseSystem = deepMerge(buildVerseSystemDefaults(), saved?.settings?.verseSystem || {});
-    const verseOverrides = saved?.settings?.verseOverrides || {};
+    // 2.2.19: the effective values, exactly as GET answers them, with meta.minorMode.
+    const { verseSystem, verseOverrides, minorMode } = await effectiveVerseRoot(userId, saved?.settings || existing, defaults);
 
     return res.status(200).json({
       message: "Verse root settings updated",
@@ -243,6 +247,7 @@ export async function patchVerseRootSettings(req, res) {
       meta: {
         version: VERSE_ROOT_SETTINGS_VERSION,
         updatedAt: saved?.updatedAt || null,
+        minorMode,
       },
     });
   } catch (error) {

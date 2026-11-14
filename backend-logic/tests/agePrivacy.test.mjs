@@ -7,9 +7,12 @@ test('15/16/17 protected, exact 18th birthday adult, future/malformed/missing re
  expect(needsProtectiveDefaults('2008-02-29',new Date('2026-02-28T12:00Z'))).toBe(true);
  expect(needsProtectiveDefaults('2008-02-29',new Date('2026-03-01T12:00Z'))).toBe(false);
 });
-test('teen privacy and optional learning default restrictive; adult profile/contact unaffected, linked data private',()=>{
+// Release 2.2.19 (owner, 14 Nov 2026: "allow taste learning for all accounts"): restated. Teen privacy still defaults
+// restrictive; learning is no longer an age default (the Data & Learning switches keep their own defaults, on).
+test('teen privacy defaults restrictive and learning keeps its own defaults; adult profile/contact unaffected, linked data private',()=>{
  const seed=()=>({privacy:{profileVisibility:'public',directMessagePolicy:'everyone'}});
  const teen=applyAgePrivacyDefaults(seed(),{birth_date:'2009-01-01'},now);
- expect(teen.privacy).toMatchObject({profileVisibility:'friends',directMessagePolicy:'friends',linkedAccountsVisibility:'self'});expect(teen.verseSystem.data.allowPersonalization).toBe(false);
+ expect(teen.privacy).toMatchObject({profileVisibility:'friends',directMessagePolicy:'friends',linkedAccountsVisibility:'self'});expect(teen.verseSystem).toBeUndefined();
+ expect(applyAgePrivacyDefaults({verseSystem:{data:{allowTasteLearning:true}}},{birth_date:'2009-01-01'},now).verseSystem.data.allowTasteLearning).toBe(true);
  const adult=applyAgePrivacyDefaults(seed(),{birth_date:'1990-01-01'},now);expect(adult.privacy.profileVisibility).toBe('public');expect(adult.privacy.directMessagePolicy).toBe('everyone');expect(adult.verseSystem).toBeUndefined();
 });
