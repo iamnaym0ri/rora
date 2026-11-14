@@ -1196,19 +1196,22 @@ export default function SettingsPage() {
                 </div>
               ) : null}
 
+              {/* Release 2.2.18a (owner, 14 Nov: "a setting change for private or public to display the connected
+                  discord account, simply"): one switch, private (the default) or public, for the connected Discord
+                  (its status, name, picture and verified accounts) on your profile. */}
               <SettingsRow
-                label="Show linked accounts on your profile"
+                label="Show my connected Discord on my profile"
                 description={
                   linkedAccountsVisibility === "public"
-                    ? "Anyone viewing your profile can see which accounts you've connected."
+                    ? "Public: anyone viewing your profile sees your connected Discord, its name, picture and verified accounts."
                     : linkedAccountsVisibility === "friends"
-                      ? "Only your friends can see which accounts you've connected."
-                      : "Only you can see which accounts you've connected."
+                      ? "Friends only: your friends see your connected Discord on your profile."
+                      : "Private: only you see your connected Discord. Turn this on to show it on your profile."
                 }
               >
                 <div className="main-settings-provider-cell">
                   <SettingsToggle
-                    ariaLabel="Show linked accounts on your profile"
+                    ariaLabel="Show my connected Discord on my profile"
                     checked={linkedAccountsVisibility !== "self"}
                     disabled={visibilitySaving}
                     onChange={(next) => setLinkedAccountsVisibility(next ? "public" : "self")}

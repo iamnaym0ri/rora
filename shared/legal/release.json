@@ -278,7 +278,7 @@
     "rora-frontend/src/main/moderation/ReportUserModal.jsx": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
     "rora-frontend/src/main/sections/FeedSection.jsx": "13b948b784ee61bb248d48dddb27c9a8d85e6d3e1b00eca2656737af85d6a208",
     "rora-frontend/src/main/sections/VersesSection.jsx": "d1963ed646c8e87ddbe48ff1962285d7646a0b0d67014a9ef9853cc2bb7b10d6",
-    "rora-frontend/src/main/settings/SettingsPage.jsx": "b8d57b7144ba2c01b0642b070e796567483ddf482faf57b3136e8a5a9467fc6d",
+    "rora-frontend/src/main/settings/SettingsPage.jsx": "f33dc3789d11c982f3b5af9b76d519e496e12efc5f489bb18bb69f5b63cc0bfd",
     "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
     "rora-frontend/src/main/settings/components/SettingsProviderRow.jsx": "6ca2ca3d8aa375fe7d30354a3ea000ca3aea5733583fa1c20e5526aedb4d84d9",
     "rora-frontend/src/main/utils/createIdempotencyKey.js": "fc0eb93243d69fbbda39b82b67cb33ec1cfb756a89673c46e213de3b6f7cd4e9",
