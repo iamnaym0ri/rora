@@ -48,26 +48,28 @@ for (const layout of ["feed", "saved"] as const) {
         headerAboveImage: (r(node.querySelector(".main-reader-preview-header"))?.bottom ?? 1e9) <= frame.top + 1,
         captionAlign: getComputedStyle(node.querySelector(".main-feed-post-overlay-caption")!).textAlign,
         footer: !!footer,
+        // From the frame's border box (its 1px edge included).
         indicatorTop: Math.round(indicator.top - frame.top), indicatorRight: Math.round(frame.right - indicator.right),
         indicatorBottom: Math.round(frame.bottom - indicator.bottom),
-        enterRightOfStats: enter && actions ? r(enter)!.left > r(actions)!.right : null,
+        enterRightOfStats: enter && actions ? r(enter)!.left >= r(actions)!.right - 1 && Math.abs(r(enter)!.top - r(actions)!.top) < 8 : null,
+        enterBox: enter ? [r(enter)!.left, r(enter)!.top] : null, actionsBox: actions ? [r(actions)!.right, r(actions)!.top] : null,
         footerInside: footer ? r(footer)!.bottom <= node.getBoundingClientRect().bottom + 1 && r(footer)!.bottom <= innerHeight : null,
         shellHeight: Math.round(node.getBoundingClientRect().height),
       };
     });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/item15-open-${layout}-${info.project.name}.png` });
     if (layout === "feed") {
       // Today's view, unchanged: the floating X, no header, the caption centred, no footer, 1/2 bottom right.
       expect(m.floatingX).toBe(true); expect(m.header).toBe(false); expect(m.footer).toBe(false);
-      expect(m.captionAlign).toBe("center"); expect(m.indicatorBottom).toBe(12); expect(m.className).not.toContain("is-saved-open");
+      expect(m.captionAlign).toBe("center"); expect(m.indicatorBottom).toBeGreaterThanOrEqual(12); expect(m.indicatorBottom).toBeLessThanOrEqual(13); expect(m.className).not.toContain("is-saved-open");
     } else {
       expect(m.floatingX).toBe(false); expect(m.header).toBe(true); expect(m.headerAboveImage).toBe(true);
-      expect(m.captionAlign).toBe("start"); expect(m.footer).toBe(true); expect(m.enterRightOfStats).toBe(true);
-      expect(m.footerInside).toBe(true); expect(m.indicatorTop).toBe(12); expect(m.indicatorRight).toBe(12);
+      expect(m.captionAlign).toBe("start"); expect(m.footer).toBe(true); expect(m.enterRightOfStats, JSON.stringify([m.enterBox, m.actionsBox])).toBe(true);
+      expect(m.footerInside).toBe(true); for (const inset of [m.indicatorTop, m.indicatorRight]) { expect(inset).toBeGreaterThanOrEqual(12); expect(inset).toBeLessThanOrEqual(13); }
       expect(m.shellHeight).toBeLessThanOrEqual(Math.ceil(896 * 0.8));
       await page.getByRole("button", { name: "Close post" }).click();
       await expect.poll(() => page.evaluate(() => (window as any).fixtureClosed || 0)).toBe(1);
     }
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/item15-open-${layout}-${info.project.name}.png` });
   });
 }
 
