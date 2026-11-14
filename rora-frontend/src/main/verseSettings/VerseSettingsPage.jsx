@@ -195,8 +195,12 @@ export default function VerseSettingsPage() {
 
   const saveAll = useCallback(async () => {
     let ok = true;
-    if (verse.hasDirty) ok = (await verse.saveChanges()) && ok;
-    if (mainModel?.hasDirty) ok = (await mainModel.saveChanges()) && ok;
+    // A change that spans both documents (Enable Recommendations and its Platform Intelligence twin) is one save:
+    // one confirmation, not one per document (iMac report, 2.2.19).
+    const both = verse.hasDirty && Boolean(mainModel?.hasDirty);
+    if (verse.hasDirty) ok = (await verse.saveChanges({ quiet: both })) && ok;
+    if (mainModel?.hasDirty) ok = (await mainModel.saveChanges({ quiet: both })) && ok;
+    if (both && ok) toast.success("Saved");
     return ok;
   }, [mainModel, verse]);
 

@@ -256,7 +256,8 @@ export default function useVerseRootSettings(enabled = true) {
 
   const hasDirty = dirtyVerseSystemGroups.length > 0;
 
-  const saveChanges = useCallback(async () => {
+  // `quiet`: the caller confirms once for a save that spans both settings documents (2.2.19 item 19).
+  const saveChanges = useCallback(async ({ quiet = false } = {}) => {
     if (latest.current.meta?.policyRefresh) { toast.error('Refresh account controls before saving. Your edits are kept.'); return false; }
     if (savingRef.current || saving || loading) return false;
     if (!hasDirty) return true;
@@ -294,7 +295,7 @@ export default function useVerseRootSettings(enabled = true) {
           };
 
           const groupLabel = VERSE_SYSTEM_GROUPS.find((group) => group.key === groupKey)?.label || groupKey;
-          toast.success(`Saved ${groupLabel}`);
+          if (!quiet) toast.success(`Saved ${groupLabel}`);
         } catch (error) {
           if (!owns()) return false;
           if (settingsChanged(error, true)) {
