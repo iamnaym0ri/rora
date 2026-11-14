@@ -21,7 +21,14 @@ export async function sendFeedback(send, origin, options) {
 }
 
 // What a refused send says. A field over the server's limit used to come back as "Invalid request body", verbatim.
+// Since the 2.2.19 API (owner item 20) a refused feedback or bug report names its field in the server's own words
+// ("Keep the subject to 200 characters or fewer."), shown as it is; an older API's generic body keeps the hint.
+const GENERIC_400 = "Some of that is too long or incomplete. Shorten it and try again.";
 export function feedbackSendError(error, fallback = "Something went wrong. Please try again.") {
-  if (Number(error?.response?.status) === 400) return "Some of that is too long or incomplete. Shorten it and try again.";
-  return String(error?.response?.data?.error || "").trim() || fallback;
+  const { status, data } = error?.response || {};
+  if (Number(status) === 400) {
+    const said = String(data?.message || "").trim();
+    return data?.code === "validation_error" && said && said !== "Invalid request body" ? said : GENERIC_400;
+  }
+  return String(data?.error || "").trim() || fallback;
 }

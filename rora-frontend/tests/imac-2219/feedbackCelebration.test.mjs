@@ -49,3 +49,12 @@ test('a refused send names the problem instead of "Invalid request body"', () =>
   assert.equal(feedbackSendError({ response: { status: 429, data: { error: 'Too many feedback submissions' } } }), 'Too many feedback submissions');
   assert.equal(feedbackSendError({}), 'Something went wrong. Please try again.');
 });
+
+test("the 2.2.19 API's field message is shown as it is; an older API's generic body keeps the hint", () => {
+  const field = { response: { status: 400, data: { code: 'validation_error', message: 'Keep the subject to 200 characters or fewer.', field: 'subject' } } };
+  assert.equal(feedbackSendError(field), 'Keep the subject to 200 characters or fewer.');
+  const older = { response: { status: 400, data: { code: 'validation_error', message: 'Invalid request body' } } };
+  assert.match(feedbackSendError(older), /too long or incomplete/);
+  const other = { response: { status: 400, data: { code: 'bad_origin', message: 'Something internal' } } };
+  assert.match(feedbackSendError(other), /too long or incomplete/);
+});
