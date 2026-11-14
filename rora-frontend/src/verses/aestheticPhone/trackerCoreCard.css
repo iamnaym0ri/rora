@@ -1,0 +1,563 @@
+/* Release 2.2.19 (owner item 7): the core aesthetic card (TrackerCoreCard.jsx).
+ *
+ * Unscoped on purpose: the same card renders in the Aesthetic tracker, the share sheet and a Rora Main DM, so it can't
+ * lean on the Aesthetic runtime's selectors. Colours come in as variables (--core-*, --sk-*); each motif adds its own
+ * texture and idle animation. Animations move transform and opacity only, and Reduce Motion (the system setting or the
+ * Verse's own) stills them. */
+
+.av-core-card {
+  --core-ink: #f5f1ea;
+  --core-body: "Inter", "Segoe UI", sans-serif;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--core-accent) 32%, rgba(255, 255, 255, 0.06));
+  border-radius: 22px;
+  background: #07060a;
+  color: var(--core-ink);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+}
+
+/* A gradient aesthetic gets a gradient rim (masked ring, so the corners stay round). */
+.av-core-card[data-gradient="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(125deg, var(--core-g1), var(--core-g2) 52%, var(--core-g3));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.av-core-card__stage {
+  position: relative;
+  min-height: 172px;
+  padding: 22px 20px 20px;
+}
+
+.av-core-card[data-variant="shared"] .av-core-card__stage,
+.av-core-card[data-variant="sheet"] .av-core-card__stage {
+  min-height: 148px;
+  padding: 16px;
+}
+
+.av-core-card__art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.av-core-card__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(85% 120% at 94% -6%, color-mix(in srgb, var(--core-g1) 46%, transparent), transparent 62%),
+    radial-gradient(70% 90% at 70% 112%, color-mix(in srgb, var(--core-g2) 26%, transparent), transparent 70%),
+    radial-gradient(60% 80% at -6% -10%, color-mix(in srgb, var(--core-g3) 12%, transparent), transparent 70%);
+}
+
+.av-core-card__pattern {
+  position: absolute;
+  inset: 0;
+}
+
+.av-core-card__copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  max-width: 62%;
+  min-width: 0;
+}
+
+.av-core-card__owner {
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--core-accent) 70%, #fff 30%);
+  border-radius: 50%;
+  background: #111;
+}
+
+.av-core-card__owner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.av-core-card__eyebrow {
+  margin: 0;
+  color: color-mix(in oklab, var(--core-accent) 72%, #ffffff 28%);
+  font: 600 0.64rem/1.25 var(--core-body);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.av-core-card__headline {
+  margin: 0;
+  max-width: 100%;
+  color: var(--core-accent);
+  font-family: var(--core-font);
+  font-size: clamp(1.4rem, 8.6cqi, 2.1rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0.005em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow: 0 0 22px color-mix(in srgb, var(--core-accent) 42%, transparent);
+  animation: av-core-headline-in 520ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.av-core-card[data-text-gradient="true"] .av-core-card__headline {
+  background: linear-gradient(100deg, var(--core-g1), var(--core-g2) 55%, var(--core-g3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+.av-core-card__subline {
+  margin: 0;
+  color: rgba(245, 241, 234, 0.74);
+  font: 0.8rem/1.42 var(--core-body);
+}
+
+.av-core-card__status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--core-accent) 48%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--core-accent) 12%, rgba(0, 0, 0, 0.4));
+  color: color-mix(in oklab, var(--core-accent) 70%, #ffffff 30%);
+  font: 600 0.66rem/1 var(--core-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.av-core-card__mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.av-core-card__mini small {
+  color: rgba(245, 241, 234, 0.74);
+  font: 600 0.7rem/1 var(--core-body);
+}
+
+.av-core-card__miniBar {
+  position: relative;
+  flex: 1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.av-core-card__miniBar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--core-g1), var(--core-g2));
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left center;
+}
+
+.av-core-card__readiness {
+  position: relative;
+  z-index: 2;
+  margin: 0 20px 20px;
+}
+
+/* ── Stickers ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.av-core-card__sticker {
+  position: absolute;
+  width: calc(var(--sk-size, 0.2) * 100cqi);
+  aspect-ratio: 1;
+  rotate: var(--sk-rotate, 0deg);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  animation: av-core-pop 560ms cubic-bezier(0.2, 1.6, 0.4, 1) var(--sk-delay, 120ms) both;
+}
+
+.av-core-card__sticker > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 60%;
+  animation: av-core-float 5.2s ease-in-out var(--sk-idle-delay, 0s) infinite;
+}
+
+/* A forming core wears its leading aesthetic's look, quieter, until the core is set. */
+/* The whole art layer is muted (a sticker's own opacity would be overridden by its pop-in animation). */
+.av-core-card:is([data-state="forming"], [data-state="empty"]) .av-core-card__art {
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+
+.av-core-card:is([data-state="forming"], [data-state="empty"]) .av-core-card__headline {
+  color: color-mix(in oklab, var(--core-accent) 45%, #f5f1ea 55%);
+  text-shadow: none;
+}
+
+.av-core-card[data-state="empty"] .av-core-card__sticker {
+  display: none;
+}
+
+/* ── Motifs ───────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Goth and its kin: a black card, a mist that drifts, a web in the corner, bats that flap and one that flies across. */
+.av-core-card[data-motif="bats"] {
+  background: #050407;
+}
+
+.av-core-card[data-motif="bats"] .av-core-card__pattern {
+  inset: auto -30% 0 -30%;
+  height: 70%;
+  background:
+    radial-gradient(40% 60% at 30% 100%, color-mix(in srgb, var(--core-g1) 42%, transparent), transparent 70%),
+    radial-gradient(45% 55% at 75% 100%, color-mix(in srgb, var(--core-g2) 32%, transparent), transparent 72%);
+  animation: av-core-mist 18s ease-in-out infinite alternate;
+}
+
+.av-core-card__web {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 30cqi;
+  aspect-ratio: 1;
+  opacity: 0.32;
+  transform: scaleX(-1);
+}
+
+.av-core-card__web svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.av-core-card[data-motif="bats"] [data-sticker="bat"] > svg {
+  --sk-eye: color-mix(in srgb, var(--core-accent) 80%, #ff2a4a 20%);
+  animation: av-core-flap 1.25s ease-in-out var(--sk-idle-delay, 0s) infinite;
+}
+
+.av-core-card__flyer {
+  position: absolute;
+  top: 80%;
+  left: 0;
+  width: 13cqi;
+  aspect-ratio: 1;
+  opacity: 0;
+  animation: av-core-fly 11s linear 1.6s infinite;
+}
+
+.av-core-card__flyer > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: av-core-flap 0.42s ease-in-out infinite;
+}
+
+.av-core-card[data-state="forming"] .av-core-card__flyer,
+.av-core-card[data-state="empty"] .av-core-card__flyer {
+  display: none;
+}
+
+.av-core-card[data-motif="bats"] .av-core-card__headline {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Scene, kidcore and the candy brights: a neon star field; stars twinkle, hearts beat, lightning flickers. */
+.av-core-card[data-motif="neon"] .av-core-card__pattern {
+  opacity: 0.55;
+  background:
+    radial-gradient(circle at 18% 28%, var(--core-g2) 0 1.1px, transparent 1.8px) 0 0 / 52px 46px,
+    radial-gradient(circle at 70% 64%, var(--core-g3) 0 1px, transparent 1.7px) 0 0 / 38px 41px,
+    radial-gradient(circle at 42% 82%, var(--core-g1) 0 1px, transparent 1.7px) 0 0 / 61px 57px;
+  -webkit-mask: linear-gradient(90deg, transparent 0%, #000 55%);
+  mask: linear-gradient(90deg, transparent 0%, #000 55%);
+}
+
+.av-core-card[data-motif="neon"] .av-core-card__headline {
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.av-core-card[data-motif="neon"] [data-sticker="star"] > svg,
+.av-core-card[data-motif="neon"] [data-sticker="diamond"] > svg { animation: av-core-twinkle 2.4s ease-in-out var(--sk-idle-delay, 0s) infinite; }
+.av-core-card[data-motif="neon"] [data-sticker="heart"] > svg,
+.av-core-card[data-motif="neon"] [data-sticker="lollipop"] > svg { animation: av-core-beat 1.3s ease-in-out var(--sk-idle-delay, 0s) infinite; }
+.av-core-card [data-sticker="lightning"] > svg { animation: av-core-flicker 3.2s steps(1, end) var(--sk-idle-delay, 0s) infinite; }
+.av-core-card [data-sticker="kandi"] > svg { animation: av-core-bounce 1.8s ease-in-out var(--sk-idle-delay, 0s) infinite; }
+
+/* Y2K, Barbie and holo: chrome, sparkles and a shine that sweeps the card. */
+.av-core-card[data-motif="chrome"] .av-core-card__pattern {
+  inset: -10% -120%;
+  background: linear-gradient(112deg, transparent 42%, rgba(255, 255, 255, 0.14) 49%, rgba(255, 255, 255, 0.04) 53%, transparent 58%);
+  animation: av-core-shine 6.5s ease-in-out 1.2s infinite;
+}
+
+.av-core-card[data-motif="chrome"] .av-core-card__headline {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.av-core-card [data-sticker="sparkle"] > svg { animation: av-core-twinkle 2.2s ease-in-out var(--sk-idle-delay, 0s) infinite; }
+.av-core-card [data-sticker="butterfly"] > svg,
+.av-core-card [data-sticker="moth"] > svg { animation: av-core-flutter 0.9s ease-in-out var(--sk-idle-delay, 0s) infinite; }
+.av-core-card [data-sticker="disco"] > svg,
+.av-core-card [data-sticker="planet"] > svg,
+.av-core-card [data-sticker="vinyl"] > svg { animation: av-core-spin 9s linear infinite; }
+
+/* Cyber, vaporwave and the grids: scanlines and a floor grid; pixels blink. */
+.av-core-card[data-motif="cyber"] .av-core-card__pattern {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 4px),
+    linear-gradient(0deg, color-mix(in srgb, var(--core-g1) 24%, transparent), transparent 46%);
+}
+
+.av-core-card[data-motif="cyber"] .av-core-card__headline {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  font-size: clamp(1.2rem, 7.2cqi, 1.8rem);
+}
+
+.av-core-card [data-sticker="pixel"] > svg,
+.av-core-card [data-sticker="cursor"] > svg { animation: av-core-blink 1.6s steps(1, end) var(--sk-idle-delay, 0s) infinite; }
+
+/* Dreamy aesthetics: clouds drift, stars twinkle, pastel haze. */
+.av-core-card[data-motif="dream"] .av-core-card__glow {
+  background:
+    radial-gradient(70% 100% at 88% 10%, color-mix(in srgb, var(--core-g1) 40%, transparent), transparent 64%),
+    radial-gradient(60% 90% at 46% 108%, color-mix(in srgb, var(--core-g2) 34%, transparent), transparent 68%),
+    radial-gradient(50% 70% at 10% 0%, color-mix(in srgb, var(--core-g3) 22%, transparent), transparent 70%);
+}
+
+.av-core-card [data-sticker="cloud"] > svg { animation: av-core-drift 7s ease-in-out var(--sk-idle-delay, 0s) infinite alternate; }
+.av-core-card [data-sticker="eye"] > svg { animation: av-core-blinkEye 4.6s ease-in-out var(--sk-idle-delay, 0s) infinite; }
+
+/* Bows, florals and lace: polka dots fading in from the right; stickers sway. */
+.av-core-card[data-motif="bows"] .av-core-card__pattern {
+  opacity: 0.6;
+  background: radial-gradient(color-mix(in srgb, var(--core-accent) 38%, transparent) 1.5px, transparent 2.1px) 0 0 / 17px 17px;
+  -webkit-mask: linear-gradient(90deg, transparent 35%, #000 100%);
+  mask: linear-gradient(90deg, transparent 35%, #000 100%);
+}
+
+.av-core-card:is([data-motif="bows"], [data-motif="botanical"]) .av-core-card__sticker > svg {
+  animation: av-core-sway 4.2s ease-in-out var(--sk-idle-delay, 0s) infinite;
+}
+
+.av-core-card[data-motif="botanical"] .av-core-card__headline {
+  font-weight: 400;
+}
+
+/* Academia: faint ruled lines and a warm vignette; the candle flickers. */
+.av-core-card[data-motif="academia"] .av-core-card__pattern {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 22px),
+    radial-gradient(120% 120% at 50% 120%, rgba(0, 0, 0, 0.5), transparent 60%);
+}
+
+.av-core-card[data-motif="academia"] .av-core-card__headline {
+  font-style: italic;
+}
+
+.av-core-card [data-sticker="candle"] > svg { animation: av-core-candle 2.6s ease-in-out var(--sk-idle-delay, 0s) infinite; }
+
+/* Luxe: a gold hairline inside the edge, glints. */
+.av-core-card[data-motif="luxe"] .av-core-card__pattern {
+  inset: 6px;
+  border: 1px solid color-mix(in srgb, var(--core-accent) 30%, transparent);
+  border-radius: 17px;
+}
+
+.av-core-card[data-motif="luxe"] .av-core-card__headline {
+  font-style: italic;
+}
+
+/* Street and grunge: a rough hatch; the stickers look slapped on and jiggle now and then. */
+.av-core-card[data-motif="street"] .av-core-card__pattern {
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 9px);
+}
+
+.av-core-card[data-motif="street"] .av-core-card__headline {
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  font-size: clamp(1.25rem, 7.6cqi, 1.9rem);
+}
+
+.av-core-card[data-motif="street"] .av-core-card__sticker > svg {
+  animation: av-core-jiggle 5.5s ease-in-out var(--sk-idle-delay, 0s) infinite;
+}
+
+/* Minimal: no texture, no idle motion; one quiet sparkle at most. */
+.av-core-card[data-motif="minimal"] .av-core-card__sticker > svg {
+  animation: none;
+}
+
+/* ── Shared card in a chat or the share sheet ─────────────────────────────────────────────────────────────────── */
+
+.av-core-card:is([data-variant="shared"], [data-variant="sheet"]) {
+  border-radius: 20px;
+  box-shadow: none;
+}
+
+.av-core-card:is([data-variant="shared"], [data-variant="sheet"]) .av-core-card__copy {
+  max-width: 64%;
+}
+
+.av-core-card:is([data-variant="shared"], [data-variant="sheet"]) .av-core-card__headline {
+  font-size: clamp(1.2rem, 8.4cqi, 1.75rem);
+}
+
+/* ── Keyframes ────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+@keyframes av-core-pop {
+  from { opacity: 0; transform: scale(0.3); }
+  70% { opacity: 1; }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes av-core-headline-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes av-core-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5%); }
+}
+
+@keyframes av-core-flap {
+  0%, 100% { transform: scaleX(1) translateY(0); }
+  50% { transform: scaleX(0.68) translateY(-4%); }
+}
+
+@keyframes av-core-fly {
+  0% { opacity: 0; transform: translate(-16cqi, 0) rotate(-6deg); }
+  6% { opacity: 0.9; }
+  25% { transform: translate(28cqi, -18cqi) rotate(4deg); }
+  50% { transform: translate(64cqi, -4cqi) rotate(-4deg); }
+  62% { opacity: 0.9; }
+  70% { opacity: 0; transform: translate(112cqi, -22cqi) rotate(6deg); }
+  100% { opacity: 0; transform: translate(112cqi, -22cqi); }
+}
+
+@keyframes av-core-mist {
+  from { transform: translateX(-8%); }
+  to { transform: translateX(8%); }
+}
+
+@keyframes av-core-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  45% { transform: scale(1.16) rotate(12deg); opacity: 1; }
+  60% { transform: scale(0.92) rotate(6deg); opacity: 0.78; }
+}
+
+@keyframes av-core-beat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.14); }
+  28% { transform: scale(0.98); }
+  42% { transform: scale(1.08); }
+}
+
+@keyframes av-core-flicker {
+  0%, 100% { opacity: 1; }
+  8% { opacity: 0.35; }
+  12% { opacity: 1; }
+  16% { opacity: 0.5; }
+  20% { opacity: 1; }
+}
+
+@keyframes av-core-bounce {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-9%); }
+  60% { transform: translateY(2%); }
+}
+
+@keyframes av-core-shine {
+  0% { transform: translateX(-38%); }
+  55%, 100% { transform: translateX(38%); }
+}
+
+@keyframes av-core-flutter {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.55); }
+}
+
+@keyframes av-core-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes av-core-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes av-core-drift {
+  from { transform: translateX(-6%); }
+  to { transform: translateX(6%); }
+}
+
+@keyframes av-core-blinkEye {
+  0%, 44%, 52%, 100% { transform: scaleY(1); }
+  48% { transform: scaleY(0.12); }
+}
+
+@keyframes av-core-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes av-core-candle {
+  0%, 100% { transform: scaleY(1); }
+  30% { transform: scaleY(1.04) translateY(-1%); }
+  60% { transform: scaleY(0.98); }
+}
+
+@keyframes av-core-jiggle {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  86% { transform: rotate(-7deg); }
+  90% { transform: rotate(6deg); }
+  94% { transform: rotate(-3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-core-card,
+  .av-core-card *,
+  .av-core-card *::before {
+    animation: none !important;
+  }
+  .av-core-card__flyer {
+    display: none;
+  }
+}
+
+html[data-verse-reduce-motion="true"] .av-core-card,
+html[data-verse-reduce-motion="true"] .av-core-card * {
+  animation: none !important;
+}
+
+html[data-verse-reduce-motion="true"] .av-core-card__flyer {
+  display: none;
+}

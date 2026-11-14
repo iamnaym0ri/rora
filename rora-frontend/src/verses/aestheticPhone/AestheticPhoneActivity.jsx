@@ -24,6 +24,7 @@ import {
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 import { isDmActivity } from "./aestheticNotices.js";
 import { isTrackerActivity, trackerActivityCopy } from "../aestheticTrackerDisplay.js";
+import TrackerSticker from "./trackerStickers.jsx";
 
 function isFollowRequest(item) {
   return String(item?.activity_type || item?.type || "").toLowerCase().includes("follow_request");
@@ -426,10 +427,16 @@ function ActivityRow({ item, selected, selectionMode, onClick }) {
       <span className="av-phone-activity-row__dot" aria-hidden="true" />
       <span
         className="av-phone-activity-row__thumb"
-        style={trackerCopy ? { "--trk-accent": trackerCopy.accent } : undefined}
+        style={trackerCopy ? {
+          "--trk-accent": trackerCopy.accent,
+          "--sk-1": trackerCopy.theme?.gradient?.[0] || trackerCopy.accent,
+          "--sk-2": trackerCopy.theme?.gradient?.[1] || trackerCopy.accent,
+          "--sk-3": trackerCopy.theme?.gradient?.[2] || trackerCopy.theme?.gradient?.[1] || trackerCopy.accent,
+        } : undefined}
       >
         {tracker ? (
-          <Sparkles size={18} aria-hidden="true" />
+          // 2.2.19 (owner item 7): the aesthetic's own sticker in its colours, as on its core card.
+          <TrackerSticker name={trackerCopy?.theme?.stickers?.[0] || "sparkle"} className="av-phone-activity-row__sticker" />
         ) : actorAvatar ? (
           <img src={actorAvatar} alt="" loading="lazy" draggable={false} />
         ) : media ? (

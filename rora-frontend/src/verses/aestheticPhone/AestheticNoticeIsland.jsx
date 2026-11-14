@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { NOTICE_SHOW_MS } from "./aestheticNotices.js";
+import TrackerSticker from "./trackerStickers.jsx";
 import "../../main/messages/notifications/main-dm-island.css";
 
 // Release 2.2.18 (owner item 17): "show the notification via an island like the message island in rora main but for
@@ -92,7 +93,20 @@ export default function AestheticNoticeIsland({ notice, onOpen, onDismiss }) {
           onOpen?.(shown);
         }}
       >
-        {shown.avatar
+        {shown.tracker ? (
+          <span
+            className="main-dm-island-avatar av-notice-island__tracker"
+            aria-hidden="true"
+            style={{
+              "--sk-1": shown.tracker.gradient?.[0] || shown.tracker.accent,
+              "--sk-2": shown.tracker.gradient?.[1] || shown.tracker.accent,
+              "--sk-3": shown.tracker.gradient?.[2] || shown.tracker.gradient?.[1] || shown.tracker.accent,
+              "--notice-accent": shown.tracker.accent,
+            }}
+          >
+            <TrackerSticker name={shown.tracker.sticker} />
+          </span>
+        ) : shown.avatar
           ? <ProtectedImage className="main-dm-island-avatar" src={shown.avatar} alt="" />
           : <span className="main-dm-island-avatar" aria-hidden="true">{(shown.name || "?").charAt(0).toUpperCase()}</span>}
         <span className="main-dm-island-copy" role="status" aria-live="polite" aria-atomic="true">
