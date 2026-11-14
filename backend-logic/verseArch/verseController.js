@@ -42,6 +42,7 @@ import { dmGroupMembersSchema } from "./schemas/dmGroupMembersSchema.js";
 import { dmGroupLeaveSchema } from "./schemas/dmGroupLeaveSchema.js";
 import { createBoardSchema } from "./schemas/createBoardSchema.js";
 import { updateBoardSchema } from "./schemas/updateBoardSchema.js";
+import { removeFollowerSchema } from "./schemas/removeFollowerSchema.js";
 import { addPostToBoardSchema } from "./schemas/addPostToBoardSchema.js";
 import { patchVerseSettingsSchema } from "./schemas/patchVerseSettingsSchema.js";
 // parking2 — channel-hub trust/ops sub-router (moderation, audit, analytics).
@@ -524,6 +525,8 @@ router.get("/users/subacc/:subAccId/connections", requireAuth, attachVerseRuntim
 //POST FOLLOW (jsonb-based MVP)
 router.post("/users/follow/toggle", requireAuth, validate(toggleFollowSchema), attachVerseRuntimeContext, verseService.toggleFollowUser);
 router.post("/users/follow/request/respond", requireAuth, validate(respondFollowRequestSchema), attachVerseRuntimeContext, verseService.respondFollowRequest);
+// Release 2.2.18 (owner item 19): remove one of your own followers (no notification; they may follow again).
+router.post("/users/followers/remove", requireAuth, rateLimit("vfollower-remove", 60, 30), validate(removeFollowerSchema), attachVerseRuntimeContext, verseService.removeVerseFollower);
 
 //GET chatroom messages
 router.get("/chat/messages", requireAuth, attachVerseRuntimeContext, verseService.getChatMessages);

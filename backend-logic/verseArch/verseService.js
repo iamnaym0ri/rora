@@ -2292,12 +2292,17 @@ function subAccToActor(subAcc) {
 function subAccToConnectionSummary(
   subAcc,
   viewerFollowingSet = new Set(),
-  viewerPendingSet = new Set()
+  viewerPendingSet = new Set(),
+  viewerSubAccId = null
 ) {
   const pd = safeJson(subAcc?.profiledata) || {};
   const acc = safeJson(subAcc?.acc_settings) || {};
   const id = subAcc?.id ?? null;
   const followingArr = Array.isArray(acc?.following) ? acc.following : [];
+  // 2.2.18 item 19: whether this member follows the viewer ("Follows you"); the row's following list is loaded.
+  const followsYouField = viewerSubAccId != null
+    ? { followsYou: String(id) !== String(viewerSubAccId) && followingArr.map(String).includes(String(viewerSubAccId)) }
+    : {};
 
   return {
     id,
@@ -2310,6 +2315,7 @@ function subAccToConnectionSummary(
     following_count: Number(acc?.following_count ?? followingArr.length ?? 0),
     isFollowing: viewerFollowingSet.has(String(id)),
     requestPending: viewerPendingSet.has(String(id)),
+    ...followsYouField,
   };
 }
 
@@ -10228,11 +10234,11 @@ export async function getVerseUserConnections(req, res) {
 
     const followers = followersSubs
       .sort(byDisplayName)
-      .map((sub) => subAccToConnectionSummary(sub, meFollowingSet, mePendingSet));
+      .map((sub) => subAccToConnectionSummary(sub, meFollowingSet, mePendingSet, me.id));
 
     const following = followingSubs
       .sort(byDisplayName)
-      .map((sub) => subAccToConnectionSummary(sub, meFollowingSet, mePendingSet));
+      .map((sub) => subAccToConnectionSummary(sub, meFollowingSet, mePendingSet, me.id));
 
     return res.json(projectMediaDeep({
       targetSubAccId: target.id,
@@ -10244,6 +10250,66 @@ export async function getVerseUserConnections(req, res) {
   } catch (err) {
     logger.error({ err, context: 'getVerseUserConnections' }, 'Failed to load verse user connections');
     return res.status(500).json({ error: "Failed to load user connections" });
+  }
+}
+
+/**
+ * Release 2.2.18 (owner item 19): POST /verses/users/followers/remove { verseType, verseId, targetSubAccId }.
+ * The viewer removes one of their own followers: the viewer leaves the target's `following`, and the counts move.
+ * Nothing is sent to anyone, nothing is blocked (the member can follow again), and the viewer's own following of
+ * that member, if any, stays. Answers the viewer's updated counts; removing someone who doesn't follow you is a no-op.
+ */
+export async function removeVerseFollower(req, res) {
+  try {
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
+    const { targetSubAccId } = req.body || {};
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!targetSubAccId) return res.status(400).json({ error: "Missing targetSubAccId" });
+
+    const me = ctx ? await ensureSubaccount(ctx) : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+    const follower = await fetchRuntimeTargetSubAccount({ subAccId: targetSubAccId, verseType, verseId: numericVerseId });
+    if (!follower) return res.status(404).json({ error: "Target not found" });
+    if (String(follower.id) === String(me.id)) return res.status(400).json({ error: "Cannot remove yourself" });
+
+    const meIdKey = String(me.id);
+    const followerAcc = safeJson(follower.acc_settings) || {};
+    const followerFollowing = toIdArray(followerAcc.following);
+    const removed = followerFollowing.includes(meIdKey);
+    let updatedMe = me;
+    let updatedFollower = follower;
+    if (removed) {
+      const nextFollowing = removeId(followerFollowing, meIdKey);
+      updatedFollower = await verseModel.updateAccSettingsForSubAccId(follower.id, {
+        ...followerAcc,
+        following: nextFollowing,
+        following_count: nextFollowing.length,
+      });
+      const meAcc = safeJson(me.acc_settings) || {};
+      updatedMe = await verseModel.updateAccSettingsForSubAccId(me.id, {
+        ...meAcc,
+        followers_count: Math.max(0, Number(meAcc.followers_count ?? 0) - 1),
+      });
+    }
+    const meAccNow = safeJson(updatedMe?.acc_settings) || {};
+    return res.json({
+      ok: true,
+      removed,
+      counts: {
+        followers: Math.max(0, Number(meAccNow.followers_count ?? 0)),
+        following: Math.max(0, Number(meAccNow.following_count ?? toIdArray(meAccNow.following).length)),
+      },
+      me: { id: updatedMe.id },
+      user: { id: updatedFollower.id, isFollowing: toIdArray(meAccNow.following).includes(String(updatedFollower.id)), followsYou: false },
+    });
+  } catch (err) {
+    logger.error({ err, context: "removeVerseFollower" }, "Failed to remove follower");
+    return res.status(500).json({ error: "Failed to remove follower" });
   }
 }
 
