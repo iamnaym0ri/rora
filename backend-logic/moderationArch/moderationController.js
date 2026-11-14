@@ -114,7 +114,7 @@ router.post("/report", requireAuth, rateLimit("report", 300, 10, "report_rate_li
 
 // ─── Bug Report (public) ────────────────────────────────────────────
 
-router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5, "bug_report_rate_limited"), validate(bugReportSchema), async (req, res) => {
+router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5, "bug_report_rate_limited"), validate(bugReportSchema, { fieldMessages: true }), async (req, res) => {
   try {
     const userId = req.session.user.id;
     const {
@@ -198,7 +198,7 @@ router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5, "bug_report
 
 // ─── Feedback (public) ──────────────────────────────────────────────
 
-router.post("/feedback", requireAuth, rateLimit("feedback", 3600, 10), validate(feedbackSchema), async (req, res) => {
+router.post("/feedback", requireAuth, rateLimit("feedback", 3600, 10), validate(feedbackSchema, { fieldMessages: true }), async (req, res) => {
   try {
     const userId = req.session.user.id;
     const {

@@ -34,15 +34,8 @@ export const CONNECTOR_CATALOG = {
     activityTypes: ["now_playing", "recently_played", "top_tracks"],
     status: "planned", // "planned" | "available" | "deprecated"
   },
-  steam: {
-    type: CONNECTOR_TYPES.GAMING,
-    key: "steam",
-    displayName: "Steam",
-    icon: "Gamepad2",
-    description: "Show your gaming activity",
-    activityTypes: ["now_playing", "recently_played", "achievements"],
-    status: "planned",
-  },
+  // Release 2.2.19 (owner item 18): Steam is no longer offered as a coming-soon connection. A Steam account Discord
+  // verified still lights its tile ("Verified via Discord", collectUnlockedTileKeys).
   discord: {
     type: CONNECTOR_TYPES.SOCIAL,
     key: "discord",

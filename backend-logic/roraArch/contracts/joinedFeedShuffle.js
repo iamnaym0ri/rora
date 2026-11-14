@@ -10,6 +10,14 @@
 //   - the cursor is always the raw scan's position, never the mixed order, and it carries the seed and the
 //     representative rows page 1 pulled forward from below the window (`r`), which later pages leave out;
 //   - the same seed and posts give the same order (cards don't jump on a re-read); two seeds give two orders.
+//
+// Release 2.2.19 (owner item 11: "it should really shuffle all posts and bring about new ones or older ones"): with one
+// dominant joined Verse the app has one bundle to shuffle, so what a reload changes is which posts page 1 holds, and it
+// always held the newest 2x window. Now a seeded page 1 reads a deeper window (DEEP_WINDOW_PAGES x limit admitted
+// posts) and DRAWS its posts from it (2 x limit, seeded weighted sampling with a flatter recency weight, tau =
+// 2 x limit), so a reload can bring older posts. Its cursor starts at the top of the feed and names everything page 1
+// showed; later pages are the raw newest-first scan from there, leaving those out (what page 1 skipped comes next, in
+// order), so pages still never repeat or skip. A page drops from the cursor the ids its scan has passed.
 // Pure: no I/O.
 import { createHash } from "node:crypto";
 
@@ -18,8 +26,10 @@ const SEED_RE = /^[1-9]\d{0,9}$/;
 const TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?$/;
 const ID_RE = /^\d+$/;
 const AHEAD_RE = /^[0-9a-z]{1,13}$/;
-/** At most this many pulled-forward ids ride in a cursor (a few per joined Verse). */
-export const MAX_SHOWN_AHEAD = 48;
+/** At most this many already-shown ids ride in a cursor (a seeded page 1 and its representative rows). */
+export const MAX_SHOWN_AHEAD = 160;
+/** A seeded page 1 reads this many pages' worth of admitted posts, and draws two pages' worth from them. */
+export const DEEP_WINDOW_PAGES = 6;
 
 /** A valid seed (a positive 31-bit integer, as a number or a decimal string), or null. */
 export function parseFeedSeed(raw) {
@@ -59,6 +69,30 @@ export function seededCursor(last, seed, shownAhead = []) {
   const ahead = [...new Set(shownAhead.map(String))].filter((x) => ID_RE.test(x)).slice(0, MAX_SHOWN_AHEAD)
     .map((x) => BigInt(x).toString(36));
   return `${base}|s${seed}${ahead.length ? `|r${ahead.join(".")}` : ""}`;
+}
+
+/**
+ * 2.2.19: the cursor for "from the top of the feed, leaving out what was shown": the newest scanned row with its id
+ * one higher, so the raw scan `created_at < ts or (created_at = ts and id < id+1)` starts AT that row.
+ */
+export function topOfFeedCursor(newest, seed, shownAhead = []) {
+  if (!newest || !parseFeedSeed(seed) || !ID_RE.test(String(newest.id ?? ""))) return null;
+  return seededCursor({ created_at: newest.created_at, id: (BigInt(String(newest.id)) + 1n).toString() }, seed, shownAhead);
+}
+
+/**
+ * 2.2.19: `take` posts drawn from `posts` (a deeper window, any order) by the seed: weighted sampling without
+ * replacement (Efraimidis–Spirakis), w = exp(-rank / tau) over the raw newest-first rank, so newer posts are likelier
+ * but older ones surface. Returns the drawn posts in their drawn (shuffled) order. Same seed and posts, same draw.
+ */
+export function seededDraw(posts, seed, { take = 30, tau = 60 } = {}) {
+  const raw = [...(posts || [])].sort((a, b) => (isAfterInRawOrder(a, b) ? 1 : isAfterInRawOrder(b, a) ? -1 : 0));
+  const t = Math.max(4, Number(tau) || 60);
+  return raw
+    .map((post, rank) => ({ post, rank, key: Math.log(seededUnit(seed, post.id)) / Math.exp(-rank / t) }))
+    .sort((a, b) => b.key - a.key || a.rank - b.rank)
+    .slice(0, Math.max(0, Number(take) || 0))
+    .map((entry) => entry.post);
 }
 
 /** Whether post `a` sits after post `b` in the raw order (created_at desc, id desc). */

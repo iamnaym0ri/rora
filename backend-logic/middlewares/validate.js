@@ -18,7 +18,12 @@
  */
 export const RAW_BODY = Symbol.for("rora.validate.rawBody");
 
-export function validate(schema) {
+/**
+ * `fieldMessages` (release 2.2.19, owner item 20): the 400's `message` and `error` are the first problem's own words
+ * (the schema's per-field message), for forms that show the server's message as it is; `details` is unchanged. Without
+ * it, the body is exactly as before ("Invalid request body").
+ */
+export function validate(schema, { fieldMessages = false } = {}) {
   return (req, res, next) => {
     let result;
     try {
@@ -35,10 +40,12 @@ export function validate(schema) {
         path: issue.path.join("."),
         message: issue.message,
       }));
+      const said = fieldMessages && details[0]?.message ? String(details[0].message) : "Invalid request body";
       return res.status(400).json({
         code: "validation_error",
-        error: "Invalid request body",
-        message: "Invalid request body",
+        error: said,
+        message: said,
+        ...(fieldMessages && details[0]?.path ? { field: details[0].path } : {}),
         details,
       });
     }

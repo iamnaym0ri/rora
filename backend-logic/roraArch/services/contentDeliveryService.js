@@ -9,7 +9,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
-import { isAfterInRawOrder, parseFeedSeed, parseSeededCursor, seededCursor, seededFeedOrder } from "../contracts/joinedFeedShuffle.js";
+import { DEEP_WINDOW_PAGES, MAX_SHOWN_AHEAD, isAfterInRawOrder, parseFeedSeed, parseSeededCursor, seededCursor, seededDraw, seededFeedOrder, topOfFeedCursor } from "../contracts/joinedFeedShuffle.js";
 import { buildContentPacket, PACKET_TYPES, RENDER_VARIANTS } from "../contracts/contentPacket.js";
 import { nativeFontFamilyOf } from "../contracts/verseNativeFont.js";
 import { serializeUtcPostTimestamp } from "../../shared/postTimestamp.js";
@@ -102,8 +102,10 @@ export async function getJoinedVerseFeed(req, res) {
     const seededBefore = before ? parseSeededCursor(before) : null;
     const seed = parseFeedSeed(req.query.seed) ?? seededBefore?.seed ?? null;
     const shownAhead = new Set(seed ? (seededBefore?.shownAhead || []) : []);
-    // With a seed, page 1 is the whole over-fetched window, mixed; later pages are the usual raw segments.
-    const pageTarget = seed && !before ? limit * 2 : limit;
+    // 2.2.19 (owner item 11): with a seed, page 1 reads a deeper window and draws two pages' worth from it (older posts
+    // can come up); later pages are the usual raw segments from the top, leaving out what was already shown.
+    const deepFirstPage = Boolean(seed) && !before;
+    const pageTarget = deepFirstPage ? limit * DEEP_WINDOW_PAGES : limit;
 
     // 1. Get user's active subaccounts (include verse_id for instance identity
     //    and acc_settings for follow lists)
@@ -191,12 +193,16 @@ export async function getJoinedVerseFeed(req, res) {
 
     // 3. Iterative fetch-filter loop: fetch batches, apply current read authority,
     //    collect until we have `limit` visible items or exhaust the result set.
-    const batchSize = limit * 2; // over-fetch to compensate for filtered-out posts
+    const batchSize = deepFirstPage ? limit * 4 : limit * 2; // over-fetch to compensate for filtered-out posts
     const maxIterations = 5;     // cap iterations to prevent runaway loops
     let currentCursor = before;
     let trimmed = [];
     let hasMore = false;
     let paginationLastItem = null;
+    // 2.2.19: the newest raw row scanned (a seeded page 1's cursor starts there) and every raw row scanned (a seeded
+    // later page drops from its cursor the shown ids its cursor has moved past, and only those).
+    let newestRaw = null;
+    const scannedRows = new Map();
 
     for (let iteration = 0; iteration < maxIterations; iteration++) {
       let query = supabase
@@ -243,7 +249,11 @@ export async function getJoinedVerseFeed(req, res) {
 
       const batchRaw = (posts || []).slice(0, batchSize);
       const batchHasMore = (posts || []).length > batchSize;
-      const filtered = await filterReadableJoinedPosts(batchRaw, userId, req.viewerEligibility);
+      if (!newestRaw && batchRaw.length) newestRaw = batchRaw[0];
+      for (const row of batchRaw) scannedRows.set(String(row.id), row);
+      // A seeded later page leaves out what an earlier page already showed, while it collects (so it stays full).
+      const filtered = (await filterReadableJoinedPosts(batchRaw, userId, req.viewerEligibility))
+        .filter((post) => !shownAhead.has(String(post.id)));
       const remaining = pageTarget - trimmed.length;
       const selected = filtered.slice(0, remaining);
       trimmed.push(...selected);
@@ -273,6 +283,9 @@ export async function getJoinedVerseFeed(req, res) {
     // are additive and deduped so they cannot move or corrupt the cursor.
     const pulledForward = new Set();
     const representativeAdded = new Set();
+    // 2.2.19: a seeded page 1 draws its posts from the deeper window it read.
+    const deepWindowSize = trimmed.length;
+    if (deepFirstPage) trimmed = seededDraw(trimmed, seed, { take: Math.min(limit * 2, Math.floor(MAX_SHOWN_AHEAD * 0.6)), tau: limit * 2 });
     if (!before) {
       const representativeRaw = await fetchRepresentativeJoinedVersePosts({
         selfVerseIds: selfVerseIdStrings,
@@ -284,11 +297,16 @@ export async function getJoinedVerseFeed(req, res) {
         req.viewerEligibility
       );
       const seenPostIds = new Set(trimmed.map((post) => String(post.id)));
+      // 2.2.19: on a seeded page 1 a Verse the draw already shows needs no representative rows (they would pull its
+      // newest posts back to the top); a Verse it doesn't show still gets them.
+      const sourceOf = (post) => (post?.verse_id != null ? `v:${post.verse_id}` : `t:${post?.verse_type ?? ""}`);
+      const drawnSources = deepFirstPage ? new Set(trimmed.map(sourceOf)) : new Set();
       trimmed = [
         ...trimmed,
         ...representativeVisible.filter((post) => {
           const id = String(post.id);
           if (seenPostIds.has(id)) return false;
+          if (drawnSources.has(sourceOf(post))) return false;
           seenPostIds.add(id);
           representativeAdded.add(id);
           // 2.2.18 item 22: a representative row from below the scanned window would come again on a later page;
@@ -299,11 +317,19 @@ export async function getJoinedVerseFeed(req, res) {
       ];
     }
 
+    if (deepFirstPage && trimmed.length > MAX_SHOWN_AHEAD) {
+      // Its cursor names everything it shows, so it shows no more than a cursor holds (the drawn posts come first).
+      trimmed = trimmed.slice(0, MAX_SHOWN_AHEAD);
+      const kept = new Set(trimmed.map((post) => String(post.id)));
+      for (const id of [...representativeAdded]) if (!kept.has(id)) representativeAdded.delete(id);
+    }
     if (seed) {
       // 2.2.18 item 22: a later page leaves out what page 1 pulled forward, then the page is mixed by the seed.
       if (shownAhead.size) trimmed = trimmed.filter((post) => !shownAhead.has(String(post.id)));
       trimmed = seededFeedOrder(trimmed, seed, { limit, pulledForward: representativeAdded });
     }
+    // 2.2.19: a seeded page 1 that left posts of its window unshown (or has older ones below it) continues from the top.
+    if (deepFirstPage && deepWindowSize > trimmed.length - representativeAdded.size) hasMore = true;
 
     const packets = await buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, metaMap });
 
@@ -312,9 +338,17 @@ export async function getJoinedVerseFeed(req, res) {
 
     // Composite cursor for next page (2.2.18 item 22: a seeded one also carries the seed and the pulled-forward rows;
     // always from the raw scan, never the mixed order).
-    const nextCursor = hasMore && paginationLastItem
+    const nextCursor = deepFirstPage
+      // 2.2.19: page 1 continues from the top of the feed, naming everything it showed.
+      ? (hasMore && newestRaw ? topOfFeedCursor(newestRaw, seed, trimmed.map((post) => String(post.id))) : null)
+      : hasMore && paginationLastItem
       ? (seed
-          ? seededCursor(paginationLastItem, seed, [...shownAhead, ...pulledForward])
+          // A later seeded page keeps the shown ids still ahead of its scan (it drops those it passed).
+          ? seededCursor(paginationLastItem, seed, [...[...shownAhead].filter((id) => {
+              // A shown id below where this page stopped comes again on the next page's scan: keep it named.
+              const row = scannedRows.get(id);
+              return !row || isAfterInRawOrder(row, paginationLastItem);
+            }), ...pulledForward])
           : `${paginationLastItem.created_at}|${paginationLastItem.id}`)
       : null;
 

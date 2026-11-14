@@ -18,7 +18,8 @@
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { admissionObjectFromUpload, assertMediaAdmissionReady, buildMediaAdmission, logAdmission } from "../../shared/mediaAdmission.js";
 import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
-import { canonicalizeMediaUrl } from "../../mediaArch/mediaProjection.js";
+import { classifyMediaValue } from "../../mediaArch/mediaProjection.js";
+import { MEDIA_CLASS } from "../../mediaArch/mediaContract.js";
 import { admitSlotMedia, latestAdmission } from "../models/mediaAdmissionModel.js";
 import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
 import { supabase } from "../../shared/db.js";
@@ -31,6 +32,27 @@ const AVATAR_HASH = /^(?:a_)?[0-9a-f]{32}$/;
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 
 export const connectorAvatarSubjectId = (connectorId) => `${Number(connectorId)}:avatarMedia`;
+
+/**
+ * Release 2.2.19 (owner item 16): the installed picture is servable only as a Rora media reference the database binds
+ * to its object (media_value_references_v1): the API's own /media/owned/<id>, or the upload's registered gateway alias.
+ * 2.2.18a stored a canonicalised storage URL instead, which in production is the internal storage gateway: the database
+ * could not bind it, so another person's read answered 404 and /connectors exposed an internal host. Such a value is
+ * not current: the picture is imported again (same admission path).
+ */
+export function servableAvatarReference(url) {
+  const value = typeof url === "string" ? url.trim() : "";
+  if (!value) return false;
+  if (/^\/media\/owned\/[0-9a-f-]{36}$/.test(value)) return true;
+  try { return classifyMediaValue(value).class === MEDIA_CLASS.RORA_MEDIA_REFERENCE; } catch { return false; }
+}
+
+/** True when this Discord identity has a current avatar hash whose installed picture is missing or not servable. */
+export function discordAvatarNeedsImport(identity) {
+  if (!identity || !identity.avatarHash) return false;
+  const media = identity.avatarMedia;
+  return !(media?.avatarHash === identity.avatarHash && servableAvatarReference(media?.url));
+}
 
 /** Discord's CDN address for this avatar, or null when the id or hash is not one Discord would issue. Pure. */
 export function discordAvatarUrl(externalId, avatarHash) {
@@ -72,7 +94,7 @@ export async function importDiscordAvatar(connector, deps = {}) {
     const identity = connector?.metadata?.identity || {};
     const url = discordAvatarUrl(identity.externalId, identity.avatarHash);
     if (!Number.isSafeInteger(userId) || !Number.isSafeInteger(connectorId) || !url) return "no_avatar";
-    if (identity.avatarMedia?.avatarHash === identity.avatarHash && identity.avatarMedia?.url) return "current";
+    if (!discordAvatarNeedsImport(identity)) return "current";
     const open = await latest(CONNECTOR_AVATAR_SUBJECT, connectorAvatarSubjectId(connectorId), { db });
     if (open && ["checking", "awaiting_review"].includes(open.state) && open.pending_target?.value?.avatarHash === identity.avatarHash) return "pending";
     const mode = await ready({ surface: "slot" });
@@ -84,7 +106,9 @@ export async function importDiscordAvatar(connector, deps = {}) {
     });
     const object = admissionObjectFromUpload(uploaded);
     const admission = buildMediaAdmission({ objects: [object], mode });
-    const value = { url: canonicalizeMediaUrl(uploaded.publicUrl) || uploaded.publicUrl, avatarHash: identity.avatarHash, importedAt: new Date().toISOString() };
+    // The upload's own reference (its registered gateway alias, else /media/owned/<id>), exactly as Main's profile
+    // picture stores it: the database binds that to the object; a canonicalised storage URL it could not.
+    const value = { url: uploaded.publicUrl, avatarHash: identity.avatarHash, importedAt: new Date().toISOString() };
     await admit({
       subjectType: CONNECTOR_AVATAR_SUBJECT,
       subjectId: connectorAvatarSubjectId(connectorId),

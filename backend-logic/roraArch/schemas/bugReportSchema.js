@@ -4,30 +4,32 @@ import { deliveryFailureSchema } from "../contracts/deliveryFailureReport.js";
 // MAIN-B5 C5-1.5: a "Report bug" from a failed delivery carries `failure` and
 // no typed text; the server writes its title, description and category. Every
 // other report keeps the three required fields exactly as before.
+// Release 2.2.19 (owner item 20): each field says what is wrong with it; the form shows the message as it is
+// (moderationController: validate(bugReportSchema, { fieldMessages: true })).
 export const bugReportSchema = z.object({
   title: z
-    .string()
-    .min(1)
-    .max(200, "Title too long")
+    .string({ error: "Add a title." })
+    .min(1, "Add a title.")
+    .max(200, "Keep the title to 200 characters or fewer.")
     .optional(),
   description: z
-    .string()
-    .min(1)
-    .max(5000, "Description too long")
+    .string({ error: "Describe what happened." })
+    .min(1, "Describe what happened.")
+    .max(5000, "Keep the description to 5,000 characters or fewer.")
     .optional(),
   category: z
-    .string()
-    .min(1)
-    .max(50)
+    .string({ error: "Choose a category." })
+    .min(1, "Choose a category.")
+    .max(50, "Choose a category from the list.")
     .optional(),
   failure: deliveryFailureSchema.optional(),
   steps_to_reproduce: z
-    .string()
-    .max(2000)
+    .string({ error: "Steps must be text." })
+    .max(2000, "Keep the steps to 2,000 characters or fewer.")
     .optional(),
   affected_area: z
-    .string()
-    .max(200)
+    .string({ error: "The exact spot must be text." })
+    .max(200, "Keep the exact spot to 200 characters or fewer.")
     .optional(),
   verse_type: z
     .string()
@@ -74,7 +76,8 @@ export const bugReportSchema = z.object({
     .optional(),
 }).superRefine((value, ctx) => {
   if (value.failure) return;
+  const REQUIRED = { title: "Add a title.", description: "Describe what happened.", category: "Choose a category." };
   for (const field of ["title", "description", "category"]) {
-    if (!value[field]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: "Required" });
+    if (!value[field]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: REQUIRED[field] });
   }
 });

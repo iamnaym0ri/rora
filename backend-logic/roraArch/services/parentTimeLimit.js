@@ -64,6 +64,8 @@ export async function limitStatus(db, teenId, { now = new Date() } = {}) {
 //     reached today stays reached until its local reset; otherwise refused.
 const EXEMPT = [
   (r, m) => r.startsWith("/parent-link"), (r) => r === "/usage/heartbeat", (r, m) => r === "/settings" && m === "GET",
+  // Release 2.2.19 (owner item 19): Verse Settings' own read, as GET /settings (the page opens past the limit to read).
+  (r, m) => r === "/verses/settings-root" && m === "GET",
   (r) => r.startsWith("/settings/blocks"), (r) => r.startsWith("/legal"), (r) => r.startsWith("/auth"), (r) => r.startsWith("/account"),
   (r) => r === "/logout", (r) => r === "/report", (r) => r === "/csrf", (r) => r === "/app/version-policy", (r) => r.startsWith("/takedown"),
 ];

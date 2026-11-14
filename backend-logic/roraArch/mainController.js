@@ -203,6 +203,7 @@ import { authProvidersProjection } from "./contracts/authProviderAvailability.js
 import * as cockpit from "./contracts/subaccountCockpit.js";
 import * as presence from "./contracts/presenceContract.js";
 import * as connectors from "./contracts/connectorContract.js";
+import { discordAvatarNeedsImport, importDiscordAvatarForUser } from "./services/discordAvatarImport.js";
 import { getAllVerseMetadata, getVerseMetadata, getBrowsableVerses, getBrowseStats, getAllBrowseStats, bumpCacheBuster } from "./contracts/verseMetadataRegistry.js";
 import { resolveVerseVisuals } from "../shared/storageUrl.js";
 import { getPanelsForVerse, getRegisteredVerseKeys } from "./contracts/statePanelRegistry.js";
@@ -1637,9 +1638,11 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
       import("./models/settingsModel.js"),
     ]);
 
-    const [memberships, settingsRow] = await Promise.all([
+    const [memberships, settingsRow, verseMetadata] = await Promise.all([
       getJoinedMemberships(userId),
       getSettingsRow(userId),
+      // 2.2.19 (owner item 19): a predefined Verse goes by its catalog name, as the Hub and Join Manager show it.
+      getAllVerseMetadata().catch(() => new Map()),
     ]);
 
     const settings = settingsRow?.settings || {};
@@ -1689,7 +1692,9 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
           verseId:        m.verseId,
           subaccountId:   m.subaccountId,
           slug:           m.slug,
-          name:           m.name,
+          // One name per Verse: a predefined Verse's catalog name (its compiled payload said "Aesthetics Verse"
+          // while the Hub and Join Manager said "Aesthetic Verse").
+          name:           (m.isPredefined === true && String(verseMetadata?.get?.(m.versetype)?.displayName || "").trim()) || m.name,
           isPredefined:   m.isPredefined === true,
           defaultSurface: m.defaultSurface,
           archetype:      m.archetype,
@@ -1698,6 +1703,9 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
           isDefault:      flags.isDefault,
           isPinned:       flags.isPinned,
           isFavourite:    flags.isFavourite,
+          // Release 2.2.19 (owner item 19): an owner cannot leave their own Verse (the leave route answers 403), so
+          // Join Manager hides Leave for these rows. Rora's predefined Verses have no person as owner.
+          isOwner:        m.isPredefined !== true && Number(m.ownerUserId) > 0 && Number(m.ownerUserId) === Number(userId),
         };
       })
       .filter((r) => r.verseKey);
@@ -2040,6 +2048,14 @@ router.post("/presence/batch", requireAuth, validate(presenceBatchSchema), async
 
 // ─── Connectors ─────────────────────────────────────────────────────
 
+/** A connector row without its stored picture value (metadata.identity.avatarMedia), which only the card projects. */
+function withoutStoredAvatarMedia(row) {
+  const identity = row?.metadata?.identity;
+  if (!identity || typeof identity !== "object" || !("avatarMedia" in identity)) return row;
+  const { avatarMedia: _stored, ...rest } = identity;
+  return { ...row, metadata: { ...row.metadata, identity: rest } };
+}
+
 router.get("/connectors", requireAuth, async (req, res) => {
   try {
     // 2.2.18 item 7: a Discord account linked without an import shows on the owner's own card ("only me").
@@ -2049,8 +2065,13 @@ router.get("/connectors", requireAuth, async (req, res) => {
     // cannot drift apart. `unlockedTileKeys` is what a linked Discord's verified
     // connections light up — see collectUnlockedTileKeys.
     const cards = data.map((row) => connectors.buildConnectorCardView(row)).filter(Boolean);
+    // Release 2.2.19 (owner item 16): a Discord picture whose installed value is missing or not servable (2.2.18a
+    // stored an internal storage URL) is imported again, through the same admission, when its owner reads this.
+    const discordRow = data.find((row) => row?.connector_key === "discord" && row?.status === "linked");
+    if (discordRow && discordAvatarNeedsImport(discordRow?.metadata?.identity)) void importDiscordAvatarForUser(req.session.user.id);
     return res.json({
-      connectors: data,
+      // Never an internal address: the raw rows go without the stored picture value (the card carries its URL).
+      connectors: data.map(withoutStoredAvatarMedia),
       cards,
       unlockedTileKeys: connectors.collectUnlockedTileKeys(cards),
     });

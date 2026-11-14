@@ -144,23 +144,29 @@ describe('with a seed', () => {
     expect([...seen].sort((a, b) => a - b)).toEqual(everyPost());
   });
 
-  test('page 1 mixes the over-fetched window and the representative rows; it is not newest-first', async () => {
+  // Release 2.2.19 (owner item 11): restated. A seeded page 1 now DRAWS two pages' worth from a deeper window (six
+  // pages' worth) with a flatter recency weight, so a reload can bring older posts; its cursor starts at the top of the
+  // feed and names what page 1 showed; later pages are the next unshown posts in the raw order.
+  test('page 1 draws two pages from a deeper window, plus the representative rows; it is not newest-first', async () => {
     const first = await feed({ limit: 10, seed: 42 });
     const page = ids(first);
     expect(page).toHaveLength(20 + 4);
-    expect([...page].sort((a, b) => a - b)).toEqual([102, 103, 104, 105, ...Array.from({ length: 20 }, (_, n) => 1050 + n)]);
+    const busy = page.filter((id) => id >= 1000);
+    expect(busy).toHaveLength(20);
+    expect(busy.every((id) => id >= 1010)).toBe(true); // within the newest 60 (the deeper window)
+    expect(page.filter((id) => id < 1000).sort()).toEqual([102, 103, 104, 105]);
     expect(page).not.toEqual([...page].sort((a, b) => b - a));
-    // The cursor is the raw scan's (the end of the 20-post window), with the seed and the pulled-forward rows.
-    expect(first.body.nextCursor.startsWith(`${at(1050)}|1050|s42|r`)).toBe(true);
+    // The cursor starts at the top of the feed (the newest row, id + 1), with the seed and what page 1 showed.
+    expect(first.body.nextCursor.startsWith(`${at(1069)}|1070|s42|r`)).toBe(true);
   });
 
-  test('later pages are the raw segments they are without a seed, mixed', async () => {
+  test('later pages are the next unshown posts in the raw order, mixed', async () => {
     const seeded = await allPages({ limit: 10, seed: 7 });
+    const shown = new Set(seeded[0]);
     for (const page of seeded.slice(1)) {
-      const sorted = [...page].sort((a, b) => b - a);
-      // contiguous in the raw order (each segment is a run of consecutive posts)
-      const busy = sorted.filter((id) => id >= 1000);
-      if (busy.length > 1) expect(busy[0] - busy.at(-1)).toBe(busy.length - 1);
+      const unshown = everyPost().filter((id) => !shown.has(id)).sort((a, b) => b - a);
+      expect([...page].sort((a, b) => b - a)).toEqual(unshown.slice(0, page.length));
+      for (const id of page) shown.add(id);
     }
   });
 
@@ -170,17 +176,18 @@ describe('with a seed', () => {
     const b = ids(await feed({ limit: 10, seed: 2002 }));
     expect(again).toEqual(a);
     expect(b).not.toEqual(a);
-    expect([...b].sort()).toEqual([...a].sort());
   });
 
-  test('recent posts are weighted first', async () => {
-    let newestHalfFirst = 0;
+  test('a reload can bring older posts, and newer ones stay likelier', async () => {
+    let reachedOlder = 0, drawnSum = 0, drawnCount = 0;
     for (let seed = 1; seed <= 30; seed++) {
-      const page = ids(await feed({ limit: 10, seed }));
-      const top = page.slice(0, 10);
-      if (top.filter((id) => id >= 1060).length > top.filter((id) => id < 1060).length) newestHalfFirst += 1;
+      const busy = ids(await feed({ limit: 10, seed })).filter((id) => id >= 1000);
+      if (busy.some((id) => id < 1050)) reachedOlder += 1; // older than the newest 2x window 2.2.18 always showed
+      drawnSum += busy.reduce((acc, id) => acc + id, 0); drawnCount += busy.length;
     }
-    expect(newestHalfFirst).toBeGreaterThan(20);
+    expect(reachedOlder).toBeGreaterThan(25);
+    // The deeper window is 1010-1069 (mean 1039.5): the draw leans newer.
+    expect(drawnSum / drawnCount).toBeGreaterThan(1042);
   });
 
   test('the cursor alone carries the seed; a bad seed is today\'s order', async () => {

@@ -69,14 +69,16 @@ describe("the import", () => {
     expect(admitted.admission.hold).toBeNull();
     expect(admitted.admission.objects[0]).toMatchObject({ bucket: "rora-media", objectKey: "users/501/connectors/discord/x.png", class: "image" });
     expect(admitted.pendingTarget).toMatchObject({ table: "user_connectors", key: { id: 71 }, path: ["identity", "avatarMedia"], value: { avatarHash: HASH } });
-    expect(admitted.pendingTarget.value.url).toBeTruthy();
+    // 2.2.19 (owner item 16): the upload's own reference, as stored for Main's profile picture (never canonicalised
+    // into a storage URL, which in production is the internal gateway the database cannot bind).
+    expect(admitted.pendingTarget.value.url).toBe("https://api.rorasocial.com/media/owned/00000000-0000-4000-8000-000000000071");
     expect(calls.dispatch).toBe(1);
     expect(connectorAvatarSubjectId(71)).toBe("71:avatarMedia");
   });
 
   test("nothing is fetched while the picture is current, or an admission for the same hash is open", async () => {
     const current = fakes();
-    expect(await importDiscordAvatar(connector({ avatarMedia: { url: "x", avatarHash: HASH } }), current.deps)).toBe("current");
+    expect(await importDiscordAvatar(connector({ avatarMedia: { url: "/media/owned/00000000-0000-4000-8000-000000000071", avatarHash: HASH } }), current.deps)).toBe("current");
     const open = fakes({ latest: { state: "checking", pending_target: { value: { avatarHash: HASH } } } });
     expect(await importDiscordAvatar(connector(), open.deps)).toBe("pending");
     expect([...current.calls.fetch, ...open.calls.fetch]).toEqual([]);
