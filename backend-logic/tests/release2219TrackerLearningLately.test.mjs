@@ -60,6 +60,16 @@ describe("U1: an account that may not learn", () => {
     expect(writes()).toBe(0);
   });
 
+  test("with learning off, nothing is suggested from the learned taste: the detailed read locks people and recommendations", async () => {
+    h.learning = [false];
+    const res = await call("getAestheticTracker", { query: { detail: "1" } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.tracker.details.learningOff).toBe(true);
+    expect(res.body.tracker.details.sectionAvailability.recommendations).toMatchObject({ available: false, lockedReason: expect.stringMatching(/Learning is off/) });
+    expect(res.body.tracker.details.sectionAvailability.people.available).toBe(false);
+    expect(res.body.tracker.details.sectionAvailability.yourAesthetic.available).toBe(true);
+  });
+
   test("the refresh endpoint answers 200 with the paused snapshot (it answered 500)", async () => {
     h.learning = [false];
     const res = await call("refreshAestheticTracker");

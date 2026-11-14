@@ -29,7 +29,7 @@ const R10 = { terms: 'terms:2026-11-07.r10:061447ce159b0e4f', privacy: 'privacy:
 const R11 = { terms: R10.terms, privacy: 'privacy:2026-11-10.r11:d28d9ff3fd6170fe' };
 const R12 = { terms: R10.terms, privacy: 'privacy:2026-11-12.r12:f93cf4653bf70133' };
 const R13 = { terms: R10.terms, privacy: 'privacy:2026-11-13.r13:8ab24fac9a24518a' };
-const R14 = { terms: 'terms:2026-11-14.r11:b2559880b4ee2b0c', privacy: 'privacy:2026-11-14.r14:ac71fb433b5e8a59' };
+const R14 = { terms: 'terms:2026-11-14.r11:b2559880b4ee2b0c', privacy: 'privacy:2026-11-14.r14:6ce9a23332a3b49e' };
 const PUBLISHED = '2026-10-31T15:47:40.000Z', NOTIFIED = '2026-10-31T15:49:18.000Z';
 
 const box = await startDisposablePostgres('legal-r14-notice', { image: 'postgres:17' });

@@ -14,6 +14,7 @@ import { getSettingsRow as getCollectionSettings } from "../roraArch/models/sett
 import { assertRecipeCompatibility, sendRecipeCompatibilityFailure } from "./shared/recipeCompatibilityGate.js";
 import { filterContactContent, assertContactPersonas, assertContactUsers, assertDirectMessagePersonas } from "../roraArch/services/contactBoundary.js";
 import { minorModeOrDefault, feedModeFor } from "../roraArch/services/minorModeRules.js";
+import { personalOrderingFor } from "../roraArch/services/personalOrdering.js";
 import { versePreviewAccess, inviteAllowsPreview, invitationPreview, privatePreviewCache } from "./contracts/versePreviewAccess.js";
 import { dispatchMediaInvalidation } from '../mediaArch/mediaInvalidation.js';
 import { filterLifecycleContent } from "../roraArch/models/lifecycleVisibility.js";
@@ -4309,6 +4310,7 @@ async function buildTrackerDetails({
   snapshot,
   traceId = null,
   timezone = null,
+  learningOff = false,
 }) {
   const nowIso = new Date().toISOString();
   const tz = normalizeTrackerTimeZone(
@@ -4369,6 +4371,15 @@ async function buildTrackerDetails({
     recommendations: { boards: [], posts: [] },
     history: compactHistory(snapshot?.history || []),
   };
+
+  // Release 2.2.19 (owner, 14 Nov 2026: learning off = "no new data collected or used"): with learning off the
+  // tracker shows its saved, paused state, and nothing is recommended or matched from the taste it learned.
+  if (learningOff) {
+    const off = { available: false, lockedReason: "Learning is off, so we can't suggest things based on your taste.", lockedHint: "Turn learning back on in Verse Settings › Data & Learning to see what fits you." };
+    out.learningOff = true;
+    out.sectionAvailability = { ...sectionAvailability, people: off, recommendations: off };
+    return out;
+  }
 
   try {
     const coreVec = normalizeTasteVec(snapshot?.layers?.core?.tasteVec || snapshot?.tasteVec || {});
@@ -9108,6 +9119,8 @@ export async function getAestheticTracker(req, res) {
           snapshot,
           traceId,
           timezone,
+          // 2.2.19: nothing suggested from the learned taste while learning is off.
+          learningOff: ensured.source === "learning_off",
         })
       : null;
 
@@ -12562,10 +12575,13 @@ async function serveFeedFromCandidates({
   // linked parent allowed it. "For you" ranks by the viewer's taste, so it
   // serves latest instead (unreadable rules: latest). A search, a chosen
   // aesthetic or "more like this" is the viewer's own request and stays.
+  // 2.2.19: nor for any account whose own Personalization or Taste Learning is off (its learned taste stays, unused).
   if (selection.mode === "for_you") {
-    const served = feedModeFor(selection.mode, await minorModeOrDefault(ctx.userId));
+    const ordering = await personalOrderingFor(ctx.userId);
+    const served = feedModeFor(selection.mode, { personalization: ordering.personalization });
     selection.mode = served.mode;
     selection.personalizationOff = served.personalizationOff;
+    selection.personalizationOffReason = ordering.reason;
   }
 
   const userId = ctx.userId;
@@ -12818,7 +12834,7 @@ async function serveFeedFromCandidates({
         version: 1,
         mode: selection.mode,
         ...(selection.searchUnavailable ? { searchState: "embedding_unavailable" } : {}),
-        ...(selection.personalizationOff ? { personalization: "off_minor_mode" } : {}),
+        ...(selection.personalizationOff ? { personalization: selection.personalizationOffReason || "off_minor_mode" } : {}),
         contentFamily: contentFamilyForCandidates(requestedContentFamily),
         candidateBudget: budget,
         wideningPasses: passes,
@@ -16543,7 +16559,7 @@ export async function getAestheticExplore(req, res) {
         // inherited from the legacy path further down. PS-SAFE-API-014 (16-7):
         // a 16-17 account's row is the default one unless a linked parent
         // allowed personalisation.
-        const explorePersonalized = (await minorModeOrDefault(userId)).personalization;
+        const explorePersonalized = (await personalOrderingFor(userId)).personalization;
         const [trendingSection, emergentPool, boundedProfile] = await Promise.all([
           buildTrendingSection({ ctx, subAcc, obs, limit: limitTrending }),
           buildBoundedEmergentPool({ ctx, subAcc, obs, poolSize: 96 }),
@@ -16649,7 +16665,8 @@ export async function getAestheticDiscovery(req, res) {
 
     // PS-SAFE-API-014 (16-7): a 16-17 account's suggestions are not ranked
     // by its taste or recent interactions unless a linked parent allowed it.
-    const personalized = (await minorModeOrDefault(userId)).personalization;
+    // 2.2.19: nor when the account's own Personalization or Taste Learning is off.
+    const personalized = (await personalOrderingFor(userId)).personalization;
     const profile = personalized ? await verseModel.getFeedUserProfile(subAcc.id, verseType) : null;
     const tasteVec = ensureNormalizedAestheticVec(profile?.taste_vec || emptyVec());
     const tasteEmb = l2Normalize(parseVectorLiteral(profile?.taste_emb) || null);

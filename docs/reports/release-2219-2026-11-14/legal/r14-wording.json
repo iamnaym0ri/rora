@@ -1,5 +1,5 @@
 {
-  "approval": "Owner, 14 Nov 2026 (release 2.2.19, item 19): \"We should change the policy, its not like we are sending the data anywhere outside of rora plus we already have the parental controls so no need to be too uptight, can be change and allow taste learning for all accounts\" and \"also no notice, we arent big enough to be concerned about that,yet, there arent any real users on the platform so lets just work\". The brief's directed edits: learning is available on every account (the person turns it off in Verse Settings > Data & Learning, a linked parent for a teen in parent tools); keep minor mode's feed rule and drop \"and no taste learning\"; learning starts on, personalised ordering for minor mode stays off; drop \"or enable learning\" from turning 18; add one plain sentence that what taste learning learns stays inside Rora, is not sold or shared, and is never used for advertising. No notice of any kind; the 2 December 2026 date stays.",
+  "approval": "Owner, 14 Nov 2026 (release 2.2.19, item 19): \"We should change the policy, its not like we are sending the data anywhere outside of rora plus we already have the parental controls so no need to be too uptight, can be change and allow taste learning for all accounts\" and \"also no notice, we arent big enough to be concerned about that,yet, there arent any real users on the platform so lets just work\". The brief's directed edits: learning is available on every account (the person turns it off in Verse Settings > Data & Learning, a linked parent for a teen in parent tools); keep minor mode's feed rule and drop \"and no taste learning\"; learning starts on, personalised ordering for minor mode stays off; drop \"or enable learning\" from turning 18; add one plain sentence that what taste learning learns stays inside Rora, is not sold or shared, and is never used for advertising. No notice of any kind; the 2 December 2026 date stays. Owner, later on 14 Nov 2026: \"data is collected and used by default to improve the users experience and if they switch off it simply stays there, no new data collected or used ... if its on it simply does what it does, both taste and co occurence for everyone, we use the features we built and we make the policy match it\".",
   "privacy": {
     "base": "privacy:2026-11-13.r13:8ab24fac9a24518a",
     "version": "2026-11-14.r14",
@@ -9,13 +9,31 @@
         "section": "p3",
         "index": 7,
         "sentenceBefore": "Learning is off for accounts in minor mode.",
-        "sentenceAfter": "Learning is available on every account, minor mode included, and starts on: you can turn it off in Verse Settings › Data & Learning, and a linked parent can turn it off for a teen in parent tools. What taste learning learns stays inside Rora: it is not sold or shared, and it is never used for advertising."
+        "sentenceAfter": "Learning is available on every account, minor mode included, and starts on: you can turn it off in Verse Settings › Data & Learning, and a linked parent can turn it off for a teen in parent tools. What taste learning learns stays inside Rora: it is not sold or shared, and it is never used for advertising. Co-occurrence learning counts which Verses people use together, across everyone whose co-occurrence learning is on, and uses those counts to suggest Verses; the counts never show who did what."
       },
       {
         "section": "p7",
         "index": 1,
         "sentenceBefore": "Accounts in minor mode get no personalised feed or recommendations and no taste learning: feeds are chronological or based on who you follow.",
         "sentenceAfter": "Accounts in minor mode get no personalised feed or recommendations: feeds are chronological or based on who you follow."
+      },
+      {
+        "section": "p7",
+        "index": 2,
+        "sentenceBefore": "Stopping future learning does not erase what is already held, and turning off personalised ordering does not stop security or service records.",
+        "sentenceAfter": "Turning learning off stops new collection and stops using what was learned; what is already held stays until you reset it or delete your account, and turning learning back on continues from it. Turning off personalised ordering does not stop security or service records."
+      },
+      {
+        "section": "p7",
+        "index": 3,
+        "sentenceBefore": "Turning Verse Hub personalisation or learning off stops new collection and queues deletion of collected Hub event history, taste profiles, checkpoints and per-user weights; cleanup is retried if it fails. Deliberate likes, memberships and your posts stay. Turning it back on does not replay erased history.",
+        "sentenceAfter": "The same applies to Verse Hub personalisation and learning: turning it off stops new collection and stops using the Hub event history, taste profiles, checkpoints and per-user weights already held, which stay until you reset them or delete your account. Deliberate likes, memberships and your posts stay."
+      },
+      {
+        "section": "p10",
+        "index": 24,
+        "sentenceBefore": "• Recommendations: interest profiles and related history stay while learning is on, until a reset or account erasure.",
+        "sentenceAfter": "• Recommendations: interest profiles and related history stay until a reset or account erasure; while learning is off they are kept but not used."
       },
       {
         "section": "p18",
@@ -30,7 +48,7 @@
         "sentenceAfter": "Turning 18 does not publish anything automatically."
       }
     ],
-    "changelog": "14 November 2026: changes to the version of 13 November 2026, with the same 2 December 2026 effective date. Learning is now available on every account, minor mode included, and starts on: you can turn it off in Verse Settings › Data & Learning, and a linked parent can turn it off for a teen. What taste learning learns stays inside Rora; it is not sold or shared and never used for advertising (see \"Learning and recommendations\"). Minor mode still gets no personalised feed or recommendations; the earlier text also said it gets no taste learning, and that turning 18 does not turn learning on. Nothing else changed."
+    "changelog": "14 November 2026: changes to the version of 13 November 2026, with the same 2 December 2026 effective date. Learning is now available on every account, minor mode included, and starts on: you can turn it off in Verse Settings › Data & Learning, and a linked parent can turn it off for a teen. Turning learning off now keeps what was learned, unused, until you reset it or delete your account, and turning it back on continues from it; the earlier text said turning Verse Hub learning off queues deletion of its history. Co-occurrence learning counts which Verses people use together, for everyone whose co-occurrence learning is on. What taste learning learns stays inside Rora; it is not sold or shared and never used for advertising (see \"Learning and recommendations\"). Minor mode still gets no personalised feed or recommendations; the earlier text also said it gets no taste learning, and that turning 18 does not turn learning on. Nothing else changed."
   },
   "terms": {
     "base": "terms:2026-11-07.r10:061447ce159b0e4f",

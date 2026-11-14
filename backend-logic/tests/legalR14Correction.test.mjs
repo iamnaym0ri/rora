@@ -22,16 +22,23 @@ const sha = (text) => crypto.createHash("sha256").update(text, "utf8").digest("h
 
 const R13 = { id: "privacy:2026-11-13.r13:8ab24fac9a24518a", sha256: "8ab24fac9a24518a8a9f4ad86d291e008749ac25fc418476838d177299db1968" };
 const T10 = { id: "terms:2026-11-07.r10:061447ce159b0e4f", sha256: catalog.documents["terms:2026-11-07.r10:061447ce159b0e4f"].sha256 };
-const R14 = "privacy:2026-11-14.r14:ac71fb433b5e8a59";
+const R14 = "privacy:2026-11-14.r14:6ce9a23332a3b49e";
 const T11 = "terms:2026-11-14.r11:b2559880b4ee2b0c";
 const sectionsOf = (id) => JSON.parse(catalog.documents[id].contentText).sections;
 
 // The owner-directed wording, verbatim (14 Nov 2026).
 const PRIVACY_CHANGES = [
   ["p3", 7, "Learning is off for accounts in minor mode.",
-    "Learning is available on every account, minor mode included, and starts on: you can turn it off in Verse Settings › Data & Learning, and a linked parent can turn it off for a teen in parent tools. What taste learning learns stays inside Rora: it is not sold or shared, and it is never used for advertising."],
+    "Learning is available on every account, minor mode included, and starts on: you can turn it off in Verse Settings › Data & Learning, and a linked parent can turn it off for a teen in parent tools. What taste learning learns stays inside Rora: it is not sold or shared, and it is never used for advertising. Co-occurrence learning counts which Verses people use together, across everyone whose co-occurrence learning is on, and uses those counts to suggest Verses; the counts never show who did what."],
   ["p7", 1, "Accounts in minor mode get no personalised feed or recommendations and no taste learning: feeds are chronological or based on who you follow.",
     "Accounts in minor mode get no personalised feed or recommendations: feeds are chronological or based on who you follow."],
+  // Owner, later on 14 Nov 2026: learning off keeps what was learned, unused; co-occurrence for everyone.
+  ["p7", 2, "Stopping future learning does not erase what is already held, and turning off personalised ordering does not stop security or service records.",
+    "Turning learning off stops new collection and stops using what was learned; what is already held stays until you reset it or delete your account, and turning learning back on continues from it. Turning off personalised ordering does not stop security or service records."],
+  ["p7", 3, "Turning Verse Hub personalisation or learning off stops new collection and queues deletion of collected Hub event history, taste profiles, checkpoints and per-user weights; cleanup is retried if it fails. Deliberate likes, memberships and your posts stay. Turning it back on does not replay erased history.",
+    "The same applies to Verse Hub personalisation and learning: turning it off stops new collection and stops using the Hub event history, taste profiles, checkpoints and per-user weights already held, which stay until you reset them or delete your account. Deliberate likes, memberships and your posts stay."],
+  ["p10", 24, "• Recommendations: interest profiles and related history stay while learning is on, until a reset or account erasure.",
+    "• Recommendations: interest profiles and related history stay until a reset or account erasure; while learning is off they are kept but not used."],
   ["p18", 4, "• No personalised feed or recommendations, and no taste learning.", "• No personalised feed or recommendations."],
   ["p18", 8, "Turning 18 does not publish anything or turn on learning automatically.", "Turning 18 does not publish anything automatically."],
 ];
@@ -99,7 +106,7 @@ describe("legal r14 / terms r11: the bases plus only the owner-directed learning
     expectOnly(T10.id, T11, TERMS_CHANGES, wording.terms.changelog);
     for (const id of [R14, T11]) {
       const body = sectionsOf(id).filter((s) => s.id !== "changes").flatMap((s) => s.paragraphs || []).join(" ");
-      expect(body).not.toMatch(/no taste learning|Learning is off for accounts in minor mode|turn on learning automatically/);
+      expect(body).not.toMatch(/no taste learning|Learning is off for accounts in minor mode|turn on learning automatically|queues deletion of collected Hub/);
     }
   });
 
@@ -121,6 +128,12 @@ describe("legal r14 / terms r11: the bases plus only the owner-directed learning
     expect(CONTROLS["verseSystem.data.allowPersonalization"].minorDefault).toBe(false);
     const m55 = read("backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-14_55_learning_for_every_account.sql");
     expect(m55).toMatch(/FOREACH p IN ARRAY ARRAY\['privacy\.profileVisibility','privacy\.linkedAccountsVisibility','privacy\.directMessagePolicy','privacy\.friendRequestPolicy'\] LOOP/);
+    // "stays until you reset it or delete your account": a switch turned off queues no cleanup (migration 56); the
+    // co-occurrence counts take only people whose learning and co-occurrence are on, and are served to the Hub.
+    const m56 = read("backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-14_56_learning_off_keeps_cooccurrence_on.sql");
+    expect(m56).toMatch(/FUNCTION public\.queue_learning_cleanup_v1\(\)[\s\S]*?AS \$function\$\nBEGIN\n[\s\S]*?RETURN NEW;\nEND \$function\$/);
+    expect(m56).toMatch(/account_learning_allowed\(w\.user_id, NULL\)[\s\S]{0,240}allowCooccurrenceLearning\}' = 'false'/);
+    expect(read("backend-logic/roraArch/models/verseEventModel.js")).toMatch(/db\.rpc\("verse_pair_stats_window_v1"/);
   });
 
   test("the release selects r11 terms and r14 privacy (not activated); the catalog announces them as upcoming", () => {

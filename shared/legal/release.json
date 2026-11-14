@@ -1,10 +1,10 @@
 {
   "intendedSelection": {
     "terms": "terms:2026-11-14.r11:b2559880b4ee2b0c",
-    "privacy": "privacy:2026-11-14.r14:ac71fb433b5e8a59"
+    "privacy": "privacy:2026-11-14.r14:6ce9a23332a3b49e"
   },
   "documentHashes": {
-    "privacy": "ac71fb433b5e8a599e1be57d190482a5576c3a13f6a3fed4dd80d84ea0ab3990",
+    "privacy": "6ce9a23332a3b49ed4a8c232c09f5a9f3686b7e654118d9f7dfd7c4a29105974",
     "terms": "b2559880b4ee2b0cb2b61dcde7c056a51b571f0420f3f6be682164cc6389efc5"
   },
   "effectiveDate": "2026-12-02",
@@ -85,7 +85,7 @@
     "backend-logic/roraArch/models/recommendationV2Model.js": "09fe651a33e25abd487a32610fd6f49d8cb846b1c59fa585bd13357aec461bef",
     "backend-logic/roraArch/models/settingsModel.js": "617e3293efe70f15a471cc3228c198b6822a93f1b1bc5f4aea62e09cfe1fb7c0",
     "backend-logic/roraArch/models/signupEligibilityModel.js": "7b553dc488d763703cccb76306a6ab615c7652f39ce3bd5e37bd759c7fd6e0ea",
-    "backend-logic/roraArch/models/verseEventModel.js": "07ceddb2d5ca4fb6e9742dbc36babde147548f4918f6293139ca2613311067f2",
+    "backend-logic/roraArch/models/verseEventModel.js": "543c194be78eb5e6b79149f9193bca8cd34057b35bbcc17c6d564716e6906d8b",
     "backend-logic/roraArch/schemas/birthdaySchema.js": "3414783aa4179e7bae4fb76be9654b49a1bce7ab80402b210a0190cb43540dce",
     "backend-logic/roraArch/schemas/loginSchema.js": "dd726f029e20fcd6d54fcce504d1342132f211b67171bc32f04c7598cadacee6",
     "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js": "4eda7c44900aa175f4e3d503b6a0335cda3adc3c10e8eada1eddfcf04b9a497d",
@@ -216,7 +216,7 @@
     "backend-logic/verseArch/translation/translationRoutes.js": "00136900b7edaeb38a8a844ed1d6599c9a5bd495e1160768e2bbb9ca9f4cf24e",
     "backend-logic/verseArch/verseController.js": "c238a10c07002c7333cf8e0aa370584ee1b15ddca589119da2b70f25c6001979",
     "backend-logic/verseArch/verseModel.js": "7a4e4486b0d67f852c5c7de62eae43599aa8d7d460b00bc6bc6b5d5915afc336",
-    "backend-logic/verseArch/verseService.js": "387b36df553fe35da08077a2b4d30f2024c2b2ab14c78ea283a662b6317e8f39",
+    "backend-logic/verseArch/verseService.js": "4d7200a36081a788ffc083d35ba38c67374da7cdce43e6be136e881ff6a48502",
     "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md": "fdfed12a0d5cc371f479f2099cc6b0967846c2d5bf8a7045f918423dc7f1fd2f",
     "docs/reports/legal-final-repair-2026-09-07/readiness.json": "1b3ed0df755ecdeae79ed3d4a5f5e21add1217c6d5b18e30a9953dc1af68f52c",
     "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log": "a5ffada5c839d5ec618b1f377e85666fe8b2f73ea1e207d28ab85ebebecbb528",

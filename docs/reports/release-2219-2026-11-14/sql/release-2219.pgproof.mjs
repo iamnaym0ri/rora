@@ -15,6 +15,7 @@ const pg = createRequire(path.join(backend, 'package.json'))('pg');
 const { startDisposablePostgres } = await import(pathToFileURL(path.join(backend, 'tests/helpers/disposablePostgres.mjs')).href);
 const sql = (n) => fs.readFileSync(path.join(backend, 'scripts/sql', n), 'utf8');
 const M55 = 'PLATFORM_SWEEP_2026-11-14_55_learning_for_every_account';
+const M56 = 'PLATFORM_SWEEP_2026-11-14_56_learning_off_keeps_cooccurrence_on';
 const LIVE_MD5 = { guard_age_settings_v1: '1a77f1917af0141e5371d2247b1ee41c', guard_optional_learning_v1: 'c9b0917244c2f79259b84770265560b1', protective_settings_v1: 'dd8fa36355d80afa76eda6081d2b0207' };
 const box = await startDisposablePostgres('r2219', { dataTmpfsMb: 768 });
 const psql = (text, vars = {}) => {
@@ -124,6 +125,62 @@ try {
     for (const id of [601, 602, 606, 607, 608]) must((await learning(id)).allowTasteLearning === false, `${id} not back to off`);
     must(JSON.stringify(await learning(603)) === '{}', 'an adult was changed');
     must((await q(`SELECT count(*)::int n FROM public.learning_cleanup_state WHERE pending AND user_id IN (601,602,608)`))[0].n === 3, 'the old rules\' cleanup was not queued');
+  });
+
+  // ── Migration 56: learning off keeps what was learned; co-occurrence for everyone ───────────────────────────────
+  const pending = async (id) => (await q(`SELECT count(*)::int n FROM public.learning_cleanup_state WHERE user_id = ${id} AND pending`))[0].n;
+  await step('m56 fixtures: four adults with Verse Hub activity: learning on, on, co-occurrence off, taste learning off', async () => {
+    const fx = psql(`SET session_replication_role = replica;
+      INSERT INTO public.rora (id, username, name, password, email, is_minor, age_band) VALUES
+        (610,'p610','P','x','p610@example.test', false, '25_34'), (611,'p611','P','x','p611@example.test', false, '25_34'),
+        (612,'p612','P','x','p612@example.test', false, '25_34'), (613,'p613','P','x','p613@example.test', false, '25_34');
+      INSERT INTO public.rora_main_settings (user_id, settings, updated_at) VALUES
+        (610,'{"privacy":{"linkedAccountsVisibility":"self"}}',now()), (611,'{"privacy":{"linkedAccountsVisibility":"self"}}',now()),
+        (612,'{"privacy":{"linkedAccountsVisibility":"self"},"verseSystem":{"data":{"allowCooccurrenceLearning":false}}}',now()),
+        (613,'{"privacy":{"linkedAccountsVisibility":"self"},"verseSystem":{"data":{"allowTasteLearning":false}}}',now());
+      INSERT INTO public.verse_hub_events (user_id, verse_key, event_type, surface, context, created_at) VALUES
+        (610,'aesthetics','enter','hub','{}',now()-interval '2 days'), (610,'tech','enter','hub','{}',now()-interval '2 days'),
+        (610,'aesthetics','like','hub','{}',now()-interval '2 days'), (610,'tech','like','hub','{}',now()-interval '2 days'),
+        (611,'aesthetics','enter','hub','{}',now()-interval '1 day'), (611,'tech','enter','hub','{}',now()-interval '1 day'),
+        (611,'aesthetics','like','hub','{}',now()-interval '1 day'), (611,'tech','like','hub','{}',now()-interval '1 day'), (611,'tech','unlike','hub','{}',now()-interval '1 hour'),
+        (612,'aesthetics','enter','hub','{}',now()-interval '1 day'), (612,'tech','enter','hub','{}',now()-interval '1 day'),
+        (613,'aesthetics','enter','hub','{}',now()-interval '1 day'), (613,'tech','enter','hub','{}',now()-interval '1 day'),
+        (610,'anime','enter','hub','{}',now()-interval '40 days');`);
+    must(fx.ok, fx.out);
+  });
+
+  await step('before m56: a switch turned off queues the Verse Hub cleanup (the data would be deleted)', async () => {
+    must(psql(`UPDATE public.rora_main_settings SET settings = jsonb_set(settings, '{verseSystem}', '{"data":{"allowPersonalization":false}}') WHERE user_id = 610;`).ok, 'update');
+    must(await pending(610) === 1, 'not queued');
+    must(psql(`SET session_replication_role = replica; DELETE FROM public.learning_cleanup_state WHERE user_id = 610;
+      UPDATE public.rora_main_settings SET settings = '{"privacy":{"linkedAccountsVisibility":"self"}}' WHERE user_id = 610;`).ok, 'reset fixture');
+  });
+
+  await step('m56 forward and verify apply', async () => {
+    const r = psql(sql(`${M56}.sql`)); must(r.ok && /m56_ok/.test(r.out), r.out);
+    const v = psql(sql(`${M56}.verify.sql`)); must(v.ok && /migration_56_verify_ok/.test(v.out), v.out);
+  });
+
+  await step('m56: a switch turned off queues nothing: the data stays (unused, as the learning guards already stop new writes)', async () => {
+    must(psql(`UPDATE public.rora_main_settings SET settings = jsonb_set(settings, '{verseSystem}', '{"data":{"allowPersonalization":false}}') WHERE user_id = 610;`).ok, 'update');
+    must(await pending(610) === 0, 'queued');
+    must((await q(`SELECT public.account_learning_allowed(610, NULL) a`))[0].a === false, 'learning still allowed while off');
+    must(psql(`SET session_replication_role = replica; UPDATE public.rora_main_settings SET settings = '{"privacy":{"linkedAccountsVisibility":"self"}}' WHERE user_id = 610;`).ok, 'back on');
+  });
+
+  await step('m56: co-occurrence counts only people whose learning and co-occurrence are on; an unlike ends a like; old events fall out', async () => {
+    const rows = await q(`SELECT verse_key_a, verse_key_b, co_enter, co_join, co_like FROM public.verse_pair_stats_window_v1(30) ORDER BY 1, 2`);
+    must(JSON.stringify(rows) === JSON.stringify([{ verse_key_a: 'aesthetics', verse_key_b: 'tech', co_enter: 2, co_join: 0, co_like: 1 }]), JSON.stringify(rows));
+    must((await q(`SELECT has_function_privilege('anon', 'public.verse_pair_stats_window_v1(integer)', 'EXECUTE') a, has_function_privilege('service_role', 'public.verse_pair_stats_window_v1(integer)', 'EXECUTE') s`))
+      .every((r) => r.a === false && r.s === true), 'grants');
+  });
+
+  await step('m56 rollback restores the live trigger function byte for byte and removes the co-occurrence function', async () => {
+    const r = psql(sql(`${M56}.rollback.sql`)); must(r.ok && /m56_rollback_ok/.test(r.out), r.out);
+    must((await q(`SELECT md5(pg_get_functiondef('public.queue_learning_cleanup_v1'::regproc)) h`))[0].h === 'f526422ac15d2e9fa54185cc493d124b', 'not live');
+    must((await q(`SELECT to_regprocedure('public.verse_pair_stats_window_v1(integer)') IS NULL g`))[0].g, 'function left');
+    must(psql(`UPDATE public.rora_main_settings SET settings = jsonb_set(settings, '{verseSystem}', '{"data":{"allowPersonalization":false}}') WHERE user_id = 611;`).ok, 'update');
+    must(await pending(611) === 1, 'the old rule did not queue');
   });
 
   // ── Item 16: the Discord picture on another person's view ──────────────────────────────────────────────────────────

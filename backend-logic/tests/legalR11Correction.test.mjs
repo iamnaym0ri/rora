@@ -95,14 +95,14 @@ describe("legal r11: r10 plus only the NCMEC-report correction", () => {
   test("the release selects r13 (r11's successor's successor) privacy and r10 terms (not activated); the catalog announces them as upcoming", () => {
     const R12 = "privacy:2026-11-13.r13:8ab24fac9a24518a";
     // Release 2.2.19: restated to the successor pair (r11 terms + r14 privacy; legalR14Correction.test.mjs).
-    expect(release.intendedSelection).toEqual({ terms: "terms:2026-11-14.r11:b2559880b4ee2b0c", privacy: "privacy:2026-11-14.r14:ac71fb433b5e8a59" });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents["terms:2026-11-14.r11:b2559880b4ee2b0c"].sha256, privacy: catalog.documents["privacy:2026-11-14.r14:ac71fb433b5e8a59"].sha256 });
+    expect(release.intendedSelection).toEqual({ terms: "terms:2026-11-14.r11:b2559880b4ee2b0c", privacy: "privacy:2026-11-14.r14:6ce9a23332a3b49e" });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents["terms:2026-11-14.r11:b2559880b4ee2b0c"].sha256, privacy: catalog.documents["privacy:2026-11-14.r14:6ce9a23332a3b49e"].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
     // The owner confirmed the full r11 text, changelog line included, on 10 Nov (coordinator note on server-assemble
     // server-mwa0b9dn-jfxnp), as the r10 confirmation did (16d75ba3). Activation itself stays off until the seal.
     expect(release.requirements.reviewedFinalDocuments).toBe(true);
-    expect(catalog.upcoming).toEqual({ terms: "terms:2026-11-14.r11:b2559880b4ee2b0c", privacy: "privacy:2026-11-14.r14:ac71fb433b5e8a59" });
+    expect(catalog.upcoming).toEqual({ terms: "terms:2026-11-14.r11:b2559880b4ee2b0c", privacy: "privacy:2026-11-14.r14:6ce9a23332a3b49e" });
   });
 
   test("the three privacy notices that cover r9 and r10 also cover r11; the current-only notices are unchanged", () => {

@@ -4,22 +4,24 @@ export const VERSE_SYSTEM_GROUPS = [
   {
     key: "data",
     label: "Data & Learning",
-    description: "Turning personalization or learning off stops new collection immediately and queues removal of collected Hub history and derived interests. Cleanup retries if needed. Your deliberate likes, memberships and content remain. Re-enabling starts fresh.",
+    // Release 2.2.19 (owner, 14 Nov 2026): learning is on by default; off keeps what was learned (no new data collected
+    // or used); the text says what happens and encourages keeping it on.
+    description: "Rora learns from what you do here to personalise your Verses and recommend things you'll actually like. It's on by default, and keeping it on gives you the best experience. If you turn it off, Rora stops collecting new activity and stops using what it learned, so your recommendations become general. Nothing is deleted: what was learned stays saved and picks up where it left off when you turn it back on. To clear it, use \"Start my taste over\" in the Aesthetic Verse's settings, or delete your account. Your likes, memberships and posts are never affected.",
     fields: [
       {
         key: "allowPersonalization",
         label: "Allow Personalization",
-        description: "Use your behavior to personalize verse experiences.",
+        description: "Use your activity to personalise your Verses, feeds and recommendations. Turning it off makes them general and pauses all learning.",
       },
       {
         key: "allowTasteLearning",
         label: "Allow Taste Learning",
-        description: "Learn long-term taste signals from your interactions.",
+        description: "Learn your taste from what you like, save and view, so your Aesthetic tracker and recommendations keep up with you. Turning it off pauses learning from your activity.",
       },
       {
         key: "allowCooccurrenceLearning",
         label: "Allow Co-occurrence Learning",
-        description: "Learn cross-verse associations from related activity.",
+        description: "Learn which Verses people enjoy together, so we can suggest Verses you'll probably like. Your activity is counted with everyone else's and never shown as yours. Turning it off leaves you out of these counts and stops these suggestions.",
       },
     ],
   },

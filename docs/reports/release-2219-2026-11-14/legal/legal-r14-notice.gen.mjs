@@ -24,7 +24,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, 'shared/legal/catalog
 const release = JSON.parse(fs.readFileSync(path.join(root, 'shared/legal/release.json'), 'utf8'));
 const wording = JSON.parse(fs.readFileSync(path.join(here, 'r14-wording.json'), 'utf8'));
 const PREV = { terms: 'terms:2026-11-07.r10:061447ce159b0e4f', privacy: 'privacy:2026-11-13.r13:8ab24fac9a24518a' };
-const NEXT = { terms: 'terms:2026-11-14.r11:b2559880b4ee2b0c', privacy: 'privacy:2026-11-14.r14:ac71fb433b5e8a59' };
+const NEXT = { terms: 'terms:2026-11-14.r11:b2559880b4ee2b0c', privacy: 'privacy:2026-11-14.r14:6ce9a23332a3b49e' };
 const PUBLISHED = '2026-10-31T15:47:40Z', NOTIFIED = '2026-10-31T15:49:18Z', EFFECTIVE = '2026-12-02', INTERVAL = 31;
 const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
 

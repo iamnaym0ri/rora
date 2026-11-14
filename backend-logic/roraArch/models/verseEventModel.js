@@ -254,7 +254,24 @@ export async function getGlobalStatsByWindow(windowDays = 7) {
   return data || [];
 }
 
-export async function getPairStatsByWindow(windowDays = 30) {
-  void windowDays;
-  return []; // Paused until pooled history can be rebuilt after opt-out/erasure.
+// Release 2.2.19 (owner, 14 Nov 2026: "both taste and co occurence for everyone, we use the features we built"):
+// co-occurrence is computed over the window by the database (verse_pair_stats_window_v1, migration 56) from the Verse
+// Hub activity of people whose learning and co-occurrence learning are on, so a person who turns either off is simply
+// not counted (no pooled table to rebuild after an opt-out or an erasure). Counts only, per pair of Verses. Cached
+// briefly: it changes slowly and every Hub snapshot reads it. Before migration 56 (no function) it answers nothing.
+const PAIR_CACHE_MS = 10 * 60 * 1000;
+const pairCache = new Map();
+export async function getPairStatsByWindow(windowDays = 30, { db = supabase, now = Date.now() } = {}) {
+  const days = Math.max(1, Math.min(90, Math.floor(Number(windowDays) || 30)));
+  const cached = pairCache.get(days);
+  if (cached && now - cached.at < PAIR_CACHE_MS) return cached.rows;
+  const { data, error } = await db.rpc("verse_pair_stats_window_v1", { p_days: days });
+  if (error) {
+    logger.warn({ err: error, windowDays: days }, "verseEventModel getPairStatsByWindow unavailable; no co-occurrence");
+    return [];
+  }
+  const rows = (Array.isArray(data) ? data : []).filter((r) => r?.verse_key_a && r?.verse_key_b);
+  pairCache.set(days, { at: now, rows });
+  return rows;
 }
+export function resetPairStatsCache() { pairCache.clear(); }

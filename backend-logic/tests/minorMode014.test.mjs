@@ -179,12 +179,14 @@ describe("the consumers are wired to the rules (source)", () => {
     ["Verse Hub recommendations: personalisation", "roraArch/services/recommendationService.js", /clampForOrdering\(\(await loadUserSettings\(userId\)\)\.settings, await minorModeOrDefault\(userId\)\)/],
     ["Verse Hub recommendations: minor-owned Verses", "roraArch/services/recommendationV2Service.js", /discoverableFleetRows = hiddenOwners \? safeFleetRows\.filter/],
     ["Verse Hub learning", "roraArch/services/verseEventService.js", /minorModeOrDefault\(userId\)\)\.tasteLearning\) allowPersonalization = false/],
-    ["Verse feed 'for you'", "verseArch/verseService.js", /if \(selection\.mode === "for_you"\) \{\s*const served = feedModeFor\(selection\.mode, await minorModeOrDefault\(ctx\.userId\)\)/],
+    // 2.2.19: the ordering gate reads the minor-mode rule AND the account's own switches (personalOrdering.js).
+    ["Verse feed 'for you'", "verseArch/verseService.js", /if \(selection\.mode === "for_you"\) \{\s*const ordering = await personalOrderingFor\(ctx\.userId\);\s*const served = feedModeFor\(selection\.mode, \{ personalization: ordering\.personalization \}\)/],
+    ["the ordering gate reads the minor-mode rule first", "roraArch/services/personalOrdering.js", /const r = rules \|\| await minorModeOrDefault\(userId\);\s*if \(!r\?\.personalization\) return \{ personalization: false, reason: ORDERING_OFF\.MINOR_MODE \};/],
     ["Verse taste learning from interactions", "verseArch/verseService.js", /tasteLearning\) return \{ ok: false, reason: "learning_off_by_parent_or_unreadable" \}/],
     ["Verse taste learning from feed events", "verseArch/verseService.js", /tasteLearning\) \{\s*return res\.json\(\{ ok: true, traceId, tasteUpdated: false \}\);/],
     ["Verse taste learning from search", "verseArch/verseService.js", /const learnTaste = \(await minorModeOrDefault\(userId\)\)\.tasteLearning;[\s\S]{0,2500}if \(queryEmb && learnTaste\)/],
-    ["Aesthetic discovery suggestions", "verseArch/verseService.js", /const personalized = \(await minorModeOrDefault\(userId\)\)\.personalization;/],
-    ["Aesthetic explore taste row", "verseArch/verseService.js", /const explorePersonalized = \(await minorModeOrDefault\(userId\)\)\.personalization;/],
+    ["Aesthetic discovery suggestions", "verseArch/verseService.js", /const personalized = \(await personalOrderingFor\(userId\)\)\.personalization;/],
+    ["Aesthetic explore taste row", "verseArch/verseService.js", /const explorePersonalized = \(await personalOrderingFor\(userId\)\)\.personalization;/],
     ["settings save", "roraArch/services/settingsService.js", /minorModeRefusal\(fullPatch, await minorModeFor\(userId\), parentLocks\)/],
     ["Verse settings save (parent locks too)", "roraArch/services/verseRootSettingsService.js", /lockRefusal\(patch, parentLocks\)[\s\S]{0,200}minorModeRefusal\(patch, await minorModeFor\(userId\), parentLocks\)/],
   ])("%s", (_name, file, pattern) => {
