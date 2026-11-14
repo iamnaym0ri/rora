@@ -148,7 +148,8 @@ export function readinessSentence(readiness) {
     const hours = readiness.remainingHours || 0, days = readiness.remainingDays || 0;
     if (hours > 0 && days > 0) return `Your core takes time: about ${plural(hours, "more hour", "more hours")} of exploring, over ${plural(days, "more day", "more days")}.`;
     if (hours > 0) return `About ${plural(hours, "more hour", "more hours")} of exploring to set your core.`;
-    if (days > 0) return `Your core settles over a few days. Come back on ${plural(days, "more day", "more days")} to set it.`;
+    // Only distinct days are left (the hours are met): say it as a return visit, not "on N more days".
+    if (days > 0) return `Your core settles over a few days. ${days === 1 ? "Come back another day" : `Come back on ${days} different days`} to set it.`;
     return "Your core is almost set. It updates as you keep exploring.";
   }
   if (readiness.blocker === "tasteKeys") return "Explore a few different styles so your core is more than one look.";
@@ -166,8 +167,11 @@ export function readinessProgressLabel(readiness) {
   if (readiness.blocker === "tasteKeys") {
     return `${readiness.have.tasteKeys} of ${readiness.need.tasteKeys} styles explored · ${percent}%`;
   }
-  if (readiness.blocker === "time" && readiness.time?.needHours > 0) {
-    return `${Math.min(readiness.time.haveHours, readiness.time.needHours)} of ${readiness.time.needHours} active hours · ${percent}%`;
+  if (readiness.blocker === "time") {
+    // The count the member still needs: hours while hours are short, then days (never "8 of 8 active hours · 66%").
+    const t = readiness.time || {};
+    if (t.needHours > 0 && t.haveHours < t.needHours) return `${t.haveHours} of ${t.needHours} active hours · ${percent}%`;
+    if (t.needDays > 0 && t.haveDays < t.needDays) return `${t.haveDays} of ${t.needDays} days · ${percent}%`;
   }
   return `${percent}% of the way to your core`;
 }
