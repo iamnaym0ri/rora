@@ -336,6 +336,28 @@ export async function mirrorDefaultVerseFlag(userId, verseType, verseId = null) 
   }
 }
 
+/**
+ * Release 2.2.18 (owner item 10): no default Verse. Clears every `is_default` flag of this account (the joined list's
+ * `isDefault`), on the subaccount table the mirror above writes.
+ */
+export async function clearDefaultVerseFlags(userId) {
+  if (!userId) return;
+  const cleared = await withSubaccountTableFallback(
+    "clearDefaultVerseFlags",
+    async () => {
+      const { error } = await supabase.from("verse_sub_accounts").update({ is_default: false })
+        .eq("user_id", userId).eq("is_default", true);
+      if (error) throw error;
+    },
+    async () => {
+      const { error } = await supabase.from("sub_accounts").update({ is_default: false })
+        .eq("user_id", userId).eq("is_default", true);
+      if (error) throw error;
+    }
+  );
+  if (cleared === null) throw new Error("Unable to clear default verse flags");
+}
+
 export async function mirrorPinnedVerseFlag(userId, verseType, pinned, verseId = null) {
   const cleanVerseType = String(verseType || "").trim().toLowerCase();
   if (!userId || !cleanVerseType) return;

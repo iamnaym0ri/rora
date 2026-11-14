@@ -410,6 +410,20 @@ export async function getSettings(req, res) {
   }
 }
 
+export async function mirrorDefaultVerseChoice(userId, fullPatch, savedSettings) {
+  const versePatch = fullPatch?.verses;
+  if (!versePatch || typeof versePatch !== "object") return;
+  if (versePatch.defaultVerse === undefined && versePatch.defaultVerseId === undefined) return;
+  try {
+    const key = String(savedSettings?.verses?.defaultVerse || "").trim().toLowerCase();
+    const id = Number(savedSettings?.verses?.defaultVerseId);
+    if (!key) await verseHubModel.clearDefaultVerseFlags(userId);
+    else await verseHubModel.mirrorDefaultVerseFlag(userId, key, Number.isSafeInteger(id) && id > 0 ? id : null);
+  } catch (err) {
+    logger.warn({ err, context: "updateSettings.defaultVerseFlags" }, "Default verse flags were not mirrored");
+  }
+}
+
 export async function updateSettings(req, res) {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
@@ -547,6 +561,11 @@ export async function updateSettings(req, res) {
             : []
         );
     logger.info({ userId, changedKeys, context: 'updateSettings' }, 'Settings updated');
+
+    // Release 2.2.18 (owner item 10): a Settings change of the default Verse moves the joined list's is_default
+    // flags too (as POST/DELETE /verses/subaccounts/default do), so "None" clears the same state. Best-effort: the
+    // settings are saved; a failed mirror is logged.
+    await mirrorDefaultVerseChoice(userId, sectionKey ? { [sectionKey]: patch } : patch, saved?.settings || merged);
 
     // Invalidate recommendation cache if relevant keys changed
     if (patchTouchesCacheKeys(sectionKey, patch)) {

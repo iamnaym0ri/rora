@@ -1606,6 +1606,8 @@ router.post("/verses/join", requireAuth, rateLimit("vjoin", 60, 5), validate(joi
 router.post("/verses/feedback", requireAuth, verseHub.recordFeedback);
 router.get("/verses/subaccounts", requireAuth, verseHub.getSubaccountPanel);
 router.post("/verses/subaccounts/default", requireAuth, verseHub.setDefaultVerse);
+// Release 2.2.18 (owner item 10): no default Verse at all.
+router.delete("/verses/subaccounts/default", requireAuth, verseHub.clearDefaultVerse);
 router.post("/verses/subaccounts/pin", requireAuth, verseHub.updatePinnedVerse);
 router.post("/verses/favourite", requireAuth, rateLimit("verse-favourite", 60, 60), verseHub.toggleFavouriteVerse);
 router.post("/verses/leave", requireAuth, verseHub.leaveVerse);

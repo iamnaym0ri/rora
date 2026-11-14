@@ -326,7 +326,9 @@ export function resolveControls({
 
   out.push(muted ? { ...CONTROL.UNMUTE } : { ...CONTROL.MUTE });
 
-  if (!isDefault) out.push({ ...CONTROL.SET_DEFAULT });
+  // Release 2.2.18 (owner item 10): offered on the default Verse too, where the same control turns the default off
+  // (DELETE /verses/subaccounts/default; the client reads the direction from the card's isDefault).
+  out.push(isDefault ? { ...CONTROL.SET_DEFAULT, label: "Remove default" } : { ...CONTROL.SET_DEFAULT });
   out.push(isPinned ? { ...CONTROL.UNPIN } : { ...CONTROL.PIN });
 
   // Any member of a public self-Verse may refer, the owner included — an owner

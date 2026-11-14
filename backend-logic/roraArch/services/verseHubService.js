@@ -524,6 +524,24 @@ export async function setDefaultVerse(req, res) {
   }
 }
 
+/**
+ * Release 2.2.18 (owner item 10): DELETE /rora/main/verses/subaccounts/default. "I don't want any default verses":
+ * clears defaultVerse / defaultVerseId and every is_default flag. Idempotent (no default is already the answer).
+ */
+export async function clearDefaultVerse(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+  try {
+    await updateUserSettings(userId, { verses: { defaultVerse: null, defaultVerseId: null } });
+    await verseHubModel.clearDefaultVerseFlags(userId);
+    invalidateSnapshotCache(userId);
+    return res.status(200).json({ message: "No default verse", defaultVerse: null, defaultVerseId: null });
+  } catch (error) {
+    logger.error({ err: error, context: "clearDefaultVerse" }, "Failed to clear default verse");
+    return res.status(500).json({ message: "Failed to clear default verse" });
+  }
+}
+
 function dedupeNumericIds(values) {
   return Array.from(
     new Set(
