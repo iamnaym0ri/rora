@@ -1,3 +1,4 @@
+import { useState } from "react";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { Link } from "react-router";
 import {
@@ -90,17 +91,23 @@ function DiscordConnectorBlock({ card }) {
   const identity = card.identity || {};
   const memberSince = formatMemberSince(identity.accountCreatedAt);
   const connections = Array.isArray(card.connections) ? card.connections : [];
+  // Release 2.2.19 (owner item 16): a picture that cannot be loaded is Discord's mark, as when there is none, not
+  // the generic "unavailable" picture. In the app a refused picture arrives as that picture (data-media-state error).
+  const [failedAvatar, setFailedAvatar] = useState(null);
+  const showAvatar = Boolean(identity.avatar) && failedAvatar !== identity.avatar;
 
   return (
     <div className="profile-connector-identity">
       <div className="profile-connector-top-row is-discord">
-        {identity.avatar ? (
+        {showAvatar ? (
           <ProtectedImage
             src={identity.avatar}
             alt=""
             className="profile-connector-thumb"
             loading="lazy"
             referrerPolicy="no-referrer"
+            onLoad={(event) => { if (event.currentTarget.dataset.mediaState === "error") setFailedAvatar(identity.avatar); }}
+            onError={() => setFailedAvatar(identity.avatar)}
           />
         ) : (
           <div className="profile-connector-thumb-fallback"><DiscordIcon size={24} /></div>
