@@ -2167,7 +2167,31 @@ export async function getAllActiveAesthetics(verseType) {
 
 // Activities (Supabase)
 
+/**
+ * Release 2.2.18 (owner item 17): a Verse activity row rings its persona's owner's existing `inbox` doorbell, so an
+ * open Aesthetic shell re-reads its bell at once (it also looks every 30 s). Content-free and best-effort, like every
+ * doorbell: Main's own inbox consumers only re-read their count on it. Never throws, never delays the write.
+ */
+function ringActivityDoorbell(recipientSubAccId) {
+  const id = Number(recipientSubAccId);
+  if (!Number.isSafeInteger(id) || id <= 0) return;
+  Promise.resolve()
+    .then(async () => {
+      const { data, error } = await supabase.from("verse_sub_accounts").select("user_id").eq("id", id).maybeSingle();
+      if (error || !data?.user_id) return;
+      const { emitInboxChanged } = await import("../realtimeArch/realtimeEmit.js");
+      emitInboxChanged(Number(data.user_id));
+    })
+    .catch(() => {});
+}
+
 export async function upsertActivity(args) {
+  const row = await writeActivity(args);
+  ringActivityDoorbell(args?.recipientSubAccId);
+  return row;
+}
+
+async function writeActivity(args) {
   const {
     verseType, recipientSubAccId, actorSubAccId,
     activityType, objectType, objectId,
@@ -2366,16 +2390,44 @@ export async function listActivities({ verseType, recipientSubAccId, limit = 30,
   return openActivityRows({ rows: data || [] });
 }
 
+/**
+ * Release 2.2.18 (owner item 17): the activity types the bell does not count. A Verse DM writes a dm_message row
+ * (it opens the thread from the Activity list's history), but a message belongs to Messages, which has its own
+ * badge (the threads' unreadCount); counting it here made the bell rise for messages.
+ */
+export const BELL_EXCLUDED_ACTIVITY_TYPES = Object.freeze(["dm_message"]);
+
 export async function countUnreadActivities({ verseType, recipientSubAccId }) {
   const { count, error } = await supabase
   .from("verse_activity_events")
   .select("id", { count: "exact", head: true })
   .eq("verse_type", verseType)
   .eq("recipient_sub_acc_id", recipientSubAccId)
-  .eq("is_read", false);
+  .eq("is_read", false)
+  .neq("activity_type", BELL_EXCLUDED_ACTIVITY_TYPES[0]);
 
   if (error) throw error;
   return Number(count || 0);
+}
+
+/**
+ * Release 2.2.18 (owner item 17): reading a DM thread also reads its dm_message activity rows, so the Activity
+ * history doesn't keep them unread after the conversation was read. Returns the number marked.
+ */
+export async function markDmThreadActivitiesRead({ verseType, recipientSubAccId, threadId }) {
+  if (!verseType || recipientSubAccId == null || threadId == null) return 0;
+  const { data, error } = await supabase
+    .from("verse_activity_events")
+    .update({ is_read: true, updated_at: new Date().toISOString() })
+    .eq("verse_type", verseType)
+    .eq("recipient_sub_acc_id", recipientSubAccId)
+    .eq("activity_type", "dm_message")
+    .eq("object_type", "dm_thread")
+    .eq("object_id", String(threadId))
+    .eq("is_read", false)
+    .select("id");
+  if (error) throw error;
+  return data?.length || 0;
 }
 
 export async function markActivitiesRead({ verseType, recipientSubAccId, activityIds = [] }) {

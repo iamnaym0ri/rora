@@ -231,9 +231,11 @@ import {
   evaluateTrackingControls,
 } from "./shared/trackerSnapshotContract.js";
 import {
+  emitLookIntoThreadChanged,
   emitVerseChatChanged,
   emitVersePresenceChanged,
 } from "../realtimeArch/realtimeEmit.js";
+import * as messageSignalModel from "../roraArch/models/messageSignalModel.js";
 import { attachSafeChannelHubAttachmentDescriptors } from "./channelHub/attachments/attachmentProjection.js";
 // parking2 §7 — opportunistic verse audit emission for Channel Hub
 // mutations. The helper is best-effort and itself swallows missing-table
@@ -9497,6 +9499,20 @@ export async function sendDmMessage(req, res) {
       logger.error({ err: e, context: 'sendDmMessage.activity' }, 'DM activity write failed');
     }
 
+    // 2.2.18 item 17: the doorbells a released Verse DM already rings (roraArch/services/mediaReleaseDrainer.js
+    // releaseVerseDmMessage): the thread's (an open Look Into view re-reads it) and the recipients' Messages signal
+    // (`messages.unread`; the Aesthetic shell and Main's badge re-read their counts). A Verse DM thread is the
+    // `look_into` rail (dm_threads), the source the signal table accepts. Best-effort, after delivery.
+    emitLookIntoThreadChanged({ threadId });
+    messageSignalModel
+      .lookIntoRecipients(threadId, subAcc.id)
+      .then((recipientUserIds) => messageSignalModel.signalUnread({
+        recipientUserIds,
+        source: messageSignalModel.SIGNAL_SOURCES.LOOK_INTO,
+        threadId,
+      }))
+      .catch((err) => logger.error({ err, context: "sendDmMessage.signal", threadId }, "Unread signal fan-out failed"));
+
     return res.json({ message: projectVerseMessageForResponse(msg) });
   } catch (err) {
     if (["blocked_contact","contact_authority_unavailable","dm_policy_blocked"].includes(err?.code)) return res.status(err.status||403).json({error:"Contact is unavailable",code:err.code});
@@ -9650,6 +9666,19 @@ export async function markDmThreadRead(req, res) {
     });
 
     if (rpcErr) throw rpcErr;
+
+    // 2.2.18 item 17: reading the thread reads its dm_message activity rows, and clears this person's Messages
+    // signal for it (as Look Into's read does). Both best-effort: the read itself is already recorded.
+    try {
+      await verseModel.markDmThreadActivitiesRead({ verseType, recipientSubAccId: subAcc.id, threadId });
+    } catch (activityErr) {
+      logger.warn({ err: activityErr, context: "markDmThreadRead.activity" }, "DM activity rows were not marked read");
+    }
+    messageSignalModel.clearUnreadSignals({
+      userId: Number(subAcc.user_id || userId),
+      source: messageSignalModel.SIGNAL_SOURCES.LOOK_INTO,
+      threadId,
+    }).catch((signalErr) => logger.warn({ err: signalErr, context: "markDmThreadRead.signal" }, "Unread signal clear failed"));
 
     return res.json({ ok: true, lastReadAt: rpcResult });
   } catch (err) {

@@ -125,7 +125,10 @@ export async function computeBadgesForSlots(slots) {
       .from("verse_activity_events")
       .select("recipient_sub_acc_id, verse_type")
       .in("recipient_sub_acc_id", ids)
-      .eq("is_read", false);
+      .eq("is_read", false)
+      // 2.2.18 item 17: the same answer as countUnreadActivities, which no longer counts Verse DMs as activity
+      // (they are the message half of this badge).
+      .neq("activity_type", "dm_message");
     if (error) throw error;
     activityById = foldActivityRows(data || []);
   } catch (err) {
