@@ -47,7 +47,7 @@ const SHA = { pfp: 'a'.repeat(64), banner: 'b'.repeat(64), decoy: 'c'.repeat(64)
 const OBJ = { pfp: '00000000-0000-4000-8000-000000000001', banner: '00000000-0000-4000-8000-000000000002', decoy: '00000000-0000-4000-8000-000000000003' };
 const missingAssessment = (codes = ['screening_unavailable']) => JSON.stringify({
   decision: { action: 'hold_review', complete: false, reasonCodes: codes },
-  objects: [{ caps: { 'suitability.image': { error: { code: 'object_reference_missing', kind: 'permanent' }, status: 'failed' } } }],
+  objects: [{ capabilities: { 'suitability.image': { error: { code: 'object_reference_missing', kind: 'permanent' }, status: 'failed' } } }],
 });
 const object = (slot) => JSON.stringify([{ objectId: OBJ[slot], sha256: SHA[slot], mime: 'image/jpeg', class: 'image', bytes: 1000 }]);
 const target = (slot) => JSON.stringify({ table: 'verse_sub_accounts', key: { id: PERSONA }, path: [slot], value: `https://api.rorasocial.com/media/v1/o/ref-${slot}` });

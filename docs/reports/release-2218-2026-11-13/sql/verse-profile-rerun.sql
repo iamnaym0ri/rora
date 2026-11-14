@@ -35,7 +35,7 @@ SELECT a.id AS held_id, a.subject_type, a.subject_id, a.revision, a.owner_user_i
    AND a.human_decision IS NULL
    AND jsonb_array_length(a.objects) = 1
    AND (a.objects->0->>'bucket') IS NULL AND (a.objects->0->>'objectKey') IS NULL
-   AND a.assessment->'objects'->0->'caps'->'suitability.image'->'error'->>'code' = 'object_reference_missing'
+   AND a.assessment->'objects'->0->'capabilities'->'suitability.image'->'error'->>'code' = 'object_reference_missing'
    AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(coalesce(a.assessment->'decision'->'reasonCodes', '[]'::jsonb)) r
                     WHERE r #>> '{}' <> 'screening_unavailable')
    AND o.deleted_at IS NULL AND o.owner_user_id = a.owner_user_id AND o.bucket IS NOT NULL AND o.object_key IS NOT NULL
