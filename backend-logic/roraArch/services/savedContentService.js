@@ -229,12 +229,15 @@ async function savedPage(ownerId, viewerId, { limit, before }) {
         if (reference && row.source_verse_key === reference.source_verse_key) visible.push({ ...row, ...reference });
         continue;
       }
-      visible.push(post && post.verse_type == null ? { ...row,
+      const saved = post && post.verse_type == null ? { ...row,
         title_snapshot: post.text_content || post.media?.caption || null,
         media_snapshot: post.media, author_username: null, author_pfp: null,
         source_verse_key: null, source_subaccount_id: null,
         nav_target: { surface: 'post', params: { postId: post.id } },
-      } : row);
+      } : row;
+      // Release 2.2.18 (owner item 5): the post's current counts (the same counters the joined feed shows), so a
+      // saved post's likes, comments and shares are today's, not the save-time snapshot's.
+      visible.push(post ? { ...saved, live_stats: liveStatsOf(post) } : saved);
     }
     if (rows.length < 100) break;
   }
@@ -264,6 +267,19 @@ export async function checkSavedBatch(userId, items) {
     .map((r) => `${r.content_id}:${r.content_type}`));
 }
 
+function liveStatsOf(post) {
+  const count = (value) => { const n = Number(value); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
+  return { likeCount: count(post?.like_count), commentCount: count(post?.comment_count), shareCount: count(post?.share_count) };
+}
+
+/** 2.2.18 item 5: the snapshot's packet with the post's current counts (the packet the app reads stats from). */
+export function withLiveSavedStats(snapshot, live) {
+  if (!live || !snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) return snapshot;
+  const payload = snapshot.packet?.payload;
+  if (!payload || typeof payload !== "object") return snapshot;
+  return { ...snapshot, packet: { ...snapshot.packet, payload: { ...payload, stats: { ...(payload.stats || {}), ...live } } } };
+}
+
 function mapSavedRow(row) {
   return {
     id: row.id,
@@ -272,7 +288,7 @@ function mapSavedRow(row) {
     sourceVerseKey: row.source_verse_key,
     sourceSubaccountId: row.source_subaccount_id,
     titleSnapshot: row.title_snapshot,
-    mediaSnapshot: projectSavedMediaSnapshot(row.media_snapshot),
+    mediaSnapshot: withLiveSavedStats(projectSavedMediaSnapshot(row.media_snapshot), row.live_stats),
     authorUsername: row.author_username,
     authorPfp: projectMediaUrl(row.author_pfp),
     navTarget: row.nav_target,

@@ -281,7 +281,7 @@ export async function loadVerseCards(verseIds, viewerId, {
       .eq("user_id", viewer).or(seatFilter)) : [],
     viewer ? rows(database.from("verse_memberships").select("verse_id, status, role")
       .eq("user_id", viewer).in("verse_id", listedIds)) : [],
-    owners.length ? rows(database.from("profile_verse_publications").select("verse_id, owner_user_id, audience, status")
+    owners.length ? rows(database.from("profile_verse_publications").select("verse_id, owner_user_id, audience, status, follows_verse_visibility")
       .in("verse_id", listedIds)) : [],
     readEngagementSettings(listedIds, { database }),
     viewer ? blocked(viewer) : [],

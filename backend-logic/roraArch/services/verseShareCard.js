@@ -55,6 +55,14 @@ export function projectVerseShareCard(card, stats = {}, verseMeta = null) {
     isRoraVerse: card.isRora,
     anonymous: card.anonymous,
     author: card.author,
+    // Release 2.2.18 (owner item 3): the profile post's own audience, in the profile library's shape, so the DM card's
+    // audience line is the post's. Left out for a reader the Verse is anonymous to (that post is not theirs to see;
+    // the card then shows the default line).
+    ...(!card.anonymous && card.publication?.status === "published" ? { publication: {
+      audience: card.publication.audience || null,
+      followsVerseVisibility: card.publication.follows_verse_visibility !== false,
+      status: "published",
+    } } : {}),
     heroImageUrl: hero.heroImageUrl || null,
     backgroundImageUrl: hero.backgroundImageUrl || null,
     heroImagePosition: (ownImagesReadable && config.showcase?.heroImagePosition) || null,
