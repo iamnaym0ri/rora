@@ -19,6 +19,8 @@ test("Enter deep-links to the post itself, as the joined feed does", () => {
 test("the strip's Enter opens the Verse, not the saved post's own overlay, and remembers where it came from", () => {
   const source = readFileSync(new URL("../profileLibrary/ProfileVerseLibrary.jsx", import.meta.url), "utf8");
   assert.match(source, /className="main-profile-saved-enter"[\s\S]{0,200}onClick=\{\(event\) => \{ event\.stopPropagation\(\); enter\(\); \}\}/);
-  assert.match(source, /const origin = rememberDeepLinkOrigin\(buildDeepLinkOrigin\(location\)\);/);
+  assert.match(source, /const origin = rememberDeepLinkOrigin\(buildDeepLinkOrigin\(\{ \.\.\.location, state: \{ \.\.\.\(location\.state \|\| \{\}\), profileStream: "saved" \} \}\)\);/);
+  const profile = readFileSync(new URL("../sections/ProfileSection.jsx", import.meta.url), "utf8");
+  assert.match(profile, /location\.state\?\.profileStream === "saved" \? location\.state\?\.roraDeepLinkRestore\?\.createdAt/, "the Verse's Back reopens Saved");
   assert.match(source, /navigate\(toClientPath\(safeTarget\), \{\s+state: deepLinkDestinationState\(origin,/);
 });

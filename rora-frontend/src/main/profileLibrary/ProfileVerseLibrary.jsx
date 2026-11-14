@@ -426,8 +426,8 @@ function SavedLibraryItem({
     }
     setFocusOpen(false);
     // Release 2.2.18 (owner item 5): as the joined feed's Enter (FeedSection enterVerseFromPacket), the Verse lands
-    // on this post and remembers where it was entered from, so its Back returns here.
-    const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin(location));
+    // on this post and remembers where it was entered from, so its Back returns here, on Saved (ProfileSection).
+    const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin({ ...location, state: { ...(location.state || {}), profileStream: "saved" } }));
     navigate(toClientPath(safeTarget), {
       state: deepLinkDestinationState(origin, { verseId: getPacketVerseIdentity(packet).verseId || undefined }),
     });
