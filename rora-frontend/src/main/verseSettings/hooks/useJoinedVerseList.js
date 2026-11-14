@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "../../../axios.jsx";
+import { nativeSessionBoundary as boundary } from "../../../platform/sessionBoundary.js";
 import { normalizeVerseKey } from "../lib/validateVerseKey.js";
+import { createLazyResource } from "../lib/lazyResource.js";
 import { sortVerseHubRows } from "../../utils/verseHubOrder.js";
 import { normalizeVerseInstanceRef } from "../../utils/verseInstanceRef.js";
+import useLazyResource from "./useLazyResource.js";
 
 // PHASE 3 — instance-native settings isolation. Two self-verses share the
 // `aesthetic_club` template key, so default/pin/favourite for a self-verse must
@@ -48,6 +51,17 @@ function titleCaseVerse(value) {
     .filter(Boolean)
     .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
     .join(" ");
+}
+
+// Release 2.2.19 (owner item 19): the Join Manager listed "Name — template_key", and a self-made Verse's name was
+// its archetype's (every `aesthetic_club` Verse read "Aesthetic Club"), because the metadata label, which is keyed by
+// versetype, won over the row's own name. A self-made Verse is named by its row; a predefined one keeps its
+// registry name (the same rule as Main Settings' Verse pickers, useMainSettings.buildVerseOptions).
+export function joinedVerseLabel(row, key, metadataMap) {
+  const own = String(row?.name || row?.title || "").trim();
+  const registry = String(metadataMap.get(key) || "").trim();
+  const predefined = row?.isPredefined === true || row?.is_predefined === true;
+  return (predefined ? registry || own : own || registry) || titleCaseVerse(key);
 }
 
 function normalizeMetadata(raw) {
@@ -96,7 +110,7 @@ function normalizeFromJoinedList(payload, metadataMap) {
         defaultSurface: row?.defaultSurface || row?.default_surface || null,
         recipeKey: row?.recipeKey || ref.recipeKey || null,
         route: ref.route?.safe ? ref.route : null,
-        label: String(metadataMap.get(key) || row?.title || row?.name || "").trim() || titleCaseVerse(key),
+        label: joinedVerseLabel(row, key, metadataMap),
         name: row?.name || row?.title || row?.slug || '',
         favouritedAt: row?.favouritedAt ?? null,
         projectedIsDefault: row?.isDefault,
@@ -155,7 +169,7 @@ function normalizeFromHub(payload, metadataMap) {
         defaultSurface: row?.defaultSurface || row?.default_surface || null,
         recipeKey: row?.recipeKey || ref.recipeKey || null,
         route: ref.route?.safe ? ref.route : null,
-        label: String(row?.title || row?.name || metadataMap.get(key) || "").trim() || titleCaseVerse(key),
+        label: joinedVerseLabel(row, key, metadataMap),
         name: row?.name || row?.title || row?.slug || '',
         favouritedAt: row?.favouritedAt ?? null,
         projectedIsDefault: row?.isDefault,
@@ -185,40 +199,33 @@ async function fetchMetadataMap() {
   }
 }
 
-export default function useJoinedVerseList() {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [joinedRows, setJoinedRows] = useState([]);
+async function loadJoinedRows() {
+  const metadataMap = await fetchMetadataMap();
+  try {
+    const res = await axios.get("/rora/main/verses/joined-list");
+    return normalizeFromJoinedList(res.data || {}, metadataMap);
+  } catch (joinedListError) {
+    const status = Number(joinedListError?.response?.status || 0);
+    if (status !== 404 && status !== 405) throw joinedListError;
+  }
+
+  const hubRes = await axios.get("/rora/main/verses/hub");
+  return normalizeFromHub(hubRes.data || {}, metadataMap);
+}
+
+const EMPTY = [];
+
+// Release 2.2.19 (owner item 19): loads when Join Manager opens, not with the page.
+export default function useJoinedVerseList(enabled = true) {
+  const [resource] = useState(() => createLazyResource(loadJoinedRows, {
+    errorMessage: (err) => err?.response?.data?.message || "Failed to load joined verses.",
+  }));
+  const state = useLazyResource(resource, enabled);
   const [leavingKey, setLeavingKey] = useState("");
 
-  const loadJoined = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  useEffect(() => boundary.onReset(() => { resource.reset(); setLeavingKey(""); }), [resource]);
 
-    try {
-      const metadataMap = await fetchMetadataMap();
-      try {
-        const res = await axios.get("/rora/main/verses/joined-list");
-        setJoinedRows(normalizeFromJoinedList(res.data || {}, metadataMap));
-        return;
-      } catch (joinedListError) {
-        const status = Number(joinedListError?.response?.status || 0);
-        if (status !== 404 && status !== 405) throw joinedListError;
-      }
-
-      const hubRes = await axios.get("/rora/main/verses/hub");
-      setJoinedRows(normalizeFromHub(hubRes.data || {}, metadataMap));
-    } catch (loadErr) {
-      setError(loadErr?.response?.data?.message || "Failed to load joined verses.");
-      setJoinedRows([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadJoined();
-  }, [loadJoined]);
+  const reload = useCallback(() => resource.reload(), [resource]);
 
   const leaveVerse = useCallback(async (verseRef, reason = "") => {
     const row = verseRef && typeof verseRef === "object" && !Array.isArray(verseRef) ? verseRef : null;
@@ -239,19 +246,23 @@ export default function useJoinedVerseList() {
         verseId: Number(row?.verseId || row?.verse_id) || undefined,
         reason: String(reason || "").trim() || undefined,
       });
-      await loadJoined();
+      await resource.reload();
       return true;
     } finally {
       setLeavingKey("");
     }
-  }, [loadJoined]);
+  }, [resource]);
 
   return {
-    loading,
-    error,
-    joinedRows,
+    state,
+    loading: state.status === "loading" || state.status === "idle",
+    error: state.status === "error" ? state.error : "",
+    joinedRows: state.data || EMPTY,
+    // Wanted only once loaded: a Verse you archived leaves this list, so Your Verses refreshes it after Archive or
+    // Restore, but never starts it.
+    loaded: state.status === "ready",
     leavingKey,
     leaveVerse,
-    reload: loadJoined,
+    reload,
   };
 }

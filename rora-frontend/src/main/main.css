@@ -1119,6 +1119,15 @@ body.main-shell-viewport-lock {
     max-height: min(calc(80dvh - 92px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 128px));
   }
 
+  /* Release 2.2.19 (owner item 15): a post opened from Saved has a header and a footer row: its picture is about
+     96px shorter, so the footer (stats and Enter) is never cut off. */
+  .main-shell-root.is-phone .main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-frame {
+    max-height: min(calc(80dvh - 172px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 208px));
+  }
+  .main-shell-root.is-phone .main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-media {
+    max-height: min(calc(80dvh - 188px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 224px));
+  }
+
   .main-shell-root.is-phone .main-feed-moderation-notice {
     align-items: flex-start;
     flex-direction: column;
@@ -2402,23 +2411,7 @@ body.main-shell-viewport-lock {
     padding-bottom: calc(12px + var(--mobile-safe-bottom));
   }
 
-  .main-shell-root.is-phone .main-verse-settings-drawer {
-    z-index: var(--mobile-overlay-z);
-    left: max(8px, var(--mobile-safe-left));
-    right: max(8px, var(--mobile-safe-right));
-    top: calc(var(--mobile-safe-top) + var(--mobile-topbar-height) + 12px);
-    bottom: calc(var(--mobile-safe-bottom) + var(--mobile-dock-height) + 14px);
-    width: auto;
-    max-height: none;
-    border-radius: 20px;
-    background: var(--rora-tone-050507-a94);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-  }
-
-  .main-shell-root.is-phone .main-verse-settings-overlay-backdrop {
-    z-index: calc(var(--mobile-overlay-z) + 24);
-  }
+  /* Release 2.2.19 (owner item 19): no Verse-settings overlay on a phone; the menu opens the Verse Settings page. */
 }
 
 .main-top-chrome {
@@ -10162,57 +10155,52 @@ body.main-shell-viewport-lock {
   text-overflow: ellipsis;
 }
 
-/* Shared aesthetic-tracker card in chat — baseline only; the dedicated
-   tracker-share UI pass owns the final card. */
-.main-chat-shared-tracker-card {
-  display: grid;
-  gap: 4px;
-  max-width: 280px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--shared-tracker-accent, var(--rora-edge-a14)) 45%, var(--rora-edge-a10));
-  background:
-    radial-gradient(130% 130% at 0% 0%, color-mix(in srgb, var(--shared-tracker-accent, transparent) 18%, transparent), transparent 62%),
-    rgba(255,255,255,.04);
+/* Release 2.2.19 (owner items 7 and 8): a shared aesthetic tracker is the sender's core aesthetic card itself
+   (verses/aestheticPhone/TrackerCoreCard.jsx + trackerCoreCard.css), at chat width. */
+.main-chat-shared-tracker {
+  width: min(100%, 320px);
+  min-width: min(100%, 240px);
 }
-.main-chat-shared-tracker-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+
+/* Release 2.2.19 (owner item 12): a Verse shared in a DM keeps its stats and "Preview Verse" on ONE row, as on the
+   iPhone. On the A16 the card is 274px wide (vs about 300px on an iPhone 11), and the profile rule that lets the row
+   wrap for enlarged text (profileLibrary/profileVerseLibrary.css) broke it in two. In a chat the row never wraps:
+   every size follows the screen width instead (the card is a fixed share of a phone screen: equal to today on screens of 434px and up, smaller below), so all of it fits with
+   no overflow, clipping or sideways scroll. */
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions {
+  flex-wrap: nowrap;
+  gap: min(8px, 1.84vw);
+  padding-inline: min(10px, 2.3vw);
 }
-.main-chat-shared-tracker-avatar {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  object-fit: cover;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--rora-ink-a08);
-  color: var(--rora-tonetype-ffffff-a1);
-  font-weight: 600;
-}
-.main-chat-shared-tracker-copy {
-  display: grid;
-  gap: 3px;
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions > div {
+  flex: 0 1 auto;
   min-width: 0;
+  gap: min(2px, .46vw);
 }
-.main-chat-shared-tracker-kicker {
-  font-size: .68rem;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--rora-type-a55);
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions > div .main-verse-static-stat {
+  padding-inline: min(5px, 1.15vw);
+  gap: min(4px, .92vw);
+  font-size: min(.77rem, 2.83vw);
 }
-.main-chat-shared-tracker-label {
-  font-size: 1.02rem;
-  color: var(--rora-tonetype-ffffff-a1);
-  text-transform: capitalize;
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions > div .main-verse-static-stat svg {
+  width: min(20px, 4.6vw);
+  height: min(20px, 4.6vw);
 }
-.main-chat-shared-tracker-status {
-  font-size: .76rem;
-  text-transform: capitalize;
-  color: var(--shared-tracker-accent, var(--rora-type-a60));
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions .main-profile-verse-preview-btn {
+  flex: 0 0 auto;
+  max-width: none;
+  padding-inline: min(8px, 1.84vw);
+  gap: min(4px, .92vw);
+  font-size: min(.72rem, 2.65vw);
+  white-space: nowrap;
+}
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions .main-profile-verse-preview-btn svg {
+  width: min(14px, 3.23vw);
+  height: min(14px, 3.23vw);
+}
+.main-shell-root.is-phone .main-chat-row-body > .main-profile-card-placement .main-profile-verse-card .main-profile-verse-actions .main-profile-verse-preview-btn svg:last-child {
+  width: min(12px, 2.76vw);
+  height: min(12px, 2.76vw);
 }
 
 .main-chat-text a {
@@ -12399,6 +12387,26 @@ body.main-shell-viewport-lock {
   background:
     linear-gradient(180deg, rgba(4,5,8,0.42), rgba(3,4,6,0.86)),
     radial-gradient(circle at top left, rgba(255,255,255,.12) 0%, transparent 32%);
+}
+
+/* Release 2.2.19 (owner item 13): the Verse card's stats on the preview hero, top right, at the phone card's sizes
+   (the hub hero's rule would put them bottom left, over Enter). The layer under them takes the double tap that likes;
+   Enter and the stats sit above it and keep their own taps. */
+.main-hero-box.is-preview-page > .main-verse-engagement {
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+  left: auto;
+  flex-wrap: nowrap;
+  gap: 13px;
+  font-size: 12px;
+}
+.main-hero-box.is-preview-page > .main-verse-engagement svg { width: 24px; height: 24px; }
+.main-hero-box.is-preview-page > .main-verse-hero-like-area {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: auto;
 }
 
 .main-myverses-showcaseInfoCard {
@@ -16363,13 +16371,28 @@ body.main-shell-viewport-lock {
 .profile-connector-top-row.is-discord .profile-connector-thumb-fallback {
   border-radius: 50%;
 }
+/* Release 2.2.19 (owner item 16): the Discord picture half as big again (38 → 56px), still on the row's one line. */
+.profile-connector-top-row.is-discord :is(.profile-connector-thumb, .profile-connector-thumb-fallback) {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+}
 .profile-connector-state-pill.is-connected {
   flex: 0 0 auto;
   align-self: center;
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+}
+/* Release 2.2.19 (owner item 16): the connected state's green dot, in place of the check. */
+.profile-connector-state-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3ecf6e;
+  box-shadow: 0 0 0 2px rgba(62, 207, 110, .18);
 }
 .profile-connector-recent-list {
   display: grid;
@@ -19817,6 +19840,17 @@ body.main-shell-viewport-lock {
   --main-support-accent-fill-strong: color-mix(in srgb, var(--main-support-accent) 24%, transparent);
   --main-support-accent-fill-soft: color-mix(in srgb, var(--main-support-accent) 9%, transparent);
   --main-support-accent-glow: color-mix(in srgb, var(--main-support-accent) 20%, transparent);
+}
+
+/* Release 2.2.19 (owner item 20): on a phone the support forms take Rora's accent, the logo pink every other phone
+   control uses (--mobile-accent): the segment, the chosen kind or problem, the stars, the focus ring and the Send
+   button. Measured on the iPhone 11, Send feedback and Report a bug were both still in the desktop theme's blue. */
+@media (max-width: 599.98px) {
+  .main-support-menu-card,
+  .main-support-success,
+  .main-support-sheet {
+    --main-support-accent: var(--mobile-accent, #ff4f73);
+  }
 }
 
 .main-support-modal-card {
@@ -25651,11 +25685,12 @@ body.main-shell-viewport-lock {
   text-shadow: inherit;
   cursor: pointer;
 }
+/* Release 2.2.19 (owner item 15): a bigger picture (29 → 36px, phone 27 → 34px). */
 .main-profile-saved-author-link > img,
 .main-profile-saved-author-link > span {
   font-family: var(--main-font-name);
-  width: 29px;
-  height: 29px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--rora-edge-a20);
   border-radius: 50%;
   object-fit: cover;
@@ -26049,7 +26084,7 @@ body.main-shell-viewport-lock {
   .main-profile-saved-strip { height: 126px; border-radius: 12px; }
   .main-profile-saved-strip-head { top: 9px; left: 10px; right: 10px; grid-template-columns: auto minmax(0,1fr) auto; gap: 6px; }
   .main-profile-saved-author-link > img,
-  .main-profile-saved-author-link > span { width: 27px; height: 27px; }
+  .main-profile-saved-author-link > span { width: 34px; height: 34px; }
   .main-profile-saved-strip-copy { left: 11px; right: 11px; bottom: 10px; }
   .main-feed-post-overlay-shell.main-profile-saved-focus-shell,
   .main-feed-post-overlay-shell.main-profile-saved-focus-shell:has(.is-showcase-work) {
@@ -30535,6 +30570,17 @@ body.main-shell-viewport-lock {
        blur alone is invisible over a flat black profile, so every glass control on the profile carries this fill. */
     --main-profile-glass-fill: var(--rora-ink-a045);
   }
+  /* Release 2.2.19 (owner item 14): the profile's glass sees the banner. Every phone section is named for the section
+     cross-fade (view-transition-name: main-section-stage), and in WebKit a named element is a backdrop root, so Share,
+     the ellipsis and the Verses / Saved island blurred only the empty section, never the banner the shell paints
+     behind it. The top bar sits outside the section, which is why its glass worked. On the iPhone 11 the section's
+     paint containment is a backdrop root too: a test blur over the display name only blurred it with both unset. The
+     Verse preview opts out of both for the same reason. Nothing starts a view transition for the profile, and its
+     sheets are already pinned to the viewport (below), which is what they now get. */
+  .main-shell-root.is-phone .main-shell-stage > .main-profile-section.is-phone-profile {
+    contain: none;
+    view-transition-name: none;
+  }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile {
     --main-profile-light-blur: var(--main-profile-glass-blur);
     overflow-y: auto;
@@ -30789,6 +30835,8 @@ body.main-shell-viewport-lock {
   /* Release 2.2.17 (owner item 21): Share and the ellipsis (every action but the main one) lose their darkness and
      take the top bar buttons' glass. 2.2.18 (item 6): with the buttons' faint fill, so the glass shows on black too. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:not(.is-primary) {
+    /* Release 2.2.19 (owner item 14): the top bar buttons' edge too (.08, not .20). */
+    border-color: var(--mobile-border);
     background: var(--main-profile-glass-fill);
     backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
     -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
@@ -31187,10 +31235,12 @@ body.main-shell-viewport-lock {
     border-color: rgba(29, 185, 84, .35);
     background: rgba(29, 185, 84, .12);
   }
+  /* Release 2.2.19 (owner item 16): half as big again (42 → 63px); the name, @username and "Member since" lines
+     beside it are about as tall, so the row keeps its one line. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-top-row.is-discord :is(.profile-connector-thumb, .profile-connector-thumb-fallback) {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
+    width: 63px;
+    height: 63px;
+    min-width: 63px;
     border-radius: 50%;
   }
 
@@ -31343,8 +31393,9 @@ body.main-shell-viewport-lock {
     box-sizing: border-box;
     padding: 3px;
     margin-top: 12px;
-    background: transparent;
-    border: 1px solid var(--rora-edge-a20);
+    /* Release 2.2.19 (owner item 14): the top bar buttons' glass, fill and edge. */
+    background: var(--main-profile-glass-fill);
+    border: 1px solid var(--mobile-border);
     border-radius: 999px;
     box-shadow: none;
     backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
@@ -38322,3 +38373,606 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
    profile keeps its normal bounce. */
 .main-shell-root.is-phone .main-profile-section.is-pull-ready { overscroll-behavior-y: none; }
 .main-shell-root.is-phone .main-packet-list.is-pull-ready { overscroll-behavior-y: none; }
+
+/* ======================================================================== */
+/* Release 2.2.19, owner item 19: Verse Settings, and Blocked Users in Main */
+/* Settings. One block; its phone rules are in the media query at its end.  */
+/* ======================================================================== */
+
+/* A switch that can't be changed now (an account limit, a parent's lock, a switch it depends on, a save in flight)
+   looks it, on both settings pages. It used to keep its full colour and only ignore the tap. */
+.main-settings-toggle-switch:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.main-verse-root-row.is-disabled .main-verse-root-row-copy > p,
+.main-verse-root-row.is-disabled .main-verse-root-row-copy > small:not(.main-verse-root-row-reason) {
+  opacity: .55;
+}
+.main-verse-root-row-copy small.main-verse-root-row-reason {
+  color: var(--rora-hue-ffc14e-a82);
+}
+
+/* A Verse picker (Default Verse, Favourite Verses, Quick Switch) takes the row's full width under its label. */
+.main-verse-root-row.is-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.main-verse-root-row.is-stacked .main-settings-row-control {
+  width: 100%;
+  justify-content: flex-start;
+}
+.main-verse-root-row.is-stacked .main-settings-select,
+.main-verse-root-row.is-stacked .main-settings-verse-multi {
+  width: 100%;
+}
+
+.main-verse-settings-note.is-plain {
+  justify-content: flex-start;
+}
+
+/* Join Manager, on a Verse you own: why there is no Leave, and the way to Your Verses. */
+.main-verse-settings-owner-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--rora-ink-a035);
+}
+.main-verse-settings-owner-note p {
+  flex: 1 1 220px;
+  margin: 0;
+  color: var(--main-muted);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+/* An inline Retry inside a sentence. */
+.main-verse-settings-text-btn {
+  width: auto;
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Rora's checkbox (Support Access capabilities, the Leave acknowledgement) in place of the platform's. */
+.main-verse-settings-check {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid var(--rora-edge-a34);
+  border-radius: 7px;
+  background: var(--rora-ink-a04);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.main-verse-settings-check::after {
+  content: "";
+  width: 10px;
+  height: 5px;
+  border: 2px solid #fff;
+  border-top: 0;
+  border-right: 0;
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform .15s ease;
+}
+.main-verse-settings-check:checked {
+  border-color: var(--settings-accent, var(--rora-edge-a50));
+  background: var(--settings-accent, var(--rora-ink-a22));
+}
+.main-verse-settings-check:checked::after {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+.main-verse-settings-check:focus-visible {
+  outline: 2px solid var(--rora-edge-a50);
+  outline-offset: 2px;
+}
+.main-verse-settings-check:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+.verse-support-caps .main-verse-settings-check {
+  margin-top: 0;
+}
+
+/* Comments: members only, as a switch row. */
+.main-verse-comments-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.main-verse-comments-setting-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.main-verse-comments-setting-copy p {
+  margin: 0;
+  font-size: .84rem;
+  font-weight: 650;
+  color: var(--main-text);
+}
+.main-verse-comments-setting-copy small {
+  color: var(--main-muted);
+  font-size: .74rem;
+  line-height: 1.4;
+}
+.main-verse-comments-setting-error {
+  margin: 8px 0 0;
+  color: var(--rora-hue-ffc4cf-a1);
+  font-size: .76rem;
+  line-height: 1.45;
+}
+.main-verse-comments-setting-error button {
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Verse Settings dialogs (Leave, unsaved changes) scroll inside themselves when taller than the screen. */
+.main-verse-settings-modal-overlay {
+  padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(14px, env(safe-area-inset-bottom, 0px));
+}
+.main-verse-settings-modal {
+  max-height: calc(100dvh - max(14px, env(safe-area-inset-top, 0px)) - max(14px, env(safe-area-inset-bottom, 0px)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.main-verse-settings-modal.is-compact {
+  width: min(400px, 94vw);
+}
+.main-verse-settings-modal-ack {
+  cursor: pointer;
+}
+.main-verse-settings-modal-ack .main-verse-settings-check {
+  margin-top: 0;
+}
+.main-verse-settings-modal-actions.is-stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+.main-verse-settings-modal-btn.is-primary {
+  border-color: var(--settings-accent, var(--rora-edge-a34));
+  background: var(--settings-accent, var(--rora-ink-a12));
+  color: var(--rora-tonetype-ffffff-a1);
+}
+
+/* Blocked Users, in Main Settings. Names wrap; long handles never push the button off the row. */
+.main-settings-blocked-search {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--rora-edge-a09);
+  border-radius: 12px;
+  background: var(--rora-tone-05070a-a72);
+}
+.main-settings-blocked-search label {
+  color: var(--main-muted);
+  font-size: .78rem;
+}
+.main-settings-blocked-search .main-settings-text-input {
+  width: 100%;
+}
+.main-settings-blocked-hint {
+  margin: 0;
+  color: var(--main-muted);
+  font-size: .74rem;
+  line-height: 1.45;
+}
+.main-settings-blocked-hint.is-error {
+  color: var(--rora-hue-ffc4cf-a1);
+}
+.main-settings-blocked-candidate,
+.main-settings-blocked-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.main-settings-blocked-candidate {
+  padding: 10px;
+  border: 1px solid var(--rora-edge-a13);
+  border-radius: 10px;
+  background: var(--rora-ink-a04);
+}
+.main-settings-blocked-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.main-settings-blocked-copy p {
+  margin: 0;
+  color: var(--main-text);
+  font-family: var(--main-font-name);
+  font-size: .86rem;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.main-settings-blocked-copy small {
+  display: block;
+  margin-top: 2px;
+  color: var(--main-muted);
+  font-size: .74rem;
+  overflow-wrap: anywhere;
+}
+.main-settings-blocked-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.main-settings-blocked-row {
+  padding: 10px 12px;
+  border: 1px solid var(--rora-edge-a09);
+  border-radius: 12px;
+  background: var(--rora-veil-a50);
+}
+.main-settings-blocked-btn {
+  flex: 0 0 auto;
+  width: auto;
+  border: 1px solid var(--rora-edge-a22);
+  border-radius: 9px;
+  background: var(--rora-ink-a05);
+  color: var(--main-text);
+  padding: 7px 12px;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+.main-settings-blocked-btn.is-warning {
+  border-color: rgba(255, 198, 128, .44);
+  background: rgba(100, 73, 31, .26);
+  color: var(--rora-hue-ffdcb3-a1);
+}
+.main-settings-blocked-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.main-settings-blocked-subhead {
+  margin: 4px 0 0;
+  color: var(--main-muted);
+  font-size: .74rem;
+  line-height: 1.45;
+}
+.main-settings-blocked-state {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--rora-edge-a16);
+  border-radius: 12px;
+}
+.main-settings-blocked-state p {
+  margin: 0;
+  color: var(--main-muted);
+  font-size: var(--main-read-size);
+}
+.main-settings-blocked-state.is-error p {
+  color: var(--rora-hue-ffc4cf-a1);
+}
+
+@media (max-width: 599.98px) {
+  /* The page is as tall as what the keyboard leaves visible, so the open section can scroll a focused field (the
+     author note) into view above it (VerseSettingsPage: useKeyboardInset + useFormFieldReveal). */
+  .main-verse-root-shell.is-phone-verse-settings {
+    height: calc(100dvh - var(--mobile-keyboard-inset, 0px));
+    min-height: 0;
+    max-height: calc(100dvh - var(--mobile-keyboard-inset, 0px));
+  }
+
+  /* 16px fields: iOS zooms the page into anything smaller when it takes focus. */
+  .main-verse-root-shell select,
+  .main-verse-root-shell textarea,
+  .main-verse-root-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  .main-verse-root-shell .main-verse-settings-select,
+  .main-verse-root-shell .main-settings-select,
+  .main-verse-root-shell .main-verse-settings-author-editor textarea {
+    font-size: 16px;
+  }
+
+  /* Rora's select, as Main Settings has it on a phone (Android opens Rora's own menu from it: NativeSelectMenu). */
+  .main-verse-root-shell .main-verse-settings-select,
+  .main-verse-root-shell .main-settings-select {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border-color: var(--rora-edge-a08);
+    background-color: var(--rora-tone-101016-a1);
+    color: var(--main-text);
+  }
+
+  /* A Verse picker row stacks: label, then the picker at full width. */
+  .main-verse-root-shell .main-verse-root-row.is-stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .main-verse-root-shell .main-verse-root-row.is-stacked .main-settings-row-control {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .main-verse-root-shell .main-settings-verse-picker {
+    flex-direction: row;
+  }
+  .main-verse-root-shell .main-settings-verse-picker .main-settings-select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .main-verse-root-shell .main-settings-verse-multi .main-settings-chips {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  /* 44px touch targets. */
+  .main-verse-root-shell .main-verse-settings-inline-btn,
+  .main-verse-root-shell .main-settings-retry-btn,
+  .main-verse-root-shell .main-settings-verse-picker-btn,
+  .main-verse-root-shell .verse-support-btn,
+  .main-verse-root-shell .main-backer-badge-setting__toggle,
+  .main-verse-settings-modal-btn,
+  .main-verse-settings-modal-head button {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .main-verse-root-shell .main-verse-settings-text-btn,
+  .main-verse-root-shell .main-verse-comments-setting-error button {
+    min-height: 44px;
+    padding: 0 6px;
+  }
+
+  /* The Save bar: the phone styling Main Settings has, above the home indicator. */
+  .main-verse-root-shell.is-phone-verse-settings .main-settings-footer {
+    left: 14px;
+    right: 14px;
+    width: auto;
+    transform: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    border-radius: 18px;
+    border-color: var(--rora-edge-a10);
+    background: var(--rora-tone-0e0e11-a97);
+    padding: 12px 14px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  }
+  .main-verse-root-shell.is-phone-verse-settings .main-settings-footer p {
+    text-align: center;
+    font-size: 12px;
+  }
+  .main-verse-root-shell.is-phone-verse-settings .main-settings-footer-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  .main-verse-root-shell.is-phone-verse-settings .main-settings-footer-btn {
+    flex: 1 1 0;
+    min-height: 46px;
+    justify-content: center;
+    border-radius: 12px;
+  }
+  .main-verse-root-shell.is-phone-verse-settings .main-settings-footer-btn.is-primary {
+    background: var(--settings-accent);
+    border-color: var(--settings-accent);
+    color: #fff;
+  }
+  /* An open section scrolls clear of the Save bar while it shows (the list already leaves room for it). Main
+     Settings had the same gap: its last rows sat under the bar. */
+  .main-verse-root-shell.is-phone-verse-settings-detail:has(> .main-settings-footer) .main-verse-root-card,
+  .main-settings-shell.is-phone-settings-detail:has(> .main-settings-footer) .main-settings-card {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 140px);
+  }
+
+  /* Dimmed, not glowing: an off-limits switch that is on. */
+  .main-verse-root-shell .main-settings-toggle-switch:disabled,
+  .main-settings-shell.is-phone-settings .main-settings-toggle-switch:disabled {
+    box-shadow: none;
+  }
+
+  /* A section's loading or error state sits in its panel, not in a second box drawn inside it. */
+  .main-verse-root-shell .main-verse-root-card-body > .main-verse-settings-state {
+    margin: 0;
+    padding: 16px 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    justify-items: start;
+  }
+  .main-verse-root-shell .main-verse-settings-state p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* Recommendations' note: one hairline under it, not its own border inside the panel's (a double border). */
+  .main-verse-root-shell .main-verse-root-card.is-rows .main-verse-settings-note {
+    margin: 0;
+    padding: 12px 13px;
+    border: 0;
+    border-bottom: 1px solid var(--rora-edge-a06);
+    border-radius: 0;
+    background: transparent;
+  }
+  .main-verse-root-shell .main-verse-settings-note p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* Form sections (Join Manager, Your Verses, Support Access): the panel has its padding and spacing, and what sits
+     in it is separated by space and hairlines rather than by boxes stacked edge to edge inside the panel. */
+  .main-verse-root-shell .main-verse-root-card.is-panel .main-verse-root-card-body {
+    padding: 14px 14px 16px;
+    gap: 14px;
+  }
+  .main-verse-root-shell .main-verse-root-card.is-panel .main-verse-root-card-body > .main-verse-settings-state {
+    padding: 2px 0;
+  }
+  .main-verse-root-shell .main-verse-root-card.is-panel .main-verse-settings-note,
+  .main-verse-root-shell .main-verse-root-card.is-panel .main-verse-settings-choice-workspace {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .main-verse-root-shell .main-verse-root-card.is-panel .main-verse-settings-note {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rora-edge-a06);
+  }
+  .main-verse-root-shell .main-verse-settings-choice-workspace {
+    gap: 14px;
+  }
+  .main-verse-root-shell .main-verse-settings-choice-select > span:first-child {
+    font-size: 12px;
+  }
+  .main-verse-root-shell .main-verse-settings-choice-actions .main-verse-settings-inline-btn {
+    flex: 1 1 auto;
+  }
+  .main-verse-root-shell .main-verse-settings-owner-note p,
+  .main-verse-root-shell .main-verse-settings-choice-error {
+    font-size: 13px;
+  }
+  .main-verse-root-shell .main-verse-comments-setting {
+    margin: 0;
+    padding: 14px 0 0;
+    border: 0;
+    border-top: 1px solid var(--rora-edge-a06);
+    border-radius: 0;
+    background: transparent;
+  }
+  .main-verse-root-shell .main-verse-comments-setting-copy p {
+    font-size: 13px;
+    font-weight: 760;
+  }
+  .main-verse-root-shell .main-verse-comments-setting-copy small {
+    font-size: 12px;
+  }
+  .main-verse-root-shell .main-verse-settings-author-editor {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 14px;
+    border-top-color: var(--rora-edge-a06);
+  }
+  .main-verse-root-shell .main-verse-settings-author-editor label > span {
+    font-size: 12px;
+  }
+  .main-verse-root-shell .main-verse-settings-author-editor .main-verse-settings-inline-btn {
+    align-self: stretch;
+  }
+
+  /* Rora Support Access. */
+  .main-verse-root-shell .verse-support-picker {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+  }
+  .main-verse-root-shell .verse-support-picker label,
+  .main-verse-root-shell .verse-support-label {
+    font-size: 12px;
+  }
+  .main-verse-root-shell .verse-support-note,
+  .main-verse-root-shell .verse-support-error {
+    font-size: 13px;
+  }
+  .main-verse-root-shell .verse-support-caps label {
+    align-items: center;
+    min-height: 44px;
+  }
+  .main-verse-root-shell .verse-support-actions .verse-support-btn {
+    flex: 1 1 0;
+  }
+
+  /* Dialogs: full-width actions a thumb can reach. */
+  .main-verse-settings-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .main-verse-settings-modal-actions.is-stacked {
+    flex-direction: column;
+  }
+  .main-verse-settings-modal-overlay {
+    --settings-accent: #ff4f9a;
+  }
+
+  /* Blocked Users in Main Settings' phone panel: list rows, not boxes. */
+  .main-settings-shell.is-phone-settings .main-settings-blocked-search {
+    padding: 12px 13px;
+    border: 0;
+    border-bottom: 1px solid var(--rora-edge-a06);
+    border-radius: 0;
+    background: transparent;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-blocked-search label,
+  .main-settings-shell.is-phone-settings .main-settings-blocked-hint {
+    font-size: 12px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-blocked-candidate {
+    padding: 10px 12px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-blocked-subhead {
+    margin: 0;
+    padding: 14px 13px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--rora-type-a46);
+  }
+  .main-settings-shell.is-phone-settings .main-settings-blocked-list {
+    gap: 0;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-blocked-row {
+    padding: 10px 13px;
+    border: 0;
+    border-bottom: 1px solid var(--rora-edge-a06);
+    border-radius: 0;
+    background: transparent;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-blocked-list:last-child .main-settings-blocked-row:last-child {
+    border-bottom: 0;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-blocked-state {
+    margin: 0;
+    padding: 14px 13px;
+    border: 0;
+    border-radius: 0;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-blocked-copy p {
+    font-size: 14px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-blocked-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+}

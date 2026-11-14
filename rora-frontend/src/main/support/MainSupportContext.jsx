@@ -11,6 +11,7 @@ import {
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
 import { startTutorial } from "../tutorial/tutorialStore.js";
+import { feedbackSendError, sendFeedback } from "./feedbackCelebration.js";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import {
   buildAffectedAreaLabel,
@@ -23,6 +24,7 @@ import {
   feedbackCategoryLabel,
   getSupportOriginLabel,
   inferDefaultOriginFromSection,
+  SUPPORT_LIMITS,
 } from "./supportConfig.js";
 import {
   BugReportPanel,
@@ -105,7 +107,8 @@ function buildBugDescription(form, clientContext) {
     form.stepsToReproduce.trim() ? `Steps to reproduce:\n${form.stepsToReproduce.trim()}` : "",
   ].filter(Boolean);
 
-  return `${form.description.trim()}\n\n${notes.join("\n\n")}`;
+  // Release 2.2.19 (owner item 20): never over the server's limit, whatever the context line adds.
+  return `${form.description.trim()}\n\n${notes.join("\n\n")}`.slice(0, SUPPORT_LIMITS.description);
 }
 
 function DesktopSupportRail({
@@ -220,6 +223,8 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
   const [modalKind, setModalKind] = useState("");
   const [modalStage, setModalStage] = useState("form");
   const [submitting, setSubmitting] = useState(false);
+  // What a screen reader hears when a sent form closes under the confetti (which it cannot see).
+  const [announcement, setAnnouncement] = useState("");
   const [bugForm, setBugForm] = useState(() => createBugForm(defaultOrigin));
   // Captured when the form OPENS. Capturing at submit would record wherever
   // they had drifted to while typing, which is not where the bug was.
@@ -258,6 +263,7 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
     setModalKind("feedback");
     setModalStage("form");
     setDesktopMenuOpen(false);
+    setAnnouncement("");
   }, [defaultOrigin]);
 
   const openBugReport = useCallback((nextOrigin = defaultOrigin) => {
@@ -283,9 +289,10 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
       return;
     }
 
+    const sendButton = event.currentTarget?.querySelector?.('button[type="submit"]');
     setSubmitting(true);
     try {
-      await axios.post("/rora/main/moderation/feedback", {
+      const celebrated = await sendFeedback(() => axios.post("/rora/main/moderation/feedback", {
         category: feedbackForm.category,
         subject: buildFeedbackSubject(feedbackForm),
         body: buildFeedbackBody(feedbackForm),
@@ -295,11 +302,19 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
           : undefined,
         // Sent only when support was opened from inside a Verse.
         verse_id: feedbackForm.verseId || undefined,
-      }, { withCredentials: true });
+      }, { withCredentials: true }), sendButton);
 
-      setModalStage("success");
+      // Release 2.2.19 (owner item 20): sent, the form closes under the confetti (closeModal waits for `submitting`,
+      // so the kind is cleared here; the empty form comes back for next time). Reduce Motion: the thank-you as before.
+      if (celebrated) {
+        setModalKind("");
+        setModalStage("form");
+        setAnnouncement("Feedback sent. Thank you.");
+      } else {
+        setModalStage("success");
+      }
     } catch (error) {
-      toast.error(error?.response?.data?.error || "Something went wrong. Please try again.");
+      toast.error(feedbackSendError(error));
     } finally {
       setSubmitting(false);
     }
@@ -339,7 +354,7 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
 
       setModalStage("success");
     } catch (error) {
-      toast.error(error?.response?.data?.error || "Something went wrong. Please try again.");
+      toast.error(feedbackSendError(error));
     } finally {
       setSubmitting(false);
     }
@@ -359,6 +374,7 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
   return (
     <MainSupportContext.Provider value={contextValue}>
       {children}
+      <p className="rora-sr-only" role="status" aria-live="polite">{announcement}</p>
 
       {showDesktopRail ? (
         <DesktopSupportRail

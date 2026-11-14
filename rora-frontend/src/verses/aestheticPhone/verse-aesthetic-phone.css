@@ -9657,3 +9657,294 @@ html[data-verse-reduce-motion="true"] .rora-verse-runtime *::after {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.045);
 }
+
+/* ---------- Release 2.2.19: Aesthetic profile and tracker (owner items 1, 2, 3, 5, 6, 9, 10) ---------- */
+
+/* Item 1: since 2.2.18 the follower and following counts are buttons (they open the lists). A button doesn't stretch
+   to its grid cell, so each count sat at the left of its half; stretched, both sit centred in their halves again. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats > button {
+  justify-self: stretch;
+  width: 100%;
+}
+
+/* Item 2: the tracker header. Back and Share at opposite ends, both round with their icons centred, and a little
+   more room above and below the row. The 48px targets stay (W26). */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker > .av-phone-tracker__bar {
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  min-height: calc(var(--av-topbar-h) + var(--av-safe-top) + 14px);
+  padding: calc(var(--av-safe-top) + 7px) 14px 7px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker > .av-phone-tracker__bar > span {
+  justify-self: center;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker .av-phone-tracker__barBtn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 0;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker .av-phone-tracker__barBtn > svg {
+  display: block;
+}
+
+/* The paper airplane's weight sits up and to the right of its box; nudged so it reads centred in the circle. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker .av-phone-tracker__barBtn--send > svg {
+  translate: -1px 1px;
+}
+
+/* Item 2: pull down to refresh, the profile's spinner and spring (useProfilePullRefresh). */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__body {
+  position: relative;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__body > .av-phone-pull-indicator {
+  top: 0;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__body.is-pull-ready {
+  overscroll-behavior-y: none;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__body.is-pull-active > :not(.av-phone-pull-indicator) {
+  translate: 0 var(--profile-pull, 0px);
+  transition: translate 380ms cubic-bezier(.2, 1.2, .35, 1);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__body.is-pull-dragging > * {
+  transition: none;
+}
+
+/* Item 3: once the section island sticks it rests 5px under the header (the body's 16px top padding is where a
+   sticky child stops), with a rounder island and a rounder highlight. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__tabs {
+  top: -11px;
+  border-radius: 999px;
+  scroll-padding-inline: 6px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__tab {
+  border-radius: 999px;
+  padding: 0 13px;
+}
+
+/* Item 6: the section that opens slides in from the side it was asked from. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__panel[data-enter="next"] {
+  animation: av-trk-from-right 300ms cubic-bezier(.2, .9, .3, 1) both;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__panel[data-enter="previous"] {
+  animation: av-trk-from-left 300ms cubic-bezier(.2, .9, .3, 1) both;
+}
+
+@keyframes av-trk-from-right {
+  from { opacity: 0; transform: translate3d(28px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes av-trk-from-left {
+  from { opacity: 0; transform: translate3d(-28px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Item 5: people and creators as one unit each (picture, @username under it), the match above, in a sideways row. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-faces {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0 -16px;
+  padding: 2px 16px 6px;
+  scroll-snap-type: x proximity;
+  /* Snap to the padded start, or the first face sits flush against the card edge. */
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-faces::-webkit-scrollbar {
+  display: none;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-face {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 86px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--av-ink);
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-face__score {
+  min-height: 15px;
+  color: var(--trk-accent, var(--av-gold));
+  font-family: var(--av-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 15px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-face__unit {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 10px 6px 9px;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-face:active .av-phone-tracker-face__unit {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-face__avatar {
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--trk-accent, #d6b56a) 55%, transparent);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-face__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-face__avatar > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--av-gold);
+  font-family: var(--av-display);
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker-face__name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--av-ink);
+  font-family: var(--av-body);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Item 9: on your own profile Edit sits on the display name's row, a fixed gap after the name. The name keeps one
+   line (it shrinks to fit, then ends in an ellipsis) instead of breaking mid-word. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__nameRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__nameRow > h2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--av-name-size, 1.65rem);
+  line-height: 1.15;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 2px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__nameRow > .av-phone-profile__actions {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__nameRow > .av-phone-profile__actions button {
+  position: static;
+  padding: 0 14px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__nameRow > .av-phone-profile__actions button > svg {
+  position: static;
+  translate: none;
+}
+
+/* Item 10: the banner tag's three parts share one centre line. The script label's glyphs sit low in its line box,
+   so each text is trimmed to its cap height and baseline and the row centres those (WebKit 18.2+, Chrome 133+); older
+   engines take a measured nudge instead. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner {
+  align-items: center;
+  line-height: 1;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner > svg {
+  flex: 0 0 auto;
+  display: block;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner .av-phone-profile__vibeLabel,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner .av-phone-profile__vibeStatus {
+  display: block;
+  line-height: 1.2;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner .av-phone-profile__vibeLabel,
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner .av-phone-profile__vibeStatus {
+    text-box: trim-both cap alphabetic;
+    padding-block: 2px;
+  }
+}
+
+@supports not (text-box: trim-both cap alphabetic) {
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__vibe--banner .av-phone-profile__vibeLabel {
+    translate: 0 -0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker__panel[data-enter] {
+    animation: none;
+  }
+}
+
+/* 2.2.19 (owner item 7): tracker notifications wear their aesthetic's sticker and colour, in the inbox and in the
+   notice island (portaled to <body>, so that rule is not scoped to the runtime). */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-activity-row[data-kind="tracker"] .av-phone-activity-row__thumb {
+  border: 1.5px solid color-mix(in srgb, var(--trk-accent, #d6b56a) 60%, transparent);
+  background: color-mix(in srgb, var(--trk-accent, #d6b56a) 12%, #050407);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-activity-row__sticker {
+  width: 70%;
+  height: 70%;
+  overflow: visible;
+}
+
+.av-notice-island .av-notice-island__tracker {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid color-mix(in srgb, var(--notice-accent, #d6b56a) 65%, transparent);
+  background: color-mix(in srgb, var(--notice-accent, #d6b56a) 14%, #050407);
+}
+
+.av-notice-island .av-notice-island__tracker > svg {
+  width: 72%;
+  height: 72%;
+  overflow: visible;
+}

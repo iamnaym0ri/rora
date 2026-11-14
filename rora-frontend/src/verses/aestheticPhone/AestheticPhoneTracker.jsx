@@ -4,20 +4,21 @@ import { useAestheticTracker } from "../useAestheticTracker.js";
 import { buildTrackerDisplay, trackerSectionState } from "../aestheticTrackerDisplay.js";
 import {
   ArrowLeft,
-  Check,
   Clock,
   Compass,
   Lock,
-  RefreshCw,
-  Share2,
+  Send,
   Sparkles,
   Users,
 } from "lucide-react";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
+import useProfilePullRefresh from "../../main/mobile/useProfilePullRefresh.js";
 import { prefersReducedMotion } from "../../platform/motionPreference.js";
-import { confirmRora } from "../../platform/confirmRora.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import { clampPercent, prettyLabel, safeUrl } from "./aestheticPhoneUtils.js";
+import TrackerCoreCard from "./TrackerCoreCard.jsx";
+import { useTrackerSectionSwipe } from "./useTrackerSectionSwipe.js";
+import { tasteChipKey } from "../aestheticTrackerDisplay.js";
 
 function clamp01(value) {
   const n = Number(value);
@@ -187,11 +188,17 @@ export default function AestheticPhoneTracker({ onClose }) {
   const verseId = runtime.verseId ?? null;
   const trackerSubAccId = runtime.subaccountId || userSubAccount?.id || null;
   const { tracker, loading, refreshing, error, load } = useAestheticTracker({ verseType, verseId, seed: true });
-  const refresh = useCallback(async () => {
-    const result = await load({ force: true, post: true });
-    if (result?.fresh) confirmRora("Tracker refreshed");
-  }, [load]);
+  // Release 2.2.19 (owner item 2): pull down to refresh, as on the Aesthetic profile, instead of a refresh button.
+  // The spinner says it; a refresh that fails keeps the saved tracker and says so in place.
+  const bodyRef = useRef(null);
+  const refresh = useCallback(() => load({ force: true, post: true }), [load]);
+  const pullState = useProfilePullRefresh(bodyRef, {
+    enabled: Boolean(tracker), refresh, scope: `${verseType}:${verseId ?? ""}`,
+    canStart: !loading && !refreshing,
+  });
+  const pullSpinning = pullState === "refreshing";
   const [activeTab, setActiveTab] = useState("aesthetic");
+  const [tabEnter, setTabEnter] = useState(null);
   const [selectedCore, setSelectedCore] = useState(null);
   const [selectedLately, setSelectedLately] = useState(null);
   // Owner-only entry point — this screen always renders the viewer's own
@@ -279,21 +286,39 @@ export default function AestheticPhoneTracker({ onClose }) {
           alignment: relationship?.alignment || 0,
         });
 
-    const chips = [
-      coreIdentity?.primaryAestheticId,
+    // 2.2.19: one chip per aesthetic. An id and its label ("softgirl", "Soft Girl") are the same aesthetic, so they
+    // collapse to one chip that reads as the label (they showed as two on the A16).
+    const chipByKey = new Map();
+    [
       coreIdentity?.label,
-      latelyIdentity?.primaryAestheticId,
+      coreIdentity?.primaryAestheticId,
       latelyIdentity?.label,
+      latelyIdentity?.primaryAestheticId,
       ...(Array.isArray(coreIdentity?.topAesthetics) ? coreIdentity.topAesthetics : []),
-    ].map((entry) => (
-      typeof entry === "string"
-        ? prettyLabel(entry, "")
-        : prettyLabel(entry?.label || entry?.id || entry?.aestheticId || "", "")
-    )).filter(Boolean);
+    ].forEach((entry) => {
+      const raw = typeof entry === "string" ? entry : (entry?.label || entry?.id || entry?.aestheticId || "");
+      const chip = tasteChipKey(raw);
+      if (chip && !chipByKey.has(chip.key)) chipByKey.set(chip.key, chip.label);
+    });
+    const chips = [...chipByKey.values()];
 
-    const latelyPosts = (Array.isArray(latelyBlock?.recentPosts) && latelyBlock.recentPosts.length
-      ? latelyBlock.recentPosts
-      : (recs?.lately?.posts || [])).slice(0, 6);
+    // 2.2.19 (owner item 4): "Lately: Scene Queen" over posts of other aesthetics read as a misreading. Posts of the
+    // lately aesthetic come first, and when there are enough of them only they show (the server now chooses them
+    // this way too); otherwise the nearest posts fill in after them.
+    const latelyKey = tasteChipKey(latelyIdentity?.primaryAestheticId || latelyIdentity?.label || "")?.key || "";
+    const latelyPool = [
+      ...(Array.isArray(latelyBlock?.recentPosts) ? latelyBlock.recentPosts : []),
+      ...(Array.isArray(recs?.lately?.posts) ? recs.lately.posts : []),
+    ].filter((post, index, all) => {
+      const id = post?.id ?? post?.postId;
+      return id == null || all.findIndex((other) => (other?.id ?? other?.postId) === id) === index;
+    });
+    const matchesLately = (post) => Boolean(latelyKey)
+      && tasteChipKey(post?.topAestheticId || post?.topAestheticLabel || "")?.key === latelyKey;
+    const latelyMatching = latelyPool.filter(matchesLately);
+    const latelyPosts = (latelyMatching.length >= 3
+      ? latelyMatching
+      : [...latelyMatching, ...latelyPool.filter((post) => !matchesLately(post))]).slice(0, 6);
 
     return {
       display,
@@ -311,7 +336,7 @@ export default function AestheticPhoneTracker({ onClose }) {
       latelyInsight: latelyBlock?.insight || "Interact with a few more posts to sharpen your current pulse.",
       coreInsight: (Array.isArray(coreBlock?.insightCards) ? coreBlock.insightCards : [])[0] || null,
       representativeImages: (Array.isArray(coreBlock?.representativeImages) ? coreBlock.representativeImages : []).slice(0, 3),
-      chips: Array.from(new Set(chips)).slice(0, 10),
+      chips: chips.slice(0, 10),
       latelyPosts,
       coreTimeline: (evolution?.coreTimeline || snapshot?.timelines?.core || []).slice(-10),
       latelyTimeline: (evolution?.latelyTimeline || snapshot?.timelines?.lately || []).slice(-10),
@@ -342,8 +367,15 @@ export default function AestheticPhoneTracker({ onClose }) {
 
   // Release 2.2.18 (owner item 2): the tab row scrolls sideways when it doesn't fit, so a chosen tab is brought into
   // view inside the island.
-  const selectTrackerTab = useCallback((id, { focus = false } = {}) => {
-    setActiveTab(id);
+  const selectTrackerTab = useCallback((id, { focus = false, enter = null } = {}) => {
+    setActiveTab((current) => {
+      if (current !== id) {
+        // The new section slides in from the side it was asked from (2.2.19 item 6); a tap picks by position.
+        const from = TABS.findIndex((tab) => tab.id === current), to = TABS.findIndex((tab) => tab.id === id);
+        setTabEnter(enter || (to > from ? "next" : "previous"));
+      }
+      return id;
+    });
     window.requestAnimationFrame(() => {
       const button = document.querySelector(`[data-tracker-tab="${id}"]`);
       button?.scrollIntoView?.({ inline: "nearest", block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
@@ -351,11 +383,21 @@ export default function AestheticPhoneTracker({ onClose }) {
     });
   }, []);
 
-  const moveTrackerTab = useCallback((direction) => {
+  const moveTrackerTab = useCallback((direction, { wrap = true, focus = true } = {}) => {
     const currentIndex = Math.max(0, TABS.findIndex((tab) => tab.id === activeTab));
-    const next = TABS[(currentIndex + direction + TABS.length) % TABS.length];
-    selectTrackerTab(next.id, { focus: true });
+    const target = currentIndex + direction;
+    if (!wrap && (target < 0 || target >= TABS.length)) return false;
+    const next = TABS[(target + TABS.length) % TABS.length];
+    selectTrackerTab(next.id, { focus, enter: direction > 0 ? "next" : "previous" });
+    return true;
   }, [activeTab, selectTrackerTab]);
+
+  // Release 2.2.19 (owner item 6): a sideways swipe anywhere on the page moves to the next or previous section. The
+  // first and last sections don't wrap; rows that scroll sideways and the back-swipe edge keep their own gesture.
+  useTrackerSectionSwipe(bodyRef, {
+    enabled: Boolean(tracker),
+    onSwipe: (direction) => moveTrackerTab(direction, { wrap: false, focus: false }),
+  });
 
   const selectedCorePoint = useMemo(() => {
     const list = model.coreTimeline;
@@ -379,19 +421,22 @@ export default function AestheticPhoneTracker({ onClose }) {
       data-tracker-state={model.display.state}
       style={{ "--trk-accent": model.display.accent }}
     >
-      <header className="av-phone-fullroute__bar">
-        <button type="button" className="av-phone-fullroute__icon" onClick={onClose} aria-label="Back to profile">
+      {/* Release 2.2.19 (owner item 2): Back and Share at opposite ends, both round; the page refreshes by pulling
+          down, so the refresh button is gone. Share is the paper airplane (sending your aesthetic to someone). */}
+      <header className="av-phone-fullroute__bar av-phone-tracker__bar">
+        <button type="button" className="av-phone-fullroute__icon av-phone-tracker__barBtn" onClick={onClose} aria-label="Back to profile">
           <ArrowLeft size={20} />
         </button>
-        <span>Tracker</span>
-        <div className="av-phone-fullroute__actions">
-          <button type="button" className="av-phone-fullroute__icon" onClick={share} disabled={!trackerSubAccId} aria-label="Share tracker">
-            <Share2 size={19} />
-          </button>
-          <button type="button" className="av-phone-fullroute__icon av-phone-fullroute__icon--gold" onClick={refresh} disabled={refreshing} aria-label="Refresh tracker">
-            <RefreshCw size={19} className={refreshing ? "is-spinning" : ""} />
-          </button>
-        </div>
+        <span>Aesthetic Tracker</span>
+        <button
+          type="button"
+          className="av-phone-fullroute__icon av-phone-tracker__barBtn av-phone-tracker__barBtn--send"
+          onClick={share}
+          disabled={!trackerSubAccId}
+          aria-label="Share your aesthetic"
+        >
+          <Send size={19} />
+        </button>
       </header>
 
       {loading && !tracker ? (
@@ -409,8 +454,17 @@ export default function AestheticPhoneTracker({ onClose }) {
       ) : null}
 
       {tracker ? (
-        <div className="av-phone-tracker__body" aria-busy={refreshing ? "true" : "false"}>
-          {refreshing ? (
+        <div ref={bodyRef} className="av-phone-tracker__body" aria-busy={refreshing ? "true" : "false"}>
+          {/* Rora Main's pull spinner, as on the Aesthetic profile (verse-aesthetic-phone.css .av-phone-pull-indicator). */}
+          <div
+            className={`av-phone-pull-indicator${pullSpinning ? " is-refreshing" : ""}`}
+            role="status"
+            aria-label={pullSpinning ? "Refreshing your tracker" : undefined}
+            data-role="tracker-pull-indicator"
+          >
+            <span />
+          </div>
+          {refreshing && !pullSpinning ? (
             <div className="av-phone-tracker__refreshing" role="status">
               <span className="av-phone-tracker__refreshLine" aria-hidden="true"><i /></span>
               <span className="av-phone-tracker__srOnly">Refreshing your tracker</span>
@@ -424,7 +478,7 @@ export default function AestheticPhoneTracker({ onClose }) {
             </div>
           ) : null}
 
-          <TrackerHero display={model.display} />
+          <TrackerCoreCard display={model.display} />
 
           <nav
             className="av-phone-tracker__tabs"
@@ -469,6 +523,7 @@ export default function AestheticPhoneTracker({ onClose }) {
             id="av-phone-tracker-panel"
             key={activeTab}
             className="av-phone-tracker__panel"
+            data-enter={tabEnter || undefined}
             role="tabpanel"
             tabIndex={0}
             aria-label={`${activeSection.label} section`}
@@ -534,62 +589,6 @@ export default function AestheticPhoneTracker({ onClose }) {
               </div>
             ) : null}
           </div>
-        </div>
-      ) : null}
-    </section>
-  );
-}
-
-// The hero: a living mark in the aesthetic's colour, the honest state, and —
-// while the core forms — how close it is and what still holds it back.
-function TrackerHero({ display }) {
-  const readiness = display.readiness;
-  const forming = display.state === "forming" || display.state === "empty";
-  const gates = [
-    { key: "interactions", label: "Activity", value: `${Math.min(readiness.have.interactions, readiness.need.interactions)}/${readiness.need.interactions}`, hint: "likes, saves, views" },
-    { key: "tasteKeys", label: "Range", value: `${Math.min(readiness.have.tasteKeys, readiness.need.tasteKeys)}/${readiness.need.tasteKeys}`, hint: "styles explored" },
-    { key: "confidence", label: "Clarity", value: `${Math.round(readiness.ratios.confidence * 100)}%`, hint: "how clear your lead is" },
-  ];
-  return (
-    <section
-      className="av-phone-tracker__hero"
-      data-role="tracker-status-hero"
-      data-state={display.state}
-      data-evolution={display.evolution}
-    >
-      <div className="av-phone-tracker__heroTop">
-        <span className="av-phone-tracker__mark" aria-hidden="true">
-          <i className="av-phone-tracker__markRing" />
-          <i className="av-phone-tracker__markRing av-phone-tracker__markRing--late" />
-          <Sparkles size={18} />
-        </span>
-        <p className="av-phone-tracker__eyebrow">{display.eyebrow}</p>
-      </div>
-      <h2 key={display.headline} className="av-phone-tracker__headline">{display.headline}</h2>
-      {display.subline ? <p className="av-phone-tracker__subline">{display.subline}</p> : null}
-      {forming ? (
-        <div className="av-phone-tracker__readiness" data-role="tracker-readiness">
-          <div className="av-phone-tracker__readinessTop">
-            <span>Core forming</span>
-            <b><CountUp value={readiness.fraction * 100} /></b>
-          </div>
-          <Fill fraction={readiness.fraction} className="is-hero" />
-          <ul className="av-phone-tracker__gates">
-            {gates.map((gate) => {
-              const met = readiness.ratios[gate.key] >= 1;
-              return (
-                <li key={gate.key} data-met={met ? "true" : "false"} data-blocker={readiness.blocker === gate.key ? "true" : "false"}>
-                  <span className="av-phone-tracker__gateMark" aria-hidden="true">{met ? <Check size={11} /> : null}</span>
-                  <span className="av-phone-tracker__gateCopy">
-                    <b>{gate.label}</b>
-                    <em>{gate.hint}</em>
-                  </span>
-                  <span className="av-phone-tracker__gateValue">{gate.value}</span>
-                  <Fill fraction={readiness.ratios[gate.key]} />
-                </li>
-              );
-            })}
-          </ul>
         </div>
       ) : null}
     </section>
@@ -734,36 +733,49 @@ function TimelineLane({ title, lane, points, selected, onSelect, emptyHint }) {
   );
 }
 
+// Release 2.2.19 (owner item 5): a person or creator is one unit, their picture with their @username under it, and
+// how close they are sits above it. The units run in a row that scrolls sideways (the page swipe leaves it alone).
+function PersonFace({ user, lane, onOpen }) {
+  const pfp = safeUrl(user?.pfp || user?.profiledata?.pfp || "");
+  const username = String(user?.username || "").trim();
+  const name = String(user?.displayName || username || "User");
+  const score = user?.similarity != null ? pct(user.similarity) : null;
+  return (
+    <button
+      type="button"
+      className="av-phone-tracker-face"
+      onClick={() => onOpen?.(user?.subAccId)}
+      disabled={!user?.subAccId}
+      aria-label={`${name}${username ? `, @${username}` : ""}${score ? `, ${score} match` : ""}. ${describeUserReason(user, lane)}`}
+    >
+      <span className="av-phone-tracker-face__score" aria-hidden="true">{score || " "}</span>
+      <span className="av-phone-tracker-face__unit" aria-hidden="true">
+        <span className="av-phone-tracker-face__avatar">
+          {pfp ? <img src={pfp} alt="" loading="lazy" draggable={false} /> : <span>{name.charAt(0)}</span>}
+        </span>
+        <span className="av-phone-tracker-face__name">{username ? `@${username}` : name}</span>
+      </span>
+    </button>
+  );
+}
+
+function FaceRow({ users, lane, onOpen }) {
+  return (
+    <div className="av-phone-tracker-faces" data-hscroll="true">
+      {users.map((user, index) => (
+        <PersonFace key={`face-${lane}-${user?.subAccId ?? index}`} user={user} lane={lane} onOpen={onOpen} />
+      ))}
+    </div>
+  );
+}
+
 function PeopleGroup({ title, lane, people, emptyText, onOpen }) {
   const safe = Array.isArray(people) ? people : [];
   return (
     <section className="av-phone-tracker-card" data-role={`tracker-people-${lane}`}>
       <h3>{title}</h3>
       {safe.length ? (
-        <div className="av-phone-tracker-people">
-          {safe.map((user) => {
-            const pfp = safeUrl(user?.pfp || user?.profiledata?.pfp || "");
-            return (
-              <button
-                key={`person-${lane}-${user?.subAccId}`}
-                type="button"
-                className="av-phone-tracker-person"
-                onClick={() => onOpen?.(user?.subAccId)}
-                disabled={!user?.subAccId}
-              >
-                <span className="av-phone-tracker-person__avatar">
-                  {pfp ? <img src={pfp} alt="" loading="lazy" /> : <span>{String(user?.displayName || "U").charAt(0)}</span>}
-                </span>
-                <span className="av-phone-tracker-person__body">
-                  <strong>{user?.displayName || "User"}</strong>
-                  <small>@{user?.username || "user"}</small>
-                  <em>{describeUserReason(user, lane)}</em>
-                </span>
-                {user?.similarity != null ? <span className="av-phone-tracker-person__score">{pct(user.similarity)}</span> : null}
-              </button>
-            );
-          })}
-        </div>
+        <FaceRow users={safe} lane={lane} onOpen={onOpen} />
       ) : (
         <p className="av-phone-tracker-card__empty">{emptyText}</p>
       )}
@@ -820,30 +832,7 @@ function RecLane({ title, lane, boards, posts, creators, onOpenPost, onOpenBoard
           {safeCreators.length ? (
             <div className="av-phone-tracker-rec">
               <span className="av-phone-tracker-rec__label">Creators</span>
-              <div className="av-phone-tracker-people">
-                {safeCreators.map((user) => {
-                  const pfp = safeUrl(user?.pfp || user?.profiledata?.pfp || "");
-                  return (
-                    <button
-                      key={`creator-${lane}-${user?.subAccId}`}
-                      type="button"
-                      className="av-phone-tracker-person"
-                      onClick={() => onOpenCreator?.(user?.subAccId)}
-                      disabled={!user?.subAccId}
-                    >
-                      <span className="av-phone-tracker-person__avatar">
-                        {pfp ? <img src={pfp} alt="" loading="lazy" /> : <span>{String(user?.displayName || "U").charAt(0)}</span>}
-                      </span>
-                      <span className="av-phone-tracker-person__body">
-                        <strong>{user?.displayName || "User"}</strong>
-                        <small>@{user?.username || "user"}</small>
-                        <em>{describeUserReason(user, lane)}</em>
-                      </span>
-                      {user?.similarity != null ? <span className="av-phone-tracker-person__score">{pct(user.similarity)}</span> : null}
-                    </button>
-                  );
-                })}
-              </div>
+              <FaceRow users={safeCreators} lane={lane} onOpen={onOpenCreator} />
             </div>
           ) : null}
         </>

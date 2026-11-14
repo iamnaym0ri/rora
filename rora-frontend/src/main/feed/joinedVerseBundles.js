@@ -60,6 +60,38 @@ export function joinedVerseBundleKey(packet = {}) {
   return `${verseScope}|${presentation.contentKind}`;
 }
 
+function feedSeed(value) {
+  const seed = Number(value);
+  return Number.isSafeInteger(seed) && seed >= 1 && seed <= 2 ** 31 - 1 ? seed : null;
+}
+
+// A small seeded generator (mulberry32): the same seed always gives the same numbers.
+function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Release 2.2.19 (owner item 11): with a seed (a pull to refresh), the Verse/content groups are shuffled by it.
+// Sorted by key first, so the order depends only on the seed and which groups there are: a re-read with the same
+// seed gives the same order. Groups first seen after the first page (`seedWindow` packets) keep their place after
+// it, so loading more never moves a bundle already on screen.
+function seededGroupOrder(groups, seed, seedWindow) {
+  const firstPage = groups.filter((group) => group.firstIndex < seedWindow).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const later = groups.filter((group) => group.firstIndex >= seedWindow).sort((a, b) => a.firstIndex - b.firstIndex);
+  const random = seededRandom(seed);
+  for (let index = firstPage.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(random() * (index + 1));
+    [firstPage[index], firstPage[swap]] = [firstPage[swap], firstPage[index]];
+  }
+  return [...firstPage, ...later];
+}
+
 function bundleRecord(group, packets, index, remainder) {
   const first = packets[0] || group.packets[0];
   return {
@@ -74,7 +106,8 @@ function bundleRecord(group, packets, index, remainder) {
 }
 
 /**
- * Build deterministic Verse/content bundles while preserving server recency.
+ * Build deterministic Verse/content bundles. Without a seed (a cold open) the default Verse leads and the rest
+ * follow by their newest post; with one (a pull to refresh) the groups follow the seed's shuffle instead.
  *
  * Each Verse/content group first contributes at most four items. When several
  * groups still have content they continue round-robin in four-item bundles. As
@@ -87,18 +120,22 @@ export function buildJoinedVerseBundles(packets = [], options = {}) {
   const chunkSize = Math.max(3, Math.min(4, Number(options.chunkSize) || DEFAULT_CHUNK_SIZE));
   const preferredVerseId = numberId(options.preferredVerseId);
   const preferredVerseKey = text(options.preferredVerseKey).toLowerCase();
+  const seed = feedSeed(options.seed);
+  const seedWindow = Number(options.seedWindow) > 0 ? Number(options.seedWindow) : Infinity;
   const groupsByKey = new Map();
 
+  let packetIndex = 0;
   for (const packet of Array.isArray(packets) ? packets : []) {
     if (!packet || typeof packet !== "object") continue;
     const key = joinedVerseBundleKey(packet);
     if (!groupsByKey.has(key)) {
-      groupsByKey.set(key, { key, packets: [], cursor: 0, bundleIndex: 0 });
+      groupsByKey.set(key, { key, packets: [], cursor: 0, bundleIndex: 0, firstIndex: packetIndex });
     }
     groupsByKey.get(key).packets.push(packet);
+    packetIndex += 1;
   }
 
-  const groups = [...groupsByKey.values()].sort((left, right) => {
+  const groups = seed != null ? seededGroupOrder([...groupsByKey.values()], seed, seedWindow) : [...groupsByKey.values()].sort((left, right) => {
     const leftIdentity = getPacketVerseIdentity(left.packets[0]);
     const rightIdentity = getPacketVerseIdentity(right.packets[0]);
     const leftPreferred = preferredVerseId != null

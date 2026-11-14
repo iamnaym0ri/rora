@@ -1,5 +1,5 @@
 import InfoLink from "../../pages/legal/InfoLink.jsx";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ExternalLink, LogOut, RefreshCcw } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
@@ -18,6 +18,7 @@ import SettingsSelect from "./components/SettingsSelect.jsx";
 import SettingsParentLink from "./components/SettingsParentLink.jsx";
 import SettingsSupportSection from "./components/SettingsSupportSection.jsx";
 import SettingsSessionSection from "./components/SettingsSessionSection.jsx";
+import SettingsBlockedUsers from "./components/SettingsBlockedUsers.jsx";
 import SettingsDangerZone from "./components/SettingsDangerZone.jsx";
 import SettingsTextInput from "./components/SettingsTextInput.jsx";
 import SettingsToggle from "./components/SettingsToggle.jsx";
@@ -57,6 +58,12 @@ import "../main.css";
 const CONNECTED_ACCOUNTS_SECTION = {
   key: "connectedAccounts",
   label: "Connected Accounts",
+};
+
+// Release 2.2.19 (owner item 19): the platform-wide block list moved here from Verse Settings, beside Privacy.
+const BLOCKED_USERS_SECTION = {
+  key: "blockedUsers",
+  label: "Blocked Users",
 };
 
 const BACKER_BADGE_SECTION = {
@@ -137,7 +144,10 @@ export default function SettingsPage() {
 
   const railSections = useMemo(
     () => [
-      ...renderableSections.map((section) => ({ key: section.key, label: section.label })),
+      ...renderableSections.flatMap((section) => [
+        { key: section.key, label: section.label },
+        ...(section.key === "privacy" ? [BLOCKED_USERS_SECTION] : []),
+      ]),
       BACKER_BADGE_SECTION,
       ...(user?.isBacker ? [BACKER_PRIVILEGES_SECTION] : []),
       { key: "parentLink", label: "Parent links" },
@@ -957,9 +967,10 @@ export default function SettingsPage() {
           <SettingsErrorBanner errors={errors} />
           <SettingsPolicyNotice meta={meta} hasDirty={hasDirty} saving={saving} onReload={reload} />
 
-          {renderableSections.filter((section) => shouldRenderSection(section.key)).map((section) => (
+          {renderableSections.map((section) => (
+            <Fragment key={section.key}>
+            {shouldRenderSection(section.key) ? (
             <SettingsSectionCard
-              key={section.key}
               id={`settings-${section.key}`}
               sectionKey={section.key}
               title={section.label}
@@ -1008,6 +1019,15 @@ export default function SettingsPage() {
                 </SettingsRow>
               ) : null}
             </SettingsSectionCard>
+            ) : null}
+            {section.key === "privacy" && shouldRenderSection(BLOCKED_USERS_SECTION.key) ? (
+              <SettingsBlockedUsers
+                sectionKey={BLOCKED_USERS_SECTION.key}
+                title={BLOCKED_USERS_SECTION.label}
+                innerRef={(node) => registerSectionRef(BLOCKED_USERS_SECTION.key, node)}
+              />
+            ) : null}
+            </Fragment>
           ))}
 
           {shouldRenderSection(BACKER_BADGE_SECTION.key) ? (

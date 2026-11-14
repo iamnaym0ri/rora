@@ -50,6 +50,8 @@ import { rememberVerseLeft, verseEntryIndex } from "./platform/verseHistory.js";
 // untouched and continue to take precedence at their own viewports.
 import AestheticPhoneShell from "./verses/aestheticPhone/AestheticPhoneShell.jsx";
 import { useTrackerChangeIndicator } from "./verses/aestheticTrackerSignal.js";
+import { sharedTrackerSnapshot } from "./verses/aestheticTrackerShared.js";
+import { TRACKER_SHARE_MESSAGE, trackerCardSnapshot } from "./verses/aestheticTrackerDisplay.js";
 // Variant Layer Gate K (§16) — owner-only end-to-end config invalidation. The
 // hook subscribes ONLY when the current viewer OWNS this verse and the frontend
 // flag is set; the server capability endpoint gates the rest (canonical + realtime
@@ -1406,7 +1408,10 @@ export default function VerseNav() {
 
     const verseType = normalizeVerseAvailabilityKey(payload?.verseType || subAccnt?.versetype || canonicalVerseType || canonicalWriteVerseType || verseName);
     const acc = subAccnt?.acc_settings || {};
-    const snapshot = acc.aesthetic_tracker || acc.aestheticTracker || null;
+    // 2.2.19 (owner item 8): the snapshot the tracker screen shows (the shared store, newest revision first); the
+    // persona row's copy only when the store has none.
+    const snapshot = sharedTrackerSnapshot({ subaccountId: subAccId, verseType })
+      || acc.aesthetic_tracker || acc.aestheticTracker || null;
     const coreIdentity = snapshot?.layers?.core?.identity || snapshot?.identity || null;
     const coreLabel = String(
       coreIdentity?.label || coreIdentity?.primaryAestheticLabel || coreIdentity?.primaryAestheticId || ""
@@ -1430,6 +1435,8 @@ export default function VerseNav() {
       // Foundation hint so the share sheet (and the separate UI pass) can
       // render the tracker headline/chips without re-reading the snapshot.
       trackerPreview: {
+        // 2.2.19 (owner item 7): the core card the share sheet previews, exactly as the tracker draws it.
+        card: trackerCardSnapshot(snapshot),
         coreLabel: coreLabel || null,
         status: snapshot?.layers?.core?.signals?.evolutionStatus || snapshot?.status || "forming",
         accent: snapshot?.theme?.accent || null,
@@ -1439,7 +1446,8 @@ export default function VerseNav() {
       internalShare: {
         contentId: subAccId,
         contentType: "tracker",
-        contentPreview: headline.slice(0, 100) || null,
+        // 2.2.19 (owner item 7): what the DM list, the message island and notifications say for a shared aesthetic.
+        contentPreview: TRACKER_SHARE_MESSAGE,
         navTarget: {
           verseType,
           trackerSubAccId: subAccId,

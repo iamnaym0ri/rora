@@ -46,21 +46,6 @@ function deepClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function normalizeVerseKey(value) {
-  const key = String(value || "").trim().toLowerCase();
-  return key === "aesthetic" ? "aesthetics" : key;
-}
-
-function titleCaseVerse(value) {
-  const key = normalizeVerseKey(value);
-  if (!key) return "Verse";
-  return key
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
-    .join(" ");
-}
-
 export function buildVerseSystemDefaults() {
   return {
     data: {
@@ -110,19 +95,6 @@ export function normalizeVerseSystem(raw) {
 // (`verseArch/contracts/verseSettingsDeclaration.js`), which the server
 // declares and the runtime actually reads.
 
-export function normalizeJoinedVerses(rows, metadataMap = new Map()) {
-  const map = new Map();
-  for (const row of Array.isArray(rows) ? rows : []) {
-    const key = normalizeVerseKey(
-      row?.verseKey
-      || row?.verseType
-      || row?.versetype
-      || row?.verse_key
-    );
-    if (!key || map.has(key)) continue;
-
-    const label = String(row?.title || row?.displayName || metadataMap.get(key) || "").trim() || titleCaseVerse(key);
-    map.set(key, { verseKey: key, label });
-  }
-  return [...map.values()].sort((left, right) => left.label.localeCompare(right.label));
-}
+// REMOVED 2026-11-14 (release 2.2.19, owner item 19) — normalizeJoinedVerses. It shaped the settings-root
+// `joinedVerses` list and its joined-list/joined/hub fallback, which the page never read; Join Manager has its own
+// list (hooks/useJoinedVerseList.js).

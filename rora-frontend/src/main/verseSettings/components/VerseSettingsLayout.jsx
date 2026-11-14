@@ -1,6 +1,6 @@
-export default function VerseSettingsLayout({ header, rail, status, children, footer, contentScrollerRef = null, rootClassName = "" }) {
+export default function VerseSettingsLayout({ header, rail, status, children, footer, contentScrollerRef = null, rootRef = null, rootClassName = "" }) {
   return (
-    <div className={`main-verse-root-shell${rootClassName ? ` ${rootClassName}` : ""}`}>
+    <div ref={rootRef} className={`main-verse-root-shell${rootClassName ? ` ${rootClassName}` : ""}`}>
       <header className="main-verse-root-top">{header}</header>
       <div className="main-verse-root-body">
         <aside className="main-verse-root-rail-wrap">{rail}</aside>

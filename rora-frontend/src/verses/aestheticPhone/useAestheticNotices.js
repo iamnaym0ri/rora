@@ -4,6 +4,7 @@ import { subscribeToInbox, subscribeToMessageSignals } from "../../main/lib/rora
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import { noticeHaptic } from "../../platform/haptics.js";
 import { activityCopy } from "./aestheticPhoneUtils.js";
+import { isTrackerActivity, trackerActivityCopy } from "../aestheticTrackerDisplay.js";
 import {
   activityNoticeView,
   dmUnreadSummary,
@@ -61,7 +62,8 @@ export default function useAestheticNotices({ verseType, verseId, activeThreadId
           if (!current() || contextRef.current.viewingActivity) return;
           const item = (Array.isArray(answer?.data?.items) ? answer.data.items : []).find((row) => !isDmActivity(row));
           if (!item) return;
-          setNotice(activityNoticeView(item, activityCopy(item)));
+          // 2.2.19: a tracker update reads as the tracker words it (and in its aesthetic's colour), as in the inbox.
+          setNotice(activityNoticeView(item, isTrackerActivity(item) ? trackerActivityCopy(item) : activityCopy(item)));
           noticeHaptic();
         } catch {
           /* the bell still went up; the island just doesn't show this one */

@@ -12,6 +12,7 @@ import useProfileActivityRealtime from "./hooks/useProfileActivityRealtime.js";
 import { realtimeStatus } from "../lib/roraRealtimeAdapter.js";
 import { SELF_VERSE_TEMPLATE_KEY } from "../utils/verseInstanceRef.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
+import { applyActivityRead, keepSharedConnectors } from "./lib/activityOverrides.js";
 
 const EMPTY_ACTIVITY = Object.freeze({});
 
@@ -108,9 +109,10 @@ export default function ProfileActivityBar({
   const profileReadRef = useRef(0);
   const realtimeStatusRef = useRef("");
 
-  useEffect(() => {
-    setActivityOverrides({});
-  }, [baseActivity]);
+  // Whose shared connections have been read since this profile opened, and whether that read failed: until the
+  // first answer another person's card waits rather than saying they keep their connections private, and a failed
+  // read says so in place, with Retry.
+  const [sharedRead, setSharedRead] = useState(null);
 
   useEffect(() => () => {
     if (verseRefreshTimerRef.current) {
@@ -147,25 +149,26 @@ export default function ProfileActivityBar({
     try {
       const res = await axios.get(`/rora/main/profile/${profileUserId}/activity`);
       if (sequence !== profileReadRef.current) return;
-      const freshVerse = res?.data?.activity?.verseActivity;
-      const freshFriends = res?.data?.activity?.friendsActivity;
-      setActivityOverrides((prev) => {
-        const next = { ...(prev || {}) };
-        if (freshVerse && typeof freshVerse === "object" && !Array.isArray(freshVerse)) {
-          next.verseActivity = freshVerse;
-        }
-        if (!isSelf) {
-          for (const key of ['connectorActivity', 'linkedConnectors']) if (res?.data?.activity?.[key]) next[key] = res.data.activity[key];
-        }
-        if (freshFriends && typeof freshFriends === "object" && !Array.isArray(freshFriends)) {
-          next.friendsActivity = freshFriends;
-        }
-        return next;
-      });
+      setActivityOverrides((prev) => applyActivityRead(prev, res?.data?.activity, { isSelf }));
+      setSharedRead({ userId: profileUserId, failed: false });
     } catch {
       // Keep current activity snapshot on failure.
+      if (sequence === profileReadRef.current) setSharedRead({ userId: profileUserId, failed: true });
     }
   }, [profileUserId, isSelf]);
+
+  // Release 2.2.19 (owner item 16): a reload of another person's profile (pull to refresh) reads what they share
+  // again at once, not at the next sweep (which a reload within five seconds of the last one skipped), and keeps the
+  // last answer on screen until then.
+  const seenBaseRef = useRef({ base: baseActivity, userId: profileUserId });
+  useEffect(() => {
+    const seen = seenBaseRef.current;
+    seenBaseRef.current = { base: baseActivity, userId: profileUserId };
+    if (seen.base === baseActivity) return;
+    const sameProfile = seen.userId === profileUserId;
+    setActivityOverrides((prev) => (sameProfile ? keepSharedConnectors(prev, { isSelf }) : {}));
+    if (sameProfile && !isSelf) void refreshProfileActivity();
+  }, [baseActivity, isSelf, profileUserId, refreshProfileActivity]);
 
   useEffect(() => () => { profileReadRef.current++; }, [profileUserId]);
   const sweep = useCallback(async ({ reason = 'realtime' } = {}) => {
@@ -270,8 +273,8 @@ export default function ProfileActivityBar({
     <ConnectorActivityCard
       isSelf={isSelf}
       rows={connector.rows}
-      loading={connector.loading}
-      error={connector.error}
+      loading={isSelf ? connector.loading : sharedRead?.userId !== profileUserId}
+      error={isSelf ? connector.error : (sharedRead?.userId === profileUserId && sharedRead.failed ? "Could not load connections." : "")}
       systemUpdating={connector.systemUpdating}
       isSpotifyLinked={connector.isSpotifyLinked}
       spotifyConnector={connector.spotifyConnector}
@@ -282,7 +285,7 @@ export default function ProfileActivityBar({
       onConnectSpotify={connector.connectSpotify}
       onDisconnectSpotify={connector.disconnectSpotify}
       onDisconnectDiscord={connector.disconnectDiscord}
-      onRefresh={connector.refresh}
+      onRefresh={isSelf ? connector.refresh : refreshProfileActivity}
     />
   );
 

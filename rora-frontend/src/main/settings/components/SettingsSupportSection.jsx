@@ -2,7 +2,8 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 import MainSurfaceModal from "../../components/MainSurfaceModal.jsx";
-import { captureClientContext } from "../../support/supportConfig.js";
+import { captureClientContext, SUPPORT_LIMITS } from "../../support/supportConfig.js";
+import { feedbackSendError, sendFeedback } from "../../support/feedbackCelebration.js";
 import SettingsRow from "./SettingsRow.jsx";
 import SettingsSectionCard from "./SettingsSectionCard.jsx";
 
@@ -27,16 +28,17 @@ const FEEDBACK_CATEGORY_OPTIONS = [
   { value: "other", label: "Other" },
 ];
 
+// Release 2.2.19 (owner item 20): no category is chosen for the person; they pick one (the guided forms ask too).
 const EMPTY_BUG_FORM = {
   title: "",
   description: "",
-  category: "feature_broken",
+  category: "",
   stepsToReproduce: "",
   affectedArea: "",
 };
 
 const EMPTY_FEEDBACK_FORM = {
-  category: "feature_request",
+  category: "",
   subject: "",
   body: "",
 };
@@ -75,8 +77,8 @@ export default function SettingsSupportSection({ innerRef }) {
       setBugForm(EMPTY_BUG_FORM);
       setShowSteps(false);
       setModal("");
-    } catch {
-      toast.error("Something went wrong. Please try again.");
+    } catch (error) {
+      toast.error(feedbackSendError(error));
     } finally {
       setSubmitting(false);
     }
@@ -84,20 +86,22 @@ export default function SettingsSupportSection({ innerRef }) {
 
   async function submitFeedback(event) {
     event.preventDefault();
+    const sendButton = event.currentTarget?.querySelector?.('button[type="submit"]');
     setSubmitting(true);
     try {
-      await axios.post("/rora/main/moderation/feedback", {
+      const celebrated = await sendFeedback(() => axios.post("/rora/main/moderation/feedback", {
         category: feedbackForm.category,
         subject: feedbackForm.subject.trim(),
         body: feedbackForm.body.trim(),
         origin_architecture: "main",
-      }, { withCredentials: true });
+      }, { withCredentials: true }), sendButton);
 
-      toast.success("Thanks for the feedback.");
+      // Release 2.2.19 (owner item 20): confetti instead of the toast; Reduce Motion keeps the toast.
+      if (!celebrated) toast.success("Thanks for the feedback.");
       setFeedbackForm(EMPTY_FEEDBACK_FORM);
       setModal("");
-    } catch {
-      toast.error("Something went wrong. Please try again.");
+    } catch (error) {
+      toast.error(feedbackSendError(error));
     } finally {
       setSubmitting(false);
     }
@@ -152,6 +156,7 @@ export default function SettingsSupportSection({ innerRef }) {
               type="text"
               value={bugForm.title}
               onChange={(event) => setBugForm((current) => ({ ...current, title: event.target.value }))}
+              maxLength={SUPPORT_LIMITS.title}
               required
             />
           </label>
@@ -162,6 +167,7 @@ export default function SettingsSupportSection({ innerRef }) {
               value={bugForm.description}
               onChange={(event) => setBugForm((current) => ({ ...current, description: event.target.value }))}
               placeholder="What happened? What did you expect to happen?"
+              maxLength={SUPPORT_LIMITS.description}
               rows={5}
               required
             />
@@ -172,7 +178,9 @@ export default function SettingsSupportSection({ innerRef }) {
             <select
               value={bugForm.category}
               onChange={(event) => setBugForm((current) => ({ ...current, category: event.target.value }))}
+              required
             >
+              <option value="" disabled>Choose a category</option>
               {BUG_CATEGORY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
@@ -186,6 +194,7 @@ export default function SettingsSupportSection({ innerRef }) {
               value={bugForm.affectedArea}
               onChange={(event) => setBugForm((current) => ({ ...current, affectedArea: event.target.value }))}
               placeholder="e.g. Aesthetic Verse feed, Main messages"
+              maxLength={SUPPORT_LIMITS.affectedArea}
             />
           </label>
 
@@ -200,6 +209,7 @@ export default function SettingsSupportSection({ innerRef }) {
               <textarea
                 value={bugForm.stepsToReproduce}
                 onChange={(event) => setBugForm((current) => ({ ...current, stepsToReproduce: event.target.value }))}
+                maxLength={SUPPORT_LIMITS.steps}
                 rows={4}
               />
             </label>
@@ -225,7 +235,9 @@ export default function SettingsSupportSection({ innerRef }) {
             <select
               value={feedbackForm.category}
               onChange={(event) => setFeedbackForm((current) => ({ ...current, category: event.target.value }))}
+              required
             >
+              <option value="" disabled>Choose a category</option>
               {FEEDBACK_CATEGORY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
@@ -238,6 +250,7 @@ export default function SettingsSupportSection({ innerRef }) {
               type="text"
               value={feedbackForm.subject}
               onChange={(event) => setFeedbackForm((current) => ({ ...current, subject: event.target.value }))}
+              maxLength={SUPPORT_LIMITS.subject}
               required
             />
           </label>
@@ -247,6 +260,7 @@ export default function SettingsSupportSection({ innerRef }) {
             <textarea
               value={feedbackForm.body}
               onChange={(event) => setFeedbackForm((current) => ({ ...current, body: event.target.value }))}
+              maxLength={SUPPORT_LIMITS.body}
               rows={5}
               required
             />

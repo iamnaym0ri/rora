@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
+import { extractApiErrorMessage } from "./SettingsToastErrors.jsx";
 import VerseSettingsSectionCard from "./VerseSettingsSectionCard.jsx";
 
 // PHASE 4, §51 — THE OWNER'S SIDE OF THE DRAWBRIDGE.
@@ -22,6 +23,10 @@ import VerseSettingsSectionCard from "./VerseSettingsSectionCard.jsx";
 // Verse's configuration" must be approving exactly the capability that sentence
 // describes, and the only way to guarantee that is for the sentence and the
 // permission to have one source.
+//
+// Release 2.2.19 (owner item 19): support access exists only for a Verse you own, and only a self-made Verse has an
+// owner, so someone who owns none is told so here (the section used to render nothing at all). The picker and
+// checkboxes are Rora's, the body has its side padding, and a failed "Take access back" says it failed.
 
 function formatWhen(value) {
   if (!value) return "—";
@@ -112,6 +117,7 @@ function RequestDecision({ verseId, request, catalog, presets, onDone }) {
               <label>
                 <input
                   type="checkbox"
+                  className="main-verse-settings-check"
                   checked={checked}
                   onChange={() => setGranted((prev) => (
                     checked ? prev.filter((id) => id !== capability.capabilityId) : [...prev, capability.capabilityId]
@@ -130,6 +136,7 @@ function RequestDecision({ verseId, request, catalog, presets, onDone }) {
       <label className="verse-support-label" htmlFor={`support-duration-${request.requestId}`}>For how long?</label>
       <select
         id={`support-duration-${request.requestId}`}
+        className="main-verse-settings-select"
         value={duration}
         onChange={(event) => setDuration(Number(event.target.value))}
       >
@@ -157,14 +164,19 @@ function RequestDecision({ verseId, request, catalog, presets, onDone }) {
   );
 }
 
-export default function VerseSupportAccessSection({ sectionKey, title, innerRef, ownedRows = [] }) {
+const NO_SUPPORT_VERSES_COPY = "You don't own a Verse yet. Support access is for Verses you create; predefined Verses, like Aesthetic, have no owner and nothing to grant.";
+
+export default function VerseSupportAccessSection({ sectionKey, title, innerRef, loadState, onRetry, ownedRows = [] }) {
   const [selectedVerseId, setSelectedVerseId] = useState(() => ownedRows[0]?.verseId ?? null);
   useEffect(() => {
-    if (!selectedVerseId && ownedRows.length) setSelectedVerseId(ownedRows[0].verseId);
+    // A Verse archived meanwhile is no longer yours to grant on; fall back to the first one that is.
+    if (ownedRows.some((row) => row.verseId === selectedVerseId)) return;
+    setSelectedVerseId(ownedRows[0]?.verseId ?? null);
   }, [ownedRows, selectedVerseId]);
 
   const { loading, error, data, reload } = useVerseSupport(selectedVerseId);
   const [revoking, setRevoking] = useState(null);
+  const [revokeError, setRevokeError] = useState(null);
 
   const liveGrants = (data?.grants || []).filter((grant) => grant.state === "active");
   const pending = data?.pendingRequests || [];
@@ -172,13 +184,15 @@ export default function VerseSupportAccessSection({ sectionKey, title, innerRef,
 
   async function revoke(grantId) {
     setRevoking(grantId);
+    setRevokeError(null);
     try {
       await axios.delete(`/verses/${selectedVerseId}/support/grants/${grantId}`);
       await reload();
+    } catch (err) {
+      // The grant is still live: say so where the button is, and leave the button to try again.
+      setRevokeError({ grantId, message: `Access was not taken back. ${extractApiErrorMessage(err, "Try again.")}` });
     } finally { setRevoking(null); }
   }
-
-  if (!ownedRows.length) return null;
 
   return (
     <VerseSettingsSectionCard
@@ -187,22 +201,37 @@ export default function VerseSupportAccessSection({ sectionKey, title, innerRef,
       title={title}
       description="Rora staff cannot look inside your Verse unless you let them."
       innerRef={innerRef}
+      variant="panel"
+      loadState={loadState}
+      onRetry={onRetry}
     >
+      {!ownedRows.length ? (
+        <div className="main-verse-settings-state">
+          <p>{NO_SUPPORT_VERSES_COPY}</p>
+        </div>
+      ) : null}
+
       {ownedRows.length > 1 ? (
         <div className="verse-support-picker">
           <label htmlFor="verse-support-verse">Verse</label>
           <select
             id="verse-support-verse"
+            className="main-verse-settings-select"
             value={selectedVerseId || ""}
-            onChange={(event) => setSelectedVerseId(Number(event.target.value))}
+            onChange={(event) => { setRevokeError(null); setSelectedVerseId(Number(event.target.value)); }}
           >
             {ownedRows.map((row) => <option key={row.verseId} value={row.verseId}>{row.name}</option>)}
           </select>
         </div>
       ) : null}
 
-      {loading ? <p className="verse-support-note">Checking…</p> : null}
-      {error ? <p className="verse-support-error">{error}</p> : null}
+      {loading && selectedVerseId ? <p className="verse-support-note" role="status">Checking…</p> : null}
+      {error ? (
+        <div className="main-verse-settings-state is-error" role="alert">
+          <p>{error}</p>
+          <button type="button" className="main-verse-settings-inline-btn" onClick={() => { void reload(); }}>Retry</button>
+        </div>
+      ) : null}
 
       {data ? (
         <>
@@ -243,6 +272,9 @@ export default function VerseSupportAccessSection({ sectionKey, title, innerRef,
                   >
                     {revoking === grant.grantId ? "Taking it back…" : "Take access back"}
                   </button>
+                  {revokeError?.grantId === grant.grantId && !revoking ? (
+                    <p className="verse-support-error" role="alert">{revokeError.message}</p>
+                  ) : null}
                 </div>
               ))}
             </div>

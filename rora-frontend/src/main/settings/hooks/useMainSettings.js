@@ -489,7 +489,8 @@ export default function useMainSettings({ user } = {}) {
     applyThemeChoice(draftTheme);
   }, [draftTheme]);
 
-  const saveChanges = useCallback(async () => {
+  // `quiet`: Verse Settings confirms once for a save that spans both settings documents (2.2.19 item 19).
+  const saveChanges = useCallback(async ({ quiet = false } = {}) => {
     if (latest.current.meta?.policyRefresh) { toast.error('Refresh account controls before saving. Your edits are kept.'); return false; }
     if (savingRef.current || saving || loading) return false;
     if (!draftSettings || dirtySections.size === 0) {
@@ -580,7 +581,7 @@ export default function useMainSettings({ user } = {}) {
       }
 
       setErrors([]);
-      toast.success("Saved");
+      if (!quiet) toast.success("Saved");
       return true;
     } finally {
       if (save === saveSequence.current) savingRef.current = false;

@@ -2,59 +2,51 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
-import axios from "../../axios.jsx";
-import { resolveBackerBadgeState } from "../../components/BackerBadge.jsx";
+import { useAuth } from "../../useAuth.js";
+import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import SettingsErrorBanner from "../settings/components/SettingsErrorBanner.jsx";
 import SettingsPolicyNotice from "../settings/components/SettingsPolicyNotice.jsx";
 import SettingsFooterBar from "../settings/components/SettingsFooterBar.jsx";
-import BlocksSection from "./components/BlocksSection.jsx";
+import { settingRestriction } from "../settings/settingRestrictions.js";
+import { getMirrorField, getSectionDefinition } from "../settings/settingsRegistry.js";
+import useMobileViewport from "../mobile/useMobileViewport.js";
+import useKeyboardInset from "../mobile/useKeyboardInset.js";
+import useFormFieldReveal from "../mobile/useFormFieldReveal.js";
+import { useSwipeBack } from "../mobile/swipeGestures.js";
 import LeaveVerseModal from "./components/LeaveVerseModal.jsx";
+import MainSettingsHost from "./components/MainSettingsHost.jsx";
 import OwnedVerseLifecycleSection from "./components/OwnedVerseLifecycleSection.jsx";
 import { toastApiError } from "./components/SettingsToastErrors.jsx";
+import UnsavedChangesDialog from "./components/UnsavedChangesDialog.jsx";
 import VerseJoinedManager from "./components/VerseJoinedManager.jsx";
+import VerseMainSettingsSection from "./components/VerseMainSettingsSection.jsx";
 import VerseSettingsLayout from "./components/VerseSettingsLayout.jsx";
 import VerseSettingsRail from "./components/VerseSettingsRail.jsx";
+import VerseSupportAccessSection from "./components/VerseSupportAccessSection.jsx";
 import VerseSystemSection from "./components/VerseSystemSection.jsx";
-import useBlocks from "./hooks/useBlocks.js";
-import { useUserModeration } from "../moderation/userModerationContext.js";
+import useBackerBadges from "./hooks/useBackerBadges.js";
 import useJoinedVerseList from "./hooks/useJoinedVerseList.js";
 import useOwnedVerseLifecycle from "./hooks/useOwnedVerseLifecycle.js";
 import useVerseRootSettings from "./hooks/useVerseRootSettings.js";
-import LoadingState from "../../components/LoadingState.jsx";
-import useMobileViewport from "../mobile/useMobileViewport.js";
+import { sectionLoadState, VERSE_SETTINGS_SECTIONS, wantedResources } from "./lib/sectionLoads.js";
 import {
   buildVerseSystemDefaults,
   VERSE_SYSTEM_GROUPS,
 } from "./lib/verseSettingsRegistry.js";
 import "../main.css";
-import VerseSupportAccessSection from "./components/VerseSupportAccessSection.jsx";
 
+// Release 2.2.19 (owner item 19): "the settings can't even load … settings that are entirely suited for Verses should
+// be moved to Verse Settings". The page no longer waits behind one gate: every section loads its own reads the first
+// time it opens (lib/sectionLoads.js; on a phone, when tapped; wider, all at once but each on its own), and a failure
+// shows in that section with a Retry. Default Verse, Favourite Verses, Quick Switch (not on phones) and the Verse owner
+// alerts moved here from Main Settings, still saved through the Main settings endpoint (MainSettingsHost), and the
+// two Platform Intelligence recommendation switches are one control each, here. Blocked Users moved to Main Settings.
 
-const JOINED_SECTION = {
-  key: "joined-manager",
-  label: "Join Manager",
-};
+const ALL_SECTION_KEYS = VERSE_SETTINGS_SECTIONS.map((section) => section.key);
 
-// Translation Layer V2 / A4 — owner archive + restore. Placed here because this
-// is where Verse settings already live; it is deliberately not a new surface and
-// not the Command Panel.
-const LIFECYCLE_SECTION = {
-  key: "verse-lifecycle",
-  label: "Your Verses",
-};
-
-const BLOCKS_SECTION = {
-  key: "blocks",
-  label: "Blocked Users",
-};
-
-// PHASE 4 (Admin control plane) — the owner's side of the Verse support
-// drawbridge. Placed here for the same reason the lifecycle section is: this is
-// where Verse settings already live, and consenting to support access is a
-// settings decision, not a new surface.
-const SUPPORT_SECTION = {
-  key: "support-access",
-  label: "Rora Support Access",
+const SECTION_COPY = {
+  shortcuts: "Choose the Verse Rora opens into and the Verses you keep close. Predefined and self-made Verses you've joined are both listed.",
+  "owner-notifications": "Inbox alerts about the Verses you run.",
 };
 
 function formatTime(value) {
@@ -64,155 +56,160 @@ function formatTime(value) {
   return date.toLocaleString();
 }
 
-function normalizeVerseKey(value) {
-  const key = String(value || "").trim().toLowerCase();
-  return key === "aesthetic" ? "aesthetics" : key;
-}
-
-function titleCaseVerse(value) {
-  const key = normalizeVerseKey(value);
-  if (!key) return "Verse";
-  return key
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
-    .join(" ");
-}
-
-function resolveSubaccountUsername(row) {
-  const profileData = row?.profileData && typeof row.profileData === "object" ? row.profileData : {};
-  const raw =
-    profileData.username
-    || profileData.handle
-    || profileData.userName
-    || row?.username
-    || "";
-  return String(raw || "").replace(/^@/, "").trim();
-}
-
-function normalizeBackerBadgeRows(payload) {
-  const seen = new Set();
-  const activeRows = [
-    ...(Array.isArray(payload?.visible) ? payload.visible : []),
-    ...(Array.isArray(payload?.overflow) ? payload.overflow : []),
-  ];
-
-  return activeRows
-    .map((row) => {
-      const subaccountId = Number(row?.id);
-      const verseKey = normalizeVerseKey(row?.verseKey || row?.verseName || row?.verse_type);
-      if (!Number.isFinite(subaccountId) || subaccountId <= 0 || !verseKey) return null;
-      if (seen.has(subaccountId)) return null;
-      seen.add(subaccountId);
-
-      const badgeState = resolveBackerBadgeState(row);
-      return {
-        ...row,
-        id: subaccountId,
-        verseKey,
-        label: String(row?.verseName || "").trim() || titleCaseVerse(verseKey),
-        username: resolveSubaccountUsername(row),
-        isBacker: badgeState.isBacker,
-        backerBadgeTier: badgeState.backerBadgeTier,
-        showBackerBadge: badgeState.showBackerBadge,
-        shouldShowBackerBadge: badgeState.shouldShowBackerBadge,
-      };
-    })
-    .filter(Boolean);
+// The Verse Settings sections a dirty Main settings section stands for, so the Save bar counts what you changed here
+// ("Enable Recommendations" writes a Verse switch and its Platform Intelligence twin, and is one change).
+function verseSectionsOfMainSection(sectionKey) {
+  const keys = new Set();
+  for (const field of getSectionDefinition(sectionKey)?.fields || []) {
+    if (field.verseSection) keys.add(field.verseSection);
+    if (field.mirrors) keys.add(String(field.mirrors).split(".")[1]);
+  }
+  return keys.size > 0 ? [...keys] : [sectionKey];
 }
 
 export default function VerseSettingsPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { isPhone } = useMobileViewport();
-  const {
-    loading,
-    saving,
-    unavailable,
-    loadError,
-    errors,
-    meta,
-    draftVerseSystem,
-    dirtyVerseSystemGroups,
-    hasDirty,
-    setVerseSystemField,
-    discardChanges,
-    saveChanges,
-    reload,
-  } = useVerseRootSettings();
-  const {
-    loading: joinedLoading,
-    error: joinedError,
-    joinedRows,
-    leavingKey,
-    leaveVerse,
-    reload: reloadJoined,
-  } = useJoinedVerseList();
-  const {
-    loading: lifecycleLoading,
-    error: lifecycleError,
-    ownedRows,
-    archivedRows,
-    busyVerseId,
-    archiveVerse,
-    restoreVerse,
-    updateAuthorDescription,
-    reload: reloadLifecycle,
-  } = useOwnedVerseLifecycle();
-  const {
-    loading: blocksLoading,
-    loadError: blocksLoadError,
-    blocks,
-    restricted: restrictedUsers,
-    pendingUserId,
-    query,
-    setQuery,
-    searching,
-    searchError,
-    candidate,
-    removeBlock,
-    reload: reloadBlocks,
-  } = useBlocks();
-  const { openBlock } = useUserModeration();
+  const backer = user?.isBacker === true;
 
-  const sections = useMemo(
-    () => [
-      ...VERSE_SYSTEM_GROUPS.map((group) => ({ key: group.key, label: group.label })),
-      LIFECYCLE_SECTION,
-      SUPPORT_SECTION,
-      JOINED_SECTION,
-      BLOCKS_SECTION,
-    ],
-    []
-  );
-
-  const [activeSection, setActiveSection] = useState(sections[0]?.key || "data");
   const [phoneSectionKey, setPhoneSectionKey] = useState("");
+  const [openedOnPhone, setOpenedOnPhone] = useState(() => new Set());
+  const [activeSection, setActiveSection] = useState(ALL_SECTION_KEYS[0]);
+  const openSectionKeys = isPhone ? openedOnPhone : ALL_SECTION_KEYS;
+  const wanted = useMemo(() => wantedResources(openSectionKeys, { backer }), [openSectionKeys, backer]);
+
+  const verse = useVerseRootSettings(wanted.has("verseSystem"));
+  const joined = useJoinedVerseList(wanted.has("joined"));
+  const lifecycle = useOwnedVerseLifecycle(wanted.has("owned"));
+  const badges = useBackerBadges(wanted.has("cockpit"));
+
+  // The Main settings fields shown here load with their first section and then stay for the visit.
+  const [mainMounted, setMainMounted] = useState(false);
+  const [mainModel, setMainModel] = useState(null);
+  const wantsMain = wanted.has("main");
+  useEffect(() => {
+    if (wantsMain) setMainMounted(true);
+  }, [wantsMain]);
+
+  const rootRef = useRef(null);
+  const contentScrollerRef = useRef(null);
   const sectionRefs = useRef(new Map());
   const [leaveTarget, setLeaveTarget] = useState(null);
   const [archiveConfirmId, setArchiveConfirmId] = useState(null);
   const [leavingBusy, setLeavingBusy] = useState(false);
-  const [backerBadgeLoading, setBackerBadgeLoading] = useState(false);
-  const [backerBadgeError, setBackerBadgeError] = useState("");
-  const [backerBadgeRows, setBackerBadgeRows] = useState([]);
-  const [savingBackerBadge, setSavingBackerBadge] = useState(false);
-  const contentScrollerRef = useRef(null);
+  const [leavePrompt, setLeavePrompt] = useState(false);
 
-  const dirtyCount = dirtyVerseSystemGroups.length;
-  const verseSystemFieldCount = useMemo(
-    () => VERSE_SYSTEM_GROUPS.reduce((total, group) => total + (Array.isArray(group.fields) ? group.fields.length : 0), 0),
-    []
-  );
+  // The author note's textarea stays above the keyboard: the page shrinks to what the keyboard leaves visible and
+  // the open section scrolls the focused field into it (as the Verse creator's form does).
+  const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: rootRef });
+  useFormFieldReveal({ enabled: isPhone, scrollerRef: contentScrollerRef, keyboardOpen });
 
-  const errorByKeyPath = useMemo(() => {
-    const map = new Map();
-    for (const entry of errors || []) {
-      if (!entry?.keyPath || map.has(entry.keyPath)) continue;
-      map.set(entry.keyPath, entry.message);
+  const resourceStates = useMemo(() => ({
+    verseSystem: {
+      status: verse.status,
+      error: verse.loadError || (verse.unavailable ? "Verse settings unavailable on this server." : ""),
+    },
+    main: !mainMounted ? { status: "idle", error: "" }
+      : !mainModel || mainModel.loading ? { status: "loading", error: "" }
+        : mainModel.loadError ? { status: "error", error: mainModel.loadError }
+          : { status: "ready", error: "" },
+    owned: lifecycle.state,
+    joined: joined.state,
+  }), [joined.state, lifecycle.state, mainModel, mainMounted, verse.loadError, verse.status, verse.unavailable]);
+
+  const loadStateOf = useCallback((sectionKey) => sectionLoadState(sectionKey, resourceStates), [resourceStates]);
+
+  const retry = useCallback((resources = []) => {
+    for (const resource of resources) {
+      if (resource === "verseSystem") void verse.reload();
+      else if (resource === "main") void mainModel?.reload();
+      else if (resource === "owned") void lifecycle.reload();
+      else if (resource === "joined") void joined.reload();
     }
-    return map;
-  }, [errors]);
+  }, [joined, lifecycle, mainModel, verse]);
 
+  // ─── The Verse switches, with their Platform Intelligence twins ───────────────────────────────────────────────
+  // The server ANDs Enable Recommendations with Main's `intelligence.recommendVerses` (and Show Explanations with
+  // `explainRecommendations`). One control each: it shows on only when both are on, and writes both.
+  const mainDraft = mainModel?.draftSettings || null;
+  const mirrorValue = useCallback((groupKey, fieldKey) => {
+    const mirror = getMirrorField(`verseSystem.${groupKey}.${fieldKey}`);
+    if (!mirror || !mainDraft) return null;
+    return { mirror, value: mainDraft?.[mirror.sectionKey]?.[mirror.field.key] !== false };
+  }, [mainDraft]);
+
+  const valueOf = useCallback((groupKey, fieldKey) => {
+    const own = Boolean(verse.draftVerseSystem?.[groupKey]?.[fieldKey]);
+    const twin = mirrorValue(groupKey, fieldKey);
+    return twin ? own && twin.value : own;
+  }, [mirrorValue, verse.draftVerseSystem]);
+
+  const restrictionOf = useCallback((groupKey, fieldKey) => {
+    const own = settingRestriction(verse.meta, `verseSystem.${groupKey}.${fieldKey}`);
+    const twin = mirrorValue(groupKey, fieldKey);
+    if (!twin) return own;
+    const other = settingRestriction(mainModel?.meta, `${twin.mirror.sectionKey}.${twin.mirror.field.key}`);
+    return {
+      allowed: own.allowed ?? other.allowed,
+      message: own.message || other.message,
+      permits: (value) => own.permits(value) && other.permits(value),
+    };
+  }, [mainModel?.meta, mirrorValue, verse.meta]);
+
+  const errorOf = useCallback((groupKey, fieldKey) => {
+    const keyPath = `verseSystem.${groupKey}.${fieldKey}`;
+    const own = (verse.errors || []).find((entry) => entry?.keyPath === keyPath)?.message;
+    if (own) return own;
+    const mirror = getMirrorField(keyPath);
+    if (!mirror) return "";
+    const mirrorPath = `${mirror.sectionKey}.${mirror.field.key}`;
+    return (mainModel?.errors || []).find((entry) => entry?.keyPath === mirrorPath)?.message || "";
+  }, [mainModel?.errors, verse.errors]);
+
+  const setVerseSwitch = useCallback((groupKey, fieldKey, next) => {
+    verse.setVerseSystemField(groupKey, fieldKey, next);
+    const twin = mirrorValue(groupKey, fieldKey);
+    if (twin && twin.value !== Boolean(next)) mainModel?.setFieldValue(twin.mirror.sectionKey, twin.mirror.field.key, Boolean(next));
+  }, [mainModel, mirrorValue, verse]);
+
+  const resetRecommendations = useCallback(() => {
+    const defaults = buildVerseSystemDefaults().recommendations;
+    for (const [fieldKey, value] of Object.entries(defaults)) {
+      setVerseSwitch("recommendations", fieldKey, value);
+    }
+  }, [setVerseSwitch]);
+
+  // ─── One Save bar for both documents ──────────────────────────────────────────────────────────────────────────
+  const changedSections = useMemo(() => {
+    const keys = new Set(verse.dirtyVerseSystemGroups);
+    for (const sectionKey of mainModel?.dirtySections || []) {
+      for (const key of verseSectionsOfMainSection(sectionKey)) keys.add(key);
+    }
+    return keys;
+  }, [mainModel?.dirtySections, verse.dirtyVerseSystemGroups]);
+  const dirtyCount = changedSections.size;
+  const hasDirty = dirtyCount > 0;
+  const saving = verse.saving || Boolean(mainModel?.saving);
+
+  const saveAll = useCallback(async () => {
+    let ok = true;
+    // A change that spans both documents (Enable Recommendations and its Platform Intelligence twin) is one save:
+    // one confirmation, not one per document (iMac report, 2.2.19).
+    const both = verse.hasDirty && Boolean(mainModel?.hasDirty);
+    if (verse.hasDirty) ok = (await verse.saveChanges({ quiet: both })) && ok;
+    if (mainModel?.hasDirty) ok = (await mainModel.saveChanges({ quiet: both })) && ok;
+    if (both && ok) toast.success("Saved");
+    return ok;
+  }, [mainModel, verse]);
+
+  const discardAll = useCallback(() => {
+    verse.discardChanges();
+    mainModel?.discardChanges();
+  }, [mainModel, verse]);
+
+  // ─── Navigation: one level at a time, and never away from unsaved switches without asking ────────────────────
   const registerSectionRef = useCallback((sectionKey, node) => {
     if (node) {
       sectionRefs.current.set(sectionKey, node);
@@ -224,6 +221,7 @@ export default function VerseSettingsPage() {
   const selectVerseSettingsSection = useCallback((sectionKey) => {
     setActiveSection(sectionKey);
     if (isPhone) {
+      setOpenedOnPhone((previous) => (previous.has(sectionKey) ? previous : new Set([...previous, sectionKey])));
       setPhoneSectionKey(sectionKey);
       return;
     }
@@ -272,153 +270,9 @@ export default function VerseSettingsPage() {
     }
 
     return () => observer.disconnect();
-  }, [isPhone, loading, loadError, unavailable]);
+  }, [isPhone]);
 
-  const resetRecommendations = useCallback(() => {
-    const defaults = buildVerseSystemDefaults().recommendations;
-    for (const [fieldKey, value] of Object.entries(defaults)) {
-      setVerseSystemField("recommendations", fieldKey, value);
-    }
-  }, [setVerseSystemField]);
-
-  const loadBackerBadgeRows = useCallback(async () => {
-    setBackerBadgeLoading(true);
-    setBackerBadgeError("");
-
-    try {
-      const response = await axios.get("/rora/main/cockpit");
-      const nextRows = normalizeBackerBadgeRows(response?.data || {});
-      setBackerBadgeRows(nextRows);
-    } catch (error) {
-      setBackerBadgeRows([]);
-      setBackerBadgeError(error?.response?.data?.error || "Failed to load backer badge settings.");
-    } finally {
-      setBackerBadgeLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadBackerBadgeRows();
-  }, [loadBackerBadgeRows]);
-
-  const showBackerBadgeManager = useMemo(
-    () => backerBadgeLoading || !!backerBadgeError || backerBadgeRows.some((row) => row.isBacker),
-    [backerBadgeError, backerBadgeLoading, backerBadgeRows]
-  );
-
-  const handleLeaveConfirm = useCallback(async (verseRef) => {
-    setLeavingBusy(true);
-    try {
-      const ok = await leaveVerse(verseRef, "left_from_main_settings");
-      if (!ok) return;
-      toast.success("Verse left successfully");
-      setLeaveTarget(null);
-      await Promise.all([reload(), reloadJoined(), loadBackerBadgeRows()]);
-    } catch (error) {
-      toastApiError(error, "Failed to leave verse.");
-    } finally {
-      setLeavingBusy(false);
-    }
-  }, [leaveVerse, loadBackerBadgeRows, reload, reloadJoined]);
-
-  const handleArchiveVerse = useCallback(async (row) => {
-    try {
-      await archiveVerse(row.verseId);
-      setArchiveConfirmId(null);
-      toast.success(`${row.name} archived`);
-    } catch (error) {
-      toastApiError(error, "Failed to archive this Verse.");
-    }
-  }, [archiveVerse]);
-
-  const handleRestoreVerse = useCallback(async (row) => {
-    try {
-      await restoreVerse(row.verseId);
-      toast.success(`${row.name} restored`);
-    } catch (error) {
-      toastApiError(error, "Failed to restore this Verse.");
-    }
-  }, [restoreVerse]);
-
-  const handleAuthorDescription = useCallback(async (row, description) => {
-    try {
-      await updateAuthorDescription(row.verseId, description);
-      toast.success(description ? `Author note saved for ${row.name}.` : `Author note removed from ${row.name}.`);
-    } catch (error) {
-      toastApiError(error, "Failed to update the Verse author note.");
-    }
-  }, [updateAuthorDescription]);
-
-  // Settings hands off to the ONE platform modal instead of blocking outright.
-  // Someone reaching Settings to block a person is exactly who should be shown
-  // that restrict exists, and what the two actually do.
-  const handleAddBlock = useCallback(async (candidateUser) => {
-    const result = await openBlock({
-      id: candidateUser?.id ?? candidateUser,
-      username: candidateUser?.username,
-      name: candidateUser?.name,
-    });
-    if (result) await reloadBlocks();
-    return !!result;
-  }, [openBlock, reloadBlocks]);
-
-  const handleRemoveBlock = useCallback(async (targetUserId) => {
-    try {
-      const ok = await removeBlock(targetUserId, "block");
-      if (ok) toast.success("User unblocked");
-      return ok;
-    } catch (error) {
-      toastApiError(error, "Failed to unblock user.");
-      return false;
-    }
-  }, [removeBlock]);
-
-  const handleRemoveRestriction = useCallback(async (targetUserId) => {
-    try {
-      const ok = await removeBlock(targetUserId, "restrict");
-      if (ok) toast.success("Restriction removed");
-      return ok;
-    } catch (error) {
-      toastApiError(error, "Failed to remove the restriction.");
-      return false;
-    }
-  }, [removeBlock]);
-
-  const handleToggleBackerBadge = useCallback(async (targetRow) => {
-    if (!targetRow?.id || savingBackerBadge) return;
-
-    setSavingBackerBadge(true);
-    try {
-      const response = await axios.post("/rora/main/cockpit/backer-badge", {
-        subaccountId: targetRow.id,
-        showBackerBadge: !(targetRow.showBackerBadge !== false),
-      });
-      const badgeState = resolveBackerBadgeState(response?.data);
-      setBackerBadgeRows((prev) => prev.map((row) => (
-        String(row.id) === String(targetRow.id)
-          ? {
-              ...row,
-              isBacker: badgeState.isBacker,
-              backerBadgeTier: badgeState.backerBadgeTier,
-              showBackerBadge: badgeState.showBackerBadge,
-              shouldShowBackerBadge: badgeState.shouldShowBackerBadge,
-            }
-          : row
-      )));
-      toast.success(badgeState.showBackerBadge ? "Backer badge shown on this verse profile." : "Backer badge hidden on this verse profile.");
-    } catch (error) {
-      toastApiError(error, "Failed to update backer badge visibility.");
-    } finally {
-      setSavingBackerBadge(false);
-    }
-  }, [savingBackerBadge]);
-
-  const handleBackToPrevious = useCallback(() => {
-    if (isPhone && phoneSectionKey) {
-      setPhoneSectionKey("");
-      return;
-    }
-
+  const leavePage = useCallback(() => {
     if (window.history.length > 1) {
       navigate(-1);
       return;
@@ -431,15 +285,118 @@ export default function VerseSettingsPage() {
     }
 
     navigate("/app", { replace: true });
-  }, [isPhone, location.state?.settingsReturnTo, navigate, phoneSectionKey]);
+  }, [location.state?.settingsReturnTo, navigate]);
 
+  // From an open section: back to the list (the same page, unsaved switches kept). From the list: away, unless
+  // something is unsaved, which asks first.
+  const handleBackToPrevious = useCallback(() => {
+    if (isPhone && phoneSectionKey) {
+      setPhoneSectionKey("");
+      return;
+    }
+    if (hasDirty) {
+      setLeavePrompt(true);
+      return;
+    }
+    leavePage();
+  }, [hasDirty, isPhone, leavePage, phoneSectionKey]);
+
+  // On a phone the edge swipe does what the back button does (as Main Settings: SettingsPage).
+  const settingsPageElement = useCallback(() => rootRef.current, []);
+  const goBackInSettings = useSwipeBack({
+    enabled: isPhone,
+    element: settingsPageElement,
+    onBack: handleBackToPrevious,
+    stays: () => Boolean(phoneSectionKey) || hasDirty,
+  });
+  const onHeaderBack = useCallback(() => {
+    // Asking to save is not a page change: no slide.
+    if (!(isPhone && phoneSectionKey) && hasDirty) {
+      setLeavePrompt(true);
+      return;
+    }
+    goBackInSettings();
+  }, [goBackInSettings, hasDirty, isPhone, phoneSectionKey]);
+  // Android's system Back agrees with the swipe and the header button. Without this, Back from a section left Verse
+  // Settings altogether, unsaved switches and all. A no-op on the web and on iOS (useDismissLayer).
+  useDismissLayer(isPhone && (Boolean(phoneSectionKey) || hasDirty), onHeaderBack);
+
+  const handleSaveAndLeave = useCallback(async () => {
+    const ok = await saveAll();
+    setLeavePrompt(false);
+    if (ok) leavePage();
+  }, [leavePage, saveAll]);
+
+  const handleDiscardAndLeave = useCallback(() => {
+    discardAll();
+    setLeavePrompt(false);
+    leavePage();
+  }, [discardAll, leavePage]);
+
+  // ─── Section actions ──────────────────────────────────────────────────────────────────────────────────────────
+  const handleLeaveConfirm = useCallback(async (verseRef) => {
+    setLeavingBusy(true);
+    try {
+      const ok = await joined.leaveVerse(verseRef, "left_from_main_settings");
+      if (!ok) return;
+      toast.success("Verse left successfully");
+      setLeaveTarget(null);
+      // Leaving can clear the Verse from your default and favourites, and from the backer badge rows.
+      await Promise.all([mainModel?.reload(), backer ? badges.reload() : null]);
+    } catch (error) {
+      toastApiError(error, "Failed to leave verse.");
+    } finally {
+      setLeavingBusy(false);
+    }
+  }, [backer, badges, joined, mainModel]);
+
+  // An archived Verse leaves the joined list and a restored one returns, so Join Manager is refreshed if it was read.
+  const refreshJoinedAfterLifecycle = useCallback(() => {
+    if (joined.loaded) void joined.reload();
+  }, [joined]);
+
+  const handleArchiveVerse = useCallback(async (row) => {
+    try {
+      await lifecycle.archiveVerse(row.verseId);
+      setArchiveConfirmId(null);
+      toast.success(`${row.name} archived`);
+      refreshJoinedAfterLifecycle();
+    } catch (error) {
+      toastApiError(error, "Failed to archive this Verse.");
+    }
+  }, [lifecycle, refreshJoinedAfterLifecycle]);
+
+  const handleRestoreVerse = useCallback(async (row) => {
+    try {
+      await lifecycle.restoreVerse(row.verseId);
+      toast.success(`${row.name} restored`);
+      refreshJoinedAfterLifecycle();
+    } catch (error) {
+      toastApiError(error, "Failed to restore this Verse.");
+    }
+  }, [lifecycle, refreshJoinedAfterLifecycle]);
+
+  const handleAuthorDescription = useCallback(async (row, description) => {
+    try {
+      await lifecycle.updateAuthorDescription(row.verseId, description);
+      toast.success(description ? `Author note saved for ${row.name}.` : `Author note removed from ${row.name}.`);
+    } catch (error) {
+      toastApiError(error, "Failed to update the Verse author note.");
+    }
+  }, [lifecycle]);
+
+  const ownedVerseIds = useMemo(() => (
+    lifecycle.state.status === "ready"
+      ? new Set([...lifecycle.ownedRows, ...lifecycle.archivedRows].map((row) => row.verseId))
+      : null
+  ), [lifecycle.archivedRows, lifecycle.ownedRows, lifecycle.state.status]);
+
+  // ─── Render ───────────────────────────────────────────────────────────────────────────────────────────────────
   const phoneSectionTitle = useMemo(() => (
-    sections.find((section) => section.key === phoneSectionKey)?.label || "Verse Settings"
-  ), [phoneSectionKey, sections]);
+    VERSE_SETTINGS_SECTIONS.find((section) => section.key === phoneSectionKey)?.label || "Verse Settings"
+  ), [phoneSectionKey]);
 
-  const shouldRenderSection = useCallback((sectionKey) => (
-    !isPhone || phoneSectionKey === sectionKey
-  ), [isPhone, phoneSectionKey]);
+  const shouldRenderSection = (sectionKey) => !isPhone || phoneSectionKey === sectionKey;
 
   const header = (
     <div className="main-verse-root-head">
@@ -448,185 +405,170 @@ export default function VerseSettingsPage() {
           type="button"
           className="main-circle-btn main-settings-back-btn"
           aria-label={isPhone && phoneSectionKey ? "Back to Verse settings" : "Back to Main"}
-          onClick={handleBackToPrevious}
+          onClick={onHeaderBack}
         >
           <ArrowLeft size={18} />
         </button>
         <div>
           <h1 className="main-settings-page-title">{isPhone && phoneSectionKey ? phoneSectionTitle : "Verse Settings"}</h1>
           <p className="main-settings-page-subtitle">
-            System-level controls for learning, recommendations, joined verse management, and blocks.
+            How Verses learn and recommend, your Verse shortcuts, the Verses you&apos;ve joined, and the Verses you run.
           </p>
         </div>
       </div>
       <div className="main-settings-head-status">
-        <p>Last update: {formatTime(meta.updatedAt)}</p>
+        <p>Last update: {formatTime(verse.meta.updatedAt)}</p>
       </div>
     </div>
   );
 
+  const count = (state, rows) => (state.status === "ready" ? rows.length : "—");
   const statusCard = (
     <div className="main-settings-status-card">
       <h3>Status</h3>
       <p>
         <span>Schema version</span>
-        <strong>{meta.version || 1}</strong>
+        <strong>{verse.meta.version || 1}</strong>
       </p>
       <p>
         <span>System controls</span>
-        <strong>{verseSystemFieldCount}</strong>
+        <strong>{VERSE_SYSTEM_GROUPS.reduce((total, group) => total + group.fields.length, 0)}</strong>
       </p>
       <p>
         <span>Joined verses</span>
-        <strong>{joinedRows.length}</strong>
+        <strong>{count(joined.state, joined.joinedRows)}</strong>
       </p>
       <p>
         <span>Verses you own</span>
-        <strong>{ownedRows.length}</strong>
+        <strong>{count(lifecycle.state, lifecycle.ownedRows)}</strong>
       </p>
       <p>
         <span>Archived</span>
-        <strong>{archivedRows.length}</strong>
-      </p>
-      <p>
-        <span>Blocked users</span>
-        <strong>{blocks.length}</strong>
+        <strong>{count(lifecycle.state, lifecycle.archivedRows)}</strong>
       </p>
       <small>Verse settings stays visually aligned with main settings while keeping verse-specific controls separate.</small>
     </div>
   );
 
-  let content = null;
-
-  if (loading) {
-    content = (
-      <div className="main-settings-state-card">
-        <LoadingState />
-      </div>
-    );
-  } else if (unavailable) {
-    content = (
-      <div className="main-settings-state-card is-error">
-        <p>{loadError || "Verse settings unavailable."}</p>
-        <button type="button" className="main-settings-retry-btn" onClick={() => reload()}>
-          Retry
-        </button>
-      </div>
-    );
-  } else if (loadError) {
-    content = (
-      <div className="main-settings-state-card is-error">
-        <p>{loadError}</p>
-        <button type="button" className="main-settings-retry-btn" onClick={() => reload()}>
-          Retry
-        </button>
-      </div>
-    );
-  } else {
-    content = (
-      <>
-        <SettingsErrorBanner errors={errors} />
-        <SettingsPolicyNotice meta={meta} hasDirty={hasDirty} saving={saving} onReload={reload} />
-
-        <VerseSystemSection
-          groups={isPhone && phoneSectionKey
-            ? VERSE_SYSTEM_GROUPS.filter((group) => group.key === phoneSectionKey)
-            : VERSE_SYSTEM_GROUPS}
-          draftVerseSystem={draftVerseSystem}
-          meta={meta}
-          errorByKeyPath={errorByKeyPath}
-          saving={saving}
-          onFieldChange={setVerseSystemField}
-          onResetRecommendations={resetRecommendations}
-          registerSectionRef={registerSectionRef}
-        />
-
-
-        {shouldRenderSection(LIFECYCLE_SECTION.key) ? (
+  const renderSection = (section) => {
+    const loadState = loadStateOf(section.key);
+    const innerRef = (node) => registerSectionRef(section.key, node);
+    switch (section.key) {
+      case "data":
+      case "recommendations":
+        return (
+          <VerseSystemSection
+            key={section.key}
+            group={VERSE_SYSTEM_GROUPS.find((group) => group.key === section.key)}
+            loadState={loadState}
+            onRetry={retry}
+            valueOf={valueOf}
+            restrictionOf={restrictionOf}
+            errorOf={errorOf}
+            saving={saving}
+            onFieldChange={setVerseSwitch}
+            onResetRecommendations={resetRecommendations}
+            innerRef={innerRef}
+          />
+        );
+      case "shortcuts":
+      case "owner-notifications":
+        return (
+          <VerseMainSettingsSection
+            key={section.key}
+            sectionKey={section.key}
+            title={section.label}
+            description={SECTION_COPY[section.key]}
+            innerRef={innerRef}
+            loadState={loadState}
+            onRetry={retry}
+            model={mainModel}
+            isPhone={isPhone}
+            note={section.key === "owner-notifications" && lifecycle.state.status === "ready"
+              && lifecycle.ownedRows.length === 0 && lifecycle.archivedRows.length === 0
+              ? "You don't run a Verse yet, so these have nothing to report. They apply to Verses you create; predefined Verses, like Aesthetic, have no owner."
+              : ""}
+          />
+        );
+      case "joined-manager":
+        return (
+          <VerseJoinedManager
+            key={section.key}
+            sectionKey={section.key}
+            title={section.label}
+            innerRef={innerRef}
+            loadState={loadState}
+            onRetry={retry}
+            joinedRows={joined.joinedRows}
+            leavingKey={joined.leavingKey}
+            ownedVerseIds={ownedVerseIds}
+            ownedLoading={lifecycle.loading}
+            onOpenYourVerses={() => selectVerseSettingsSection("verse-lifecycle")}
+            onLeave={(row) => setLeaveTarget(row)}
+            backer={backer ? badges : null}
+          />
+        );
+      case "verse-lifecycle":
+        return (
           <OwnedVerseLifecycleSection
-            sectionKey={LIFECYCLE_SECTION.key}
-            title={LIFECYCLE_SECTION.label}
-            innerRef={(node) => registerSectionRef(LIFECYCLE_SECTION.key, node)}
-            loading={lifecycleLoading}
-            error={lifecycleError}
-            ownedRows={ownedRows}
-            archivedRows={archivedRows}
-            busyVerseId={busyVerseId}
+            key={section.key}
+            sectionKey={section.key}
+            title={section.label}
+            innerRef={innerRef}
+            loadState={loadState}
+            refreshError={lifecycle.refreshError}
+            ownedRows={lifecycle.ownedRows}
+            archivedRows={lifecycle.archivedRows}
+            busyVerseId={lifecycle.busyVerseId}
             confirmingVerseId={archiveConfirmId}
             onRequestArchive={(row) => setArchiveConfirmId(row.verseId)}
             onCancelArchive={() => setArchiveConfirmId(null)}
             onConfirmArchive={(row) => { void handleArchiveVerse(row); }}
             onRestore={(row) => { void handleRestoreVerse(row); }}
             onSaveAuthorDescription={(row, description) => { void handleAuthorDescription(row, description); }}
-            onRetry={reloadLifecycle}
+            onRetry={() => { void lifecycle.reload(); }}
           />
-        ) : null}
-
-        {shouldRenderSection(SUPPORT_SECTION.key) ? (
+        );
+      case "support-access":
+        return (
           <VerseSupportAccessSection
-            sectionKey={SUPPORT_SECTION.key}
-            title={SUPPORT_SECTION.label}
-            innerRef={(node) => registerSectionRef(SUPPORT_SECTION.key, node)}
-            ownedRows={ownedRows}
+            key={section.key}
+            sectionKey={section.key}
+            title={section.label}
+            innerRef={innerRef}
+            loadState={loadState}
+            onRetry={retry}
+            ownedRows={lifecycle.ownedRows}
           />
-        ) : null}
+        );
+      default:
+        return null;
+    }
+  };
 
-        {shouldRenderSection(JOINED_SECTION.key) ? (
-          <VerseJoinedManager
-            sectionKey={JOINED_SECTION.key}
-            title={JOINED_SECTION.label}
-            innerRef={(node) => registerSectionRef(JOINED_SECTION.key, node)}
-            loading={joinedLoading}
-            error={joinedError}
-            joinedRows={joinedRows}
-            leavingKey={leavingKey}
-            onRetry={reloadJoined}
-            onLeave={(row) => setLeaveTarget(row)}
-            showBackerBadgeManager={showBackerBadgeManager}
-            backerBadgeLoading={backerBadgeLoading}
-            backerBadgeError={backerBadgeError}
-            backerBadgeRows={backerBadgeRows}
-            savingBackerBadge={savingBackerBadge}
-            onToggleBackerBadge={(row) => {
-              void handleToggleBackerBadge(row);
-            }}
-          />
-        ) : null}
-
-        {shouldRenderSection(BLOCKS_SECTION.key) ? (
-          <BlocksSection
-            sectionKey={BLOCKS_SECTION.key}
-            title={BLOCKS_SECTION.label}
-            innerRef={(node) => registerSectionRef(BLOCKS_SECTION.key, node)}
-            loading={blocksLoading}
-            loadError={blocksLoadError}
-            blocks={blocks}
-            restricted={restrictedUsers}
-            pendingUserId={pendingUserId}
-            query={query}
-            searching={searching}
-            searchError={searchError}
-            candidate={candidate}
-            onQueryChange={setQuery}
-            onRetry={reloadBlocks}
-            onBlock={handleAddBlock}
-            onUnblock={handleRemoveBlock}
-            onUnrestrict={handleRemoveRestriction}
-          />
-        ) : null}
-      </>
-    );
-  }
+  const bannerErrors = [...(verse.errors || []), ...(mainModel?.errors || [])];
+  const content = (
+    <>
+      <SettingsErrorBanner errors={bannerErrors} />
+      <SettingsPolicyNotice meta={verse.meta} hasDirty={verse.hasDirty} saving={verse.saving} onReload={verse.reload} />
+      {mainModel ? (
+        <SettingsPolicyNotice meta={mainModel.meta} hasDirty={mainModel.hasDirty} saving={mainModel.saving} onReload={mainModel.reload} />
+      ) : null}
+      {VERSE_SETTINGS_SECTIONS.filter((section) => shouldRenderSection(section.key)).map(renderSection)}
+    </>
+  );
 
   return (
     <>
+      {mainMounted ? <MainSettingsHost user={user} onModel={setMainModel} /> : null}
       <VerseSettingsLayout
+        rootRef={rootRef}
         rootClassName={isPhone ? `is-phone-verse-settings${phoneSectionKey ? " is-phone-verse-settings-detail" : ""}` : ""}
         contentScrollerRef={contentScrollerRef}
         header={header}
         rail={isPhone && phoneSectionKey ? null : (
           <VerseSettingsRail
-            sections={sections}
+            sections={VERSE_SETTINGS_SECTIONS}
             activeSection={isPhone ? "" : activeSection}
             onSelect={selectVerseSettingsSection}
           />
@@ -637,9 +579,9 @@ export default function VerseSettingsPage() {
             visible={hasDirty}
             saving={saving}
             dirtyCount={dirtyCount}
-            onDiscard={discardChanges}
+            onDiscard={discardAll}
             onSave={() => {
-              void saveChanges();
+              void saveAll();
             }}
           />
         )}
@@ -653,6 +595,15 @@ export default function VerseSettingsPage() {
         loading={leavingBusy}
         onClose={() => setLeaveTarget(null)}
         onConfirm={handleLeaveConfirm}
+      />
+
+      <UnsavedChangesDialog
+        open={leavePrompt}
+        saving={saving}
+        count={dirtyCount}
+        onKeepEditing={() => setLeavePrompt(false)}
+        onDiscard={handleDiscardAndLeave}
+        onSave={() => { void handleSaveAndLeave(); }}
       />
     </>
   );

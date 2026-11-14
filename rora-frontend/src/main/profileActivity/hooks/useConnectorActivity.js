@@ -8,18 +8,8 @@ import {
   normalizeConnectorActivityRows,
   normalizeConnectorActivityRow,
 } from "../lib/activityNormalize.js";
+import { buildComingSoonTiles } from "../lib/comingSoonTiles.js";
 
-const FALLBACK_COMING_SOON = {
-  discord: { key: "discord", label: "Discord", description: "Show your Discord identity and verified accounts", status: "available" },
-  steam: { key: "steam", label: "Steam", description: "Coming soon", status: "planned" },
-  spotify: { key: "spotify", label: "Spotify", description: "Coming soon", status: "planned" },
-  xbox: { key: "xbox", label: "Xbox", description: "Coming soon", status: "planned" },
-  playstation: { key: "playstation", label: "PlayStation", description: "Coming soon", status: "planned" },
-  youtube: { key: "youtube", label: "YouTube", description: "Coming soon", status: "planned" },
-};
-
-const COMING_SOON_ORDER = ["discord", "steam", "spotify", "xbox", "playstation", "youtube"];
-const FORCED_COMING_SOON_KEYS = new Set(["steam", "spotify", "xbox"]);
 const ALLOWED_CONNECTOR_ORIGINS = ["https://accounts.spotify.com"];
 
 function normalizeLinkedConnectorRow(row = {}) {
@@ -49,49 +39,6 @@ function normalizeCatalog(catalogRaw = {}) {
       description: String(item.description || ""),
     }))
     .filter((item) => item.key);
-}
-
-/**
- * The tile strip under the card.
- *
- * A tile is "unlocked" when a linked connector vouches for it — today that
- * means Discord reported a verified, publicly-visible account of that type. An
- * unlocked tile is no longer "Coming soon": Rora has not integrated Steam, but
- * it can honestly say the person has a verified Steam account.
- */
-function buildComingSoonTiles(catalogRows = [], unlockedTileKeys = []) {
-  const byKey = new Map((catalogRows || []).map((row) => [row.key, row]));
-  const unlocked = new Set(unlockedTileKeys || []);
-  const rows = [];
-
-  for (const key of COMING_SOON_ORDER) {
-    const source = byKey.get(key) || FALLBACK_COMING_SOON[key];
-    if (!source) continue;
-
-    const status = String(source.status || "").trim().toLowerCase();
-    const forcedComingSoon = FORCED_COMING_SOON_KEYS.has(key) && !unlocked.has(key);
-    if (status === "available" && !forcedComingSoon && !unlocked.has(key)) continue;
-
-    rows.push({
-      key,
-      label: source.label || source.displayName || key,
-      unlocked: unlocked.has(key),
-      description: unlocked.has(key)
-        ? "Verified via Discord"
-        : (forcedComingSoon ? "Coming soon" : (source.description || "Coming soon")),
-    });
-  }
-
-  // Unlocked tiles earn their place ahead of placeholders.
-  rows.sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
-
-  if (rows.length > 0) return rows.slice(0, 4);
-
-  return COMING_SOON_ORDER
-    .map((key) => FALLBACK_COMING_SOON[key])
-    .filter(Boolean)
-    .map((row) => ({ ...row, unlocked: false }))
-    .slice(0, 4);
 }
 
 function detectRouteMissing(error) {

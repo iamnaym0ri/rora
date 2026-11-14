@@ -38,6 +38,8 @@ import VerseShareRecipients from './VerseShareRecipients.jsx';
 import MultiShareRecipients from './MultiShareRecipients.jsx';
 import ExternalShareRow from './ExternalShareRow.jsx';
 import SharePacketPreview from './SharePacketPreview.jsx';
+import TrackerCoreCard from '../../verses/aestheticPhone/TrackerCoreCard.jsx';
+import { buildTrackerDisplay, sharedTrackerDisplay } from '../../verses/aestheticTrackerDisplay.js';
 
 // Outlives a dismissed/reopened sheet. Scope includes the session generation;
 // a late completion cannot unlock a new account's request.
@@ -412,15 +414,6 @@ function ShareSheetContent({
   const trackerStatusLabel = String(
     trackerModel?.evolutionStatus || trackerPreview?.status || "forming"
   ).trim();
-  const trackerChips = Array.isArray(trackerModel?.chips) ? trackerModel.chips : [];
-  const trackerAccent = String(trackerModel?.theme?.accent || trackerPreview?.accent || "").trim();
-  // Public-safe meters (0..100 ints, null === still forming). Only the three
-  // headline meters surface in the share preview to keep it scannable.
-  const trackerMeters = [
-    { key: "trust", label: "Trust", value: trackerModel?.meters?.trust },
-    { key: "uniqueness", label: "Uniqueness", value: trackerModel?.meters?.uniqueness },
-    { key: "pulse", label: "Pulse", value: trackerModel?.meters?.pulse },
-  ].filter((meter) => Number.isFinite(Number(meter.value)));
   const trackerOwnerName = String(
     trackerModel?.owner?.displayName || trackerPreview?.ownerName || ""
   ).trim();
@@ -975,52 +968,14 @@ function ShareSheetContent({
                   ) : null}
                 </article>
               ) : isTrackerShare ? (
-                /* Foundation preview — the dedicated tracker-share UI pass can
-                   restyle this freely; the data contract (label/status/chips/
-                   accent/owner) is what's load-bearing. */
-                <article
-                  className="main-share-sheet-tracker-preview"
-                  style={trackerAccent ? { "--share-tracker-accent": trackerAccent } : undefined}
-                >
-                  <header className="main-share-sheet-tracker-preview-head">
-                    {trackerOwnerAvatar ? (
-                      <img
-                        src={trackerOwnerAvatar}
-                        alt={trackerOwnerName || "Rora user"}
-                        className="main-share-sheet-tracker-preview-avatar"
-                      />
-                    ) : (
-                      <div className="main-share-sheet-tracker-preview-avatar is-fallback" aria-hidden="true">
-                        {String(trackerOwnerName || trackerCoreLabel || "R").charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div className="main-share-sheet-tracker-preview-copy">
-                      <span>{trackerOwnerName ? `${trackerOwnerName} · aesthetic tracker` : "Aesthetic tracker"}</span>
-                      <strong>{trackerCoreLabel || "Still forming"}</strong>
-                      {trackerStatusLabel ? <small>{trackerStatusLabel}</small> : null}
-                    </div>
-                  </header>
-                  {trackerMeters.length > 0 ? (
-                    <div className="main-share-sheet-tracker-preview-meters">
-                      {trackerMeters.map((meter) => (
-                        <div key={meter.key} className="main-share-sheet-tracker-preview-meter">
-                          <span>{meter.label}</span>
-                          <div className="main-share-sheet-tracker-preview-meter-track" aria-hidden="true">
-                            <i style={{ width: `${Math.max(0, Math.min(100, Number(meter.value)))}%` }} />
-                          </div>
-                          <em>{Math.round(Number(meter.value))}%</em>
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
-                  {trackerChips.length > 0 ? (
-                    <div className="main-share-sheet-tracker-preview-chips">
-                      {trackerChips.slice(0, 6).map((chip) => (
-                        <span key={chip}>{chip}</span>
-                      ))}
-                    </div>
-                  ) : null}
-                </article>
+                /* Release 2.2.19 (owner item 7): the card that will appear in the chat, exactly as the tracker shows it. */
+                <div className="main-share-sheet-tracker-card" data-role="share-sheet-tracker-card">
+                  <TrackerCoreCard
+                    variant="sheet"
+                    display={trackerPreview?.card ? buildTrackerDisplay(trackerPreview.card) : sharedTrackerDisplay({ trackerLabel: trackerCoreLabel, trackerStatus: trackerStatusLabel })}
+                    owner={{ self: true, name: trackerOwnerName, pfp: trackerOwnerAvatar }}
+                  />
+                </div>
               ) : isBoardShare ? (
                 <article className="main-share-sheet-board-preview">
                   {previewMediaUrl ? (

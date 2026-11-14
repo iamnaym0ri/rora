@@ -4,7 +4,6 @@ import { parentLinkNoticePath } from "./settings/parentLink.js";
 import VerseEngagementHost from './engagement/VerseEngagementHost.jsx';
 import { openVerseEngagement } from './engagement/verseEngagementEvents.js';
 import SharedVersePostHost from './components/SharedVersePostDialog.jsx';
-import useDismissLayer from "../platform/useDismissLayer.js";
 import ProtectedImage from "../components/media/ProtectedImage.jsx";
 import { VERSE_HUB_CHANGED } from "../api/verseHubInvalidation.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -608,11 +607,8 @@ function MainShellInner({ customStageContent = null }) {
   const searchRunIdRef = useRef(0);
   const { isPhone } = useMobileViewport();
   const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: shellRootRef });
-  const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || composerOpen || verseSettingsOpen || mobileTopbarMenuOpen);
-  // The Verse-settings edge drawer is a hand-rolled overlay (not a sheet
-  // primitive), so it registers on the native back stack here. The search
-  // sheet, the inbox sheet and the menu register themselves.
-  useDismissLayer(isPhone && verseSettingsOpen, () => setVerseSettingsOpen(false));
+  // Release 2.2.19 (owner item 19): a phone has no Verse-settings overlay; its menu opens the Verse Settings page.
+  const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || composerOpen || mobileTopbarMenuOpen);
   const [sectionTransition, setSectionTransition] = useState({
     active: false,
     direction: "forward",
@@ -2766,7 +2762,9 @@ function MainShellInner({ customStageContent = null }) {
           open={mobileTopbarMenuOpen}
           onClose={() => setMobileTopbarMenuOpen(false)}
           onOpenSettings={() => navigate("/settings")}
-          onOpenVerseSettings={() => setVerseSettingsOpen(true)}
+          // Release 2.2.19 (owner item 19): straight to the page, as Settings does. The quick panel's pins and
+          // default Verse are desktop shortcuts (a phone sets its default in Overview).
+          onOpenVerseSettings={() => navigate("/verse-settings")}
         />
       ) : null}
 
@@ -3054,7 +3052,7 @@ function MainShellInner({ customStageContent = null }) {
         </MobileOverlayStack>
       ) : null}
 
-      {verseSettingsRendered ? (
+      {verseSettingsRendered && !isPhone ? (
         <div
           className={`main-verse-settings-overlay-backdrop${isTabletChromeLayout ? "" : " is-edge-drawer"}${verseSettingsOpen ? " is-open" : " is-closing"}`}
           onClick={() => setVerseSettingsOpen(false)}

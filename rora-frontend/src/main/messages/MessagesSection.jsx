@@ -132,6 +132,8 @@ import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { DEFAULT_PFP_URL } from "../utils/profileDefaults.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { usePersonaHeartbeat } from "../../platform/personaPresence.js";
+import TrackerCoreCard from "../../verses/aestheticPhone/TrackerCoreCard.jsx";
+import { sharedTrackerDisplay } from "../../verses/aestheticTrackerDisplay.js";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -5198,38 +5200,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   </form>
                                 ) : messageMeta.type === "shared_content" && messageMeta.sharedContent ? (
                                   String(messageMeta.sharedContent.contentType || "").toLowerCase() === "tracker" ? (
-                                    /* Foundation card — the dedicated tracker-share UI pass can
-                                       replace this with a richer SharedTrackerCard. Reads the
-                                       tracker meta the backend attaches (trackerLabel / trackerStatus
-                                       / ownerName / accent). */
-                                    <div
-                                      className="main-chat-shared-tracker-card"
-                                      style={messageMeta.sharedContent.accent ? { "--shared-tracker-accent": messageMeta.sharedContent.accent } : undefined}
-                                    >
-                                      <div className="main-chat-shared-tracker-head">
-                                        {/^(https?:|data:|blob:)/i.test(String(messageMeta.sharedContent.ownerPfp || "")) ? (
-                                          <img
-                                            src={messageMeta.sharedContent.ownerPfp}
-                                            alt=""
-                                            className="main-chat-shared-tracker-avatar"
-                                          />
-                                        ) : (
-                                          <span className="main-chat-shared-tracker-avatar is-fallback" aria-hidden="true">
-                                            {String(messageMeta.sharedContent.ownerName || messageMeta.sharedContent.trackerLabel || "R").charAt(0).toUpperCase()}
-                                          </span>
-                                        )}
-                                        <div className="main-chat-shared-tracker-copy">
-                                          <span className="main-chat-shared-tracker-kicker">
-                                            {(messageMeta.sharedContent.ownerName || (mine ? "your" : selectedMainThreadName))} · aesthetic tracker
-                                          </span>
-                                          <strong className="main-chat-shared-tracker-label">
-                                            {messageMeta.sharedContent.trackerLabel || "Still forming"}
-                                          </strong>
-                                          {messageMeta.sharedContent.trackerStatus ? (
-                                            <small className="main-chat-shared-tracker-status">{messageMeta.sharedContent.trackerStatus}</small>
-                                          ) : null}
-                                        </div>
-                                      </div>
+                                    /* Release 2.2.19 (owner items 7 and 8): the sender's core aesthetic card, the same card their
+                                       tracker shows (TrackerCoreCard), read through the tracker's own display model. */
+                                    <div className="main-chat-shared-tracker" data-role="shared-tracker-card">
+                                      <TrackerCoreCard
+                                        variant="shared"
+                                        display={sharedTrackerDisplay(messageMeta.sharedContent, message.body)}
+                                        owner={{
+                                          self: mine,
+                                          name: mine ? "" : (messageMeta.sharedContent.ownerName || selectedMainThreadName || ""),
+                                          pfp: /^(https?:|data:|blob:)/i.test(String(messageMeta.sharedContent.ownerPfp || "")) ? messageMeta.sharedContent.ownerPfp : "",
+                                        }}
+                                      />
                                     </div>
                                   ) : String(messageMeta.sharedContent.contentType || "").toLowerCase() === "board" ? (
                                     <SharedBoardCard
