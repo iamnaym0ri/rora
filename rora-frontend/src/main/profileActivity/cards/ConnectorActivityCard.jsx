@@ -1,7 +1,7 @@
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { Link } from "react-router";
 import {
-  Check, Gamepad2, Github, Link2, Loader2, Lock, Music2, Tv, Twitch,
+  Gamepad2, Github, Link2, Loader2, Lock, Music2, Tv, Twitch,
 } from "lucide-react";
 import DiscordIcon from "../../components/DiscordIcon.jsx";
 import { formatConnectorState, formatRelativeTimeShort } from "../lib/activityFormatters.js";
@@ -103,7 +103,7 @@ function DiscordConnectorBlock({ card }) {
             referrerPolicy="no-referrer"
           />
         ) : (
-          <div className="profile-connector-thumb-fallback"><DiscordIcon size={18} /></div>
+          <div className="profile-connector-thumb-fallback"><DiscordIcon size={24} /></div>
         )}
 
         <div className="profile-connector-top-copy">
@@ -113,18 +113,19 @@ function DiscordConnectorBlock({ card }) {
           {memberSince ? <small>Member since {memberSince}</small> : null}
         </div>
 
-        {/* A check, not a green dot: a dot would read as "online", which Discord never tells us. */}
+        {/* Release 2.2.19 (owner item 16): a green dot beside "Connected" (the owner's choice over the check). The word
+            stays, so the dot reads as the connection's state, not as "online", which Discord never tells us. */}
         <span className="profile-connector-state-pill is-connected">
-          <Check size={11} strokeWidth={3} aria-hidden="true" />Connected
+          <span className="profile-connector-state-dot" aria-hidden="true" />Connected
         </span>
       </div>
 
       {connections.length > 0 ? (
         <div className="profile-connector-connections">
-          {connections.map((conn) => {
+          {connections.map((conn, index) => {
             const Icon = resolveTileIcon(conn.type);
             return (
-              <div className="profile-connector-connection-row" key={`conn-${conn.type}`}>
+              <div className="profile-connector-connection-row" key={`conn-${conn.type}-${conn.name || index}`}>
                 <Icon size={13} />
                 <strong>{connectionLabel(conn.type)}</strong>
                 {conn.name ? <span>{conn.name}</span> : null}
@@ -163,7 +164,9 @@ export default function ConnectorActivityCard({
   // by gating on connector_activity_visibility — if nothing came back, either
   // they keep it private or there is nothing to show. Either way we say so
   // once, plainly, rather than implying a permission problem.
-  if (!isSelf && !hasAnything) {
+  // Release 2.2.19 (owner item 16): only once their activity has been read, and not when that read failed (the
+  // card then says so below, with Retry), so a slow or failed read never claims they keep things private.
+  if (!isSelf && !hasAnything && !loading && !error) {
     return (
       <article className="main-profile-activity-card profile-activity-card profile-connector-card is-private">
       <div className="profile-activity-card-content">

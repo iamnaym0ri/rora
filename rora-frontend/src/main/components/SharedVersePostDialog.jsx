@@ -147,7 +147,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
   const shareTarget = packet ? { type: 'verse-post', id, packet, canonicalUrl: `https://rorasocial.com/s/verse-post/${id}`,
     title: packet.verse?.verseName || 'Share this post', internalShare: { contentId: id, contentType: 'verse_post' } } : null;
   if (packet) return <>
-    <PostOpenView state={postOpenState(packet)} packet={packet} onClose={onClose}
+    <PostOpenView state={postOpenState(packet)} packet={packet} onClose={onClose} savedLayout={shared.savedLayout === true}
       onToggleLike={() => act('like')} onSave={() => act('save')} onComment={() => setComments(true)} onShare={() => setSharing(true)}
       onEnterVerse={() => {
         const path = getSafeNavigationTarget(packet.enterVerseUrl || packet.payload?.actions?.find(action => action.key === 'enter_verse')?.endpoint, { allowExternal: false });

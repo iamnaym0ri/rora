@@ -392,3 +392,18 @@
   }
 }
 .main-share-cannot-receive { color: #999; font-size: 11px; }
+
+/* Release 2.2.19 (owner item 15): a post opened from Saved (PostOpenView savedLayout). The Reader preview's layout:
+   the X in a header row above the picture, "1/2" over the picture where the X was, the caption from the start, then
+   its stats and, on the other side, Enter. The picture gives the two rows about 96px so the foot is never cut off. */
+.main-feed-post-overlay-shell.is-saved-open { display: flex; flex-direction: column; }
+.main-feed-post-overlay-shell.is-saved-open > .main-feed-post-overlay-frame { flex: 0 1 auto; min-height: 0; }
+.main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-indicator { top: 12px; bottom: auto; }
+.main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-caption { text-align: start; }
+.main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-media { max-height: min(calc(73vh - 96px), 999px); }
+.main-feed-reader-overlay-footer > .main-saved-open-enter {
+  border-color: rgba(255, 79, 115, .42);
+  background: rgba(255, 79, 115, .16);
+  font-weight: 650;
+}
+.main-feed-reader-overlay-footer > .main-saved-open-enter:active { transform: scale(.96); }

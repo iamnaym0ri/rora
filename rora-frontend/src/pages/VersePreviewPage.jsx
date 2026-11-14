@@ -42,6 +42,8 @@ import useMobileViewport from "../main/mobile/useMobileViewport.js";
 import { useSwipeBack } from "../main/mobile/swipeGestures.js";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../main/mobile/MobileOverlayPrimitives.jsx";
+import VerseEngagementActions from "../main/engagement/VerseEngagementActions.jsx";
+import VerseHeroLikeArea from "../main/engagement/VerseHeroLikeArea.jsx";
 import "../main/main.css";
 
 // Phone overlays must escape the section's `contain: layout paint` trap, so the
@@ -270,6 +272,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const join = useVerseJoinState(preview?.verse?.verse_id, user?.id);
   const identityVerse = useVerseIdentity(preview ? { ...preview.verse, identity: preview.identity } : null, user?.id);
   const isDormant = String(preview?.verse?.status || "").trim().toLowerCase() === "dormant";
+  // Release 2.2.19 (owner item 13): the Verse card's stats, double tap, comments and share on the hero. Only inside the
+  // shell (a signed-out preview has no engagement host) and never for a dormant Verse (the engagement read omits it).
+  const heroEngagementId = embeddedShell && !isDormant ? preview?.verse?.verse_id : null;
   const dormantKind = String(preview?.lifecycle?.kind || "deactivation").trim().toLowerCase();
   const dormantCopy = dormantKind === "deletion"
     ? "The owner deleted or scheduled deletion of their account and may not return. This Verse and its data are being kept dormant. Members will be notified if it reopens."
@@ -636,6 +641,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                           style={{ backgroundImage: `url(${heroImageUrl})`, backgroundPosition: heroImagePosition }}
                         />
                       ) : null}
+                      {heroEngagementId ? <VerseHeroLikeArea verseId={heroEngagementId} /> : null}
                       <span className="main-myverses-showcaseHeroShade" />
                       {isDormant ? (
                         <div className="main-verse-preview-dormantNotice" role="status">
@@ -687,6 +693,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                           </div>
                         )}
                       </div>
+                      {heroEngagementId ? <VerseEngagementActions verseId={heroEngagementId} verse={identityVerse} /> : null}
                     </article>
                   </div>
                 </div>
