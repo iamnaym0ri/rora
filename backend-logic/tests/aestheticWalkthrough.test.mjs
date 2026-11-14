@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 const h = vi.hoisted(() => ({ verse: null, rows: new Map(), calls: [], readError: false, writeError: false, miss: false, pause: null, revision: 0 }));
+const { EVENTS_FROM, UNIT_EMB } = vi.hoisted(() => ({ EVENTS_FROM: Date.now() - 3_600_000, UNIT_EMB: `[${Array.from({ length: 512 }, (_, i) => (i === 0 ? 1 : 0)).join(',')}]` }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: () => { throw new Error('unexpected database IO'); } } }));
 vi.mock('../verseArch/verseModel.js', async original => ({ ...(await original()),
   fetchVerseById: async () => h.verse,
@@ -17,7 +18,12 @@ vi.mock('../verseArch/verseModel.js', async original => ({ ...(await original())
     const old = h.rows.get(args.subaccountId); if ((old?.revision ?? null) !== args.expectedRevision) return null;
     const revision = ++h.revision; h.rows.set(args.subaccountId, { revision, payload: structuredClone(args.payload) }); return { out_revision: revision }; },
   getFeedUserProfile: async () => ({ taste_vec: {} }), countFeedEventsForSubAcc: async () => h.events,
-  listFeedUserProfilesByVerse: async () => [], listRecentFeedEventsForSubAcc: async () => [],
+  // Release 2.2.18a: the core counts the interactions behind its long-term state (trackerCoreLongTerm.js), read
+  // from the interaction rows and their posts' embeddings; h.events interactions at fixed times, each with one.
+  listFeedUserProfilesByVerse: async () => [],
+  listRecentFeedEventsForSubAcc: async () => Array.from({ length: h.events }, (_, i) => ({ id: i + 1, post_id: i + 1, event_type: 'view',
+    created_at: new Date(EVENTS_FROM + i * 60_000).toISOString() })).reverse(),
+  getFeedPostFeatures: async (ids) => ids.map((id) => ({ post_id: id, img_emb: UNIT_EMB })),
   insertTrackerTripwire: async () => {},
 }));
 vi.mock('../verseArch/services/auditService.js', () => ({ recordVerseAuditEvent: async () => { h.calls.push(['audit']); } }));
