@@ -123,7 +123,7 @@ export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVe
       </button>
       <button type="button" onClick={() => onShare?.(packet)}><Send size={13} /><span className={compact ? 'rora-sr-only' : undefined}>Share</span></button>
       {report ? <button type="button" aria-label="Report post" onClick={event => { event.stopPropagation(); void openReport(report); }}><Flag size={13} /><span className={compact ? 'rora-sr-only' : undefined}>Report</span></button> : null}
-      {hideEnter ? null : <button type="button" onClick={() => onEnterVerse?.(packet)}><ExternalLink size={13} /> Enter</button>}
+      {hideEnter ? null : <button type="button" data-post-enter="true" onClick={() => onEnterVerse?.(packet)}><ExternalLink size={13} /> Enter</button>}
     </div>
   );
 }

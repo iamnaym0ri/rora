@@ -735,6 +735,7 @@ export default function JoinedVerseMediaTile({
       className="main-media-tile-action is-enter"
       onClick={() => onEnterVerse?.(packet)}
       aria-label="Enter verse"
+      data-post-enter="true"
     >
       <ExternalLink size={14} />
       Enter

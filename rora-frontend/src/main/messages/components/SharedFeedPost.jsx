@@ -1,14 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import axios from '../../../axios.jsx';
 import { useMain } from '../../useMain.js';
 import JoinedFeedPost from '../../feed/JoinedFeedPost.jsx';
 import JoinedPostChrome from '../../feed/JoinedPostChrome.jsx';
 import { getVerseMeta } from '../../utils/verseVisuals.js';
+import { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from '../../utils/deepLinkReturn.js';
 import { sharedPostReadPath, validateSharedPostRead } from '../lib/sharedPostRead.js';
+import { sharedPostEnterAction } from '../lib/sharedPostEnter.js';
 
 const noop = () => {};
+
+// Release 2.2.19c: was the tap on the card's Enter? The card stays inert (its stats and menu do nothing in a DM), so a
+// tap lands on the wrapper; its point tells Enter (any recipe's, marked data-post-enter) from the rest of the card.
+function tappedEnter(rootElement, event) {
+  const rect = rootElement?.querySelector('[data-post-enter]')?.getBoundingClientRect();
+  return Boolean(rect && rect.width > 0 && rect.height > 0 && Number.isFinite(event?.clientX)
+    && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom);
+}
+
 export default function SharedFeedPost({ sharedContent, threadId, messageId, onOpenPost }) {
   const { user } = useMain();
+  const navigate = useNavigate();
+  const location = useLocation();
   const root = useRef(null);
   const [visible, setVisible] = useState(false), [read, setRead] = useState(null), [retry, setRetry] = useState(0);
   const key = `${user?.id}:${threadId}:${messageId}:${sharedContent.contentId}`;
@@ -24,7 +38,7 @@ export default function SharedFeedPost({ sharedContent, threadId, messageId, onO
       const { data } = await axios.get(sharedPostReadPath({ contentId: sharedContent.contentId, threadId, messageId }), { signal: controller.signal });
       const result = validateSharedPostRead(data, sharedContent.contentId);
       if (!result.packet) throw Error('Missing shared post');
-      if (!controller.signal.aborted) setRead({ key, packet: result.packet });
+      if (!controller.signal.aborted) setRead({ key, packet: result.packet, access: result.access, previewPath: result.previewPath || null });
     };
     // Release 2.2.18: a post deleted (or held) after it was shared answers 404 post_unavailable. That is final, so it
     // says so, with no Try again that can never succeed; any other failure can still be retried.
@@ -36,12 +50,35 @@ export default function SharedFeedPost({ sharedContent, threadId, messageId, onO
     return () => controller.abort();
   }, [key, visible, retry, sharedContent.contentId, threadId, messageId, user?.id]);
   const current = read?.key === key ? read : null;
+  // Release 2.2.19c (owner): Enter enters. A member lands on the post in its Verse, and the Verse's Back returns to this
+  // conversation. A reader who may join goes to the Verse's preview, which keeps the post only while it is open
+  // (pendingPostEntry in its own navigation state): Join or Enter there lands on the post, leaving it drops it.
+  const enter = () => {
+    const action = sharedPostEnterAction(current, sharedContent);
+    if (action.kind === 'enter') {
+      const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin(location));
+      navigate(action.path, { state: deepLinkDestinationState(origin) });
+      return;
+    }
+    if (action.kind === 'preview') {
+      navigate(action.previewPath, { state: {
+        versePreviewOrigin: { path: `${location.pathname}${location.search}`, state: location.state },
+        pendingPostEntry: { path: action.path, origin: buildDeepLinkOrigin(location) },
+      } });
+      return;
+    }
+    onOpenPost();
+  };
+  const onCardClick = event => { if (tappedEnter(root.current, event)) enter(); else onOpenPost(); };
   return <div ref={root} className="main-dm-feed-post">
-    {current?.packet ? <div role="button" tabIndex={0} aria-label="Open shared post" onClick={onOpenPost} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenPost(); } }}>
+    {current?.packet ? <div role="button" tabIndex={0} aria-label="Open shared post" onClick={onCardClick} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenPost(); } }}>
       <div inert className="main-live-feed-post"><JoinedPostChrome packet={current.packet} onSave={noop}>
         <JoinedFeedPost packet={current.packet} meta={getVerseMeta(current.packet.verse?.verseKey)} mobileMode onToggleLike={noop} onComment={noop} onSave={noop} onShare={noop} />
       </JoinedPostChrome></div>
-    </div> : current?.gone ? <p className="main-dm-feed-post-gone" role="status">This post is no longer available.</p>
+    </div> : null}
+    {/* The card's Enter is inert, so keyboards and screen readers get their own (visually hidden) Enter. */}
+    {current?.packet ? <button type="button" className="rora-sr-only" onClick={enter}>Enter verse</button>
+      : current?.gone ? <p className="main-dm-feed-post-gone" role="status">This post is no longer available.</p>
       : current?.error ? <button type="button" onClick={() => setRetry(value => value + 1)}>Couldn’t load this post. Try again</button> : <p role="status">Loading shared post…</p>}
   </div>;
 }

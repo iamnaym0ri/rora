@@ -37,6 +37,8 @@ import { getVerseMeta, normalizeVerseKey } from "../main/utils/verseVisuals.js";
 import { VERSE_RICH_DESCRIPTIONS } from "../main/contracts/verseMetadata.js";
 import { isComingSoonVerse } from "../main/utils/verseAvailability.js";
 import { resolveVersePreviewReturn } from "../main/utils/versePreviewRoute.js";
+import { deepLinkDestinationState, rememberDeepLinkOrigin } from "../main/utils/deepLinkReturn.js";
+import { pendingPostEntryFor, readPendingPostEntry } from "../main/messages/lib/sharedPostEnter.js";
 import SupportQuickActionButtons from "../main/support/SupportQuickActionButtons.jsx";
 import useMobileViewport from "../main/mobile/useMobileViewport.js";
 import { useSwipeBack } from "../main/mobile/swipeGestures.js";
@@ -343,12 +345,22 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const ctaCaption = isDormant ? 'This Verse is dormant.' : '';
   const ctaDisabled = joining || join.busy || isDormant;
 
+  // Release 2.2.19c (owner): a preview opened from a DM's shared post keeps that post (SharedFeedPost's Enter). Joining
+  // and entering, or entering, this Verse from here lands on the post, and the Verse's Back returns to the conversation.
+  // The post lives only in this page's navigation state, so leaving the preview without entering cancels it.
+  const pendingPostEntry = useMemo(() => readPendingPostEntry(location.state), [location.state]);
   const enterVerse = useCallback((slug, surface) => {
     const verseEntry = slug === preview?.verse?.slug ? verseEntryIdentity({
       ...preview.verse, identity: preview.identity, recipeKey: preview.verse.recipe_key || preview.product?.recipeKey,
     }) : null;
+    const kept = pendingPostEntryFor(pendingPostEntry, slug);
+    if (kept) {
+      const origin = kept.origin ? rememberDeepLinkOrigin(kept.origin) : null;
+      navigate(kept.path, { state: deepLinkDestinationState(origin, { verseEntry }) });
+      return;
+    }
     navigate(`/verse/${encodeURIComponent(slug)}/${surface || previewDefaultSurface}`, { state: { verseEntry } });
-  }, [navigate, previewDefaultSurface, preview]);
+  }, [navigate, pendingPostEntry, previewDefaultSurface, preview]);
 
   const handlePrimaryAction = useCallback(async () => {
     if (!preview?.verse?.slug) return;
