@@ -45,6 +45,8 @@ export const OWNER_AUDIT_ACTIONS = Object.freeze({
   LIFECYCLE_ARCHIVED:    "owner.lifecycle.archived",
   LIFECYCLE_RESTORED:    "owner.lifecycle.restored",
   LIFECYCLE_DISCARDED:   "owner.lifecycle.discarded",
+  // Release 2.2.19e (owner brief B3): a discarded Verse's address was freed (migration 57, release_verse_address_v1).
+  LIFECYCLE_ADDRESS_RELEASED: "owner.lifecycle.address_released",
 });
 
 const MAX_FIELD_BYTES = 64 * 1024;          // 64KB per before/after JSON
@@ -309,6 +311,8 @@ export const SYSTEM_OWNER_AUDIT_ACTIONS = Object.freeze([
   "owner.recipe.instance.created",
   "owner.recipe.instance.migrated",
   "resource.resource_created",
+  // Release 2.2.19e: freeing a discarded Verse's address is Rora's own bookkeeping, never something a person did.
+  "owner.lifecycle.address_released",
 ]);
 
 /** The structured Activity fields of one entry (additive). Exported for tests. */

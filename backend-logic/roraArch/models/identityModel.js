@@ -10,6 +10,7 @@
 // See: docs/self-verse-rebuild/phase-2/PHASE_2_HUB_AWARENESS_PLAN.md
 
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 import { birthdayColumns, emailColumns, emailIndexCandidates, normalizeEmail, protectedFieldsMode } from "../contracts/protectedFields.js";
 import { createSelfVerseIdentity } from "../../verseArch/selfVerse/selfVerseIdentity.js";
 import { withoutCachedDmReadPositions } from "../../verseArch/contracts/dmThreadCachePrivacy.js";
@@ -381,10 +382,41 @@ export async function findUserProfile(userId) {
  * @param {string} [role='member'] - Optional membership role
  * @returns {object} The created or restored subaccount row
  */
-export async function subAccCreation(user, type, verseId, role = "member") {
-  if (!user?.id) {
+/**
+ * Release 2.2.19e (owner brief: "why the iphone is failing for verse creation"). A new persona copies the person's
+ * profile picture and banner. `req.user` is the SESSION copy of the account, and `updateProfile` stores the pictures
+ * that are live at that moment: a new upload is still in its safety check, so the session keeps the previous one.
+ * When the check clears it, the release worker removes the previous object, but no session is told. The persona then
+ * carried a removed picture, the media fence refused it (`media_is_being_removed`), and the creation failed after its
+ * Verse row existed (production 15 Nov 10:42Z and 10:48Z, verses 315 and 316). The live columns are the truth; the
+ * session's values are used only when they cannot be read.
+ */
+export async function liveProfilePictures(userId) {
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .select("profile_picture, banner_picture")
+    .eq("user_id", Number(userId))
+    .maybeSingle();
+  if (error) throw error;
+  return { pfp: data?.profile_picture ?? null, banner: data?.banner_picture ?? null };
+}
+
+async function withLiveProfilePictures(user) {
+  try {
+    const live = await liveProfilePictures(user.id);
+    return { ...user, pfp: live.pfp, banner: live.banner };
+  } catch (error) {
+    logger.warn({ err: error, context: "subAccCreation.liveProfilePictures" },
+      "Could not read the live profile pictures; the persona uses the session's copy");
+    return user;
+  }
+}
+
+export async function subAccCreation(sessionUser, type, verseId, role = "member") {
+  if (!sessionUser?.id) {
     throw new Error("subAccCreation requires a valid user.id");
   }
+  const user = await withLiveProfilePictures(sessionUser);
 
   const verseType = String(type || "").trim().toLowerCase();
   if (!verseType) {

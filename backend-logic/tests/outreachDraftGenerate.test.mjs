@@ -91,6 +91,16 @@ vi.mock("../verseArch/lifecycle/verseLifecycleService.js", () => ({
   discardVerse: async () => ({ ok: true }),
   DISCARD_ORIGIN: { REROLL: "reroll", GENERATION_FAILURE: "generation_failure", OPERATOR_CLEANUP: "operator_cleanup" },
 }));
+// Release 2.2.19e: Gate 1 asks the address authority (an ordinary request's address is free here, as fetchVerseBySlug
+// answered before); the real normaliser stays.
+vi.mock("../verseArch/lifecycle/verseAddressRelease.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  verseAddressService: {
+    reclaimForAssemble: async () => ({ ok: true, reclaimedVerseId: null }),
+    releaseAddress: async () => ({ ok: true, free: true, released: true }),
+    availability: async (slug) => ({ slug, available: true }),
+  },
+}));
 vi.mock("../verseArch/resources/verseResourceService.js", () => ({ createResource: async () => ({ ok: false }) }));
 vi.mock("../verseArch/verseService.js", () => ({ updateVerseAdminConfig: async (_req, res) => res.status(200).json({}) }));
 vi.mock("../roraArch/services/profileVerseLibraryService.js", () => ({

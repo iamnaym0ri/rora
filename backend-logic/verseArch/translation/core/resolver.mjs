@@ -188,11 +188,17 @@ async function stepCreate({ plan, identity, actor, adapter }) {
     );
   }
   if (status !== 201 || !body?.verse?.verse_id) {
+    // Release 2.2.19e: a creation that failed AFTER its row existed names that row (`verseId`), so the catch below
+    // discards it and frees its address. Before, this said `verseId: null` and the row held its address for good.
+    const createdVerseId = Number(body?.verseId);
     throw new ResolverFailure(
       RESOLVER_STEP.CREATE,
       RESOLVER_ERROR.CREATE_FAILED,
       body?.error || "The Verse could not be created.",
-      { detail: body?.code || null },
+      {
+        detail: body?.code || null,
+        ...(Number.isFinite(createdVerseId) && createdVerseId > 0 ? { verseId: createdVerseId } : {}),
+      },
     );
   }
 
@@ -383,6 +389,9 @@ export async function resolvePlan({
   adapter,
   choiceSpace,
   discard = discardVerseAuthority,
+  // Release 2.2.19e: frees a discarded Verse's address (`verseAddressService.releaseAddress`). The route passes it for
+  // a person's own creation and null for an outreach draft, whose reserved address the draft service manages.
+  releaseAddress = null,
 }) {
   // A plan that did not come out of `validatePlan` is refused by identity, not
   // by shape — an attacker-shaped object cannot claim validation.
@@ -457,6 +466,16 @@ export async function resolvePlan({
       discard,
       detail: `${step}:${code}`,
     });
+    // Release 2.2.19e: and gives its address back, so trying again with the same address works.
+    let addressReleased = false;
+    if (cleanup.ok && typeof releaseAddress === "function") {
+      try {
+        const released = await releaseAddress(Number(verseId), { actorUserId: actor?.id ?? null, reason: `${step}:${code}` });
+        addressReleased = released?.free === true;
+      } catch {
+        addressReleased = false;
+      }
+    }
 
     return {
       ok: false,
@@ -468,6 +487,7 @@ export async function resolvePlan({
       verseId,
       detail: isKnown ? error.detail : (error?.code || null),
       discarded: cleanup.ok,
+      addressReleased,
       discardAttempted: cleanup.attempted,
       ...(cleanup.attempted && !cleanup.ok ? { discardError: cleanup.code } : {}),
     };

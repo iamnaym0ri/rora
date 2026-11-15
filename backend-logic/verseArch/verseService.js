@@ -18754,6 +18754,9 @@ export async function previewBuilderCompile(req, res) {
 // 4A — POST /verses/create
 export async function createVerseInstance(req, res) {
   const traceId = getTraceId(req, res);
+  // Release 2.2.19e (owner brief B3): the row this request created, once it exists. A failure after that point
+  // discards it and frees its address, and the answer names it, so a retry with the same address works.
+  let createdVerseId = null;
   try {
     const user = req.user;
     const userId = user?.id;
@@ -19016,6 +19019,7 @@ export async function createVerseInstance(req, res) {
       const rpcVerseId = rpcResult?.verse_id || rpcResult?.verseId;
       const rpcInstanceId = rpcResult?.recipe_instance_id || rpcResult?.recipeInstanceId;
       if (Number.isFinite(Number(rpcVerseId))) {
+        createdVerseId = Number(rpcVerseId);
         newVerse = await verseModel.fetchVerseById(rpcVerseId);
         usedRpc = true;
         if (rpcInstanceId) {
@@ -19056,6 +19060,7 @@ export async function createVerseInstance(req, res) {
         is_predefined: false,
         governance: mergeVerseGovernance(null, governancePatchResult.governance),
       });
+      if (Number.isFinite(Number(newVerse?.verse_id))) createdVerseId = Number(newVerse.verse_id);
 
       let recipeBootstrap = { instance: null, identity: { hasRecipe: false }, starterIndex: null };
       try {
@@ -19296,10 +19301,15 @@ export async function createVerseInstance(req, res) {
           { verseId: newVerse.verse_id, traceId, finalizeOutcome: { stage: finalizeOutcome.stage, canonResult: finalizeOutcome.canonResult || null, reason: finalizeOutcome.reason || null } },
           "W-2 ID-first finalization did not activate — Verse left in a hidden, cleanable state (no 201)"
         );
+        // Release 2.2.19e: the hidden row is discarded and its address freed, so "please retry" can work.
+        const abandoned = await abandonCreatedVerse({ verseId: newVerse.verse_id, userId, traceId, detail: `finalize:${finalizeOutcome.stage}` });
         return res.status(503).json({
           error: "Verse creation could not be completed. No partial Verse was published; please retry.",
           code: "verse_provisioning_failed",
           traceId,
+          verseId: Number(newVerse.verse_id),
+          discarded: abandoned.discarded,
+          addressReleased: abandoned.addressReleased,
         });
       }
       newVerse.status = ID_FIRST_STATUS.ACTIVE;
@@ -19397,7 +19407,39 @@ export async function createVerseInstance(req, res) {
     });
   } catch (err) {
     logError({ traceId, where: "createVerseInstance", req, err });
+    // Release 2.2.19e (owner brief B3): a failure after this request's row existed used to answer without its id, so
+    // nothing discarded it and it held its address for good (verses 315 and 316, 15 Nov). Discard it, free the
+    // address, and name it.
+    // An ACTIVE row is left alone and not named (as before), so the app's recovery can still find a Verse that exists.
+    if (createdVerseId) {
+      const abandoned = await abandonCreatedVerse({ verseId: createdVerseId, userId: req.user?.id, traceId, detail: `create:${err?.code || "error"}` });
+      if (abandoned.attempted) {
+        return res.status(500).json({
+          error: "Failed to create verse",
+          traceId,
+          verseId: createdVerseId,
+          discarded: abandoned.discarded,
+          addressReleased: abandoned.addressReleased,
+        });
+      }
+    }
+    // The address was taken between the check and the insert (two creations racing for it): say so.
+    if (String(err?.code || "") === "23505" && /slug/i.test(`${err?.message || ""} ${err?.details || ""}`)) {
+      return res.status(409).json({ error: "This slug is already taken", code: "SLUG_TAKEN", traceId });
+    }
     return sendError(res, traceId, 500, "Failed to create verse");
+  }
+}
+
+// Release 2.2.19e: the creation's own row will never be finished. Never throws.
+async function abandonCreatedVerse({ verseId, userId, traceId, detail }) {
+  try {
+    const { verseAddressService } = await import("./lifecycle/verseAddressRelease.js");
+    return await verseAddressService.abandonUnfinishedVerse({ verseId, actorUserId: userId, detail, traceId });
+  } catch (error) {
+    logger.error({ err: error, verseId, traceId, where: "createVerseInstance.abandon" },
+      "Could not discard the unfinished Verse — its address stays held");
+    return { attempted: false, discarded: false, addressReleased: false };
   }
 }
 

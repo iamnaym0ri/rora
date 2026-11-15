@@ -32,6 +32,7 @@ import { describeRepair } from "./core/presentationRepair.mjs";
 import { adapterFor, recipeIds } from "./core/registry.mjs";
 import { declareRoute } from "../configCore/routeCapabilityRegistry.js";
 import { discardVerse, DISCARD_ORIGIN } from "../lifecycle/verseLifecycleService.js";
+import { ADDRESS_STATE, normalizeVerseAddress, verseAddressService } from "../lifecycle/verseAddressRelease.js";
 import * as verseResourceService from "../resources/verseResourceService.js";
 import { updateVerseAdminConfig } from "../verseService.js";
 import { callHandler } from "./core/requestBridge.mjs";
@@ -46,6 +47,8 @@ import {
 import { outreachDraftService } from "../outreach/outreachDraftServiceInstance.js";
 
 export const VERSE_GENERATE_PATH = "/generate";
+// Release 2.2.19e (owner brief B2): the form's address check, answering exactly what Gate 1 below will answer.
+export const VERSE_ADDRESS_AVAILABILITY_PATH = "/address-availability/:slug";
 
 // Declared like the other newer verse-scoped routers. `auth_only` is the exact
 // truth: generation needs an authenticated user and nothing more, because the
@@ -53,6 +56,7 @@ export const VERSE_GENERATE_PATH = "/generate";
 // Every authority AFTER creation (Design Studio, Work publication, curator) is
 // owner-gated by its own service against the user this route hands it.
 declareRoute({ method: "POST", path: VERSE_GENERATE_PATH, classification: "auth_only" });
+declareRoute({ method: "GET", path: VERSE_ADDRESS_AVAILABILITY_PATH, classification: "auth_only" });
 
 // Generation is expensive in money and in seconds, and every success provisions
 // a real Verse plus recipe resources. The limit is deliberately tight.
@@ -325,14 +329,19 @@ function readIdentity(body) {
     };
   }
 
-  const slug = typeof body.slug === "string" ? body.slug.trim().toLowerCase() : "";
-  if (!slug || slug.length < 2 || slug.length > IDENTITY_BOUNDS.slug
-    || !IDENTITY_BOUNDS.slugPattern.test(slug)) {
+  // Release 2.2.19e: the one normaliser the availability route uses too (same trim, case, bounds and pattern as
+  // before). An address with `--` is reserved: it is the shape a released address takes (migration 57).
+  const address = normalizeVerseAddress(body.slug);
+  if (address.state === ADDRESS_STATE.INVALID) {
     return {
       error: [400, GENERATE_ERROR.SLUG_INVALID,
         "The address may use lowercase letters, numbers and hyphens only."],
     };
   }
+  if (address.state === ADDRESS_STATE.RESERVED) {
+    return { error: [400, GENERATE_ERROR.SLUG_INVALID, "That address is reserved. Choose another."] };
+  }
+  const slug = address.slug;
 
   // Privacy is a genuine consequential decision and is never inferred, never
   // defaulted from the description, and never model-authored.
@@ -468,9 +477,21 @@ router.post(
       // check `createVerseInstance` performs. Running it first means a taken
       // address costs nothing.
       // Draft mode reserves a free neutral slug of its own below.
-      if (!draftMode && await verseModel.fetchVerseBySlug(identity.slug)) {
-        return fail(res, 409, GENERATE_ERROR.SLUG_TAKEN,
-          "That address is already taken. Choose another.");
+      //
+      // Release 2.2.19e (owner brief B3): an address held only by the caller's
+      // own Verse that will never be finished (discarded, or unfinished for
+      // longer than any assembly takes) is discarded and released here, and the
+      // assembly continues. Anything else holding it answers taken, as before.
+      if (!draftMode) {
+        const gate = await verseAddressService.reclaimForAssemble(identity.slug, actor.id);
+        if (!gate.ok) {
+          if (gate.reclaimFailed) {
+            logger.error({ userId: actor.id, verseId: gate.verseId, where: "translation.gate1" },
+              "An unfinished Verse's address could not be reclaimed");
+          }
+          return fail(res, 409, GENERATE_ERROR.SLUG_TAKEN,
+            "That address is already taken. Choose another.");
+        }
       }
 
       // Gate 2 — identity-text moderation, through the existing authority.
@@ -642,6 +663,9 @@ router.post(
         actor,
         adapter: planResult.adapter,
         choiceSpace: planResult.choiceSpace,
+        // Release 2.2.19e: a person's failed creation gives its address back. An
+        // outreach draft's reserved address is the draft service's to manage.
+        releaseAddress: draftMode ? null : verseAddressService.releaseAddress,
       });
 
       if (!resolved.ok) {
@@ -691,7 +715,12 @@ router.post(
           502,
           errorClassForStep(resolved.step),
           resolved.message,
-          { step: resolved.step, verseId: resolved.verseId, discarded: resolved.discarded === true },
+          {
+            step: resolved.step,
+            verseId: resolved.verseId,
+            discarded: resolved.discarded === true,
+            addressReleased: resolved.addressReleased === true,
+          },
         );
       }
 
@@ -708,11 +737,16 @@ router.post(
           origin: DISCARD_ORIGIN.GENERATION_FAILURE,
           detail: "creation visual application failed",
         });
+        // Release 2.2.19e: the discarded Verse gives its address back (never for an outreach draft).
+        const released = discarded.ok === true && !draftMode
+          ? await verseAddressService.releaseAddress(resolved.verseId, { actorUserId: actor.id, reason: "creation visual application failed" })
+          : null;
         logger.error(
           {
             userId: actor.id,
             verseId: resolved.verseId,
             discarded: discarded.ok === true,
+            addressReleased: released?.free === true,
             where: "translation.visuals",
           },
           "Verse generation visual application failed",
@@ -722,6 +756,7 @@ router.post(
         return fail(res, 502, GENERATE_ERROR.APPLY_FAILED, visuals.error, {
           verseId: resolved.verseId,
           discarded: discarded.ok === true,
+          addressReleased: released?.free === true,
         });
       }
 
@@ -838,5 +873,48 @@ router.post(
     }
   },
 );
+
+// Release 2.2.19e (owner brief B2): `GET /verses/address-availability/:slug`.
+// `200 { slug, available }`, where `available` is what Gate 1 above would
+// answer for this caller: an address held by any Verse row (finished or not)
+// is taken, except one held only by the caller's own Verse that will never be
+// finished, which Assemble reclaims. Reserved and invalid addresses are not
+// available. Read-only. The form debounces each keystroke by 400 ms, and a
+// reroll checks up to 25 candidates, so the limit is per person and generous.
+const ADDRESS_CHECK_WINDOW_SECONDS = 60;
+const ADDRESS_CHECK_LIMIT_PER_WINDOW = 120;
+
+router.get(
+  VERSE_ADDRESS_AVAILABILITY_PATH,
+  requireAuth,
+  rateLimitAddressCheck(),
+  async (req, res) => {
+    const actor = req.user;
+    if (!actor?.id) return fail(res, 401, "unauthorized", "Authentication required.");
+    try {
+      const answer = await verseAddressService.availability(req.params?.slug, actor.id);
+      return res.status(200).json({ slug: answer.slug, available: answer.available === true });
+    } catch (error) {
+      logger.error({ err: error, where: "translation.addressAvailability" }, "Verse address check failed");
+      return fail(res, 503, "address_check_unavailable", "The address can't be checked right now.");
+    }
+  },
+);
+
+function rateLimitAddressCheck() {
+  return async (req, res, next) => {
+    const userId = req.session?.user?.id || req.user?.id;
+    if (!userId) return next();
+    const { allowed } = await rateLimitKeyed({
+      key: `vaddr:${userId}`,
+      windowSec: ADDRESS_CHECK_WINDOW_SECONDS,
+      limit: ADDRESS_CHECK_LIMIT_PER_WINDOW,
+    });
+    if (!allowed) {
+      return res.status(429).json({ code: "rate_limited", error: "Too many address checks. Try again in a moment." });
+    }
+    return next();
+  };
+}
 
 export default router;
