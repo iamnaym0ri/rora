@@ -24,7 +24,7 @@ import { notifyVerseHubChanged } from "../api/verseHubInvalidation.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Blocks, Check, ImagePlus, Info, Move, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Blocks, Check, Ellipsis, FilePen, ImagePlus, Info, Move, RefreshCw, Trash2, X } from "lucide-react";
 
 import axios from "../axios.jsx";
 import MainSurfaceModal from "../main/components/MainSurfaceModal.jsx";
@@ -36,6 +36,11 @@ import useModalFocus from "../main/mobile/useModalFocus.js";
 import useFormFieldReveal from "../main/mobile/useFormFieldReveal.js";
 import { focusMainEditableOnPress } from "../main/mobile/focusMainEditable.js";
 import { useDismissLayer } from "../platform/useDismissLayer.js";
+import { nativeSessionBoundary } from "../platform/sessionBoundary.js";
+import AssemblyProgressScreen from "./verseAssembly/AssemblyProgressScreen.jsx";
+import VerseDraftsView from "./verseDrafts/VerseDraftsView.jsx";
+import { draftHasContent, newDraftId } from "./verseDrafts/verseDraftLogic.js";
+import { draftRecord, restoredFile, verseDraftStore } from "./verseDrafts/verseDraftStore.js";
 import {
   assemblyErrorCopy,
   descriptionCanGenerate,
@@ -93,30 +98,9 @@ const PLACEHOLDER = `A quiet archive for essays about coastal erosion — field 
 
 Try: "A gallery for four years of still-life photographs made in one kitchen." · "A community for people restoring old bicycles, with channels for parts and progress." · "An independent journal of restaurant writing from one city."`;
 
-// This is several model and resolver steps, not one request-shaped pause.
-// Naming the work sets the expectation that something is being decided rather
-// than merely loaded; the timings stage the explanation, not promise an SLA.
-//
-// The timings are matched to the measured calls rather than chosen for pace,
-// and the first two carry a specific obligation.
-//
-// A description the assembler cannot build from is refused by the FIRST call —
-// measured at 3.2s and 5.9s. The old clock reached "Fitting the right blocks
-// together" at 2.6s, so a refusal always arrived after the screen had already
-// claimed construction was underway, which is exactly what made a plain request
-// for more detail read as a build that collapsed halfway.
-//
-// So nothing may claim to be building until past the point a refusal can still
-// arrive: the construction stages start at 7s, comfortably beyond the slowest
-// refusal seen, and a refused description is therefore always answered while
-// the screen still says the recipe is being chosen — which is the truth.
-const STAGES = [
-  { key: "reading", label: "Understanding what your Verse is for", after: 0 },
-  { key: "kind", label: "Selecting the right Verse recipe", after: 900 },
-  { key: "shape", label: "Fitting the right blocks together", after: 7000 },
-  { key: "framing", label: "Applying the layout and finish", after: 13000 },
-  { key: "building", label: "Assembling your Verse", after: 18000 },
-];
+// The assembly screen's steps, their wording and their timings live in
+// verseAssembly/assemblyProgress.js (release 2.2.19e), which keeps the rule that
+// nothing claims to be building before a refused description can still arrive.
 
 // Assembly is four model calls plus resolver steps, recipe seeding and any
 // images the person attached — measured at 20-41s in production and historically
@@ -135,27 +119,86 @@ const GENERATE_TIMEOUT_MS = 180_000;
 const RECOVERY_POLL_ATTEMPTS = 10;
 const RECOVERY_POLL_INTERVAL_MS = 3_000;
 
-function useStage(active) {
-  const [stage, setStage] = useState(0);
-  useEffect(() => {
-    if (!active) {
-      setStage(0);
-      return undefined;
-    }
-    const timers = STAGES.map((entry, index) =>
-      (entry.after === 0 ? null : setTimeout(() => setStage(index), entry.after)))
-      .filter(Boolean);
-    return () => timers.forEach(clearTimeout);
-  }, [active]);
-  return stage;
+// Release 2.2.19e: the address check answers what Assemble will answer. The
+// server's availability route applies Assemble's own rule (an address held by any
+// Verse row, finished or not, is in use). An older server without that route
+// falls back to `/verses/resolve/:slug`, where only a 404 means free: that
+// lookup hides Verses that are not live, and before 2.2.19e every error, even
+// a dropped connection, was read as "Available".
+async function checkVerseAddress(candidate) {
+  try {
+    const res = await axios.get(`/verses/address-availability/${encodeURIComponent(candidate)}`, { timeout: 10_000 });
+    if (typeof res?.data?.available === "boolean") return res.data.available ? "available" : "taken";
+  } catch (error) {
+    const status = Number(error?.response?.status);
+    if (status && status !== 404) return "unknown";
+  }
+  try {
+    await axios.get(`/verses/resolve/${encodeURIComponent(candidate)}`, { timeout: 10_000 });
+    return "taken";
+  } catch (error) {
+    return Number(error?.response?.status) === 404 ? "available" : "unknown";
+  }
+}
+
+// What a draft is compared by: the words and choices, plus each image's file
+// identity and position (never its bytes). Opening a draft and leaving it
+// untouched therefore changes nothing, not even the day it is listed under.
+function draftSignature(fields) {
+  const image = (visual) => (visual?.file
+    ? [visual.file.name, visual.file.size, visual.file.type, visual.file.lastModified, visual.position?.x, visual.position?.y]
+    : null);
+  return JSON.stringify([
+    fields.name, fields.slugManual ? fields.slug : "", fields.slugManual, fields.privacy, fields.description,
+    image(fields.visuals?.hero), image(fields.visuals?.background), image(fields.visuals?.search),
+  ]);
+}
+
+const PRIVACY_COPY = Object.freeze({
+  invite_only: "Invite only: people you invite can find it and enter.",
+  unlisted: "Unlisted: anyone with the link can enter, and it isn't listed in Verse Library.",
+  public: "Public: listed in Verse Library and open to everyone.",
+});
+
+// A stored draft image back in the form's own shape ({ file, url, position }).
+function visualFromDraft(image) {
+  const file = restoredFile(image);
+  if (!file) return null;
+  return { file, url: URL.createObjectURL(file), position: image.position || { ...DEFAULT_IMAGE_POSITION } };
+}
+
+function prefersReducedMotion() {
+  try { return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true; } catch { return false; }
 }
 
 export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null, returnFocus }) {
   const navigate = useNavigate();
   useBodyScrollLock(true);
+  // Release 2.2.19e: leaving Create Verse keeps what the person has so far as a
+  // draft. Every way out (back arrow, Close, Android Back, the edge swipe, the
+  // backdrop) goes through closeCreator, which saves first. `saveDraftRef` is
+  // filled in once the draft machinery below exists.
+  const saveDraftRef = useRef(() => Promise.resolve(false));
+  const closeCreator = useCallback(() => {
+    saveDraftRef.current();
+    onClose?.();
+  }, [onClose]);
+  const [view, setView] = useState("form");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [draftSelectMode, setDraftSelectMode] = useState(false);
+  const [draftSelected, setDraftSelected] = useState(() => new Set());
+  const backToForm = useCallback(() => {
+    setView("form");
+    setDraftSelectMode(false);
+    setDraftSelected(new Set());
+  }, []);
   // Android's system Back leaves the creator the way its back arrow does.
   // The dialog has no Escape handling, so without this Back did nothing.
-  useDismissLayer(true, onClose);
+  // Layers registered later sit above it: Back closes the menu first, then the
+  // Drafts page, and only then the creator.
+  useDismissLayer(true, closeCreator);
+  useDismissLayer(view === "drafts", backToForm);
+  useDismissLayer(menuOpen, () => setMenuOpen(false));
   const { isPhone } = useMobileViewport();
   const rootRef = useRef(null);
   const panelRef = useRef(null);
@@ -165,7 +208,16 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   // innerHeight alone shrinks as iOS pans, even with the same keyboard open.
   const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: rootRef });
   useFormFieldReveal({ enabled: isPhone, scrollerRef: bodyRef, keyboardOpen });
-  useModalFocus({ active: true, containerRef: panelRef, onEscape: onClose, returnFocus: returnFocus || (() => openerRef.current) });
+  useModalFocus({
+    active: true,
+    containerRef: panelRef,
+    onEscape: () => {
+      if (menuOpen) setMenuOpen(false);
+      else if (view === "drafts") backToForm();
+      else closeCreator();
+    },
+    returnFocus: returnFocus || (() => openerRef.current),
+  });
   useLayoutEffect(() => {
     rootRef.current?.querySelector('[data-create-initial-focus]')?.focus({ preventScroll: true });
   }, []);
@@ -188,15 +240,45 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   const [searchVisual, setSearchVisual] = useState(null);
 
   const [generating, setGenerating] = useState(false);
-  useCreatorSwipeBack(panelRef, onClose, !generating, rootRef);
+  useCreatorSwipeBack(panelRef, closeCreator, !generating && view === "form", rootRef);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [recovered, setRecovered] = useState(null);
   const [guidance, setGuidance] = useState(null);
+  // The assembly screen: which address is being built, live upload bytes when
+  // images go up, when the request finished sending, and whether the screen is
+  // building, checking on a dropped connection, or done.
+  const [assemblingSlug, setAssemblingSlug] = useState("");
+  const [upload, setUpload] = useState(null);
+  const [sentAt, setSentAt] = useState(null);
+  const [assemblyPhase, setAssemblyPhase] = useState("working");
+
+  const [drafts, setDrafts] = useState(null);
+  const [draftsFailed, setDraftsFailed] = useState(false);
+  const [draftCount, setDraftCount] = useState(0);
+  const [draftSaved, setDraftSaved] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const draftIdRef = useRef(null);
+  const draftCreatedRef = useRef(null);
+  const draftSignatureRef = useRef(null);
+  const draftDoneRef = useRef(false);
+  const draftQueueRef = useRef(Promise.resolve(false));
+  const fieldsRef = useRef(null);
+  fieldsRef.current = {
+    name, slug, slugManual, privacy, description,
+    visuals: { hero: heroVisual, background: backgroundVisual, search: searchVisual },
+  };
+
+  // A new screen (Drafts, the assembly, the summary) starts at its top, not at
+  // wherever the long form had been scrolled to.
+  const screenKey = view === "drafts" ? "drafts" : result ? "result" : recovered ? "recovered" : generating ? "working" : "form";
+  useEffect(() => {
+    if (screenKey !== "form") bodyRef.current?.scrollTo?.({ top: 0 });
+  }, [screenKey]);
 
   const slugCheckRef = useRef(null);
+  const slugCheckSeqRef = useRef(0);
   const rerollBaseSlugRef = useRef("");
-  const stage = useStage(generating);
 
   useEffect(() => () => {
     if (heroVisual?.url) URL.revokeObjectURL(heroVisual.url);
@@ -219,27 +301,193 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
     if (!slugManual) setSlug(slugify(name));
   }, [name, slugManual]);
 
-  // Same debounce and same endpoint as the old Creator: a 404 from
-  // `/verses/resolve/:slug` is what "available" means.
+  // Same debounce as the old Creator. checkVerseAddress answers what Assemble
+  // will answer, and an answer for an address the person has since changed is
+  // dropped rather than shown against the new one.
   useEffect(() => {
     if (slugCheckRef.current) clearTimeout(slugCheckRef.current);
+    const sequence = ++slugCheckSeqRef.current;
     if (!slug || slug.length < 2) {
       setSlugStatus(null);
       return undefined;
     }
     setSlugStatus("checking");
     slugCheckRef.current = setTimeout(async () => {
-      try {
-        await axios.get(`/verses/resolve/${slug}`);
-        setSlugStatus("taken");
-      } catch {
-        setSlugStatus("available");
-      }
+      const status = await checkVerseAddress(slug);
+      if (sequence === slugCheckSeqRef.current) setSlugStatus(status);
     }, 400);
     return () => {
       if (slugCheckRef.current) clearTimeout(slugCheckRef.current);
     };
   }, [slug]);
+
+  // ---------------------------------------------------------------- drafts ---
+  // Saves run one after another, so a later save can never be overtaken by an
+  // earlier one, and a removal queued after a save always wins.
+  const queueDraftWork = useCallback((work) => {
+    draftQueueRef.current = draftQueueRef.current.then(work).catch(() => false);
+    return draftQueueRef.current;
+  }, []);
+
+  // Keep the form as a draft. Resolves true when the form is safely in Drafts.
+  const saveDraft = useCallback(() => queueDraftWork(async () => {
+    const account = nativeSessionBoundary.account();
+    if (!account || draftDoneRef.current) return false;
+    const snapshot = fieldsRef.current;
+    const fields = {
+      name: snapshot.name, slug: snapshot.slug, slugManual: snapshot.slugManual,
+      privacy: snapshot.privacy, description: snapshot.description, images: snapshot.visuals,
+    };
+    if (!draftHasContent(fields)) {
+      // Emptied by hand: there is nothing left to keep.
+      const id = draftIdRef.current;
+      draftIdRef.current = null;
+      draftCreatedRef.current = null;
+      draftSignatureRef.current = null;
+      if (id) await verseDraftStore.remove(account, [id]);
+      return false;
+    }
+    const signature = draftSignature(snapshot);
+    if (draftIdRef.current && signature === draftSignatureRef.current) return true;
+    if (!draftIdRef.current) {
+      draftIdRef.current = newDraftId();
+      draftCreatedRef.current = Date.now();
+    }
+    const record = await draftRecord({
+      id: draftIdRef.current,
+      createdAt: draftCreatedRef.current,
+      fields: snapshot,
+      visuals: snapshot.visuals,
+    });
+    await verseDraftStore.put(account, record);
+    draftSignatureRef.current = signature;
+    return true;
+  }), [queueDraftWork]);
+  saveDraftRef.current = saveDraft;
+
+  // The Verse exists now, so its draft has done its job.
+  const finishDraft = useCallback(() => {
+    draftDoneRef.current = true;
+    return queueDraftWork(async () => {
+      const id = draftIdRef.current;
+      draftIdRef.current = null;
+      draftCreatedRef.current = null;
+      draftSignatureRef.current = null;
+      const account = nativeSessionBoundary.account();
+      if (id && account) await verseDraftStore.remove(account, [id]);
+      return true;
+    });
+  }, [queueDraftWork]);
+
+  // Autosave while the form is being filled in, and on every way out: leaving
+  // the creator (closeCreator), the page being torn down, and the app going to
+  // the background, where a phone may end it without warning.
+  useEffect(() => {
+    if (draftMode || generating || result || recovered || view !== "form") return undefined;
+    const timer = setTimeout(() => { saveDraft(); }, 800);
+    return () => clearTimeout(timer);
+  }, [backgroundVisual, description, draftMode, generating, heroVisual, name, privacy, recovered, result, saveDraft, searchVisual, slug, slugManual, view]);
+
+  useEffect(() => {
+    const onHidden = () => { if (document.visibilityState === "hidden") saveDraft(); };
+    const onPageHide = () => { saveDraft(); };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", onPageHide);
+      saveDraft();
+    };
+  }, [saveDraft]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    let live = true;
+    verseDraftStore.list(nativeSessionBoundary.account())
+      .then((rows) => { if (live) setDraftCount(rows.length); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [menuOpen]);
+
+  const openDrafts = useCallback(async () => {
+    setMenuOpen(false);
+    setView("drafts");
+    setDrafts(null);
+    setDraftsFailed(false);
+    setDraftSelectMode(false);
+    setDraftSelected(new Set());
+    await saveDraft();
+    try {
+      setDrafts(await verseDraftStore.list(nativeSessionBoundary.account()));
+    } catch {
+      setDraftsFailed(true);
+    }
+  }, [saveDraft]);
+
+  const clearForm = useCallback(() => {
+    draftIdRef.current = null;
+    draftCreatedRef.current = null;
+    draftSignatureRef.current = null;
+    setName("");
+    setSlug("");
+    setSlugManual(false);
+    setPrivacy("invite_only");
+    setDescription("");
+    setHeroVisual(null);
+    setBackgroundVisual(null);
+    setSearchVisual(null);
+    setError("");
+    setGuidance(null);
+  }, []);
+
+  // Fill the form with a draft, exactly as it was left.
+  const openDraft = useCallback(async (draft) => {
+    await saveDraft();
+    if (draft?.id && draft.id === draftIdRef.current) { backToForm(); return; }
+    const account = nativeSessionBoundary.account();
+    const stored = await verseDraftStore.get(account, draft?.id).catch(() => null);
+    const source = stored || draft;
+    if (!source) { backToForm(); return; }
+    const visuals = {
+      hero: visualFromDraft(source.images?.hero),
+      background: visualFromDraft(source.images?.background),
+      search: visualFromDraft(source.images?.search),
+    };
+    const slugValue = source.slugManual ? slugify(source.slug) : slugify(source.name);
+    draftIdRef.current = source.id;
+    draftCreatedRef.current = source.createdAt || Date.now();
+    draftSignatureRef.current = draftSignature({
+      name: source.name || "", slug: slugValue, slugManual: Boolean(source.slugManual),
+      privacy: source.privacy || "invite_only", description: source.description || "", visuals,
+    });
+    setName(source.name || "");
+    setSlugManual(Boolean(source.slugManual));
+    setSlug(slugValue);
+    setPrivacy(source.privacy || "invite_only");
+    setDescription(source.description || "");
+    setHeroVisual(visuals.hero);
+    setBackgroundVisual(visuals.background);
+    setSearchVisual(visuals.search);
+    setError("");
+    setGuidance(null);
+    backToForm();
+    bodyRef.current?.scrollTo?.({ top: 0 });
+  }, [backToForm, saveDraft]);
+
+  const deleteSelectedDrafts = useCallback(async () => {
+    const ids = [...draftSelected];
+    if (!ids.length) return;
+    const account = nativeSessionBoundary.account();
+    const removingOpen = ids.includes(draftIdRef.current);
+    const done = await queueDraftWork(async () => { await verseDraftStore.remove(account, ids); return true; });
+    if (!done) { setDraftsFailed(true); return; }
+    // A deleted draft that is open in the form leaves with it; otherwise the
+    // next autosave would quietly bring it back.
+    if (removingOpen) clearForm();
+    setDrafts((current) => (current || []).filter((entry) => !ids.includes(entry.id)));
+    setDraftSelected(new Set());
+    setDraftSelectMode(false);
+  }, [clearForm, draftSelected, queueDraftWork]);
 
   const canGenerate = useMemo(() => (
     name.trim().length >= 2
@@ -282,6 +530,18 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
     setError("");
     setRecovered(null);
     setGuidance(null);
+    setAssemblyPhase("working");
+    setAssemblingSlug(slugOverride || slug);
+    setUpload(null);
+    setSentAt(null);
+    // Keep the form safe before anything is sent: a dropped connection or a
+    // phone closing the app mid-assembly must not cost the person their work.
+    setDraftSaved(false);
+    if (!replacesVerseId) {
+      draftDoneRef.current = false;
+      saveDraft().then((saved) => setDraftSaved(Boolean(saved)));
+    }
+    let uploadFallback = null;
     try {
       const fields = {
         name: name.trim(),
@@ -306,12 +566,48 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
           payload.append("searchImage", searchVisual.file);
         }
       }
+      // Images are the one part of assembly that can be measured, so the
+      // screen shows them going up byte by byte. A transport that reports no
+      // upload progress at all is taken as sent after a few seconds, so the
+      // assembly steps never wait on a signal that will not come.
+      const multipart = typeof FormData !== "undefined" && payload instanceof FormData;
+      let reported = false;
+      let sent = false;
+      const markSent = () => { if (!sent) { sent = true; setSentAt(Date.now()); } };
+      if (multipart) {
+        const total = [heroVisual?.file, backgroundVisual?.file, searchVisual?.file]
+          .reduce((sum, file) => sum + (Number(file?.size) || 0), 0);
+        setUpload({ loaded: 0, total: Math.max(1, total) });
+        uploadFallback = setTimeout(() => {
+          if (reported) return;
+          setUpload((current) => (current ? { loaded: current.total, total: current.total } : current));
+          markSent();
+        }, 3_000);
+      }
       const response = await axios.post("/verses/generate", payload, {
         timeout: GENERATE_TIMEOUT_MS,
+        ...(multipart ? {
+          onUploadProgress: (event) => {
+            reported = true;
+            const total = Number(event?.total) || 0;
+            const loaded = Number(event?.loaded) || 0;
+            if (total) setUpload({ loaded: Math.min(loaded, total), total });
+            if (total && loaded >= total) markSent();
+          },
+        } : {}),
       });
+      clearTimeout(uploadFallback);
+      finishDraft();
+      // A short beat on the finished screen, so the last step and the overall
+      // bar are seen to complete before the summary replaces them.
+      setAssemblyPhase("done");
+      await new Promise((resolve) => { setTimeout(resolve, prefersReducedMotion() ? 150 : 700); });
       setResult(response.data);
       if (!replacesVerseId) rerollBaseSlugRef.current = slugOverride || slug;
     } catch (err) {
+      clearTimeout(uploadFallback);
+      // Back on the form: whatever is there is a draft again.
+      draftDoneRef.current = false;
       const data = err?.response?.data;
       const code = data?.code;
       if (isDescriptionGuidance(code)) {
@@ -356,14 +652,18 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
         // account is the worst answer available, and "try again" only sends
         // them into `slug_taken` against the Verse this attempt just created.
         const attemptedSlug = slugOverride || slug;
+        setAssemblyPhase("checking");
         const { verseId, answered } = await findCreatedVerse(attemptedSlug);
         if (verseId) {
           notifyVerseHubChanged();
+          finishDraft();
           setRecovered({ slug: attemptedSlug, verseId });
         } else if (answered) {
-          setError("We lost the connection before your Verse was confirmed, and it was not created. Try again.");
+          // The lookup only sees finished Verses, so all it can say is that
+          // no usable Verse came of this attempt.
+          setError("The connection dropped before your Verse was finished, so it wasn't created. Your details are still here. Try again.");
         } else {
-          setError("We could not confirm whether your Verse was created. Check your Verses before trying again — a second attempt would need a different address.");
+          setError("We couldn't confirm whether your Verse was created. Check your Verses before trying again. Your details are still here.");
         }
       } else {
         setError(assemblyErrorCopy(data?.error, "We could not assemble this Verse. Try again in a moment."));
@@ -371,7 +671,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
     } finally {
       setGenerating(false);
     }
-  }, [backgroundVisual, description, findCreatedVerse, heroVisual, name, privacy, searchVisual, slug]);
+  }, [backgroundVisual, description, findCreatedVerse, finishDraft, heroVisual, name, privacy, saveDraft, searchVisual, slug]);
 
   // Outreach draft build. JSON only — draft mode never uploads an image.
   const generateDraft = useCallback(async () => {
@@ -415,16 +715,12 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   }, [draftDescription, draftName, draftRecipe]);
 
   // The reroll address. `-2`, `-3`, … off the ORIGINAL base the person chose,
-  // using the same "404 from /verses/resolve/:slug means free" contract the
-  // form uses. The suffix always gets space inside the 40-character limit.
+  // using the form's own address check. The suffix always gets space inside the
+  // 40-character limit. An address that cannot be checked is skipped.
   const nextFreeSlug = useCallback(async (base) => {
     for (let n = 2; n < REROLL_SLUG_ATTEMPTS + 2; n += 1) {
       const candidate = rerollSlugCandidate(base, n);
-      try {
-        await axios.get(`/verses/resolve/${candidate}`);
-      } catch {
-        return candidate;
-      }
+      if (await checkVerseAddress(candidate) === "available") return candidate;
     }
     return null;
   }, []);
@@ -469,7 +765,10 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   const overlayMount = typeof document !== "undefined"
     ? (document.querySelector(".main-shell-root") || document.body)
     : null;
-  const overlayTitle = draftResult
+  const formHeader = !draftResult && !(draftMode && !generating) && !result && !recovered && !generating;
+  const overlayTitle = view === "drafts"
+    ? "Drafts"
+    : draftResult
     ? "Outreach draft ready"
     : draftMode
       ? (generating ? "Building the outreach draft" : "Build an outreach draft")
@@ -483,28 +782,80 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
 
   const overlay = (
     <div ref={rootRef} className="vc-root vs-root vg-root" role="dialog" aria-modal="true" aria-labelledby="vg-overlay-title" data-keyboard-open={keyboardOpen ? "true" : undefined}>
-      <div className="vc-backdrop vs-backdrop" onClick={onClose} />
-      <section ref={panelRef} className="vs-panel vg-panel" data-testid="verse-generate">
+      <div className="vc-backdrop vs-backdrop" onClick={closeCreator} />
+      <section ref={panelRef} className="vs-panel vg-panel" data-testid="verse-generate" data-view={view}>
         {/* Full-screen on a phone, so the way out is a back arrow on the left;
-            the windowed creator keeps its close button on the right. */}
+            the windowed creator keeps its close button on the right. The
+            Drafts page has a back arrow on every viewport: it returns to the
+            form, and Close still leaves the creator. */}
         <header className="vs-topbar">
-          {isPhone ? (
-            <button type="button" className="vs-close vg-back" onClick={onClose} aria-label="Back">
+          {view === "drafts" ? (
+            <button type="button" className="vs-close vg-back vg-draftsBack" onClick={backToForm} aria-label="Back to Create Verse">
+              <ArrowLeft size={19} />
+            </button>
+          ) : isPhone ? (
+            <button type="button" className="vs-close vg-back" onClick={closeCreator} aria-label="Back">
               <ArrowLeft size={19} />
             </button>
           ) : null}
           <h1 id="vg-overlay-title" className="vg-title">{overlayTitle}</h1>
-          {/* About AI setup sits at the far right of the title while the form
-              shows (owner, 7 Nov; it was beside Assemble at the bottom). */}
-          {!draftResult && !(draftMode && !generating) && !result && !recovered && !generating ? <AISetupInfo /> : null}
+          {/* Release 2.2.19e (owner): the info button became this menu, holding
+              Drafts and About AI setup. It sits where the info button sat, at
+              the far right of the title while the form shows (owner, 7 Nov). */}
+          {view === "form" && formHeader ? (
+            <CreateVerseMenu
+              open={menuOpen}
+              onToggle={() => setMenuOpen((current) => !current)}
+              onDismiss={() => setMenuOpen(false)}
+              draftCount={draftCount}
+              onDrafts={openDrafts}
+              onAbout={() => { setMenuOpen(false); setAboutOpen(true); }}
+            />
+          ) : null}
+          {view === "drafts" && drafts?.length ? (
+            <button
+              type="button"
+              className={`vg-draftsDeleteToggle${draftSelectMode ? " is-active" : ""}`}
+              aria-label={draftSelectMode ? "Cancel selection" : "Select drafts to delete"}
+              title={draftSelectMode ? "Cancel selection" : "Select drafts to delete"}
+              aria-pressed={draftSelectMode}
+              onClick={() => { setDraftSelectMode((current) => !current); setDraftSelected(new Set()); }}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+            </button>
+          ) : null}
           {isPhone ? null : (
-            <button type="button" className="vs-close" onClick={onClose} aria-label="Close">
+            <button type="button" className="vs-close" onClick={closeCreator} aria-label="Close">
               <X size={18} />
             </button>
           )}
         </header>
+        {aboutOpen && rootRef.current?.parentElement
+          ? createPortal(<AISetupModal onClose={() => setAboutOpen(false)} />, rootRef.current.parentElement)
+          : null}
 
         <main ref={bodyRef} className="vg-body" data-field-reveal={isPhone ? "contained" : undefined} onMouseDownCapture={focusMainEditableOnPress} onClickCapture={focusMainEditableOnPress}>
+          {view === "drafts" ? (
+            <VerseDraftsView
+              drafts={drafts}
+              failed={draftsFailed}
+              selectMode={draftSelectMode}
+              selectedIds={draftSelected}
+              onToggle={(id) => setDraftSelected((current) => {
+                const next = new Set(current);
+                if (next.has(id)) next.delete(id); else next.add(id);
+                return next;
+              })}
+              onSelectAll={() => setDraftSelected(new Set((drafts || []).map((entry) => entry.id)))}
+              onDeselectAll={() => setDraftSelected(new Set())}
+              onDeleteSelected={deleteSelectedDrafts}
+              onOpen={openDraft}
+              onStartNew={backToForm}
+              openId={draftIdRef.current}
+            />
+          ) : null}
+
+          {view === "drafts" ? null : <>
           {error ? <div className="vs-error vg-error" role="alert">{error}</div> : null}
 
           {guidance && !generating && !result ? (
@@ -529,8 +880,8 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
           {draftResult ? (
             <OutreachDraftResult
               draft={draftResult}
-              onDone={onClose}
-              onOpenDrafts={onOpenOutreachDrafts ? () => { onClose?.(); onOpenOutreachDrafts(); } : null}
+              onDone={closeCreator}
+              onOpenDrafts={onOpenOutreachDrafts ? () => { closeCreator(); onOpenOutreachDrafts(); } : null}
             />
           ) : draftMode && !generating ? (
             <OutreachDraftForm
@@ -547,14 +898,24 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
             ? (
               <ResultScreen
                 result={result}
+                privacy={privacy}
                 onEnter={enterVerse}
                 onReroll={reroll}
               />
             )
             : recovered
-              ? <RecoveredScreen slug={recovered.slug} onEnter={enterRecovered} />
+              ? <RecoveredScreen slug={recovered.slug} name={name.trim()} privacy={privacy} onEnter={enterRecovered} />
               : generating
-                ? <GeneratingScreen stage={stage} />
+                ? (
+                  <AssemblyProgressScreen
+                    name={name.trim()}
+                    slug={assemblingSlug}
+                    upload={upload}
+                    sentAt={sentAt}
+                    phase={assemblyPhase}
+                    draftSaved={draftSaved}
+                  />
+                )
                 : (
                 <Form
                   name={name}
@@ -586,6 +947,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
                     onDescriptionEdited={() => setGuidance(null)}
                   />
                 )}
+          </>}
         </main>
       </section>
     </div>
@@ -651,6 +1013,7 @@ function Form({
               {slugStatus === "checking" ? "Checking…" : null}
               {slugStatus === "available" ? <span className="is-ok">Available</span> : null}
               {slugStatus === "taken" ? <span className="is-error">Already taken</span> : null}
+              {slugStatus === "unknown" ? <span className="is-unknown">Couldn&apos;t check right now. Assemble will check it again.</span> : null}
             </span>
           </label>
         </div>
@@ -736,18 +1099,55 @@ function Form({
   );
 }
 
-function AISetupInfo() {
-  const [open, setOpen] = useState(false);
-  const triggerRef = useRef(null);
-  // A sibling of the creator lets the existing modal focus contract make
-  // that whole layer inert, including its Escape listener, on every viewport.
-  const host = triggerRef.current?.closest('.vc-root')?.parentElement;
-  return <>
-    <button ref={triggerRef} type="button" className="vg-ai-setup-info"
-      aria-label="About AI setup" aria-haspopup="dialog" aria-expanded={open}
-      onClick={() => setOpen(true)}><Info size={18} aria-hidden="true" /></button>
-    {open && host ? createPortal(<MainSurfaceModal open title="About AI setup"
-      onClose={() => setOpen(false)} overlayClassName="vg-ai-setup-overlay">
+// Release 2.2.19e (owner: "replace the info button with an elipsis button that
+// will contain the drafts option and the info button instead"). A small black
+// menu under the button, like a post's more menu: a tap outside, Escape or
+// Android's Back closes it (the creator routes Escape and Back here first).
+function CreateVerseMenu({ open, onToggle, onDismiss, draftCount, onDrafts, onAbout }) {
+  const rootRef = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (event) => { if (!rootRef.current?.contains(event.target)) onDismiss(); };
+    document.addEventListener("pointerdown", outside, true);
+    return () => document.removeEventListener("pointerdown", outside, true);
+  }, [onDismiss, open]);
+  useEffect(() => {
+    if (open) rootRef.current?.querySelector(".vg-menuItem")?.focus({ preventScroll: true });
+  }, [open]);
+  return (
+    <div className={`vg-menu${open ? " is-open" : ""}`} ref={rootRef}>
+      <button
+        type="button"
+        className="vg-menuButton"
+        aria-label="More options"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        <Ellipsis size={20} aria-hidden="true" />
+      </button>
+      {open ? (
+        <div className="vg-menuList" role="menu" aria-label="Create Verse options">
+          <button type="button" role="menuitem" className="vg-menuItem" onClick={onDrafts}>
+            <FilePen size={16} aria-hidden="true" />
+            <span>Drafts</span>
+            {draftCount ? <span className="vg-menuCount" aria-label={`${draftCount} saved`}>{draftCount}</span> : null}
+          </button>
+          <button type="button" role="menuitem" className="vg-menuItem" onClick={onAbout} aria-haspopup="dialog">
+            <Info size={16} aria-hidden="true" />
+            <span>About AI setup</span>
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// Portalled as a sibling of the creator, so the existing modal focus contract
+// makes that whole layer inert, including its Escape listener, on every viewport.
+function AISetupModal({ onClose }) {
+  return (
+    <MainSurfaceModal open title="About AI setup" onClose={onClose} overlayClassName="vg-ai-setup-overlay">
       {/* Owner, 7 Nov: say why and how, plainly. The facts stay the Privacy
           Policy's (shared/legal/catalog.json, "AI-assisted Verse setup"). */}
       <div className="vg-ai-setup-copy">
@@ -762,8 +1162,8 @@ function AISetupInfo() {
         <p>Your description and the setup drafts made from it. Your Verse&apos;s name, your account details, your private messages and any images you add are not sent. By default OpenAI doesn&apos;t use this to train its models, and it may keep it for up to 30 days to check for abuse. So write only what you&apos;re happy to have used for this setup.</p>
       </div>
       <InfoLink to="/privacy">Privacy Policy</InfoLink>
-    </MainSurfaceModal>, host) : null}
-  </>;
+    </MainSurfaceModal>
+  );
 }
 
 function VisualUploadButton({ label, visual, onSelect, onClear }) {
@@ -924,32 +1324,6 @@ function VerseVisualPreview({
   );
 }
 
-function GeneratingScreen({ stage }) {
-  return (
-    <div className="vg-working" role="status" aria-live="polite">
-      <div className="vg-workingMark" aria-hidden="true">
-        <Blocks size={24} />
-      </div>
-      <p className="vg-workingEyebrow">Block by block</p>
-      <ol className="vg-stages">
-        {STAGES.map((entry, index) => (
-          <li
-            key={entry.key}
-            className={index < stage ? "is-done" : index === stage ? "is-active" : ""}
-          >
-            <span className="vg-stageMark">{index < stage ? <Check size={13} /> : null}</span>
-            {entry.label}
-          </li>
-        ))}
-      </ol>
-      <p className="vg-workingNote">
-        We&apos;re arranging the block architecture around your description. This
-        can take a little while.
-      </p>
-    </div>
-  );
-}
-
 /**
  * Shown when assembly finished but its confirmation never reached the browser.
  *
@@ -960,7 +1334,7 @@ function GeneratingScreen({ stage }) {
  * and offering that against one we cannot describe invites destroying something
  * the person has not even seen yet.
  */
-function RecoveredScreen({ slug, onEnter }) {
+function RecoveredScreen({ slug, name, privacy, onEnter }) {
   return (
     <div className="vg-result">
       <div className="vg-resultHero">
@@ -968,32 +1342,46 @@ function RecoveredScreen({ slug, onEnter }) {
           <span aria-hidden="true"><Check size={13} /></span>
           Assembly complete
         </span>
-        <h2>{slug}</h2>
+        <h2>{name || slug}</h2>
         <p className="vg-resultAddress">/verse/{slug}</p>
         <p className="vg-resultShape">
-          Your Verse was built, but its confirmation never reached this screen,
-          so we cannot show you what was chosen for it.
+          Your Verse was built. The connection dropped before Rora could show
+          you what it chose, so there is no summary this time.
         </p>
-        <p className="vg-resultSummary">
-          Nothing is wrong with the Verse itself — open it and look around.
-        </p>
+        {PRIVACY_COPY[privacy] ? <p className="vg-resultPrivacy">{PRIVACY_COPY[privacy]}</p> : null}
       </div>
-      <div className="vg-resultActions">
+      <section className="vg-resultNext" aria-labelledby="vg-result-next-title">
+        <h3 id="vg-result-next-title">What happens next</h3>
+        <p>
+          Nothing is wrong with the Verse itself. Open it to see what was made,
+          and finish setting it up from your Command Panel.
+        </p>
+      </section>
+      <div className="vg-resultActions is-single">
         <button type="button" className="vg-primary" onClick={onEnter}>
-          Open your Verse
+          Open your Verse <ArrowRight size={16} />
         </button>
       </div>
     </div>
   );
 }
 
-function ResultScreen({ result, onEnter, onReroll }) {
+// Release 2.2.19e (owner: the completion page "could be refined ... especially
+// the data display and explanation to the user"). It answers, in order: is it
+// ready and where does it live, what did Rora choose and why, what does it start
+// with, and what happens when you enter.
+function ResultScreen({ result, privacy, onEnter, onReroll }) {
   const recipe = result?.choices?.recipe;
   const layout = result?.choices?.layout;
   const preset = result?.choices?.preset;
   const scaffold = result?.summary?.scaffold || [];
   const adjustments = Array.isArray(result?.adjustments) ? result.adjustments : [];
   const recipeLabel = recipe?.label || result?.recipeLabel || "";
+  const choices = [
+    recipeLabel ? { key: "kind", term: "Kind of Verse", value: recipeLabel, why: recipe?.reason } : null,
+    layout ? { key: "layout", term: "Layout", value: layout.label, why: layout.summary } : null,
+    preset ? { key: "finish", term: "Look and feel", value: preset.label, why: preset.description } : null,
+  ].filter(Boolean);
 
   return (
     <div className="vg-result">
@@ -1018,68 +1406,46 @@ function ResultScreen({ result, onEnter, onReroll }) {
         {result?.summary?.tagline ? (
           <p className="vg-resultSummary">{result.summary.tagline}</p>
         ) : null}
+        {PRIVACY_COPY[privacy] ? <p className="vg-resultPrivacy">{PRIVACY_COPY[privacy]}</p> : null}
       </div>
 
-      <section className="vg-resultChoices" aria-labelledby="vg-result-choices-title">
-        <h3 id="vg-result-choices-title">What we chose and why</h3>
-        <dl>
-          {recipeLabel ? (
-            <div>
-              <dt>Kind</dt>
-              <dd>
-                <strong>{recipeLabel}</strong>
-                {recipe?.reason ? <span>{recipe.reason}</span> : null}
-              </dd>
-            </div>
-          ) : null}
-          {layout ? (
-            <div>
-              <dt>Layout</dt>
-              <dd>
-                <strong>{layout.label}</strong>
-                {layout.summary ? <span>{layout.summary}</span> : null}
-              </dd>
-            </div>
-          ) : null}
-          {preset ? (
-            <div>
-              <dt>Finish</dt>
-              <dd>
-                <strong>{preset.label}</strong>
-                {preset.description ? <span>{preset.description}</span> : null}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-      </section>
+      {choices.length ? (
+        <section className="vg-resultChoices" aria-labelledby="vg-result-choices-title">
+          <h3 id="vg-result-choices-title">What we chose and why</h3>
+          <p className="vg-resultLead">Rora picked these from your description. You can change any of them later.</p>
+          <dl>
+            {choices.map((choice) => (
+              <div key={choice.key}>
+                <dt>{choice.term}</dt>
+                <dd>
+                  <strong>{choice.value}</strong>
+                  {choice.why ? <span>{choice.why}</span> : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
 
       <div className={`vg-resultDetails${adjustments.length ? "" : " is-single"}`}>
-        {adjustments.length ? (
-          <section className="vg-resultAdjustments" aria-label="Readability adjustments">
-            <h3>Readability refinements</h3>
-            <ul>
-              {adjustments.map((entry, index) => (
-                <li key={`${index}-${entry}`}>{entry}</li>
-              ))}
-            </ul>
-            <p>You can tune these values later in Design Studio.</p>
-          </section>
-        ) : null}
-
         <section className="vg-resultWorks" aria-labelledby="vg-result-blocks-title">
           <h3 id="vg-result-blocks-title">Your starting blocks</h3>
           {scaffold.length > 0 ? (
             <>
+              <p className="vg-resultLead">
+                {scaffold.length === 1 ? "Your Verse starts with this section." : `Your Verse starts with these ${scaffold.length} sections.`}
+                {" "}They are empty until you add to them.
+              </p>
               <ul>
                 {scaffold.map((entry) => (
                   <li key={entry.label}>
+                    <span className="vg-workMark" aria-hidden="true" />
                     <span className="vg-workTitle">{entry.label}</span>
                   </li>
                 ))}
               </ul>
               <p className="vg-resultEmptyNote">
-                These blocks are ready for your content. Nothing is published until
-                you fill them and choose to publish.
+                Nothing is published until you add something and choose to publish it.
               </p>
             </>
           ) : (
@@ -1088,7 +1454,29 @@ function ResultScreen({ result, onEnter, onReroll }) {
             </p>
           )}
         </section>
+
+        {adjustments.length ? (
+          <section className="vg-resultAdjustments" aria-labelledby="vg-result-readability-title">
+            <h3 id="vg-result-readability-title">Made easier to read</h3>
+            <p className="vg-resultLead">Rora adjusted a few things so your words stay clear on the colours it chose:</p>
+            <ul>
+              {adjustments.map((entry, index) => (
+                <li key={`${index}-${entry}`}>{entry}</li>
+              ))}
+            </ul>
+            <p>You can tune these later in Design Studio.</p>
+          </section>
+        ) : null}
       </div>
+
+      <section className="vg-resultNext" aria-labelledby="vg-result-next-title">
+        <h3 id="vg-result-next-title">What happens next</h3>
+        <p>
+          When you enter, your Command Panel opens on Set up your Verse, where
+          you finish setting it up. Nothing here is final: you can rename it,
+          change who can see it and reshape it whenever you like.
+        </p>
+      </section>
 
       <div className="vg-resultActions">
         <button type="button" className="vg-primary" onClick={onEnter}>
@@ -1100,8 +1488,8 @@ function ResultScreen({ result, onEnter, onReroll }) {
             Assemble a different version
           </button>
           <p>
-            This version will be removed, and the next assembly will use the
-            next available address.
+            Not quite right? Rora removes this version and builds a new one from
+            the same description, using the next free address.
           </p>
         </div>
       </div>

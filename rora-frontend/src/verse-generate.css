@@ -25,6 +25,12 @@
   color: var(--vg-readable-hint);
 }
 
+/* Release 2.2.19e: an address that could not be checked says so, instead of
+   the old silent "Available". */
+[data-testid="verse-generate"] .vg-hint .is-unknown {
+  color: var(--vs-warning);
+}
+
 .vg-root > .vc-backdrop.vs-backdrop {
   background: rgba(1, 2, 3, 0.9);
 }
@@ -788,14 +794,86 @@
   cursor: pointer;
 }
 .vg-ai-setup-info:focus-visible { outline: 2px solid var(--vs-text-primary); outline-offset: 2px; }
-/* In the header, at the far right of the title (left of Close on a window). */
-.vg-panel .vs-topbar .vg-ai-setup-info {
-  position: absolute; top: 22px; right: 68px; width: 36px; height: 36px; padding: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 0; border-radius: 50%; background: transparent; color: var(--vs-text-muted); cursor: pointer;
+
+/* Release 2.2.19e: the header's menu (Drafts, About AI setup) sits where the
+   info button sat, at the far right of the title (left of Close on a window).
+   The Drafts page puts its bin there instead. */
+.vg-panel .vs-topbar .vg-menu,
+.vg-panel .vs-topbar .vg-draftsDeleteToggle {
+  position: absolute; top: 22px; right: 68px;
 }
+.vg-menuButton,
+.vg-draftsDeleteToggle {
+  width: 36px; height: 36px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; border-radius: 50%; background: transparent;
+  color: var(--vs-text-muted); cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+.vg-menuButton:hover,
+.vg-menu.is-open .vg-menuButton { color: var(--vs-text-primary); background: rgba(255, 255, 255, 0.06); }
+.vg-menuButton:focus-visible,
+.vg-menuItem:focus-visible { outline: 2px solid var(--vs-text-primary); outline-offset: 2px; }
+.vg-menuList {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 8;
+  min-width: 200px; display: grid; gap: 2px; padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 14px; background: #000;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.62);
+  text-align: left; transform-origin: top right;
+  animation: vg-menu-open 160ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.vg-menuItem {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: transparent; color: rgba(255, 255, 255, 0.92);
+  font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.vg-menuItem:hover { background: rgba(255, 255, 255, 0.08); }
+.vg-menuItem svg { flex: 0 0 auto; color: rgba(232, 238, 250, 0.7); }
+.vg-menuCount {
+  margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09); color: rgba(232, 238, 250, 0.78);
+  font-size: 12px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
+}
+/* The shared creator topbar styles every div as a baseline flex row and every
+   span as a monospace caps label; the menu is neither. */
+.vg-panel .vs-topbar .vg-menuList {
+  display: grid;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 200px;
+}
+/* .main-shell-root button sets width: auto, which would shrink these. */
+.vg-panel .vs-topbar .vg-menuItem {
+  width: 100%;
+}
+.vg-panel .vs-topbar .vg-menuItem span {
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.vg-panel .vs-topbar .vg-menuItem .vg-menuCount {
+  color: rgba(232, 238, 250, 0.78);
+  font-size: 12px;
+}
+@keyframes vg-menu-open {
+  from { opacity: 0; transform: scale(0.94) translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.vg-draftsDeleteToggle:hover,
+.vg-draftsDeleteToggle:focus-visible,
+.vg-draftsDeleteToggle.is-active {
+  color: #ff8792; border-color: rgba(255, 83, 100, 0.58); background: rgba(255, 55, 76, 0.13); outline: none;
+}
+/* The Drafts page has a back arrow on every viewport (it returns to the form). */
+.vg-panel .vs-close.vg-draftsBack { right: auto; left: 24px; }
 @media (max-width: 640px) {
-  .vg-panel .vs-topbar .vg-ai-setup-info { top: 50%; right: 12px; width: 44px; height: 44px; transform: translateY(-50%); }
+  .vg-panel .vs-topbar .vg-menu,
+  .vg-panel .vs-topbar .vg-draftsDeleteToggle { top: 50%; right: 12px; transform: translateY(-50%); }
+  .vg-menuButton,
+  .vg-draftsDeleteToggle { width: 44px; height: 44px; }
+  .vg-panel .vs-close.vg-draftsBack { left: 14px; }
 }
 .vg-ai-setup-overlay.main-surface-modal-overlay,
 .main-shell-root.is-phone .vg-ai-setup-overlay.main-surface-modal-overlay {
@@ -877,104 +955,541 @@
 
 /* ------------------------------------------------------------- working --- */
 
+/* Release 2.2.19e: one overall bar, then a row per step: its own block
+   animation, a line saying what is happening and its own bar. Every animation
+   is the same four blocks moving differently, so the steps read as one piece
+   of work. Accent pink means "happening now", green means "done". */
+
 .vg-working {
-  width: min(100%, 620px);
+  width: min(100%, 600px);
   margin: 0 auto;
-  padding: 34px 0 24px;
+  padding: 22px 0 24px;
+}
+
+.vg-assemblyHead {
+  margin-bottom: 22px;
   text-align: center;
 }
 
-.vg-workingMark {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin: 0 auto 12px;
-  border: 1px solid var(--vg-focus-border);
-  border-radius: 15px;
-  background: var(--vg-focus-fill);
-  color: var(--vs-accent);
-  animation: vg-assembly-pulse 1.8s ease-in-out infinite;
+.vg-panel .vg-assemblyName {
+  margin: 0;
+  color: var(--vs-text-primary);
+  font-family: "Sora", "Space Grotesk", "Trebuchet MS", sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-.vg-workingEyebrow {
-  margin: 0 0 22px;
-  color: var(--vs-text-muted);
-  font-size: 10.5px;
+.vg-panel .vg-assemblyAddress {
+  display: inline-block;
+  margin: 9px 0 0;
+  padding: 4px 10px;
+  border: 1px solid var(--vs-border-subtle);
+  border-radius: 999px;
+  color: rgba(232, 238, 250, 0.72);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.vg-overall {
+  margin: 0 0 18px;
+}
+
+.vg-overallTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vg-overallPercent {
+  color: var(--vs-text-primary);
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+}
+
+.vg-overallClock {
+  color: rgba(232, 238, 250, 0.66);
+  font-size: 13px;
+}
+
+.vg-overallTrack {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.vg-overallTrack > span,
+.vg-stepBar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--vs-accent);
+  transition: width 260ms linear, background-color 300ms ease;
+}
+
+.vg-working.is-done .vg-overallTrack > span {
+  background: var(--vs-success);
+  transition-duration: 420ms;
+}
+
+.vg-panel .vg-overallNote {
+  margin: 10px 0 0;
+  color: rgba(232, 238, 250, 0.74);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.vg-working.is-checking .vg-overallNote {
+  color: var(--vs-warning);
+}
+
+.vg-steps {
+  list-style: none;
+  margin: 0;
+  padding: 4px 18px;
+  border: 1px solid var(--vs-border-soft);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.vg-step {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.vg-step + .vg-step {
+  border-top: 1px solid var(--vs-border-soft);
+}
+
+.vg-stepTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 30px;
+  padding-top: 5px;
+}
+
+.vg-stepLabel {
+  color: var(--vs-text-primary);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: color 300ms ease;
+}
+
+.vg-stepAmount {
+  flex: 0 0 auto;
+  color: rgba(232, 238, 250, 0.7);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vg-panel .vg-stepDetail {
+  margin: 2px 0 10px;
+  color: rgba(232, 238, 250, 0.72);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.vg-stepBar {
+  position: relative;
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.vg-step.is-done .vg-stepLabel { color: rgba(232, 238, 250, 0.78); }
+.vg-step.is-done .vg-stepBar > span { background: var(--vs-success); opacity: 0.7; }
+.vg-step.is-pending .vg-stepLabel { color: rgba(232, 238, 250, 0.55); font-weight: 500; }
+.vg-step.is-pending .vg-stepDetail { color: rgba(232, 238, 250, 0.45); }
+
+/* The block glyph: four blocks in a two-by-two grid. */
+.vg-glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--vs-border-subtle);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--vs-text-primary);
+  transition: border-color 300ms ease, background-color 300ms ease;
+}
+
+.vg-glyphBlocks {
+  display: grid;
+  grid-template-columns: repeat(2, 6px);
+  grid-auto-rows: 6px;
+  gap: 3px;
+}
+
+.vg-glyphBlocks i {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 1.5px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.vg-glyph.is-pending { opacity: 0.5; }
+.vg-glyph.is-active { border-color: var(--vs-accent-line); background: var(--vs-accent-soft); }
+.vg-glyph.is-active .vg-glyphBlocks i { background: rgba(255, 255, 255, 0.26); }
+
+.vg-glyph.is-done {
+  border-color: transparent;
+  background: var(--vs-success-soft);
+  color: var(--vs-success);
+  animation: vg-glyph-done 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.vg-glyph.is-done svg path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: vg-check-draw 360ms ease-out 80ms both;
+}
+
+/* Sending images: the blocks rise and leave, bottom row first. */
+.vg-glyph.is-active.is-upload i { animation: vg-block-rise 1.4s ease-in-out infinite; }
+.vg-glyph.is-active.is-upload i:nth-child(4) { animation-delay: 0.12s; }
+.vg-glyph.is-active.is-upload i:nth-child(1) { animation-delay: 0.28s; }
+.vg-glyph.is-active.is-upload i:nth-child(2) { animation-delay: 0.4s; }
+
+/* Understanding: a light passes over the blocks in reading order. */
+.vg-glyph.is-active.is-reading i { animation: vg-block-read 1.6s ease-in-out infinite; }
+.vg-glyph.is-active.is-reading i:nth-child(2) { animation-delay: 0.2s; }
+.vg-glyph.is-active.is-reading i:nth-child(3) { animation-delay: 0.4s; }
+.vg-glyph.is-active.is-reading i:nth-child(4) { animation-delay: 0.6s; }
+
+/* Choosing: one block at a time is picked out, going round. */
+.vg-glyph.is-active.is-kind i { animation: vg-block-pick 1.6s ease-in-out infinite; }
+.vg-glyph.is-active.is-kind i:nth-child(2) { animation-delay: 0.4s; }
+.vg-glyph.is-active.is-kind i:nth-child(4) { animation-delay: 0.8s; }
+.vg-glyph.is-active.is-kind i:nth-child(3) { animation-delay: 1.2s; }
+
+/* Fitting blocks: they drop into place one by one. */
+.vg-glyph.is-active.is-shape i { animation: vg-block-drop 2s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
+.vg-glyph.is-active.is-shape i:nth-child(2) { animation-delay: 0.12s; }
+.vg-glyph.is-active.is-shape i:nth-child(3) { animation-delay: 0.24s; }
+.vg-glyph.is-active.is-shape i:nth-child(4) { animation-delay: 0.36s; }
+
+/* Layout and finish: a frame forms and the blocks soften into shape. */
+.vg-glyph.is-active.is-framing { animation: vg-glyph-frame 1.8s ease-in-out infinite; }
+.vg-glyph.is-active.is-framing i { animation: vg-block-round 1.8s ease-in-out infinite; }
+
+/* Assembling: the blocks fill from the bottom up. */
+.vg-glyph.is-active.is-building i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--vs-accent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  animation: vg-block-fill 2.4s ease-in-out infinite;
+}
+.vg-glyph.is-active.is-building i:nth-child(3)::after { animation-delay: 0s; }
+.vg-glyph.is-active.is-building i:nth-child(4)::after { animation-delay: 0.25s; }
+.vg-glyph.is-active.is-building i:nth-child(1)::after { animation-delay: 0.5s; }
+.vg-glyph.is-active.is-building i:nth-child(2)::after { animation-delay: 0.75s; }
+/* Checking on a dropped connection: the same fill, slower and amber. */
+.vg-step.is-checking .vg-glyph { border-color: rgba(217, 178, 94, 0.4); background: var(--vs-warning-soft); }
+.vg-step.is-checking .vg-glyph i::after { background: var(--vs-warning); animation-duration: 3.6s; }
+.vg-step.is-checking .vg-stepBar > span { background: var(--vs-warning); }
+
+.vg-panel .vg-workingNote {
+  max-width: 54ch;
+  margin: 18px auto 0;
+  color: rgba(232, 238, 250, 0.7);
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@keyframes vg-block-rise {
+  0% { transform: translateY(4px); opacity: 0.2; }
+  45% { transform: translateY(0); opacity: 1; background: #f6f8fc; }
+  100% { transform: translateY(-4px); opacity: 0; }
+}
+
+@keyframes vg-block-read {
+  0%, 60%, 100% { background: rgba(255, 255, 255, 0.22); }
+  20% { background: #f6f8fc; }
+}
+
+@keyframes vg-block-pick {
+  0%, 30%, 100% { background: rgba(255, 255, 255, 0.2); transform: scale(1); }
+  8%, 20% { background: var(--vs-accent); transform: scale(1.18); }
+}
+
+@keyframes vg-block-drop {
+  0% { transform: translateY(-9px); opacity: 0; }
+  22% { transform: translateY(0); opacity: 1; background: #f6f8fc; }
+  78% { transform: translateY(0); opacity: 1; background: #f6f8fc; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+@keyframes vg-glyph-frame {
+  0%, 100% { box-shadow: inset 0 0 0 0 rgba(216, 58, 123, 0); }
+  50% { box-shadow: inset 0 0 0 2px rgba(216, 58, 123, 0.24); }
+}
+
+@keyframes vg-block-round {
+  0%, 100% { border-radius: 1.5px; background: rgba(255, 255, 255, 0.24); }
+  50% { border-radius: 3px; background: #f6f8fc; }
+}
+
+@keyframes vg-block-fill {
+  0% { transform: scaleY(0); opacity: 1; }
+  30% { transform: scaleY(1); opacity: 1; }
+  80% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes vg-glyph-done {
+  from { transform: scale(0.82); }
+  to { transform: scale(1); }
+}
+
+@keyframes vg-check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* -------------------------------------------------------------- drafts --- */
+
+.vg-drafts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 640px);
+  margin: 0 auto;
+  padding-bottom: 12px;
+}
+
+.vg-panel .vg-draftsLede {
+  margin: 0 0 2px;
+  color: rgba(232, 238, 250, 0.72);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.vg-drafts .main-inbox-select-bar.vg-draftsSelectBar {
+  padding: 8px 10px 8px 14px;
+  border: 1px solid var(--vs-border-soft);
+  border-radius: 12px;
+}
+
+/* The day separator, as Verse posts are separated by day in a profile. */
+.vg-draftDay {
+  display: grid;
+  grid-template-columns: minmax(18px, 1fr) auto minmax(18px, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 0;
+  color: rgba(218, 225, 237, 0.57);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
   text-transform: uppercase;
 }
 
-.vg-stages {
-  list-style: none;
-  margin: 0;
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  border: 1px solid var(--vs-border-soft);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.015);
-  text-align: left;
+.vg-draftDay::before,
+.vg-draftDay::after {
+  content: "";
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14));
 }
 
-.vg-stages li {
+.vg-draftDay::after {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), transparent);
+}
+
+.vg-draftList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vg-draftList > li {
+  min-width: 0;
+}
+
+/* .main-shell-root button sets width: auto, which would size a row to its words. */
+.vg-drafts .vg-draftRow {
+  width: 100%;
+  min-width: 0;
+}
+
+.vg-draftRow {
   display: flex;
   align-items: center;
-  gap: 11px;
-  font-size: 14.5px;
-  color: var(--vs-text-muted);
-  opacity: 0.42;
-  transition: opacity 300ms ease, color 300ms ease;
+  gap: 12px;
+  width: 100%;
+  min-height: 66px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--vs-border-subtle);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
 }
 
-.vg-stages li.is-active {
-  opacity: 1;
-  color: var(--vs-text-primary);
+.vg-draftRow:hover {
+  border-color: var(--vs-border-strong);
+  background: rgba(255, 255, 255, 0.04);
 }
 
-.vg-stages li.is-done {
-  opacity: 0.78;
-  color: var(--vs-text-secondary);
+.vg-draftRow:focus-visible {
+  outline: 2px solid var(--vs-text-primary);
+  outline-offset: 2px;
 }
 
-.vg-stageMark {
-  display: inline-flex;
+.vg-draftRow.is-selected {
+  border-color: rgba(255, 83, 100, 0.36);
+  background: rgba(255, 55, 76, 0.075);
+}
+
+.vg-draftCheck {
+  display: flex;
+  flex: 0 0 24px;
   align-items: center;
   justify-content: center;
-  /* Never let the marker collapse: an inline-flex box whose only child is an
-     svg loses its width in Chromium without an explicit floor. */
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+}
+
+.vg-draftThumb {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--vs-border-subtle);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03) center / cover no-repeat;
+}
+
+.vg-draftThumb .vg-glyphBlocks i {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.vg-draftText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vg-draftTitle,
+.vg-draftMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vg-draftTitle {
+  color: var(--vs-text-primary);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.vg-draftMeta {
+  color: rgba(232, 238, 250, 0.66);
+  font-size: 12.5px;
+}
+
+.vg-draftOpen {
   color: var(--vs-success);
 }
 
-.vg-stages li.is-active .vg-stageMark {
-  border-color: var(--vg-focus-border);
-  background: var(--vg-focus-fill);
+.vg-draftTime {
+  flex: 0 0 auto;
+  color: rgba(232, 238, 250, 0.6);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
-.vg-stages li.is-done .vg-stageMark {
-  border-color: var(--vs-success-soft);
-  background: var(--vs-success-soft);
+.vg-drafts.is-loading {
+  min-height: 220px;
 }
 
-.vg-workingNote {
-  max-width: 54ch;
-  margin: 22px auto 0;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--vs-text-muted);
-  opacity: 0.68;
+.vg-drafts.is-empty {
+  align-items: center;
+  gap: 8px;
+  padding: 56px 12px;
+  text-align: center;
 }
 
-@keyframes vg-assembly-pulse {
-  0%, 100% { transform: scale(1); opacity: 0.78; }
-  50% { transform: scale(1.035); opacity: 1; }
+.vg-draftsEmptyMark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  border: 1px solid var(--vs-border-subtle);
+  border-radius: 14px;
+}
+
+.vg-draftsEmptyMark .vg-glyphBlocks {
+  grid-template-columns: repeat(2, 9px);
+  grid-auto-rows: 9px;
+  gap: 4px;
+}
+
+.vg-panel .vg-draftsEmptyTitle {
+  margin: 0;
+  color: var(--vs-text-primary);
+  font-family: "Sora", "Space Grotesk", "Trebuchet MS", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.vg-panel .vg-draftsEmptyNote {
+  max-width: 40ch;
+  margin: 0;
+  color: rgba(232, 238, 250, 0.7);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.vg-draftsStart {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 20px;
+  border: 1px solid #782535;
+  border-radius: 999px;
+  background: #5c1822;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vg-draftsStart:focus-visible {
+  outline: 2px solid var(--vs-text-primary);
+  outline-offset: 2px;
 }
 
 /* -------------------------------------------------------------- result --- */
@@ -1001,13 +1516,11 @@
 .vg-resultStatus {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   margin-bottom: 14px;
   color: var(--vs-success);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 .vg-resultStatus > span {
@@ -1020,9 +1533,10 @@
 }
 
 .vg-resultHero h2 {
-  margin: 0 0 7px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(28px, 3.4vw, 38px);
+  margin: 0 0 9px;
+  font-family: "Sora", "Space Grotesk", "Trebuchet MS", sans-serif;
+  font-size: clamp(26px, 3.2vw, 36px);
+  overflow-wrap: anywhere;
   font-weight: 600;
   letter-spacing: -0.025em;
   color: var(--vs-text-primary);
@@ -1057,51 +1571,71 @@
 .vg-resultSummary {
   max-width: 64ch;
   margin: 0 auto;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.55;
-  color: var(--vs-text-muted);
-  opacity: 0.72;
+  color: rgba(232, 238, 250, 0.74);
+}
+
+.vg-panel .vg-resultPrivacy {
+  max-width: 64ch;
+  margin: 14px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--vs-border-soft);
+  color: rgba(232, 238, 250, 0.7);
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 .vg-resultChoices h3,
 .vg-resultAdjustments h3,
-.vg-resultWorks h3 {
-  margin: 0 0 12px;
-  font-size: 11.5px;
+.vg-resultWorks h3,
+.vg-resultNext h3 {
+  margin: 0 0 6px;
+  color: var(--vs-text-primary);
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--vs-text-secondary);
+  letter-spacing: -0.005em;
 }
 
-.vg-resultChoices > h3 {
-  text-align: center;
+.vg-panel .vg-resultLead {
+  margin: 0 0 12px;
+  color: rgba(232, 238, 250, 0.7);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* A row per choice: what was chosen, then why, in plain words. */
+.vg-resultChoices {
+  padding: 18px;
+  border: 1px solid var(--vs-border-soft);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.014);
 }
 
 .vg-resultChoices dl {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: 1fr;
   margin: 0;
+  border-top: 1px solid var(--vs-border-soft);
 }
 
 .vg-resultChoices dl > div {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 16px;
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--vs-border-soft);
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.014);
+  padding: 14px 0;
+}
+
+.vg-resultChoices dl > div + div {
+  border-top: 1px solid var(--vs-border-soft);
 }
 
 .vg-resultChoices dt {
-  font-size: 11px;
+  padding-top: 1px;
+  color: rgba(232, 238, 250, 0.62);
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--vs-text-muted);
 }
 
 .vg-resultChoices dd {
@@ -1122,13 +1656,13 @@
 .vg-resultAdjustments p {
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--vs-text-muted);
+  color: rgba(232, 238, 250, 0.72);
   overflow-wrap: anywhere;
 }
 
 .vg-resultDetails {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 12px;
 }
 
@@ -1137,7 +1671,8 @@
 }
 
 .vg-resultAdjustments,
-.vg-resultWorks {
+.vg-resultWorks,
+.vg-resultNext {
   min-width: 0;
   padding: 18px;
   border: 1px solid var(--vs-border-soft);
@@ -1170,10 +1705,26 @@
 
 .vg-resultWorks li {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   padding: 11px 2px;
   border-bottom: 1px solid var(--vs-border-soft);
+}
+
+/* A single block, the same block the assembly screen built with. */
+.vg-workMark {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.vg-panel .vg-resultNext p {
+  margin: 0;
+  color: rgba(232, 238, 250, 0.74);
+  font-size: 13.5px;
+  line-height: 1.55;
 }
 
 .vg-workTitle {
@@ -1200,6 +1751,10 @@
   justify-content: center;
   gap: 24px;
   padding-top: 4px;
+}
+
+.vg-resultActions.is-single {
+  grid-template-columns: auto;
 }
 
 .vg-rerollControl {
@@ -1233,10 +1788,9 @@
 
 .vg-rerollControl p {
   margin: 7px 0 0;
-  color: var(--vs-text-muted);
-  font-size: 11px;
+  color: rgba(232, 238, 250, 0.66);
+  font-size: 12px;
   line-height: 1.5;
-  opacity: 0.64;
 }
 
 /* ---------------------------------------------------------- responsive --- */
@@ -1523,11 +2077,22 @@
   }
 
   .vg-working {
-    padding: 24px 0 18px;
+    padding: 14px 0 18px;
   }
 
-  .vg-stages {
-    padding: 18px;
+  .vg-steps {
+    padding: 2px 14px;
+  }
+
+  .vg-step {
+    gap: 12px;
+    padding: 13px 0;
+  }
+
+  .vg-resultChoices dl > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 13px 0;
   }
 
   .vg-result {
@@ -1538,16 +2103,29 @@
     padding: 22px 17px;
   }
 
+  .vg-resultChoices,
   .vg-resultAdjustments,
   .vg-resultWorks,
-  .vg-resultChoices dl > div {
+  .vg-resultNext {
     padding: 15px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vg-workingMark {
-    animation: none;
+  .vg-glyph,
+  .vg-glyph *,
+  .vg-glyph i::after,
+  .vg-menuList {
+    animation: none !important;
+  }
+
+  .vg-glyph.is-active .vg-glyphBlocks i {
+    background: #f6f8fc;
+  }
+
+  .vg-overallTrack > span,
+  .vg-stepBar > span {
+    transition: none;
   }
 }
 
