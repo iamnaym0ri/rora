@@ -94,4 +94,4 @@ So any post that carries the Aesthetic Verse's `verse_id` answers 404 "Content n
     - A tap elsewhere on the card still opens the post overlay; it closed with no stray `[inert]`. The two remaining `[inert]` are the DM cards' own static content.
   - **4. Share:** the server half deploys with the release. The A16's record of the owner's three refused attempts is in §1.
 - **Left as found:** on the friend's DM thread, with no sheets open. Lock released.
-- **Nothing was sent, liked, saved, followed or joined.** One read-only user search ("appleAcc") opened the friend's profile. The conversation-details sheet was opened and closed without touching its actions.
+- **Nothing was sent, liked, saved, followed or joined.** One read-only user search opened the friend's profile. The conversation-details sheet was opened and closed without touching its actions.
