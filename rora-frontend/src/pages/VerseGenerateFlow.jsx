@@ -24,7 +24,7 @@ import { notifyVerseHubChanged } from "../api/verseHubInvalidation.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Blocks, Check, Ellipsis, FilePen, ImagePlus, Info, Move, RefreshCw, Trash2, X } from "lucide-react";
+import { ArrowRight, Blocks, Check, ChevronLeft, EllipsisVertical, FilePen, ImagePlus, Info, Move, RefreshCw, Trash2, X } from "lucide-react";
 
 import axios from "../axios.jsx";
 import MainSurfaceModal from "../main/components/MainSurfaceModal.jsx";
@@ -241,6 +241,10 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
 
   const [generating, setGenerating] = useState(false);
   useCreatorSwipeBack(panelRef, closeCreator, !generating && view === "form", rootRef);
+  // Release 2.2.19f (owner): the Drafts page swipes back to the form. The list
+  // slides away and the form takes its place; a swipe may start on a draft row.
+  const draftsPaneRef = useRef(null);
+  useCreatorSwipeBack(draftsPaneRef, backToForm, view === "drafts", rootRef, ".vs-topbar button, .vs-topbar a");
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [recovered, setRecovered] = useState(null);
@@ -791,11 +795,11 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
         <header className="vs-topbar">
           {view === "drafts" ? (
             <button type="button" className="vs-close vg-back vg-draftsBack" onClick={backToForm} aria-label="Back to Create Verse">
-              <ArrowLeft size={19} />
+              <ChevronLeft size={28} aria-hidden="true" />
             </button>
           ) : isPhone ? (
             <button type="button" className="vs-close vg-back" onClick={closeCreator} aria-label="Back">
-              <ArrowLeft size={19} />
+              <ChevronLeft size={28} aria-hidden="true" />
             </button>
           ) : null}
           <h1 id="vg-overlay-title" className="vg-title">{overlayTitle}</h1>
@@ -836,6 +840,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
 
         <main ref={bodyRef} className="vg-body" data-field-reveal={isPhone ? "contained" : undefined} onMouseDownCapture={focusMainEditableOnPress} onClickCapture={focusMainEditableOnPress}>
           {view === "drafts" ? (
+            <div ref={draftsPaneRef} className="vg-draftsPane">
             <VerseDraftsView
               drafts={drafts}
               failed={draftsFailed}
@@ -853,6 +858,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
               onStartNew={backToForm}
               openId={draftIdRef.current}
             />
+            </div>
           ) : null}
 
           {view === "drafts" ? null : <>
@@ -1124,7 +1130,7 @@ function CreateVerseMenu({ open, onToggle, onDismiss, draftCount, onDrafts, onAb
         aria-expanded={open}
         onClick={onToggle}
       >
-        <Ellipsis size={20} aria-hidden="true" />
+        <EllipsisVertical size={20} aria-hidden="true" />
       </button>
       {open ? (
         <div className="vg-menuList" role="menu" aria-label="Create Verse options">

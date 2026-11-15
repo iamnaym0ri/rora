@@ -72,6 +72,10 @@ async function seedDrafts(page: Page) {
     ];
     const database: IDBDatabase = await new Promise((resolve, reject) => {
       const request = indexedDB.open("rora.verse-drafts.v1", 1);
+      // The same store the app creates, for a page that has not opened it yet.
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore("drafts", { keyPath: "id" }).createIndex("account", "account", { unique: false });
+      };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -199,6 +203,62 @@ test.describe("Create Verse 2.2.19e", () => {
       return rows.map((row) => row.name || "");
     });
     expect(remaining).not.toContain("The Salt Line");
+  });
+
+  test.describe("2.2.19f touch", () => {
+    test.use({ hasTouch: true });
+    test("phone: a plain back chevron, a bordered vertical menu, and the Drafts page swipes back", async ({ page }, testInfo) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await mockAuthenticatedApi(page);
+      await mockCreate(page);
+      await page.goto("/main/verses");
+      await waitForAppReady(page, ".main-verses-section.is-phone-verses");
+      await page.getByRole("tab", { name: "Create" }).tap();
+      const panel = page.locator("[data-testid='verse-generate']");
+      await expect(panel).toBeVisible();
+
+      const back = panel.getByRole("button", { name: "Back", exact: true });
+      await expect(back).toHaveCSS("border-top-width", "0px");
+      await expect(back).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(back.locator("svg.lucide-chevron-left")).toHaveAttribute("width", "28");
+      const menu = panel.getByRole("button", { name: "More options" });
+      await expect(menu.locator("svg.lucide-ellipsis-vertical")).toHaveCount(1);
+      await expect(menu).toHaveCSS("border-top-color", "rgba(255, 255, 255, 0.1)");
+      await expect(menu).toHaveCSS("border-top-width", "1px");
+      await page.screenshot({ path: testInfo.outputPath("phone-2219f-header.png") });
+
+      await seedDrafts(page);
+      await menu.tap();
+      await panel.getByRole("menuitem", { name: /Drafts/ }).tap();
+      await expect(page.getByRole("heading", { name: "Drafts" })).toBeVisible();
+      const draftsBack = panel.getByRole("button", { name: "Back to Create Verse" });
+      await expect(draftsBack).toHaveCSS("border-top-width", "0px");
+      await expect(draftsBack.locator("svg.lucide-chevron-left")).toHaveCount(1);
+      await expect(panel.locator(".vg-draftRow")).toHaveCount(3);
+      await page.screenshot({ path: testInfo.outputPath("phone-2219f-drafts.png") });
+
+      // A sideways swipe that starts on a draft row goes back to the form.
+      const row = await panel.locator(".vg-draftRow").first().boundingBox();
+      await page.evaluate(async ({ x, y }) => {
+        const target = document.elementFromPoint(x, y);
+        const fire = (type, px) => {
+          const touch = new Touch({ identifier: 7, target, clientX: px, clientY: y });
+          target.dispatchEvent(new TouchEvent(type, {
+            bubbles: true, cancelable: true, composed: true,
+            touches: type === "touchend" ? [] : [touch], targetTouches: type === "touchend" ? [] : [touch], changedTouches: [touch],
+          }));
+        };
+        fire("touchstart", x);
+        for (let step = 1; step <= 12; step += 1) {
+          fire("touchmove", x + step * 22);
+          await new Promise((resolve) => { setTimeout(resolve, 16); });
+        }
+        fire("touchend", x + 12 * 22);
+      }, { x: (row?.x || 0) + 30, y: (row?.y || 0) + (row?.height || 0) / 2 });
+      await expect(page.getByRole("heading", { name: "Create your new verse" })).toBeVisible();
+      await expect(panel.locator(".vg-draftRow")).toHaveCount(0);
+      await expect(panel).toBeVisible();
+    });
   });
 
   test("desktop: menu, progress and completion", async ({ page }, testInfo) => {

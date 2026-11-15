@@ -880,12 +880,35 @@
 }
 /* The Drafts page has a back arrow on every viewport (it returns to the form). */
 .vg-panel .vs-close.vg-draftsBack { right: auto; left: 24px; }
+
+/* Release 2.2.19f (owner): the back control is a plain, larger "<" with no
+   border or fill, like a DM thread's back; the menu keeps a thin white edge. */
+.vg-panel .vs-topbar .vs-close.vg-back {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--vs-text-primary);
+}
+.vg-panel .vs-topbar .vs-close.vg-back:hover,
+.vg-panel .vs-topbar .vs-close.vg-back:active {
+  background: transparent;
+}
+.vg-panel .vs-topbar .vs-close.vg-back:focus-visible {
+  outline: 2px solid var(--vs-text-primary);
+  outline-offset: 2px;
+}
+.vg-panel .vs-topbar .vg-menuButton {
+  border-color: rgba(255, 255, 255, 0.1);
+}
 @media (max-width: 640px) {
   .vg-panel .vs-topbar .vg-menu,
   .vg-panel .vs-topbar .vg-draftsDeleteToggle { top: 50%; right: 12px; transform: translateY(-50%); }
   .vg-menuButton,
   .vg-draftsDeleteToggle { width: 44px; height: 44px; }
   .vg-panel .vs-close.vg-draftsBack { left: 14px; }
+  /* The larger "<" sits nearer the edge so its glyph lines up where the
+     bordered arrow's did. */
+  .vg-panel .vs-topbar .vs-close.vg-back { left: 6px; width: 44px; height: 44px; min-width: 44px; }
 }
 .vg-ai-setup-overlay.main-surface-modal-overlay,
 .main-shell-root.is-phone .vg-ai-setup-overlay.main-surface-modal-overlay {
