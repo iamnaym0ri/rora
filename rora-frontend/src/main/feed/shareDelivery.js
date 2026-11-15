@@ -26,6 +26,21 @@ export function acknowledgedShare(response, pending) {
     ? { messageId: String(data.messageId), threadId: String(data.threadId) } : null;
 }
 
+// Release 2.2.19c follow-up (owner: "the failed test from last time still isnt gone, there is an x on the available
+// friends"). A saved share the server definitely refused ('failed': an explicit rejection of its first POST, recorded
+// by reliableActions only when nothing committed) sent nothing, so its record holds nothing to recover. It must not
+// block that recipient for good: the sheet clears it when it opens, and a tap on its X starts a fresh share (a new
+// operation). An uncertain record ('unknown', 'sending') is untouched: it may have been sent.
+export const REFUSED_SHARE_LABEL = 'Not sent: the share was refused. Tap to try again.';
+export function refusedShare(row) {
+  return Boolean(row && row.state === 'failed' && !row.committedUnavailable && !row.removal);
+}
+/** A recipient row's state: a refused share can be tried again afresh, unless the recipient cannot access the post. */
+export function recipientDeliveryState(row, now = Date.now()) {
+  if (refusedShare(row) && row.failureCode !== 'share_recipient_post_access_denied') return { retry: true, label: REFUSED_SHARE_LABEL };
+  return shareDeliveryState(row, now);
+}
+
 // Start each independent recipient together. A retry uses the saved handle,
 // whose engine checks status before any repeat write. Never recreate its body.
 export async function deliverShares(handles, { contentId, contentType, owns, progress, onSent }) {
@@ -33,7 +48,9 @@ export async function deliverShares(handles, { contentId, contentType, owns, pro
     if (!owns()) return false;
     progress(friend.userId, { status: 'sending' });
     try {
-      const saved = handle.get();
+      let saved = handle.get();
+      // A refused share sent nothing: release its record and send this recipient afresh (a new operation id).
+      if (refusedShare(saved) && handle.clear()) saved = null;
       if (saved && !shareDeliveryState(saved)?.retry) throw new Error('Delivery cannot be retried safely');
       if (!saved) await handle.prepare({ friendId: friend.userId, contentId: String(contentId), contentType });
       if (!owns()) return false;
@@ -46,7 +63,7 @@ export async function deliverShares(handles, { contentId, contentType, owns, pro
       try { onSent?.({ ...receipt, friendId: friend.userId }); } catch { /* Receipt already confirmed. */ }
       return true;
     } catch {
-      if (owns()) progress(friend.userId, { status: 'failed', ...(shareDeliveryState(handle.get()) || { retry: true, label: 'Could not save this share. Tap to retry.' }) });
+      if (owns()) progress(friend.userId, { status: 'failed', ...(recipientDeliveryState(handle.get()) || { retry: true, label: 'Could not save this share. Tap to retry.' }) });
       return false;
     }
   }));

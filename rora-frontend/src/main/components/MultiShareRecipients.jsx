@@ -4,7 +4,7 @@ import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { useReliableSubmissions } from '../../platform/useReliableAction.js';
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
-import { deliverShares, mergeRecipients, normalizeRecipientQuery, shareDeliveryState } from '../feed/shareDelivery.js';
+import { deliverShares, mergeRecipients, normalizeRecipientQuery, recipientDeliveryState, refusedShare } from '../feed/shareDelivery.js';
 import ShareRecipientPicker from './ShareRecipientPicker.jsx';
 
 export default function MultiShareRecipients({ contentId, contentType = 'verse_post', active, onSent, onSelectionChange }) {
@@ -19,6 +19,15 @@ export default function MultiShareRecipients({ contentId, contentType = 'verse_p
   useEffect(() => { onSelectionChange?.(selected.length); }, [selected.length, onSelectionChange]);
   const flight = useRef(false), sequence = useRef(0), mounted = useRef(true);
   const actions = useReliableSubmissions(`share-multi:${contentType}:${contentId}`, 'main_message', '/rora/main/feed/share', account);
+  const actionsRef = useRef(actions);
+  actionsRef.current = actions;
+  // Release 2.2.19c follow-up: a share the server refused sent nothing, so when the sheet opens its record goes and the
+  // recipient is an ordinary choice again (an earlier refusal used to leave a red X on them for good). Records whose
+  // outcome is unknown stay: they may have been sent.
+  useEffect(() => {
+    if (!active || !account) return;
+    for (const { scope, row } of actionsRef.current.saved) if (refusedShare(row)) actionsRef.current.forScope(scope).clear();
+  }, [active, account]);
   const profile = contentType === 'profile', q = normalizeRecipientQuery(query);
   const load = useCallback(async (next = null, signal) => {
     const owns = recoveryOwner(account), version = ++sequence.current;
@@ -67,7 +76,7 @@ export default function MultiShareRecipients({ contentId, contentType = 'verse_p
   };
   const pendingIds = new Set(actions.saved.map(({ row }) => Number(row.snapshot.fields.friendId)));
   const savedById = new Map(actions.saved.map(entry => [Number(entry.row.snapshot.fields.friendId), entry]));
-  const states = { ...Object.fromEntries([...savedById].map(([id, { row }]) => [id, { status: 'failed', ...shareDeliveryState(row) }])), ...delivery };
+  const states = { ...Object.fromEntries([...savedById].map(([id, { row }]) => [id, { status: 'failed', ...recipientDeliveryState(row) }])), ...delivery };
   // Keep selected and durable recipients available even after search/paging changes.
   const visible = mergeRecipients(friends, [...new Set([...selected.map(row => row.userId), ...pendingIds, ...batch.current])]
     .filter(id => !friends.some(row => row.userId === id))

@@ -4,7 +4,7 @@ import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
 import useServiceReadRecovery from '../../platform/useServiceReadRecovery.js';
-import { acknowledgedShare, mergeRecipients, normalizeRecipientQuery, shareDeliveryState } from '../feed/shareDelivery.js';
+import { acknowledgedShare, mergeRecipients, normalizeRecipientQuery, refusedShare, shareDeliveryState } from '../feed/shareDelivery.js';
 import ShareRecipientPicker from './ShareRecipientPicker.jsx';
 import MultiShareRecipients from './MultiShareRecipients.jsx';
 
@@ -14,8 +14,14 @@ export default function VerseShareRecipients({ contentId, active, onSent, onSele
   const [account, setAccount] = useState(nativeSessionBoundary.account());
   useEffect(() => nativeSessionBoundary.onReset(() => setAccount(nativeSessionBoundary.account())), []);
   const legacy = useReliableAction(`share:verse-post:${contentId}`, 'main_message', '/rora/main/feed/share', account);
+  // Release 2.2.19c follow-up: a legacy single share the server refused sent nothing, so it has nothing to recover and
+  // the sheet opens on the normal picker. An uncertain one is still shown for recovery.
+  const legacyRefused = refusedShare(legacy.pending);
+  const legacyRef = useRef(legacy);
+  legacyRef.current = legacy;
+  useEffect(() => { if (active && legacyRefused) legacyRef.current.clear(); }, [active, legacyRefused]);
   // Keep B4's saved operation recoverable before starting a new multi-send.
-  return legacy.pending ? <Recipients key={`${account}:${contentId}`} {...{ account, contentId, active, onSent }} />
+  return legacy.pending && !legacyRefused ? <Recipients key={`${account}:${contentId}`} {...{ account, contentId, active, onSent }} />
     : <MultiShareRecipients key={`${account}:${contentId}`} {...{ contentId, active, onSent, onSelectionChange }} />;
 }
 
