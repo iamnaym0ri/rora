@@ -846,6 +846,18 @@
 .vg-panel .vs-topbar .vg-menuItem {
   width: 100%;
 }
+.vg-panel .vs-topbar .vg-menuButton,
+.vg-panel .vs-topbar .vg-draftsDeleteToggle {
+  width: 36px;
+  min-width: 36px;
+}
+@media (max-width: 640px) {
+  .vg-panel .vs-topbar .vg-menuButton,
+  .vg-panel .vs-topbar .vg-draftsDeleteToggle {
+    width: 44px;
+    min-width: 44px;
+  }
+}
 .vg-panel .vs-topbar .vg-menuItem span {
   color: inherit;
   font-family: inherit;
