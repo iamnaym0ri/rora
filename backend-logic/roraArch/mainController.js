@@ -11,7 +11,7 @@ import { getOperationResult, cancelOperationRequest } from "./reliability/operat
 import { pendingProfileView, profileSlotState } from "./services/profileMediaAdmission.js";
 import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
 import {discordScopes,mayShowDiscordImport,mobileDiscordImportRequested} from "./contracts/discordImport.js";
-import { googleSignInScopes } from "./contracts/providerSignup.js";
+import { GOOGLE_AUTHORIZATION_OPTIONS, googleSignInScopes } from "./contracts/providerSignup.js";
 import { assertProviderSignupStart, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import { COUNTRY_NOT_AVAILABLE, countryGateDecision } from "./contracts/signupRegions.js";
 import { versionPolicyProbe } from "./contracts/appVersion.js";
@@ -474,6 +474,8 @@ function beginOAuth(provider, strategy, options = {}, forcedIntent = "") {
       // 2.2.18 item 7: the app's Discord link that asked for the profile import needs `connections` too.
       ...(provider === "discord" ? {scope: discordScopes(req.session?.oauthIntent?.profileImport === true || mobileDiscordImportRequested(req))} : {}),
       // Release 2.2.16: the Google birthday scope only while RORA_GOOGLE_BIRTHDAY_ENABLED is "true" (providerSignup.js).
+      // Release 2.2.19e: Google always shows its account chooser (providerSignup.js GOOGLE_AUTHORIZATION_OPTIONS).
+      ...(provider === "google" ? GOOGLE_AUTHORIZATION_OPTIONS : {}),
       ...(provider === "google" && Array.isArray(options.scope) ? { scope: googleSignInScopes(options.scope, {
         intent: normalizeOAuthIntent(req.session?.oauthIntent?.intent), appLink: req.session?.mobileTrialOAuth?.intent === "link" }) } : {}),
     })(req, res, next);

@@ -89,6 +89,15 @@ export const GOOGLE_BIRTHDAY_SCOPE = "https://www.googleapis.com/auth/user.birth
  * it on Google's consent screen; the callback reads what was actually granted, and a missing or year-less birthday
  * means profile setup shows the selector. Apple and Discord cannot give a birthday, so their scopes never change.
  */
+/**
+ * Release 2.2.19e (owner: "everytime i use it it wont give me the option of useing another google account it just
+ * automatically assume im trying to use [one account] all the time even in verse creation"). Without a `prompt`, Google
+ * silently reuses the account already signed in to the phone's browser. `select_account` makes Google show its account
+ * chooser on every Rora sign-in, sign-up and link, so a person can pick or add another account. It asks for no extra
+ * permission; consent still shows only when Google needs it.
+ */
+export const GOOGLE_AUTHORIZATION_OPTIONS = Object.freeze({ prompt: "select_account" });
+
 export function googleSignInScopes(base, { intent = "", appLink = false } = {}, env = process.env) {
   const scopes = Array.isArray(base) ? [...base] : [];
   if (!googleBirthdayEnabled(env) || appLink || !["login", "signup"].includes(String(intent || ""))) return scopes;
