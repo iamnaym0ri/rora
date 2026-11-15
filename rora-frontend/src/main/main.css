@@ -16394,10 +16394,16 @@ body.main-shell-viewport-lock {
   background: #3ecf6e;
   box-shadow: 0 0 0 2px rgba(62, 207, 110, .18);
 }
-/* Release 2.2.19c (owner): "the green dot and connected word are misaligned on the y axis, center them both". The pill
-   centres its items, but the word's line box carries the font's ascender and descender room, so its capitals sat off
-   the dot's centre. Trimmed to its capitals (as the Aesthetic banner tag, 2.2.19), the word's box is the letters and
-   the centring lines the dot up with them; 2px of padding keeps the pill's height. */
+/* Release 2.2.19c (owner): "the green dot and connected word are misaligned on the y axis, center them both".
+   Two causes, both measured on the A16:
+   - The activity card gives every span a 4px top margin (.main-profile-activity-card span), which pushed the dot 2px
+     below the word's centre. The pill's own spans take none.
+   - The word's line box carried the font's ascender and descender room, so its capitals sat off the centre. Trimmed to
+     its capitals (as the Aesthetic banner tag, 2.2.19), the word's box is the letters; 3px of padding keeps the pill's
+     height (20.8px, as before). The pill, the dot and the capitals now share one centre. */
+.profile-connector-state-pill.is-connected > span {
+  margin: 0;
+}
 .profile-connector-state-word {
   display: block;
   line-height: 1.2;
@@ -16405,7 +16411,7 @@ body.main-shell-viewport-lock {
 @supports (text-box: trim-both cap alphabetic) {
   .profile-connector-state-word {
     text-box: trim-both cap alphabetic;
-    padding-block: 2px;
+    padding-block: 3px;
   }
 }
 @supports not (text-box: trim-both cap alphabetic) {
