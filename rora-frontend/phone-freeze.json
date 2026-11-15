@@ -1,8 +1,8 @@
 {
   "note": "Phone UI freeze (owner, 10 Nov 2026): phone apps AND the website on phones/tablets. Re-record ONLY for an owner-approved phone release. See PHONE-FREEZE.md.",
   "reference": {
-    "ref": "release/2.2.19a",
-    "commit": "5d41a6b9ce2ed41573f0b94d6a7109628cc8dbf2"
+    "ref": "release/2.2.19b",
+    "commit": "f3401ebafcf989a2079af30d2041c6b8828f70e4"
   },
   "desktopQuery": "neither (max-width: 599.98px) nor MAIN_TABLET_MEDIA_QUERY (src/main/utils/tabletMedia.js)",
   "recordedWith": {
