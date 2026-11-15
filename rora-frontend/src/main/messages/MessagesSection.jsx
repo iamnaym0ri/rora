@@ -5233,6 +5233,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       createdAt={message.createdAt}
                                       pending={message.pending}
                                       onOpenPost={() => handleSharedPostOpen({ ...messageMeta.sharedContent, threadId: selectedThreadId, messageId: message.id })}
+                                      conversationReturn={rememberConversationReturn}
                                     />
                                   )
                                 ) : (

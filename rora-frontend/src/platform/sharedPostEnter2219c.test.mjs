@@ -56,13 +56,15 @@ test('the preview keeps only a safe Verse path, for that Verse only', () => {
   assert.equal(readPendingPostEntry({ pendingPostEntry: { path: '/verse/my%20verse/feed' } }).slug, 'my verse');
 });
 
-function cardEnter(read, onOpenPost = () => {}) {
+const THREAD = { path: '/main/messages', state: { selectedThreadId: 90, anchor: 'm55' } };
+function cardEnter(read, { onOpenPost = () => {}, conversation = THREAD } = {}) {
   const calls = { navigate: [], remembered: [], opened: 0 };
-  const location = { pathname: '/main/messages', search: '?threadId=90', state: { thread: 90 } };
+  const location = { pathname: '/main/messages', search: '', state: null };
   const enter = sourceFunction('main/messages/components/SharedFeedPost.jsx', 'enter', {
     sharedPostEnterAction, current: read, sharedContent: {}, location,
+    conversationReturn: conversation === null ? undefined : () => conversation,
     navigate: (to, options) => calls.navigate.push({ to, options }),
-    buildDeepLinkOrigin: value => ({ path: `${value.pathname}${value.search}` }),
+    buildDeepLinkOrigin: value => ({ path: `${value.pathname}${value.search || ''}`, state: value.state ?? null }),
     rememberDeepLinkOrigin: origin => { calls.remembered.push(origin); return origin; },
     deepLinkDestinationState: origin => ({ roraDeepLinkReturn: origin }),
     onOpenPost: () => { calls.opened += 1; onOpenPost(); },
@@ -75,7 +77,8 @@ test('the card\'s Enter (the real callback): a member lands on the post, returni
   const calls = cardEnter(memberRead);
   assert.equal(calls.navigate.length, 1);
   assert.equal(calls.navigate[0].to, POST);
-  assert.deepEqual(calls.navigate[0].options.state, { roraDeepLinkReturn: { path: '/main/messages?threadId=90' } });
+  // The conversation's own return (its thread and reading place), not the bare list.
+  assert.deepEqual(calls.navigate[0].options.state, { roraDeepLinkReturn: THREAD });
   assert.equal(calls.remembered.length, 1);
 });
 
@@ -83,8 +86,8 @@ test('the card\'s Enter (the real callback): a non-member goes to the preview, k
   const calls = cardEnter(joinableRead);
   assert.equal(calls.navigate[0].to, '/main/aesthetics/preview');
   const state = calls.navigate[0].options.state;
-  assert.deepEqual(state.versePreviewOrigin, { path: '/main/messages?threadId=90', state: { thread: 90 } });
-  assert.deepEqual(state.pendingPostEntry, { path: POST, origin: { path: '/main/messages?threadId=90' } });
+  assert.deepEqual(state.versePreviewOrigin, THREAD);
+  assert.deepEqual(state.pendingPostEntry, { path: POST, origin: THREAD });
   // Leaving the preview must leave nothing behind, so the conversation is remembered only when the post is entered.
   assert.equal(calls.remembered.length, 0);
 });
@@ -93,6 +96,11 @@ test('the card\'s Enter (the real callback): no Verse path opens the post instea
   const calls = cardEnter({ access: 'member', packet: {} });
   assert.equal(calls.navigate.length, 0);
   assert.equal(calls.opened, 1);
+});
+
+test('the card\'s Enter (the real callback): without a conversation return it uses the current address', () => {
+  const calls = cardEnter(memberRead, { conversation: null });
+  assert.deepEqual(calls.navigate[0].options.state, { roraDeepLinkReturn: { path: '/main/messages', state: null } });
 });
 
 test('a tap on the card is Enter only inside the Enter button\'s box', () => {

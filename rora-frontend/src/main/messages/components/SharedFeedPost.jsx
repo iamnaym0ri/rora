@@ -19,7 +19,7 @@ function tappedEnter(rootElement, event) {
     && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom);
 }
 
-export default function SharedFeedPost({ sharedContent, threadId, messageId, onOpenPost }) {
+export default function SharedFeedPost({ sharedContent, threadId, messageId, onOpenPost, conversationReturn }) {
   const { user } = useMain();
   const navigate = useNavigate();
   const location = useLocation();
@@ -55,19 +55,22 @@ export default function SharedFeedPost({ sharedContent, threadId, messageId, onO
   // (pendingPostEntry in its own navigation state): Join or Enter there lands on the post, leaving it drops it.
   const enter = () => {
     const action = sharedPostEnterAction(current, sharedContent);
+    if (action.kind === 'open') { onOpenPost(); return; }
+    // This conversation, with its thread and reading place (the Messages screen's own return, as the post dialog uses);
+    // the bare location would come back to the list.
+    const conversation = conversationReturn?.() || null;
+    const here = conversation?.path
+      ? { path: conversation.path, state: conversation.state ?? null }
+      : { path: `${location.pathname}${location.search}`, state: location.state ?? null };
+    const origin = buildDeepLinkOrigin({ pathname: here.path, state: here.state });
     if (action.kind === 'enter') {
-      const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin(location));
-      navigate(action.path, { state: deepLinkDestinationState(origin) });
+      navigate(action.path, { state: deepLinkDestinationState(rememberDeepLinkOrigin(origin)) });
       return;
     }
-    if (action.kind === 'preview') {
-      navigate(action.previewPath, { state: {
-        versePreviewOrigin: { path: `${location.pathname}${location.search}`, state: location.state },
-        pendingPostEntry: { path: action.path, origin: buildDeepLinkOrigin(location) },
-      } });
-      return;
-    }
-    onOpenPost();
+    navigate(action.previewPath, { state: {
+      versePreviewOrigin: { path: here.path, state: here.state },
+      pendingPostEntry: { path: action.path, origin },
+    } });
   };
   const onCardClick = event => { if (tappedEnter(root.current, event)) enter(); else onOpenPost(); };
   return <div ref={root} className="main-dm-feed-post">
