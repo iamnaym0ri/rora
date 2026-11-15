@@ -31,7 +31,7 @@ export RORA_APP_VERSION=1.0.0
 export RORA_APP_BUILD=1
 export RORA_LINK_HOST=app.rorasocial.com
 export VITE_BACKEND_URL=https://api.rorasocial.com
-export VITE_MOBILE_SITE_ORIGIN=https://rorasocial.com
+export VITE_MOBILE_SITE_ORIGIN=https://app.rorasocial.com
 
 TEAM=9W8CN9V8NR
 SETTINGS=(RORA_APP_ID=$RORA_APP_ID RORA_APP_NAME=$RORA_APP_NAME RORA_APP_VERSION=$RORA_APP_VERSION

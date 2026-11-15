@@ -158,7 +158,7 @@ If MagicDNS doesn't resolve, use the server's Tailscale IP `100.70.158.44`. The 
    ```powershell
    $env:RORA_RELEASE_CHANNEL="release"; $env:RORA_APP_ID="com.rorasocial.app"; $env:RORA_APP_NAME="Rora"
    $env:RORA_APP_VERSION="1.0.0"; $env:RORA_APP_BUILD="1"; $env:RORA_LINK_HOST="app.rorasocial.com"
-   $env:VITE_BACKEND_URL="https://api.rorasocial.com"; $env:VITE_MOBILE_SITE_ORIGIN="https://rorasocial.com"
+   $env:VITE_BACKEND_URL="https://api.rorasocial.com"; $env:VITE_MOBILE_SITE_ORIGIN="https://app.rorasocial.com"
    ```
 3. Build from `rora-frontend`: `npm run build:mobile`, `npx cap sync android`, then `cd android; .\gradlew.bat assembleDebug`. On native Windows use `gradlew.bat`: the `mobile:android` npm script's `./gradlew` only works in a Unix shell. `build.mjs` was made Windows-safe on 2026-09-30 but **not yet run on native Windows**; confirm it first.
 4. Output: `android\app\build\outputs\apk\debug\app-debug.apk`. Check that `aapt2 dump resources` shows `google_app_id` = the app ID above. Push works on debug builds, because FCM doesn't check the signing certificate by default.
