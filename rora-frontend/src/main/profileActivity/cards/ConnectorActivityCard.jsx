@@ -123,7 +123,7 @@ function DiscordConnectorBlock({ card }) {
         {/* Release 2.2.19 (owner item 16): a green dot beside "Connected" (the owner's choice over the check). The word
             stays, so the dot reads as the connection's state, not as "online", which Discord never tells us. */}
         <span className="profile-connector-state-pill is-connected">
-          <span className="profile-connector-state-dot" aria-hidden="true" />Connected
+          <span className="profile-connector-state-dot" aria-hidden="true" /><span className="profile-connector-state-word">Connected</span>
         </span>
       </div>
 

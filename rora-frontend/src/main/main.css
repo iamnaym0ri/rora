@@ -16394,6 +16394,25 @@ body.main-shell-viewport-lock {
   background: #3ecf6e;
   box-shadow: 0 0 0 2px rgba(62, 207, 110, .18);
 }
+/* Release 2.2.19c (owner): "the green dot and connected word are misaligned on the y axis, center them both". The pill
+   centres its items, but the word's line box carries the font's ascender and descender room, so its capitals sat off
+   the dot's centre. Trimmed to its capitals (as the Aesthetic banner tag, 2.2.19), the word's box is the letters and
+   the centring lines the dot up with them; 2px of padding keeps the pill's height. */
+.profile-connector-state-word {
+  display: block;
+  line-height: 1.2;
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .profile-connector-state-word {
+    text-box: trim-both cap alphabetic;
+    padding-block: 2px;
+  }
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  .profile-connector-state-word {
+    translate: 0 -0.08em;
+  }
+}
 .profile-connector-recent-list {
   display: grid;
   gap: 5px;
@@ -28785,6 +28804,13 @@ body.main-shell-viewport-lock {
     align-items: baseline;
   }
 
+  /* Release 2.2.19c (owner): "the Username/Displayname and the message content are too close to each other add a good
+     gap thats not too big nor small". The name row keeps 4px below it, so the words sit 6px under the name (with their
+     own 2px) and a shared card 4px further down. A grouped follow-up message shows no name row and keeps its spacing. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-meta:not(.is-grouped) {
+    margin-bottom: 4px;
+  }
+
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-name {
     font-family: var(--main-font-name);
     font-weight: 500;
@@ -29971,9 +29997,17 @@ body.main-shell-viewport-lock {
   .main-verse-preview-page.is-phone-preview .main-verse-hero-column.is-owned-showcase,
   .main-verse-preview-page.is-phone-preview .main-hero-box.is-owned-showcase,
   .main-verse-preview-page.is-phone-preview .main-verse-preview-productCard,
-  .main-verse-preview-page.is-phone-preview .main-verse-preview-details-toggle {
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-details-toggle,
+  .main-verse-preview-page.is-phone-preview .main-hero-box.is-preview-page > .main-verse-engagement {
     backdrop-filter: blur(11px);
     -webkit-backdrop-filter: blur(11px);
+  }
+  /* Release 2.2.19c (owner): the hero's stats pill drops its dark fill for the page's glass (the 11px blur above, as
+     every glass surface here), with a 1px white edge at 10% and a little more room inside (was 0 12px). */
+  .main-verse-preview-page.is-phone-preview .main-hero-box.is-preview-page > .main-verse-engagement {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, .1);
+    padding: 2px 14px;
   }
   .main-verse-preview-page.is-phone-preview .main-verse-hero-column.is-owned-showcase {
     background: var(--rora-veil-a22);
