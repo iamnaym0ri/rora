@@ -10,7 +10,8 @@ import { getSafeNavigationTarget, toClientPath } from '../../utils/safeNavigatio
 // navigation state. Leaving the preview drops that state, which is the cancel; joining or entering from it lands on
 // the post (VersePreviewPage enterVerse).
 
-const VERSE_PATH = /^\/verse\/([^/?#]+)\/[^?#]*/;
+// A Verse path: /verse/<slug>, then a surface, a query or nothing (the server's own is /verse/aesthetics?focusPostId=…).
+const VERSE_PATH = /^\/verse\/([^/?#]+)(?:[/?#]|$)/;
 const PREVIEW_PATH = /^\/main\/[^/?#]+\/preview$/;
 
 function safeVersePath(candidate) {

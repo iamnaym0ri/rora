@@ -11,6 +11,17 @@ const POST = '/verse/aesthetics/feed?focusPostId=3529';
 const memberRead = { access: 'member', packet: { enterVerseUrl: POST } };
 const joinableRead = { access: 'joinable', packet: { enterVerseUrl: POST }, previewPath: '/main/aesthetics/preview' };
 
+test('the server\'s own shape (no surface: /verse/aesthetics?focusPostId=…) is a Verse path', () => {
+  // Found on the A16: a member's DM card carried exactly this, and a pattern that needed a surface sent Enter to "open".
+  const real = '/verse/aesthetics?focusPostId=4930';
+  assert.equal(sharedPostEnterPath({ enterVerseUrl: real }, null), real);
+  assert.deepEqual(sharedPostEnterAction({ access: 'member', packet: { enterVerseUrl: real } }, {}), { kind: 'enter', path: real });
+  assert.equal(readPendingPostEntry({ pendingPostEntry: { path: real } }).slug, 'aesthetics');
+  assert.equal(sharedPostEnterPath({ enterVerseUrl: '/verse/aesthetics' }, null), '/verse/aesthetics');
+  assert.equal(sharedPostEnterPath({ enterVerseUrl: '/verses/aesthetics' }, null), null);
+  assert.equal(sharedPostEnterPath({ enterVerseUrl: '/verse/' }, null), null);
+});
+
 test('the post path is the packet\'s own, then the message\'s, and only ever an in-app Verse path', () => {
   assert.equal(sharedPostEnterPath({ enterVerseUrl: POST }, { enterVerseUrl: '/verse/other/feed' }), POST);
   assert.equal(sharedPostEnterPath({ payload: { actions: [{ key: 'enter_verse', endpoint: POST }] } }, null), POST);
