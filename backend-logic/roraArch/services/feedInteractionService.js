@@ -670,7 +670,14 @@ export async function shareContent(req, res) {
         .maybeSingle();
       if (verseError) throw verseError;
       if (!verseRow || verseRow.status !== "active") return reject(404, { error: "Content not found" });
-      const accessible = await getAccessibleVerseForShare(verseRow.verse_id, userId);
+      // Release 2.2.19c (owner: "i cant share saved posts in the saved section of someone elses profile"): a
+      // predefined Verse (the Aesthetic Verse) is Rora's own and open to every account, and the sender's right to
+      // read this post was decided just above (accessiblePostReference). getAccessibleVerseForShare is the profile
+      // library's rule for a person's own Verses: it refuses every predefined Verse, so a post carrying one's
+      // verse_id could never be shared (404 "Content not found"). A self-made Verse still needs it.
+      const accessible = verseRow.is_predefined === true
+        ? verseRow
+        : await getAccessibleVerseForShare(verseRow.verse_id, userId);
       if (!accessible) return reject(404, { error: "Content not found" });
       sourceVerseData = verseRow;
     }
