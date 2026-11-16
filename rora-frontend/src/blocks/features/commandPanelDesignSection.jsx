@@ -438,6 +438,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
                   <span className="v-command-panel-design-state">{hasDraft ? "Ready" : slotProgressLabel(pendingSlots[slot.key]) || (hasCurrent ? "Set" : "Optional")}</span>
                 </div>
                 {pendingSlots[slot.key]?.admission?.state === 'refused' && <p role="status">This replacement was not approved. The current image stays. Choose another image to try again.</p>}
+                {pendingSlots[slot.key]?.admission?.state === 'not_applied' && <p role="status">This image passed its check but couldn't be added to your Verse. The current image stays. Upload it again to try once more.</p>}
                 <div className="v-command-panel-design-form-actions">
                   <label className="v-command-panel-design-file">
                     <ImagePlus size={14} />

@@ -50,6 +50,7 @@ import { emitVerseChatChanged, emitVerseConfigInvalidated } from "../../realtime
 import { noteMessagePublication } from "../health/healthSignalRecorder.js";
 import { dispatchMediaInvalidation } from "../../mediaArch/mediaInvalidation.js";
 import { registerReleaseEffect } from "../../roraArch/services/mediaReleaseDrainer.js";
+import { VERSE_VISUAL_NOT_APPLIED_EFFECT } from "./verseSlotMediaAdmission.js";
 
 export const VERSE_RELEASE_SUBJECT_TYPES = Object.freeze([
   "verse_chat_message",
@@ -237,11 +238,25 @@ async function releaseSlot(subjectType, subjectId, deps, { admissionId, once }) 
           positionField: target.positionField || null, position: target.position || null,
           previousValue: target.previousValue || null,
         });
-        if (!applied?.applied && Number(applied?.status) >= 500) {
-          // A maintenance window or an unavailable writer: retry on a later lease.
+        // A maintenance window, an unavailable writer, or (release 2.2.19g) a write conflict with a concurrent
+        // config change: retry on a later lease.
+        if (!applied?.applied && (Number(applied?.status) >= 500 || Number(applied?.status) === 409)) {
           throw Object.assign(new Error("verse_visual_apply_deferred"), { code: "verse_visual_apply_deferred" });
         }
       });
+      // Release 2.2.19g (brief B7): an image that passed its check but that the config writer refused used to be
+      // recorded as "applied" with nothing to show for it, so the owner saw the old image and no reason. Now the
+      // refusal is its own recorded effect (the Command Panel reads it as "Not applied") and an error-level log.
+      // An owner who changed the slot meanwhile, or a Verse that is gone, is not a failure.
+      if (applied && !applied.applied && !["slot_changed", "verse_missing"].includes(applied.reason)) {
+        await once(VERSE_VISUAL_NOT_APPLIED_EFFECT, async () => {
+          deps.logger.error({
+            admissionId, verseId: target.key?.verse_id ?? null, field: target.path[1],
+            status: applied.status ?? null, reason: applied.reason ?? null, context: "mediaReleaseEffects.verseVisual",
+          }, "A released Verse image could not be applied");
+        });
+        effects.push(VERSE_VISUAL_NOT_APPLIED_EFFECT);
+      }
       effects.push(applied?.applied ? "verse_visual_applied" : `verse_visual_${applied?.reason || "recorded"}`);
       const verseId = Number(target.key?.verse_id);
       if (Number.isSafeInteger(verseId) && verseId > 0) {

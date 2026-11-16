@@ -121,7 +121,13 @@ export async function admitBoardCover({ boardId, ownerUserId, uploaded, mode, db
 }
 
 export async function admitVerseVisual({ verseId, ownerUserId, slot, field, positionField, position, uploaded, mode, previousValue = null, db = supabase }) {
-  const value = canonicalizeMediaUrl(uploaded.publicUrl) || uploaded.publicUrl;
+  // Release 2.2.19g (brief B7, Verse 318's background): install the upload's REGISTERED alias, exactly as Main's
+  // profile admission does (roraArch/services/profileMediaAdmission.js). uploadToBucket registers it in
+  // owned_media_objects.legacy_urls, and the database byte authority (media_value_references_v1) binds a new
+  // owned upload only by that alias or by /media/owned/<id>. The canonical storage form is never in legacy_urls
+  // and, in production, names the private SUPABASE_URL gateway over http, so a Verse naming it served 404 to
+  // every viewer once the uploader's first hour had passed.
+  const value = uploaded.publicUrl;
   return admit({
     subjectType: VERSE_VISUAL_SUBJECT,
     subjectId: verseVisualSubjectId(verseId, field),
@@ -151,13 +157,41 @@ export async function readAdmission(admissionId, { db = supabase } = {}) {
  * installed field (`{ hero: "heroImageUrl", ... }`). A slot that is live, or
  * has no admission, is null. Owner-only: the caller has checked ownership.
  */
+// Release 2.2.19g (brief B7): the release effect records this when a released image could not be applied to the
+// Verse (the config writer refused it). The owner's view then reads "not_applied" for that slot instead of
+// treating the old, still-live image as the new one.
+export const VERSE_VISUAL_NOT_APPLIED_EFFECT = "verse_visual_not_applied";
+
 export async function pendingVerseVisuals(verseId, fields, { db = supabase } = {}) {
   const entries = Object.entries(fields || {}).filter(([, field]) => typeof field === "string" && field);
   const rows = await latestAdmissions(VERSE_VISUAL_SUBJECT, entries.map(([, field]) => verseVisualSubjectId(verseId, field)), { db });
   const out = {};
+  const released = [];
   for (const [slot, field] of entries) {
-    const view = ownerAdmissionView(rows.get(verseVisualSubjectId(verseId, field)));
+    const row = rows.get(verseVisualSubjectId(verseId, field));
+    const view = ownerAdmissionView(row);
     out[slot] = view && view.admission.state !== "released" ? view : null;
+    if (view?.admission.state === "released" && row?.id) released.push([slot, row]);
+  }
+  if (released.length) {
+    // Best effort: a failed read leaves the slot as it was (live), never fails the settings screen.
+    try {
+      const { data, error } = await db.from("media_safety_release_outbox")
+        .select("admission_id, effects").in("admission_id", released.map(([, row]) => row.id));
+      if (!error) {
+        const refused = new Set((data || [])
+          .filter((entry) => entry?.effects && typeof entry.effects === "object"
+            && Object.prototype.hasOwnProperty.call(entry.effects, VERSE_VISUAL_NOT_APPLIED_EFFECT))
+          .map((entry) => String(entry.admission_id)));
+        for (const [slot, row] of released) {
+          if (refused.has(String(row.id))) {
+            out[slot] = { admission: { state: "not_applied", since: row.released_at || null }, review: { stage: "automated" } };
+          }
+        }
+      }
+    } catch {
+      // The live image stays shown as it is.
+    }
   }
   return out;
 }

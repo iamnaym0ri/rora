@@ -19994,8 +19994,10 @@ export function planVerseDesignVisualPosition({ slotKey, imagePosition, expected
   if (!liveUrl) {
     return { ok: false, status: 409, code: "VISUAL_SLOT_EMPTY", error: "There is no image in this slot to position yet" };
   }
-  // The GET answers the projected form of the live image; compare canonically.
-  if (expectedUrl !== undefined && expectedUrl !== null && (canonicalizeMediaUrl(String(expectedUrl)) || String(expectedUrl)) !== liveUrl) {
+  // The GET answers the projected form of the live image, and the live value may be stored canonically or (since
+  // release 2.2.19g, and always for a Resource) as an alias: compare both sides canonically.
+  const canonical = (url) => canonicalizeMediaUrl(String(url)) || String(url);
+  if (expectedUrl !== undefined && expectedUrl !== null && canonical(expectedUrl) !== canonical(liveUrl)) {
     return { ok: false, status: 409, code: "VISUAL_SLOT_CHANGED", error: "This image changed. Reload the design images and position it again", currentUrl: projectMediaUrl(liveUrl) };
   }
   const position = normalizeVerseDesignImagePosition(match[0]);
@@ -20095,7 +20097,11 @@ export async function applyReleasedVerseDesignVisual({ verseId, field, value, po
   // admission time (live === previousValue). Either way the canonical writer
   // runs, recompiling the payload and applying the position. A slot the owner
   // changed meanwhile is left alone.
-  if (live !== value && (live || null) !== (previousValue || null)) return { applied: false, reason: "slot_changed" };
+  // Release 2.2.19g: canonical on every side, so a value stored as an alias and the same image in its storage
+  // form are recognised as the same image.
+  const same = (a, b) => (a || null) === (b || null)
+    || (Boolean(a) && Boolean(b) && (canonicalizeMediaUrl(String(a)) || String(a)) === (canonicalizeMediaUrl(String(b)) || String(b)));
+  if (!same(live, value) && !same(live, previousValue)) return { applied: false, reason: "slot_changed" };
   const showcase = { ...currentShowcase, [field]: value, ...(positionField && position ? { [positionField]: position } : {}) };
   const result = await callVerseHandlerInProcess(updateVerseAdminConfig, {
     user: { id: Number(verse.owner_user_id) },

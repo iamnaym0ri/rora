@@ -252,3 +252,12 @@ test('Verse design images: pending states and an honest upload notice', async ()
   assert.equal(hasPendingUpload({ admission: { state: 'unknown' } }), false);
   assert.equal(uploadNotice('Hero image', { status: 200, data: {} }).message, 'Hero image updated.');
 });
+
+test('Verse design images (2.2.19g): a released image the Verse could not take reads "Not applied", never updated', async () => {
+  const { hasPendingUpload, pendingLabel, releasedSlots, awaitingRelease } = await import('../blocks/features/commandPanelDesignPending.js');
+  const notApplied = { admission: { state: 'not_applied' } };
+  assert.equal(pendingLabel(notApplied), 'Not applied');
+  assert.equal(hasPendingUpload(notApplied), true);
+  assert.equal(awaitingRelease(notApplied), false);
+  assert.deepEqual(releasedSlots(['background', 'hero'], { background: notApplied, hero: null }), ['hero']);
+});

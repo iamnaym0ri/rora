@@ -362,12 +362,14 @@ try {
       && admission.objects?.[0]?.objectId === stage.object_id && admission.objects?.[0]?.objectKey === stage.object_key
       && admission.objects?.[0]?.sha256 === stage.sha256,
     JSON.stringify({ state: admission?.state, capabilities: admission?.required_capabilities, objects: admission?.objects }));
-  // The service stores the canonical (storage) form of the uploaded object, as
-  // every config image is stored; reads project it to the approved media path.
+  // Release 2.2.19g (brief B7, Verse 318): the service stores the upload's REGISTERED alias (its legacy_urls
+  // entry), as Main's profile admission does. The canonical storage form, stored before, is never in legacy_urls
+  // and in production names the private http gateway, so the byte authority bound nothing and every other
+  // viewer got 404. `canonicalA` stays for the Move checks below, which compare canonically.
   const canonicalA = `${process.env.SUPABASE_URL}/storage/v1/object/public/rora-media/${stage.object_key}`;
-  check("U1 its pending_target names the Verse's showcase.browseAnimationUrl: the uploaded object in canonical form, no previous value",
+  check("U1 its pending_target names the Verse's showcase.browseAnimationUrl: the upload's registered alias, no previous value",
     target.table === "verses" && Number(target.key?.verse_id) === HUB && JSON.stringify(target.path) === JSON.stringify(["showcase", SEARCH_FIELD])
-      && target.value === canonicalA && target.previousValue === null,
+      && target.value === object.legacy_urls[0] && target.previousValue === null,
     JSON.stringify(target));
   check("U1 ONE screening job (admission_job trigger), pending; the live config is unchanged (revision 1, no search image)",
     jobsA.length === 1 && jobsA[0].status === "pending" && jobsA[0].admission_id === admission.id
@@ -521,6 +523,13 @@ try {
   const live = { heroImageUrl: heroCanonical, heroImagePosition: "50% 50%" };
   const sameImage = verseService.planVerseDesignVisualPosition({ slotKey: "hero", imagePosition: "20% 80%", expectedUrl: heroProjected, currentShowcase: live });
   const otherImage = verseService.planVerseDesignVisualPosition({ slotKey: "hero", imagePosition: "20% 80%", expectedUrl: aliasA, currentShowcase: live });
+  // Release 2.2.19g: a live value stored as an alias (every upload from now on, and every Resource) is the same
+  // image as its projected or canonical form.
+  const aliasLive = { heroImageUrl: aliasA, heroImagePosition: "50% 50%" };
+  const aliasSame = verseService.planVerseDesignVisualPosition({ slotKey: "hero", imagePosition: "30% 30%", expectedUrl: aliasA, currentShowcase: aliasLive });
+  const aliasCanonical = verseService.planVerseDesignVisualPosition({ slotKey: "hero", imagePosition: "30% 30%", expectedUrl: canonicalA, currentShowcase: aliasLive });
+  check("U9b an alias-stored live image is positioned when the panel names it in alias or canonical form",
+    aliasSame.ok === true && aliasCanonical.ok === true, JSON.stringify({ aliasSame: aliasSame.code || aliasSame.ok, aliasCanonical: aliasCanonical.code || aliasCanonical.ok }));
   check("U9 the position plan accepts the projected live URL, refuses another image (409 VISUAL_SLOT_CHANGED) and answers the live image projected",
     heroProjected !== heroCanonical && sameImage.ok === true && sameImage.position === "20.0% 80.0%"
       && otherImage.ok === false && otherImage.code === "VISUAL_SLOT_CHANGED" && otherImage.currentUrl === heroProjected,
