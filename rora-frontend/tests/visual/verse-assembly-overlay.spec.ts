@@ -115,7 +115,7 @@ test.describe("Describe-it Verse assembly overlay", () => {
 
     await panel.getByRole("button", { name: "Assemble my Verse" }).click();
     await expect(page.getByRole("heading", { name: "Assembling your Verse" })).toBeVisible();
-    await expect(panel).toContainText("Fitting the right blocks together");
+    await expect(panel).toContainText("Designing the layout and look");
 
     await expect(page.getByRole("heading", { name: "Your Verse is assembled!" })).toBeVisible();
     await expect(panel).toContainText("What we chose and why");

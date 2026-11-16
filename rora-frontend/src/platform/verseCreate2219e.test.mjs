@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 import { draftContents, draftHasContent, draftLabel, groupDraftsByDay, newDraftId } from '../pages/verseDrafts/verseDraftLogic.js';
 import { draftRecord, restoredFile } from '../pages/verseDrafts/verseDraftStore.js';
-import { ASSEMBLY_STEPS, assemblyClock, assemblyExpectation, assemblyProgress, uploadAmount } from '../pages/verseAssembly/assemblyProgress.js';
+import { ASSEMBLY_STEPS, assemblyClock, assemblyProgress, assemblyStatus, uploadAmount } from '../pages/verseAssembly/assemblyProgress.js';
 
 const image = (name) => ({ data: new ArrayBuffer(4), name, type: 'image/png' });
 
@@ -85,29 +85,27 @@ test('a draft keeps images as bytes with their name, type and position, and give
 });
 
 test('no step claims to be building before a refused description can still arrive (7 s)', () => {
-  const building = ASSEMBLY_STEPS.filter((step) => ['shape', 'framing', 'building'].includes(step.key));
+  const building = ASSEMBLY_STEPS.filter((step) => ['designing', 'writing', 'building', 'attaching', 'finishing'].includes(step.key));
   assert.ok(building.every((step) => step.start >= 7000));
   const at6 = assemblyProgress({ serverMs: 6900 });
-  assert.equal(at6.steps.find((step) => step.key === 'kind').state, 'active');
+  assert.equal(at6.steps.find((step) => step.key === 'choosing').state, 'active');
   assert.ok(at6.steps.filter((step) => step.start >= 7000).every((step) => step.state === 'pending'));
-  // Copy the visual spec relies on.
-  assert.ok(ASSEMBLY_STEPS.some((step) => step.label === 'Fitting the right blocks together'));
 });
 
-test('each step fills its own bar; the last one and the whole never finish before the server answers', () => {
+test('paced: each step fills its own bar; the last one and the whole never finish before the server answers', () => {
   const start = assemblyProgress({ serverMs: 0 });
   assert.equal(start.steps[0].state, 'active');
   assert.equal(start.overall, 0);
+  assert.ok(!start.steps.some((step) => step.key === 'attaching'), 'no image step without images');
   const mid = assemblyProgress({ serverMs: 10_000 });
-  assert.deepEqual(mid.steps.map((step) => step.state), ['done', 'done', 'active', 'pending', 'pending']);
-  assert.ok(mid.steps[2].progress > 0.4 && mid.steps[2].progress < 0.6);
+  assert.deepEqual(mid.steps.map((step) => step.state), ['done', 'done', 'active', 'pending', 'pending', 'pending']);
   const late = assemblyProgress({ serverMs: 600_000 });
-  assert.ok(late.steps[4].progress <= 0.95);
+  assert.ok(late.steps.at(-1).progress <= 0.92);
   assert.ok(late.overall <= 0.97);
-  assert.equal(late.steps[4].state, 'active');
-  const done = assemblyProgress({ serverMs: 3000, done: true });
+  assert.equal(late.health, 'slow');
+  const done = assemblyProgress({ serverMs: 3000, phase: 'done' });
   assert.equal(done.overall, 1);
-  assert.ok(done.steps.every((step) => step.state === 'done' && step.progress === 1));
+  assert.equal(done.health, 'done');
   let previous = -1;
   for (let ms = 0; ms <= 120_000; ms += 500) {
     const { overall } = assemblyProgress({ serverMs: ms });
@@ -116,26 +114,48 @@ test('each step fills its own bar; the last one and the whole never finish befor
   }
 });
 
-test('with images, sending them is the first, measured step and the assembly waits for it', () => {
-  const sending = assemblyProgress({ serverMs: 0, uploadFraction: 0.4 });
+test('with images, sending them is the first, measured step, and attaching them is its own step', () => {
+  const sending = assemblyProgress({ serverMs: 0, uploadFraction: 0.4, hasImages: true });
   assert.equal(sending.steps[0].key, 'upload');
-  assert.equal(sending.steps[0].state, 'active');
   assert.equal(sending.steps[0].progress, 0.4);
   assert.ok(sending.steps.slice(1).every((step) => step.state === 'pending'));
-  const sent = assemblyProgress({ serverMs: 1000, uploadFraction: 1 });
-  assert.equal(sent.steps[0].state, 'done');
-  assert.equal(sent.steps[1].state, 'done');
-  assert.equal(sent.steps[2].state, 'active');
+  assert.ok(sending.steps.some((step) => step.key === 'attaching'));
   assert.equal(uploadAmount(2.2 * 1024 * 1024, 4.8 * 1024 * 1024), '2.2 MB of 4.8 MB');
-  assert.equal(uploadAmount(1, 0), '');
 });
 
-test('the clock and the line under the overall bar stay plain', () => {
-  assert.equal(assemblyClock(0), '0:00');
+test('reported: the server says which step is running and what it is doing for this Verse', () => {
+  const now = 50_000;
+  const server = { health: 'ok', steps: [
+    { key: 'understanding', state: 'done', detail: 'Understood: a quiet archive of coastal field notes.' },
+    { key: 'choosing', state: 'done', detail: 'Chose a reading archive.' },
+    { key: 'designing', state: 'active', startedAt: now - 3000, detail: 'Designing a Reading Room layout for The Salt Line.' },
+  ] };
+  const out = assemblyProgress({ serverMs: 4000, server, now, context: { name: 'The Salt Line', slug: 'salt' } });
+  const designing = out.steps.find((step) => step.key === 'designing');
+  assert.equal(designing.state, 'active');
+  assert.equal(designing.detailText, 'Designing a Reading Room layout for The Salt Line.');
+  assert.ok(designing.progress > 0 && designing.progress < 0.92);
+  assert.equal(out.steps.find((step) => step.key === 'writing').state, 'pending');
+  assert.equal(out.steps[0].detailText, 'Understood: a quiet archive of coastal field notes.');
+  const retrying = assemblyProgress({ server: { health: 'retrying', steps: [{ key: 'understanding', state: 'retrying', startedAt: now }] }, now });
+  assert.equal(retrying.health, 'retrying');
+});
+
+test('failed: the step it stopped at is marked, later steps never started, and the bar says so', () => {
+  const out = assemblyProgress({ serverMs: 20_000, phase: 'failed', failedKey: 'building' });
+  assert.equal(out.health, 'failed');
+  assert.equal(out.steps.find((step) => step.key === 'building').state, 'failed');
+  assert.equal(out.steps.find((step) => step.key === 'finishing').state, 'pending');
+  const unknown = assemblyProgress({ serverMs: 9000, phase: 'failed' });
+  assert.equal(unknown.steps.find((step) => step.key === 'designing').state, 'failed', 'the running step when the server did not say');
+});
+
+test('the status line is plain and honest about how the run is going', () => {
+  assert.equal(assemblyStatus({ health: 'ok' }).title, "Everything's going well");
+  assert.match(assemblyStatus({ health: 'slow', serverMs: 50_000 }).title, /longer/);
+  assert.match(assemblyStatus({ health: 'retrying' }).text, /trying it again/);
+  assert.equal(assemblyStatus({ health: 'failed' }).tone, 'failed');
+  assert.match(assemblyStatus({ health: 'ok', checking: true }).text, /connection dropped/);
+  assert.match(assemblyStatus({ health: 'ok', uploading: true }).title, /images/);
   assert.equal(assemblyClock(92_400), '1:32');
-  assert.match(assemblyExpectation({ serverMs: 5000 }), /under a minute/);
-  assert.match(assemblyExpectation({ serverMs: 50_000 }), /longer than usual/);
-  assert.match(assemblyExpectation({ serverMs: 95_000 }), /Still building/);
-  assert.match(assemblyExpectation({ uploading: true }), /images/);
-  assert.match(assemblyExpectation({ checking: true }), /connection dropped/);
 });

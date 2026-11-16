@@ -184,7 +184,13 @@ axios.interceptors.request.use(async (config) => {
     // Native Showcase owns its inline read/recovery outcome. Opt-in is only
     // used by that runtime/editor; Main's shared renderers never set this flag.
     const localShowcaseOutcome = ownsShowcaseOutcome(config, path) || ownsVerseDesignOutcome(config, path) || ownsVersePostingOutcome(config, path);
-    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome || ownsTakedownOutcome(config, path) || ownsConnectedAccountOutcome(config, path),
+    // Release 2.2.19g: Create Verse polls its assembly's progress about once a
+    // second. One missed poll is not the person's operation failing (the
+    // assembly request itself keeps its notices), so these exact reads stay quiet.
+    const assemblyProgressRead = config.roraAssemblyProgress === true
+        && String(config.method).toLowerCase() === 'get'
+        && /^\/verses\/generate\/progress\/[A-Za-z0-9-]{8,64}$/.test(path);
+    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome || assemblyProgressRead || ownsTakedownOutcome(config, path) || ownsConnectedAccountOutcome(config, path),
         returnFocus: captureServiceReturnFocus(),
         query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,
         operationKey: config.headers?.get?.('Idempotency-Key') || config.headers?.['Idempotency-Key'] || null });

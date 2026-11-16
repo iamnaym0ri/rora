@@ -38,6 +38,8 @@ import { focusMainEditableOnPress } from "../main/mobile/focusMainEditable.js";
 import { useDismissLayer } from "../platform/useDismissLayer.js";
 import { nativeSessionBoundary } from "../platform/sessionBoundary.js";
 import AssemblyProgressScreen from "./verseAssembly/AssemblyProgressScreen.jsx";
+import { AssemblyResultScreen, RecoveredScreen } from "./verseAssembly/AssemblyResultScreen.jsx";
+import { checkVerseImage } from "./verseAssembly/verseImageCheck.js";
 import VerseDraftsView from "./verseDrafts/VerseDraftsView.jsx";
 import { draftHasContent, newDraftId } from "./verseDrafts/verseDraftLogic.js";
 import { draftRecord, restoredFile, verseDraftStore } from "./verseDrafts/verseDraftStore.js";
@@ -154,17 +156,39 @@ function draftSignature(fields) {
   ]);
 }
 
-const PRIVACY_COPY = Object.freeze({
-  invite_only: "Invite only: people you invite can find it and enter.",
-  unlisted: "Unlisted: anyone with the link can enter, and it isn't listed in Verse Library.",
-  public: "Public: listed in Verse Library and open to everyone.",
-});
-
 // A stored draft image back in the form's own shape ({ file, url, position }).
 function visualFromDraft(image) {
   const file = restoredFile(image);
   if (!file) return null;
   return { file, url: URL.createObjectURL(file), position: image.position || { ...DEFAULT_IMAGE_POSITION } };
+}
+
+// Release 2.2.19g: one id per assembly attempt, so the screen can read that
+// attempt's progress from the server (GET /verses/generate/progress/:id).
+function newAssemblyId() {
+  try {
+    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  } catch { /* fall through */ }
+  return `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+}
+
+const VISUAL_LABELS = Object.freeze({ hero: "The hero image", background: "The background image", search: "The Verse banner" });
+
+// The server's step names for where a creation failed, in the screen's words.
+const SERVER_STEP_TO_KEY = Object.freeze({
+  plan: "understanding", brief: "understanding", understand: "understanding",
+  recipe: "choosing", classify: "choosing",
+  structure: "designing", overrides: "designing", design: "designing",
+  framing: "writing", write: "writing",
+  resolve: "building", create: "building", compile: "building", seed: "building",
+  visual: "attaching", visuals: "attaching", images: "attaching", search: "attaching",
+  finalize: "finishing", finish: "finishing",
+});
+
+function failedStepKey(serverStep, progress) {
+  const reported = Array.isArray(progress?.steps) ? progress.steps.find((step) => step?.state === "failed")?.key : null;
+  if (reported) return reported;
+  return SERVER_STEP_TO_KEY[String(serverStep || "").trim().toLowerCase()] || null;
 }
 
 function prefersReducedMotion() {
@@ -256,6 +280,14 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   const [upload, setUpload] = useState(null);
   const [sentAt, setSentAt] = useState(null);
   const [assemblyPhase, setAssemblyPhase] = useState("working");
+  // Release 2.2.19g: the server's progress report for this attempt, a failure
+  // shown in place (with what happened and what to do), and a picture problem
+  // shown beside the pictures before anything is sent.
+  const [serverProgress, setServerProgress] = useState(null);
+  const [failure, setFailure] = useState(null);
+  const [visualError, setVisualError] = useState("");
+  const lastAttemptRef = useRef({ slugOverride: null, replacesVerseId: null });
+  const progressRef = useRef({ live: false, timer: null, latest: null });
 
   const [drafts, setDrafts] = useState(null);
   const [draftsFailed, setDraftsFailed] = useState(false);
@@ -275,7 +307,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
 
   // A new screen (Drafts, the assembly, the summary) starts at its top, not at
   // wherever the long form had been scrolled to.
-  const screenKey = view === "drafts" ? "drafts" : result ? "result" : recovered ? "recovered" : generating ? "working" : "form";
+  const screenKey = view === "drafts" ? "drafts" : result ? "result" : recovered ? "recovered" : failure ? "failed" : generating ? "working" : "form";
   useEffect(() => {
     if (screenKey !== "form") bodyRef.current?.scrollTo?.({ top: 0 });
   }, [screenKey]);
@@ -296,8 +328,17 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
     if (searchVisual?.url) URL.revokeObjectURL(searchVisual.url);
   }, [searchVisual?.url]);
 
-  const selectVisual = useCallback((setter, file) => {
+  // Each picture is checked against the server's own limits the moment it is
+  // chosen; one the server would refuse is never attached, and the form says
+  // which picture and why.
+  const selectVisual = useCallback(async (setter, file, slot) => {
     if (!file) return;
+    const problem = await checkVerseImage(file, VISUAL_LABELS[slot]);
+    if (problem) {
+      setVisualError(problem);
+      return;
+    }
+    setVisualError("");
     setter({ file, url: URL.createObjectURL(file), position: { ...DEFAULT_IMAGE_POSITION } });
   }, []);
 
@@ -529,22 +570,84 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
     return { verseId: null, answered };
   }, []);
 
+  // Release 2.2.19g: read this attempt's progress about once a second while it
+  // runs. A server without the progress route answers its generic 404, and the
+  // screen keeps its paced clock; one missed read changes nothing.
+  const stopProgress = useCallback(() => {
+    const progress = progressRef.current;
+    progress.live = false;
+    clearTimeout(progress.timer);
+    progress.timer = null;
+  }, []);
+
+  const startProgress = useCallback((assemblyId) => {
+    stopProgress();
+    const progress = progressRef.current;
+    progress.live = true;
+    progress.latest = null;
+    const poll = async () => {
+      if (!progress.live) return;
+      try {
+        const res = await axios.get(`/verses/generate/progress/${encodeURIComponent(assemblyId)}`, {
+          timeout: 4_000,
+          roraAssemblyProgress: true,
+        });
+        if (progress.live && Array.isArray(res?.data?.steps)) {
+          progress.latest = res.data;
+          setServerProgress(res.data);
+        }
+      } catch (error) {
+        if (Number(error?.response?.status) === 404 && !error?.response?.data?.code) {
+          progress.live = false;
+          return;
+        }
+      }
+      if (progress.live) progress.timer = setTimeout(poll, 1_000);
+    };
+    progress.timer = setTimeout(poll, 700);
+  }, [stopProgress]);
+
+  useEffect(() => () => stopProgress(), [stopProgress]);
+
+  const firstImageProblem = useCallback(async () => {
+    for (const [slot, visual] of [["hero", heroVisual], ["background", backgroundVisual], ["search", searchVisual]]) {
+      if (!visual?.file) continue;
+      const problem = await checkVerseImage(visual.file, VISUAL_LABELS[slot]);
+      if (problem) return problem;
+    }
+    return null;
+  }, [backgroundVisual, heroVisual, searchVisual]);
+
   const generate = useCallback(async ({ slugOverride = null, replacesVerseId = null } = {}) => {
-    setGenerating(true);
     setError("");
     setRecovered(null);
     setGuidance(null);
+    setFailure(null);
+    // The server's image check refused a picture it could not process, and that
+    // used to read as "the connection dropped". The pictures are checked against
+    // the same limits first, so nothing is sent with one the server would refuse.
+    const imageProblem = await firstImageProblem();
+    if (imageProblem) {
+      setVisualError(imageProblem);
+      return;
+    }
+    setVisualError("");
+    lastAttemptRef.current = { slugOverride, replacesVerseId };
+    setGenerating(true);
     setAssemblyPhase("working");
     setAssemblingSlug(slugOverride || slug);
     setUpload(null);
     setSentAt(null);
-    // Keep the form safe before anything is sent: a dropped connection or a
-    // phone closing the app mid-assembly must not cost the person their work.
+    setServerProgress(null);
+    // Keep the form safe before anything is sent: a dropped connection, a
+    // failure, or a phone closing the app mid-assembly must not cost the person
+    // their work. The draft is removed only once the Verse exists.
     setDraftSaved(false);
     if (!replacesVerseId) {
       draftDoneRef.current = false;
       saveDraft().then((saved) => setDraftSaved(Boolean(saved)));
     }
+    const assemblyId = newAssemblyId();
     let uploadFallback = null;
     try {
       const fields = {
@@ -552,6 +655,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
         slug: slugOverride || slug,
         privacy,
         description: description.trim(),
+        assemblyId,
         ...(replacesVerseId ? { replacesVerseId } : {}),
       };
       let payload = fields;
@@ -588,6 +692,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
           markSent();
         }, 3_000);
       }
+      startProgress(assemblyId);
       const response = await axios.post("/verses/generate", payload, {
         timeout: GENERATE_TIMEOUT_MS,
         ...(multipart ? {
@@ -601,6 +706,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
         } : {}),
       });
       clearTimeout(uploadFallback);
+      stopProgress();
       finishDraft();
       // A short beat on the finished screen, so the last step and the overall
       // bar are seen to complete before the summary replaces them.
@@ -610,10 +716,23 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
       if (!replacesVerseId) rerollBaseSlugRef.current = slugOverride || slug;
     } catch (err) {
       clearTimeout(uploadFallback);
-      // Back on the form: whatever is there is a draft again.
+      stopProgress();
+      // Whatever is in the form is a draft again.
       draftDoneRef.current = false;
       const data = err?.response?.data;
       const code = data?.code;
+      const status = Number(err?.response?.status) || 0;
+      const stepKey = failedStepKey(data?.step, progressRef.current.latest);
+      // The server's own sentence for the person. `userMessage` survives the
+      // app's rule that blanks server text on a 5xx (platform/serverNotices.js);
+      // a 4xx's `error` is already written for the person.
+      const said = (fallback) => assemblyErrorCopy(
+        (typeof data?.userMessage === "string" && data.userMessage.trim()) || (status && status < 500 ? data?.error : ""),
+        fallback,
+      );
+      // A failure is shown in place: what happened, whether anything was
+      // created, that the details are safe in Drafts, and what to do next.
+      const fail = (details) => setFailure({ retryable: true, created: "no", stepKey, ...details });
       if (isDescriptionGuidance(code)) {
         // Not a failure. The assembler read the description and is asking for
         // something, so it is shown as a question with the words kept and the
@@ -629,32 +748,41 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
         setSlugStatus("taken");
         setError("That address is already taken. Choose another and try again.");
       } else if (code === "legal_acceptance_required") {
-        // Not a creation failure at all — the account gate. Without this the
-        // person is told assembly broke, when what is actually being asked is
-        // that they read the updated policy.
+        // Not a creation failure at all — the account gate.
         setError("Review and accept the updated Terms and Privacy Policy, then assemble your Verse.");
+      } else if (code === "image_unusable" || code === "visual_unusable" || code === "unsupported_media_type" || status === 413) {
+        // A picture the server would not take. Nothing was created; the form
+        // says which picture and what to change (the server names it).
+        setVisualError(said("One of your images couldn't be used. Try a smaller file or a still image."));
       } else if (code === "rate_limited") {
         // The window is an hour. "Try again in a moment" is simply untrue here.
-        setError(assemblyErrorCopy(data?.error, "You have assembled several Verses recently. Try again later."));
+        fail({
+          title: "You've assembled several Verses recently",
+          message: said("Rora limits how many Verses one account can assemble in an hour. Try again a little later."),
+          retryable: false,
+        });
       } else if (code === "generation_unavailable") {
-        setError("Verse assembly is not available right now. Try again in a moment.");
+        fail({
+          title: "Verse assembly isn't available right now",
+          message: "Rora couldn't reach the service that plans Verses, so it didn't start. Try again in a few minutes.",
+        });
       } else if (data?.verseId) {
-        // A Verse was created and the generation then failed. Since V2 the
-        // server discards it; say which of the two actually happened rather
-        // than implying either nothing or a permanent mess.
-        setError(data?.discarded
-          ? `${assemblyErrorCopy(data.error, "Assembly stopped partway through.")} The incomplete Verse was removed. Try again.`
-          : `${assemblyErrorCopy(data.error, "Assembly stopped partway through.")} The Verse was created but is incomplete, and could not be removed automatically — an admin will need to look at it.`);
+        // A Verse row existed and the creation then failed. The server removes
+        // it; say which of the two actually happened.
+        fail(data?.discarded
+          ? { title: "Your Verse couldn't be finished", message: said("Something went wrong while it was being built."), created: "removed" }
+          : { title: "Your Verse couldn't be finished", message: said("Something went wrong while it was being built."), created: "kept" });
+      } else if (data && typeof data === "object" && typeof data.code === "string" && data.code.trim()) {
+        // A definite answer from Rora (it names what happened), so there is
+        // nothing to go and look for: nothing was created.
+        fail({
+          title: "Your Verse wasn't created",
+          message: said("Something went wrong on Rora's side while it was being built."),
+        });
       } else if (err?.roraServiceError?.mayHaveCompleted) {
-        // No trustworthy verdict. This is deliberately NOT limited to requests
-        // that got no response at all: a gateway 502/504 — Cloudflare ending a
-        // slow assembly is the obvious one — carries a response, says nothing
-        // about what the server did, and reached this branch's older form only
-        // to fall past it into a flat "could not assemble". The server does not
-        // stop when the connection does, so before saying anything, go and look.
-        // Telling someone assembly failed while their Verse sits in their
-        // account is the worst answer available, and "try again" only sends
-        // them into `slug_taken` against the Verse this attempt just created.
+        // No trustworthy verdict. A gateway 502/504 carries a response that
+        // says nothing about what the server did, and the server does not stop
+        // when the connection does, so before saying anything, go and look.
         const attemptedSlug = slugOverride || slug;
         setAssemblyPhase("checking");
         const { verseId, answered } = await findCreatedVerse(attemptedSlug);
@@ -663,19 +791,27 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
           finishDraft();
           setRecovered({ slug: attemptedSlug, verseId });
         } else if (answered) {
-          // The lookup only sees finished Verses, so all it can say is that
-          // no usable Verse came of this attempt.
-          setError("The connection dropped before your Verse was finished, so it wasn't created. Your details are still here. Try again.");
+          fail({
+            title: "Your Verse wasn't created",
+            message: "The connection to Rora dropped while your Verse was being built, and no Verse came of it.",
+          });
         } else {
-          setError("We couldn't confirm whether your Verse was created. Check your Verses before trying again. Your details are still here.");
+          fail({
+            title: "Rora couldn't confirm your Verse",
+            message: "The connection dropped, and Rora couldn't check whether your Verse finished.",
+            created: "unknown",
+          });
         }
       } else {
-        setError(assemblyErrorCopy(data?.error, "We could not assemble this Verse. Try again in a moment."));
+        fail({
+          title: "Your Verse wasn't created",
+          message: said("Something went wrong on Rora's side while it was being built."),
+        });
       }
     } finally {
       setGenerating(false);
     }
-  }, [backgroundVisual, description, findCreatedVerse, finishDraft, heroVisual, name, privacy, saveDraft, searchVisual, slug]);
+  }, [backgroundVisual, description, findCreatedVerse, finishDraft, firstImageProblem, heroVisual, name, privacy, saveDraft, searchVisual, slug, startProgress, stopProgress]);
 
   // Outreach draft build. JSON only — draft mode never uploads an image.
   const generateDraft = useCallback(async () => {
@@ -769,7 +905,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   const overlayMount = typeof document !== "undefined"
     ? (document.querySelector(".main-shell-root") || document.body)
     : null;
-  const formHeader = !draftResult && !(draftMode && !generating) && !result && !recovered && !generating;
+  const formHeader = !draftResult && !(draftMode && !generating) && !result && !recovered && !generating && !failure;
   const overlayTitle = view === "drafts"
     ? "Drafts"
     : draftResult
@@ -780,9 +916,11 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
         ? "Your Verse is assembled!"
         : recovered
           ? "Your Verse was created"
-          : generating
-            ? "Assembling your Verse"
-            : "Create your new verse";
+          : failure
+            ? "Assembly stopped"
+            : generating
+              ? "Assembling your Verse"
+              : "Create your new verse";
 
   const overlay = (
     <div ref={rootRef} className="vc-root vs-root vg-root" role="dialog" aria-modal="true" aria-labelledby="vg-overlay-title" data-keyboard-open={keyboardOpen ? "true" : undefined}>
@@ -902,24 +1040,37 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
             />
           ) : result
             ? (
-              <ResultScreen
+              <AssemblyResultScreen
                 result={result}
                 privacy={privacy}
+                visuals={{ hero: heroVisual, background: backgroundVisual }}
                 onEnter={enterVerse}
                 onReroll={reroll}
               />
             )
             : recovered
-              ? <RecoveredScreen slug={recovered.slug} name={name.trim()} privacy={privacy} onEnter={enterRecovered} />
-              : generating
+              ? (
+                <RecoveredScreen
+                  slug={recovered.slug}
+                  name={name.trim()}
+                  privacy={privacy}
+                  visuals={{ hero: heroVisual, background: backgroundVisual }}
+                  onEnter={enterRecovered}
+                />
+              )
+              : (generating || failure)
                 ? (
                   <AssemblyProgressScreen
                     name={name.trim()}
                     slug={assemblingSlug}
                     upload={upload}
                     sentAt={sentAt}
-                    phase={assemblyPhase}
+                    phase={failure ? "failed" : assemblyPhase}
+                    server={serverProgress}
+                    failure={failure}
                     draftSaved={draftSaved}
+                    onRetry={() => { setFailure(null); generate(lastAttemptRef.current); }}
+                    onEdit={() => setFailure(null)}
                   />
                 )
                 : (
@@ -936,9 +1087,10 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
                   heroVisual={heroVisual}
                   backgroundVisual={backgroundVisual}
                   searchVisual={searchVisual}
-                  onSelectHero={(file) => selectVisual(setHeroVisual, file)}
-                  onSelectBackground={(file) => selectVisual(setBackgroundVisual, file)}
-                  onSelectSearch={(file) => selectVisual(setSearchVisual, file)}
+                  onSelectHero={(file) => selectVisual(setHeroVisual, file, "hero")}
+                  onSelectBackground={(file) => selectVisual(setBackgroundVisual, file, "background")}
+                  onSelectSearch={(file) => selectVisual(setSearchVisual, file, "search")}
+                  visualError={visualError}
                   onClearHero={() => setHeroVisual(null)}
                   onClearBackground={() => setBackgroundVisual(null)}
                   onClearSearch={() => setSearchVisual(null)}
@@ -969,7 +1121,7 @@ function Form({
   onSelectHero, onSelectBackground, onSelectSearch,
   onClearHero, onClearBackground, onClearSearch,
   onHeroPosition, onBackgroundPosition,
-  canGenerate, onGenerate, onDescriptionEdited,
+  canGenerate, onGenerate, onDescriptionEdited, visualError = "",
 }) {
   return (
     <div className="vg-form">
@@ -1071,6 +1223,7 @@ function Form({
         onClearSearch={onClearSearch}
         onHeroPosition={onHeroPosition}
         onBackgroundPosition={onBackgroundPosition}
+        visualError={visualError}
       />
 
       <label className="vg-field vg-descriptionField">
@@ -1271,7 +1424,7 @@ function VerseVisualPreview({
   name, heroVisual, backgroundVisual, searchVisual,
   onSelectHero, onSelectBackground, onSelectSearch,
   onClearHero, onClearBackground, onClearSearch,
-  onHeroPosition, onBackgroundPosition,
+  onHeroPosition, onBackgroundPosition, visualError = "",
 }) {
   return (
     <section className="vg-visuals vg-form-section" aria-labelledby="vg-visuals-title">
@@ -1289,6 +1442,7 @@ function VerseVisualPreview({
           <VisualUploadButton label="Verse banner" visual={searchVisual} onSelect={onSelectSearch} onClear={onClearSearch} />
         </div>
       </div>
+      {visualError ? <p className="vg-visualError" role="alert">{visualError}</p> : null}
 
       <DraggableVisual
         visual={backgroundVisual}
@@ -1331,178 +1485,5 @@ function VerseVisualPreview({
         </div>
       </div>
     </section>
-  );
-}
-
-/**
- * Shown when assembly finished but its confirmation never reached the browser.
- *
- * The Verse is real and the person owns it; what was lost is the description of
- * what the assembler chose, which only the create response carried. So this
- * says exactly that — it does not imply failure, and it does not pretend to
- * know the picks. Re-roll is deliberately absent: re-rolling discards a Verse,
- * and offering that against one we cannot describe invites destroying something
- * the person has not even seen yet.
- */
-function RecoveredScreen({ slug, name, privacy, onEnter }) {
-  return (
-    <div className="vg-result">
-      <div className="vg-resultHero">
-        <span className="vg-resultStatus">
-          <span aria-hidden="true"><Check size={13} /></span>
-          Assembly complete
-        </span>
-        <h2>{name || slug}</h2>
-        <p className="vg-resultAddress">/verse/{slug}</p>
-        <p className="vg-resultShape">
-          Your Verse was built. The connection dropped before Rora could show
-          you what it chose, so there is no summary this time.
-        </p>
-        {PRIVACY_COPY[privacy] ? <p className="vg-resultPrivacy">{PRIVACY_COPY[privacy]}</p> : null}
-      </div>
-      <section className="vg-resultNext" aria-labelledby="vg-result-next-title">
-        <h3 id="vg-result-next-title">What happens next</h3>
-        <p>
-          Nothing is wrong with the Verse itself. Open it to see what was made,
-          and finish setting it up from your Command Panel.
-        </p>
-      </section>
-      <div className="vg-resultActions is-single">
-        <button type="button" className="vg-primary" onClick={onEnter}>
-          Open your Verse <ArrowRight size={16} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// Release 2.2.19e (owner: the completion page "could be refined ... especially
-// the data display and explanation to the user"). It answers, in order: is it
-// ready and where does it live, what did Rora choose and why, what does it start
-// with, and what happens when you enter.
-function ResultScreen({ result, privacy, onEnter, onReroll }) {
-  const recipe = result?.choices?.recipe;
-  const layout = result?.choices?.layout;
-  const preset = result?.choices?.preset;
-  const scaffold = result?.summary?.scaffold || [];
-  const adjustments = Array.isArray(result?.adjustments) ? result.adjustments : [];
-  const recipeLabel = recipe?.label || result?.recipeLabel || "";
-  const choices = [
-    recipeLabel ? { key: "kind", term: "Kind of Verse", value: recipeLabel, why: recipe?.reason } : null,
-    layout ? { key: "layout", term: "Layout", value: layout.label, why: layout.summary } : null,
-    preset ? { key: "finish", term: "Look and feel", value: preset.label, why: preset.description } : null,
-  ].filter(Boolean);
-
-  return (
-    <div className="vg-result">
-      <div className="vg-resultHero">
-        <span className="vg-resultStatus">
-          <span aria-hidden="true"><Check size={13} /></span>
-          Assembly complete
-        </span>
-        <h2>{result?.summary?.name || result?.slug}</h2>
-        {result?.slug ? <p className="vg-resultAddress">/verse/{result.slug}</p> : null}
-        <p className="vg-resultShape">
-          {layout && preset
-            ? (
-              <>
-                A <strong>{layout.label}</strong> structure
-                {recipeLabel ? <> for your {recipeLabel.toLowerCase()},</> : ","}
-                {" finished in "}<strong>{preset.label}</strong>.
-              </>
-            )
-            : "Your Verse is assembled."}
-        </p>
-        {result?.summary?.tagline ? (
-          <p className="vg-resultSummary">{result.summary.tagline}</p>
-        ) : null}
-        {PRIVACY_COPY[privacy] ? <p className="vg-resultPrivacy">{PRIVACY_COPY[privacy]}</p> : null}
-      </div>
-
-      {choices.length ? (
-        <section className="vg-resultChoices" aria-labelledby="vg-result-choices-title">
-          <h3 id="vg-result-choices-title">What we chose and why</h3>
-          <p className="vg-resultLead">Rora picked these from your description. You can change any of them later.</p>
-          <dl>
-            {choices.map((choice) => (
-              <div key={choice.key}>
-                <dt>{choice.term}</dt>
-                <dd>
-                  <strong>{choice.value}</strong>
-                  {choice.why ? <span>{choice.why}</span> : null}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ) : null}
-
-      <div className={`vg-resultDetails${adjustments.length ? "" : " is-single"}`}>
-        <section className="vg-resultWorks" aria-labelledby="vg-result-blocks-title">
-          <h3 id="vg-result-blocks-title">Your starting blocks</h3>
-          {scaffold.length > 0 ? (
-            <>
-              <p className="vg-resultLead">
-                {scaffold.length === 1 ? "Your Verse starts with this section." : `Your Verse starts with these ${scaffold.length} sections.`}
-                {" "}They are empty until you add to them.
-              </p>
-              <ul>
-                {scaffold.map((entry) => (
-                  <li key={entry.label}>
-                    <span className="vg-workMark" aria-hidden="true" />
-                    <span className="vg-workTitle">{entry.label}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="vg-resultEmptyNote">
-                Nothing is published until you add something and choose to publish it.
-              </p>
-            </>
-          ) : (
-            <p className="vg-resultEmptyNote">
-              Your Verse is assembled and ready for its first piece of content.
-            </p>
-          )}
-        </section>
-
-        {adjustments.length ? (
-          <section className="vg-resultAdjustments" aria-labelledby="vg-result-readability-title">
-            <h3 id="vg-result-readability-title">Made easier to read</h3>
-            <p className="vg-resultLead">Rora adjusted a few things so your words stay clear on the colours it chose:</p>
-            <ul>
-              {adjustments.map((entry, index) => (
-                <li key={`${index}-${entry}`}>{entry}</li>
-              ))}
-            </ul>
-            <p>You can tune these later in Design Studio.</p>
-          </section>
-        ) : null}
-      </div>
-
-      <section className="vg-resultNext" aria-labelledby="vg-result-next-title">
-        <h3 id="vg-result-next-title">What happens next</h3>
-        <p>
-          When you enter, your Command Panel opens on Set up your Verse, where
-          you finish setting it up. Nothing here is final: you can rename it,
-          change who can see it and reshape it whenever you like.
-        </p>
-      </section>
-
-      <div className="vg-resultActions">
-        <button type="button" className="vg-primary" onClick={onEnter}>
-          Enter Verse <ArrowRight size={16} />
-        </button>
-        <div className="vg-rerollControl">
-          <button type="button" className="vg-rerollButton" onClick={onReroll}>
-            <RefreshCw size={15} />
-            Assemble a different version
-          </button>
-          <p>
-            Not quite right? Rora removes this version and builds a new one from
-            the same description, using the next free address.
-          </p>
-        </div>
-      </div>
-    </div>
   );
 }

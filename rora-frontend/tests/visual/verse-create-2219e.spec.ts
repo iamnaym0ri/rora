@@ -29,8 +29,13 @@ function assembled(request: { name: string; slug: string }) {
   };
 }
 
-async function mockCreate(page: Page) {
+async function mockCreate(page: Page, { progress = null as null | ((n: number) => unknown), generate = null as null | ((route: Route) => Promise<void>) } = {}) {
   let release: () => void = () => {};
+  let polls = 0;
+  await page.route("**/verses/generate/progress/**", (route) => {
+    polls += 1;
+    return progress ? json(route, progress(polls)) : route.fulfill({ status: 404, contentType: "text/html", body: "<pre>Cannot GET</pre>" });
+  });
   const gate = new Promise<void>((resolve) => { release = resolve; });
   await page.route("**/rora/main/verses/hub", (route) => json(route, {
     joined: [], recommended: [], directory: [],
@@ -46,6 +51,7 @@ async function mockCreate(page: Page) {
     return json(route, { slug, available: slug !== "ethereal" });
   });
   await page.route("**/verses/generate", async (route) => {
+    if (generate) return generate(route);
     const request = route.request().postDataJSON() as { name: string; slug: string };
     await gate;
     return json(route, assembled(request));
@@ -171,14 +177,15 @@ test.describe("Create Verse 2.2.19e", () => {
 
     await panel.getByRole("button", { name: "Assemble my Verse" }).click();
     await expect(page.getByRole("heading", { name: "Assembling your Verse" })).toBeVisible();
-    await expect(panel.locator(".vg-step")).toHaveCount(5);
+    await expect(panel.locator(".vg-step")).toHaveCount(6);
     await page.clock.fastForward(2500);
+    await expect(panel.locator(".vg-overallStatus")).toHaveText("Everything's going well");
     await page.screenshot({ path: testInfo.outputPath("phone-5-progress-early.png") });
     await page.clock.fastForward(8000);
-    await expect(panel.locator(".vg-step.is-active .vg-stepLabel")).toHaveText("Fitting the right blocks together");
+    await expect(panel.locator(".vg-step.is-active .vg-stepLabel")).toHaveText("Designing the layout and look");
     await page.screenshot({ path: testInfo.outputPath("phone-6-progress-mid.png") });
     await page.clock.fastForward(16000);
-    await expect(panel.locator(".vg-step.is-active .vg-stepLabel")).toHaveText("Assembling your Verse");
+    await expect(panel.locator(".vg-step.is-active .vg-stepLabel")).toHaveText("Final checks");
     await page.screenshot({ path: testInfo.outputPath("phone-7-progress-late.png") });
     releaseAssembly();
     await expect(panel.locator(".vg-overallPercent")).toHaveText("100%");
@@ -186,6 +193,8 @@ test.describe("Create Verse 2.2.19e", () => {
     await expect(page.getByRole("heading", { name: "Your Verse is assembled!" })).toBeVisible();
     await expect(panel).toContainText("What we chose and why");
     await expect(panel).toContainText("Invite only");
+    await expect(panel.locator(".vg-donePreview .vg-donePreviewTitle")).toHaveText("The Salt Line");
+    await expect(panel.locator(".vg-donePreviewAddress")).toHaveText("/verse/the-salt-line");
     await page.screenshot({ path: testInfo.outputPath("phone-8-result.png") });
     await page.setViewportSize({ width: 390, height: 2400 });
     await page.screenshot({ path: testInfo.outputPath("phone-9-result-full.png") });
@@ -259,6 +268,56 @@ test.describe("Create Verse 2.2.19e", () => {
       await expect(panel.locator(".vg-draftRow")).toHaveCount(0);
       await expect(panel).toBeVisible();
     });
+  });
+
+  test("2.2.19g phone: the server's own sentences, a GIF the server would refuse, and an honest failure", async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.install();
+    await mockAuthenticatedApi(page);
+    let attempts = 0;
+    await mockCreate(page, {
+      progress: () => ({ assemblyId: "x", health: "ok", steps: [
+        { key: "understanding", state: "done", detail: "Understood: a quiet archive of coastal field notes." },
+        { key: "choosing", state: "done", detail: "Chose a reading archive for The Salt Line." },
+        { key: "designing", state: "active", startedAt: Date.now() - 2000, detail: "Designing a Reading Room layout with a soft, steady look." },
+      ] }),
+      generate: async (route) => {
+        attempts += 1;
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        return json(route, { code: "create_failed", step: "create", error: "create_failed", userMessage: "Rora couldn't finish building it.", verseId: 990, discarded: true }, 500);
+      },
+    });
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-verses-section.is-phone-verses");
+    const panel = await openCreator(page, true);
+    await panel.locator(".vg-row input").nth(0).fill("The Salt Line");
+    await panel.locator("textarea").fill("A quiet archive for field notes, essays, and letters about the changing coast.");
+
+    // A banner GIF with too many frames is stopped before anything is sent.
+    const frames = 150;
+    const bytes: number[] = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 10, 0, 10, 0, 0x00, 0, 0];
+    for (let index = 0; index < frames; index += 1) bytes.push(0x2c, 0, 0, 0, 0, 10, 0, 10, 0, 0x00, 2, 2, 0x4c, 0x01, 0);
+    bytes.push(0x3b);
+    await panel.locator(".vg-visual-picker input[type=file]").nth(2).setInputFiles({ name: "long.gif", mimeType: "image/gif", buffer: Buffer.from(bytes) });
+    await expect(panel.locator(".vg-visualError")).toContainText("The Verse banner has 150 frames");
+    await page.screenshot({ path: testInfo.outputPath("phone-g1-gif-refused.png") });
+    expect(attempts).toBe(0);
+
+    await page.clock.fastForward(600);
+    await panel.getByRole("button", { name: "Assemble my Verse" }).click();
+    await page.clock.fastForward(1500);
+    await expect(panel.locator(".vg-step.is-active .vg-stepDetail")).toHaveText("Designing a Reading Room layout with a soft, steady look.");
+    await page.screenshot({ path: testInfo.outputPath("phone-g2-server-progress.png") });
+    await page.clock.fastForward(2000);
+    await expect(page.getByRole("heading", { name: "Assembly stopped" })).toBeVisible();
+    await expect(panel.locator(".vg-overallStatus")).toHaveText("Your Verse couldn't be finished");
+    await expect(panel.locator(".vg-failure")).toContainText("Rora couldn't finish building it.");
+    await expect(panel.locator(".vg-failure")).toContainText("The unfinished Verse was removed");
+    await expect(panel.locator(".vg-step.is-failed .vg-stepLabel")).toHaveText("Building your Verse");
+    await page.screenshot({ path: testInfo.outputPath("phone-g3-failure.png") });
+    await panel.getByRole("button", { name: "Change details" }).click();
+    await expect(page.getByRole("heading", { name: "Create your new verse" })).toBeVisible();
+    await expect(panel.locator(".vg-row input").nth(0)).toHaveValue("The Salt Line");
   });
 
   test("desktop: menu, progress and completion", async ({ page }, testInfo) => {
