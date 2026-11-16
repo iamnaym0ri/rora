@@ -137,11 +137,14 @@ describe("legal r14 / terms r11: the bases plus only the owner-directed learning
   });
 
   test("the release selects r11 terms and r14 privacy (not activated); the catalog announces them as upcoming", () => {
-    expect(release.intendedSelection).toEqual({ terms: T11, privacy: R14 });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R14].sha256 });
+    // Release 2.2.19g: restated to the successor pair (r11 terms + r15 privacy; legalR15Correction.test.mjs). r15 is
+    // r14 with AI-assisted Verse setup moved to Anthropic; r14's own bytes stay pinned above.
+    const R15 = "privacy:2026-11-16.r15:4bb7f029bb1569cf";
+    expect(release.intendedSelection).toEqual({ terms: T11, privacy: R15 });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R15].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
-    expect(catalog.upcoming).toEqual({ terms: T11, privacy: R14 });
+    expect(catalog.upcoming).toEqual({ terms: T11, privacy: R15 });
   });
 
   test("the notices that cover r13 (or r10 terms) also cover r14 (or r11); PhotoDNA's licence notice covers r14", () => {

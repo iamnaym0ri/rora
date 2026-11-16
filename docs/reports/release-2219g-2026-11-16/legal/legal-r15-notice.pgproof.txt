@@ -1,0 +1,12 @@
+PASS baseline: the real steps L, L10, L11, L12, L13 and L14 leave the live state (r11 terms + r14 privacy, 31 days, both events, 2026-12-02); r15 row absent
+PASS forward applies: r11 terms + r15 privacy, with the SAME events, interval and effective date (the notice is not restarted)
+PASS the r15 document is stored exactly (sha256 of the stored text = the column = the catalog); the r14, r11 terms, r13, r12, r11 and r10 rows are unchanged
+PASS the date cannot be re-derived afterwards: record_legal_notice_v1 still refuses (notice_already_recorded)
+PASS runtime identity: service_role reads the record (the public catalog route reads it this way); anon and authenticated get 42501
+PASS re-running the forward step refuses (notice_record_drift) and changes nothing
+PASS rollback points back at the r11 terms + r14 privacy pair with the same events and date; the r15 row stays (append-only)
+PASS rollback re-run refuses (notice_record_not_r15); forward after rollback applies again (row already present)
+PASS negative control: at the step-L13 state (r10 terms + r13 privacy, before L14) the forward step refuses and writes nothing
+PASS negative control: before step L (r5/r6, no events) the forward step refuses and writes nothing
+PASS an r15 id already present with different text refuses (immutable_policy_drift); the record is untouched
+11/11 checks passed (disposable postgres:17; real legal migrations + real steps L, L10, L11, L12, L13 and L14 as the live baseline)

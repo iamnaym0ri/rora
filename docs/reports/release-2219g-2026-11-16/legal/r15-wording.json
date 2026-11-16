@@ -1,0 +1,27 @@
+{
+  "base": "privacy:2026-11-14.r14:6ce9a23332a3b49e",
+  "version": "2026-11-16.r15",
+  "effectiveDate": "2026-12-02",
+  "approval": "Owner, 16 Nov 2026 (release 2.2.19g): \"switch verse creation to claude api intead of chatgot\". Server brief B8: Privacy Policy r15 names Anthropic for AI-assisted Verse setup, in step with Create Verse's About AI setup; no notice, by the owner's standing decision while there are no real users (14 Nov 2026: \"also no notice, we arent big enough to be concerned about that,yet, there arent any real users on the platform so lets just work\"); the 2 December 2026 date stays. Sources: Anthropic Commercial Terms B (\"Anthropic may not train models on Customer Content from Services.\"); Anthropic privacy center (API inputs and outputs deleted within 30 days, except Usage Policy enforcement, up to 2 years for flagged content, or the law); Claude Opus 5.5 and Sonnet 5.5 are not Covered Models.",
+  "changes": [
+    {
+      "section": "p8",
+      "index": 13,
+      "sentenceBefore": "• OpenAI receives the description and setup drafts you submit when you ask Rora to plan a Verse (AI-assisted setup). By default, OpenAI doesn't use API data to train its models; it may keep it for up to 30 days for abuse monitoring.",
+      "sentenceAfter": "• Anthropic receives the description and setup drafts you submit when you ask Rora to plan a Verse (AI-assisted setup, using Anthropic's Claude models). Anthropic doesn't use this to train its models, and it deletes it within 30 days unless it has to keep it longer to enforce its usage rules or because the law requires it. If its safety systems flag a request under those rules, it can keep the request and the reply for up to 2 years."
+    },
+    {
+      "section": "p8",
+      "index": 14,
+      "sentenceBefore": "• Anthropic is integrated as a model provider and was used by earlier workloads. It doesn't train on API data and deletes inputs and outputs within 30 days, unless they are flagged for abuse.",
+      "sentenceAfter": "• OpenAI received the description and setup drafts for AI-assisted setup until November 2026, when setup moved to Anthropic. Rora sends OpenAI nothing now. By default, OpenAI doesn't use API data to train its models; it may keep that data for up to 30 days for abuse monitoring, or longer if the law requires it."
+    },
+    {
+      "section": "p8",
+      "index": 17,
+      "sentenceBefore": "The Assemble action explains that your creative description and generated setup drafts go to OpenAI to plan a Verse.",
+      "sentenceAfter": "About AI setup, in Create Verse, explains that your creative description and generated setup drafts go to Anthropic to plan a Verse."
+    }
+  ],
+  "changelog": "16 November 2026: one change to the version of 14 November 2026, with the same 2 December 2026 effective date. AI-assisted Verse setup now uses Anthropic's Claude models instead of OpenAI: the description and setup drafts you submit go to Anthropic, which doesn't use them to train its models and deletes them within 30 days unless it has to keep them longer to enforce its usage rules or because the law requires it (see \"Service providers and other recipients\"). The earlier text said they go to OpenAI; OpenAI received them until this change and receives nothing from Rora now. The policy also now points to About AI setup in Create Verse, which explains this. Nothing else changed."
+}

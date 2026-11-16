@@ -1,10 +1,10 @@
 {
   "intendedSelection": {
     "terms": "terms:2026-11-14.r11:b2559880b4ee2b0c",
-    "privacy": "privacy:2026-11-14.r14:6ce9a23332a3b49e"
+    "privacy": "privacy:2026-11-16.r15:4bb7f029bb1569cf"
   },
   "documentHashes": {
-    "privacy": "6ce9a23332a3b49ed4a8c232c09f5a9f3686b7e654118d9f7dfd7c4a29105974",
+    "privacy": "4bb7f029bb1569cf75341581a88781330b75ecd6d99baa95a771677f7df13485",
     "terms": "b2559880b4ee2b0cb2b61dcde7c056a51b571f0420f3f6be682164cc6389efc5"
   },
   "effectiveDate": "2026-12-02",
@@ -30,7 +30,7 @@
     "aestheticBuilder/discoverEmergentSeeds.js": "9fa59c8c7839db8ccf1eb51c0b6e2993c2b2582269a1306b39d82608ff29221b",
     "backend-logic/controlPlaneArch/adapters/usersAdapter.js": "924b2e104e4e942e3cc43341b326d839540c610969097012c215672e286cc766",
     "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs": "58799018141364f8ed3ab7dd24e8973a6fecc6f7600c7dc0518d465aa8f204f0",
-    "backend-logic/intelligenceArch/execute.mjs": "08f9b522dba443d515d01f8d5d60bd979ec36bbddef6d74a2948102c5103bc24",
+    "backend-logic/intelligenceArch/execute.mjs": "d8e13ac4f8158176a5c331cc98f0b5c777dae74553c7fdbd9b9a394cb116aee4",
     "backend-logic/intelligenceArch/invoke.mjs": "c332f4fdcc722c8e91199736f810c8f0a9550796a17ffe6fcbeb1610a4b99ac3",
     "backend-logic/mediaArch/cdnPurge.js": "f2d1b384b3e38c45bfdcd4c53a7efddb60d07b23ad5abf41cd75619b663c81af",
     "backend-logic/mediaArch/historicalMediaOwnership.js": "5af1f47fc9f6ac14b1499d472011f71c59c1944d910a15ca38042e0e56c372a6",
@@ -180,12 +180,12 @@
     "backend-logic/scripts/watchLegalCases.mjs": "3b641229d69dc600816d025df84ecc2d4f467f672b89215ead6467e11020c4e5",
     "backend-logic/server.js": "06f595191e093048dd7ae9f08af9659c682321b4c2f7d816a20d2e817273a05c",
     "backend-logic/shared/copyrightCaseWorkflow.js": "a406cc4cd21e84520f5c52bef45e29146e9403913445ad88c3abc79bcdbeec9a",
-    "backend-logic/shared/imageUploadWorker.mjs": "aae5983c2d8c80d660abe22b267bbf7ec91957a9e938124cb7ff0a6cffa8a982",
+    "backend-logic/shared/imageUploadWorker.mjs": "1f23b1e150b1e2b64fc50650f863d325c570d9429b6079b28cd217b2adadc40e",
     "backend-logic/shared/legalCaseAlerts.js": "47d9f1bca62cc816a8eb4a5f6909ea0132175c0774c1673d870edb11b3095212",
     "backend-logic/shared/legalCaseWatch.js": "620b404538591718c563b506e573584750580dcfc5346dbdbe1b79f34456edaa",
     "backend-logic/shared/legalCaseWorkflow.js": "82a7b2b031e31a1c9b67fff7e5dbc8d4008f4526aac46ee526d9c32e687e79a9",
     "backend-logic/shared/logPrivacy.js": "fa9a38923da6fa9d962d0620913b7351b59b5261f9c30125fbc8f1d498eba801",
-    "backend-logic/shared/logger.js": "4def79b9fc59edaed9efb5cbc7ef5858a734ac1a2c670b0b39dd1a3cee52a5e3",
+    "backend-logic/shared/logger.js": "d027f9df9bc7b07815724accd3f6d2caa92ed9cd7c522aa20ce041e3ad45e552",
     "backend-logic/shared/mediaUpload.js": "f32f4fdec4f4d0adf92dfcca10d943af290e5476044574bc55c8477b3228d1f1",
     "backend-logic/shared/minimizeAuditPayload.js": "93156b110703d84473dbbb07f50ab431ba698302b2dc92ba3f504a708460f95e",
     "backend-logic/shared/operatorMediaUpload.js": "b80873bfa7498bd569ffc060ff9031ed14a59a9f7b3e50bde0ad1eb2e3f1c207",
@@ -212,11 +212,11 @@
     "backend-logic/verseArch/resources/verseResourceModel.js": "4ff18a3369c6f574a3d7e91f8772ed39147fe30e31e269b68b4ce97fa7c22644",
     "backend-logic/verseArch/resources/verseResourceService.js": "dd23c55771778ec6bbbe2545b152667da5a848563178d20096cda1cfc4daaedb",
     "backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js": "e31bb23c08d24e2176d59492f94ea47657bbece3756fec5415a5664ad598e591",
-    "backend-logic/verseArch/translation/core/modelProvider.mjs": "46f378b8158b6b47bfdd677a9c46ec60d2f904446f8c793ad1ec5eabf08c12b5",
-    "backend-logic/verseArch/translation/translationRoutes.js": "b78b31105b001e85e19881f84601e257fbd60d23174dd71b6920ed4c4fbfb35d",
+    "backend-logic/verseArch/translation/core/modelProvider.mjs": "072c44b15dbf981900813999108440012c94163dd3a8ff223048a0a9dc55d392",
+    "backend-logic/verseArch/translation/translationRoutes.js": "e45f570eb095201459a16bf36123eb515535477404ab1ef2487693bdc84aa678",
     "backend-logic/verseArch/verseController.js": "c238a10c07002c7333cf8e0aa370584ee1b15ddca589119da2b70f25c6001979",
     "backend-logic/verseArch/verseModel.js": "b82e6e769b1ee927c43f21932ecb95a497ee71151604378bcd753896e7f29c60",
-    "backend-logic/verseArch/verseService.js": "e3bc1291e2218b8e6bd9481aae70d3a6280b1c951d28929f16b00cd100268433",
+    "backend-logic/verseArch/verseService.js": "166b1f31d42a2a7299e2c2384046c76d6a42a7af4ca9af01bf5eb672bd8ab4ad",
     "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md": "fdfed12a0d5cc371f479f2099cc6b0967846c2d5bf8a7045f918423dc7f1fd2f",
     "docs/reports/legal-final-repair-2026-09-07/readiness.json": "1b3ed0df755ecdeae79ed3d4a5f5e21add1217c6d5b18e30a9953dc1af68f52c",
     "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log": "a5ffada5c839d5ec618b1f377e85666fe8b2f73ea1e207d28ab85ebebecbb528",
