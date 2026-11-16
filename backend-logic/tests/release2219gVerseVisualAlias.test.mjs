@@ -38,7 +38,7 @@ beforeEach(() => {
 describe("release 2.2.19g: Verse design images", () => {
   test("an uploaded design image is installed by its registered alias, never the private storage form", async () => {
     await admitVerseVisual({
-      verseId: 318, ownerUserId: 7, slot: "background", field: "backgroundImageUrl",
+      verseId: 318, ownerUserId: 900007, slot: "background", field: "backgroundImageUrl",
       positionField: "backgroundImagePosition", position: "52.0% 57.5%",
       uploaded: { publicUrl: ALIAS, bucket: "rora-media", objectKey: "verse/318/design/background/x.jpg",
         objectId: "o-1", sha256: "a".repeat(64), size: 10, mimetype: "image/jpeg" },

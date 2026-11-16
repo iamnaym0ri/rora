@@ -106,8 +106,8 @@ const { default: translationRoutes } = await import("../verseArch/translation/tr
 const { __resetAssemblyProgress } = await import("../verseArch/translation/assemblyProgress.js");
 const { ModelProviderError } = await import("../verseArch/translation/core/modelProvider.mjs");
 
-const USER = 41;
-const OTHER = 42;
+const USER = 900041;
+const OTHER = 900042;
 const ASSEMBLY = "a0c1d2e3-f4a5-4b6c-8d7e-9f0a1b2c3d4e";
 const BODY = { name: "The Salt Line", slug: "the-salt-line", privacy: "public",
   description: "Field notes from a tidal river, for the people who walk it.", assemblyId: ASSEMBLY };
