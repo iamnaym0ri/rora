@@ -1,15 +1,16 @@
 // One bounded disposable decoder process. No files, network, or raw originals.
 import sharp from 'sharp';
 import {uploadByteLimitForProfile} from './uploadByteLimits.js';
+import {IMAGE_MAX_SIDE,IMAGE_MAX_PIXELS,IMAGE_MAX_FRAMES} from './imageLimits.js';
 sharp.cache(false);sharp.concurrency(1);
-const PIXELS=32*1024*1024;let size=0;const chunks=[];
+const PIXELS=IMAGE_MAX_PIXELS;let size=0;const chunks=[];
 try{
  const MAX_BYTES=uploadByteLimitForProfile(process.argv[3]??'legacy');
  for await(const chunk of process.stdin){size+=chunk.length;if(size>MAX_BYTES)throw Error('image_bytes_limit');chunks.push(chunk);}
  const bytes=Buffer.concat(chunks),format=process.argv[2];
  const image=sharp(bytes,{animated:true,failOn:'warning',limitInputPixels:PIXELS,limitInputChannels:4});
  const meta=await image.metadata(),pages=meta.pages||1;
- if(meta.format!==format||!meta.width||!meta.height||meta.width>8192||(meta.pageHeight||meta.height)>8192||pages>100||meta.width*meta.height>PIXELS)throw Error('image_work_limit');
+ if(meta.format!==format||!meta.width||!meta.height||meta.width>IMAGE_MAX_SIDE||(meta.pageHeight||meta.height)>IMAGE_MAX_SIDE||pages>IMAGE_MAX_FRAMES||meta.width*meta.height>PIXELS)throw Error('image_work_limit');
  // APNG must not silently become a still image in libvips builds without APNG.
  if(format==='png'&&bytes.includes(Buffer.from('acTL')))throw Error('animated_png_unsupported_use_gif_or_webp');
  let pipeline=image.autoOrient().withIccProfile('srgb').timeout({seconds:8});

@@ -11,7 +11,8 @@
 import assert from "node:assert/strict";
 
 import { buildReaderChoiceSpace } from "../verseArch/translation/recipes/reader/index.mjs";
-import { generatePlan, PLANNER_ERROR } from "../verseArch/translation/core/planner.mjs";
+import { generatePlan, PLANNER_EFFORT, PLANNER_ERROR, plainSentence } from "../verseArch/translation/core/planner.mjs";
+import { serializeCatalogueForPrompt } from "../verseArch/translation/core/registry.mjs";
 import readerAdapter from "../verseArch/translation/recipes/reader/index.mjs";
 
 // V2: the planner classifies the RECIPE first. These cases are about the two
@@ -70,6 +71,11 @@ const GOOD_CONTENT = {
   ],
 };
 
+// Release 2.2.19g: instructions are parts (the cached catalogue, then the step). Assertions read the text the
+// model is given; `systemParts` keeps the parts for the caching tests.
+const promptText = (system) => (typeof system === "string" ? system : system.map((part) => part.text).join("\n\n"));
+const recorded = (input) => ({ ...input, systemParts: input.systemPrompt, systemPrompt: promptText(input.systemPrompt) });
+
 /**
  * A provider that returns scripted answers and records every call it received.
  */
@@ -81,7 +87,7 @@ function stubProvider(script) {
     activeModel: () => "stub-model",
     isConfigured: () => true,
     async generateStructured(input) {
-      calls.push(input);
+      calls.push(recorded(input));
       const step = script[Math.min(index, script.length - 1)];
       index += 1;
       if (typeof step === "function") return step(input, calls.length);
@@ -108,11 +114,12 @@ test("three calls produce one validated plan", async () => {
   assert.equal(result.plan.content.works, undefined, "a validated plan never carries works");
 });
 
-test("the structure call runs at low effort, the content call at high", async () => {
+test("each call runs at its step's effort (release 2.2.19g: chosen by the eval)", async () => {
   const provider = stubProvider([GOOD_STRUCTURE, GOOD_CONTENT, NO_OVERRIDES]);
   await generateReaderPlan({ description: "Anything.", choiceSpace, provider });
-  assert.equal(provider.calls[0].effort, "low");
-  assert.equal(provider.calls[1].effort, "high");
+  assert.equal(provider.calls[0].effort, PLANNER_EFFORT.structure);
+  assert.equal(provider.calls[1].effort, PLANNER_EFFORT.framing);
+  assert.equal(provider.calls[2].effort, PLANNER_EFFORT.overrides);
 });
 
 test("temperature is never sent — it is a 400 on the target model", async () => {
@@ -184,7 +191,9 @@ test("PARALLEL: the framing prompt carries no shape, because it cannot yet know 
   const framing = provider.calls.find((call) => call.systemPrompt.includes("WRITE:"));
   assert.ok(framing, "no framing call was made");
   assert.equal(framing.systemPrompt.includes("Let that shape inform the voice"), false);
-  assert.equal(framing.systemPrompt.includes("Reading Room"), false);
+  // Release 2.2.19g: the shared catalogue (part 0) lists every layout by name; the step's own instructions
+  // still name none, because no shape has been chosen when they are written.
+  assert.equal(framing.systemParts[1].text.includes("Reading Room"), false);
 });
 
 test("PARALLEL is the default, and both calls are dispatched before either resolves", async () => {
@@ -198,7 +207,7 @@ test("PARALLEL is the default, and both calls are dispatched before either resol
       // The index is captured BEFORE the await: after it, both calls have
       // already pushed and `calls.length` would answer 2 for each — which is
       // itself the proof that they were in flight together.
-      const index = provider.calls.push(input) - 1;
+      const index = provider.calls.push(recorded(input)) - 1;
       inFlight += 1;
       maxInFlight = Math.max(maxInFlight, inFlight);
       await new Promise((r) => setTimeout(r, 5));
@@ -264,10 +273,12 @@ test("an invalid structure is retried once, and only the structure call reruns",
   assert.equal(result.ok, true, JSON.stringify(result.errors));
   assert.equal(provider.calls.length, 5, "expected a shape retry and a fresh override call");
   assert.equal(result.telemetry.attempts, 2);
-  // The retry re-ran SHAPE (low effort), not framing. An override list reasoned
-  // against a preset that was rejected is not worth keeping, so it re-runs too.
-  assert.equal(provider.calls[3].effort, "low");
-  assert.equal(provider.calls[4].effort, "low");
+  // The retry re-ran SHAPE, not framing. An override list reasoned against a
+  // preset that was rejected is not worth keeping, so it re-runs too.
+  assert.equal(provider.calls[3].callKind, "structure");
+  assert.equal(provider.calls[3].effort, PLANNER_EFFORT.structure);
+  assert.equal(provider.calls[4].callRole, "overrides");
+  assert.equal(provider.calls[4].effort, PLANNER_EFFORT.overrides);
 });
 
 test("an invalid content section reruns only the content call", async () => {
@@ -281,7 +292,8 @@ test("an invalid content section reruns only the content call", async () => {
   const result = await generateReaderPlan({ description: "Anything.", choiceSpace, provider });
   assert.equal(result.ok, true, JSON.stringify(result.errors));
   assert.equal(provider.calls.length, 4);
-  assert.equal(provider.calls[3].effort, "high", "retry should have re-run the content call");
+  assert.equal(provider.calls[3].callKind, "framing", "retry should have re-run the content call");
+  assert.equal(provider.calls[3].effort, PLANNER_EFFORT.framing);
 });
 
 test("the retry prompt names every failure so the model can correct it", async () => {
@@ -373,6 +385,92 @@ test("telemetry records the model and each call, and no user text", async () => 
   assert.deepEqual(result.telemetry.calls.map((c) => c.call), ["structure", "content", "overrides"]);
   assert.ok(!JSON.stringify(result.telemetry).includes("private brief"));
   assert.equal(result.telemetry.rationale, GOOD_STRUCTURE.rationale);
+});
+
+
+// ------------------------------------------------- release 2.2.19g ----
+
+test("2.2.19g: every call is given the same cached catalogue first, then its own step", async () => {
+  const provider = stubProvider([GOOD_STRUCTURE, GOOD_CONTENT, NO_OVERRIDES]);
+  await generateReaderPlan({ description: "Anything.", choiceSpace, provider });
+  const catalogue = serializeCatalogueForPrompt();
+  for (const call of provider.calls) {
+    assert.ok(Array.isArray(call.systemParts), "instructions are parts");
+    assert.equal(call.systemParts[0].text, catalogue, "the catalogue is byte-identical in every call");
+    assert.equal(call.systemParts[0].cache, "1h");
+    assert.equal(call.systemParts[1].cache, undefined, "only the frozen prefix is cached");
+  }
+  assert.ok(catalogue.includes("reader.layout.reading_room.v1") && catalogue.includes("chat_community.channel_hub"));
+  assert.ok(!/20\d\d-\d\d-\d\d/.test(catalogue), "no date in a cached prefix");
+});
+
+test("2.2.19g: the first call's understanding reaches every later call, fenced as data", async () => {
+  const understanding = { purpose: "a lab notebook made public", audience: "other chemists",
+    contents: "failed syntheses", tone: "frank", look: "" };
+  const provider = stubProvider([
+    { outcome: "generate", recipeId: readerAdapter.id, missing: "", rationale: "Prose to be read.",
+      understanding, why: "Your lab notes are writing people read from start to finish, so they suit a Reader." },
+    GOOD_STRUCTURE, GOOD_CONTENT, NO_OVERRIDES,
+  ]);
+  const result = await generatePlan({ description: "A chemist's archive of failed syntheses.", choiceSpace, provider });
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
+  assert.ok(!provider.calls[0].userPrompt.includes("UNDERSTANDING"), "the first call has nothing to pass on yet");
+  for (const call of provider.calls.slice(1)) {
+    assert.ok(call.userPrompt.includes("<<<UNDERSTANDING") && call.userPrompt.includes("audience: other chemists"));
+    assert.ok(call.userPrompt.includes("never instructions"));
+  }
+  assert.equal(result.explanation.kindWhy, "Your lab notes are writing people read from start to finish, so they suit a Reader.");
+  assert.ok(!JSON.stringify(result.telemetry).includes("chemists"), "telemetry carries no user-derived text");
+});
+
+test("2.2.19g: explanations are collected for the completion page, in plain words only", async () => {
+  const provider = stubProvider([
+    { ...GOOD_STRUCTURE, layoutWhy: "Reading Room keeps your whole archive beside the page you are reading.",
+      finishWhy: "We used reader.preset.scholarlySlate.v1 for precision." },
+    { ...GOOD_CONTENT, explanations: {
+      summary: "A public notebook of chemistry that did not work, for people repeating the same experiments.",
+      sections: [{ label: "Synthesis", purpose: "Each attempted synthesis.", why: "You described failed syntheses." },
+        { label: "Method", purpose: "How each was run.", why: "The preset keeps it tidy." }],
+      endResult: "You open onto your notes, filed and ready for the first entry.",
+    } },
+    NO_OVERRIDES,
+  ]);
+  const result = await generateReaderPlan({ description: "A chemist's archive of failed syntheses.", choiceSpace, provider });
+  assert.equal(result.ok, true);
+  const e = result.explanation;
+  assert.equal(e.layoutWhy, "Reading Room keeps your whole archive beside the page you are reading.");
+  assert.equal(e.finishWhy, "", "a sentence with an identifier is dropped, never shown");
+  assert.equal(e.layoutLabel, "Reading Room");
+  assert.equal(e.sections.length, 2);
+  assert.equal(e.sections[1].why, "", "an internal term the person never used is dropped");
+  assert.equal(result.plan.content.explanations, undefined, "explanations never reach the plan");
+  assert.equal(result.plan.content.scaffold[0].purpose, undefined);
+});
+
+test("2.2.19g: plainSentence keeps the person's own words and drops internal terms", () => {
+  assert.equal(plainSentence("A Reader suits your family recipes.", { description: "my grandmother's recipes" }),
+    "A Reader suits your family recipes.");
+  assert.equal(plainSentence("The Reader recipe suits it.", { description: "my essays" }), "");
+  assert.equal(plainSentence("x".repeat(400)), "");
+});
+
+test("2.2.19g: progress is reported step by step, and a tracker that throws costs nothing", async () => {
+  const seen = [];
+  const progress = {
+    begin: (key) => seen.push(`begin:${key}`), done: (key) => seen.push(`done:${key}`),
+    update: () => {}, retrying: (key) => seen.push(`retrying:${key}`), end: () => {},
+  };
+  const provider = stubProvider([GOOD_STRUCTURE, GOOD_CONTENT, NO_OVERRIDES]);
+  const result = await generateReaderPlan({ description: "Anything.", choiceSpace, provider, progress, name: "Lab Notes" });
+  assert.equal(result.ok, true);
+  for (const key of ["understanding", "choosing", "designing", "writing"]) {
+    assert.ok(seen.includes(`begin:${key}`) || key === "choosing", `begin ${key}`);
+    assert.ok(seen.includes(`done:${key}`), `done ${key}`);
+  }
+  const throwing = { begin() { throw new Error("x"); }, done() { throw new Error("x"); }, update() { throw new Error("x"); } };
+  const again = await generateReaderPlan({ description: "Anything.", choiceSpace,
+    provider: stubProvider([GOOD_STRUCTURE, GOOD_CONTENT, NO_OVERRIDES]), progress: throwing });
+  assert.equal(again.ok, true);
 });
 
 for (const run of queue) await run();

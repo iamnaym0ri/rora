@@ -26,7 +26,7 @@ import { SELF_VERSE_TEMPLATE_KEY } from "./core/choiceSpace.mjs";
 import { DESCRIPTION_INPUT_MAX, IDENTITY_BOUNDS } from "./core/planSchema.mjs";
 import { PLANNER_ERROR, generatePlan } from "./core/planner.mjs";
 import { ModelProviderError, modelProvider } from "./core/modelProvider.mjs";
-import { createLedger } from "../../intelligenceArch/index.mjs";
+import { createLedger, withInvocationObserver } from "../../intelligenceArch/index.mjs";
 import { RESOLVER_STEP, resolvePlan } from "./core/resolver.mjs";
 import { describeRepair } from "./core/presentationRepair.mjs";
 import { adapterFor, recipeIds } from "./core/registry.mjs";
@@ -45,6 +45,16 @@ import {
   requestCarriesFiles,
 } from "../outreach/outreachDraftContract.js";
 import { outreachDraftService } from "../outreach/outreachDraftServiceInstance.js";
+import { checkCreationImages, CREATION_IMAGE_SLOTS } from "./creationImages.js";
+import { composeExplanations } from "./assemblyExplanations.js";
+import {
+  ASSEMBLY_STEP,
+  PROGRESS_SENTENCE,
+  createAssemblyTracker,
+  isAssemblyId,
+  readAssemblyProgress,
+  stepForCallRole,
+} from "./assemblyProgress.js";
 
 export const VERSE_GENERATE_PATH = "/generate";
 // Release 2.2.19e (owner brief B2): the form's address check, answering exactly what Gate 1 below will answer.
@@ -57,6 +67,26 @@ export const VERSE_ADDRESS_AVAILABILITY_PATH = "/address-availability/:slug";
 // owner-gated by its own service against the user this route hands it.
 declareRoute({ method: "POST", path: VERSE_GENERATE_PATH, classification: "auth_only" });
 declareRoute({ method: "GET", path: VERSE_ADDRESS_AVAILABILITY_PATH, classification: "auth_only" });
+// Release 2.2.19g (owner brief B3): an assembly's progress, readable only by the account that started it.
+export const VERSE_GENERATE_PROGRESS_PATH = "/generate/progress/:assemblyId";
+declareRoute({ method: "GET", path: VERSE_GENERATE_PROGRESS_PATH, classification: "auth_only" });
+
+// Release 2.2.19g (owner brief B5.2): never 502 for an application failure. Rora's API sits behind Cloudflare,
+// which replaces any 502 or 504 from the origin with its own page, so the app saw "the connection dropped"
+// instead of what happened. Failures answer 500 (or a 4xx where the input is at fault) with `userMessage`, the
+// sentence the person reads: the app deliberately blanks `error` and `message` on any 5xx.
+const USER_MESSAGE = Object.freeze({
+  notCreated: "Rora couldn't build your Verse, so nothing was created.",
+  removed: "Rora couldn't finish building your Verse, so it removed the unfinished one.",
+  leftBehind: "Rora couldn't finish building your Verse, and the unfinished one couldn't be removed automatically.",
+  plannerDown: "Rora's Verse planner didn't respond, so nothing was created. Try again in a few minutes.",
+  refused: "That description couldn't be used to build a Verse. Try describing it differently.",
+  unexpected: "Something went wrong on Rora's side while your Verse was being built.",
+});
+// The resolver's step names, in the client's vocabulary (VerseGenerateFlow's SERVER_STEP_TO_KEY).
+const CLIENT_STEP = Object.freeze({ create: "create", presentation: "compile", seed: "seed" });
+const PICTURE_LABEL = Object.freeze(Object.fromEntries(
+  CREATION_IMAGE_SLOTS.map(({ slot, label }) => [slot, label.replace(/^The /, "")])));
 
 // Generation is expensive in money and in seconds, and every success provisions
 // a real Verse plus recipe resources. The limit is deliberately tight.
@@ -273,7 +303,7 @@ async function applyCreationVisuals({ actor, verseId, files, body }) {
     );
     const publicUrl = created?.resource?.storage?.publicUrl || (created?.resource?.id ? `/verses/${verseId}/resources/${created.resource.id}/content` : null);
     if (!created?.ok || !publicUrl) {
-      return { ok: false, error: `The ${kind} image could not be stored.` };
+      return { ok: false, slot: kind, error: `The ${kind} image could not be stored.` };
     }
     if (kind === "hero") {
       showcase.heroImageUrl = publicUrl;
@@ -437,6 +467,19 @@ router.post(
     if (parsed.error) return fail(res, ...parsed.error);
     const { identity, description } = parsed;
 
+    // Release 2.2.19g (brief B3): this attempt's progress, for GET /verses/generate/progress/:assemblyId. An
+    // absent or malformed id gives a tracker that does nothing.
+    const assemblyId = typeof req.body?.assemblyId === "string" ? req.body.assemblyId.trim() : "";
+    const hasImages = !draftMode && CREATION_IMAGE_SLOTS.some(({ field }) => Boolean(req.files?.[field]?.[0]));
+    const progress = createAssemblyTracker({
+      userId: actor.id,
+      assemblyId: isAssemblyId(assemblyId) ? assemblyId : "",
+      hasImages,
+    });
+    const verseName = identity.name;
+    // Set once the Verse row exists, so an unexpected failure after that can still say what became of it.
+    let createdVerseId = null;
+
     // A4 — reroll. The caller names the Verse the previous attempt produced and
     // it is DISCARDED before this generation starts. Owner-gated inside the
     // lifecycle authority, so naming someone else's Verse changes nothing.
@@ -542,6 +585,31 @@ router.post(
           "That is not a kind of Verse this platform makes.", { known: recipeIds() });
       }
 
+      // Gate 3b — the pictures (release 2.2.19g, brief B5.1). Checked against the image decoder's own limits
+      // BEFORE the reroll discard and before any spend, so a picture that would fail never creates or replaces
+      // anything, and the answer names the picture and the limit. The decoder still runs when it is stored.
+      if (hasImages) {
+        const pictures = await checkCreationImages(req.files);
+        if (!pictures.ok) {
+          progress.end({ ok: false });
+          if (pictures.busy) {
+            return fail(res, 503, "image_processing_busy", "Image processing is busy. Please retry.", {
+              slot: pictures.slot,
+              userMessage: "Rora is busy processing images right now, so nothing was created. Try again in a moment.",
+            });
+          }
+          logger.info(
+            { userId: actor.id, slot: pictures.slot, reason: pictures.reason, where: "translation.pictures" },
+            "Verse picture refused before creation",
+          );
+          return fail(res, 422, "image_unusable", pictures.userMessage, {
+            slot: pictures.slot,
+            reason: pictures.reason,
+            userMessage: pictures.userMessage,
+          });
+        }
+      }
+
       // Gate 4 — reroll cleanup. Runs AFTER the cheap gates so a rejected slug,
       // name or recipe hint never destroys the Verse the person is still
       // looking at, and BEFORE any model spend so a successful reroll never
@@ -602,11 +670,17 @@ router.post(
 
       let planResult;
       try {
-        planResult = await generatePlan({
-          description,
-          recipeId: recipeHint || null,
-          run: intelligenceRun ? { runId: intelligenceRun } : null,
-        });
+        // The Core reports its own retries of an unbilled provider failure; they show on the step they belong to.
+        planResult = await withInvocationObserver(
+          { onRetry: ({ callRole }) => { const step = stepForCallRole(callRole); if (step) progress.retrying(step); } },
+          () => generatePlan({
+            description,
+            recipeId: recipeHint || null,
+            run: intelligenceRun ? { runId: intelligenceRun } : null,
+            progress,
+            name: verseName,
+          }),
+        );
       } catch (error) {
         await completeIntelligenceRun(intelligenceRun, "rejected", planResult);
         await abandonDraft();
@@ -615,8 +689,21 @@ router.post(
             { code: error.code, userId: actor.id, where: "translation.generate" },
             "Verse generation provider failed",
           );
+          const failedStep = progress.current() || ASSEMBLY_STEP.UNDERSTANDING;
+          progress.fail(failedStep);
+          // Release 2.2.19g: a provider that will not accept Rora's credential is "not available", never "your
+          // description could not be used". Nothing was sent past authentication and nothing was created.
+          if (error.code === "model_provider_not_configured") {
+            return fail(res, 503, GENERATE_ERROR.GENERATION_UNAVAILABLE, "Verse generation is not available right now.", {
+              step: failedStep,
+              userMessage: "Verse assembly isn't available right now, so nothing was created. Try again later.",
+            });
+          }
           return fail(res, error.retryable ? 503 : 400,
-            GENERATE_ERROR.GENERATION_FAILED, error.message);
+            GENERATE_ERROR.GENERATION_FAILED, error.message, {
+              step: failedStep,
+              userMessage: error.retryable ? USER_MESSAGE.plannerDown : USER_MESSAGE.refused,
+            });
         }
         throw error;
       }
@@ -649,6 +736,7 @@ router.post(
           return fail(res, 422, GENERATE_ERROR.DESCRIPTION_OUT_OF_SCOPE, planResult.message,
             { needs: planResult.detail?.needs || null, description });
         }
+        progress.fail(progress.current() || ASSEMBLY_STEP.DESIGNING);
         return fail(res, 422, GENERATE_ERROR.VALIDATION_FAILED, planResult.message);
       }
 
@@ -657,6 +745,7 @@ router.post(
       // choice space the plan was actually validated against. Re-deriving either
       // here would risk resolving a plan against a different world than the one
       // that judged it.
+      progress.begin(ASSEMBLY_STEP.BUILDING, PROGRESS_SENTENCE.building(verseName, draftMode ? "" : identity.slug));
       const resolved = await resolvePlan({
         plan: planResult.plan,
         identity,
@@ -710,20 +799,30 @@ router.post(
         // `abandoned`, not `rejected`: the plan was accepted and paid for, and
         // it was resolution that failed. Either way it is not an accepted Verse.
         await completeIntelligenceRun(intelligenceRun, "abandoned", planResult);
+        progress.fail(ASSEMBLY_STEP.BUILDING);
         return fail(
           res,
-          502,
+          500,
           errorClassForStep(resolved.step),
           resolved.message,
           {
-            step: resolved.step,
+            step: CLIENT_STEP[resolved.step] || "create",
             verseId: resolved.verseId,
             discarded: resolved.discarded === true,
             addressReleased: resolved.addressReleased === true,
+            userMessage: !resolved.verseId
+              ? USER_MESSAGE.notCreated
+              : resolved.discarded ? USER_MESSAGE.removed : USER_MESSAGE.leftBehind,
           },
         );
       }
+      createdVerseId = resolved.verseId;
+      progress.done(ASSEMBLY_STEP.BUILDING, PROGRESS_SENTENCE.built(verseName));
 
+      const placing = CREATION_IMAGE_SLOTS
+        .filter(({ field }) => Boolean(req.files?.[field]?.[0]))
+        .map(({ slot }) => PICTURE_LABEL[slot]);
+      if (hasImages) progress.begin(ASSEMBLY_STEP.ATTACHING, PROGRESS_SENTENCE.attaching(placing));
       const visuals = await applyCreationVisuals({
         actor,
         verseId: resolved.verseId,
@@ -753,12 +852,22 @@ router.post(
         );
         await abandonDraft({ verseId: resolved.verseId, verseDiscarded: discarded.ok === true });
         await completeIntelligenceRun(intelligenceRun, "abandoned", planResult);
-        return fail(res, 502, GENERATE_ERROR.APPLY_FAILED, visuals.error, {
+        createdVerseId = null;
+        progress.fail(ASSEMBLY_STEP.ATTACHING);
+        const picture = PICTURE_LABEL[visuals.slot] || "images";
+        return fail(res, 500, GENERATE_ERROR.APPLY_FAILED, visuals.error, {
+          step: "visuals",
+          slot: visuals.slot || null,
           verseId: resolved.verseId,
           discarded: discarded.ok === true,
           addressReleased: released?.free === true,
+          userMessage: discarded.ok === true
+            ? `Rora couldn't store your ${picture}, so it removed the unfinished Verse.`
+            : `Rora couldn't store your ${picture}, and the unfinished Verse couldn't be removed automatically.`,
         });
       }
+      if (hasImages) progress.done(ASSEMBLY_STEP.ATTACHING, PROGRESS_SENTENCE.attached(placing));
+      progress.begin(ASSEMBLY_STEP.FINISHING, PROGRESS_SENTENCE.finishing(verseName));
 
       // Draft mode — bind the Verse to its reservation. If the record cannot
       // be bound, the Verse is closed through the lifecycle authority rather
@@ -790,11 +899,13 @@ router.post(
               : "Outreach draft built but not recorded and could NOT be closed — the expiry job will reconcile it",
           );
           await completeIntelligenceRun(intelligenceRun, "abandoned", planResult);
-          return fail(res, 502, GENERATE_ERROR.DRAFT_RECORD_FAILED,
-            closed.discarded
-              ? "The draft was built but could not be recorded, so it was removed. Try again."
-              : "The draft was built but could not be recorded. It will be removed automatically.",
-            { verseId: resolved.verseId, discarded: closed.discarded === true });
+          createdVerseId = null;
+          progress.fail(ASSEMBLY_STEP.FINISHING);
+          const draftSaid = closed.discarded
+            ? "The draft was built but could not be recorded, so it was removed. Try again."
+            : "The draft was built but could not be recorded. It will be removed automatically.";
+          return fail(res, 500, GENERATE_ERROR.DRAFT_RECORD_FAILED, draftSaid,
+            { step: "finalize", verseId: resolved.verseId, discarded: closed.discarded === true, userMessage: draftSaid });
         }
         reservation = null;
         await pinDraftPublicationToOwner({ actor, verseId: resolved.verseId });
@@ -836,6 +947,24 @@ router.post(
       // The Verse id is only knowable now, which is why the run carries it as a
       // late backfill rather than opening with it.
       await completeIntelligenceRun(intelligenceRun, "accepted", planResult, resolved.verseId);
+      createdVerseId = null;
+      // The Verse exists from here on: nothing below may turn this success into a failure. Explanations that
+      // cannot be composed are left out (the completion page falls back to the choices) and logged.
+      let explanations = null;
+      try {
+        explanations = composeExplanations({
+          adapter: planResult.adapter,
+          plan: planResult.plan,
+          choiceSpace: planResult.choiceSpace,
+          explanation: planResult.explanation,
+          name: verseName,
+        });
+      } catch (error) {
+        logger.warn({ err: error, verseId: resolved.verseId, where: "translation.explanations" },
+          "Verse explanations could not be composed; the completion page falls back to the choices");
+      }
+      progress.done(ASSEMBLY_STEP.FINISHING, PROGRESS_SENTENCE.finished(verseName));
+      progress.end({ ok: true });
 
       return res.status(201).json({
         ok: true,
@@ -854,6 +983,8 @@ router.post(
         // Design Studio.
         adjustments: (resolved.summary?.presentation?.repairs || []).map(describeRepair),
         visuals: visuals.showcase || null,
+        // Release 2.2.19g (brief B4): why each decision was made, what each section is for, and what they get.
+        ...(explanations ? { explanations } : {}),
         ...(draftProjection ? { draft: draftProjection } : {}),
       });
     } catch (error) {
@@ -866,13 +997,78 @@ router.post(
       // run id by the Core.
       await completeIntelligenceRun(intelligenceRun, "abandoned", null);
       logger.error(
-        { err: error, userId: actor.id, where: "translation.generate" },
+        { err: error, userId: actor.id, verseId: createdVerseId, where: "translation.generate" },
         "Verse generation request failed",
       );
-      return fail(res, 500, GENERATE_ERROR.INTERNAL, "Verse generation failed.");
+      progress.fail(progress.current() || ASSEMBLY_STEP.BUILDING);
+      // Release 2.2.19g: a failure after the Verse row exists says what became of it, as every other failure
+      // does: the unfinished Verse is discarded through the lifecycle authority and its address freed.
+      let discarded = false;
+      let addressReleased = false;
+      if (createdVerseId) {
+        try {
+          const outcome = await discardVerse({
+            verseId: createdVerseId,
+            actorUserId: actor.id,
+            origin: DISCARD_ORIGIN.GENERATION_FAILURE,
+            detail: "unexpected failure after creation",
+          });
+          discarded = outcome?.ok === true;
+          if (discarded && !draftMode) {
+            const released = await verseAddressService.releaseAddress(createdVerseId,
+              { actorUserId: actor.id, reason: "unexpected failure after creation" });
+            addressReleased = released?.free === true;
+          }
+        } catch (cleanupError) {
+          logger.error({ err: cleanupError, verseId: createdVerseId, where: "translation.generate.cleanup" },
+            "Could not discard the unfinished Verse after an unexpected failure");
+        }
+      }
+      return fail(res, 500, GENERATE_ERROR.INTERNAL, "Verse generation failed.", {
+        ...(createdVerseId ? { verseId: createdVerseId, discarded, addressReleased } : {}),
+        userMessage: !createdVerseId
+          ? USER_MESSAGE.unexpected
+          : discarded ? USER_MESSAGE.removed : USER_MESSAGE.leftBehind,
+      });
     }
   },
 );
+
+// Release 2.2.19g (owner brief B3): `GET /verses/generate/progress/:assemblyId`.
+// 200 with the steps, health and notice; 404 { code: "assembly_unknown" } before the first step registers, for
+// an id this instance has not seen, and for another account's assembly (existence is never revealed). The
+// client polls about once a second while an assembly runs; a plain 404 without a code tells an older client
+// the route does not exist. Never cached.
+const PROGRESS_WINDOW_SECONDS = 60;
+const PROGRESS_LIMIT_PER_WINDOW = 240;
+
+router.get(
+  VERSE_GENERATE_PROGRESS_PATH,
+  requireAuth,
+  rateLimitProgress(),
+  (req, res) => {
+    const actor = req.user;
+    if (!actor?.id) return fail(res, 401, "unauthorized", "Authentication required.");
+    res.set("Cache-Control", "no-store");
+    const report = readAssemblyProgress({ userId: actor.id, assemblyId: String(req.params?.assemblyId || "") });
+    if (!report) return res.status(404).json({ code: "assembly_unknown" });
+    return res.status(200).json(report);
+  },
+);
+
+function rateLimitProgress() {
+  return async (req, res, next) => {
+    const userId = req.session?.user?.id || req.user?.id;
+    if (!userId) return next();
+    const { allowed } = await rateLimitKeyed({
+      key: `vprog:${userId}`,
+      windowSec: PROGRESS_WINDOW_SECONDS,
+      limit: PROGRESS_LIMIT_PER_WINDOW,
+    });
+    if (!allowed) return res.status(429).json({ code: "rate_limited", error: "Too many progress checks." });
+    return next();
+  };
+}
 
 // Release 2.2.19e (owner brief B2): `GET /verses/address-availability/:slug`.
 // `200 { slug, available }`, where `available` is what Gate 1 above would

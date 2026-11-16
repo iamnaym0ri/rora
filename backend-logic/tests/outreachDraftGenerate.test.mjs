@@ -54,7 +54,12 @@ vi.mock("../middlewares/multer.js", () => ({
 vi.mock("../shared/rateLimit.js", () => ({ rateLimitKeyed: async () => ({ allowed: true }) }));
 vi.mock("../moderationArch/moderationHooks.js", () => ({ moderateVerseIdentityField: async () => ({ blocked: false }) }));
 vi.mock("../verseArch/verseModel.js", () => ({ fetchVerseBySlug: async () => null, fetchVerseById: async () => null }));
-vi.mock("../verseArch/translation/core/choiceSpace.mjs", () => ({ SELF_VERSE_TEMPLATE_KEY: "aesthetic_club" }));
+vi.mock("../verseArch/translation/core/choiceSpace.mjs", () => ({
+  SELF_VERSE_TEMPLATE_KEY: "aesthetic_club",
+  // Release 2.2.19g: the 201 composes its explanations from the chosen layout and look.
+  findLayout: () => null,
+  findPreset: () => null,
+}));
 vi.mock("../verseArch/translation/core/planner.mjs", () => ({
   PLANNER_ERROR: { DESCRIPTION_NEEDS_DETAIL: "description_needs_detail", DESCRIPTION_OUT_OF_SCOPE: "description_out_of_scope" },
   generatePlan: async (input) => {
@@ -73,6 +78,7 @@ vi.mock("../verseArch/translation/core/modelProvider.mjs", () => ({
   modelProvider: { isConfigured: () => true },
 }));
 vi.mock("../intelligenceArch/index.mjs", () => ({
+  withInvocationObserver: (_observer, fn) => fn(),
   createLedger: () => ({ openRun: async () => "run-1", completeRun: async () => {} }),
 }));
 vi.mock("../verseArch/translation/core/resolver.mjs", () => ({
@@ -219,7 +225,8 @@ describe("draft creation", () => {
   it("PARTIAL FAILURE: a created Verse that cannot be bound is closed, and the caller is told", async () => {
     h.service = makeServiceDouble({ bindOk: false });
     const res = await request(app()).post("/verses/generate").set("x-test-user", String(OPERATOR)).send(DRAFT_BODY);
-    expect(res.status).toBe(502);
+    expect(res.status).toBe(500); // release 2.2.19g: never 502 (Cloudflare replaces it)
+    expect(typeof res.body.userMessage).toBe("string");
     expect(res.body).toMatchObject({ code: "draft_record_failed", verseId: 4242, discarded: true });
     const closed = h.service.calls.find(([name]) => name === "closeUnboundVerse");
     expect(closed[1]).toMatchObject({ verseId: 4242 });
@@ -231,7 +238,8 @@ describe("draft creation", () => {
   it("a resolver failure ends the reservation, and a Verse the resolver could not discard is closed", async () => {
     h.resolveResult = () => ({ ok: false, step: "presentation", code: "presentation_failed", message: "no", verseId: 4242, discarded: false });
     const res = await request(app()).post("/verses/generate").set("x-test-user", String(OPERATOR)).send(DRAFT_BODY);
-    expect(res.status).toBe(502);
+    expect(res.status).toBe(500); // release 2.2.19g: never 502 (Cloudflare replaces it)
+    expect(typeof res.body.userMessage).toBe("string");
     const abandoned = h.service.calls.find(([name]) => name === "abandonReservation");
     expect(abandoned[1]).toMatchObject({ verseId: 4242, verseDiscarded: false });
   });

@@ -27,6 +27,7 @@ import { PART } from "../contract/content.mjs";
 import { IntelligenceError, INTELLIGENCE_ERROR } from "../contract/errors.mjs";
 import { OUTCOME, FINISH, BILLING_STATE } from "../contract/result.mjs";
 import { normalizeUsage } from "../contract/usage.mjs";
+import { instructionsText } from "../contract/invocation.mjs";
 import { MAX_CORE_RETRIES } from "../policy/executionPolicy.mjs";
 
 // Phase 3's rule applies to every adapter: the SDK retries nothing, the Core
@@ -99,7 +100,8 @@ export function buildRequest({ model, instructions, content, schema, reasoning,
                                maxOutputTokens, store = false, safetyIdentifier = null }) {
   const request = {
     model,
-    instructions,
+    // Release 2.2.19g: instructions may arrive as cacheable parts; this provider takes one string.
+    instructions: instructionsText(instructions),
     input: [{ role: "user", content: toOpenAIContent(content) }],
     text: { format: { type: "json_schema", name: "rora_structured_output",
                       strict: true, schema } },

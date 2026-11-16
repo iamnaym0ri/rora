@@ -313,7 +313,12 @@ export async function generateStructured({
       inputTokens: result.usage.input,
       outputTokens: result.usage.output,
       cacheReadTokens: result.usage.cachedInput,
+      // Release 2.2.19g: assembly's catalogue is cached, so its writes are part of what a call costs.
+      cacheWrite5mTokens: result.usage.cacheWrite5m ?? null,
+      cacheWrite1hTokens: result.usage.cacheWrite1h ?? null,
     },
+    // Release 2.2.19g: set when a refusal fallback served this call (the attempts that declined first).
+    ...(Array.isArray(result.declined) && result.declined.length ? { declined: result.declined } : {}),
   };
 }
 

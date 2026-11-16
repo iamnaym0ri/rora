@@ -74,7 +74,10 @@ const MODEL_BY_PROVIDER_POLICY = Object.freeze({
     // supposed to be a no-op rehearsal, would have moved five of eight routes
     // onto the authorship model. A tier table that cannot express what
     // production runs cannot express a no-op.
-    [MODEL_POLICY_KEY.BALANCED]: "claude-sonnet-5",
+    // Release 2.2.19g (brief B2): the current Sonnet. Verse assembly's routing revision 3 puts its fine-tuning
+    // and writing steps here. The other route on this tier (observability.reasoning) is refused by the legal
+    // input boundary before any request, so nothing else moves.
+    [MODEL_POLICY_KEY.BALANCED]: "claude-sonnet-5-5",
     // Release 2.2.19g: the deep tier is Claude Opus 5.5, the current Opus. Verse
     // setup's activated revision routes every translation call here.
     [MODEL_POLICY_KEY.DEEP]: "claude-opus-5-5",
@@ -89,7 +92,7 @@ const MODEL_BY_PROVIDER_POLICY = Object.freeze({
   }),
 });
 
-export const MODEL_POLICY_REVISION = "2026-11-16.1";
+export const MODEL_POLICY_REVISION = "2026-11-16.2";
 
 // What production runs TODAY, before any policy revision is activated.
 //

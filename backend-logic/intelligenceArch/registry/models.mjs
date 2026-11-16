@@ -69,7 +69,10 @@ const MODELS = Object.freeze([
     // thinking cannot be disabled and temperature/top_p/top_k are refused, none
     // of which this adapter sends. The live proof against Rora's real schemas is
     // part of the 2.2.19g server release and is recorded here when it runs.
-    provenance: "Anthropic model docs (2026-11-03 model table); live proof: 2.2.19g server release",
+    // The live proof is PENDING: on 16 Nov 2026 the production ANTHROPIC_API_KEY was refused by the API (401
+    // authentication_error), so no call could be made. Run scripts/intelligence/assemblyEval2219g.mjs (and the kit's
+    // proof) once a valid key is set, and record the result here.
+    provenance: "Anthropic model docs (2026-11-03 model table); live proof pending (production key refused, 16 Nov 2026)",
     capabilities: Object.freeze({
       known: true,
       structuredOutput: true, strictSchema: true,
@@ -81,6 +84,33 @@ const MODELS = Object.freeze([
       serviceTiers: ANTHROPIC_SERVICE_TIERS,
       storageControl: false,
       unsupportedSchemaKeywords: ANTHROPIC_UNSUPPORTED_SCHEMA_KEYWORDS,
+      // Release 2.2.19g: a safety-classifier decline is retried server-side on the model Anthropic recommends
+      // for that category (beta server-side-fallback-2026-07-01, fallbacks "default"). The adapter prices
+      // every attempt from usage.iterations, at the rates of the model that ran it.
+      refusalFallback: "default",
+    }),
+  },
+  {
+    provider: "anthropic",
+    id: "claude-sonnet-5-5",
+    // Release 2.2.19g: the current Sonnet, a candidate for Verse assembly's writing and fine-tuning steps
+    // (brief B2). Same request surface as claude-opus-5-5 for what this adapter sends: structured outputs via
+    // output_config.format, effort low..max (default high), no disabled thinking, no temperature.
+    // The live proof is PENDING: on 16 Nov 2026 the production ANTHROPIC_API_KEY was refused by the API (401
+    // authentication_error), so no call could be made. Run scripts/intelligence/assemblyEval2219g.mjs (and the kit's
+    // proof) once a valid key is set, and record the result here.
+    provenance: "Anthropic model docs (2026-11-03 model table); live proof pending (production key refused, 16 Nov 2026)",
+    capabilities: Object.freeze({
+      known: true,
+      structuredOutput: true, strictSchema: true,
+      vision: false,
+      reasoningEfforts: Object.freeze(["low", "medium", "high", "xhigh", "max"]),
+      maxOutputTokens: null,
+      usageDimensions: ANTHROPIC_USAGE_DIMENSIONS,
+      serviceTiers: ANTHROPIC_SERVICE_TIERS,
+      storageControl: false,
+      unsupportedSchemaKeywords: ANTHROPIC_UNSUPPORTED_SCHEMA_KEYWORDS,
+      refusalFallback: "default",
     }),
   },
   {

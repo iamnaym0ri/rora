@@ -50,7 +50,9 @@ let cachedClient = null;
 let cachedKey = null;
 
 function client({ env = process.env, fetchImpl = undefined } = {}) {
-  const apiKey = env.ANTHROPIC_API_KEY;
+  // Release 2.2.19g: trimmed. A key pasted with a trailing newline is the same key, and the production
+  // variable was found to carry surrounding whitespace.
+  const apiKey = typeof env.ANTHROPIC_API_KEY === "string" ? env.ANTHROPIC_API_KEY.trim() : env.ANTHROPIC_API_KEY;
   if (typeof apiKey !== "string" || apiKey.trim().length === 0) {
     throw new IntelligenceError(
       INTELLIGENCE_ERROR.UNCONFIGURED,
@@ -97,18 +99,75 @@ export function toAnthropicContent(parts) {
   });
 }
 
+// Release 2.2.19g: server-side refusal fallback. A safety-classifier decline on a model registered with
+// `refusalFallback: "default"` is retried by Anthropic, in the same request, on the model it recommends for that
+// category (Claude API "Refusals and fallback"). Only a classifier decline triggers it: a rate limit, overload
+// or server error comes back as before. The serving model and every attempt's usage come back in
+// `usage.iterations`, which is how the ledger prices each attempt at its own model's rates.
+export const SERVER_SIDE_FALLBACK_BETA = "server-side-fallback-2026-07-01";
+
+// A refusal that arrives before any output is billed only in these categories (Claude API "How refusals are
+// billed", September 2026); any attempt that produced output is billed.
+const BILLED_BEFORE_OUTPUT = new Set(["bio", "frontier_llm", "reasoning_extraction"]);
+
+function refusalFallbackFor(model) {
+  const caps = capabilitiesForModel("anthropic", model);
+  return caps.known && caps.refusalFallback === "default" ? "default" : null;
+}
+
+/**
+ * Instructions -> `system`. A string is sent as it always was (byte-identical). Parts become text blocks, and a
+ * part marked `cache` carries a cache breakpoint: release 2.2.19g caches Verse assembly's long, frozen catalogue
+ * for an hour so every call and every person that follows reads it at the cache rate.
+ */
+export function toAnthropicSystem(instructions) {
+  if (typeof instructions === "string") return instructions;
+  return instructions.map((part) => (part.cache
+    ? { type: "text", text: part.text,
+        cache_control: part.cache === "1h" ? { type: "ephemeral", ttl: "1h" } : { type: "ephemeral" } }
+    : { type: "text", text: part.text }));
+}
+
 /** The exact request body. Exported so the contract suite can compare bytes. */
 export function buildRequest({ model, instructions, content, schema, reasoning, maxOutputTokens }) {
+  const fallbacks = refusalFallbackFor(model);
   return {
     model,
     max_tokens: maxOutputTokens,
-    system: instructions,
+    system: toAnthropicSystem(instructions),
     messages: [{ role: "user", content: toAnthropicContent(content) }],
     output_config: {
       ...(sendsEffort(model, reasoning) ? { effort: reasoning } : {}),
       format: { type: "json_schema", schema },
     },
+    ...(fallbacks ? { betas: [SERVER_SIDE_FALLBACK_BETA], fallbacks } : {}),
   };
+}
+
+/**
+ * The attempts a server-side fallback declined, priced at their own model's rates. Empty unless a fallback
+ * served the response. Exported for the contract suite.
+ */
+export function declinedAttempts(message) {
+  const iterations = Array.isArray(message?.usage?.iterations) ? message.usage.iterations : [];
+  if (!iterations.some((entry) => entry?.type === "fallback_message")) return [];
+  const triggers = (message.content || []).filter((block) => block?.type === "fallback");
+  const used = new Set();
+  return iterations
+    .filter((entry) => entry?.type === "message")
+    .map((entry) => {
+      const index = triggers.findIndex((block, i) => !used.has(i) && block?.from?.model === entry.model);
+      if (index >= 0) used.add(index);
+      const category = index >= 0 ? (triggers[index]?.trigger?.category ?? null) : null;
+      const producedOutput = Number(entry.output_tokens) > 0;
+      return Object.freeze({
+        model: entry.model,
+        category,
+        usage: normalizeAnthropicUsage(entry),
+        billingState: producedOutput || BILLED_BEFORE_OUTPUT.has(category)
+          ? BILLING_STATE.KNOWN_USAGE : BILLING_STATE.KNOWN_UNBILLED,
+      });
+    });
 }
 
 // Anthropic declares seven stop reasons. The old seam handled two, so
@@ -221,7 +280,19 @@ async function invoke({ invocation, model, env = process.env, fetchImpl, signal 
   let message;
   try {
     const options = signal ? { signal } : undefined;
-    message = await client({ env, fetchImpl }).messages.create(request, options);
+    // A request carrying `betas` (the refusal fallback) goes to the beta endpoint, which moves them to the
+    // anthropic-beta header; every other request is sent exactly as before.
+    const api = request.betas ? client({ env, fetchImpl }).beta.messages : client({ env, fetchImpl }).messages;
+    try {
+      message = await api.create(request, options);
+    } catch (error) {
+      // The refusal fallback is a beta. If this account's requests are refused with a 400 while it is on (the
+      // beta not enabled for the account), the same request is sent once without it: a 400 is refused before
+      // inference and costs nothing, and a call without a fallback is exactly what ran before 2.2.19g.
+      if (!request.betas || Number(error?.status) !== 400) throw error;
+      const { betas: _betas, fallbacks: _fallbacks, ...plain } = request;
+      message = await client({ env, fetchImpl }).messages.create(plain, options);
+    }
   } catch (error) {
     const typed = classify(error);
     typed.wallMs = Date.now() - startedAt;
@@ -230,6 +301,7 @@ async function invoke({ invocation, model, env = process.env, fetchImpl, signal 
 
   const wallMs = Date.now() - startedAt;
   const usage = normalizeAnthropicUsage(message.usage);
+  const declined = declinedAttempts(message);
   const finish = FINISH_BY_STOP_REASON[message.stop_reason] ?? FINISH.UNKNOWN;
   const base = {
     provider: "anthropic",
@@ -243,6 +315,9 @@ async function invoke({ invocation, model, env = process.env, fetchImpl, signal 
       ? BILLING_STATE.USAGE_UNAVAILABLE : BILLING_STATE.KNOWN_USAGE,
     providerRequestId: message.id ?? null,
     finish,
+    // Release 2.2.19g: set only when a refusal fallback served this response. `model` above is then the model
+    // that answered (the API's top-level `model`), and these are the attempts that declined before it.
+    ...(declined.length ? { declined } : {}),
   };
 
   if (message.stop_reason === "refusal") {

@@ -19,9 +19,31 @@ import { IntelligenceError, INTELLIGENCE_ERROR } from "./errors.mjs";
 
 export const REASONING = Object.freeze({
   LOW: "low",
+  // Release 2.2.19g: medium and xhigh are real levels on the current Claude models (Opus 5.5 defaults to
+  // medium), and the per-step choice in Verse assembly uses them. A model that does not support a level has
+  // it dropped by capability preflight, exactly as before.
+  MEDIUM: "medium",
   HIGH: "high",
+  XHIGH: "xhigh",
   MAX: "max",
 });
+
+/**
+ * Instructions are a string, or (release 2.2.19g) an ordered list of `{ text, cache? }` parts so a provider that
+ * caches prompts can cache a long frozen prefix: `cache` is "1h" or "5m". A provider without prompt caching reads
+ * the parts as one string joined by blank lines, which is exactly the text the model is given either way.
+ */
+export function instructionsText(instructions) {
+  if (typeof instructions === "string") return instructions;
+  return Array.isArray(instructions) ? instructions.map((part) => String(part?.text ?? "")).join("\n\n") : "";
+}
+
+function validInstructions(instructions) {
+  if (typeof instructions === "string") return instructions.trim().length > 0;
+  return Array.isArray(instructions) && instructions.length > 0
+    && instructions.every((part) => typeof part?.text === "string" && part.text.trim().length > 0
+      && (part.cache === undefined || part.cache === null || part.cache === "1h" || part.cache === "5m"));
+}
 
 export function normalizeInvocation(input = {}) {
   const {
@@ -37,7 +59,7 @@ export function normalizeInvocation(input = {}) {
       `Unknown intelligence route: ${String(workload)}.${String(callRole)}`,
     );
   }
-  if (typeof instructions !== "string" || !instructions.trim()) {
+  if (!validInstructions(instructions)) {
     throw new IntelligenceError(
       INTELLIGENCE_ERROR.CAPABILITY_UNSUPPORTED, "An invocation requires instructions.",
     );

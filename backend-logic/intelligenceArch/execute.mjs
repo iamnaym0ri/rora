@@ -16,6 +16,7 @@ import { resolveDeadlineMs, shouldRetry, backoffMs } from "./policy/executionPol
 import { IntelligenceError, INTELLIGENCE_ERROR } from "./contract/errors.mjs";
 import { BILLING_STATE, OUTCOME, FINISH } from "./contract/result.mjs";
 import { emptyUsage } from "./contract/usage.mjs";
+import { noteRetry } from "./contract/observer.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -104,9 +105,27 @@ export async function executeInvocation({
 
     try {
       const result = await adapter.invoke({ invocation, model, env, fetchImpl, signal });
+      const physical = physicalAttempts.at(-1);
+      // Release 2.2.19g: a refusal fallback served this response. Each model that declined first is its own
+      // ledger row, priced at its own rates (or recorded unbilled where the provider bills nothing for it), and
+      // the serving row names the model that actually answered.
+      for (const declined of result.declined || []) {
+        attempts.push(Object.freeze({
+          ...attemptRecord({
+            physical, adapterResult: null, error: null,
+            provider: adapter.id, model: declined.model, callRole, workload, attemptIndex,
+            logicalInvocationId, retryOfCallId: null,
+          }),
+          outcome: OUTCOME.REFUSED,
+          finish: FINISH.REFUSAL,
+          errorCode: INTELLIGENCE_ERROR.REFUSED,
+          billingState: declined.billingState,
+          usage: declined.usage,
+        }));
+      }
       attempts.push(attemptRecord({
-        physical: physicalAttempts.at(-1), adapterResult: result, error: null,
-        provider: adapter.id, model, callRole, workload, attemptIndex,
+        physical, adapterResult: result, error: null,
+        provider: adapter.id, model: result.model || model, callRole, workload, attemptIndex,
         logicalInvocationId, retryOfCallId: null,
       }));
       return { result, attempts: Object.freeze(attempts) };
@@ -125,6 +144,8 @@ export async function executeInvocation({
       lastError = error;
 
       if (!shouldRetry({ error, attemptIndex })) break;
+      // Release 2.2.19g: the caller may show that this step is being tried again.
+      noteRetry({ workload, callRole, attemptIndex });
       await sleep(backoffMs({ attemptIndex, retryAfterMs: physical?.retryAfterMs ?? error.retryAfterMs }));
     }
   }

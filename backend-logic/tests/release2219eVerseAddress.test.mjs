@@ -50,7 +50,7 @@ vi.mock("../verseArch/translation/core/modelProvider.mjs", () => ({
   ModelProviderError: class ModelProviderError extends Error {},
   modelProvider: { isConfigured: () => true },
 }));
-vi.mock("../intelligenceArch/index.mjs", () => ({ createLedger: () => ({ openRun: async () => "run-1", completeRun: async () => {} }) }));
+vi.mock("../intelligenceArch/index.mjs", () => ({ withInvocationObserver: (_observer, fn) => fn(), createLedger: () => ({ openRun: async () => "run-1", completeRun: async () => {} }) }));
 vi.mock("../verseArch/translation/core/resolver.mjs", () => ({
   RESOLVER_STEP: { CREATE: "create", PRESENTATION: "presentation" },
   resolvePlan: async (input) => { h.resolveCalls.push(input); return h.resolveResult(input); },
@@ -300,7 +300,8 @@ describe("POST /verses/generate, Gate 1 and the failure answers", () => {
   it("a creation that failed after its row existed answers with the row, discarded and released", async () => {
     h.resolveResult = () => ({ ok: false, step: "create", code: "create_failed", message: "Failed to create verse", verseId: 315, discarded: true, addressReleased: true });
     const res = await request(app()).post("/verses/generate").set("x-test-user", String(OWNER)).send(BODY);
-    expect(res.status).toBe(502);
+    expect(res.status).toBe(500); // release 2.2.19g: never 502 (Cloudflare replaces it)
+    expect(typeof res.body.userMessage).toBe("string");
     expect(res.body).toMatchObject({ code: "create_failed", verseId: 315, discarded: true, addressReleased: true });
   });
 });

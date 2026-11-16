@@ -28,6 +28,22 @@ describe("Verse setup runs on the Claude API", () => {
     }
   });
 
+  it("2.2.19g routing revision 3: understanding and design on Claude Opus 5.5, fine-tuning and writing on Sonnet 5.5", () => {
+    const seq3 = { revision_seq: 3, rules: [
+      { workload: "translation", call_role: "recipe", provider_id: "anthropic", model_policy_key: "deep", enabled: true },
+      { workload: "translation", call_role: "structure", provider_id: "anthropic", model_policy_key: "deep", enabled: true },
+      { workload: "translation", call_role: "overrides", provider_id: "anthropic", model_policy_key: "balanced", enabled: true },
+      { workload: "translation", call_role: "framing", provider_id: "anthropic", model_policy_key: "balanced", enabled: true },
+    ] };
+    const env = { ANTHROPIC_API_KEY: "k" };
+    const model = (callRole) => resolveRoute({ workload: "translation", callRole, revision: seq3, env }).model;
+    expect([model("recipe"), model("structure"), model("overrides"), model("framing")])
+      .toEqual(["claude-opus-5-5", "claude-opus-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5"]);
+    expect(isRegisteredModel("anthropic", "claude-sonnet-5-5")).toBe(true);
+    // Neither is a Covered Model (Fable or Mythos), whose retention would make About AI setup's 30-day sentence wrong.
+    for (const id of ["claude-opus-5-5", "claude-sonnet-5-5"]) expect(id).not.toMatch(/fable|mythos/i);
+  });
+
   it("Claude Opus 5.5 is registered with the effort levels the setup calls send", () => {
     expect(isRegisteredModel("anthropic", "claude-opus-5-5")).toBe(true);
     const caps = capabilitiesForModel("anthropic", "claude-opus-5-5");

@@ -25,6 +25,8 @@ export {
 } from "./contract/usage.mjs";
 export { OUTCOME, FINISH, BILLING_STATE, mustNotValueAsZero } from "./contract/result.mjs";
 export { REASONING, normalizeInvocation } from "./contract/invocation.mjs";
+// Release 2.2.19g: a caller may observe the Core's retries of its own calls (Verse assembly's progress).
+export { withInvocationObserver } from "./contract/observer.mjs";
 export { listProviders, providerIds, isProviderConfigured } from "./registry/providers.mjs";
 export { resolveRoute, validateRevision, isWorkloadProviderConfigured, ROUTING_SOURCE }
   from "./policy/routingPolicy.mjs";
