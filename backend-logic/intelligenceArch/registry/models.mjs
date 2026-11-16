@@ -60,6 +60,31 @@ const MODELS = Object.freeze([
   },
   {
     provider: "anthropic",
+    id: "claude-opus-5-5",
+    // Release 2.2.19g: Verse setup moves to the Claude API on Claude Opus 5.5,
+    // the current Opus (successor to claude-opus-5, same 1M context, 128K output
+    // and tokenizer). Facts from Anthropic's model documentation (Claude API
+    // skill, model table cached 2026-11-03): structured outputs via
+    // output_config.format; effort low/medium/high/xhigh/max (default medium);
+    // thinking cannot be disabled and temperature/top_p/top_k are refused, none
+    // of which this adapter sends. The live proof against Rora's real schemas is
+    // part of the 2.2.19g server release and is recorded here when it runs.
+    provenance: "Anthropic model docs (2026-11-03 model table); live proof: 2.2.19g server release",
+    capabilities: Object.freeze({
+      known: true,
+      structuredOutput: true, strictSchema: true,
+      // Not claimed until a Rora call proves it (setup sends text only anyway).
+      vision: false,
+      reasoningEfforts: Object.freeze(["low", "medium", "high", "xhigh", "max"]),
+      maxOutputTokens: null,
+      usageDimensions: ANTHROPIC_USAGE_DIMENSIONS,
+      serviceTiers: ANTHROPIC_SERVICE_TIERS,
+      storageControl: false,
+      unsupportedSchemaKeywords: ANTHROPIC_UNSUPPORTED_SCHEMA_KEYWORDS,
+    }),
+  },
+  {
+    provider: "anthropic",
     id: "claude-haiku-4-5-20251001",
     // Provenance: CALL_MODEL_DEFAULT for naming (modelProvider.mjs:139).
     provenance: "repo: modelProvider.mjs:139 (naming default); :118-129 (effort 400)",
@@ -177,4 +202,4 @@ export function listModels() {
 }
 
 /** Bumped whenever a capability fact changes, and snapshotted onto every call. */
-export const CAPABILITY_REVISION = "2026-09-04.3";
+export const CAPABILITY_REVISION = "2026-11-16.1";

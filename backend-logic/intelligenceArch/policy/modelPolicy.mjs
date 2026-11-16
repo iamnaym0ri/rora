@@ -75,7 +75,9 @@ const MODEL_BY_PROVIDER_POLICY = Object.freeze({
     // onto the authorship model. A tier table that cannot express what
     // production runs cannot express a no-op.
     [MODEL_POLICY_KEY.BALANCED]: "claude-sonnet-5",
-    [MODEL_POLICY_KEY.DEEP]: "claude-opus-5",
+    // Release 2.2.19g: the deep tier is Claude Opus 5.5, the current Opus. Verse
+    // setup's activated revision routes every translation call here.
+    [MODEL_POLICY_KEY.DEEP]: "claude-opus-5-5",
   }),
   // Every id below was LIVE PROVEN on 2026-09-04 against all six of Rora's real
   // schemas, plus vision, store:false and reasoning effort. Pinned to dated
@@ -87,7 +89,7 @@ const MODEL_BY_PROVIDER_POLICY = Object.freeze({
   }),
 });
 
-export const MODEL_POLICY_REVISION = "2026-09-04.5";
+export const MODEL_POLICY_REVISION = "2026-11-16.1";
 
 // What production runs TODAY, before any policy revision is activated.
 //

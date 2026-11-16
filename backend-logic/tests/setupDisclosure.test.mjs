@@ -10,6 +10,7 @@ test('setup provider receives creative description, no unrelated account fields'
 test('optional workloads, image inputs and undisclosed fallback remain blocked before dispatch',()=>{
  for(const workload of ['aesthetic_naming','observability'])expect(()=>assertLegalInputBoundary({workload})).toThrow();
  expect(()=>assertLegalInputBoundary({workload:'translation',content:[{type:'image_url'}]})).toThrow();
- expect(()=>assertLegalProviderBoundary('translation','anthropic')).toThrow();
- expect(()=>assertLegalProviderBoundary('translation','openai')).not.toThrow();
+ // Release 2.2.19g: the named recipient is Anthropic; OpenAI is now the undisclosed one.
+ expect(()=>assertLegalProviderBoundary('translation','openai')).toThrow();
+ expect(()=>assertLegalProviderBoundary('translation','anthropic')).not.toThrow();
 });

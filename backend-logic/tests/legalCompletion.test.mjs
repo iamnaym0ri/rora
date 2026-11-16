@@ -19,8 +19,9 @@ describe('legal release boundaries', () => {
     expect(()=>validateShownLegal({ shownLegal:{...shown,privacy:{...shown.privacy,sha256:'0'.repeat(64)}} })).toThrow(/changed/);
   });
   it('contains queued naming/operational inputs and image parts before provider access', () => {
-    expect(()=>assertLegalProviderBoundary('translation','openai')).not.toThrow();
-    expect(()=>assertLegalProviderBoundary('translation','anthropic')).toThrow(/notice/);
+    // Release 2.2.19g: setup text goes to Anthropic only (Privacy Policy r15).
+    expect(()=>assertLegalProviderBoundary('translation','anthropic')).not.toThrow();
+    expect(()=>assertLegalProviderBoundary('translation','openai')).toThrow(/notice/);
     for(const workload of ['aesthetic_naming','observability'])expect(()=>assertLegalInputBoundary({workload,content:[{type:'text',text:'PRIVATE CACHED SAMPLE'}]})).toThrow();
     expect(()=>assertLegalInputBoundary({workload:'translation',content:[{type:'image_url',url:'PRIVATE URL'}]})).toThrow();
     expect(()=>assertLegalInputBoundary({workload:'translation',content:[{type:'text',text:'User-requested setup brief'}]})).not.toThrow();

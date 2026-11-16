@@ -255,7 +255,7 @@ test("an ACTIVATED revision retires the legacy env overrides", () => {
     { workload: "translation", call_role: null, provider_id: "anthropic",
       model_policy_key: "deep", enabled: true } ] };
   assert.equal(resolveRoute({ workload: "translation", callRole: "framing", revision, env }).model,
-    "claude-opus-5");
+    "claude-opus-5-5");
 });
 
 test("legacy overrides are Anthropic-only — they never leak onto another provider", () => {

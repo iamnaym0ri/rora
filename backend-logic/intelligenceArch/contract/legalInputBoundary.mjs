@@ -15,10 +15,13 @@ export function assertLegalInputBoundary(input) {
   }
 }
 
-// Recipient named in the current release notice. A routing override, fallback
+// Recipient named in the current Privacy Policy. A routing override, fallback
 // or queued plan cannot silently change the recipient of users' setup text.
+// Release 2.2.19g (owner, 16 Nov 2026: "switch verse creation to claude api"):
+// the recipient is Anthropic (the Claude API), named in Privacy Policy r15 and in
+// Create Verse's About AI setup. OpenAI no longer receives setup text.
 export function assertLegalProviderBoundary(workload, provider) {
-  if (workload === 'translation' && provider !== 'openai') {
+  if (workload === 'translation' && provider !== 'anthropic') {
     throw Object.assign(new Error('This setup provider needs an updated feature notice and release review.'), { code: 'ai_provider_review_required', retryable: false });
   }
 }

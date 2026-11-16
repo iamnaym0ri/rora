@@ -86,7 +86,7 @@ export default function OutreachDraftForm({
       </label>
 
       <p className="vg-hint">
-        The description is sent to OpenAI to plan the draft. The draft uses recipe-default
+        The description is sent to Anthropic&apos;s Claude to plan the draft. The draft uses recipe-default
         visuals; images are not accepted.
       </p>
       <div className="vg-actions">
