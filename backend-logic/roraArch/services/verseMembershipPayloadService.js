@@ -576,6 +576,11 @@ export function buildMembershipPayload({
       // One visual for both the card and its expanded panel. Background art
       // is deliberately not a fallback (W-15).
       carouselBackground: { kind: browseAnimationUrl ? "banner" : carouselHero ? "hero" : "black", src: browseAnimationUrl || carouselHero || null },
+      // Release 2.2.19g (owner, 16 Nov): the selected Verse's panel shows its own
+      // hero, with the banner above it. The Verse's OWN hero only (the same source
+      // the descriptor uses), never template art; null when it has none. The
+      // carousel cards keep `carouselBackground`.
+      panelHeroUrl: carouselHero || null,
       // A token, not CSS — the frontend owns the palette table this names.
       heroPalette: resolvePaletteFromParts({ builderConfig: membershipSurface(verse), heroUi }),
       accentColor: hero.accentColor,

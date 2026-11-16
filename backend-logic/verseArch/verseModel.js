@@ -3959,7 +3959,7 @@ const SHOWCASE_VISUAL_FIELDS = [
   "backgroundImagePosition",
 ];
 
-function mergeShowcaseVisuals(storedShowcase, heroFeatureUi) {
+export function mergeShowcaseVisuals(storedShowcase, heroFeatureUi) {
   const stored = storedShowcase && typeof storedShowcase === "object" && !Array.isArray(storedShowcase)
     ? storedShowcase
     : null;

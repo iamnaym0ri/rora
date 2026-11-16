@@ -20,7 +20,8 @@ import {
 
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
-import { hasPendingUpload, pendingLabel, uploadNotice } from "./commandPanelDesignPending.js";
+import { awaitingRelease, hasPendingUpload, pendingLabel, releasedSlots, slotProgressLabel, uploadNotice } from "./commandPanelDesignPending.js";
+import { notifyVerseHubChanged } from "../../api/verseHubInvalidation.js";
 
 const DEFAULT_POSITION = Object.freeze({ x: 50, y: 50 });
 const LOCAL_DESIGN_OUTCOME = Object.freeze({ roraLocalVerseDesign: true });
@@ -181,13 +182,16 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
     || "Your Verse",
   ).trim();
 
-  const loadVisuals = useCallback(async () => {
+  // `quiet` re-reads in the background (the release watch below): no loading
+  // state, no cleared notice, and a failed read leaves the panel as it was.
+  const loadVisuals = useCallback(async ({ quiet = false } = {}) => {
     if (!verseId) {
+      if (quiet) return false;
       setReadError('Current Verse images could not be loaded. Return to the Verse and try again.');
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!quiet) setLoading(true);
     try {
       const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/design/visuals`, LOCAL_DESIGN_OUTCOME);
       // Compose the wire key so this recipe-neutral panel module does not name
@@ -206,9 +210,10 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       setSavedPositions({ hero: parsePosition(visuals.heroImagePosition), background: parsePosition(visuals.backgroundImagePosition) });
       setPendingSlots(response?.data?.pending && typeof response.data.pending === "object" ? response.data.pending : {});
       setReadError(null);
-      setNotice(null);
+      if (!quiet) setNotice(null);
       return { ...visuals, pending: response?.data?.pending || {} };
     } catch (error) {
+      if (quiet) return false;
       // A 404 is not an empty slot: the read contract does not distinguish a
       // missing Verse from one the caller cannot see. Keep that state unknown.
       setReadError(error?.response?.status === 404 || error?.response?.status === 403
@@ -216,13 +221,37 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
         : 'Current Verse images could not be loaded. Retry before making a change.');
       return false;
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   }, [verseId]);
 
   useEffect(() => {
     void loadVisuals();
   }, [loadVisuals]);
+
+  // Release 2.2.19g: watch a replacement until its check releases it, then show
+  // it and tell the rest of Rora (Owned, Overview, the Verse) to refresh. Quiet:
+  // the old image stays until then, and the watch gives up after three minutes.
+  const watchingSlots = useMemo(() => Object.entries(pendingSlots || {})
+    .filter(([, view]) => awaitingRelease(view)).map(([slot]) => slot).sort(), [pendingSlots]);
+  const watchKey = watchingSlots.join(",");
+  const watchStartedRef = useRef(0);
+  useEffect(() => {
+    if (!watchKey) { watchStartedRef.current = 0; return undefined; }
+    if (!watchStartedRef.current) watchStartedRef.current = Date.now();
+    if (Date.now() - watchStartedRef.current > 180_000) return undefined;
+    const slots = watchKey.split(",");
+    const timer = setTimeout(async () => {
+      const next = await loadVisuals({ quiet: true });
+      if (!next) return;
+      const live = releasedSlots(slots, next.pending);
+      if (!live.length) return;
+      const label = VISUAL_SLOTS.find((entry) => entry.key === live[0])?.label || "Image";
+      setNotice({ tone: "success", message: `${label} updated.` });
+      notifyVerseHubChanged();
+    }, 4_000);
+    return () => clearTimeout(timer);
+  }, [watchKey, pendingSlots, loadVisuals]);
 
   useEffect(() => () => {
     for (const url of objectUrlsRef.current) URL.revokeObjectURL(url);
@@ -373,7 +402,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       {readError && <div className="v-command-panel-design-notice" data-tone="error" role="status">
         <span>{readError}</span><button type="button" disabled={loading || !!savingSlot} onClick={() => { void loadVisuals(); }}>{loading ? 'Loading…' : 'Retry'}</button>
       </div>}
-      {!activeSlot && <CommandTaskGroup title="Verse images" icon={Images}>{VISUAL_SLOTS.map(slot => <CommandTaskRow key={slot.key} label={slot.label} value={loading ? 'Loading…' : readError ? 'Unavailable' : pendingLabel(pendingSlots[slot.key]) || (current[slot.key]?.url ? 'Set' : 'Not set')} description={slot.description} disabled={loading || !!readError} onOpen={() => { setNotice(null); setActiveSlot(slot.key); }} />)}</CommandTaskGroup>}
+      {!activeSlot && <CommandTaskGroup title="Verse images" icon={Images}>{VISUAL_SLOTS.map(slot => <CommandTaskRow key={slot.key} label={slot.label} value={loading ? 'Loading…' : readError ? 'Unavailable' : slotProgressLabel(pendingSlots[slot.key]) || (current[slot.key]?.url ? 'Set' : 'Not set')} description={slot.description} disabled={loading || !!readError} onOpen={() => { setNotice(null); setActiveSlot(slot.key); }} />)}</CommandTaskGroup>}
       {operation.pending && <div role="status"><p>An image change is unconfirmed.</p><button disabled={!!savingSlot} onClick={checkPending}>Check image update</button></div>}
       {activeSlot && <header className="v-command-panel-design-intro">
         <span className="v-command-panel-design-intro-icon" aria-hidden="true"><Palette size={18} /></span>
@@ -406,7 +435,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
                     <strong>{slot.label}</strong>
                     <small>{slot.description}</small>
                   </div>
-                  <span className="v-command-panel-design-state">{hasDraft ? "Ready" : pendingLabel(pendingSlots[slot.key]) || (hasCurrent ? "Set" : "Optional")}</span>
+                  <span className="v-command-panel-design-state">{hasDraft ? "Ready" : slotProgressLabel(pendingSlots[slot.key]) || (hasCurrent ? "Set" : "Optional")}</span>
                 </div>
                 {pendingSlots[slot.key]?.admission?.state === 'refused' && <p role="status">This replacement was not approved. The current image stays. Choose another image to try again.</p>}
                 <div className="v-command-panel-design-form-actions">

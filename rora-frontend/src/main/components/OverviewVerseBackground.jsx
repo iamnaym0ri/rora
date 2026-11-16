@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useProtectedMedia } from '../../platform/useProtectedMedia.js';
 import useReducedMotion from '../../pages/auth/useReducedMotion.js';
-import { overviewMediaSources } from '../utils/overviewMedia.js';
+import { overviewMediaSources, overviewPanelSources } from '../utils/overviewMedia.js';
 import { resolveMediaUrl } from '../../blocks/features/showcase/showcaseMedia.js';
 import './overviewVerseBackground.css';
 
@@ -50,9 +50,14 @@ function Background({ banner, hero, reduced }) {
   </span>;
 }
 
-export default function OverviewVerseBackground({ row, payload, accountId }) {
+export default function OverviewVerseBackground({ row, payload, accountId, panel = false }) {
   const reduced = useReducedMotion();
-  const { banner, hero } = overviewMediaSources(row, payload);
+  // Release 2.2.19g (owner): the selected Verse's panel paints its own hero; the
+  // Verse's card in the row above keeps the banner. The one source goes in
+  // `banner`, the slot the renderer tries first.
+  const { banner, hero } = panel
+    ? { banner: overviewPanelSources(row, payload).background, hero: '' }
+    : overviewMediaSources(row, payload);
   const sources = { banner: resolveMediaUrl(banner), hero: resolveMediaUrl(hero) };
   return <Background key={`${accountId}:${row?.verseId}:${row?.id}:${sources.banner}:${sources.hero}:${reduced}`}
     {...sources} reduced={reduced} />;

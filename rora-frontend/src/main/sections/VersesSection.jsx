@@ -17,6 +17,8 @@ import { confirmRora, failRora } from '../../platform/confirmRora.js';
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
+import { resolveMediaUrl } from "../../blocks/features/showcase/showcaseMedia.js";
 import { createPortal } from "react-dom";
 import FoundingBadge from "../../components/FoundingBadge.jsx";
 import { foundingAtOf } from "../../components/foundingMarker.js";
@@ -457,6 +459,20 @@ function normalizeOwnedShowcaseStats(rows = []) {
     })
     .filter(Boolean)
     .slice(0, 4);
+}
+
+// Release 2.2.19g (owner: "why the hero image is not showing in owned verses"). A
+// private Verse's pictures are API routes that need the person's session, which a
+// CSS url() in the app cannot send. This draws the card art through the same
+// protected-media loader Overview uses (on the web it is the plain URL, no work).
+// A hero without its own picture is plain black: no stand-in art or tint.
+function VerseHeroBackdrop({ image, className, children, ...rest }) {
+  const media = useProtectedMedia(image ? resolveMediaUrl(image) : "");
+  const usable = image && media.state === "ready" && media.url ? media.url : "";
+  const style = usable
+    ? { backgroundImage: `linear-gradient(180deg, rgba(4,5,8,0.14), rgba(4,5,8,0.88)), url(${usable})` }
+    : { background: "#000" };
+  return <div className={className} style={style} {...rest}>{children}</div>;
 }
 
 function resolveOwnedShowcase(verseRow) {
@@ -2028,13 +2044,6 @@ export default function VersesSection({ versePriorityContext = null }) {
 
     const activePhoneRailView = creatorFlowOpen ? "create" : phoneVerseView;
 
-    // A hero without its own picture is plain black: no stand-in art or tint.
-    const phoneHeroStyle = (image) => (
-      image
-        ? { backgroundImage: `linear-gradient(180deg, rgba(4,5,8,0.14), rgba(4,5,8,0.88)), url(${image})` }
-        : { background: "#000" }
-    );
-
     // One action model feeds both the overflow action sheet and the detail
     // sheet, so phone actions always map to the real VersesSection handlers.
     const buildVerseActions = (descriptor) => {
@@ -2073,7 +2082,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     const renderPhoneCard = (descriptor, { onPrimary } = {}) => (
       <article key={`${descriptor.kind}-${descriptor.identityKey || descriptor.verseId || descriptor.verseKey}`}
         data-verse-id={descriptor.verseId || undefined} className="main-verses-mobile-card" data-tutorial-anchor="verse-card">
-        <div className="main-verses-mobile-card-media" style={phoneHeroStyle(descriptor.heroImage)}>
+        <VerseHeroBackdrop className="main-verses-mobile-card-media" image={descriptor.heroImage}>
           {/* Release 2.2.18 (owner item 21): a double tap on the picture likes the Verse; one tap still opens it. */}
           <VerseCardTapArea verseId={descriptor.verseId || positiveVerseId(descriptor.raw)} className="main-verses-mobile-card-media-open"
             onOpen={() => { setPhoneActions(null); setPhoneDetail(descriptor); }} ariaLabel={`Open details for ${descriptor.title}`} />
@@ -2082,7 +2091,7 @@ export default function VersesSection({ versePriorityContext = null }) {
             <NativeVerseTitle as="strong" packet={verseDisplayPacket(descriptor.raw)}>{descriptor.title}</NativeVerseTitle>
             <VerseDescription verse={descriptor.raw} />
           </div>
-        </div>
+        </VerseHeroBackdrop>
         <div className="main-verses-mobile-card-actions">
           <button type="button" className="main-verses-mobile-enter" onClick={onPrimary}
             aria-disabled={descriptor.joined && descriptor.comingSoon || undefined}>
@@ -2454,7 +2463,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           {phoneDetail ? (
             <div className="main-verses-mobile-detail-sheet">
               {/* The card's hero sits above the description; nothing is drawn on it. */}
-              <div className="main-verses-mobile-detail-hero" style={phoneHeroStyle(phoneDetail.heroImage)} aria-hidden="true" />
+              <VerseHeroBackdrop className="main-verses-mobile-detail-hero" image={phoneDetail.heroImage} aria-hidden="true" />
               <div className="main-verses-mobile-card-body">
                 <VerseDescription as="p" className="main-verses-mobile-detail-desc" verse={phoneDetail.raw} />
                 <div className="main-verses-mobile-detail-actions">

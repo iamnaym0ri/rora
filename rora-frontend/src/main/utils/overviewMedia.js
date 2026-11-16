@@ -28,3 +28,18 @@ export function overviewMediaSources(row, payload) {
   const hero = read('heroImageUrl');
   return { banner, hero };
 }
+
+// Release 2.2.19g (owner, 16 Nov: "the panel should display the hero image while
+// the banner displays that verses banner image"). The selected Verse's panel
+// paints the Verse's own hero; its card in the Subaccounts row above keeps the
+// banner (overviewMediaSources, the server's banner-first descriptor). With no
+// own hero the panel keeps today's visual rather than going black.
+export function overviewPanelSources(row, payload) {
+  const verseId = row?.verseId ?? row?.verse_id;
+  const matches = verseId != null && String(payload?.verseId) === String(verseId);
+  const identity = matches ? payload?.identity : null;
+  const base = overviewMediaSources(row, payload);
+  const fallback = base.banner || base.hero;
+  if (!has(identity, 'panelHeroUrl')) return { background: fallback };
+  return { background: clean(identity.panelHeroUrl) || fallback };
+}

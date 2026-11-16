@@ -268,7 +268,7 @@ export function VerseMembershipPreview({
         className={`main-vmw-preview-hero${pictured ? " has-art" : " is-neutral"}`}
         style={{ background: "#000" }}
       >
-        <OverviewVerseBackground row={row || payload} payload={payload} accountId={accountId} />
+        <OverviewVerseBackground row={row || payload} payload={payload} accountId={accountId} panel />
 
         <div className="main-vmw-preview-topline">
           <span>Selected membership</span>
@@ -416,7 +416,7 @@ export default function VerseMembershipWidget({
         className={`main-vmw-hero${pictured ? " has-art" : " is-neutral"}`}
         style={{ background: "#000" }}
       >
-        <OverviewVerseBackground row={row || payload} payload={payload} accountId={accountId} />
+        <OverviewVerseBackground row={row || payload} payload={payload} accountId={accountId} panel />
         <BackButton onBack={onBack} label={backLabel} />
 
         <div className="main-vmw-hero-topline">

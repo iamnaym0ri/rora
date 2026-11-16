@@ -19592,6 +19592,7 @@ async function enrichOwnedRowsWithManifestSurface(rows) {
           // (canonical) Verse keeps its edits in compiled_payload, so the frozen builder_config made the saved note
           // look unsaved here.
           author_description: String(effectiveBuilderSurface(row).authorDescription || "").trim() || null,
+          ...ownedVisuals(row),
         });
       }
     }
@@ -19614,8 +19615,33 @@ async function enrichOwnedRowsWithManifestSurface(rows) {
       recipe_key:      row?.recipe_key || enrichment.recipe_key,
       founding_at:     enrichment.founding_at,
       author_description: enrichment.author_description,
+      ...(enrichment.showcase ? {
+        showcase:   enrichment.showcase,
+        hero_type:  enrichment.hero_type || row?.hero_type || null,
+        hero_value: enrichment.hero_value || row?.hero_value || null,
+      } : {}),
     };
   });
+}
+
+/**
+ * Release 2.2.19g (owner: "why the hero image is not showing in owned verses"). `get_my_verses` returns the
+ * Verse's `builder_config.showcase`, which a recipe-assembled (canonical) Verse froze at cutover (VL018): its
+ * creation images and every Command Panel image edit live in the compiled payload instead, so the Owned card
+ * read an empty hero. The Library already answers from the effective surface with the compiled hero UI filling
+ * the gaps (verseModel.mergeShowcaseVisuals); Owned now does the same, with its media URLs projected like the
+ * Library's. A legacy Verse keeps its own stored values (they win in the merge).
+ */
+export function ownedVisuals(row) {
+  const surface = effectiveBuilderSurface(row);
+  const heroFeatureUi = row?.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui || {};
+  const showcase = verseModel.mergeShowcaseVisuals(surface?.showcase, heroFeatureUi);
+  if (!showcase) return {};
+  return {
+    showcase: projectMediaDeep(showcase),
+    hero_type: surface?.hero?.type || heroFeatureUi.heroType || null,
+    hero_value: projectMediaDeep(surface?.hero?.value || heroFeatureUi.heroValue || null),
+  };
 }
 
 export async function getMyVerses(req, res) {
