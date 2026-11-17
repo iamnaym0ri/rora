@@ -67,12 +67,14 @@ const MODELS = Object.freeze([
     // skill, model table cached 2026-11-03): structured outputs via
     // output_config.format; effort low/medium/high/xhigh/max (default medium);
     // thinking cannot be disabled and temperature/top_p/top_k are refused, none
-    // of which this adapter sends. The live proof against Rora's real schemas is
-    // part of the 2.2.19g server release and is recorded here when it runs.
-    // The live proof is PENDING: on 16 Nov 2026 the production ANTHROPIC_API_KEY was refused by the API (401
-    // authentication_error), so no call could be made. Run scripts/intelligence/assemblyEval2219g.mjs (and the kit's
-    // proof) once a valid key is set, and record the result here.
-    provenance: "Anthropic model docs (2026-11-03 model table); live proof pending (production key refused, 16 Nov 2026)",
+    // of which this adapter sends.
+    // Live proof, 17 Nov 2026 (release 2.2.19h, after the owner set a new production key): two assemblies through
+    // the real planner with the production key, every step on this model at high effort (recipe, structure,
+    // framing, overrides: all four schemas parsed; 18.8 s and 14.0 s; no fallback); the 1-hour prompt cache was
+    // written by the first and read by the second (about 7K tokens per step). Then the B2 eval
+    // (scripts/intelligence/assemblyEval2219g.mjs, 36 cases): configs A and B, 0 errors, 0 schema failures,
+    // 0 fallbacks.
+    provenance: "Anthropic model docs (2026-11-03 model table); live proof 2026-11-17: 2 planner assemblies + B2 eval 72 runs, all four Verse setup schemas OK",
     capabilities: Object.freeze({
       known: true,
       structuredOutput: true, strictSchema: true,
@@ -96,10 +98,10 @@ const MODELS = Object.freeze([
     // Release 2.2.19g: the current Sonnet, a candidate for Verse assembly's writing and fine-tuning steps
     // (brief B2). Same request surface as claude-opus-5-5 for what this adapter sends: structured outputs via
     // output_config.format, effort low..max (default high), no disabled thinking, no temperature.
-    // The live proof is PENDING: on 16 Nov 2026 the production ANTHROPIC_API_KEY was refused by the API (401
-    // authentication_error), so no call could be made. Run scripts/intelligence/assemblyEval2219g.mjs (and the kit's
-    // proof) once a valid key is set, and record the result here.
-    provenance: "Anthropic model docs (2026-11-03 model table); live proof pending (production key refused, 16 Nov 2026)",
+    // Live proof, 17 Nov 2026 (release 2.2.19h): the B2 eval with the production key, 36 cases each in config B
+    // (this model for overrides and framing at medium effort) and config C (every step on this model at medium):
+    // 0 errors, 0 schema failures, 0 fallbacks.
+    provenance: "Anthropic model docs (2026-11-03 model table); live proof 2026-11-17: B2 eval 72 runs (overrides/framing in B, every step in C), all schemas OK",
     capabilities: Object.freeze({
       known: true,
       structuredOutput: true, strictSchema: true,
