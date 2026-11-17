@@ -24,6 +24,7 @@ import { notifyVerseHubChanged } from "../api/verseHubInvalidation.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
+import toast from "react-hot-toast";
 import { ArrowRight, Blocks, Check, ChevronLeft, EllipsisVertical, FilePen, ImagePlus, Info, Move, RefreshCw, Trash2, X } from "lucide-react";
 
 import axios from "../axios.jsx";
@@ -311,6 +312,22 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   useEffect(() => {
     if (screenKey !== "form") bodyRef.current?.scrollTo?.({ top: 0 });
   }, [screenKey]);
+
+  // Release 2.2.19h (owner, 17 Nov: "any errors should be displayed via the
+  // internal toast system that dissmiss after 5 seconds not static banners").
+  // Every error this creator raises (the form, a picture, an assembly that
+  // stopped) is one Rora toast, gone after 5 s; one id, so a newer error
+  // replaces an older one instead of stacking.
+  useEffect(() => {
+    if (!error) return;
+    toast.error(error, { id: "create-verse-error", duration: 5_000 });
+    setError("");
+  }, [error]);
+  useEffect(() => {
+    if (!visualError) return;
+    toast.error(visualError, { id: "create-verse-error", duration: 5_000 });
+    setVisualError("");
+  }, [visualError]);
 
   const slugCheckRef = useRef(null);
   const slugCheckSeqRef = useRef(0);
@@ -732,7 +749,11 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
       );
       // A failure is shown in place: what happened, whether anything was
       // created, that the details are safe in Drafts, and what to do next.
-      const fail = (details) => setFailure({ retryable: true, created: "no", stepKey, ...details });
+      const fail = (details) => {
+        const next = { retryable: true, created: "no", stepKey, ...details };
+        setFailure(next);
+        toast.error(`${next.title}. ${next.message}`, { id: "create-verse-error", duration: 5_000 });
+      };
       if (isDescriptionGuidance(code)) {
         // Not a failure. The assembler read the description and is asking for
         // something, so it is shown as a question with the words kept and the
@@ -1000,7 +1021,6 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
           ) : null}
 
           {view === "drafts" ? null : <>
-          {error ? <div className="vs-error vg-error" role="alert">{error}</div> : null}
 
           {guidance && !generating && !result ? (
             <div className="vg-guide" role="status">
@@ -1090,7 +1110,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
                   onSelectHero={(file) => selectVisual(setHeroVisual, file, "hero")}
                   onSelectBackground={(file) => selectVisual(setBackgroundVisual, file, "background")}
                   onSelectSearch={(file) => selectVisual(setSearchVisual, file, "search")}
-                  visualError={visualError}
+
                   onClearHero={() => setHeroVisual(null)}
                   onClearBackground={() => setBackgroundVisual(null)}
                   onClearSearch={() => setSearchVisual(null)}
@@ -1121,7 +1141,7 @@ function Form({
   onSelectHero, onSelectBackground, onSelectSearch,
   onClearHero, onClearBackground, onClearSearch,
   onHeroPosition, onBackgroundPosition,
-  canGenerate, onGenerate, onDescriptionEdited, visualError = "",
+  canGenerate, onGenerate, onDescriptionEdited,
 }) {
   return (
     <div className="vg-form">
@@ -1223,7 +1243,6 @@ function Form({
         onClearSearch={onClearSearch}
         onHeroPosition={onHeroPosition}
         onBackgroundPosition={onBackgroundPosition}
-        visualError={visualError}
       />
 
       <label className="vg-field vg-descriptionField">
@@ -1424,7 +1443,7 @@ function VerseVisualPreview({
   name, heroVisual, backgroundVisual, searchVisual,
   onSelectHero, onSelectBackground, onSelectSearch,
   onClearHero, onClearBackground, onClearSearch,
-  onHeroPosition, onBackgroundPosition, visualError = "",
+  onHeroPosition, onBackgroundPosition,
 }) {
   return (
     <section className="vg-visuals vg-form-section" aria-labelledby="vg-visuals-title">
@@ -1442,7 +1461,6 @@ function VerseVisualPreview({
           <VisualUploadButton label="Verse banner" visual={searchVisual} onSelect={onSelectSearch} onClear={onClearSearch} />
         </div>
       </div>
-      {visualError ? <p className="vg-visualError" role="alert">{visualError}</p> : null}
 
       <DraggableVisual
         visual={backgroundVisual}

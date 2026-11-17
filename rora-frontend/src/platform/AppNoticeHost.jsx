@@ -142,7 +142,15 @@ function AtControl({ item, path, area }) {
       if (node) {
         const rect = usableAnchor(path);
         if (!rect) {
-          node.style.visibility = "hidden";
+          // Release 2.2.19h: the control it came from is gone (the screen
+          // changed under it: Create Verse's Assemble button gives way to the
+          // assembly screen). An error must never stay invisible, so the
+          // message goes where a header message goes instead.
+          const width = node.offsetWidth;
+          const origin = fixedOrigin();
+          const left = Math.max(8, Math.round((window.innerWidth - width) / 2));
+          node.style.translate = `${left - Math.round(origin.x)}px ${Math.round(headerBottom(area) + GAP_PX - origin.y)}px`;
+          node.style.visibility = "visible";
         } else {
           const width = node.offsetWidth;
           const height = node.offsetHeight;

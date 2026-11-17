@@ -120,8 +120,9 @@ export default function AssemblyProgressScreen({
       </div>
 
       {phase === "failed" && failure ? (
-        <div className="vg-failure" role="alert">
-          <p className="vg-failureMessage">{failure.message}</p>
+        <div className="vg-failure">
+          {/* Release 2.2.19h: what went wrong is the 5-second toast; this keeps
+              what it means for the person and what they can do next. */}
           <ul className="vg-failureFacts">
             <li>
               {failure.created === "unknown"

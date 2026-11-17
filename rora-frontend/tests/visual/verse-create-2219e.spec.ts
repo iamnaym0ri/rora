@@ -293,13 +293,15 @@ test.describe("Create Verse 2.2.19e", () => {
     await panel.locator(".vg-row input").nth(0).fill("The Salt Line");
     await panel.locator("textarea").fill("A quiet archive for field notes, essays, and letters about the changing coast.");
 
-    // A banner GIF with too many frames is stopped before anything is sent.
-    const frames = 150;
+    // A banner GIF with too many frames is stopped before anything is sent, said in a 5-second toast.
+    const frames = 350;
     const bytes: number[] = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 10, 0, 10, 0, 0x00, 0, 0];
     for (let index = 0; index < frames; index += 1) bytes.push(0x2c, 0, 0, 0, 0, 10, 0, 10, 0, 0x00, 2, 2, 0x4c, 0x01, 0);
     bytes.push(0x3b);
     await panel.locator(".vg-visual-picker input[type=file]").nth(2).setInputFiles({ name: "long.gif", mimeType: "image/gif", buffer: Buffer.from(bytes) });
-    await expect(panel.locator(".vg-visualError")).toContainText("The Verse banner has 150 frames");
+    await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').filter({ hasText: /The Verse banner has 350 frames/ })).toBeVisible();
+    await expect(panel.locator(".vg-visualError")).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath("phone-h1-gif-toast.png") });
     await page.screenshot({ path: testInfo.outputPath("phone-g1-gif-refused.png") });
     expect(attempts).toBe(0);
 
@@ -311,8 +313,10 @@ test.describe("Create Verse 2.2.19e", () => {
     await page.clock.fastForward(2000);
     await expect(page.getByRole("heading", { name: "Assembly stopped" })).toBeVisible();
     await expect(panel.locator(".vg-overallStatus")).toHaveText("Your Verse couldn't be finished");
-    await expect(panel.locator(".vg-failure")).toContainText("Rora couldn't finish building it.");
+    await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').filter({ hasText: /Your Verse couldn.t be finished/ })).toBeVisible();
     await expect(panel.locator(".vg-failure")).toContainText("The unfinished Verse was removed");
+    await expect(panel.locator(".vg-failure")).not.toContainText("Rora couldn't finish building it.");
+    await page.screenshot({ path: testInfo.outputPath("phone-h2-failure-toast.png") });
     await expect(panel.locator(".vg-step.is-failed .vg-stepLabel")).toHaveText("Building your Verse");
     await page.screenshot({ path: testInfo.outputPath("phone-g3-failure.png") });
     await panel.getByRole("button", { name: "Change details" }).click();

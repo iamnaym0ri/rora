@@ -37,11 +37,15 @@ test('an animated PNG is recognised', () => {
 
 test('pictures the server would refuse get one plain sentence naming the picture and the limit', () => {
   assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 480, height: 270, frames: 40 } }), null);
-  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 480, height: 270, frames: 180 } }),
-    /^The Verse banner has 180 frames\. Rora takes GIFs with up to 100 frames/);
+  // Release 2.2.19h: up to 300 frames, and twice the pixels (the pixel cap counts every frame).
+  assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 480, height: 270, frames: 300 } }), null);
+  assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 736, height: 414, frames: 200 } }), null);
+  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 736, height: 414, frames: 260 } }), /too large to process: 260 frames/);
+  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 320, height: 180, frames: 350 } }),
+    /^The Verse banner has 350 frames\. Rora takes GIFs with up to 300 frames/);
   assert.match(imageProblem({ label: 'The hero image', type: 'image/jpeg', size: VERSE_IMAGE_LIMITS.maxBytes + 1, info: null }), /^The hero image is 12\.0 MB/);
   assert.match(imageProblem({ label: 'The background image', type: 'image/png', size: 10, info: { width: 9000, height: 100, frames: 1 } }), /9,000 × 100 pixels/);
-  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 10, info: { width: 1000, height: 1000, frames: 40 } }), /too large to process: 40 frames/);
+  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 10, info: { width: 1000, height: 1000, frames: 80 } }), /too large to process: 80 frames/);
   assert.match(imageProblem({ label: 'The background image', type: 'image/png', size: 10, info: { width: 10, height: 10, frames: 1, animatedPng: true } }), /animated PNG/);
   assert.match(imageProblem({ label: 'The hero image', type: 'image/heic', size: 10, info: null }), /file type/);
 });

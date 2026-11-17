@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import axios from "../../axios.jsx";
+import toast from "react-hot-toast";
 import { useVerse } from "../../verseContext.js";
 import { awaitingRelease, hasPendingUpload, pendingLabel, releasedSlots, slotProgressLabel, uploadNotice } from "./commandPanelDesignPending.js";
 import { notifyVerseHubChanged } from "../../api/verseHubInvalidation.js";
@@ -156,6 +157,13 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
   const [readError, setReadError] = useState(null);
   const [savingSlot, setSavingSlot] = useState("");
   const [notice, setNotice] = useState(null);
+  // Release 2.2.19h (owner, 17 Nov): an error is one Rora toast, gone after 5 s,
+  // not a banner that stays. Success and progress notes keep their place.
+  useEffect(() => {
+    if (notice?.tone !== "error") return;
+    toast.error(notice.message, { id: "verse-design-error", duration: 5_000 });
+    setNotice(null);
+  }, [notice]);
   const [uncertainSlots, setUncertainSlots] = useState({});
   // Owner-only: an uploaded image still being checked, waiting for review or
   // not approved (media-safety contract). The live image stays in `current`.

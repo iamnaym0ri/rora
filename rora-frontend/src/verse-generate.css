@@ -2292,13 +2292,11 @@
 .vg-step.is-failed .vg-stepBar > span { background: var(--vs-danger); }
 .vg-step.is-skipped { display: none; }
 
-/* The failure, said in place. */
+/* After a failure: what it means and what to do next. The message itself is the
+   5-second toast (2.2.19h), so this is plain text and actions, not a banner. */
 .vg-failure {
   margin: 0 0 18px;
-  padding: 16px 18px;
-  border: 1px solid rgba(255, 139, 139, 0.28);
-  border-radius: 16px;
-  background: rgba(255, 100, 100, 0.06);
+  padding: 0 2px;
 }
 
 .vg-panel .vg-failureMessage {
