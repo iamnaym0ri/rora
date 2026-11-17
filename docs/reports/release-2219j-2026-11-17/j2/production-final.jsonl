@@ -1,0 +1,22 @@
+{"start":"2026-11-17T09:24:23Z","memoryCurrent":"504946688","loadavg":"21.89 21.41 20.90"}
+{"worker":"final","file":"alpha-simple-8192x6144-q80.webp","profile":"legacy","inBytes":5798862,"ok":true,"medianMs":3866,"maxMs":3866,"peakMiB":1111,"outBytes":9518534,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"lossless-photo-2048x2048.webp","profile":"legacy","inBytes":5588546,"ok":true,"medianMs":1894,"maxMs":1894,"peakMiB":296,"outBytes":5581552,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"lossless-photo-2900x2900.webp","profile":"legacy","inBytes":11190638,"ok":true,"medianMs":4447,"maxMs":4447,"peakMiB":487,"outBytes":11170200,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"lossless-poster-4096x4096.webp","profile":"legacy","inBytes":2189984,"ok":true,"medianMs":3445,"maxMs":3445,"peakMiB":650,"outBytes":2190490,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"lossless-poster-5000x5000.webp","profile":"legacy","inBytes":3276912,"ok":true,"medianMs":5166,"maxMs":5166,"peakMiB":925,"outBytes":3277418,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"lossless-poster-8192x6144.webp","profile":"legacy","inBytes":6682000,"ok":false,"medianMs":126,"maxMs":126,"peakMiB":83,"outBytes":0,"outFormat":null,"mode":"same","codes":"11"}
+{"worker":"final","file":"lossless-screen-8192x6144.webp","profile":"legacy","inBytes":130952,"ok":true,"medianMs":1588,"maxMs":1588,"peakMiB":1362,"outBytes":131458,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"lossless-tile16-8192x6144.webp","profile":"legacy","inBytes":36358,"ok":true,"medianMs":2864,"maxMs":2864,"peakMiB":1681,"outBytes":35380,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"lossless-tile512-8192x6144.webp","profile":"legacy","inBytes":79728,"ok":true,"medianMs":3243,"maxMs":3243,"peakMiB":1683,"outBytes":41906,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"lossy-alpha-8192x6144-q80.webp","profile":"legacy","inBytes":10424570,"ok":false,"medianMs":9078,"maxMs":9078,"peakMiB":1298,"outBytes":0,"outFormat":null,"mode":"same","codes":"11"}
+{"worker":"final","file":"lossy-photo-8192x6144-q75.webp","profile":"legacy","inBytes":7070944,"ok":true,"medianMs":3257,"maxMs":3257,"peakMiB":481,"outBytes":11232672,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"still-8192x6144-q50.webp","profile":"legacy","inBytes":3781374,"ok":true,"medianMs":2762,"maxMs":2762,"peakMiB":474,"outBytes":8566656,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"edge-busy-8192x6144-q75.webp","profile":"message","inBytes":29869188,"ok":true,"medianMs":6799,"maxMs":6799,"peakMiB":525,"outBytes":35948496,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"lossless-photo-4000x4000.webp","profile":"message","inBytes":21305912,"ok":false,"medianMs":124,"maxMs":124,"peakMiB":114,"outBytes":0,"outFormat":null,"mode":"same","codes":"11"}
+{"worker":"final","file":"lossless-photo-4900x4900.webp","profile":"message","inBytes":31837216,"ok":false,"medianMs":134,"maxMs":134,"peakMiB":137,"outBytes":0,"outFormat":null,"mode":"same","codes":"11"}
+{"worker":"final","file":"lossy-photo-8192x6144-q100.webp","profile":"message","inBytes":27365556,"ok":true,"medianMs":5024,"maxMs":5024,"peakMiB":520,"outBytes":18247730,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"final","file":"lossy-photo-8192x6144-q90.webp","profile":"message","inBytes":15610204,"ok":true,"medianMs":4465,"maxMs":4465,"peakMiB":497,"outBytes":17336598,"outFormat":"webp","mode":"same","codes":"00"}
+{"calib":true,"file":"lossless-tile16-8192x6144.webp","mpx":50.3,"inBytes":36358,"opts":{"lossless":true,"effort":3},"ms":2654,"outBytes":35380,"peakMiB":1678,"err":null}
+{"calib":true,"file":"lossless-tile512-8192x6144.webp","mpx":50.3,"inBytes":79728,"opts":{"lossless":true,"effort":3},"ms":2863,"outBytes":41906,"peakMiB":1678,"err":null}
+{"end":"2026-11-17T09:26:24Z","memoryPeak":"2382684160","memoryCurrentAfter":"479117312","loadavg":"20.10 21.04 20.83"}
+{"removed":true}

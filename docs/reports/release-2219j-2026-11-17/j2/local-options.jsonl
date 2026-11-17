@@ -1,0 +1,8 @@
+{"file":"lossy-photo-8192x6144-q75.webp","mpx":50.3,"inKB":6905,"out":{"q92 e4":{"ms":11712,"kb":9116},"q92 e2":{"ms":3850,"kb":10969}}}
+{"file":"lossy-photo-8192x6144-q90.webp","mpx":50.3,"inKB":15244,"out":{"q92 e4":{"ms":13993,"kb":15636},"q92 e2":{"ms":5129,"kb":16930}}}
+{"file":"still-8192x6144-q50.webp","mpx":50.3,"inKB":3693,"out":{"q92 e4":{"ms":18925,"kb":7412},"q92 e2":{"ms":3468,"kb":8366}}}
+{"file":"lossless-screen-8192x6144.webp","mpx":50.3,"inKB":128,"out":{"lossless e3 (today)":{"ms":3637,"kb":128},"lossless e1":{"ms":3521,"kb":128},"lossless e0":{"ms":1688,"kb":165}}}
+{"file":"lossless-poster-8192x6144.webp","mpx":50.3,"inKB":6525,"out":{"lossless e3 (today)":{"ms":11856,"kb":6526},"lossless e1":{"ms":12294,"kb":6526},"lossless e0":{"ms":7603,"kb":7656}}}
+{"file":"lossless-poster-4096x4096.webp","mpx":16.8,"inKB":2139,"out":{"lossless e3 (today)":{"ms":3925,"kb":2139},"lossless e1":{"ms":3901,"kb":2139},"lossless e0":{"ms":2529,"kb":2471}}}
+{"file":"lossless-photo-2900x2900.webp","mpx":8.4,"inKB":10928,"out":{"lossless e3 (today)":{"ms":6398,"kb":10908},"lossless e1":{"ms":6389,"kb":10908},"lossless e0":{"ms":2395,"kb":11517}}}
+{"file":"lossless-photo-2048x2048.webp","mpx":4.2,"inKB":5458,"out":{"lossless e3 (today)":{"ms":2920,"kb":5451},"lossless e1":{"ms":2859,"kb":5451},"lossless e0":{"ms":1070,"kb":5743}}}

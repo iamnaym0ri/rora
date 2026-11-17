@@ -1,0 +1,32 @@
+{"start":"2026-11-17T09:12:32Z","memoryCurrent":"465985536","loadavg":"14.90 20.30 20.19","cpus":"48"}
+{"worker":"today","file":"still-8192x6144-q50.webp","profile":"legacy","inBytes":3781374,"ok":false,"medianMs":8295,"maxMs":8295,"peakMiB":637,"outBytes":0,"outFormat":null,"mode":"same","codes":"1"}
+{"worker":"today","file":"lossy-photo-8192x6144-q75.webp","profile":"legacy","inBytes":7070944,"ok":false,"medianMs":8161,"maxMs":8161,"peakMiB":635,"outBytes":0,"outFormat":null,"mode":"same","codes":"1"}
+{"worker":"new","file":"lossless-photo-2048x2048.webp","profile":"legacy","inBytes":5588546,"ok":true,"medianMs":2066,"maxMs":2066,"peakMiB":296,"outBytes":5581552,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"new","file":"lossless-photo-2900x2900.webp","profile":"legacy","inBytes":11190638,"ok":true,"medianMs":4462,"maxMs":4462,"peakMiB":486,"outBytes":11170200,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"new","file":"lossless-poster-4096x4096.webp","profile":"legacy","inBytes":2189984,"ok":true,"medianMs":3329,"maxMs":3329,"peakMiB":646,"outBytes":2190490,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"new","file":"lossless-poster-5000x5000.webp","profile":"legacy","inBytes":3276912,"ok":true,"medianMs":5156,"maxMs":5156,"peakMiB":925,"outBytes":3277418,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"new","file":"lossless-poster-8192x6144.webp","profile":"legacy","inBytes":6682000,"ok":false,"medianMs":99,"maxMs":99,"peakMiB":87,"outBytes":0,"outFormat":null,"mode":"same","codes":"11"}
+{"worker":"new","file":"lossless-screen-8192x6144.webp","profile":"legacy","inBytes":130952,"ok":false,"medianMs":110,"maxMs":110,"peakMiB":73,"outBytes":0,"outFormat":null,"mode":"same","codes":"11"}
+{"worker":"new","file":"lossy-alpha-8192x6144-q80.webp","profile":"legacy","inBytes":10424570,"ok":false,"medianMs":9082,"maxMs":9082,"peakMiB":1294,"outBytes":0,"outFormat":null,"mode":"same","codes":"11"}
+{"worker":"new","file":"lossy-photo-8192x6144-q75.webp","profile":"legacy","inBytes":7070944,"ok":true,"medianMs":3243,"maxMs":3243,"peakMiB":480,"outBytes":11232672,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"new","file":"still-8192x6144-q50.webp","profile":"legacy","inBytes":3781374,"ok":true,"medianMs":2811,"maxMs":2811,"peakMiB":474,"outBytes":8566656,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"new","file":"lossless-photo-4000x4000.webp","profile":"message","inBytes":21305912,"ok":true,"medianMs":6336,"maxMs":6336,"peakMiB":853,"outBytes":21235142,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"new","file":"lossless-photo-4900x4900.webp","profile":"message","inBytes":31837216,"ok":false,"medianMs":9136,"maxMs":9136,"peakMiB":1237,"outBytes":0,"outFormat":null,"mode":"same","codes":"11"}
+{"worker":"new","file":"lossy-photo-8192x6144-q100.webp","profile":"message","inBytes":27365556,"ok":true,"medianMs":5511,"maxMs":5511,"peakMiB":520,"outBytes":18247730,"outFormat":"webp","mode":"same","codes":"00"}
+{"worker":"new","file":"lossy-photo-8192x6144-q90.webp","profile":"message","inBytes":15610204,"ok":true,"medianMs":4205,"maxMs":4205,"peakMiB":497,"outBytes":17336598,"outFormat":"webp","mode":"same","codes":"00"}
+{"calib":true,"file":"lossless-photo-2048x2048.webp","mpx":4.2,"inBytes":5588546,"opts":{"lossless":true,"effort":3},"ms":1939,"outBytes":5581552,"peakMiB":273,"err":null}
+{"calib":true,"file":"lossless-photo-2900x2900.webp","mpx":8.4,"inBytes":11190638,"opts":{"lossless":true,"effort":3},"ms":4280,"outBytes":11170200,"peakMiB":474,"err":null}
+{"calib":true,"file":"lossless-poster-4096x4096.webp","mpx":16.8,"inBytes":2189984,"opts":{"lossless":true,"effort":3},"ms":3210,"outBytes":2190490,"peakMiB":644,"err":null}
+{"calib":true,"file":"lossless-poster-5000x5000.webp","mpx":25,"inBytes":3276912,"opts":{"lossless":true,"effort":3},"ms":4731,"outBytes":3277418,"peakMiB":915,"err":null}
+{"calib":true,"file":"lossless-poster-8192x6144.webp","mpx":50.3,"inBytes":6682000,"opts":{"lossless":true,"effort":3},"ms":10149,"outBytes":6682506,"peakMiB":1425,"err":null}
+{"calib":true,"file":"lossless-screen-8192x6144.webp","mpx":50.3,"inBytes":130952,"opts":{"lossless":true,"effort":3},"ms":1561,"outBytes":131458,"peakMiB":1361,"err":null}
+{"calib":true,"file":"lossless-photo-4000x4000.webp","mpx":16,"inBytes":21305912,"opts":{"lossless":true,"effort":3},"ms":6725,"outBytes":21235142,"peakMiB":829,"err":null}
+{"calib":true,"file":"lossless-photo-4900x4900.webp","mpx":24,"inBytes":31837216,"opts":{"lossless":true,"effort":3},"ms":9714,"outBytes":31785640,"peakMiB":1200,"err":null}
+{"calib":true,"file":"lossless-poster-8192x6144.webp","mpx":50.3,"inBytes":6682000,"opts":{"lossless":true,"effort":0},"ms":7016,"outBytes":7839840,"peakMiB":853,"err":null}
+{"calib":true,"file":"lossless-photo-4900x4900.webp","mpx":24,"inBytes":31837216,"opts":{"lossless":true,"effort":0},"ms":3740,"outBytes":33640620,"peakMiB":835,"err":null}
+{"calib":true,"file":"lossy-photo-8192x6144-q75.webp","mpx":50.3,"inBytes":7070944,"opts":{"quality":92,"alphaQuality":100,"effort":1},"ms":3079,"outBytes":null,"peakMiB":476,"err":"webpsave: unable to encode\nwbuffer_write: write failed\nsystem error: Unknown err"}
+{"calib":true,"file":"lossy-photo-8192x6144-q75.webp","mpx":50.3,"inBytes":7070944,"opts":{"quality":92,"alphaQuality":100,"effort":2},"ms":3215,"outBytes":11232672,"peakMiB":473,"err":null}
+{"calib":true,"file":"lossy-photo-8192x6144-q75.webp","mpx":50.3,"inBytes":7070944,"opts":{"quality":92,"alphaQuality":100,"effort":3},"ms":9580,"outBytes":9329498,"peakMiB":520,"err":null}
+{"calib":true,"file":"lossy-photo-8192x6144-q75.webp","mpx":50.3,"inBytes":7070944,"opts":{"quality":92,"alphaQuality":100,"effort":4},"ms":9375,"outBytes":9335070,"peakMiB":519,"err":null}
+{"end":"2026-11-17T09:15:56Z","memoryPeak":"2064691200","memoryCurrentAfter":"466604032","loadavg":"22.48 21.02 20.48"}
+{"removed":true}
