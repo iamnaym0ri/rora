@@ -1,0 +1,101 @@
+{
+  "spentUsd": 6.341816199999998,
+  "summaries": {
+    "A": {
+      "label": "everything on Opus 5.5 high",
+      "cases": 36,
+      "recipeStrict": 1,
+      "recipeAcceptable": 1,
+      "falseGuidance": 0,
+      "guidanceCorrect": 4,
+      "guidanceCases": 4,
+      "validationFailed": 0,
+      "errors": 0,
+      "fallbacks": 0,
+      "p50Ms": 12632,
+      "p90Ms": 17938,
+      "p90GeneratedMs": 17938,
+      "meanCostUsd": 0.061922088888888886,
+      "meanCostGeneratedUsd": 0.06771814999999999,
+      "totalCostUsd": 2.6054552,
+      "designFit": 4.38125,
+      "aspects": {
+        "layoutFit": 4.84375,
+        "lookFit": 4.6875,
+        "writingFit": 4.25,
+        "sectionsFit": 4.03125,
+        "explanationQuality": 4.09375
+      },
+      "explanationCoverage": {
+        "kindWhy": 1,
+        "layoutWhy": 1,
+        "finishWhy": 1,
+        "summary": 1
+      }
+    },
+    "B": {
+      "label": "the laptop's table: Opus 5.5 to understand and design, Sonnet 5.5 medium to fine-tune and write",
+      "cases": 36,
+      "recipeStrict": 1,
+      "recipeAcceptable": 1,
+      "falseGuidance": 0,
+      "guidanceCorrect": 4,
+      "guidanceCases": 4,
+      "validationFailed": 0,
+      "errors": 0,
+      "fallbacks": 0,
+      "p50Ms": 11331,
+      "p90Ms": 19017,
+      "p90GeneratedMs": 19017,
+      "meanCostUsd": 0.050100133333333345,
+      "meanCostGeneratedUsd": 0.054429700000000004,
+      "totalCostUsd": 2.1950688,
+      "designFit": 4.30625,
+      "aspects": {
+        "layoutFit": 4.84375,
+        "lookFit": 4.5625,
+        "writingFit": 4,
+        "sectionsFit": 3.96875,
+        "explanationQuality": 4.15625
+      },
+      "explanationCoverage": {
+        "kindWhy": 1,
+        "layoutWhy": 1,
+        "finishWhy": 1,
+        "summary": 1
+      }
+    },
+    "C": {
+      "label": "everything on Sonnet 5.5 medium",
+      "cases": 36,
+      "recipeStrict": 1,
+      "recipeAcceptable": 1,
+      "falseGuidance": 0,
+      "guidanceCorrect": 4,
+      "guidanceCases": 4,
+      "validationFailed": 0,
+      "errors": 0,
+      "fallbacks": 0,
+      "p50Ms": 9337,
+      "p90Ms": 12235,
+      "p90GeneratedMs": 12235,
+      "meanCostUsd": 0.03196211666666667,
+      "meanCostGeneratedUsd": 0.03499465625,
+      "totalCostUsd": 1.5412921999999996,
+      "designFit": 4.2375,
+      "aspects": {
+        "layoutFit": 4.78125,
+        "lookFit": 4.53125,
+        "writingFit": 3.9375,
+        "sectionsFit": 3.9375,
+        "explanationQuality": 4
+      },
+      "explanationCoverage": {
+        "kindWhy": 1,
+        "layoutWhy": 1,
+        "finishWhy": 1,
+        "summary": 1
+      }
+    }
+  }
+}
