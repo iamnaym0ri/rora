@@ -2495,7 +2495,8 @@ function PostFocusCommentsPanel({
       </div>
 
       <HeldComments model={held} />
-      <ErrorToast message={error} id="post-focus-comments-load-error" />
+      {/* 2.2.19h review: a load failure stays in place, or the empty list reads "Be the first to comment!". */}
+      {error ? <p role="status">{error}</p> : null}
       <ErrorToast message={actionError} id="post-focus-comment-action-error" />
       {draftNotice ? <p role="status">{draftNotice}</p> : null}
 

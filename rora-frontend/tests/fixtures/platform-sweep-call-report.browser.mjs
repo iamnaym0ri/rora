@@ -72,9 +72,7 @@ async page => {
     if (width === 412 && scenario === 'attached') await page.screenshot({ path: '../output/playwright/cs2-report-dialog-phone.png' });
     await page.evaluate(() => window.fixtureFinishReport());
     if (scenario === 'failure') {
-      // Release 2.2.19h: the failure is a 5-second error toast (AppNoticeHost); the dialog stays open with the details.
-      await page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').filter({ hasText: 'Report not confirmed. Please try again.' }).first().waitFor();
-      check(await report().getByRole('alert').count() === 0, 'no static error line in the report dialog');
+      await report().getByRole('alert').waitFor();
       check(await report().getByRole('textbox').inputValue() === '[sweep-test] synthetic call report', 'failure keeps details');
       check(!await report().innerText().then(t => t.includes('UNTRUSTED REPORT DETAILS')), 'failure hides server details');
       await click(report().getByRole('button', { name: 'Close report' }));

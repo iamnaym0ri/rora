@@ -93,7 +93,9 @@ createRoot(document.getElementById('root')).render(
           <VersePostingIsland />
           {/* Toasts are the website's; the app shows the same messages in place
               (AppNoticeHost; owner, 8B). */}
-          {isNativeTrial() ? <AppNoticeHost /> : <Toaster toastOptions={{ duration: 4000, error: { duration: 5000 } }} />}
+          {/* 2.2.19h review: the website's toasts sit above the Verse overlays (z-index 99999 to 100050), as the app's
+              notices do (2147483000), and below the legal gate. */}
+          {isNativeTrial() ? <AppNoticeHost /> : <Toaster containerStyle={{ zIndex: 2147483000 }} toastOptions={{ duration: 4000, error: { duration: 5000 } }} />}
           <CallProvider><IncomingCallIsland /><InfoRouteHost>
           <Routes>
             <Route path='/' element={<Login />} />
