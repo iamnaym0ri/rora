@@ -6393,6 +6393,8 @@ async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder, 
       isCover: !!meta.isCover,
       url: uploaded.publicUrl,
       storagePath: uploaded.objectKey,
+      // Release 2.2.19i: an animated upload may be stored as animated WebP; `animated` keeps it a GIF in facets.
+      ...(uploaded.mediaClass === "animated_image" ? { animated: true } : {}),
     });
   }
 
@@ -14970,6 +14972,7 @@ export async function createAestheticPost(req, res) {
         isCover: !!staged.isCover,
         url: staged.publicUrl,
         storagePath: staged.objectKey,
+        ...(staged.mediaClass === "animated_image" ? { animated: true } : {}),
       })));
     } else {
       media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {

@@ -23,10 +23,10 @@ const upload = (field, buffer, mimetype) => ({ fieldname: field, originalname: "
 
 describe("release 2.2.19g: Verse creation pictures are checked first", () => {
   test("the limits are the decoder's own numbers", () => {
-    // Release 2.2.19h (brief H1): 300 frames (was 100); the pixel budget stays 32 Mi (measured, see imageLimits.js).
+    // Release 2.2.19i (brief I2): 256 frames within a 48 Mi budget (2.2.19h: 300 within 32 Mi; see imageLimits.js).
     expect(IMAGE_MAX_SIDE).toBe(8192);
-    expect(IMAGE_MAX_PIXELS).toBe(32 * 1024 * 1024);
-    expect(IMAGE_MAX_FRAMES).toBe(300);
+    expect(IMAGE_MAX_PIXELS).toBe(48 * 1024 * 1024);
+    expect(IMAGE_MAX_FRAMES).toBe(256);
   });
 
   test("a usable still and a short GIF pass, and the original bytes are untouched", async () => {
@@ -37,17 +37,17 @@ describe("release 2.2.19g: Verse creation pictures are checked first", () => {
     expect(await checkCreationImage(upload("searchImage", await gif(6), "image/gif"))).toBeNull();
   }, 30_000);
 
-  test("a 310-frame banner GIF is refused with the frame count, naming the banner", async () => {
-    const files = { searchImage: [upload("searchImage", await gif(310), "image/gif")] };
+  test("a 260-frame banner GIF is refused with the frame count, naming the banner", async () => {
+    const files = { searchImage: [upload("searchImage", await gif(260), "image/gif")] };
     const result = await checkCreationImages(files);
     expect(result).toMatchObject({ ok: false, slot: "search", reason: IMAGE_PROBLEM.FRAMES });
     expect(result.userMessage).toBe(
-      "The Verse banner has 310 frames. Rora takes GIFs with up to 300 frames, so try a shorter GIF or a still image.");
+      "The Verse banner has 260 frames. Rora takes GIFs with up to 256 frames, so try a shorter GIF or a still image.");
   }, 60_000);
 
   test("every frame counts toward the pixel limit", async () => {
-    // 3 frames of 2600 x 4400 = 34.3 million pixels: each frame is fine, the GIF is not.
-    const facts = { ok: true, format: "gif", width: 2600, height: 4400 * 3, pageHeight: 4400, pages: 3 };
+    // 3 frames of 4000 x 4400 = 52.8 million pixels: each frame is fine, the GIF is not.
+    const facts = { ok: true, format: "gif", width: 4000, height: 4400 * 3, pageHeight: 4400, pages: 3 };
     expect(judgeImageFacts(facts, { expectedFormat: "gif" })).toMatchObject({ reason: IMAGE_PROBLEM.PIXELS, frames: 3 });
     expect(judgeImageFacts({ ...facts, height: 4400, pageHeight: null, pages: 1 }, { expectedFormat: "gif" })).toBeNull();
   });

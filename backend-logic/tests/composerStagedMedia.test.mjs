@@ -148,6 +148,18 @@ describe("inspecting a stage (never trusts a client descriptor)", () => {
   ])("%s is media_upload_key_conflict", (_l, change) => {
     expect(() => stage.inspectComposerStage(rowFor(target, change), target, SOURCE)).toThrow(expect.objectContaining({ code: "media_upload_key_conflict" }));
   });
+  // Release 2.2.19i: the decoder stores an uploaded ANIMATED GIF as animated WebP. A stage declared image/gif whose
+  // stored object is image/webp of class animated_image is the same upload; a still class or another type is not.
+  test("an animated GIF stored as animated WebP is the declared upload; anything else stays a conflict", () => {
+    const gif = { ...SOURCE, name: "loop.gif", type: "image/gif" };
+    const animated = { ...rowFor(target, { source: gif, mime: "image/webp" }), intended_use: `${intent(target.kind, gif)}animated_image` };
+    expect(stage.inspectComposerStage(animated, target, gif)).toBe("stored");
+    expect(() => stage.inspectComposerStage({ ...animated, intended_use: `${intent(target.kind, gif)}image` }, target, gif))
+      .toThrow(expect.objectContaining({ code: "media_upload_key_conflict" }));
+    const png = { ...SOURCE, type: "image/png" };
+    expect(() => stage.inspectComposerStage({ ...rowFor(target, { source: png, mime: "image/webp" }), intended_use: `${intent(target.kind, png)}animated_image` }, target, png))
+      .toThrow(expect.objectContaining({ code: "media_upload_key_conflict" }));
+  });
   test("an expired or cleaned stage is media_upload_expired", () => {
     expect(() => stage.inspectComposerStage(rowFor(target, { expires: "2020-01-01T00:00:00Z" }), target, SOURCE)).toThrow(expect.objectContaining({ code: "media_upload_expired" }));
     expect(() => stage.inspectComposerStage(rowFor(target, { status: "cleaned" }), target, SOURCE)).toThrow(expect.objectContaining({ code: "media_upload_expired" }));

@@ -92,6 +92,16 @@ export const SURFACE_MIME = Object.freeze({
   profileImage: withAliases([...IMAGE_MIME]),
 });
 
+/**
+ * Release 2.2.19i: whether a stored upload is the type its client declared. The decoder stores an uploaded ANIMATED
+ * GIF as animated WebP (shared/uploadBytes.js), so a stage declared `image/gif` whose stored object is `image/webp`
+ * of class `animated_image` is the same upload. Every other pair must match exactly.
+ */
+export function storedMimeMatches(stored, declared, mediaClass) {
+  const s = normalizeMime(stored), d = normalizeMime(declared);
+  return Boolean(s) && (s === d || (d === "image/gif" && s === "image/webp" && mediaClass === MEDIA_CLASS.ANIMATED_IMAGE));
+}
+
 export function surfaceAllows(surface, mime) {
   const set = SURFACE_MIME[surface];
   if (!set) return false;

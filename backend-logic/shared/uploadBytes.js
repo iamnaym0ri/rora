@@ -2,16 +2,17 @@ import {spawn} from 'node:child_process';import {fileURLToPath} from 'node:url';
 import {inspectAttachmentBytes,__test as signatures} from '../verseArch/channelHub/attachments/attachmentInspection.js';
 import {mediaEntry,normalizeMime,surfaceAllows} from './mediaClasses.js';
 import {uploadByteLimitForProfile,IMAGE_DECODE_INPUT_BUDGET_BYTES} from './uploadByteLimits.js';
+import {verifiedProviderGifSource} from './externalMediaImport.js';
 const prepared=new WeakMap();let active=false,admittedImageBytes=0;const queue=[];
 const invalid=()=>Object.assign(Error('This file could not be safely processed. Use a supported image or attachment.'),{code:'invalid_media_bytes',status:400});
 // A MIME type outside the shared media-class table is a type refusal, not a byte failure.
 const unsupported=()=>Object.assign(Error("This file type can't be sent."),{code:'unsupported_media_type',status:400});
-async function decode(bytes,format,profile,maxBytes){
+async function decode(bytes,format,profile,maxBytes,mode='same'){
  if((active&&queue.length>=4)||bytes.length>IMAGE_DECODE_INPUT_BUDGET_BYTES-admittedImageBytes)throw Object.assign(Error('Image processing is busy. Please retry.'),{code:'image_processing_busy',status:503});
  admittedImageBytes+=bytes.length;
  if(active)await new Promise(resolve=>queue.push(resolve));active=true;
  try{return await new Promise((resolve,reject)=>{
-  const child=spawn(process.execPath,['--max-old-space-size=128',fileURLToPath(new URL('./imageUploadWorker.mjs',import.meta.url)),format,profile],{stdio:['pipe','pipe','ignore'],env:{PATH:process.env.PATH,LANG:'C.UTF-8'}});let size=0,failure=null;const chunks=[];
+  const child=spawn(process.execPath,['--max-old-space-size=128',fileURLToPath(new URL('./imageUploadWorker.mjs',import.meta.url)),format,profile,mode],{stdio:['pipe','pipe','ignore'],env:{PATH:process.env.PATH,LANG:'C.UTF-8'}});let size=0,failure=null;const chunks=[];
   // Do not release the decoder slot merely because SIGKILL was requested:
   // wait for close so a timed-out/oversized decoder cannot overlap the next.
   const stop=()=>{failure=invalid();chunks.length=0;child.kill('SIGKILL');};
@@ -75,12 +76,21 @@ export function inspectMessageAttachmentBytes(file,{surface}={}){
  return inspectBytes(file,'message');
 }
 
+// Release 2.2.19i (owner brief I2): an uploaded ANIMATED GIF is stored as lossless animated WebP. The worker decides
+// from the frame count, and keeps today's GIF when the WebP would be larger than the upload. A GIPHY/Tenor picker GIF
+// (verified before any byte changes) and a file the server marks `roraKeepFormat` keep their format. The stored type
+// and the name's extension follow the bytes that come back.
+const isWebpBytes=b=>Buffer.isBuffer(b)&&b.length>=12&&b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP';
 async function prepareBytes(file,profile){
  const mime=normalizeMime(file?.mimetype);const cached=prepared.get(file);
  if(cached&&cached.buffer===file?.buffer&&cached.mime===mime&&cached.profile===profile){file.mimetype=mime;file.size=file.buffer.length;return file;}
  const {format,maxBytes}=inspectBytes(file,profile);
+ let stored=mime;
  if(format){
-  const result=await decode(file.buffer,format,profile,maxBytes);file.buffer=result;file.originalname=path.parse(path.basename(file.originalname||'upload')).name+'.'+(format==='jpeg'?'jpg':format);
+  const mode=format==='gif'&&file.roraKeepFormat!==true&&!verifiedProviderGifSource(file)?'animated-webp':'same';
+  const result=await decode(file.buffer,format,profile,maxBytes,mode);
+  const out=format==='gif'&&isWebpBytes(result)?'webp':format;if(out!==format)stored='image/webp';
+  file.buffer=result;file.originalname=path.parse(path.basename(file.originalname||'upload')).name+'.'+(out==='jpeg'?'jpg':out);
  }
- file.mimetype=mime;file.size=file.buffer.length;prepared.set(file,{buffer:file.buffer,mime,profile});return file;
+ file.mimetype=stored;file.size=file.buffer.length;prepared.set(file,{buffer:file.buffer,mime:stored,profile});return file;
 }

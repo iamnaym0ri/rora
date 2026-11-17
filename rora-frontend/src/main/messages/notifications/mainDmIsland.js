@@ -32,7 +32,8 @@ export function mainDmPreview(message) {
   if (body && body !== '[attachment]') return body.slice(0, 240);
   const media = message?.attachments || meta.attachments || meta.media || [];
   const types = Array.isArray(media) ? media.map(x => String(x?.type || x?.mimeType || x?.mediaType || '').toLowerCase()) : [];
-  if (types.some(x => x === 'gif' || x === 'image/gif')) return 'Sent a GIF';
+  // Release 2.2.19i: an animated upload may be stored as animated WebP, marked `animated`.
+  if (types.some(x => x === 'gif' || x === 'image/gif') || (Array.isArray(media) && media.some(x => x?.animated === true))) return 'Sent a GIF';
   if (types.some(x => x.startsWith('image'))) return 'Sent a photo';
   if (types.some(x => x.startsWith('video'))) return 'Sent a video';
   if (types.some(x => x.startsWith('audio'))) return 'Sent audio';

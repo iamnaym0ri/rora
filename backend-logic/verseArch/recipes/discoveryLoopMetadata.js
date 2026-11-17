@@ -307,7 +307,8 @@ function mediaItemSignature(m) {
   const VIDEO_EXT = new Set(["mp4", "webm", "mov", "m4v", "ogv"]);
   const IMAGE_EXT = new Set(["jpg", "jpeg", "png", "webp", "avif", "heic", "heif", "bmp", "tif", "tiff"]);
 
-  const isGif = mime === "image/gif" || ext === "gif";
+  // Release 2.2.19i: an animated upload may be stored as animated WebP, marked `animated` on its media item.
+  const isGif = mime === "image/gif" || ext === "gif" || m.animated === true;
   const isVideo = mime.startsWith("video/") || kind === "video" || VIDEO_EXT.has(ext);
   const isImage = (mime.startsWith("image/") && mime !== "image/gif") || IMAGE_EXT.has(ext) || (kind === "image" && !isGif);
 

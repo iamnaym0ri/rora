@@ -255,6 +255,8 @@ async function uploadMainAttachmentWithFallback({ req, file, folder, requestKey,
         name: file.originalname || "attachment",
         type: file.mimetype || "application/octet-stream",
         size: Number(file.size) || null,
+        // Release 2.2.19i: an animated upload may be stored as animated WebP; `animated` keeps it known as one.
+        ...(uploaded?.mediaClass === "animated_image" ? { animated: true } : {}),
         ...(extra || {}),
         url: uploaded?.publicUrl || null,
         storageProvider: "supabase",
@@ -416,6 +418,8 @@ async function restageForwardAttachment(attachment, { req, sourceThreadId, sourc
   const mimetype = isGif ? sniffGifMime(bytes) : String(attachment.type || "");
   if (!mimetype) throw mediaError("unsupported_media_type");
   const file = { buffer: bytes, mimetype, originalname: sanitizePathChunk(attachment.name || attachmentNameFromUrl(attachment.url), "attachment"), size: bytes.length };
+  // Release 2.2.19i: a forwarded picker GIF stays in its format, as a verified picker GIF does (uploadBytes.js).
+  if (isGif) file.roraKeepFormat = true;
   const forwardCopy = sanitizeText(attachment.storageProvider).toLowerCase() === "supabase"
     ? await verifiedForwardSource({ bucket: sanitizeText(attachment.storageBucket), objectKey: sanitizeText(attachment.storageObjectKey), sourceUserId, bytes, mime: mimetype })
     : null;

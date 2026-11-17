@@ -68,7 +68,7 @@ export function createStagedLookIntoMessageService({ db = supabaseAdmin, authori
         objects.push(admissionObjectFromUpload(uploaded)); stages.push(expectation(row));
         attachments.push({ type: row.mime_type.startsWith('image/') ? 'image' : row.mime_type.startsWith('video/') ? 'video' : 'file',
           url: roraApiUrl(`/media/owned/${row.object_id}`) || `/media/owned/${row.object_id}`,
-          name, size: uploaded.bytes, mime: row.mime_type, ...extra });
+          name, size: uploaded.bytes, mime: row.mime_type, ...(mediaClass === 'animated_image' ? { animated: true } : {}), ...extra });
       };
       for (const item of operation.body.stagedAttachments) {
         const target = lookIntoStageBinding({ ...operation.target, userId: operation.userId }, operation.id, item.slot);

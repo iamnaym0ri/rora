@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { supabaseAdmin } from '../../shared/supabaseAdmin.js';
 import { stageMessageAttachmentUpload } from '../../shared/stagedMediaUpload.js';
 import { assertMediaAdmissionReady } from '../../shared/mediaAdmission.js';
-import { mediaEntry, normalizeMime } from '../../shared/mediaClasses.js';
+import { mediaEntry, normalizeMime, storedMimeMatches } from '../../shared/mediaClasses.js';
 import { MESSAGE_ATTACHMENT_MAX_BYTES } from '../../shared/uploadByteLimits.js';
 import { mediaError, sendMediaError, toTypedMediaError } from '../../shared/mediaErrors.js';
 import { logger } from '../../shared/logger.js';
@@ -70,7 +70,7 @@ export function inspectLookIntoStage(row, target, source) {
   if (row.request_key !== target.key || Number(row.owner_user_id) !== target.userId || row.bucket !== BUCKET
     || row.authority !== 'owned' || row.intended_audience !== 'owner' || !row.intended_use?.startsWith(prefix)
     || !row.object_key?.startsWith(`${target.folder}/`) || !UUID.test(String(row.object_id))
-    || !/^[a-f0-9]{64}$/.test(row.sha256) || normalizeMime(row.mime_type) !== source.type || !allowedClass
+    || !/^[a-f0-9]{64}$/.test(row.sha256) || !storedMimeMatches(row.mime_type, source.type, mediaClass) || !allowedClass
     || !Number.isSafeInteger(Number(row.size_bytes)) || Number(row.size_bytes) <= 0 || Number(row.size_bytes) > MESSAGE_ATTACHMENT_MAX_BYTES) {
     throw mediaError('media_upload_key_conflict');
   }

@@ -4,16 +4,15 @@
 // (backend-logic/shared/imageUploadWorker.mjs and middlewares/multer.js uploadVerseGeneration), and says plainly
 // which picture is the problem and what to do about it.
 
-// Release 2.2.19h (owner, 17 Nov: "can i increase it? to 200?", then "if its above 200 then lets set it"): 300
-// frames. The pixel cap counts every frame and stays 32 Mi: measured on production, the server needs about 0.29 s
-// per million pixels to re-encode a GIF and stops at 8 s, so a doubled cap would let through GIFs the server then
-// refuses (release-2219h-2026-11-17.md section 3). Frames therefore say how many SMALLER frames a GIF may have: about
-// 400 x 280 reaches all 300, a banner-sized GIF (736 x 414) about 110. Mirrors backend-logic/shared/imageLimits.js.
+// Release 2.2.19i (owner brief I2): the server stores an animated GIF as animated WebP, which it re-encodes far
+// faster, so the pixel cap (every frame counted) rises to 48 Mi and frames are capped at 256, the screening limit.
+// A banner-sized GIF (736 x 414) reaches about 165 frames; about 440 x 440 reaches all 256 (release-2219i-2026-11-17.md
+// section 3). Mirrors backend-logic/shared/imageLimits.js.
 export const VERSE_IMAGE_LIMITS = Object.freeze({
   maxBytes: 12 * 1024 * 1024,   // multer uploadVerseGeneration fileSize
   maxSide: 8192,                // width and frame height
-  maxPixels: 32 * 1024 * 1024,  // limitInputPixels; a GIF counts every frame
-  maxFrames: 300,
+  maxPixels: 48 * 1024 * 1024,  // limitInputPixels; a GIF counts every frame
+  maxFrames: 256,
 });
 
 const TYPES = Object.freeze(["image/jpeg", "image/png", "image/webp", "image/gif"]);

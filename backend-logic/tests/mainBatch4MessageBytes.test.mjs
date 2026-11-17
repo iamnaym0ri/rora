@@ -102,12 +102,12 @@ test('message re-encoding still applies orientation, strips private EXIF, preser
 
 test('message profile preserves dimension, pixel, frame and malformed-image refusals', async () => {
   const axis = await sharp({ create: { width: 8193, height: 1, channels: 3, background: 'red' } }).png().toBuffer();
-  const pixels = await sharp({ create: { width: 8192, height: 4097, channels: 3, background: 'red' } }).png().toBuffer();
-  // Release 2.2.19h: the frame limit is 300 (shared/imageLimits.js), so one frame more is refused.
-  const rawFrames = Buffer.alloc(301 * 3);
-  for (let i = 0; i < 301; i++) rawFrames[i * 3 + i % 2] = 255;
-  const frames = await sharp(rawFrames, { raw: { width: 1, height: 301, channels: 3, pageHeight: 1 } }).gif({ delay: Array(301).fill(100), reuse: false }).toBuffer();
-  expect((await sharp(frames, { animated: true }).metadata()).pages).toBe(301);
+  const pixels = await sharp({ create: { width: 8192, height: 6145, channels: 3, background: 'red' } }).png().toBuffer();
+  // Release 2.2.19i: the frame limit is 256 and the pixel budget 48 Mi (shared/imageLimits.js); one more is refused.
+  const rawFrames = Buffer.alloc(257 * 3);
+  for (let i = 0; i < 257; i++) rawFrames[i * 3 + i % 2] = 255;
+  const frames = await sharp(rawFrames, { raw: { width: 1, height: 257, channels: 3, pageHeight: 1 } }).gif({ delay: Array(257).fill(100), reuse: false }).toBuffer();
+  expect((await sharp(frames, { animated: true }).metadata()).pages).toBe(257);
   for (const file of [attachment(axis, 'image/png'), attachment(pixels, 'image/png'), attachment(frames, 'image/gif')]) {
     await expect(message(file)).rejects.toMatchObject({ code: 'invalid_media_bytes' });
   }

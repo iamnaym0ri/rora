@@ -15,7 +15,7 @@ import { z } from 'zod';
 import { supabaseAdmin } from './supabaseAdmin.js';
 import { uploadToBucket } from './mediaUpload.js';
 import { uploadRegistryKey } from './stagedMediaUpload.js';
-import { mediaEntry, normalizeMime, surfaceAllows } from './mediaClasses.js';
+import { mediaEntry, normalizeMime, surfaceAllows, storedMimeMatches } from './mediaClasses.js';
 import { mediaError } from './mediaErrors.js';
 import { enqueueMediaPrescreen } from '../mediaArch/prescreen/enqueuePrescreen.js';
 import { projectStorageObject } from '../mediaArch/mediaProjection.js';
@@ -137,7 +137,7 @@ export function inspectComposerStage(row, target, source, { now = Date.now() } =
   if (row.request_key !== target.key || Number(row.owner_user_id) !== target.userId || row.bucket !== BUCKET
     || row.authority !== 'owned' || row.intended_audience !== 'owner' || !mediaClass
     || !row.object_key?.startsWith(`${target.folder}/`) || !UUID.test(String(row.object_id))
-    || !/^[a-f0-9]{64}$/.test(String(row.sha256)) || normalizeMime(row.mime_type) !== source.type || !allowedClass
+    || !/^[a-f0-9]{64}$/.test(String(row.sha256)) || !storedMimeMatches(row.mime_type, source.type, mediaClass) || !allowedClass
     || !Number.isSafeInteger(Number(row.size_bytes)) || Number(row.size_bytes) <= 0 || Number(row.size_bytes) > spec.maxBytes) {
     throw mediaError('media_upload_key_conflict');
   }

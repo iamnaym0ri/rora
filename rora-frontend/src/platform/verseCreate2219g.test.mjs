@@ -37,13 +37,13 @@ test('an animated PNG is recognised', () => {
 
 test('pictures the server would refuse get one plain sentence naming the picture and the limit', () => {
   assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 480, height: 270, frames: 40 } }), null);
-  // Release 2.2.19h: up to 300 frames; the pixel cap (every frame counted) stays 32 Mi, measured on the server.
-  assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 320, height: 180, frames: 300 } }), null);
-  assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 736, height: 414, frames: 110 } }), null);
-  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 736, height: 414, frames: 111 } }), /too large to process: 111 frames/);
-  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 480, height: 270, frames: 300 } }), /too large to process: 300 frames/);
+  // Release 2.2.19i: up to 256 frames within a 48 Mi pixel cap (every frame counted), measured on the server.
+  assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 320, height: 180, frames: 256 } }), null);
+  assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 736, height: 414, frames: 165 } }), null);
+  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 736, height: 414, frames: 166 } }), /too large to process: 166 frames/);
+  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 480, height: 270, frames: 257 } }), /^The Verse banner has 257 frames\. Rora takes GIFs with up to 256 frames/);
   assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 320, height: 180, frames: 350 } }),
-    /^The Verse banner has 350 frames\. Rora takes GIFs with up to 300 frames/);
+    /^The Verse banner has 350 frames\. Rora takes GIFs with up to 256 frames/);
   assert.match(imageProblem({ label: 'The hero image', type: 'image/jpeg', size: VERSE_IMAGE_LIMITS.maxBytes + 1, info: null }), /^The hero image is 12\.0 MB/);
   assert.match(imageProblem({ label: 'The background image', type: 'image/png', size: 10, info: { width: 9000, height: 100, frames: 1 } }), /9,000 × 100 pixels/);
   assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 10, info: { width: 1000, height: 1000, frames: 80 } }), /too large to process: 80 frames/);

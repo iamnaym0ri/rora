@@ -872,6 +872,8 @@ function lookIntoAttachmentFor(file, uploaded, extra = null) {
     name: file.originalname || null,
     size: file.size || null,
     mime: file.mimetype || null,
+    // Release 2.2.19i: an animated upload may be stored as animated WebP; this keeps it known as animated.
+    ...(uploaded?.mediaClass === "animated_image" ? { animated: true } : {}),
     ...(extra || {}),
     _storageObjectKey: uploaded.objectKey || null,
   };
