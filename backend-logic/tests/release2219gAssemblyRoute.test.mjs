@@ -203,19 +203,19 @@ describe("release 2.2.19g: Verse assembly", () => {
     expect(JSON.stringify(e)).not.toMatch(/reader\.layout|presetKey|recipe/i);
   });
 
-  it("a banner GIF over 100 frames is refused with 422 before anything is planned, created or replaced", async () => {
-    h.files = { searchImage: [{ fieldname: "searchImage", originalname: "b.gif", mimetype: "image/gif", buffer: await gif(120) }] };
+  it("a banner GIF over 300 frames is refused with 422 before anything is planned, created or replaced", async () => {
+    h.files = { searchImage: [{ fieldname: "searchImage", originalname: "b.gif", mimetype: "image/gif", buffer: await gif(310) }] };
     const res = await request(app()).post("/verses/generate").set("x-test-user", String(USER))
       .send({ ...BODY, replacesVerseId: "77" });
     expect(res.status).toBe(422);
     expect(res.body).toMatchObject({ code: "image_unusable", slot: "search", reason: "frames" });
     expect(res.body.userMessage).toBe(
-      "The Verse banner has 120 frames. Rora takes GIFs with up to 100 frames, so try a shorter GIF or a still image.");
+      "The Verse banner has 310 frames. Rora takes GIFs with up to 300 frames, so try a shorter GIF or a still image.");
     expect(res.body.error).toBe(res.body.userMessage);
     expect(h.planCalls).toHaveLength(0);
     expect(h.resolveCalls).toHaveLength(0);
     expect(h.discards).toHaveLength(0);
-  }, 30_000);
+  }, 60_000);
 
   it("a resolver failure is a 500 that says what became of the Verse, never a 502", async () => {
     h.resolveResult = () => ({ ok: false, step: "presentation", code: "presentation_failed", message: "x",

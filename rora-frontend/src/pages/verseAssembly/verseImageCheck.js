@@ -5,13 +5,14 @@
 // which picture is the problem and what to do about it.
 
 // Release 2.2.19h (owner, 17 Nov: "can i increase it? to 200?", then "if its above 200 then lets set it"): 300
-// frames, with the pixel cap doubled. The pixel cap is the real guard on the decoder's memory and time (it counts
-// every frame), so frames only say how many SMALLER frames a GIF may have: a banner-sized GIF (about 736 x 414)
-// reaches about 220 frames, a 480 x 270 one all 300. Mirrors backend-logic/shared/imageLimits.js.
+// frames. The pixel cap counts every frame and stays 32 Mi: measured on production, the server needs about 0.29 s
+// per million pixels to re-encode a GIF and stops at 8 s, so a doubled cap would let through GIFs the server then
+// refuses (release-2219h-2026-11-17.md section 3). Frames therefore say how many SMALLER frames a GIF may have: about
+// 400 x 280 reaches all 300, a banner-sized GIF (736 x 414) about 110. Mirrors backend-logic/shared/imageLimits.js.
 export const VERSE_IMAGE_LIMITS = Object.freeze({
   maxBytes: 12 * 1024 * 1024,   // multer uploadVerseGeneration fileSize
   maxSide: 8192,                // width and frame height
-  maxPixels: 64 * 1024 * 1024,  // limitInputPixels; a GIF counts every frame
+  maxPixels: 32 * 1024 * 1024,  // limitInputPixels; a GIF counts every frame
   maxFrames: 300,
 });
 

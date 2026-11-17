@@ -37,10 +37,11 @@ test('an animated PNG is recognised', () => {
 
 test('pictures the server would refuse get one plain sentence naming the picture and the limit', () => {
   assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 480, height: 270, frames: 40 } }), null);
-  // Release 2.2.19h: up to 300 frames, and twice the pixels (the pixel cap counts every frame).
-  assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 480, height: 270, frames: 300 } }), null);
-  assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 736, height: 414, frames: 200 } }), null);
-  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 736, height: 414, frames: 260 } }), /too large to process: 260 frames/);
+  // Release 2.2.19h: up to 300 frames; the pixel cap (every frame counted) stays 32 Mi, measured on the server.
+  assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 320, height: 180, frames: 300 } }), null);
+  assert.equal(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 736, height: 414, frames: 110 } }), null);
+  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 736, height: 414, frames: 111 } }), /too large to process: 111 frames/);
+  assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 480, height: 270, frames: 300 } }), /too large to process: 300 frames/);
   assert.match(imageProblem({ label: 'The Verse banner', type: 'image/gif', size: 1000, info: { width: 320, height: 180, frames: 350 } }),
     /^The Verse banner has 350 frames\. Rora takes GIFs with up to 300 frames/);
   assert.match(imageProblem({ label: 'The hero image', type: 'image/jpeg', size: VERSE_IMAGE_LIMITS.maxBytes + 1, info: null }), /^The hero image is 12\.0 MB/);
