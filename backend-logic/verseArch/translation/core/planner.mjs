@@ -87,11 +87,15 @@ const MAX_TOKENS = Object.freeze({
 });
 
 /**
- * Every call's instructions: the frozen catalogue first (cached for an hour, shared by every call and person),
+ * Every call's instructions: the frozen catalogue first (cached for five minutes, shared by every call and person),
  * then what this step does. The catalogue is reference; the step's own menu below it stays the authority.
+ *
+ * Release 2.2.19j (owner brief J1, "lets do the 5 min memory for retries"): 5 minutes, not an hour. At today's volume
+ * almost every Verse is the first in its hour, so the 1-hour write (2x input) cost more than it saved; the 5-minute
+ * write is 1.25x, and a Try again or a second Verse within 5 minutes still reads it.
  */
 export function withCatalogue(stepInstructions) {
-  return [{ text: serializeCatalogueForPrompt(), cache: "1h" }, { text: stepInstructions }];
+  return [{ text: serializeCatalogueForPrompt(), cache: "5m" }, { text: stepInstructions }];
 }
 
 // The explanations are shown to the person, so they are held to plain words. A sentence carrying an internal

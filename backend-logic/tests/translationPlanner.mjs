@@ -397,7 +397,7 @@ test("2.2.19g: every call is given the same cached catalogue first, then its own
   for (const call of provider.calls) {
     assert.ok(Array.isArray(call.systemParts), "instructions are parts");
     assert.equal(call.systemParts[0].text, catalogue, "the catalogue is byte-identical in every call");
-    assert.equal(call.systemParts[0].cache, "1h");
+    assert.equal(call.systemParts[0].cache, "5m"); // release 2.2.19j: the 5-minute cache
     assert.equal(call.systemParts[1].cache, undefined, "only the frozen prefix is cached");
   }
   assert.ok(catalogue.includes("reader.layout.reading_room.v1") && catalogue.includes("chat_community.channel_hub"));
