@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { normalizeMime, mediaEntry, surfaceAllows } from "../../shared/mediaClasses.js";
 import { inspectUploadBytes, prepareUploadBytes } from "../../shared/uploadBytes.js";
 import { LEGACY_UPLOAD_MAX_BYTES } from "../../shared/uploadByteLimits.js";
-import { IMAGE_MAX_SIDE, IMAGE_MAX_PIXELS, IMAGE_MAX_FRAMES } from "../../shared/imageLimits.js";
+import { IMAGE_MAX_SIDE, IMAGE_MAX_PIXELS, IMAGE_MAX_FRAMES, losslessStillFits } from "../../shared/imageLimits.js";
 import { isMimeAllowedForType } from "../resources/resourceTypeRegistry.js";
 
 export const CREATION_IMAGE_SLOTS = Object.freeze([
@@ -91,6 +91,11 @@ export function judgeImageFacts(facts, { expectedFormat }) {
   }
   if (frames > IMAGE_MAX_FRAMES) return { reason: IMAGE_PROBLEM.FRAMES, width, height: frameHeight, frames };
   if (width * stackedHeight > IMAGE_MAX_PIXELS) {
+    return { reason: IMAGE_PROBLEM.PIXELS, width, height: frameHeight, frames };
+  }
+  // Release 2.2.19j (owner brief J2): a still WebP the decoder would re-encode lossless, and could not in time, is
+  // refused here at once with the same sentence (the decoder's own estimate, imageLimits.js).
+  if (facts.webpLossless === true && frames === 1 && !losslessStillFits(width, frameHeight, facts.bytes)) {
     return { reason: IMAGE_PROBLEM.PIXELS, width, height: frameHeight, frames };
   }
   if (Number.isFinite(facts.channels) && facts.channels > 4) return { reason: IMAGE_PROBLEM.COLOUR };

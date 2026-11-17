@@ -7,7 +7,8 @@
 // mark (the GIPHY/Tenor picker), stays GIF as before.
 import sharp from 'sharp';
 import {uploadByteLimitForProfile} from './uploadByteLimits.js';
-import {IMAGE_MAX_SIDE,IMAGE_MAX_PIXELS,IMAGE_MAX_FRAMES} from './imageLimits.js';
+import {IMAGE_MAX_SIDE,IMAGE_MAX_PIXELS,IMAGE_MAX_FRAMES,losslessStillFits} from './imageLimits.js';
+import {webpEncoding} from './mediaClasses.js';
 sharp.cache(false);sharp.concurrency(1);
 const PIXELS=IMAGE_MAX_PIXELS;let size=0;const chunks=[];
 try{
@@ -17,13 +18,19 @@ try{
  const image=sharp(bytes,{animated:true,failOn:'warning',limitInputPixels:PIXELS,limitInputChannels:4});
  const meta=await image.metadata(),pages=meta.pages||1;
  if(meta.format!==format||!meta.width||!meta.height||meta.width>IMAGE_MAX_SIDE||(meta.pageHeight||meta.height)>IMAGE_MAX_SIDE||pages>IMAGE_MAX_FRAMES||meta.width*meta.height>PIXELS)throw Error('image_work_limit');
+ // Release 2.2.19j (owner brief J2): a still WebP keeps its kind of compression. A lossy one is re-encoded lossy at
+ // high quality, as a JPEG still is (a lossless copy of a lossy photo keeps nothing more, and was too slow to finish);
+ // a lossless one (or one whose compression can't be read) stays lossless, and one estimated not to finish in time
+ // is refused at once (imageLimits.js).
+ const webpStill=format==='webp'&&pages===1,webpLossy=webpStill&&webpEncoding(bytes)==='lossy';
+ if(webpStill&&!webpLossy&&!losslessStillFits(meta.width,meta.height,bytes.length))throw Error('image_work_limit');
  // APNG must not silently become a still image in libvips builds without APNG.
  if(format==='png'&&bytes.includes(Buffer.from('acTL')))throw Error('animated_png_unsupported_use_gif_or_webp');
  const toWebp=format==='gif'&&ANIMATED_WEBP&&pages>1,started=Date.now();
  let pipeline=image.autoOrient().withIccProfile('srgb').timeout({seconds:toWebp?7:8});
  if(format==='jpeg')pipeline=pipeline.jpeg({quality:92,mozjpeg:false});
  if(format==='png')pipeline=pipeline.png({compressionLevel:6});
- if(format==='webp')pipeline=pipeline.webp({lossless:true,effort:3});
+ if(format==='webp')pipeline=webpLossy?pipeline.webp({quality:92,alphaQuality:100,effort:2}):pipeline.webp({lossless:true,effort:3});
  if(format==='gif')pipeline=toWebp?pipeline.webp({lossless:true,effort:0}):pipeline.gif({effort:3,reuse:true});
  let output=null;
  try{output=await pipeline.toBuffer();}catch(error){if(!toWebp)throw error;}

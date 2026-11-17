@@ -174,6 +174,27 @@ export function webpIsAnimated(bytes) {
     && bytes.toString("ascii", 12, 16) === "VP8X" && (bytes[20] & 0x02) === 0x02;
 }
 
+/**
+ * Release 2.2.19j (owner brief J2): how a WebP's picture is compressed. "lossy" (a VP8 frame, with or without an
+ * alpha channel), "lossless" (a VP8L frame), "animated" (ANIM/ANMF frames), or null when the bytes are not a WebP
+ * this can read. Bounded: at most 64 chunks are walked, and every size is checked against the buffer.
+ */
+export function webpEncoding(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 20 || bytes.toString("ascii", 0, 4) !== "RIFF" || bytes.toString("ascii", 8, 12) !== "WEBP") return null;
+  let offset = 12;
+  for (let i = 0; i < 64 && offset + 8 <= bytes.length; i++) {
+    const fourcc = bytes.toString("ascii", offset, offset + 4);
+    const size = bytes.readUInt32LE(offset + 4);
+    if (fourcc === "VP8 ") return "lossy";
+    if (fourcc === "VP8L") return "lossless";
+    if (fourcc === "ANIM" || fourcc === "ANMF") return "animated";
+    const next = offset + 8 + size + (size % 2);
+    if (next <= offset || next > bytes.length) return null;
+    offset = next;
+  }
+  return null;
+}
+
 /** The admission class of prepared bytes: `animated_image` for multi-frame GIF/WebP. */
 export function admissionClassFor({ mime, buffer }) {
   const entry = mediaEntry(mime);

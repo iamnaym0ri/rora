@@ -22,3 +22,21 @@ export const IMAGE_MAX_PIXELS = 48 * 1024 * 1024;
 // worker's frame limit (RORA_ANIMATED_FRAME_LIMIT=256 on the media worker), so every accepted frame is screened
 // automatically.
 export const IMAGE_MAX_FRAMES = 256;
+// Release 2.2.19j (owner brief J2, measured in the production API container at up to 8192 x 6144): a still WebP that
+// is not lossy is re-encoded lossless (effort 3, as before). That costs from about 0.12 s per million pixels for a
+// nearly blank picture (a screenshot) to 0.2 s for a detailed graphic (0.13 bytes per pixel and up), plus about 0.2 s
+// per MB of upload for photo-like detail. One whose estimate passes 6.5 s (the decoder has 8) is refused at once,
+// "too large to process", instead of failing after 8 to 12 s. A lossy still WebP is re-encoded lossy, as a JPEG
+// still is, and is bounded only by IMAGE_MAX_PIXELS.
+export const LOSSLESS_STILL_SECONDS_LIMIT = 6.5;
+
+/** The estimated seconds to re-encode a lossless still WebP of this size, from its pixels and its upload bytes. */
+export function losslessStillSeconds(width, height, bytes) {
+  const pixels = Math.max(1, Number(width) * Number(height) || 0);
+  const perMegapixel = 0.12 + 0.6 * Math.min((Number(bytes) || 0) / pixels, 0.13);
+  return (pixels / 1e6) * perMegapixel + 0.2 * ((Number(bytes) || 0) / 1e6);
+}
+
+export function losslessStillFits(width, height, bytes) {
+  return losslessStillSeconds(width, height, bytes) <= LOSSLESS_STILL_SECONDS_LIMIT;
+}

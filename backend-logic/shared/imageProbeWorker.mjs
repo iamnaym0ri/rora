@@ -10,6 +10,7 @@
 // limit, and the parent kills this process after a few seconds.
 import sharp from 'sharp';
 import {uploadByteLimitForProfile} from './uploadByteLimits.js';
+import {webpEncoding} from './mediaClasses.js';
 sharp.cache(false);sharp.concurrency(1);
 let size=0;const chunks=[];
 try{
@@ -27,5 +28,9 @@ try{
   pages:Number(meta.pages)||1,
   channels:Number(meta.channels)||null,
   animatedPng:meta.format==='png'&&bytes.includes(Buffer.from('acTL')),
+  // Release 2.2.19j (owner brief J2): a still WebP that is not lossy is re-encoded lossless, which the decoder refuses
+  // when its time estimate (imageLimits.js, from the pixels and these bytes) does not fit.
+  webpLossless:meta.format==='webp'&&(Number(meta.pages)||1)===1&&webpEncoding(bytes)!=='lossy',
+  bytes:bytes.length,
  }));
 }catch{process.stdout.write(JSON.stringify({ok:false}));}
