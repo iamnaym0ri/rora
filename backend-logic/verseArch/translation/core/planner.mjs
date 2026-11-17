@@ -69,11 +69,13 @@ export const SUFFICIENCY = Object.freeze({
 // revision's (its model_policy_key per route); how hard it thinks is decided here, from the eval recorded in the
 // 2.2.19g release report. The first call now also writes the understanding every later call is given, so it is
 // where accuracy is won.
+// Release 2.2.19i (owner brief I1, "Lets move the writing step to opus"): framing, the writing step, runs at high on
+// Claude Opus 5.5 (routing revision 4, migration 59), as in the 2.2.19h B2 eval's best-writing setup.
 export const PLANNER_EFFORT = Object.freeze({
   [CALL_ROLE.RECIPE]: "high",
   [CALL_ROLE.STRUCTURE]: "high",
   [CALL_ROLE.OVERRIDES]: "medium",
-  [CALL_ROLE.FRAMING]: "medium",
+  [CALL_ROLE.FRAMING]: "high",
 });
 // Thinking counts toward max_tokens on the current Claude models, so the closed-menu calls get room to think
 // before their small JSON answer. All stay non-streaming-safe (at or under 16k).
