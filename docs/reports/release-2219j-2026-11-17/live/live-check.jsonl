@@ -1,0 +1,8 @@
+{"start":"2026-11-17T10:13:51Z","memoryCurrent":"306200576"}
+{"worker":"deployed","file":"lossless-poster-8192x6144.webp","profile":"legacy","inBytes":6682000,"ok":false,"medianMs":95,"maxMs":95,"peakMiB":86,"outBytes":0,"outFormat":null,"mode":"same","codes":"1"}
+{"worker":"deployed","file":"lossless-screen-8192x6144.webp","profile":"legacy","inBytes":130952,"ok":true,"medianMs":1623,"maxMs":1623,"peakMiB":1365,"outBytes":131458,"outFormat":"webp","mode":"same","codes":"0"}
+{"worker":"deployed","file":"lossy-photo-8192x6144-q75.webp","profile":"legacy","inBytes":7070944,"ok":true,"medianMs":3392,"maxMs":3392,"peakMiB":480,"outBytes":11232672,"outFormat":"webp","mode":"same","codes":"0"}
+{"check":"creation","file":"lossless-poster-8192x6144.webp","ms":94,"webpLossless":true,"bytes":6682000,"judged":"pixels","sentence":"The Verse banner is too large to process at 8,192 × 6,144 pixels. Try a smaller image."}
+{"check":"creation","file":"lossy-photo-8192x6144-q75.webp","ms":95,"webpLossless":false,"bytes":7070944,"judged":null,"sentence":null}
+{"check":"creation","file":"lossless-screen-8192x6144.webp","ms":81,"webpLossless":true,"bytes":130952,"judged":null,"sentence":null}
+{"removed":true}
