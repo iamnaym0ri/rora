@@ -19,6 +19,7 @@ import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailabilit
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticPhoneBoardCover from "./AestheticPhoneBoardCover.jsx";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 import {
   formatCount,
   getBoardItemMedia,
@@ -464,7 +465,7 @@ function BoardSheet({
       <AestheticBottomSheet open onClose={onClose} ariaLabel="Delete board" dataRole="phone-board-delete-sheet" bodyClassName="av-phone-sheet__card">
         <h3>Delete board?</h3>
         <p>This removes the board and its saved-item links. Posts are not deleted.</p>
-        {error ? <span className="av-phone-sheet__error">{error}</span> : null}
+        <ErrorToast message={error} id="aesthetic-board-delete-error" />
         <button type="button" className="is-danger" disabled={saving} onClick={onConfirmDelete}><Trash2 size={17} /> Delete</button>
         <button type="button" onClick={onClose}>Cancel</button>
       </AestheticBottomSheet>
@@ -516,7 +517,7 @@ function BoardSheet({
             <span>Cover image</span>
             <NativeFileInput type="file" accept="image/*" onChange={(event) => setDraft((prev) => ({ ...prev, coverImage: event.target.files?.[0] || null }))} />
           </label>
-          {error ? <span className="av-phone-sheet__error">{error}</span> : null}
+          <ErrorToast message={error} id="aesthetic-board-save-error" />
           <button type="button" className="av-phone-sheet__primary" disabled={saving} onClick={onSubmit}>
             <Grid3X3 size={17} />
             {saving ? "Saving" : "Save board"}

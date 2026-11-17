@@ -21,7 +21,7 @@ async page => {
  await page.getByRole('button',{name:'Check saved resource'}).click();await page.getByRole('button',{name:'Open saved upload'}).click();
  await page.getByText(/Remove it here/).first().waitFor();await page.locator('.cp-task-heading').getByRole('button',{name:'Back',exact:true}).click();
  await page.getByRole('button',{name:'Continue saved resource draft'}).click();
- await page.getByText('Choose the file again before saving this draft.').waitFor();
+ await page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').filter({hasText:'Choose the file again before saving this draft.'}).first().waitFor(); // 2.2.19h: Command Panel resource errors are 5-second toasts
  if(await page.getByText(/Remove it here/).count())throw Error('old receipt');
  if(await page.getByRole('textbox',{name:'Title',exact:true}).inputValue()!=='Saved fixture upload')throw Error('draft lost');await shot('stored-draft-scoped');
  await open('family=cp05&variant=admission-states');await page.getByText("Its check hasn't started",{exact:true}).waitFor();await shot('admission-states');

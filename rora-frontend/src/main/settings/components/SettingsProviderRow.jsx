@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import SettingsRow from "./SettingsRow.jsx";
+import ErrorToast from "../../../platform/ErrorToast.jsx";
 
 /**
  * One connected-account row: Google or Discord.
@@ -96,7 +97,7 @@ export default function SettingsProviderRow({
           )}
         </div>
 
-        {statusError ? <p className="main-settings-disconnect-error" role="alert">{statusError}{known ? " Showing the last saved status." : ""}</p> : null}
+        <ErrorToast message={statusError ? `${statusError}${known ? " Showing the last saved status." : ""}` : ""} id="settings-connected-accounts-status-error" />
         {connected && (email || accountId || connectedAt) ? (
           <p className="main-settings-connected-meta">
             {email ? <span>{email}</span> : accountId ? <span>{label} account {accountId}</span> : null}

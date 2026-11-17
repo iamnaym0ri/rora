@@ -3,6 +3,7 @@ import CommentTime, { EditedMark } from '../../components/discussion/CommentTime
 import OverviewVerseBackground from '../components/OverviewVerseBackground.jsx';
 import { buildOverviewVerseEntryPath, overviewEntryState, restoredOverviewSelection } from '../utils/overviewEntry.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import ErrorToast from '../../platform/ErrorToast.jsx';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -2747,7 +2748,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
   }, [cockpit, payloadFor, slotDraft, slotEditOptions, syncPoll]);
 
   // Release 2.2.18 (owner item 10): "Set as default" is now an inset switch on the same row. On: this Verse is the
-  // default; off: no default at all. It moves at once and returns, with the reason in place, if the server refuses
+  // default; off: no default at all. It moves at once and returns, with the reason as a toast (2.2.19h), if the server refuses
   // (utils/defaultVerse.js). The DELETE that clears the default is the server's half of the item.
   const [defaultSwitch, setDefaultSwitch] = useState({ key: "", wanted: null, pending: false, error: "" });
   const defaultSwitchRef = useRef(null);
@@ -3736,7 +3737,6 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           onOpenAttention={openAttention}
           onBack={inOverflowDetail ? () => setOverflowSelectedId(null) : null}
         />
-        {membershipError ? <p role="alert">{membershipError}</p> : null}
       </div>
     );
   };
@@ -3833,7 +3833,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
             <button type="button" onClick={() => setDeactivatePrompt(false)}>Cancel</button>
             <button type="button" className="danger" disabled={deactivating} onClick={deactivateSubaccount}>Deactivate</button>
           </div>
-          {deactivateError ? <p role="alert">{deactivateError}</p> : null}
+          <ErrorToast message={deactivateError} id="overview-deactivate-error" />
         </div>
       </div>
     ) : null
@@ -3973,7 +3973,6 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           <span className="main-overview-default-switch-copy">
             {/* The row is the button; its name carries the switch's state. */}
             <span>Default Verse<span className="main-overview-default-switch-state">{shownDefault ? ", on" : ", off"}</span></span>
-            {defaultSwitchError ? <small role="alert">{defaultSwitchError}</small> : null}
           </span>
           <span className={`main-overview-default-switch${shownDefault ? " is-on" : ""}`} aria-hidden="true">
             <span className="main-overview-default-switch-thumb" />
@@ -4129,7 +4128,6 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
                 onControl={runMembershipControl}
                 onOpenAttention={openAttention}
               />
-              {membershipError ? <p role="alert">{membershipError}</p> : null}
             </div>
           ) : null}
         </MobileBottomSheet>
@@ -4144,6 +4142,8 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
         />
 
         {renderDeactivatePrompt()}
+        <ErrorToast message={membershipError} id="overview-membership-error" />
+        <ErrorToast message={defaultSwitchError} id="overview-default-switch-error" />
         <ShareSheetModal
           open={!!inviteShareTarget}
           target={inviteShareTarget}
@@ -4400,6 +4400,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
       {renderEditOverlay()}
 
       {renderDeactivatePrompt()}
+      <ErrorToast message={membershipError} id="overview-membership-error" />
 
       <ShareSheetModal
         open={!!inviteShareTarget}

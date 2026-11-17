@@ -7,6 +7,7 @@ import { XI, DotI, CheckI, CommentI, HeartI, BellI, TrashI } from "../../assets/
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import ActivityAvatar from './ActivityAvatar.jsx';
+import ErrorToast from '../../platform/ErrorToast.jsx';
 import { activityActors as getActors, activityDestination, actorId, actorName, normalizeActivity } from './activityModel.js';
 
 function timeAgo(ts) {
@@ -469,7 +470,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
         </div>
       </div>
 
-      {navigationError ? <div className="activity-empty activity-error" role="status">{navigationError}</div> : null}
+      <ErrorToast message={navigationError} id="aesthetic-activity-navigation-error" />
       <div className="activity-list">
         {loadError ? (
           <div className="activity-empty activity-error" role="alert">

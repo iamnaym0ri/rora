@@ -4,6 +4,7 @@ import { Heart, History, MessageCircle, RefreshCw, Search, Sparkles, Trash2, Use
 import axios from "../../axios.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -847,7 +848,7 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
                       ) : null}
                     </div>
                   )}
-                  {submitError ? <p className="av-phone-search-results__error" role="alert">{submitError}</p> : null}
+                  <ErrorToast message={submitError} id="aesthetic-explore-search-error" />
                 </>
               ) : (
                 <div className="av-phone-user-results" data-role="user-results">

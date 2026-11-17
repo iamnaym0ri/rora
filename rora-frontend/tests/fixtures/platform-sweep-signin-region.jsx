@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import AuthProvider from '../../src/Auth.jsx';
 import { useAuth } from '../../src/useAuth.js';
 import Login from '../../src/pages/Login.jsx';
+import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
 import axios from '../../src/axios.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import '../../src/App.css';
@@ -59,4 +60,5 @@ function Content() {
   return <Routes><Route path="/app/*" element={<h1>Fixture signed in {auth.user?.id || 'none'}</h1>} />
     <Route path="*" element={<Login />} /></Routes>;
 }
-createRoot(document.getElementById('root')).render(<BrowserRouter><AuthProvider><Content /></AuthProvider></BrowserRouter>);
+// 2.2.19h: Login's form errors are 5-second toasts; mount the app's toast host so they render here.
+createRoot(document.getElementById('root')).render(<BrowserRouter><AuthProvider><Content /></AuthProvider><AppNoticeHost /></BrowserRouter>);

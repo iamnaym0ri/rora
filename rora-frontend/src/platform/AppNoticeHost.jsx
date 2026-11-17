@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import toast, { resolveValue, useToaster } from "react-hot-toast";
+import { ERROR_TOAST_MS } from "./ErrorToast.jsx";
 import { AlertCircle, Check, Info } from "lucide-react";
 import "./appNotices.css";
 import { RORA_CONFIRMATION } from "./confirmRora.js";
@@ -203,7 +204,8 @@ function UnderHeader({ item, area }) {
 }
 
 export default function AppNoticeHost() {
-  const { toasts } = useToaster({ duration: 4000 });
+  // 2.2.19h (owner, 17 Nov): every error closes after 5 seconds, including the older toast.error() calls.
+  const { toasts } = useToaster({ duration: 4000, error: { duration: ERROR_TOAST_MS } });
   const placements = useRef(new Map());
   const area = useRef(null);
   if (!area.current && typeof document !== "undefined") area.current = safeArea();

@@ -32,6 +32,7 @@ import {
   generateIdempotencyKey,
 } from "../../verses/configCore/ownerConfigMutationAdapter.js";
 import "../../verse.css";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 import { DESTRUCTIVE_ACTION, confirmDestructive } from "../../commands/commandConfirmation.js";
 import { REPORT_REASONS as MAIN_REPORT_REASONS } from "../../main/moderation/reportCatalog.js";
 
@@ -151,7 +152,7 @@ function InviteSheet({ ctx, close }) {
           </div>
         </>
       )}
-      {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
+      <ErrorToast message={error} id="action-sheet-invite-error" />
     </div>
   );
 }
@@ -246,7 +247,7 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
           {busy ? "Creating…" : "Create room"}
         </button>
       </div>
-      {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
+      <ErrorToast message={error} id="action-sheet-create-room-error" />
     </div>
   );
 }
@@ -363,7 +364,7 @@ function EditChatroomSheet({ payload, ctx, close, refresh }) {
           <Save size={20} aria-hidden="true" />
         </button>
       </div>
-      {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
+      <ErrorToast message={error} id="action-sheet-edit-room-error" />
     </div>
   );
 }
@@ -563,7 +564,7 @@ function CreateChannelSheet({ payload, ctx, close, refresh }) {
           {busy ? "Creating…" : "Create channel"}
         </button>
       </div>
-      {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
+      <ErrorToast message={error} id="action-sheet-create-channel-error" />
     </div>
   );
 }
@@ -727,7 +728,7 @@ function EditChannelSheet({ payload, ctx, close, refresh }) {
           <Save size={20} aria-hidden="true" />
         </button>
       </div>
-      {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
+      <ErrorToast message={error} id="action-sheet-edit-channel-error" />
     </div>
   );
 }
@@ -812,7 +813,7 @@ function AcceptSuggestedSheet({ payload, ctx, close, refresh }) {
           {busy ? "Creating…" : "Create channel"}
         </button>
       </div>
-      {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
+      <ErrorToast message={error} id="action-sheet-accept-suggestion-error" />
     </div>
   );
 }
@@ -1222,7 +1223,7 @@ function DesignCustomizeSheet({ ctx, close, payload }) {
             "Member card style",
           )}
       </section>}
-      {error && <div className="v-sheet-row" data-role="sheet-error">{error}</div>}
+      <ErrorToast message={error} id="action-sheet-design-error" />
       {done && <div className="v-sheet-row" data-role="sheet-success">Design updated.</div>}
       <div className="v-sheet-foot">
         <button

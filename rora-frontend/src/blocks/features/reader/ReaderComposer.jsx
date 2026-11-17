@@ -4,6 +4,7 @@ import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 
 import { useId, useMemo } from "react";
 import { Check, FileText, Loader2, Trash2, Upload, X } from "lucide-react";
+import ErrorToast from "../../../platform/ErrorToast.jsx";
 
 const WORK_FILE_MAX_BYTES = 12 * 1024 * 1024;
 const WORK_FILE_ACCEPT = [
@@ -58,7 +59,7 @@ export default function ReaderComposer({
 
   const chosenFile = draft.workFile || draft.workFileStage?.source || null;
   const field = (name) => `${uid}-${name}`;
-  const messageIds = [offline ? field("offline") : null, error ? field("error") : null].filter(Boolean).join(" ");
+  const messageIds = [offline ? field("offline") : null].filter(Boolean).join(" ");
   const patch = (key, value) => onChange?.({ ...draft, [key]: value });
   const toggleResource = (id) => {
     const key = String(id);
@@ -249,7 +250,7 @@ export default function ReaderComposer({
           You are offline. Your draft is preserved here and can be saved once you reconnect.
         </p>
       ) : null}
-      {error ? <p className="rd-cmsg" id={field("error")} role="alert">{error}</p> : null}
+      <ErrorToast message={error} id="reader-composer-error" />
 
       <div className="rd-cactions">
         <button type="button" className="rd-btn" onClick={onCancel} disabled={busy}>

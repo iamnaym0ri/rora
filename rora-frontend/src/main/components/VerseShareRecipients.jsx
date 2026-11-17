@@ -7,6 +7,7 @@ import useServiceReadRecovery from '../../platform/useServiceReadRecovery.js';
 import { acknowledgedShare, mergeRecipients, normalizeRecipientQuery, refusedShare, shareDeliveryState } from '../feed/shareDelivery.js';
 import ShareRecipientPicker from './ShareRecipientPicker.jsx';
 import MultiShareRecipients from './MultiShareRecipients.jsx';
+import ErrorToast from '../../platform/ErrorToast.jsx';
 
 const recipientsEndpoint = '/rora/main/feed/share/recipients';
 
@@ -143,7 +144,7 @@ function Recipients({ account, contentId, active, onSent }) {
   return <>
     <ShareRecipientPicker {...{ friends, query, loading, error }} onQueryChange={setQuery} hasMore={Boolean(cursor)} onMore={() => load(cursor)} onRetry={() => load()} onSend={send}
       pendingId={busy ? Number(pending?.snapshot?.fields?.friendId) : null} disabled={!active || !account || busy || Boolean(pending)} />
-    {deliveryError ? <p className="main-share-recipient-error" role="alert">{deliveryError}</p> : null}
+    <ErrorToast message={deliveryError} id="verse-share-delivery-error" />
     {pending ? <div className="main-share-delivery" role="status" aria-live="polite">
       <span>{busy ? 'Sending share…' : state.label}</span>
       {!busy && state.retry ? <button type="button" disabled={checking} onClick={retry}>Tap to retry sending</button> : null}

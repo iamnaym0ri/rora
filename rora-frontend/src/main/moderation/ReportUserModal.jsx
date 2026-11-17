@@ -6,7 +6,8 @@ import InfoLink from '../../pages/legal/InfoLink.jsx';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import useDismissLayer from '../../platform/useDismissLayer.js';
 import { exitMs } from '../../platform/motionPreference.js';
-import { confirmRora, failRora } from '../../platform/confirmRora.js';
+import { confirmRora } from '../../platform/confirmRora.js';
+import ErrorToast from '../../platform/ErrorToast.jsx';
 import useModalFocus from '../mobile/useModalFocus.js';
 import useBodyScrollLock from '../mobile/useBodyScrollLock.js';
 import { submitContentReport, reportFailureMessage } from './reportSubmission.js';
@@ -61,7 +62,7 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
     } catch (err) {
       if (owns()) {
         const message = reportFailureMessage(err);
-        setError(message); failRora(message);
+        setError(message);
       }
     } finally {
       sending.current = false;
@@ -96,7 +97,7 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
             {missingDetails ? <small id="rora-report-required">Add at least 4 characters to report Other.</small> : null}
           </label>
           <p className="rora-mod-note"><span>For an intimate image shared without consent, <InfoLink to="/contact#intimate-image-removal" onClick={onClose}>request removal here</InfoLink>. <InfoLink to="/contact#privacy-requests" onClick={onClose}>Privacy and account eligibility requests</InfoLink> are also available without an account. Do not send copies of illegal imagery.</span></p>
-          {error ? <p className="rora-mod-error" role="alert">{error}</p> : null}
+          <ErrorToast message={error} id="report-submit-error" />
         </div>
         <footer className="rora-mod-foot"><button type="button" className="rora-mod-btn is-primary is-danger" disabled={!canSubmit}
           aria-describedby={missingDetails ? 'rora-report-required' : undefined} onClick={submit}>{busy ? 'Sending…' : 'Report'}</button></footer>

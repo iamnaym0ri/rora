@@ -13,6 +13,7 @@ import { useUserModeration } from '../../main/moderation/userModerationContext.j
 import { commentReportSubject } from '../../main/moderation/reportSubmission.js';
 import { visibleVerseEngagement } from '../../main/engagement/visibleVerseEngagement.js';
 import { MobileBottomSheet } from '../../main/mobile/MobileOverlayPrimitives.jsx';
+import ErrorToast from '../../platform/ErrorToast.jsx';
 
 // `sheet` ({ open, onClose, returnFocus, verseTitle }) shows the discussion in
 // Main's half-height discussion sheet, which pulls up to full height, with the
@@ -88,7 +89,7 @@ function WorkDiscussion({ resource, accountId, renderComment, notice, iconButton
     <span className="rora-sr-only" role="status">{model.announcement}</span>
     {error ? <div className={`rora-native-read-error${!threads.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>
       {!readRetryBlocked ? <button type="button" aria-label="Try again" disabled={loading || busy} onClick={() => load(failedPage.current)}>{iconButtons ? <RotateCcw size={18} aria-hidden="true" /> : "Try again"}</button> : null}</div> : null}
-    {model.mutationError ? <p role="alert">{model.mutationError}</p> : null}
+    <ErrorToast message={model.mutationError} id="work-discussion-mutation-error" />
     {Object.keys(localMutations || {}).length ? <div className="rora-native-delivery" role="status"><p>{Object.values(localMutations).every(intent => intent.notWritten) ? "The previous edits were not saved. Their original text is kept; edit it to try again." : "A previous change is still unconfirmed. Its original details are kept."}</p><button type="button" disabled={busy || loading || readRetryBlocked} onClick={async () => {
       for (const [id, intent] of Object.entries(localMutations)) if (intent.operationScope) await model.retryMutation(id);
       await load();

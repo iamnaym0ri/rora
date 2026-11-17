@@ -6,6 +6,7 @@ import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailabilit
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 import { connectionAction, connectionRows, filterConnections } from "./aestheticConnections.js";
 
 // Release 2.2.18 (owner item 19): a member's followers and following, one person per row, each row opening their
@@ -223,7 +224,7 @@ export default function AestheticPhoneConnections({ subAccId, initialTab = "foll
                         {action.label}
                       </button>
                     ) : null}
-                    {rowError[row.id] ? <em className="av-phone-connections__error" role="alert">{rowError[row.id]}</em> : null}
+                    <ErrorToast message={rowError[row.id]} id="aesthetic-connections-error" />
                   </li>
                 );
               })}

@@ -58,7 +58,8 @@ try {
         if (scenario === 'focus') {
           await page.evaluate(() => { window.pexelsFixture.fail = true; });
           await board.click();
-          await expect(page.locator('[data-role=save-sheet]')).toContainText('Curated item not available');
+          // Release 2.2.19h: the save failure is a 5-second error toast, not a static line in the save sheet.
+          await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').filter({ hasText: /Curated item not available/ }).first()).toBeVisible();
           expect((await page.evaluate(() => window.pexelsFixture.calls)).filter(c => c.method === 'post' && c.url === '/verses/boards/91/items')).toHaveLength(1);
           await page.evaluate(() => { window.pexelsFixture.fail = false; });
           await page.locator('[data-role=save-sheet]').getByRole('button', { name: 'Retry', exact: true }).click();
@@ -74,7 +75,9 @@ try {
         if (scenario === 'focus') {
           await page.evaluate(() => { window.pexelsFixture.fail = true; });
           await page.getByRole('button', { name: 'Report', exact: true }).click();
-          await expect(page.getByRole('dialog', { name: 'Report', exact: true })).toContainText('no longer available to report');
+          // Release 2.2.19h: the refusal is a 5-second error toast; the dialog stays open with the reason kept.
+          await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').filter({ hasText: /no longer available to report/ }).first()).toBeVisible();
+          await expect(page.getByRole('dialog', { name: 'Report', exact: true })).toBeVisible();
           await expect(page.getByRole('radio', { name: 'Spam', exact: true })).toBeChecked();
           await page.evaluate(() => { window.pexelsFixture.fail = false; });
         }

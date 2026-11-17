@@ -5,6 +5,7 @@ import { useVerse, useVerseRuntime, useVerseBehavior } from "../../verseContext.
 import LoadingState from "../../components/LoadingState.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import "../../verse.css";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 
 function nonEmptyString(value) {
   if (typeof value !== "string") return "";
@@ -593,12 +594,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         </div>
       ) : null}
 
-      {searchError ? (
-        <div className="aest-disc__notice is-error" role="alert">
-          <span>{searchError}</span>
-          <button type="button" onClick={() => setSearchError("")}>Dismiss</button>
-        </div>
-      ) : null}
+      <ErrorToast message={searchError} id="aesthetic-discovery-search-error" />
 
       {saveSearchHistory ? (
       <div className="aest-disc__sectionHead">

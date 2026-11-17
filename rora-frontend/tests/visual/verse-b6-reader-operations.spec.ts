@@ -55,7 +55,8 @@ for(const layout of ['ink_archive','reading_room','broadsheet']) test(`${layout}
   await page.getByLabel('Title',{exact:true}).fill('Kept local correction');
   await page.getByRole('button',{name:'Save changes',exact:true}).click();
   await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Kept local correction');
-  await expect(page.getByRole('alert')).toContainText('changed');
+  // 2.2.19h: the Reader composer's error is a 5-second Rora toast.
+  await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: 'changed', visible: true }).first()).toBeVisible();
 });
 
 for(const layout of ['ink_archive','reading_room','broadsheet']) test(`${layout}: owner lifecycle uses versioned canonical operations`,async({page})=>{

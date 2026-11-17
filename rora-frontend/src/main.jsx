@@ -93,7 +93,7 @@ createRoot(document.getElementById('root')).render(
           <VersePostingIsland />
           {/* Toasts are the website's; the app shows the same messages in place
               (AppNoticeHost; owner, 8B). */}
-          {isNativeTrial() ? <AppNoticeHost /> : <Toaster toastOptions={{ duration: 4000 }} />}
+          {isNativeTrial() ? <AppNoticeHost /> : <Toaster toastOptions={{ duration: 4000, error: { duration: 5000 } }} />}
           <CallProvider><IncomingCallIsland /><InfoRouteHost>
           <Routes>
             <Route path='/' element={<Login />} />

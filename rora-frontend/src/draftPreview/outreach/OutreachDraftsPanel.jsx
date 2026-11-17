@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { Check, Copy, ExternalLink, X } from "lucide-react";
 
 import useBodyScrollLock from "../../main/mobile/useBodyScrollLock.js";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 import {
   absolutePreviewUrl, discardOutreachDraft, formatDraftDate, listOutreachDrafts,
 } from "./outreachApi.js";
@@ -66,7 +67,7 @@ function DraftRow({ draft, onDiscarded }) {
           <span aria-hidden="true"> · </span>
           {live ? `Expires ${formatDraftDate(draft.expiresAt)}` : `Expired or ended`}
         </span>
-        {error ? <span className="od-error" role="alert">{error}</span> : null}
+        <ErrorToast message={error} id="outreach-draft-error" />
       </div>
       <span className={`od-status is-${draft.status}`}>{STATUS_LABEL[draft.status] || draft.status}</span>
       <div className="od-actions">

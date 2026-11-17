@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import ErrorToast from '../../platform/ErrorToast.jsx';
 
 // UI adapter only. Retry belongs to the resource controller and never mints
 // an operation. Report transport will be supplied by the B5 server contract.
@@ -20,6 +21,6 @@ export default function CommentDelivery({ pending, message, retry, retryLabel = 
       }}>Report bug</button>
       {cancel ? <button type="button" onClick={cancel}>Cancel</button> : null}
     </div>
-    {reportError ? <small role="alert">{reportError}</small> : null}
+    <ErrorToast message={reportError} id="comment-delivery-report-error" />
   </div>;
 }

@@ -51,7 +51,9 @@ async page => {
       if (outcome === 'account-reset') await page.evaluate(() => window.fixtureResetAccount());
       await page.evaluate(value => window.fixtureFinishReport(value === 'account-reset' ? 'success' : value), outcome);
       if (outcome === 'failure') {
-        await dialog().getByRole('alert').waitFor();
+        // Release 2.2.19h: the refusal is a 5-second error toast (AppNoticeHost); the dialog stays open with the reason.
+        await page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').first().waitFor();
+        check(await dialog().getByRole('alert').count() === 0, 'no static error line in the report dialog');
         check(!(await dialog().innerText()).includes('PRIVATE_SERVER_DEBUG'), 'refusal hides private errors');
         check(await dialog().getByRole('radio', { name: 'A child is being groomed or exploited', exact: true }).isChecked(), 'refusal keeps reason selected');
         check(await page.evaluate(() => window.fixtureCalls.length === 1 && window.fixtureResults.length === 0), 'refusal never silently retries or confirms');

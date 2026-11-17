@@ -8,6 +8,7 @@ import axios from '../../src/axios.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import { recoveryStore } from '../../src/platform/browserRecovery.js';
 import CommandPanelResourcesSection from '../../src/blocks/features/commandPanelResourcesSection.jsx';
+import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
 import SwitchboardComposerFrame from '../../src/blocks/features/channel-hub/switchboard/SwitchboardComposerFrame.jsx';
 import { createReliableSendController } from '../../src/blocks/features/channel-hub/runtime/send/reliableSendController.js';
 import { createReliableSendTransport } from '../../src/blocks/features/channel-hub/runtime/send/reliableSendTransport.js';
@@ -56,4 +57,6 @@ createRoot(document.getElementById('root')).render(<BrowserRouter><AuthContext.P
       {query.has('hub') ? <Hub /> : <CommandPanelResourcesSection initialAction="uploadPublicFile" />}
     </main>
   </VerseContext.Provider>
+  {/* 2.2.19h: the resource form's errors are 5-second toasts; mount the app's toast host so they render here. */}
+  <AppNoticeHost />
 </AuthContext.Provider></BrowserRouter>);

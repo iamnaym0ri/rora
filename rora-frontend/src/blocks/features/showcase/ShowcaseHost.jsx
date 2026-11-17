@@ -23,6 +23,7 @@ import ShowcaseDialog from "./presentation/ShowcaseDialog.jsx";
 import { showcaseLayoutIdFromProjection } from "./presentation/showcaseLayoutCatalog.js";
 import { resolveShowcaseLayoutRoot, showcaseLayoutOwnsSetup } from "./presentation/showcaseLayoutRegistry.js";
 import "../../../verse.css";
+import ErrorToast from "../../../platform/ErrorToast.jsx";
 import "../../../verse-showcase.css";
 import "../../../verse-showcase-promenade.css";
 import "../../../verse-showcase-cabinet.css";
@@ -595,7 +596,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     >
       <div className="sw-delete-confirm">
         <p>“{deleteTarget.title}” and its discussion will be permanently removed. This cannot be undone.</p>
-        {deleteError ? <div className="sw-delete-error" role="alert">{deleteError}</div> : null}
+        <ErrorToast message={deleteError} id="showcase-delete-error" />
         <div className="sw-delete-actions">
           <button type="button" className="sw-btn" onClick={cancelDeleteWork} disabled={deleteBusy}>Keep work</button>
           <button type="button" className="sw-btn danger" data-autofocus onClick={confirmDeleteWork} disabled={deleteBusy}>

@@ -1,9 +1,9 @@
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
+import ErrorToast, { showErrorToast } from '../../platform/ErrorToast.jsx';
 import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useModalFocus from "../mobile/useModalFocus.js";
-import toast from "react-hot-toast";
 import { COMPOSER_STEPS, CONTENT_TYPES, postTypeForBackend } from "./lib/composerContracts.js";
 import { cachedBakeImageFile as bakeImageFile } from "./lib/mediaBake.js";
 import useComposerState from "./hooks/useComposerState.js";
@@ -312,7 +312,7 @@ export default function MainComposerOverlay({
       const issue = parseMediaPolicyIssue(message, composer.state.mediaAssets);
       setMediaPolicyIssue(issue);
       if (error.stageRecovery) contentCreate.uploadFailed(error);
-      toast.error(message);
+      showErrorToast(message, "main-composer-error");
     } finally {
       setPublishBusy(false);
     }
@@ -322,7 +322,7 @@ export default function MainComposerOverlay({
     setMediaPolicyIssue({ message: "", flaggedAssetIds: [] });
     const errors = composer.appendMediaFiles(filesLike);
     if (Array.isArray(errors) && errors.length > 0) {
-      toast.error(errors[0]);
+      showErrorToast(errors[0], "main-composer-files-error");
     }
   }, [composer]);
 
@@ -428,7 +428,7 @@ export default function MainComposerOverlay({
 
         <div className="main-composer-body">
           {composer.recoveryNotice ? <p role="status">{composer.recoveryNotice}</p> : null}
-          {contentCreate.error && composer.state.stepIndex !== maxStepIndex ? <p role="alert" className="rora-recovery">{contentCreate.error}</p> : null}
+          <ErrorToast message={composer.state.stepIndex !== maxStepIndex ? contentCreate.error : ""} id="main-composer-error" />
           {composer.state.fileRefusal ? <div role="alert" className="rora-recovery">
             <p>{unusableFileMessage(composer.state.fileRefusal)}</p>
             <button type="button" disabled={publishBusy || contentCreate.uploading} onClick={() => {

@@ -108,8 +108,11 @@ test("the confirmation removes only after the server, and cannot be dismissed ha
   assert.ok(backdrop);
   assert.doesNotMatch(backdrop, /onMouseDown|onClick/);
   assert.match(confirmSource, /role: "alertdialog"/);
-  assert.match(confirmSource, /className="rora-mod-error" role="alert"/);
-  assert.doesNotMatch(confirmSource, /react-hot-toast/, "no toast: the failure stays in the dialog");
+  // Release 2.2.19h (owner): the failure is a 5-second error toast (ErrorToast), not a line in the dialog; the dialog
+  // stays open with its retry.
+  assert.doesNotMatch(confirmSource, /role="alert"/, "no static error banner in the dialog");
+  assert.match(confirmSource, /<ErrorToast message=\{error\} id="main-post-delete-error" \/>/);
+  assert.match(confirmSource, /error \? mainPostDeleteCopy\.retry/, "the dialog still offers the retry");
 });
 
 // Retired by owner #286: the composer completion sheet is removed; profile deletion remains covered.

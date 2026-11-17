@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 import axios from "../../axios.jsx";
-import toast from "react-hot-toast";
+import { showErrorToast } from "../../platform/ErrorToast.jsx";
 import { useVerse } from "../../verseContext.js";
 import { awaitingRelease, hasPendingUpload, pendingLabel, releasedSlots, slotProgressLabel, uploadNotice } from "./commandPanelDesignPending.js";
 import { notifyVerseHubChanged } from "../../api/verseHubInvalidation.js";
@@ -161,7 +161,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
   // not a banner that stays. Success and progress notes keep their place.
   useEffect(() => {
     if (notice?.tone !== "error") return;
-    toast.error(notice.message, { id: "verse-design-error", duration: 5_000 });
+    showErrorToast(notice.message, "verse-design-error");
     setNotice(null);
   }, [notice]);
   const [uncertainSlots, setUncertainSlots] = useState({});

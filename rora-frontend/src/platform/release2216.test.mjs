@@ -51,11 +51,17 @@ test('4: a closed banner removes its ?error= (and only what qualifies it); nothi
 test('4: Login, Register and profile setup give their error banners a close control', () => {
   const login = src('../pages/Login.jsx');
   assert.match(login, /<AuthAlert variant=\{oauthNotice\.variant\} onDismiss=\{dismissOauthNotice\}>/);
-  assert.match(login, /<AuthAlert variant="is-error" role="alert" onDismiss=/);
+  // Release 2.2.19h (owner: errors are 5-second toasts): only a ban or suspension notice stays a closable banner.
+  assert.match(login, /\{errors\.form && formRestriction \? \(\n\s*<AuthAlert variant="is-error" role="alert" onDismiss=/);
+  assert.match(login, /<ErrorToast message=\{formRestriction \? "" : errors\.form\} id="login-error" \/>/);
   assert.match(login, /const dismissOauthNotice = \(\) => \{\n\s*setOauthNotice\(null\);\n\s*clearPendingOAuthIntent\(\);/);
   const register = src('../pages/Register.jsx');
   assert.match(register, /<AuthAlert variant=\{oauthNotice\.variant\} onDismiss=\{dismissOauthNotice\}>/);
-  for (const key of ['stepOneErrors', 'stepTwoErrors', 'stepThreeErrors']) assert.match(register, new RegExp(`<AuthAlert as="p" variant="is-error" onDismiss=\\{\\(\\) => set${key[0].toUpperCase()}${key.slice(1)}`), key);
+  // Release 2.2.19h: the sign-up step errors are 5-second toasts now, not closable banners.
+  for (const [key, step] of [['stepOneErrors', 1], ['stepTwoErrors', 2], ['stepThreeErrors', 3]]) {
+    assert.match(register, new RegExp(`<ErrorToast message=\\{[^\\n]*${key}\\.form[^\\n]*\\} id="signup-step${step}-error" />`), key);
+    assert.doesNotMatch(register, new RegExp(`<AuthAlert as="p" variant="is-error" onDismiss=\\{\\(\\) => set${key[0].toUpperCase()}${key.slice(1)}`), key);
+  }
   assert.doesNotMatch(register, /<p className="auth-entry-alert is-error">/);
   const complete = src('../pages/RegisterComplete.jsx');
   assert.match(complete, /<AuthAlert as="p" variant="is-error" onDismiss=\{\(\) => setErrors/);

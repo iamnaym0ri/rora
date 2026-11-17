@@ -55,6 +55,7 @@ import {
   showcaseLayoutLabel,
 } from "../blocks/features/showcase/presentation/showcaseLayoutCatalog.js";
 import "../index.css";
+import ErrorToast from "../platform/ErrorToast.jsx";
 
 const INTERNAL_TEMPLATE_KEY = "aesthetic_club";
 
@@ -1195,7 +1196,6 @@ function LaunchReview({
   showcaseLayout,
   create,
   creating,
-  error,
 }) {
   const progress = livePreview?.progressBuild || {};
   const generated = progress.generated || {};
@@ -1278,7 +1278,6 @@ function LaunchReview({
       <ChangeLaterPanel activeRecipe={activeRecipe} />
       <CommandPanelHandoffCard />
 
-      {error ? <div className="vs-callout is-error">{error}</div> : null}
       <button type="button" className="vs-createButton" onClick={create} disabled={creating} data-testid="verse-studio-create">
         {creating ? "Creating…" : "Assemble Verse"}
       </button>
@@ -1949,7 +1948,6 @@ export default function VerseCreatorFlow({ onClose }) {
           showcaseLayout={showcaseLayout}
           create={create}
           creating={creating}
-          error={error}
         />
       </div>
     );
@@ -2007,7 +2005,7 @@ export default function VerseCreatorFlow({ onClose }) {
 
         <main className="vs-body">
           <section className="vs-workPane" tabIndex={0} aria-label="Verse creation steps">
-            {error ? <div className="vs-error" role="alert">{error}</div> : null}
+            <ErrorToast message={error} id="verse-creator-error" />
             {renderStep()}
           </section>
           <div className="vs-previewDesktop">{preview}</div>

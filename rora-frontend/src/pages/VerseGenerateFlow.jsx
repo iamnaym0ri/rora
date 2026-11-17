@@ -24,7 +24,7 @@ import { notifyVerseHubChanged } from "../api/verseHubInvalidation.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
-import toast from "react-hot-toast";
+import { showErrorToast } from "../platform/ErrorToast.jsx";
 import { ArrowRight, Blocks, Check, ChevronLeft, EllipsisVertical, FilePen, ImagePlus, Info, Move, RefreshCw, Trash2, X } from "lucide-react";
 
 import axios from "../axios.jsx";
@@ -320,12 +320,12 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   // replaces an older one instead of stacking.
   useEffect(() => {
     if (!error) return;
-    toast.error(error, { id: "create-verse-error", duration: 5_000 });
+    showErrorToast(error, "create-verse-error");
     setError("");
   }, [error]);
   useEffect(() => {
     if (!visualError) return;
-    toast.error(visualError, { id: "create-verse-error", duration: 5_000 });
+    showErrorToast(visualError, "create-verse-error");
     setVisualError("");
   }, [visualError]);
 
@@ -752,7 +752,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
       const fail = (details) => {
         const next = { retryable: true, created: "no", stepKey, ...details };
         setFailure(next);
-        toast.error(`${next.title}. ${next.message}`, { id: "create-verse-error", duration: 5_000 });
+        showErrorToast(`${next.title}. ${next.message}`, "create-verse-error");
       };
       if (isDescriptionGuidance(code)) {
         // Not a failure. The assembler read the description and is asking for

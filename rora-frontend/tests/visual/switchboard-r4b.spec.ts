@@ -324,7 +324,8 @@ test.describe("R4B DOM interaction", () => {
       const { state } = await openChannel(page, { withAttachment: true, accessMode: mode });
       await page.locator(".sbw-msg-attach-open").click();
       await expect.poll(() => state.accesses.length).toBe(1);
-      await expect(page.locator(".sbw-msg-attach-error")).toContainText(/try again/i);
+      // 2.2.19h: the open failure is a 5-second Rora toast, not a static line under the attachment.
+      await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: /try again/i, visible: true }).first()).toBeVisible();
     }
   });
 

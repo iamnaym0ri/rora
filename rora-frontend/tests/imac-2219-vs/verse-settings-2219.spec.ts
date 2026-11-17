@@ -237,7 +237,7 @@ test("Your Verses and Support Access say so when you own no Verse", async ({ pag
   await expect(page.getByRole("button", { name: "Leave" })).toBeVisible();
 });
 
-test("Support Access: Rora controls, side padding, and a failed take-back says so in place", async ({ page }) => {
+test("Support Access: Rora controls, side padding, and a failed take-back says so in a toast", async ({ page }) => {
   await open(page, "revoke=fail");
   await section(page, "Rora Support Access");
   const support = page.locator('[data-verse-settings-section="support-access"]');
@@ -251,7 +251,9 @@ test("Support Access: Rora controls, side padding, and a failed take-back says s
   });
   expect(inset).toBeGreaterThanOrEqual(12);
   await support.getByRole("button", { name: "Take access back" }).click();
-  await expect(support.getByRole("alert")).toContainText("Access was not taken back. The grant could not be ended just now.");
+  // Release 2.2.19h: the failure is a 5-second error toast (this fixture mounts react-hot-toast's <Toaster>, role="status").
+  await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: "Access was not taken back. The grant could not be ended just now.", visible: true }).first()).toBeVisible();
+  await expect(support.getByRole("alert")).toHaveCount(0);
   await shot(page, "16-support-access", true);
 });
 

@@ -54,6 +54,7 @@ import { useDurableDraft } from "../../platform/useDurableDraft.js";
 import { recoverResourceAddition } from "../../commands/resourceRecovery.js";
 import { resourceChangeMatches, resourceRemovalMessage, notifyResourceChanged } from "../../commands/resourceLifecycle.js";
 import "../../commands/pages/commandResources.css";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 
 const TYPE_LABELS = Object.freeze({
   link: "Link",
@@ -888,7 +889,6 @@ export default function CommandPanelResourcesSection({
             <span>Attach to Verse library</span>
           </label>
         </div>
-        {formError && !operation.pending && <div className="v-command-panel-resource-error" data-role="resource-form-error">{formError}</div>}
         <div className="v-command-panel-resource-actions">
           <button type="button" className="v-command-panel-resource-btn" onClick={back} disabled={busy || !!operation.pending} aria-label="Cancel"><X size={18} aria-hidden="true" /></button>
           <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy || !!operation.pending} data-role="resource-form-submit">
@@ -969,7 +969,6 @@ export default function CommandPanelResourcesSection({
               <CommandChoice label="Visibility" value={editForm.visibility} options={VISIBILITY_OPTIONS}
                 onChange={(value) => setEditForm((prev) => ({ ...prev, visibility: value }))} disabled={busy || !!operation.pending} />
             </div>
-            {formError && !operation.pending && <div className="v-command-panel-resource-error">{formError}</div>}
             <div className="v-command-panel-resource-actions">
               <button type="button" className="v-command-panel-resource-btn" onClick={back} disabled={busy || !!operation.pending} aria-label="Cancel editing"><X size={18} aria-hidden="true" /></button>
               <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy || !!operation.pending} data-role="resource-edit-save" aria-label="Save resource">
@@ -1109,7 +1108,6 @@ export default function CommandPanelResourcesSection({
           </div>
         )}
         </>}
-        {formError && !editOpen && !operation.pending && <div className="v-command-panel-resource-error" role="alert">{formError}</div>}
       </aside>
     );
   };
@@ -1125,6 +1123,7 @@ export default function CommandPanelResourcesSection({
       data-resource-audience={mineOnly ? "mine" : "verse"}
     >
       <CommandLeaveSheet open={leave} onKeepEditing={() => setLeave(false)} onDiscard={() => { setLeave(false); closePage(); }} />
+      <ErrorToast message={operation.pending ? "" : formError} id="command-panel-resource-error" />
       {operation.pending && operation.pending.phase !== 'draft_only' && <div ref={recoveryNotice} role="status"><p>{formError || 'This change is unconfirmed. Check its status before another change.'}</p><button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={() => checkPending(false)}>Check saved resource</button>
         {retryState === 'retry' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={() => checkPending(true)}>Retry same addition</button>}
         {retryState === 'missing_file' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={keepRecoveryDraft}>Keep text as a draft</button>}

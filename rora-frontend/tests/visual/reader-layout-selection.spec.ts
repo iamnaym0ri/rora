@@ -366,11 +366,11 @@ test.describe("Creator — Reader layout selection", () => {
     await advanceToLaunch(page);
     await page.locator("[data-testid='verse-studio-create']").click();
 
-    // The refusal returns the owner to the layout step, so the review-step
-    // callout unmounts and the step-level alert is what states the truth.
+    // The refusal returns the owner to the layout step; the refusal itself is a
+    // 5-second Rora toast (2.2.19h), not a static step-level alert.
     const selector = page.locator("[data-testid='reader-layout-selector']");
     await expect(selector).toBeVisible();
-    await expect(page.locator(".vs-error[role='alert']")).toContainText(/not a recognized layout/i);
+    await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: /not a recognized layout/i, visible: true }).first()).toBeVisible();
     // …and the canonical arrangement is restored, so a retry cannot resend it.
     await expect(selector.getByRole("radio", { name: /Ink Archive/i })).toBeChecked();
   });

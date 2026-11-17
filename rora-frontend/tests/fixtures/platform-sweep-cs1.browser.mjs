@@ -22,7 +22,8 @@ async page => {
     await page.getByRole('textbox', { name: 'Description', exact: true }).fill('[sweep-test] description stays');
     await page.locator('[data-role="resource-file-input"]').setInputFiles(file);
     await click(page.getByRole('button', { name: 'Upload resource', exact: true }));
-    await page.getByText(copy, { exact: true }).waitFor();
+    // 2.2.19h: the resource form's refusal and validation errors are 5-second toasts.
+    await page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').filter({ hasText: copy }).first().waitFor();
     check(await posts() === 1, `${code} resource exactly one upload`);
     check(await page.getByRole('textbox', { name: 'Title', exact: true }).inputValue() === '[sweep-test] title stays', 'title kept');
     check(await page.getByRole('textbox', { name: 'Description', exact: true }).inputValue() === '[sweep-test] description stays', 'description kept');
@@ -30,7 +31,7 @@ async page => {
     check(await page.evaluate(() => window.fixtureRecovery.get(997, 'command:verse:41:resources')) === null, 'definite first refusal settled');
     check(await page.evaluate(() => window.fixtureRecovery.get(997, 'draft:verse:41:resource-recovered')?.title) === '[sweep-test] title stays', 'draft also kept durably');
     await click(page.getByRole('button', { name: 'Upload resource', exact: true }));
-    await page.getByText('Choose a file to upload.', { exact: true }).waitFor();
+    await page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').filter({ hasText: 'Choose a file to upload.' }).first().waitFor();
     check(await posts() === 1, 'repeated Save cannot resend refused file');
     check(!(await page.locator('body').innerText()).includes('private provider'), 'no provider detail');
     await page.goto(`${origin}/tests/fixtures/platform-sweep-cs1.html?hub&code=${code}`);

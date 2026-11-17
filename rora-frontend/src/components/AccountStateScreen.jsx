@@ -5,6 +5,7 @@ import InfoLink from "../pages/legal/InfoLink.jsx";
 import Galaxy from "../pages/auth/Galaxy.jsx";
 import DeletionRecovery from "./DeletionRecovery.jsx";
 import { ACCOUNT_STATUS } from "../main/contracts/accountState.js";
+import ErrorToast from "../platform/ErrorToast.jsx";
 
 /**
  * A screen for every account state the server can answer with, when there is
@@ -122,7 +123,7 @@ export default function AccountStateScreen({
           <InfoLink className="legal-gate-link-btn" to="/privacy" aria-label="Read Privacy Policy">Privacy</InfoLink>
         </div> : null}
 
-        {error ? <p className="legal-gate-error" role="alert">{error}</p> : null}
+        <ErrorToast message={error} id="account-state-error" />
 
         <div className="legal-gate-confirmation">
           <div className="legal-gate-actions">

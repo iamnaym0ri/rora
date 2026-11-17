@@ -30,6 +30,7 @@ import MentionRichText from "../../main/components/MentionRichText.jsx";
 import { subscribeToVerseChat } from "../../main/lib/roraRealtimeAdapter.js";
 import { holdBackgroundInertAll } from "../../utils/backgroundInert.js";
 import "../../verse.css";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 
 // PHASE 11UX v2 — pick the right channel-empty variant from the active
 // channel's policy + the current user's role. Core contract #5 + gap §8.6.
@@ -1781,7 +1782,7 @@ export default function ChatBlock({
               </p>
             )}
 
-            {groupError ? <div className="v-chat-groupModalError">{groupError}</div> : null}
+            <ErrorToast message={groupError} id="chat-group-error" />
 
             {!groupModalIsConfirmation ? <div className="v-chat-groupModalList">
               {groupModalMode === "add" ? (

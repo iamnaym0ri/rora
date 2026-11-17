@@ -129,7 +129,8 @@ test('board-only activity opens the authorized board and handles missing destina
   await prepare(page,[note('board','board_save',{object_type:'board',object_id:'board-1'}),note('missing','like_post')]);
   await page.route('**/verses/boards/board-1?**',route=>route.fulfill({json:{ok:true,board:{id:'board-1',name:'Activity destination board',ownerSubAccId:OTHER_ID,items:[],itemCount:0,isPrivate:false}}}));
   await open(page);await row(page,'missing').click();
-  await expect(page.getByRole('status')).toContainText('no longer has an available destination');
+  // Release 2.2.19h: a missing destination is a 5-second error toast (react-hot-toast's <Toaster>, role="status", on desktop).
+  await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: /no longer has an available destination/, visible: true }).first()).toBeVisible();
   await row(page,'board').click();
   await expect(page.locator('.activity-pop')).toHaveCount(0);
   await expect(page.getByText('Activity destination board').first()).toBeVisible();

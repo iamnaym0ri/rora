@@ -6,6 +6,7 @@ import useModalFocus from "../mobile/useModalFocus.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { readLayoutViewport, toLayoutRect } from "../../displayScale/displayScale.js";
 import MainInboxItem from "./MainInboxItem.jsx";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 import { INBOX_FILTER_TABS } from "../inbox/inboxEventRegistry.js";
 import { getInboxDateGroupLabel } from "../inbox/inboxTime.js";
 import {
@@ -673,7 +674,7 @@ export default function MainInboxOverlay({
           </div>
         )}
 
-        {actionError ? <p className="main-inbox-action-error" role="alert">{actionError}</p> : null}
+        <ErrorToast message={actionError} id="inbox-action-error" />
         <div
           key={filter}
           id="main-inbox-panel"

@@ -7,6 +7,7 @@ import { VerseContext } from '../../src/verseContext.js';
 import Feed from '../../src/verses/aestheticPhone/AestheticPhoneFeed.jsx';
 import Focus from '../../src/verses/aestheticPhone/AestheticPhonePostFocus.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
+import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
 import axios from '../../src/axios.jsx';
 import fixture from '../../../docs/reports/platform-sweep-2026-10/server/contracts/pexels-as-posts-2026-11-09.fixtures.json';
 import '../../src/index.css';
@@ -69,4 +70,5 @@ function Fixture() {
     </div>
   </VerseContext.Provider></AuthContext.Provider>;
 }
-createRoot(document.getElementById('root')).render(<BrowserRouter><Fixture /></BrowserRouter>);
+// Release 2.2.19h: errors are toasts, so the fixture mounts the app's notice host (as the app does).
+createRoot(document.getElementById('root')).render(<BrowserRouter><Fixture /><AppNoticeHost /></BrowserRouter>);

@@ -390,7 +390,8 @@ test.describe("Creator — Channel Hub layout selection", () => {
 
     await page.locator("[data-testid='verse-studio-create']").click();
     await expect.poll(() => calls.length).toBe(1);
-    await expect(page.locator("[data-testid='verse-studio'] .vs-callout.is-error")).toBeVisible();
+    // 2.2.19h: Verse Studio errors are 5-second Rora toasts, not static callouts.
+    await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: /Something went wrong/, visible: true }).first()).toBeVisible();
     await expect(page.locator("[data-testid='channel-hub-layout-summary']")).toContainText("Community Map");
 
     await page.locator("[data-testid='verse-studio-create']").click();
@@ -417,7 +418,7 @@ test.describe("Creator — Channel Hub layout selection", () => {
     const selector = page.locator("[data-testid='channel-hub-layout-selector']");
     await expect(selector).toBeVisible();
     await expect(selector.getByRole("radio", { name: /Switchboard/i })).toBeChecked();
-    await expect(page.locator("[data-testid='verse-studio'] .vs-error")).toContainText("not a recognized layout");
+    await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: /not a recognized layout/, visible: true }).first()).toBeVisible();
   });
 });
 

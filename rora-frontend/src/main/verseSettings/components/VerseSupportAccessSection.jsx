@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
 import { extractApiErrorMessage } from "./SettingsToastErrors.jsx";
 import VerseSettingsSectionCard from "./VerseSettingsSectionCard.jsx";
+import ErrorToast from "../../../platform/ErrorToast.jsx";
 
 // PHASE 4, §51 — THE OWNER'S SIDE OF THE DRAWBRIDGE.
 //
@@ -147,7 +148,7 @@ function RequestDecision({ verseId, request, catalog, presets, onDone }) {
         ))}
       </select>
 
-      {error ? <p className="verse-support-error">{error}</p> : null}
+      <ErrorToast message={error} id="verse-support-decision-error" />
       <div className="verse-support-actions">
         <button type="button" className="verse-support-btn verse-support-btn--primary"
           disabled={busy || granted.length === 0} onClick={() => decide(true)}>
@@ -272,9 +273,7 @@ export default function VerseSupportAccessSection({ sectionKey, title, innerRef,
                   >
                     {revoking === grant.grantId ? "Taking it back…" : "Take access back"}
                   </button>
-                  {revokeError?.grantId === grant.grantId && !revoking ? (
-                    <p className="verse-support-error" role="alert">{revokeError.message}</p>
-                  ) : null}
+                  <ErrorToast message={revokeError?.grantId === grant.grantId && !revoking ? revokeError.message : ""} id="verse-support-revoke-error" />
                 </div>
               ))}
             </div>

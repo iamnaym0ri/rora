@@ -8,6 +8,7 @@ import { confirmRora, failRora } from "../../platform/confirmRora.js";
 import InfoLink from "../../pages/legal/InfoLink.jsx";
 import { useVerse } from "../../verseContext.js";
 import { getAtPath, safeUrl } from "./aestheticPhoneUtils.js";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 import {
   announceAestheticProfileSaved,
   profileMediaUploadResult,
@@ -326,7 +327,11 @@ export default function AestheticPhoneProfileEditor({ model, verseType, verseId,
             : "New pictures are checked before they appear on your profile. Your current one stays until then."}
         </p>
       ) : null}
-      {mediaErrors.map((message) => (
+      {/* 2.2.19h: an upload failure is a 5-second toast; a picture that wasn't approved stays said under the picture. */}
+      {["banner", "pfp"].map((kind) => (
+        <ErrorToast key={kind} message={mediaError[kind] === REFUSED_MEDIA ? "" : mediaError[kind]} id={`aesthetic-profile-${kind}-error`} />
+      ))}
+      {mediaErrors.filter((message) => message === REFUSED_MEDIA).map((message) => (
         <p key={message} className="av-phone-settings-media__error" role="alert">
           <AlertCircle size={13} aria-hidden="true" />{message}
         </p>

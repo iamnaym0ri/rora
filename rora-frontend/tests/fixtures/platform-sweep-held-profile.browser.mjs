@@ -13,6 +13,8 @@ async page => {
   });
   const dialog = () => page.getByRole('dialog', { name: 'Edit profile visuals' });
   const review = () => page.getByRole('region', { name: 'Your profile changes waiting for review' });
+  // Release 2.2.19h: a failed save or status check is a 5-second error toast (AppNoticeHost), not a line in the review box.
+  const errorToasts = text => page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').filter(text ? { hasText: text } : {});
   const click = async locator => { await page.locator('body').ariaSnapshot(); await locator.click(); };
   const ready = async () => { await dialog().waitFor(); await page.waitForFunction(() => window.fixtureCalls?.some(call => call.url === '/rora/main/held-text')); };
   const writes = () => page.evaluate(() => window.fixtureCalls.filter(call => call.method !== 'get'));
@@ -74,7 +76,7 @@ async page => {
   for (const mode of ['malformed', 'wrong-profile']) {
     await open(); await page.evaluate(mode => { window.fixtureMode = mode; }, mode);
     await save(mode === 'clear' ? '' : '/fixture-new.png');
-    await review().getByRole('alert').waitFor(); await dismiss();
+    await errorToasts().first().waitFor(); await dismiss();
     check(await dialog().getByRole('textbox', { name: 'Profile picture URL', exact: true }).inputValue() === (mode === 'clear' ? '' : '/fixture-new.png'), `${mode}: draft retained`);
     check(await page.evaluate(() => window.fixtureRefreshes) === 0, `${mode}: no false success`);
     check((await writes()).length === 1, `${mode}: no automatic resend`);
@@ -84,15 +86,16 @@ async page => {
   check(await review().getByText(/Not applied by this review:.*Profile picture/).count() === 1, '.5 every unkept field including empty clear is named');
   await page.evaluate(() => window.fixtureDecide('unresolved'));
   await click(review().getByRole('button', { name: 'Check review status' }));
-  await review().getByRole('alert').waitFor();
-  check(await review().getByText('This profile change could not be confirmed. Check your profile before saving again.', { exact: true }).count() === 1, 'unresolved profile is not refused or saved');
+  await errorToasts('This profile change could not be confirmed. Check your profile before saving again.').first().waitFor();
+  check(await errorToasts('This profile change could not be confirmed. Check your profile before saving again.').count() === 1, 'unresolved profile is not refused or saved');
+  check(await review().getByRole('alert').count() === 0, 'the failure is a toast, not a line in the review box');
   check((await writes()).length === 1, 'unresolved profile never resends');
   await open(); await save(); await review().waitFor();
   await page.evaluate(() => { window.fixtureWrongItem = true; }); await click(review().getByRole('button'));
-  await review().getByRole('alert').waitFor();
+  await errorToasts().first().waitFor();
   check(await review().getByText('Your profile change is waiting for review', { exact: true }).count() === 1, 'wrong heldId cannot remove pending review');
   await page.evaluate(() => { window.fixtureWrongItem = false; window.fixtureItemFailure = 503; }); await click(review().getByRole('button'));
-  await review().getByRole('alert').waitFor(); check((await writes()).length === 1, 'failed status read never resends'); await dismiss();
+  await errorToasts('Couldn’t confirm the review status').first().waitFor(); check((await writes()).length === 1, 'failed status read never resends'); await dismiss();
   // Existing ordinary save and refusal paths; no real uploads or profiles.
   for (const mode of ['success', 'refused', 'unavailable']) {
     await open(); await page.evaluate(mode => { window.fixtureMode = mode; }, mode); await save();
@@ -101,7 +104,7 @@ async page => {
       check(await page.evaluate(() => window.fixtureRefreshes) === 1, 'ordinary save refreshes user');
       check(await page.evaluate(() => window.fixtureState.profile.core.profilePicture) === '/fixture-new.png', 'ordinary save follows existing path');
     } else {
-      await review().getByRole('alert').waitFor(); await dismiss();
+      await errorToasts().first().waitFor(); await dismiss();
       check(await dialog().isVisible(), `${mode}: editor retained`);
       check(!await review().getByText('Your profile change is waiting for review', { exact: true }).count(), `${mode}: refusal is not a hold`);
     }

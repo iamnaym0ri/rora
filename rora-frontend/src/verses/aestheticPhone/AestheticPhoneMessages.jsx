@@ -74,6 +74,7 @@ import { isEmptyMessageDraft } from "../../platform/emptyMessageDraft.js";
 import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 import { AESTHETIC_ROOMS_ENABLED, isAestheticRoomRoute } from "./aestheticRooms.js";
 
 const ROOM_POLL_MS = 2500;
@@ -820,9 +821,7 @@ function AestheticPhoneMessagesInbox({
               <div className="av-phone-chat-sheet__hint">Start a DM before making a group.</div>
             )}
           </div>
-          {groupError ? (
-            <div className="av-phone-chat-sheet__error" role="alert">{groupError}</div>
-          ) : null}
+          <ErrorToast message={groupError} id="aesthetic-messages-group-error" />
           <button
             type="button"
             className="av-phone-chat-sheet__row"
@@ -1825,6 +1824,7 @@ export function AestheticPhoneChatDetail({
         {dmFailure.recoveryRows}
         {kind === 'room' && roomFailure.recoveryRows}
 
+        <ErrorToast message={messageMutationError} id="aesthetic-chat-message-mutation-error" />
         {!loading && loadError ? (
           <div
             className="av-phone-chat-detail__loadError"
@@ -2024,11 +2024,6 @@ export function AestheticPhoneChatDetail({
                         {m.content}{m.editedAt ? <span className="av-phone-chat-msg__edited"> (edited)</span> : null}
                       </p>
                     ) : null}
-                    {messageMutationError && (
-                      String(editingMessageId || "") === String(m.id)
-                      || String(deleteMessageId || "") === String(m.id)
-                      || String(messageMutationId || "") === String(m.id)
-                    ) ? <p className="av-phone-chat-msg__mutationError" role="alert">{messageMutationError}</p> : null}
                     </>}
                   </div>
                 </MessageRow>
@@ -2213,9 +2208,7 @@ export function AestheticPhoneChatDetail({
                 );
               })}
           </div>
-          {groupError ? (
-            <div className="av-phone-chat-sheet__error" role="alert">{groupError}</div>
-          ) : null}
+          <ErrorToast message={groupError} id="aesthetic-chat-thread-error" />
           {String(threadMeta?.createdBySubaccountId || "") === String(runtime?.subaccountId || "") ? (
             <button
               type="button"
@@ -2262,9 +2255,7 @@ export function AestheticPhoneChatDetail({
               ? (isGroup ? "Group thread" : "Direct message")
               : "Public room"}
           </div>
-          {groupError ? (
-            <div className="av-phone-chat-sheet__error" role="alert">{groupError}</div>
-          ) : null}
+          <ErrorToast message={groupError} id="aesthetic-chat-thread-error" />
           {kind === "dm" ? (
             <>
               <button

@@ -5,6 +5,7 @@ import { nativeSessionBoundary } from './sessionBoundary.js';
 import { nativeMessageUuid, readFailedRoom, removeFailedRoom, ROOM_REMOVAL_UNKNOWN } from './roomFailureRemoval.js';
 import { createRoomOperations, roomOperationKey, finishRoomReplacement, roomCommittedUnavailable, roomRecoveryText } from './roomOperations.js';
 import { attachmentAccept } from '../main/messages/lib/attachmentTypes.js';
+import ErrorToast from './ErrorToast.jsx';
 import './nativeDmFailureRecovery.css';
 
 const operations = createRoomOperations({ http: axios, store: recoveryStore, boundary: nativeSessionBoundary });
@@ -144,8 +145,8 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
       {!saved.receipt && saved.state !== 'operation_expired' && button('', 'Cancel saved send', 'cancel')}
       {['committed', 'cancelled', 'refused', 'operation_expired'].includes(saved.state) && button('', 'Dismiss saved message', 'dismiss')}</div></>}
     {notice?.identity === identity && !notice.sourceId && <p role="status">{notice.text}</p>}
-  </section> : enabled && notice?.identity === identity && notice.stage ? <section className="verse-dm-failure" role="alert">
-    <p>{notice.text}</p><p>Send checks the upload again. You can remove the file or keep your draft.</p>
-  </section> : null;
+  </section> : enabled && notice?.identity === identity && notice.stage
+    ? <ErrorToast message={`${notice.text} Send checks the upload again. You can remove the file or keep your draft.`} id="verse-room-upload-error" />
+    : null;
   return render;
 }

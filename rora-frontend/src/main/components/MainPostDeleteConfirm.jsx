@@ -5,14 +5,15 @@ import useModalFocus from "../mobile/useModalFocus.js";
 import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import { deleteMainPost, MAIN_POST_DELETE_OUTCOME, mainPostDeleteCopy } from "../contracts/mainPostDelete.js";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 
 /**
  * Deleting one's own Main post, after a confirmation (8B Main acceptance).
  *
  * The post goes only once the server says so (deleteMainPost: a 200, or a 404
  * after an earlier success). Until then the dialog stays, busy, and nothing
- * dismisses it halfway (Back, Escape, the scrim, a swipe). A failure stays in
- * the dialog, inline, with a retry; there is no toast (owner). On a phone it is
+ * dismisses it halfway (Back, Escape, the scrim, a swipe). A failure keeps the
+ * dialog open with a retry and shows as a 5-second error toast (owner, 2.2.19h). On a phone it is
  * a bottom sheet like the app's other confirmations (CloseDmConfirm); on wider
  * screens an alert dialog. Both follow the modal contract: focus moves in, to
  * "Keep it" first, the app behind is inert, and focus returns on close.
@@ -89,7 +90,7 @@ export default function MainPostDeleteConfirm({
       )}
       <div className="rora-mod-body">
         <p id="main-post-delete-body" className="rora-mod-lede">{mainPostDeleteCopy.body}</p>
-        {error ? <p className="rora-mod-error" role="alert" data-role="main-post-delete-error">{error}</p> : null}
+        <ErrorToast message={error} id="main-post-delete-error" />
       </div>
       <footer className="rora-mod-foot">
         <button type="button" className="rora-mod-btn" onClick={cancel} disabled={busy}>

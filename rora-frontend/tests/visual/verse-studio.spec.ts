@@ -491,7 +491,8 @@ test.describe("Verse Studio phase 5B", () => {
       await page.getByRole("button", { name: /Next/i }).click();
     }
     await page.locator("[data-testid='verse-studio-create']").click();
-    await expect(page.locator("[data-testid='verse-studio']")).toContainText("This recipe is no longer available for new Verses.");
+    // 2.2.19h: Verse Studio errors are 5-second Rora toasts, not a static line in the studio.
+    await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: "This recipe is no longer available for new Verses.", visible: true }).first()).toBeVisible();
     await expect(page.locator("[data-testid='dynamic-recipe-gallery']")).toBeVisible();
     await expect(page.locator("[data-testid='dynamic-recipe-gallery'] .vs-recipeCard")).toHaveCount(3);
   });

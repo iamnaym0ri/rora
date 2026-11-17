@@ -1,6 +1,7 @@
 import { useCallback, useId } from "react";
 import toast from "react-hot-toast";
 import LoadingState from "../../../components/LoadingState.jsx";
+import ErrorToast from "../../../platform/ErrorToast.jsx";
 import { useUserModeration } from "../../moderation/userModerationContext.js";
 import { toastApiError } from "../../verseSettings/components/SettingsToastErrors.jsx";
 import SettingsSectionCard from "./SettingsSectionCard.jsx";
@@ -105,7 +106,7 @@ export default function SettingsBlockedUsers({ sectionKey = "blockedUsers", titl
         />
         <p className="main-settings-blocked-hint">Type their exact username; partial names aren't searched.</p>
         {searching ? <p className="main-settings-blocked-hint" role="status">Looking them up…</p> : null}
-        {searchError ? <p className="main-settings-blocked-hint is-error" role="alert">{searchError}</p> : null}
+        <ErrorToast message={searchError} id="settings-blocked-users-search-error" />
         {!searching && notFound && query.trim() ? (
           <p className="main-settings-blocked-hint" role="status">No one has that exact username.</p>
         ) : null}

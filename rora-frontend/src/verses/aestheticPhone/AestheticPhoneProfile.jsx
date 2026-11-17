@@ -46,6 +46,7 @@ import { loadSharedTracker } from "../aestheticTrackerShared.js";
 import { useTrackerSnapshot } from "../useTrackerSnapshot.js";
 import { dmOpenFailure, readDmThreadId, subscribeAestheticProfileSaved } from "./aestheticProfileActions.js";
 import useAestheticAutoRefresh from "./useAestheticAutoRefresh.js";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import { animateSwipeBack, swipeBackFinishing, useSwipeBack } from "../../main/mobile/swipeGestures.js";
 
@@ -777,17 +778,12 @@ export default function AestheticPhoneProfile({
         disabled={messageBusy || privateBlocked}
         onClick={openMessage}
         aria-busy={messageBusy ? "true" : undefined}
-        aria-describedby={messageError ? `${tabIdPrefix}-message-error` : undefined}
         data-role="profile-message"
       >
         {messageBusy ? <span className="av-phone-profile__btnSpinner" aria-hidden="true" /> : <MessageCircle size={16} />}
         {messageBusy ? "Opening" : "Message"}
       </button>
-      {messageError ? (
-        <p className="av-phone-profile__actionError" id={`${tabIdPrefix}-message-error`} role="alert" data-role="profile-message-error">
-          {messageError}
-        </p>
-      ) : null}
+      <ErrorToast message={messageError} id="aesthetic-profile-message-error" />
     </div>
   );
 

@@ -360,7 +360,8 @@ test('lost publication response keeps UUID and exact payload; next click only re
   expect(requests[0]).toMatch(/"idempotencyKey":"[a-f0-9-]{36}"/);
   await page.locator('.rora-service-layer').getByRole('button', { name: /Close/i }).click();
   await page.getByRole('button', { name: 'Check publication', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Publication is still unconfirmed');
+  // 2.2.19h: the Reader composer's error is a 5-second Rora toast.
+  await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: 'Publication is still unconfirmed', visible: true }).first()).toBeVisible();
   expect(requests).toHaveLength(1);
   await expect(page.getByLabel('Title', { exact: true })).toBeDisabled();
   await page.reload();
@@ -568,7 +569,7 @@ for (const [status, code, editable, notice] of [
     await page.getByLabel('Title', { exact: true }).fill('Typed upload fixture');
     await page.getByLabel('Body optional with a file', { exact: true }).fill('Preserved content');
     await page.getByRole('button', { name: 'Publish work', exact: true }).click();
-    await expect(page.getByRole('alert')).toContainText(notice);
+    await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: notice, visible: true }).first()).toBeVisible();
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Typed upload fixture');
     if (editable) await expect(page.getByLabel('Title', { exact: true })).toBeEnabled();
     else {
@@ -576,7 +577,7 @@ for (const [status, code, editable, notice] of [
       const close = page.locator('.rora-service-layer').getByRole('button', { name: /Close/i });
       if (await close.count()) await close.click();
       await page.getByRole('button', { name: 'Check publication', exact: true }).click();
-      await expect(page.getByRole('alert')).toContainText(status === 503 ? 'seconds before checking' : notice);
+      await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: status === 503 ? 'seconds before checking' : notice, visible: true }).first()).toBeVisible();
     }
     expect(writes).toBe(1);
   });

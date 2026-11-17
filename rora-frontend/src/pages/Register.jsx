@@ -17,6 +17,7 @@ import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
 import AuthAlert from "./auth/AuthAlert.jsx";
+import ErrorToast from "../platform/ErrorToast.jsx";
 import { withoutErrorQuery } from "./auth/authErrorQuery.js";
 import SignupLayout from "./auth/SignupLayout.jsx";
 import SignupProgress from "./auth/SignupProgress.jsx";
@@ -580,7 +581,6 @@ export default function Register() {
         }
 
         setStepOneErrors((prev) => ({ ...prev, form: message }));
-        toast.error(message);
       }
     });
   };
@@ -641,7 +641,6 @@ export default function Register() {
         }
 
         setStepTwoErrors({ code: "", form: message });
-        toast.error(message);
       }
     });
   };
@@ -817,7 +816,6 @@ export default function Register() {
         }
 
         setStepThreeErrors({ username: "", backerKey: "", form: message });
-        toast.error(message);
       }
     }).finally(() => { completionBusy.current = false; });
   };
@@ -883,7 +881,7 @@ export default function Register() {
 
         {step === 1 ? (
           <>
-            {stepOneErrors.form ? <AuthAlert as="p" variant="is-error" onDismiss={() => setStepOneErrors((previous) => ({ ...previous, form: "" }))}>{stepOneErrors.form}</AuthAlert> : null}
+            <ErrorToast message={stepOneErrors.form} id="signup-step1-error" />
             {!accountResumeStep && providerButtons.providers.length > 0 ? (
               <>
                 <div className="auth-entry-oauth-grid" {...providerReserve}>
@@ -963,7 +961,7 @@ export default function Register() {
 
         {step === 2 ? (
           <>
-            {stepTwoErrors.form ? <AuthAlert as="p" variant="is-error" onDismiss={() => setStepTwoErrors((previous) => ({ ...previous, form: "" }))}>{stepTwoErrors.form}</AuthAlert> : null}
+            <ErrorToast message={stepTwoErrors.form} id="signup-step2-error" />
             <form noValidate className="auth-entry-form" onSubmit={handleVerifySubmit}>
               <div className="auth-entry-field">
                 <label htmlFor="signup-code">Verification Code</label>
@@ -1024,7 +1022,7 @@ export default function Register() {
 
         {step === 3 ? (
           <>
-            {stepThreeErrors.form && stepThreeErrors.form !== LEGAL_REQUIRED_MESSAGE ? <AuthAlert as="p" variant="is-error" onDismiss={() => setStepThreeErrors((previous) => ({ ...previous, form: "" }))}>{stepThreeErrors.form}</AuthAlert> : null}
+            <ErrorToast message={stepThreeErrors.form !== LEGAL_REQUIRED_MESSAGE ? stepThreeErrors.form : ""} id="signup-step3-error" />
             <form noValidate className="auth-entry-form signup-profile-form" onSubmit={handleStepThreeSubmit}>
               <div className="auth-entry-field">
                 <label htmlFor="signup-username">Username</label>

@@ -162,7 +162,8 @@ for (const kind of ['feature', 'delete']) test(`${kind} lost response keeps a du
   await page.getByRole('button', { name: kind === 'feature' ? 'Feature work' : 'Delete work', exact: true }).click();
   if (kind === 'delete') {
     await page.getByRole('button', { name: 'Delete permanently' }).click();
-    await expect(page.locator('.sw-delete-error')).toBeVisible();
+    // 2.2.19h: the delete failure is a 5-second Rora toast, not a static line in the dialog.
+    await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({ hasText: /Uncertain work change/, visible: true }).first()).toBeVisible();
     await page.getByRole('button', { name: 'Keep work' }).click();
   }
   await page.getByRole('button', { name: 'Check work change' }).click();

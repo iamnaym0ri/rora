@@ -34,6 +34,7 @@ import {
 import { holdBackgroundInertAll } from "../../../utils/backgroundInert.js";
 import { acquireBodyScrollLock } from "../../../main/mobile/useBodyScrollLock.js";
 import "../../../verse.css";
+import ErrorToast from "../../../platform/ErrorToast.jsx";
 import { HeartI, StarI, CommentI, EyeI, XI, Back, CrownI, PrivateI, LeftI, RightI } from "../../../assets/svg.jsx";
 
 const SEED_ASSET_CONTENT_ORIGIN = "editorial_seed";
@@ -1825,9 +1826,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 </button>
               ) : null}
 
-              {boardsError ? (
-                <div className="v-postFocus-saveHint is-error">{boardsError}</div>
-              ) : null}
+              <ErrorToast message={boardsError} id="post-focus-boards-error" />
             </div>
           ) : null}
 
@@ -2496,8 +2495,8 @@ function PostFocusCommentsPanel({
       </div>
 
       <HeldComments model={held} />
-      {error ? <p role="status">{error}</p> : null}
-      {actionError ? <p role="status">{actionError}</p> : null}
+      <ErrorToast message={error} id="post-focus-comments-load-error" />
+      <ErrorToast message={actionError} id="post-focus-comment-action-error" />
       {draftNotice ? <p role="status">{draftNotice}</p> : null}
 
       <div className={`v-postComments-list ${loading || !parents.length ? "v-postComment-list-empty" : ""}`}>

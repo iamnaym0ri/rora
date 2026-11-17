@@ -27,6 +27,7 @@ import { messageIsTombstone, formatActivityTime } from "./switchboardViewModel.j
 import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
 import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 import InfoLink from "../../../../pages/legal/InfoLink.jsx";
+import ErrorToast from "../../../../platform/ErrorToast.jsx";
 
 function MessageAttachment({
   messageId,
@@ -202,6 +203,7 @@ export default function SwitchboardMessageList({
 
   return (
     <ol className="sbw-msglist">
+      <ErrorToast message={mutationError} id="switchboard-message-mutation-error" />
       {list.map((m, i) => {
         const tomb = messageIsTombstone(m) || (m.isOwn && m.mediaView?.removed);
         const prev = list[i - 1];
@@ -357,14 +359,7 @@ export default function SwitchboardMessageList({
                 ));
                 return media.length > 1 ? <span className="sbw-msg-media-grid">{views}</span> : views;
               })()}
-              {media.some((item) => accessState[item.attachmentId] === "error") && (
-                <span className="sbw-msg-attach-error" role="status">Couldn't open — try again.</span>
-              )}
-              {mutationError && (
-                String(editingId || "") === String(m.id)
-                || String(deleteId || "") === String(m.id)
-                || String(busyId || "") === String(m.id)
-              ) ? <span className="sbw-msg-mutation-error" role="alert">{mutationError}</span> : null}
+              <ErrorToast message={media.some((item) => accessState[item.attachmentId] === "error") ? "Couldn't open — try again." : ""} id="switchboard-attachment-error" />
             </span>
           </MessageRow>
         );

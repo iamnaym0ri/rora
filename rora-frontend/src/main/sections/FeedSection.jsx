@@ -11,6 +11,7 @@ import useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import ErrorToast from '../../platform/ErrorToast.jsx';
 import { createPacketActionVersions, preserveNewerPacketActions, reconcilePacketAction } from "../feed/packetReconciliation.js";
 import { joinedFeedParams, newFeedSeed } from "../feed/feedShuffleSeed.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -1624,7 +1625,7 @@ export default function FeedSection({ versePriorityContext = null }) {
           <div ref={packetListRef} className="main-packet-list">
             <div className={`main-profile-pull-indicator${pullRefreshState === 'refreshing' ? ' is-refreshing' : ''}`} role="status" aria-label={pullRefreshState === 'refreshing' ? 'Refreshing feed' : undefined}><span /></div>
             <div className="main-feed-pull-content">
-          {pullRefreshState === 'failed' && !feedFeedback && packets.length > 0 ? <p role="alert" className="main-profile-refresh-error">Could not refresh this feed. Pull down to try again.</p> : null}
+          <ErrorToast message={pullRefreshState === 'failed' && !feedFeedback && packets.length > 0 ? 'Could not refresh this feed. Pull down to try again.' : ''} id="feed-refresh-error" />
           {feedFeedback && feedError && packets.length > 0 ? <div className="main-empty-state is-error" role="alert">
             <p>{feedError}</p>
             <button type="button" disabled={loadingFeed || loadingMore} onClick={() => loadFeed({ append: failedFeedAppend.current })}>Try again</button>

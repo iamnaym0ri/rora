@@ -18,6 +18,7 @@ import HeldComments from '../../components/discussion/HeldComments.jsx';
 import useCommentScrollAnchor from '../../components/discussion/useCommentScrollAnchor.js';
 import { useUserModeration } from '../moderation/userModerationContext.js';
 import { commentReportSubject } from '../moderation/reportSubmission.js';
+import ErrorToast from '../../platform/ErrorToast.jsx';
 import { ReaderDiscussionEntry } from '../../blocks/features/reader/ReaderView.jsx';
 import { ShowcaseDiscussionComment } from '../../blocks/features/showcase/ShowcaseDiscussion.jsx';
 import { canReplyToComment, commentResource, shouldSendComment } from './commentModel.js';
@@ -151,7 +152,7 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
     <span className="rora-sr-only" role="status">{announcement}</span>
     {loading && !rows.length && !pendingRow ? <div className="main-comments-loading" role="status"><Loader2 className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">{resource.recipeKey === 'reader' ? 'Loading discussion' : 'Loading comments'}</span></div> : null}
     {error ? <div className={`main-comments-error${!rows.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>{!readRetryBlocked ? <button type="button" disabled={loading} onClick={() => load(failedPage.current)}>Try again</button> : null}</div> : null}
-    {mutationError ? <p role="alert">{mutationError}</p> : null}
+    <ErrorToast message={mutationError} id="main-comments-mutation-error" />
     {loaded && !loading && !error && !rows.length && !pendingRow && !model.heldText?.items.length ? <div className="main-comments-empty"><p>{resource.readLimitNotice ? 'No comments available in this view.' : resource.recipeKey === 'reader' ? 'No discussion yet.' : 'No comments yet.'}</p></div> : null}
     <div ref={list} className={`main-comments-threads ${resource.recipeKey === 'reader' ? 'rd-threads' : resource.recipeKey === 'showcase_wall' ? 'sw-threads' : ''}`}>
       {threads.map(thread => renderThread(thread))}

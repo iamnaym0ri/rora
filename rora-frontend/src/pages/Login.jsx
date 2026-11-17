@@ -19,6 +19,7 @@ import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
 import SignupGate from './auth/SignupGate.jsx';
 import { signInRegionRequired } from './auth/signInRegion.js';
 import AuthAlert from "./auth/AuthAlert.jsx";
+import ErrorToast from "../platform/ErrorToast.jsx";
 import { withoutErrorQuery } from "./auth/authErrorQuery.js";
 
 /**
@@ -557,7 +558,7 @@ export default function Login() {
         : [];
 
       if (code === "account_banned") {
-        setErrors((prev) => ({ ...prev, form: "Your account has been permanently banned." }));
+        setErrors((prev) => ({ ...prev, form: "Your account has been permanently banned.", _banned: true }));
       } else if (code === "account_suspended") {
         const until = error?.response?.data?.suspended_until;
         const formattedDate = until ? new Date(until).toLocaleDateString() : "a future date";
@@ -580,7 +581,6 @@ export default function Login() {
         setSuggestedProviders(providers);
       } else {
         setErrors((prev) => ({ ...prev, form: message }));
-        toast.error(message);
       }
     } finally {
       setSubmitting(false);
@@ -589,6 +589,9 @@ export default function Login() {
 
   if (regionStep) return <SignupGate code={regionStep} nextPath={nextPath} busy={submitting}
     notice={regionNotice} onRegionSubmit={handleRegionSubmit} onReturn={returnToSignIn} />;
+
+  // 2.2.19h (owner: errors are 5-second toasts): a sign-in failure is a toast; a ban or suspension notice stays in place.
+  const formRestriction = Boolean(errors._suspended || errors._banned);
 
   return (
     <LoginLayout>
@@ -606,9 +609,9 @@ export default function Login() {
             <p>{oauthNotice.message}</p>
           </AuthAlert>
         ) : null}
-        {/* Announced when it appears, as the field errors below are: most of
-            these (banned, suspended, a code that did not work) never toast. */}
-        {errors.form ? (
+        {/* A ban or suspension stays in place (with the appeal link); other form errors are toasts. */}
+        <ErrorToast message={formRestriction ? "" : errors.form} id="login-error" />
+        {errors.form && formRestriction ? (
           <AuthAlert variant="is-error" role="alert" onDismiss={() => setErrors((previous) => ({ ...previous, form: "" }))}>
             <p>{errors.form}</p>
             {errors._suspended ? (

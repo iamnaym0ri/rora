@@ -4,6 +4,7 @@ import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { HELD_TEXT_PATH } from '../../platform/heldText.js';
 import { mainProfileHeldScope, mainProfileHeldStatus, PROFILE_FIELD_LABELS } from '../../platform/profileHeldSave.js';
 import InfoLink from '../../pages/legal/InfoLink.jsx';
+import ErrorToast from '../../platform/ErrorToast.jsx';
 import './ProfileSaveReview.css';
 
 export default function ProfileSaveReview({ accountId, model, saveError }) {
@@ -34,9 +35,11 @@ export default function ProfileSaveReview({ accountId, model, saveError }) {
       if (current()) { flight.current = null; setChecking(null); }
     }
   };
-  if (!model.items.length && !model.error && !saveError && !error) return null;
-  return <section className="main-profile-save-review" aria-label="Your profile changes waiting for review">
-    {saveError || error ? <p role="alert">{saveError || error}</p> : null}
+  // Release 2.2.19h: a failed save or status check is a 5-second toast, not a line in this box; the box itself shows
+  // only while there is something waiting for review (or the review list could not be read).
+  const failure = <ErrorToast message={saveError || error} id="profile-save-review-error" />;
+  if (!model.items.length && !model.error) return <>{failure}</>;
+  return <>{failure}<section className="main-profile-save-review" aria-label="Your profile changes waiting for review">
     {model.error ? <><p role="status">{model.error}</p><button type="button" onClick={model.refresh} disabled={model.loading}>Check review status</button></> : null}
     {model.items.map(item => <div key={item.heldId} data-held-id={item.heldId}>
       <strong>Your profile change is waiting for review</strong>
@@ -47,5 +50,5 @@ export default function ProfileSaveReview({ accountId, model, saveError }) {
       <p><InfoLink to="/community-guidelines">Community guidelines</InfoLink></p>
       <button type="button" onClick={() => void check(item)} disabled={Boolean(checking) || model.loading}>{checking === item.heldId ? 'Checking…' : 'Check review status'}</button>
     </div>)}
-  </section>;
+  </section></>;
 }

@@ -8,6 +8,7 @@ import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { confirmRora } from '../../platform/confirmRora.js';
+import ErrorToast from '../../platform/ErrorToast.jsx';
 import useHeldText from '../../platform/useHeldText.js';
 import { mainProfileHeldItems, mainProfileHeldReceipt, mainProfileHeldScope } from '../../platform/profileHeldSave.js';
 import ProfileSaveReview from '../components/ProfileSaveReview.jsx';
@@ -2098,7 +2099,6 @@ export default function ProfileSection() {
     } catch (err) {
       const msg = err?.response?.data?.message || "Failed to send friend request.";
       setFriendActionError(msg);
-      toast.error(msg);
     } finally {
       setFriendActionBusy(false);
     }
@@ -2117,7 +2117,6 @@ export default function ProfileSection() {
     } catch (err) {
       const msg = err?.response?.data?.message || "Failed to unsend friend request.";
       setFriendActionError(msg);
-      toast.error(msg);
     } finally {
       setFriendActionBusy(false);
     }
@@ -3092,10 +3091,10 @@ export default function ProfileSection() {
         for (const field of ['pfp', 'banner', 'background']) {
           if (profileEditFiles[field]) updateProfileEditFile(field, null);
         }
-        toast.error(unusableFileMessage(err.response.data.code));
       } else {
-        setProfileSaveError('Couldn’t confirm the profile save. Your changes are kept.');
-        toast.error(err?.response?.data?.message || "Could not update profile visuals.");
+        // 2.2.19h: one 5-second toast (ProfileSaveReview), not two: the server's own words when it answered.
+        const said = err?.response?.data?.message;
+        setProfileSaveError(said ? `${said} Your changes are kept.` : 'Couldn’t confirm the profile save. Your changes are kept.');
       }
     } finally {
       if (current()) setProfileEditSaving(false);
@@ -5501,7 +5500,7 @@ export default function ProfileSection() {
           ))}
         </div>
       ) : null}
-      {pullRefreshState === 'failed' ? <p role="alert" className="main-profile-refresh-error">Could not refresh this profile. Pull down to try again.</p> : null}
+      <ErrorToast message={pullRefreshState === 'failed' ? 'Could not refresh this profile. Pull down to try again.' : ''} id="profile-refresh-error" />
       <div className="main-profile-grid">
         <div className="main-profile-content-panel">
           {isSelf ? (
@@ -5731,7 +5730,7 @@ export default function ProfileSection() {
                 />
               </h3>
               {profileBio ? <p>{profileBio}</p> : null}
-              {friendActionError ? <p className="main-profile-action-error">{friendActionError}</p> : null}
+              <ErrorToast message={friendActionError} id="profile-friend-action-error" />
               {isPhone ? (
                 <div
                   className="main-profile-mobile-actions"

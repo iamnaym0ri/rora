@@ -104,6 +104,7 @@ import {
 } from "../../main/contracts/contentPacket.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import ErrorToast from "../../platform/ErrorToast.jsx";
 import { authoredPosts } from '../authoredPosts.js';
 
 const FEED_ITEM_ENDPOINT = "/verses/feed/item";
@@ -1878,7 +1879,7 @@ export function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId,
           submitComposer();
         }}
       >
-        {actionError ? <p className="av-phone-postFocus__composeError" role="alert">{actionError}</p> : null}
+        <ErrorToast message={actionError} id="aesthetic-post-comment-error" />
         {editing ? (
           <div className="av-phone-postFocus__editBar" data-role="comments-editing">
             <span>{editingRow || loading ? "Editing your comment" : "This comment is no longer here to edit"}</span>
@@ -2112,7 +2113,7 @@ export function SaveSheet({ open, postId, verseType, verseId, subAccId, engageme
         data-role="save-list"
         data-state={loading ? "loading" : !boards.length ? "empty" : "loaded"}
       >
-        {actionError ? <p className="av-phone-postFocus__composeError" role="alert">{actionError}</p> : null}
+        <ErrorToast message={actionError} id="aesthetic-post-save-error" />
         {loading ? (
           <p className="av-phone-postFocus__commentHint">Loading boards…</p>
         ) : null}

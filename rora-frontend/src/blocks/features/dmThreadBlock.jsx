@@ -9,6 +9,7 @@ import { formatShortDate } from "../../main/utils/verseVisuals.js";
 import useBodyScrollLock from "../../main/mobile/useBodyScrollLock.js";
 import { holdBackgroundInertAll } from "../../utils/backgroundInert.js";
 import "../../verse.css";
+import { showErrorToast } from "../../platform/ErrorToast.jsx";
 
 function toTs(value) {
   const ts = value ? new Date(value).getTime() : 0;
@@ -354,7 +355,7 @@ export default function DmThreadsBlock({ data, ui }) {
       toast.success(selectedIds.length === 1 ? "Conversation removed." : `${selectedIds.length} conversations removed.`);
     } catch (error) {
       setErrorText(error?.response?.data?.error || "Could not delete the selected threads.");
-      toast.error("The selected conversations could not be removed.");
+      showErrorToast("The selected conversations could not be removed.", "dm-threads-delete-error");
     } finally {
       setBusyAction(false);
     }
@@ -395,7 +396,7 @@ export default function DmThreadsBlock({ data, ui }) {
       toast.success("Group created.");
     } catch (error) {
       setErrorText(error?.response?.data?.error || "Could not create the group.");
-      toast.error("The group could not be created.");
+      showErrorToast("The group could not be created.", "dm-threads-group-error");
     } finally {
       setBusyAction(false);
     }
@@ -711,7 +712,6 @@ export default function DmThreadsBlock({ data, ui }) {
             <p className="v-dmThreads-modalCopy">
               {selectedIds.length === 1 ? "This conversation will be removed from your messages." : `${selectedIds.length} conversations will be removed from your messages.`}
             </p>
-            {errorText ? <div className="v-dmThreads-error" role="alert">{errorText}</div> : null}
             <div className="v-dmThreads-modalActions">
               <button type="button" onClick={() => setDeleteConfirmOpen(false)} disabled={busyAction}>Cancel</button>
               <button type="button" className="is-danger" onClick={() => void confirmDelete()} disabled={busyAction}>

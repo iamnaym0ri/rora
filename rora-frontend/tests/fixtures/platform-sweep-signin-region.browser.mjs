@@ -70,7 +70,7 @@ async page => {
   }
   await open('oauth', true); await page.evaluate(() => { window.fixtureRegionMode = 'expired'; });
   await picker().selectOption('CA'); await click(confirm()); await page.getByLabel('Email or Username').waitFor();
-  check(await page.getByText('Sign in again to continue.', { exact: true }).count() > 0 && await page.evaluate(() => !window.fixtureAuth.user), 'expired pending sign-in returns to credentials');
+  check(await page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error').filter({ hasText: 'Sign in again to continue.' }).first().waitFor().then(() => true, () => false) && await page.evaluate(() => !window.fixtureAuth.user), 'expired pending sign-in returns to credentials');
   check((await posts()).length === 1 && !new URL(page.url()).searchParams.has('error'), 'expired never loops or retries');
   for (const boundary of ['return', 'account']) {
     await open('oauth', true); await page.evaluate(() => { window.fixtureRegionMode = 'delayed'; });

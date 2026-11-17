@@ -115,7 +115,8 @@ test.describe('legacy tool chrome and failure',()=>{
   await page.getByRole('button',{name:'Open Verse menu',exact:true}).click();await page.getByRole('textbox',{name:/Search/i}).fill('Customize design');await page.locator('[data-command-id="reader:design"]').click();
   await page.evaluate(s=>document.documentElement.style.setProperty('-webkit-text-size-adjust',s+'%'),scale);
   await page.getByRole('button',{name:'Custom',exact:true}).click();await page.locator('[data-role="design-accent"]').fill('#469bca');await page.locator('[data-role="sheet-submit"]').click();
-  await expect(page.locator('[data-role="sheet-error"]')).toBeVisible();await expect(page.locator('[data-role="sheet-success"]')).toHaveCount(0);
+  // 2.2.19h: the design sheet's save failure is a 5-second Rora toast, not a static sheet row.
+  await expect(page.locator('.rora-app-notice.is-error, .rora-confirmation-pill.is-error, .rora-app-notice-line.is-error, [role="status"]').filter({hasText:'Design changes could not be saved'}).first()).toBeVisible();await expect(page.locator('[data-role="sheet-success"]')).toHaveCount(0);
   const result=await page.locator('.rd-design-page').evaluate((el,fn)=>{const frame=el.getBoundingClientRect();return {contrast:(0,eval)('('+fn+')')(el),outer:scrollY,controls:[...el.querySelectorAll('button,input')].filter(e=>e.getBoundingClientRect().height).map(e=>({text:e.textContent,rect:e.getBoundingClientRect().toJSON(),frame:frame.toJSON()}))}},commandTextContrast.toString());
   expect(result.contrast.failures).toEqual([]);expect(result.outer).toBe(0);for(const c of result.controls){expect(c.rect.width).toBeGreaterThanOrEqual(44);expect(c.rect.height).toBeGreaterThanOrEqual(44);expect(c.rect.right).toBeLessThanOrEqual(c.frame.right+1);expect(c.rect.left).toBeGreaterThanOrEqual(c.frame.left-1);}
   for(const height of [474,832]){
