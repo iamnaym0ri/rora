@@ -1,0 +1,67 @@
+Pager usage is off.
+BEGIN
+SET
+=== before
+ revision_seq |   status   
+--------------+------------
+            1 | superseded
+            2 | superseded
+            3 | active
+(3 rows)
+
+=== apply 59
+DO
+=== after 59
+ revision_seq |   status   | armed | has_activator | superseded 
+--------------+------------+-------+---------------+------------
+            1 | superseded | t     | f             | t
+            2 | superseded | t     | f             | t
+            3 | superseded | t     | t             | t
+            4 | active     | t     | t             | f
+(4 rows)
+
+ revision_seq |   workload    | call_role | provider_id | model_policy_key | enabled 
+--------------+---------------+-----------+-------------+------------------+---------
+            3 | observability | critical  | anthropic   | deep             | t
+            3 | observability | fast      | anthropic   | fast             | t
+            3 | observability | reasoning | anthropic   | balanced         | t
+            3 | translation   | framing   | anthropic   | balanced         | t
+            3 | translation   | overrides | anthropic   | balanced         | t
+            3 | translation   | recipe    | anthropic   | deep             | t
+            3 | translation   | structure | anthropic   | deep             | t
+            4 | observability | critical  | anthropic   | deep             | t
+            4 | observability | fast      | anthropic   | fast             | t
+            4 | observability | reasoning | anthropic   | balanced         | t
+            4 | translation   | framing   | anthropic   | deep             | t
+            4 | translation   | overrides | anthropic   | balanced         | t
+            4 | translation   | recipe    | anthropic   | deep             | t
+            4 | translation   | structure | anthropic   | deep             | t
+(14 rows)
+
+  workload   | call_role |   seq3   | seq4 
+-------------+-----------+----------+------
+ translation | framing   | balanced | deep
+(1 row)
+
+=== rollback 59
+psql:<stdin>:64: NOTICE:  migration_59_applied routing_seq=4 active (framing deep), 7 rules
+DO
+=== after rollback
+ revision_seq |   status   | superseded 
+--------------+------------+------------
+            1 | superseded | t
+            2 | superseded | t
+            3 | active     | f
+            4 | superseded | t
+(4 rows)
+
+psql:<stdin>:99: NOTICE:  migration_59_rolled_back routing_seq=3 active
+ROLLBACK
+=== after ROLLBACK (live state)
+ revision_seq |   status   
+--------------+------------
+            1 | superseded
+            2 | superseded
+            3 | active
+(3 rows)
+

@@ -1,0 +1,7 @@
+Pillow 13.0.0 limit 64
+in.gif format GIF frames 100 animated True renditions 100 unique 100 frame0 (736, 414)
+lossless.webp format WEBP frames 100 animated True renditions 100 unique 100 frame0 (736, 414)
+lossy.webp format WEBP frames 100 animated True renditions 100 unique 100 frame0 (736, 414)
+f70.webp format WEBP frames 70 animated True renditions 70 unique 70 frame0 (32, 24)
+f260.webp format WEBP frames 260 animated True renditions None unique None frame0 None
+f260.gif format GIF frames 260 animated True renditions None unique None frame0 None

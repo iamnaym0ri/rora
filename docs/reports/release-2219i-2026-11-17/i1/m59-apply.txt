@@ -1,0 +1,6 @@
+BEGIN
+SET
+SET
+DO
+psql:<stdin>:61: NOTICE:  migration_59_applied routing_seq=4 active (framing deep), 7 rules
+COMMIT

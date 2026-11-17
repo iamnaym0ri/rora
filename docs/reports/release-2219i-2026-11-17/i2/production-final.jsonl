@@ -1,0 +1,14 @@
+{"start":"2026-11-17T08:02:36Z","memoryCurrent":"337973248"}
+{"worker":"final","file":"anime-736x414x110.gif","profile":"legacy","inBytes":11552702,"ok":true,"medianMs":3873,"maxMs":3873,"peakMiB":136,"outBytes":7752052,"outFormat":"webp","mode":"animated-webp","codes":"00"}
+{"worker":"final","file":"banner-736x414x100.gif","profile":"legacy","inBytes":2024577,"ok":true,"medianMs":4010,"maxMs":4010,"peakMiB":105,"outBytes":1851424,"outFormat":"webp","mode":"animated-webp","codes":"00"}
+{"worker":"final","file":"banner-736x414x160.gif","profile":"legacy","inBytes":3317758,"ok":true,"medianMs":4552,"maxMs":4552,"peakMiB":111,"outBytes":3331944,"outFormat":"webp","mode":"animated-webp","codes":"00"}
+{"worker":"final","file":"gradpal-736x414x160.gif","profile":"legacy","inBytes":4651927,"ok":true,"medianMs":1231,"maxMs":1231,"peakMiB":102,"outBytes":2362078,"outFormat":"webp","mode":"animated-webp","codes":"00"}
+{"worker":"final","file":"real2.gif","profile":"legacy","inBytes":3429328,"ok":true,"medianMs":2085,"maxMs":2085,"peakMiB":126,"outBytes":3142108,"outFormat":"webp","mode":"animated-webp","codes":"00"}
+{"worker":"final","file":"real4.gif","profile":"legacy","inBytes":10111965,"ok":true,"medianMs":5477,"maxMs":5477,"peakMiB":149,"outBytes":7125632,"outFormat":"gif","mode":"animated-webp","codes":"00"}
+{"worker":"final","file":"real5.gif","profile":"legacy","inBytes":8546094,"ok":true,"medianMs":2706,"maxMs":2706,"peakMiB":152,"outBytes":6754348,"outFormat":"gif","mode":"animated-webp","codes":"00"}
+{"worker":"final","file":"real7.gif","profile":"legacy","inBytes":2207086,"ok":true,"medianMs":714,"maxMs":714,"peakMiB":97,"outBytes":1432136,"outFormat":"webp","mode":"animated-webp","codes":"00"}
+{"worker":"final","file":"still-8192x6144-q50.webp","profile":"legacy","inBytes":3781374,"ok":false,"medianMs":12024,"maxMs":12024,"peakMiB":826,"outBytes":0,"outFormat":null,"mode":"same","codes":"nullK"}
+{"worker":"final","file":"still-8192x6144-q60-rot.jpg","profile":"legacy","inBytes":5099108,"ok":true,"medianMs":475,"maxMs":475,"peakMiB":394,"outBytes":7160007,"outFormat":"jpeg","mode":"same","codes":"0"}
+{"worker":"final","file":"anime-736x414x160.gif","profile":"message","inBytes":17877041,"ok":true,"medianMs":5902,"maxMs":5902,"peakMiB":171,"outBytes":12727546,"outFormat":"webp","mode":"animated-webp","codes":"00"}
+{"end":"2026-11-17T08:03:50Z","memoryPeak":"1431126016","memoryCurrentAfter":"349544448"}
+{"removed":true}
