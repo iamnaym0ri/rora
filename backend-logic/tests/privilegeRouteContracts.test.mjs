@@ -981,6 +981,10 @@ describe("privileged execution route contracts", () => {
     expect(mocks.supabase.rpc).toHaveBeenCalledWith("revoke_user_sessions", {
       p_user_id: 123,
     });
+    // 2.2.19k S3: and every device link of the account ends, so no device can switch back into it.
+    expect(mocks.supabase.rpc).toHaveBeenCalledWith("account_device_revoke_account_v1", {
+      p_user: 123, p_reason: "account_restricted", p_keep_device: null,
+    });
     expect(response.body).toEqual(expect.objectContaining({
       banned: true,
       sessionsRevoked: 2,
@@ -1005,6 +1009,10 @@ describe("privileged execution route contracts", () => {
     }));
     expect(mocks.supabase.rpc).toHaveBeenCalledWith("revoke_user_sessions", {
       p_user_id: 123,
+    });
+    // 2.2.19k S3: and every device link of the account ends, so no device can switch back into it.
+    expect(mocks.supabase.rpc).toHaveBeenCalledWith("account_device_revoke_account_v1", {
+      p_user: 123, p_reason: "account_restricted", p_keep_device: null,
     });
     expect(response.body).toEqual(expect.objectContaining({
       suspended: true,

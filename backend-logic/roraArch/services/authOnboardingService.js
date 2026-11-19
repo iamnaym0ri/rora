@@ -26,6 +26,7 @@ import { appleAvailability } from "../contracts/appleReadiness.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
 import { resolveEmail } from "../contracts/protectedFields.js";
 import { stampSessionDevice } from "../contracts/sessionDevice.js";
+import { accountSwitchEnabled, linkSignedInAccount, prepareSessionDevice } from "./accountDevices.js";
 import { reserveBackerClaim, finalizeReservation, releaseReservation } from "../contracts/backerClaimCode.js";
 import {
   isWaitlistOnly,
@@ -355,7 +356,11 @@ async function createUserAndSetSession(req, {
   req.session.user = sessionUser;
   req.session.lastActivity = Date.now();
   stampSessionDevice(req);
+  await prepareSessionDevice(req);
   await persistSession(req);
+  // 2.2.19k S3: the new account is linked to this device for the account
+  // switch (every sign-up gate ran before this function was called).
+  await linkSignedInAccount(req, { userId: userRow.id, via: "signup" });
 
   // The portal's Growth screen is told an account exists — a time, not a who.
   // Delivery failure is swallowed inside; nothing about signup depends on it.
@@ -1023,6 +1028,13 @@ export async function handleOAuthCallback(req, res, profile) {
         req.session.user = sessionUser;
         req.session.lastActivity = Date.now();
         stampSessionDevice(req);
+        // 2.2.19k S3: link the account to this device, after every gate above.
+        // Not in the mobile handoff's system browser: that browser is not the
+        // app's device; the app links the account when it redeems the handoff.
+        if (!req.mobileTrialContext) {
+          await prepareSessionDevice(req);
+          await linkSignedInAccount(req, { userRow, via: "oauth" });
+        }
         await authModel.updateLastLogin(userRow.id);
 
         // Opportunistic connector refresh. Signing in with Discord hands us a
@@ -1108,8 +1120,14 @@ export async function handleOAuthCallback(req, res, profile) {
     // Minting a pending signup here would offer them a second account, which is
     // never what they meant. Send them back to settings, where linking is a
     // deliberate action, and say so.
+    // 2.2.19k S3: with the account switch on (RORA_ACCOUNT_SWITCH), an explicit
+    // Create account (`intent=signup`) while signed in is how a second account
+    // is added to this device ("Add account"), so it continues to the ordinary
+    // pending signup; the session moves to the new account only when its
+    // profile is completed. A login round trip that found no account, and every
+    // signed-in round trip while the switch is off, keep this refusal.
     const signedInUserId = Number(req.session?.user?.id) || 0;
-    if (signedInUserId > 0) {
+    if (signedInUserId > 0 && !(intent === "signup" && accountSwitchEnabled())) {
       setOAuthTripwireSnapshot(req, {
         trace,
         provider,

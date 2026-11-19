@@ -43,6 +43,7 @@ import * as authModel from "../models/authOnboardingModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
 import { beginRegionConfirmation, signInRegionDecision } from "./regionGateService.js";
+import { linkSignedInAccount, prepareSessionDevice } from "./accountDevices.js";
 import { hiddenFromViewer } from "./minorModeRules.js";
 import {
   normalizeUsernameSearchLimit,
@@ -136,14 +137,13 @@ export async function register(_req, res) {
 }
 
 /**
- * Build and establish a session. The ONE place a signed-in session is created
- * from a user row, so the password path and the two-factor path cannot drift
- * apart on session rotation, device stamping, or what the session carries.
+ * Rotate this request's session onto `sessionUser`: a new session id (fixation
+ * protection; the old row is deleted by the regenerate), the user, the activity
+ * clock, the device descriptor, and (2.2.19k S3) the id of this device's
+ * account-switch credential. Shared by every sign-in below and by the account
+ * switch, so a switch rotates exactly as a sign-in does.
  */
-async function establishSession(req, { userRow, profileRow }) {
-  const sessionUser = buildSessionUser({ userRow, profileRow: profileRow || {} });
-  req.oauthLinkedProvider = await completeOAuthAccountLink(req, userRow);
-
+export async function rotateSignedInSession(req, sessionUser) {
   // Session rotation to prevent fixation attacks.
   await new Promise((resolve, reject) => {
     req.session.regenerate((err) => (err ? reject(err) : resolve()));
@@ -154,19 +154,40 @@ async function establishSession(req, { userRow, profileRow }) {
   // Stamp a recognisable descriptor so the account-security surface can show
   // "Chrome on Windows" rather than a session id.
   stampSessionDevice(req);
+  await prepareSessionDevice(req);
   await persistSession(req);
 
   return sessionUser;
 }
 
 /**
- * Establish a session from a user id alone. Used by the two-factor verify
- * step, which has proved identity by code rather than by password.
+ * Build and establish a session. The ONE place a signed-in session is created
+ * from a user row, so the password path and the two-factor path cannot drift
+ * apart on session rotation, device stamping, or what the session carries.
+ *
+ * `via` names the full sign-in that got here (2.2.19k S3): once the session
+ * exists, the account is linked to this device for the account switch. Every
+ * caller reaches here only after all of its gates passed.
  */
-export async function establishSessionForUserId(req, userId) {
+async function establishSession(req, { userRow, profileRow, via = "login" }) {
+  const sessionUser = buildSessionUser({ userRow, profileRow: profileRow || {} });
+  req.oauthLinkedProvider = await completeOAuthAccountLink(req, userRow);
+
+  await rotateSignedInSession(req, sessionUser);
+  await linkSignedInAccount(req, { userRow, via });
+
+  return sessionUser;
+}
+
+/**
+ * Establish a session from a user id alone. Used by the two-factor verify
+ * step, which has proved identity by code rather than by password, and by the
+ * region confirmation that finishes a pending sign-in (`via` from its start).
+ */
+export async function establishSessionForUserId(req, userId, { via = "2fa" } = {}) {
   const loaded = await loadSessionUserForId(userId);
   if (!loaded) return null;
-  return establishSession(req, { userRow: loaded.userRow, profileRow: loaded.profileRow });
+  return establishSession(req, { userRow: loaded.userRow, profileRow: loaded.profileRow, via });
 }
 
 /**
@@ -403,7 +424,7 @@ export async function login(req, res) {
       return res.status(428).json(regionDecision.body);
     }
 
-    const sessionUser = await establishSession(req, { userRow: foundUser, profileRow: profile });
+    const sessionUser = await establishSession(req, { userRow: foundUser, profileRow: profile, via: "login" });
 
     // A dormant account can still sign in — that is the ONLY way to cancel a
     // deletion. Surfacing the hold here means the client can lead with "your

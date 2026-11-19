@@ -8,6 +8,7 @@ import { logger } from '../shared/logger.js';
 import { rateLimitKeyed } from '../shared/rateLimit.js';
 import { validateSessionUser } from '../roraArch/contracts/sessionGuard.js';
 import { stampSessionDevice } from '../roraArch/contracts/sessionDevice.js';
+import { accountSwitchEnabled, linkSignedInAccount, prepareSessionDevice } from '../roraArch/services/accountDevices.js';
 import { createHandoffStore, digest, HandoffError, validToken, CODE_TTL, INTENTS, OUTCOMES } from './handoffStore.js';
 import { mobileHandoffConfig } from './trialConfig.js';
 import { registerPushProof, removePushProof } from './pushProof.js';
@@ -91,12 +92,16 @@ mobileTrialRouter.post('/attempt', async (req, res) => {
     const { config, store } = await ready();
     const intent = req.body?.intent;
     if (!Object.values(INTENTS).includes(intent)) throw new HandoffError('mobile_intent_unsupported');
-    // Signing in and signing up require that nobody is signed in. A link is the
-    // exact inverse: it only means something for an account that already is.
+    // A link only means something for an account that is signed in. Signing in
+    // and signing up require that nobody is, unless the account switch is on
+    // (2.2.19k S3, RORA_ACCOUNT_SWITCH): then they are also how another account
+    // is ADDED to this device without logging out ("Add account"), and the
+    // redemption rotates this app session to the new account exactly as a
+    // sign-in from signed out does.
     if (intent === INTENTS.LINK) {
       if (!req.session?.user?.id) throw new HandoffError('mobile_login_required', 401);
       if (req.session.pendingTwoFactor) throw new HandoffError('mobile_login_required', 401);
-    } else if (req.session?.user) {
+    } else if (req.session?.user && !accountSwitchEnabled()) {
       throw new HandoffError('mobile_logout_required', 409);
     }
     // Materialize the anonymous app cookie so redemption is bound to THIS jar.
@@ -138,11 +143,13 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
     // What THIS app session asked for, read from the attempt without consuming it (release 2.2.15). An attempt
     // created by another session answers as invalid, exactly as the session marker did.
     const { intent: asked } = await store.peek(attempt, { sessionId: req.sessionID });
-    // A link redeems INTO a signed-in session; the other two redeem into an
-    // anonymous one. Checked before the attempt is consumed.
+    // A link redeems INTO a signed-in session; the other two into an anonymous
+    // one, or (the account switch on, 2.2.19k S3 "Add account") a signed-in one:
+    // a sign-in rotates it, a pending challenge or proposal rides on it.
+    // Checked before the attempt is consumed.
     if (asked === INTENTS.LINK) {
       if (!req.session?.user?.id || req.session.pendingTwoFactor) throw new HandoffError('mobile_login_required', 401);
-    } else if (req.session?.user) {
+    } else if (req.session?.user && !accountSwitchEnabled()) {
       throw new HandoffError();
     }
     const result = await store.redeem(attempt, { verifier, state, code, sessionId: req.sessionID });
@@ -217,8 +224,10 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
 
       await storeCall(req.sessionStore, 'destroy', challengeSourceId);
       // A fresh app session carries the challenge, so a stale anonymous cookie
-      // cannot be reused alongside it.
-      await sessionCall(req.session, 'regenerate');
+      // cannot be reused alongside it. A signed-in app session (adding an
+      // account, 2.2.19k S3) carries it as the password sign-in does: the
+      // account stays signed in until the code establishes the new session.
+      if (!req.session?.user) await sessionCall(req.session, 'regenerate');
       req.session.pendingTwoFactor = { ...challengeSource.pendingTwoFactor };
       await sessionCall(req.session, 'save');
       return res.json({ outcome: OUTCOMES.TWO_FACTOR, userId: result.userId });
@@ -235,8 +244,9 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
       if (!completedLinkConfirmation(source, {})) throw new HandoffError('mobile_session_expired');
       if (Number(source.pendingOAuthLink.userId) !== Number(result.userId)) throw new HandoffError();
       await storeCall(req.sessionStore, 'destroy', sourceId);
-      // A fresh app session carries the proposal, so a stale anonymous cookie cannot be reused alongside it.
-      await sessionCall(req.session, 'regenerate');
+      // A fresh app session carries the proposal, so a stale anonymous cookie cannot be reused alongside it (a
+      // signed-in app session adding an account carries it as it is, 2.2.19k S3).
+      if (!req.session?.user) await sessionCall(req.session, 'regenerate');
       req.session.pendingOAuthLink = { ...source.pendingOAuthLink };
       await sessionCall(req.session, 'save');
       return res.json({ outcome: OUTCOMES.LINK_CONFIRMATION, provider: source.pendingOAuthLink.provider });
@@ -255,7 +265,11 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
     req.session.user = { ...auth.user };
     req.session.lastActivity = Date.now();
     stampSessionDevice(req);
+    await prepareSessionDevice(req);
     await sessionCall(req.session, 'save');
+    // 2.2.19k S3: the account is linked to THIS app's device (the browser leg
+    // never links), after the browser leg's gates and this session check.
+    await linkSignedInAccount(req, { userId: auth.user.id, via: 'handoff' });
     res.json({ userId: result.userId });
   } catch (error) { failure(res, error); }
 });

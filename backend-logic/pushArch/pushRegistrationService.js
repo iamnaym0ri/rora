@@ -966,6 +966,14 @@ export const registerInstallation = withUser(async (req, userId, res) => {
         .catch((error) => { logger.warn({ code: error?.code, context: "push.timeZone" }, "Installation time zone not recorded; it reads as unknown"); return false; });
     }
     result.body.registration.timeZoneRecorded = recorded;
+    // 2.2.19k S3: the other accounts linked to this device (the account
+    // switch) are bound to this installation as secondary bindings, so their
+    // pushes reach the phone too, each labelled; bindings that no longer belong
+    // here are detached. Only the installation's own attached account speaks
+    // for it (the database checks), and a one-account device changes nothing.
+    // Never fails the registration.
+    const { syncInstallationAccounts } = await import("../roraArch/services/accountDevices.js");
+    await syncInstallationAccounts(req, { installationId, userId });
   }
   return result;
 });
