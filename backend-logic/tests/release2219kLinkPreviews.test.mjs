@@ -104,7 +104,7 @@ describe('profile previews', () => {
 
 describe('invite previews', () => {
   const card = { verseId: 330, slug: 'my-verse', name: 'My Verse', heroImageUrl: gw('verse/330/design/hero/a.jpg'), backgroundImageUrl: null,
-    author: { username: 'owner', profilePicture: gw('user/1/pfp.jpg') }, identity: { nativeFontFamily: 'serif' } };
+    author: { userId: 1, username: 'owner', profilePicture: gw('user/1/pfp.jpg') }, identity: { nativeFontFamily: 'serif' } };
   const live = { id: 'a1b2c3d4-0000-4000-8000-000000000001', verse_id: 330, revoked_at: null, expires_at: new Date(Date.now() + 86400000).toISOString(), max_uses: null, use_count: 0 };
   const deps = (over = {}) => ({
     fetchInviteById: async () => live, fetchVerseById: async () => ({ verse_id: 330, status: 'active', is_predefined: false }),
@@ -123,8 +123,10 @@ describe('invite previews', () => {
     const out = await pm.previewModelFor('invite', key, d);
     expect(out.type).toBe('invite');
     expect(out.model.heroImageUrl).toBe(`https://api.rorasocial.com/api/share/preview-media/invite/${key}/hero`);
-    expect(out.model.identity).toMatchObject({ nativeFontFamily: 'serif', descriptionState: 'ready' });
+    // A complete identity, so the widget asks the server for nothing.
+    expect(out.model.identity).toEqual({ name: 'My Verse', description: null, descriptionState: 'none', fontClass: null, nativeFontFamily: 'serif' });
     expect(out.model.author.profilePicture).toBeNull();
+    expect(out.model.author).not.toHaveProperty('userId');
     expect(d.verseShareCards).toHaveBeenCalledWith([330], null, { listingPictures: true });
   });
   test('revoked, expired, used up, contained, draft or ended Verse: refused', async () => {

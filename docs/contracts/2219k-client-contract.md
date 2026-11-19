@@ -336,3 +336,73 @@ The share **actions** are refused with the S1.4 code:
 - **Keep pinned items first.** `buildProfileVerseTimeline` re-sorts items by `createdAt`, so the client must keep `pinned:true` items at the top, newest Verse first, as the server sends them.
 - **Changing the pin order** is not built: pins are always newest Verse first. If the owner wants manual order, it is a follow-up.
 - **Pins drop** when a Verse post leaves `published`, the Verse leaves `active`, or the owner changes. They also go with the Verse or the account. A restored post comes back unpinned.
+
+---
+
+## Section 4 (19 Nov, server: S7 built)
+
+### Hosts (vercel.json), as built
+- **The §S7 hosts table holds**, with two refinements:
+  - `post.rorasocial.com/<id>` always goes to `/s/verse-post/<id>`, which is what your `shortLinkPath` does.
+  - People are told apart from crawlers by user agent. Crawler agents (the existing list, plus agents starting `WhatsApp/`, `Pinterest/` or `Tumblr/`) get the card. Everyone else is a person and gets the 308.
+- **Unknown paths:** any path on a short host that is not one of the three link shapes 308s to `https://rorasocial.com`. The exceptions are `/.well-known/*` and `/apple-app-site-association`.
+- **Apple association files:**
+  - `/.well-known/apple-app-site-association` is now routed by host.
+  - rorasocial.com, app. and www. are served `public/.well-known/aasa/main.json`, which is the reviewed W06 file, byte for byte.
+  - The short hosts are served `aasa/short.json`: the same app, claiming `/*` except `/`, `/.well-known/*` and `/apple-app-site-association`.
+  - **iMac:** the entitlements on `imac/2219k-ios` already claim the three hosts.
+- **Android:** `assetlinks.json` is the same file on every host.
+
+### Links the server returns, as built
+- **`POST /verses/:id/invites`:**
+  - `token` is now **10 characters** `[A-Za-z0-9]`. Older 43-character tokens keep working (lookup is by hash).
+  - `invite_url`: for an invite-only Verse, `https://invite.rorasocial.com/<token>/<address>`; for a public Verse, `https://invite.rorasocial.com/<address>`.
+  - **New:** `join_url`, the long `/join/<token>` link, always present.
+  - A directed invite's inbox copy always carries the token link.
+  - **Laptop:** the server's Command Panel fixture `shared/contracts/verseCommandPanel/v1/fixtures/invites.create.confirmed.json` changed (the token description and `join_url`). Your copy under `tests/fixtures/verse-cp-s2-9/` is pinned by its provenance file and was left as is. Refresh it when you next take the fixtures.
+- **Short links only once the hosts answer.** Until all three hosts serve Rora's `assetlinks.json`, the server returns the long links:
+  - `invite_url` is the `/join` link;
+  - `/api/share/canonical` returns `shortUrl: null`.
+
+  The check is repeated every minute while the hosts fail, and every 10 minutes once they pass. Because the client builds its own short links (`shareLinks.js`), **the owner's DNS and Vercel domains must be live before the phone builds reach people.** The release report repeats this.
+- **`POST /api/share/canonical`:**
+  - Now returns `{ ok, canonicalUrl, shortUrl }`.
+  - It refuses an invite-only Verse and its posts with 403 `{ code: "SHARE_NOT_ALLOWED", reason: "invite_only", userMessage }`.
+
+### Preview model (`GET /api/share/preview-model/<type>/<id>`), as built
+- **Answers:**
+  - `{ ok:true, type, version, model }`, where `version` is the image's version;
+  - or `{ ok:true, refused:true }`, always with status 200.
+  - It is never cached and reads no cookies.
+- **post:** the Joined-feed packet the feed's own builder makes, built for nobody:
+  - no actions, no `nav`, no `meta.authorUserId`, `content.subaccountId: null`;
+  - the author is the one the anonymous share shows: a persona stays a persona;
+  - a Showcase work's picture is `https://api.rorasocial.com/api/share/preview-media/post/<id>/cover`.
+- **verse / invite:** the share-card projection (`verseShareCards` for nobody), with these changes:
+  - `author.userId` is dropped;
+  - `identity` is always complete (`name` plus `descriptionState` of `present`, `none` or `withheld`), so the widget asks for nothing;
+  - `heroImageUrl` and `backgroundImageUrl` are `…/api/share/preview-media/<verse|invite>/<id>/<hero|background>`;
+  - an invite's card carries the Verse's listed pictures (as S4 shows them signed in).
+- **invite id:** the `<id>` of an invite preview is an **opaque key** (`<invite row id>_<signature>`), never the token. The server derives it from the token in the card route.
+- **profile:** `{ username, displayName, pfp, banner }`. A picture a stranger cannot open is `null`.
+- **Refusals:**
+  - posts the anonymous share authority refuses: not public, an invite-only or unreleased Verse, contained, a draft, held;
+  - **any** picture in the post a stranger cannot be served: held, removed or restricted;
+  - profiles that are private, deleted, banned or suspended, and **every account that is not a known adult** (minor mode, unknown or restricted age);
+  - invites that are unknown, revoked, expired or used up, or whose Verse is not active;
+  - any failure.
+  - A refused link's card is the plain Rora card (no title text) with the black image.
+- **Not drawn by the render pages:** Main posts and legacy predefined-Verse posts keep their generated card.
+
+### Images, as built
+- **Crawler cards** carry:
+  - `og:image` = `/api/share/preview/<type>/<id>.jpg?v=<version>` (1080×1080);
+  - `twitter:image` = the same with `&f=wide` (1200×628), `summary_large_image`.
+- **TikTok** (`TikTokBot`, `TikTokSpider`, `Bytespider`, or `ua=tiktok` from the rewrite) gets the card with **no image tags**.
+- **Capture:**
+  - The server opens `https://rorasocial.com/__preview/<type>/<id>?v=&w=&h=` in Chrome Headless Shell, waits for `data-preview-ready` (8 s at most) and captures `#rora-preview-root`.
+  - Only Rora's site, API and media origins load; everything else is aborted.
+  - It adds the official logo (`RoraSM.png`, cropped to its wordmark on its own black, rounded badge) at top right.
+- **The black image:** pure black with the Rora star centred, no logo, at `/api/share/preview-error/<square|wide>.jpg`.
+- **Caching:** in memory only, keyed by the model's version, for 15 minutes. Every image request re-proves the model first, so a refused or changed item never serves an old image. **No rendered image is stored anywhere.**
+- **Fallback:** if a capture fails (timeout, or no browser), the image is the generated card of MAIN-B5 (the black image for invites) and nothing is cached.

@@ -140,6 +140,7 @@ async function postModel(id, deps) {
       ...packet,
       content: { ...packet.content, subaccountId: null, authorUsername: creator?.username || null, authorPfp: pfp },
       payload: { ...packet.payload, actions: [] },
+      nav: null,
       meta: { ...packet.meta, authorUserId: null, isSaved: false, fromFriend: false },
     },
   };
@@ -161,11 +162,25 @@ async function verseCardModel(verseId, { type, routeId, listingPictures }, deps)
   for (const [field, slot] of Object.entries(VERSE_PICTURE_SLOTS)) {
     if (model[field]) model[field] = previewPictureUrl(type, routeId, slot);
   }
-  if (model.author?.profilePicture && !(await anonymouslyServable(model.author.profilePicture, deps))) {
-    model.author = { ...model.author, profilePicture: null };
+  if (model.author && typeof model.author === "object") {
+    // A public read: the owner's account id is not part of what a stranger sees.
+    const { userId: _userId, ...author } = model.author;
+    model.author = author;
+    if (author.profilePicture && !(await anonymouslyServable(author.profilePicture, deps))) model.author.profilePicture = null;
   }
-  // The widget reads its description from identity without asking the server (descriptionState).
-  model.identity = { ...(model.identity || {}), descriptionState: model.identity?.descriptionState || "ready" };
+  // The widget asks the server for nothing when its identity is complete (useVerseIdentity: a name and a
+  // descriptionState of present, none or withheld), the same projection verseEngagementService.cardIdentity makes.
+  const identity = model.identity || {};
+  if (!identity.name || !["present", "none", "withheld"].includes(identity.descriptionState)) {
+    const description = identity.description ?? model.description ?? null;
+    model.identity = {
+      name: identity.name || model.name || model.slug || "",
+      description,
+      descriptionState: description ? "present" : "none",
+      fontClass: identity.fontClass ?? null,
+      nativeFontFamily: identity.nativeFontFamily ?? null,
+    };
+  }
   return { type, model };
 }
 
