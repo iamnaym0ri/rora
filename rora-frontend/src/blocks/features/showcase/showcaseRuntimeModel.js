@@ -132,6 +132,9 @@ export function normalizeRuntimeWork(entry) {
     // means the surface must refetch before it may edit.
     updatedAt: entry.updatedAt || null,
     artist: entry.artist || null,
+    // Release 2.2.19k: the projection as it came, so the one stat adapter (main/feed/recipeStats.js) can read the
+    // star/comment/share counts when the server adds them. Nothing here reads it.
+    raw: entry,
   };
 }
 

@@ -7,6 +7,10 @@ import useDismissLayer from "../../../platform/useDismissLayer.js";
 import useModalFocus from "../../../main/mobile/useModalFocus.js";
 import useBodyScrollLock from "../../../main/mobile/useBodyScrollLock.js";
 import useShowcaseFullZoom from "./useShowcaseFullZoom.js";
+import StarBurst from "../../../components/engagement/StarBurst.jsx";
+import useWorkStats from "../../../main/feed/useWorkStats.js";
+import { workRecipeStats } from "../../../main/feed/recipeStats.js";
+import { compactCount, countPhrase } from "../../../main/utils/compactCount.js";
 // SHOWCASE — Work detail: a gallery INSPECTION surface.
 //
 // Round 2 recomposition. The artwork takes the dominant share of the canvas and
@@ -122,10 +126,14 @@ export default function ShowcaseWorkView({
 }) {
   const [discussionOpen, setDiscussionOpen] = useState(false);
   const [fullOpen, setFullOpen] = useState(false);
+  const [starBurst, setStarBurst] = useState(0);
   const discussTriggerRef = useRef(null);
   const fullTriggerRef = useRef(null);
+  // Release 2.2.19k (owner, B1/B6): the work's star and counts. A public wall has nobody signed in to star with.
+  const counts = useWorkStats({ workId: work?.id, enabled: Boolean(work?.id) && !publicShowcaseSlug });
   // A changed/withdrawn work must not resurrect an earlier Full selection.
   useEffect(() => { setFullOpen(false); }, [work?.id, work?.image?.src, work?.image?.kind, verseId, publicShowcaseSlug]);
+  useEffect(() => { setStarBurst(0); }, [work?.id]);
   const openFull = event => { fullTriggerRef.current = event.currentTarget; setFullOpen(true); };
   const WorkHeading = headingLevel === 2 ? "h2" : "h1";
   if (!work) return null;
@@ -133,6 +141,19 @@ export default function ShowcaseWorkView({
   const heroUnavailable = workImageUnavailableReason(work.image);
   const orientation = workImageOrientation(work.image);
   const isPublic = String(work.visibility || "public") === "public";
+  const measured = workRecipeStats("showcase_wall", work, counts.packet);
+  const stats = counts.star ? { ...measured, reacted: counts.star.reacted, reactionCount: counts.star.count } : measured;
+  const canStar = !publicShowcaseSlug && Boolean(stats.reactionEndpoint);
+  const canShare = canShareRecipeWork(work) && Boolean(onShare);
+  const star = () => {
+    if (!stats.reacted) setStarBurst(count => count + 1);
+    void counts.toggleStar(stats);
+  };
+  // B8: the views sit on the work itself, bottom right, in white.
+  const views = <span className="sw-wv-views">
+    <Eye size={14} strokeWidth={2} aria-hidden="true" /><span aria-hidden="true">{compactCount(stats.viewCount)}</span>
+    <span className="sw-sr">{countPhrase(stats.viewCount, "view")}</span>
+  </span>;
 
   return (
     <div className="sw-work" data-role="showcase-workview">
@@ -165,14 +186,24 @@ export default function ShowcaseWorkView({
             <Trash2 size={13} strokeWidth={1.8} aria-hidden="true" /> Delete
           </button>
         ) : null}
+        {canStar ? (
+          <button type="button" className={`sw-ghostbtn sw-wv-starbtn${stats.reacted ? " on" : ""}`} onClick={star}
+            aria-pressed={stats.reacted} disabled={counts.pending || !counts.ready}
+            aria-label={`${stats.reacted ? "Unstar" : "Star"} work, ${countPhrase(stats.reactionCount, "star")}`}>
+            <Star size={13} strokeWidth={1.8} fill={stats.reacted ? "currentColor" : "none"} aria-hidden="true" /> {compactCount(stats.reactionCount)}
+          </button>
+        ) : null}
         {/* Only the work read projection can grant sharing. */}
-        {canShareRecipeWork(work) && onShare ? (
+        {canShare ? (
           <button type="button" className="sw-ghostbtn" onClick={() => onShare(work)}
             title="Share this work">
             <Share2 size={13} strokeWidth={1.8} aria-hidden="true" /> Share
           </button>
         ) : null}
       </div>}
+
+      {/* Release 2.2.19k (owner, B5): on a phone the title leads, above the work, centred. */}
+      {phone ? <WorkHeading className="sw-wv-heading" data-showcase-work-heading tabIndex={-1}>{work.title}</WorkHeading> : null}
 
       <div className="sw-wv-grid" data-orient={orientation || undefined}>
         {/* The artwork owns the canvas. Its frame follows the piece's own
@@ -192,51 +223,56 @@ export default function ShowcaseWorkView({
                     {heroUnavailable ? <span className="sw-art-note">{heroUnavailable}</span> : null}
                   </div>
                 )}
+                {views}
+                <StarBurst burst={starBurst} />
               </div>
             </div>
           </div>
         </div>
 
+        {/* Release 2.2.19k (owner, B6/B7): on a phone the stats sit under the work on the left, where its title was:
+            Star, Comment and Share (public Verses only), each with its number centred on it, and Full at the end. */}
+        {phone ? <div className="sw-wv-stats">
+          <div className="sw-wv-statgroup" role="group" aria-label="Work stats">
+            {canStar ? <button type="button" className={`sw-wv-stat is-star${stats.reacted ? " is-on" : ""}`} onClick={star}
+              aria-pressed={stats.reacted} disabled={counts.pending || !counts.ready}
+              aria-label={`${stats.reacted ? "Unstar" : "Star"} work, ${countPhrase(stats.reactionCount, "star")}`}>
+              <Star key={starBurst} size={21} strokeWidth={1.9} className={starBurst ? "rora-star-pop" : undefined}
+                fill={stats.reacted ? "currentColor" : "none"} aria-hidden="true" />
+              <span className="sw-wv-stat-value" aria-hidden="true">{compactCount(stats.reactionCount)}</span>
+            </button> : null}
+            {discussion?.available ? <button ref={discussTriggerRef} type="button" className="sw-wv-stat" aria-haspopup="dialog"
+              aria-label={`Open discussion, ${countPhrase(stats.commentCount, "comment")}`} onClick={() => setDiscussionOpen(true)}>
+              <MessageCircle size={21} strokeWidth={1.9} aria-hidden="true" />
+              <span className="sw-wv-stat-value" aria-hidden="true">{compactCount(stats.commentCount)}</span>
+            </button> : null}
+            {canShare ? <button type="button" className="sw-wv-stat" aria-label={`Share work, ${countPhrase(stats.shareCount, "share")}`}
+              onClick={() => onShare(work)}>
+              <Share2 size={21} strokeWidth={1.9} aria-hidden="true" />
+              <span className="sw-wv-stat-value" aria-hidden="true">{compactCount(stats.shareCount)}</span>
+            </button> : null}
+          </div>
+          {heroSrc ? <button ref={fullTriggerRef} type="button" className="sw-wv-stat sw-wv-full" aria-label="View full screen"
+            aria-haspopup="dialog" onClick={openFull}>
+            <Maximize2 size={21} strokeWidth={1.9} aria-hidden="true" />
+          </button> : null}
+        </div> : null}
+
         <div className="sw-wv-side">
           {work.featured ? (
             <div className="lead"><span className="sw-seldot"><span className="d" />Featured work</span></div>
           ) : null}
-          {phone ? (
-            <div className="sw-wv-titlerow">
-              <WorkHeading data-showcase-work-heading tabIndex={-1}>{work.title}</WorkHeading>
-              <div className="sw-wv-actions" role="group" aria-label="Work actions">
-                {canShareRecipeWork(work) && onShare && <button type="button" className="sw-wv-circle" aria-label="Share work" onClick={() => onShare(work)}>
-                  <Share2 size={16} aria-hidden="true" />
-                </button>}
-                {discussion?.available && <button ref={discussTriggerRef} type="button" className="sw-wv-circle" aria-label="Open discussion"
-                  aria-haspopup="dialog" onClick={() => setDiscussionOpen(true)}>
-                  <MessageCircle size={16} aria-hidden="true" />
-                </button>}
-                {heroSrc && <button ref={fullTriggerRef} type="button" className="sw-wv-circle" aria-label="View full screen"
-                  aria-haspopup="dialog" onClick={openFull}>
-                  <Maximize2 size={16} aria-hidden="true" />
-                </button>}
-              </div>
-            </div>
-          ) : <WorkHeading data-showcase-work-heading tabIndex={-1}>{work.title}</WorkHeading>}
+          {phone ? null : <WorkHeading data-showcase-work-heading tabIndex={-1}>{work.title}</WorkHeading>}
           {phone && work.artist?.displayName && <p className="sw-phone-byline">{work.artist.displayName}</p>}
-          <div className="sw-wv-line">
+          {/* The views moved onto the work (B8); the line keeps the plaque's own facts. */}
+          {mediumYearLine(work) || work.series || (showVisibility && !isPublic) ? <div className="sw-wv-line">
             {mediumYearLine(work) ? <span>{mediumYearLine(work)}</span> : null}
             {mediumYearLine(work) && work.series ? <span className="sep" /> : null}
             {work.series ? <span className="series">{work.series}</span> : null}
             {showVisibility && !isPublic ? (
-              <><span className="sep" /><VisibilityTag visibility={work.visibility} /></>
+              <>{mediumYearLine(work) || work.series ? <span className="sep" /> : null}<VisibilityTag visibility={work.visibility} /></>
             ) : null}
-            {work.viewCount > 0 ? (
-              <>
-                {mediumYearLine(work) || work.series || (showVisibility && !isPublic) ? <span className="sep" /> : null}
-                <span className="views">
-                  <Eye size={12} strokeWidth={1.8} aria-hidden="true" />
-                  {work.viewCount} view{work.viewCount === 1 ? "" : "s"}
-                </span>
-              </>
-            ) : null}
-          </div>
+          </div> : null}
 
           {/* The COMPLETE Story, in its own reading panel. A long Story scrolls
               inside that panel instead of pushing the plaque off the page. */}

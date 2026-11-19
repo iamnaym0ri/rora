@@ -165,10 +165,10 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
                   <span><VerseName packet={packet} presentation={previewPresentation} /></span>
                   <h3>{postOverlayState.nativeContent?.title || "Untitled work"}</h3>
                   {[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).length ? (
-                    <p>{[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).join(" Â· ")}</p>
+                    <p>{[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).join(" · ")}</p>
                   ) : null}
                   {postOverlayState.nativeContent?.statement ? <p>{postOverlayState.nativeContent.statement}</p> : null}
-                  {postOverlayState.nativeContent?.credits ? <small>Credits Â· {postOverlayState.nativeContent.credits}</small> : null}
+                  {postOverlayState.nativeContent?.credits ? <small>Credits · {postOverlayState.nativeContent.credits}</small> : null}
                 </div>
                 <button type="button" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
                   Enter Verse <ExternalLink size={14} />

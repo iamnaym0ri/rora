@@ -1,0 +1,64 @@
+/* Release 2.2.19k (owner, 19 Nov): the recipe stat rows and the Verse-coloured post shells. Loaded with
+   RecipePacketCards.jsx. Every selector here outranks main.css's card rules, so the order the two files load in
+   never matters. */
+
+/* B7 / C3: each value sits centred on its icon (one line box, no text baseline under the number). */
+.main-recipe-card-actions > .main-recipe-stat { gap: 5px; line-height: 1; }
+.main-recipe-card-actions > .main-recipe-stat > svg { display: block; flex: none; }
+.main-recipe-stat-value { display: block; line-height: 1; font-variant-numeric: tabular-nums; }
+.main-recipe-card-actions:has(> .main-recipe-stat) { gap: 6px; }
+
+/* B1: Showcase's star is gold while it is on. */
+.main-recipe-card-actions > .main-recipe-stat.is-star.is-starred,
+.main-recipe-card-actions > .main-recipe-stat.is-star.is-starred:hover { color: var(--rora-star-gold, #f5c518); }
+/* B2: its pop, not the generic pressed tick (feedBatch.css), and nothing at all with reduced motion. */
+.main-recipe-card-actions > .main-recipe-stat.is-star > svg.rora-star-pop {
+  animation: rora-star-pop 360ms cubic-bezier(.2, .9, .24, 1.28);
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-recipe-card-actions > .main-recipe-stat.is-star > svg.rora-star-pop { animation: none; }
+}
+
+/* B4 / C8: a Showcase or Reader post takes its Verse's own colour, light or black, and its ink. */
+.main-recipe-card.has-verse-colour[data-verse-tone] {
+  background: var(--recipe-verse-bg);
+  color: var(--recipe-verse-ink);
+  border-color: color-mix(in srgb, var(--recipe-verse-ink) 14%, transparent);
+}
+.main-recipe-card.has-verse-colour[data-verse-tone] .main-recipe-card-actions {
+  border-top-color: color-mix(in srgb, var(--recipe-verse-ink) 10%, transparent);
+}
+.main-recipe-card.has-verse-colour[data-verse-tone] .main-recipe-card-actions > :is(button, span) {
+  color: color-mix(in srgb, var(--recipe-verse-ink) 64%, transparent);
+}
+.main-recipe-card.has-verse-colour[data-verse-tone] .main-recipe-card-actions > button:is(:hover, .is-active) {
+  background: color-mix(in srgb, var(--recipe-verse-ink) 7%, transparent);
+  color: var(--recipe-verse-ink);
+}
+.main-recipe-card.has-verse-colour[data-verse-tone] .main-recipe-card-actions > .main-recipe-stat.is-star.is-starred {
+  color: var(--rora-star-gold, #f5c518);
+}
+/* On a light Verse the gold is a shade deeper, so it still reads against the paper. */
+.main-recipe-card.has-verse-colour[data-verse-tone="light"] .main-recipe-card-actions > .main-recipe-stat.is-star.is-starred {
+  color: #b98a00;
+}
+.main-recipe-card.has-verse-colour[data-verse-tone] .main-recipe-media { background: var(--recipe-verse-bg); }
+.main-recipe-card.is-reader.has-verse-colour[data-verse-tone] .main-reader-work-trigger:hover {
+  background: color-mix(in srgb, var(--recipe-verse-ink) 4%, transparent);
+}
+.main-recipe-card.is-reader.has-verse-colour[data-verse-tone] .main-reader-work-body h4 { color: var(--recipe-verse-ink); }
+.main-recipe-card.is-reader.has-verse-colour[data-verse-tone] .main-reader-work-body > p {
+  color: color-mix(in srgb, var(--recipe-verse-ink) 72%, transparent);
+}
+.main-recipe-card.is-reader.has-verse-colour[data-verse-tone] :is(.main-reader-work-topline, .main-reader-work-body footer) {
+  color: color-mix(in srgb, var(--recipe-verse-ink) 50%, transparent);
+}
+.main-recipe-card.is-showcase.has-verse-colour[data-verse-tone] .main-showcase-plaque {
+  color: color-mix(in srgb, var(--recipe-verse-ink) 52%, transparent);
+}
+.main-recipe-card.is-showcase.has-verse-colour[data-verse-tone] .main-showcase-statement {
+  color: color-mix(in srgb, var(--recipe-verse-ink) 66%, transparent);
+}
+.main-recipe-card.is-showcase.has-verse-colour[data-verse-tone] .main-showcase-work-copy small {
+  color: color-mix(in srgb, var(--recipe-verse-ink) 42%, transparent);
+}

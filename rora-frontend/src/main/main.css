@@ -6911,6 +6911,15 @@ body.main-shell-viewport-lock {
   -webkit-backdrop-filter: blur(12px) saturate(120%);
 }
 .main-feed-post-overlay-close:active { transform: scale(.94); }
+/* Release 2.2.19k (owner, B12): an opened Showcase post's X loses its dark fill: clear, in Rora's glass blur. */
+.main-feed-post-overlay-shell:has(> .main-feed-post-overlay-frame.is-showcase-work) > .main-feed-post-overlay-close {
+  background: transparent;
+  backdrop-filter: blur(var(--main-profile-glass-blur, 5px)) saturate(120%);
+  -webkit-backdrop-filter: blur(var(--main-profile-glass-blur, 5px)) saturate(120%);
+}
+.main-feed-post-overlay-shell:has(> .main-feed-post-overlay-frame.is-showcase-work) > .main-feed-post-overlay-close svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55));
+}
 
 .main-feed-post-overlay-frame {
   position: relative;
@@ -38051,9 +38060,23 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 .main-shell-root .main-joined-post-chrome .vf-header,
 .main-shell-root .main-joined-post-chrome .main-recipe-card-head,
 .main-shell-root .main-joined-post-chrome .main-reader-work-topline { padding-right: 44px; }
-/* The corner sits above Showcase artwork rather than hiding its details. */
-.main-joined-post-chrome > .main-recipe-card.is-showcase { padding-top: 48px; }
-.main-joined-post-chrome .main-recipe-card-actions > button:has(.lucide-bookmark),
+/* Release 2.2.19k (owner, B11): a Showcase picture runs to the card's top edge, with no black band above it. The ⋯
+   stays where it was, over the picture: clear, in Rora's glass blur (the profile's glass, main.css 2.2.17 item 21).
+   A multi-picture count moves to the other corner so the two never meet. */
+.main-shell-root .main-joined-post-chrome[data-recipe="showcase"] .main-post-more-btn {
+  background: transparent;
+  backdrop-filter: blur(var(--main-profile-glass-blur, 5px)) saturate(120%);
+  -webkit-backdrop-filter: blur(var(--main-profile-glass-blur, 5px)) saturate(120%);
+}
+.main-shell-root .main-joined-post-chrome[data-recipe="showcase"] .main-post-more-btn svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55)); }
+.main-joined-post-chrome[data-recipe="showcase"] .main-recipe-media-count { right: auto; left: 8px; }
+/* Release 2.2.19k (C8): on a light Reader post the ⋯ takes the post's dark ink instead of a black disc. */
+.main-shell-root .main-joined-post-chrome[data-recipe="reader"]:has(> .main-recipe-card[data-verse-tone="light"]) .main-post-more-btn {
+  background: transparent; border-color: rgba(0, 0, 0, .22); color: #111;
+}
+/* Release 2.2.19k (owner, C3): a Reader post's Save is one of its stats (with its count), so only the other recipes'
+   worded Save is left to the corner menu. */
+.main-joined-post-chrome .main-recipe-card-actions > button:has(.lucide-bookmark):not(.main-recipe-stat),
 .main-joined-post-chrome .main-recipe-card-actions > button:has(.lucide-flag),
 .main-joined-post-chrome .vf-actions > button:has(.lucide-bookmark),
 .main-joined-post-chrome .main-media-tile-actions > button:has(.lucide-bookmark),
