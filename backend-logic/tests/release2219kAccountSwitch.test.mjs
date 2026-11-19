@@ -7,15 +7,13 @@
 //     active row, shows security-revoked rows as signInRequired, revokes a stale stamp, `full` at the cap;
 //   - POST /auth/accounts/switch: every refusal (401, 404 ×4, 409 ×3, 403 per gate, 429 ×3, 503) with a userMessage and
 //     nothing rotated; the success path rotates once, ends the old session's streams, answers the /me user;
-//   - DELETE /auth/accounts/:accountKey: another account (hidden; device retired → cookie cleared), the active one
-//     (the sign-out path), refusals;
+//   - the cookie rolls with every read; a device unseen for 400 days is never read again and is pruned;
+//   - DELETE /auth/accounts/:accountKey: another account (its rows deleted; a device left empty is deleted → cookie
+//     cleared), the active one (the sign-out path), refusals;
 //   - the link hook: after the sign-in, never for a banned account, never past the cap, never failing the sign-in.
 //
 //   SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=x npx vitest run tests/release2219kAccountSwitch.test.mjs
-import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
-// The account switch ships OFF (RORA_ACCOUNT_SWITCH); this suite runs it ON. Its off state: release2219kAccountSwitchDark.test.mjs.
-process.env.RORA_ACCOUNT_SWITCH = "on";
-afterAll(() => { delete process.env.RORA_ACCOUNT_SWITCH; });
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { fakeAccountDeviceStore, fakeExchange } from "./helpers/fakeAccountDeviceStore.mjs";
 
 vi.mock("../shared/logger.js", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() } }));
@@ -110,7 +108,7 @@ describe("GET /auth/accounts", () => {
     expect(res.headers["Cache-Control"]).toBe("private, no-store");
   });
 
-  test("the device's accounts: active first, then in the order added; opaque keys, never user ids; a security-revoked one shows signInRequired; logout and removal do not list", async () => {
+  test("the device's accounts: active first, then in the order added; opaque keys, never user ids; a security-revoked one shows signInRequired; a logged-out one is gone", async () => {
     const device = await deviceWith([12, 11, 13, 14]);
     await store.revokeLink({ deviceId: device.id, linkId: device.keys[13], reason: "password_changed" });
     await store.end({ deviceId: device.id, userId: 14, reason: "logout" });
@@ -135,6 +133,38 @@ describe("GET /auth/accounts", () => {
     await svc.listDeviceAccounts(req, res, deps);
     expect(res.body.accounts.find((a) => a.username === "rhea").signInRequired).toBe(true);
     expect(store.calls).toContainEqual(["revokeLink", { deviceId: device.id, linkId: device.keys[12], reason: "security_changed" }]);
+  });
+
+  test("the cookie is re-issued every time the server reads it; a device not seen for 400 days is never read again and is pruned (a fresh one is issued)", async () => {
+    const device = await deviceWith([11, 12]);
+    store.clock.now += 399 * 24 * 3600 * 1000;
+    let { req, res } = fakeExchange({ userId: 11, cookies: cookieFor(device) });
+    await svc.listDeviceAccounts(req, res, deps);
+    expect(res.body.accounts).toHaveLength(2);
+    expect(res.cookies.filter((c) => c.name === DEVICE_COOKIE)).toEqual([expect.objectContaining({ value: device.credential, options: expect.objectContaining({ maxAge: 400 * 24 * 3600 * 1000 }) })]);
+    store.clock.now += 401 * 24 * 3600 * 1000;
+    ({ req, res } = fakeExchange({ userId: 11, cookies: cookieFor(device) }));
+    await svc.listDeviceAccounts(req, res, deps);
+    expect(store.devices.has(device.id)).toBe(false);
+    expect(store.links.some((l) => l.device_id === device.id)).toBe(false);
+    expect(res.cookies.find((c) => c.name === DEVICE_COOKIE).value).not.toBe(device.credential);
+    expect(res.body.accounts.map((a) => a.username)).toEqual(["nova"]);
+  });
+
+  test("a cookie that names no device any more (its last account erased, or pruned) is cleared; a restricted account on a device with no credential gets none and an empty list", async () => {
+    const device = await deviceWith([11]);
+    store.devices.delete(device.id);
+    let { req, res } = fakeExchange({ userId: 11, cookies: cookieFor(device) });
+    deps.accountBlock.mockResolvedValueOnce({ code: "account_banned" });
+    await svc.listDeviceAccounts(req, res, deps);
+    expect(res.cleared.map((c) => c.name)).toEqual([DEVICE_COOKIE]);
+    expect(res.cookies).toEqual([]);
+    expect(res.body).toEqual({ ok: true, cap: 5, accounts: [] });
+    expect(store.calls.filter(([op]) => op === "issue")).toHaveLength(1); // only deviceWith's own
+    ({ req, res } = fakeExchange({ userId: 11 }));
+    await svc.listDeviceAccounts(req, res, deps);
+    expect(res.body.accounts.map((a) => a.username)).toEqual(["nova"]);
+    expect(res.cookies.map((c) => c.name)).toEqual([DEVICE_COOKIE]);
   });
 
   test("`full: true` once the device holds 5 live accounts", async () => {
@@ -294,7 +324,7 @@ describe("POST /auth/accounts/switch", () => {
 });
 
 describe("DELETE /auth/accounts/:accountKey", () => {
-  test("another account: its link ends as removed (not listed again); when nothing is left to list the credential is retired and the cookie cleared", async () => {
+  test("another account: its rows on this device are deleted (live or 'sign in again'); a device left with no account is deleted and its cookie cleared", async () => {
     const device = await deviceWith([11, 12]);
     await store.revokeLink({ deviceId: device.id, linkId: device.keys[11], reason: "password_changed" });
     let { req, res } = fakeExchange({ userId: 11, cookies: cookieFor(device), params: { accountKey: device.keys[12] } });
@@ -303,15 +333,16 @@ describe("DELETE /auth/accounts/:accountKey", () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ ok: true, removed: true, signedOut: false });
     expect(signOut).not.toHaveBeenCalled();
-    expect(store.links.find((l) => l.id === device.keys[12])).toMatchObject({ revoked_reason: "removed" });
+    expect(store.links.some((l) => l.user_id === 12)).toBe(false);
     expect(res.cleared).toHaveLength(0);
-    // The last listable row (the active account's own security-revoked link) removed: the device is retired.
+    // The last row (the active account's own security-revoked link) removed: the device row is deleted.
     ({ req, res } = fakeExchange({ userId: 11, cookies: cookieFor(device), params: { accountKey: device.keys[11] } }));
     req.session.user.id = 99; // signed in as an account this device does not hold
     await svc.removeDeviceAccount(req, res, { signOut }, deps);
     expect(res.body).toEqual({ ok: true, removed: true, signedOut: false });
     expect(res.cleared.map((c) => c.name)).toEqual([DEVICE_COOKIE]);
-    expect(store.devices.get(device.id).revoked).toBe(true);
+    expect(store.devices.has(device.id)).toBe(false);
+    expect(store.links).toEqual([]);
   });
 
   test("the active account: a full sign-out through the logout path; a sign-out that did not happen answers its 503 with a userMessage", async () => {

@@ -12,11 +12,8 @@
 //   - the enqueue queues secondary deliveries with the binding's negated revision; the dispatch read keeps the
 //     account's own installations first, and loses only the secondary rows when that read fails;
 //   - the registration's secondary-binding sync takes the request's device and the active account.
-import { afterAll, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { readFileSync } from "node:fs";
-// The account switch ships OFF (RORA_ACCOUNT_SWITCH); this suite runs it ON. Its off state: release2219kAccountSwitchDark.test.mjs.
-process.env.RORA_ACCOUNT_SWITCH = "on";
-afterAll(() => { delete process.env.RORA_ACCOUNT_SWITCH; });
 // Protocol 2's conversation key is derived from the session secret.
 process.env.SESSION_SECRET ||= "account-switch-push-suite-secret";
 
@@ -200,6 +197,24 @@ describe("enqueue and the dispatch read", () => {
     expect(await listDispatchable(12, failing)).toEqual(own);
     const missing = db(async () => ({ data: null, error: { code: "PGRST202", message: "Could not find the function public.push_secondary_dispatchable_v1" } }));
     expect(await listDispatchable(12, missing)).toEqual(own);
+  });
+});
+
+describe("the 400-day prune", () => {
+  test("the dispatcher's timer runs it; it repeats while batches come back full (bounded), and answers null before migration 64", async () => {
+    const source = readFileSync(new URL("../scripts/runPushDispatcher.mjs", import.meta.url), "utf8");
+    expect(source).toMatch(/PRUNE_DEVICES_EVERY_MS = 10 \* 60_000/);
+    expect(source).toMatch(/await pruneAccountDevices\(\)/);
+    const { pruneAccountDevices } = await import("../pushArch/pushInstallationModel.js");
+    const answers = [100, 100, 7];
+    const db = { rpc: vi.fn(async (name) => { expect(name).toBe("account_device_prune_v1"); return { data: answers.shift(), error: null }; }) };
+    expect(await pruneAccountDevices({}, db)).toBe(207);
+    expect(db.rpc).toHaveBeenCalledTimes(3);
+    const full = { rpc: vi.fn(async () => ({ data: 100, error: null })) };
+    expect(await pruneAccountDevices({ maxBatches: 4 }, full)).toBe(400);
+    expect(full.rpc).toHaveBeenCalledTimes(4);
+    const missing = { rpc: async () => ({ data: null, error: { code: "PGRST202", message: "Could not find the function public.account_device_prune_v1" } }) };
+    expect(await pruneAccountDevices({}, missing)).toBeNull();
   });
 });
 

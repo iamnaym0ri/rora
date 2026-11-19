@@ -6,15 +6,12 @@
 // privilegeRouteContracts.test.mjs, the logout route in release2219kAccountSwitchRoutes.test.mjs.
 //   - ending ONE session from the security page ends that session's device link (and only that one);
 //   - "log out of all": every other device; this device keeps its link;
-//   - password change: every other device; this device's link takes the new stamp;
+//   - password change, two-factor on, two-factor off: every device, the one the change was made from included (it
+//     asks for a fresh sign-in before switching to the account again; that session stays signed in);
 //   - password reset (signed out): every device;
-//   - two-factor on, two-factor off: every other device; this device re-stamped;
 //   - deletion request, deactivation, restriction: every device;
 //   - a store failure never fails the action it rides on.
-import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
-// The account switch ships OFF (RORA_ACCOUNT_SWITCH); this suite runs it ON. Its off state: release2219kAccountSwitchDark.test.mjs.
-process.env.RORA_ACCOUNT_SWITCH = "on";
-afterAll(() => { delete process.env.RORA_ACCOUNT_SWITCH; });
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { fakeAccountDeviceStore, fakeExchange } from "./helpers/fakeAccountDeviceStore.mjs";
 import { generateKeyMaterial } from "../shared/protectedData.js";
 
@@ -70,7 +67,7 @@ const deletion = await import("../roraArch/services/accountDeletionService.js");
 const lifecycle = await import("../roraArch/services/accountLifecycleService.js");
 const users = await import("../controlPlaneArch/adapters/usersAdapter.js");
 const { verificationCodeDigest } = await import("../roraArch/contracts/verificationCode.js");
-const { DEVICE_COOKIE, deviceCredentialHash, newDeviceCredential, securityStamp, setAccountDeviceStore } = devices;
+const { DEVICE_COOKIE, deviceCredentialHash, newDeviceCredential, setAccountDeviceStore } = devices;
 
 const ME = 30;
 let store;
@@ -83,7 +80,6 @@ async function device(userIds) {
 }
 const liveOn = (dev, userId = ME) => store.links.some((l) => l.device_id === dev.id && l.user_id === userId && !l.revoked_at);
 const reasonOn = (dev, userId = ME) => store.links.find((l) => l.device_id === dev.id && l.user_id === userId)?.revoked_reason ?? null;
-const stampOn = (dev, userId = ME) => store.links.find((l) => l.device_id === dev.id && l.user_id === userId && !l.revoked_at)?.security_stamp;
 const here = (dev, extra = {}) => fakeExchange({ userId: ME, cookies: { [DEVICE_COOKIE]: dev.credential }, ...extra });
 
 let phone;
@@ -128,12 +124,13 @@ describe("revocation hooks", () => {
     expect(liveOn(tablet, 32)).toBe(true);
   });
 
-  test("password change: every other device; this device's link takes the new password's stamp", async () => {
+  test("password change: every device, this one included (a fresh sign-in before switching to it again); the session stays", async () => {
     const { req, res } = here(phone, { body: { currentPassword: "right-password", newPassword: "A-much-better-password-1!" } });
     await security.changePassword(req, res);
     expect(res.statusCode, JSON.stringify(res.body)).toBe(200);
-    expect([liveOn(phone), reasonOn(laptop), reasonOn(tablet)]).toEqual([true, "password_changed", "password_changed"]);
-    expect(stampOn(phone)).toBe(securityStamp({ userId: ME, passwordHash: "$2b$new-hash", twoFactorEnabled: false }));
+    expect([reasonOn(phone), reasonOn(laptop), reasonOn(tablet)]).toEqual(["password_changed", "password_changed", "password_changed"]);
+    expect(liveOn(phone, 31)).toBe(true);
+    expect(req.session.user.id).toBe(ME);
   });
 
   test("password reset (signed out): every device's link ends", async () => {
@@ -147,7 +144,7 @@ describe("revocation hooks", () => {
     expect([reasonOn(phone), reasonOn(laptop), reasonOn(tablet)]).toEqual(["password_reset", "password_reset", "password_reset"]);
   });
 
-  test("two-factor turned on, then off: every other device each time; this device re-stamped each time", async () => {
+  test("two-factor turned on, then off: every device each time, this one included", async () => {
     const email = "me@example.test";
     const code = "112233";
     m.codes.set(`two_factor_enroll:${email}`, null);
@@ -160,15 +157,14 @@ describe("revocation hooks", () => {
     confirm.req.session.user.email = email;
     await security.confirmTwoFactorEnrollment(confirm.req, confirm.res);
     expect(confirm.res.statusCode, JSON.stringify(confirm.res.body)).toBe(200);
-    expect([liveOn(phone), reasonOn(laptop), reasonOn(tablet)]).toEqual([true, "two_factor_changed", "two_factor_changed"]);
-    expect(stampOn(phone)).toBe(securityStamp({ userId: ME, passwordHash: "old-hash", twoFactorEnabled: true }));
+    expect([reasonOn(phone), reasonOn(laptop), reasonOn(tablet)]).toEqual(["two_factor_changed", "two_factor_changed", "two_factor_changed"]);
 
     const laptopAgain = await device([ME]);
-    const off = here(phone, { body: { password: "right-password" } });
+    const phoneAgain = await device([ME]);
+    const off = here(phoneAgain, { body: { password: "right-password" } });
     await security.disableTwoFactor(off.req, off.res);
     expect(off.res.statusCode).toBe(200);
-    expect(reasonOn(laptopAgain)).toBe("two_factor_changed");
-    expect(stampOn(phone)).toBe(securityStamp({ userId: ME, passwordHash: "old-hash", twoFactorEnabled: false }));
+    expect([reasonOn(laptopAgain), reasonOn(phoneAgain)]).toEqual(["two_factor_changed", "two_factor_changed"]);
   });
 
   test("deletion request: every device, this one too", async () => {
@@ -196,7 +192,7 @@ describe("revocation hooks", () => {
 
   test("a store that fails never fails the action: the password still changes, with an error logged", async () => {
     restore();
-    restore = setAccountDeviceStore({ ...store, revokeAccount: async () => { throw Object.assign(new Error("down"), { code: "08006" }); }, resolve: store.resolve, restamp: store.restamp });
+    restore = setAccountDeviceStore({ ...store, revokeAccount: async () => { throw Object.assign(new Error("down"), { code: "08006" }); }, resolve: store.resolve });
     const { req, res } = here(phone, { body: { currentPassword: "right-password", newPassword: "A-much-better-password-1!" } });
     await security.changePassword(req, res);
     expect(res.statusCode).toBe(200);

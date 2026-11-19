@@ -9,10 +9,7 @@
 //   - a signup redemption hands the pending signup to the signed-in app session (complete-profile does the rest);
 //   - a second factor redeemed into a signed-in app session keeps it signed in until the code is verified;
 //   - a link still requires a signed-in app session (unchanged).
-import { afterAll, describe, expect, test, vi } from "vitest";
-// The account switch ships OFF (RORA_ACCOUNT_SWITCH); this suite runs it ON. Its off state: release2219kAccountSwitchDark.test.mjs.
-process.env.RORA_ACCOUNT_SWITCH = "on";
-afterAll(() => { delete process.env.RORA_ACCOUNT_SWITCH; });
+import { describe, expect, test, vi } from "vitest";
 import crypto from "node:crypto";
 import express from "express";
 import session from "express-session";
@@ -70,7 +67,6 @@ vi.mock("../roraArch/services/authOnboardingService.js", () => ({
 }));
 const hooks = vi.hoisted(() => ({ linked: [], prepared: [] }));
 vi.mock("../roraArch/services/accountDevices.js", () => ({
-  accountSwitchEnabled: () => process.env.RORA_ACCOUNT_SWITCH === "on",
   linkSignedInAccount: async (req, args) => { hooks.linked.push({ sessionUserId: req.session?.user?.id ?? null, ...args }); return { linked: true }; },
   prepareSessionDevice: async (req) => { hooks.prepared.push(req.session?.user?.id ?? null); return null; },
 }));
@@ -197,20 +193,6 @@ describe("Add account through the mobile handoff, signed in", () => {
     expect((await appAgent.post("/rora/main/mobile-trial/redeem").send({ attempt: leg.attempt, state: leg.state, code: leg.code, verifier: leg.verifier })).status).toBe(200);
     expect((await appAgent.get("/test/who")).body.user).toEqual({ id: 42 });
     expect(hooks.linked).toEqual([{ sessionUserId: 42, userId: 42, via: "handoff" }]);
-  }));
-
-  test("with the account switch OFF (as it ships): a signed-in app is refused a login or signup exactly as before 2.2.19k (409 mobile_logout_required)", () => withEnv(PROD, async () => {
-    process.env.RORA_ACCOUNT_SWITCH = "off";
-    try {
-      const app = buildApp();
-      const appAgent = request.agent(app);
-      await appAgent.post("/test/sign-in").send({ id: 7 });
-      for (const intent of ["login", "signup"]) {
-        const refused = await appAgent.post("/rora/main/mobile-trial/attempt").send({ challenge: challengeOf(token()), state: token(), provider: "google", intent });
-        expect(refused.status).toBe(409);
-        expect(refused.body).toEqual({ code: "mobile_logout_required" });
-      }
-    } finally { process.env.RORA_ACCOUNT_SWITCH = "on"; }
   }));
 
   test("a link still needs a signed-in app session (unchanged)", () => withEnv(PROD, async () => {

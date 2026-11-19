@@ -10,10 +10,7 @@
 //   - signed in, "Create account" with a provider continues to the pending signup; a login round trip still refuses;
 //   - email and provider sign-up: linked 'signup', with the new account signed in.
 import crypto from "node:crypto";
-import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
-// The account switch ships OFF (RORA_ACCOUNT_SWITCH); this suite runs it ON. Its off state: release2219kAccountSwitchDark.test.mjs.
-process.env.RORA_ACCOUNT_SWITCH = "on";
-afterAll(() => { delete process.env.RORA_ACCOUNT_SWITCH; });
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { legalCatalog } from "../roraArch/contracts/legalCatalog.js";
 import { generateKeyMaterial } from "../shared/protectedData.js";
 
@@ -26,7 +23,6 @@ const m = vi.hoisted(() => ({
   pending: { email: "demo@example.test", name: "Demo", email_verified: true, password_hash: "hash", expires_at: "2099-01-01", flow: "oauth", provider: "google", provider_user_id: "demo-provider" },
 }));
 vi.mock("../roraArch/services/accountDevices.js", () => ({
-  accountSwitchEnabled: () => process.env.RORA_ACCOUNT_SWITCH === "on",
   linkSignedInAccount: async (req, args) => { m.linked.push({ sessionUserId: req.session?.user?.id ?? null, userId: Number(args.userId ?? args.userRow?.id), via: args.via }); return { linked: true }; },
   prepareSessionDevice: async (req) => { m.prepared.push(req.session?.user?.id ?? null); return null; },
 }));

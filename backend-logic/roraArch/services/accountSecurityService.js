@@ -231,8 +231,8 @@ export async function changePassword(req, res) {
     await detachAllForUser(userId, "password_changed").catch((error) => {
       logger.warn({ err: error, userId, context: "changePassword.push" }, "Password changed but push devices could not be detached");
     });
-    // 2.2.19k S3: every other device needs a fresh sign-in to switch into this
-    // account; this device's link takes the new password's stamp.
+    // 2.2.19k S3: every device holding this account (this one too) asks for a
+    // fresh sign-in before it can switch to it again.
     await securityChangedHere(req, userId, "password_changed");
 
     logger.info({ userId, revoked, context: "changePassword" }, "Password changed; other sessions revoked");
@@ -479,7 +479,7 @@ export async function confirmTwoFactorEnrollment(req, res) {
 
     await setTwoFactorFlag(userId, true);
     // 2.2.19k S3: a link made without the second factor no longer switches
-    // into the account; this device's link takes the new stamp.
+    // into the account, on any device (this one too): a fresh sign-in first.
     await securityChangedHere(req, userId, "two_factor_changed");
     logger.info({ userId, context: "twoFactor" }, "Two-factor enabled");
     return res.status(200).json({ message: "Two-factor authentication is on.", twoFactorEnabled: true });
@@ -519,8 +519,8 @@ export async function disableTwoFactor(req, res) {
     }
 
     await setTwoFactorFlag(userId, false);
-    // 2.2.19k S3: the stamp covers the two-factor state either way; the other
-    // devices sign in again, this one keeps its link under the new stamp.
+    // 2.2.19k S3: the stamp covers the two-factor state either way: every
+    // device holding this account (this one too) signs in to it again first.
     await securityChangedHere(req, userId, "two_factor_changed");
     logger.info({ userId, context: "twoFactor" }, "Two-factor disabled");
     return res.status(200).json({ message: "Two-factor authentication is off.", twoFactorEnabled: false });

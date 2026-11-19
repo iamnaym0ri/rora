@@ -8,7 +8,7 @@ import { logger } from '../shared/logger.js';
 import { rateLimitKeyed } from '../shared/rateLimit.js';
 import { validateSessionUser } from '../roraArch/contracts/sessionGuard.js';
 import { stampSessionDevice } from '../roraArch/contracts/sessionDevice.js';
-import { accountSwitchEnabled, linkSignedInAccount, prepareSessionDevice } from '../roraArch/services/accountDevices.js';
+import { linkSignedInAccount, prepareSessionDevice } from '../roraArch/services/accountDevices.js';
 import { createHandoffStore, digest, HandoffError, validToken, CODE_TTL, INTENTS, OUTCOMES } from './handoffStore.js';
 import { mobileHandoffConfig } from './trialConfig.js';
 import { registerPushProof, removePushProof } from './pushProof.js';
@@ -93,16 +93,13 @@ mobileTrialRouter.post('/attempt', async (req, res) => {
     const intent = req.body?.intent;
     if (!Object.values(INTENTS).includes(intent)) throw new HandoffError('mobile_intent_unsupported');
     // A link only means something for an account that is signed in. Signing in
-    // and signing up require that nobody is, unless the account switch is on
-    // (2.2.19k S3, RORA_ACCOUNT_SWITCH): then they are also how another account
-    // is ADDED to this device without logging out ("Add account"), and the
-    // redemption rotates this app session to the new account exactly as a
-    // sign-in from signed out does.
+    // and signing up used to require that nobody was; since 2.2.19k S3 they are
+    // also how another account is ADDED to this device without logging out
+    // ("Add account"): the redemption rotates this app session to the new
+    // account exactly as a sign-in from signed out does.
     if (intent === INTENTS.LINK) {
       if (!req.session?.user?.id) throw new HandoffError('mobile_login_required', 401);
       if (req.session.pendingTwoFactor) throw new HandoffError('mobile_login_required', 401);
-    } else if (req.session?.user && !accountSwitchEnabled()) {
-      throw new HandoffError('mobile_logout_required', 409);
     }
     // Materialize the anonymous app cookie so redemption is bound to THIS jar.
     req.session.mobileTrialStartedAt = Date.now();
@@ -143,14 +140,12 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
     // What THIS app session asked for, read from the attempt without consuming it (release 2.2.15). An attempt
     // created by another session answers as invalid, exactly as the session marker did.
     const { intent: asked } = await store.peek(attempt, { sessionId: req.sessionID });
-    // A link redeems INTO a signed-in session; the other two into an anonymous
-    // one, or (the account switch on, 2.2.19k S3 "Add account") a signed-in one:
+    // A link redeems INTO a signed-in session. The other two redeem into this
+    // app session whether or not it is signed in (2.2.19k S3, "Add account"):
     // a sign-in rotates it, a pending challenge or proposal rides on it.
     // Checked before the attempt is consumed.
     if (asked === INTENTS.LINK) {
       if (!req.session?.user?.id || req.session.pendingTwoFactor) throw new HandoffError('mobile_login_required', 401);
-    } else if (req.session?.user && !accountSwitchEnabled()) {
-      throw new HandoffError();
     }
     const result = await store.redeem(attempt, { verifier, state, code, sessionId: req.sessionID });
 

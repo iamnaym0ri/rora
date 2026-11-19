@@ -3,9 +3,12 @@
  *
  * ─── THE MODEL ─────────────────────────────────────────────────────────────
  *
- * A device holds ONE credential: the httpOnly cookie `rora_device` (32 random
- * bytes, base64url; Secure, SameSite=None, Path=/, 400 days, re-issued on use).
- * The server keeps only its SHA-256 (`account_devices`, migration 64). Every
+ * Always on (owner, 19 Nov). A device holds ONE credential: the httpOnly cookie
+ * `rora_device` (32 random bytes, base64url; Secure, SameSite=None, Path=/,
+ * 400 days, re-issued every time the server reads it, so it lives exactly as
+ * long as the device's `last_seen_at`). The server keeps only its SHA-256
+ * (`account_devices`, migration 64), and deletes the device 400 days after it
+ * was last seen, or as soon as it holds no account. Every
  * account that completes a FULL sign-in on that device (password + second
  * factor, OAuth, sign-up, the mobile browser handoff) is LINKED to it
  * (`account_device_links`); the link's id is the opaque `accountKey` the client
@@ -28,27 +31,26 @@
  *
  * ─── WHERE A LINK ENDS ─────────────────────────────────────────────────────
  *
+ * DELETED (the row, with its push secondary bindings):
  *   - logout of the account on this device, and its removal from the device;
+ *   - a fresh sign-in on this device after a security revocation (the old row);
+ *   - its device's deletion (no account left, or 400 days unseen), and the
+ *     account's erasure.
+ * MARKED (a security revocation; listed `signInRequired: true` on that device
+ *   until the person removes the account or signs in to it there again):
  *   - ending the session from the account-security page (that session's device);
- *   - "log out of all", a password change or reset, a two-factor change, a ban
- *     or suspension, a deletion request, a deactivation (every device; the
- *     device the owner acts from keeps its link where its session stays);
+ *   - "log out of all" (every device but the one acting, whose session stays);
+ *   - a password change or reset, two-factor on or off, a ban or suspension, a
+ *     deletion request, a deactivation (every device, the acting one included);
  *   - the switch itself, when the stamp no longer matches.
- * A revoked link detaches its push secondary bindings in the same transaction
- * (database trigger). Links ended for a security reason stay listed with
- * `signInRequired: true` until removed; logout and removal are not listed.
+ * A marked link detaches its push secondary bindings in the same transaction
+ * (database trigger).
  */
 import crypto from "node:crypto";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { isTwoFactorEnabled } from "../contracts/twoFactor.js";
-import { accountSwitchEnabled } from "../../shared/accountSwitch.js";
-
-// The one server switch (RORA_ACCOUNT_SWITCH=on; anything else is off). Off, nothing in this file reads or sets the
-// device cookie, links an account or binds a push; the routes answer 404 ACCOUNT_SWITCH_UNAVAILABLE. The revocation
-// hooks still run (revoking nothing is harmless, and rows made while it was on stay consistent).
-export { accountSwitchEnabled };
 
 // Loaded when first needed, not at import: the sign-in modules import this file
 // for its hooks, and must not pull the identity, settings and media graph in
@@ -124,20 +126,17 @@ export function deviceCookieOptions(sessionCookie = null) {
 }
 
 export function readDeviceCredential(req) {
-  if (!accountSwitchEnabled()) return null;
   const value = req?.cookies?.[DEVICE_COOKIE];
   return typeof value === "string" && CREDENTIAL_SHAPE.test(value) ? value : null;
 }
 
 function setDeviceCookie(req, credential) {
-  if (!accountSwitchEnabled()) return;
   const res = req?.res;
   if (!res || typeof res.cookie !== "function" || res.headersSent) return;
   res.cookie(DEVICE_COOKIE, credential, { ...deviceCookieOptions(req.session?.cookie), maxAge: DEVICE_COOKIE_MAX_AGE_MS });
 }
 
 function clearDeviceCookie(req) {
-  if (!accountSwitchEnabled()) return;
   const res = req?.res;
   if (!res || typeof res.clearCookie !== "function" || res.headersSent) return;
   res.clearCookie(DEVICE_COOKIE, deviceCookieOptions(req.session?.cookie));
@@ -185,9 +184,7 @@ export function makeAccountDeviceStore({ client }) {
     revokeAccount: async ({ userId, reason, keepDeviceId = null }) => Number(one(await call("account_device_revoke_account_v1", {
       p_user: Number(userId), p_reason: reason, p_keep_device: keepDeviceId,
     })) || 0),
-    restamp: async ({ deviceId, userId, stamp }) => one(await call("account_device_restamp_v1", {
-      p_device: deviceId, p_user: Number(userId), p_stamp: stamp,
-    })) === true,
+    prune: async () => Number(one(await call("account_device_prune_v1", {})) || 0),
     use: async ({ deviceId, linkId }) => one(await call("account_device_link_use_v1", { p_device: deviceId, p_link: linkId })) === true,
     syncPush: async ({ installationId, deviceId, userId }) => one(await call("push_installation_accounts_sync_v1", {
       p_installation: installationId, p_device: deviceId, p_user: Number(userId),
@@ -223,15 +220,26 @@ function noteFailure(error, context, message) {
 
 // ─── This request's device ──────────────────────────────────────────────────
 
-/** The device this request's cookie names, if live (memoised per request). Throws on a store failure. */
+/**
+ * The device this request's cookie names, if it exists and was seen within 400
+ * days (memoised per request). Reading it moves the device's `last_seen_at`
+ * and re-issues the cookie for another 400 days, so the cookie and the row
+ * expire together; a cookie that names no device any more is cleared. Throws
+ * on a store failure.
+ */
 export async function currentDevice(req, store = accountDeviceStore()) {
-  if (!accountSwitchEnabled()) return null;
   if (req && req[DEVICE_MEMO] !== undefined) return req[DEVICE_MEMO];
   const credential = readDeviceCredential(req);
   let device = null;
   if (credential) {
     const id = await store.resolve(deviceCredentialHash(credential));
-    if (id) device = { id: String(id), credential, issued: false };
+    if (id) {
+      device = { id: String(id), credential, issued: false };
+      setDeviceCookie(req, credential);
+    } else {
+      // The device is gone (no account left on it, an erased account, 400 days unseen): the cookie goes too.
+      clearDeviceCookie(req);
+    }
   }
   if (req) req[DEVICE_MEMO] = device;
   return device;
@@ -239,12 +247,8 @@ export async function currentDevice(req, store = accountDeviceStore()) {
 
 /** This request's device, issuing a new credential (and cookie) when it has none. Throws on a store failure. */
 export async function ensureDevice(req, store = accountDeviceStore()) {
-  if (!accountSwitchEnabled()) throw Object.assign(new Error("account_switch_off"), { code: "account_switch_off" });
   const existing = await currentDevice(req, store);
-  if (existing) {
-    setDeviceCookie(req, existing.credential);
-    return existing;
-  }
+  if (existing) return existing;
   const credential = newDeviceCredential();
   const id = await store.issue(deviceCredentialHash(credential));
   if (!id) throw Object.assign(new Error("account_device_not_issued"), { code: "account_device_not_issued" });
@@ -262,7 +266,6 @@ export async function ensureDevice(req, store = accountDeviceStore()) {
  * Never throws; null without a device.
  */
 export async function prepareSessionDevice(req, { store = accountDeviceStore() } = {}) {
-  if (!accountSwitchEnabled()) return null;
   try {
     const device = await currentDevice(req, store);
     if (device && req.session) req.session.accountDeviceId = device.id;
@@ -392,22 +395,23 @@ const depsWith = (overrides) => ({ ...defaultDeps, ...(overrides || {}) });
  * as it is (DEVICE_FULL).
  */
 export async function linkSignedInAccount(req, { userId = null, userRow = null, via }, overrides = null) {
-  if (!accountSwitchEnabled()) return { linked: false, reason: "disabled" };
   const deps = depsWith(overrides);
   const id = Number(userId ?? userRow?.id ?? req?.session?.user?.id);
   if (!Number.isSafeInteger(id) || id <= 0 || !LINKED_VIA.includes(via)) return { linked: false, reason: "invalid" };
   try {
     if (await deps.accountBlock(id)) return { linked: false, reason: "restricted" };
-    const store = deps.store();
-    const device = await ensureDevice(req, store);
-    if (req.session && req.session.user && Number(req.session.user.id) === id) req.session.accountDeviceId = device.id;
     const stamp = await readStamp(id, { userRow, deps });
     if (!stamp) return { linked: false, reason: "account_missing" };
+    const store = deps.store();
+    const device = await ensureDevice(req, store);
     const result = await store.link({ deviceId: device.id, userId: id, via, stamp });
     if (!result?.ok) {
       if (result?.code === "DEVICE_FULL") logger.info({ context: "accountDevices.link", via }, "Signed in on a device already holding 5 accounts; not linked");
+      // A credential issued for this sign-in that links nothing is not kept (the database deletes the empty device).
+      if (device.issued) clearDeviceCookie(req);
       return { linked: false, reason: result?.code || "refused" };
     }
+    if (req.session && req.session.user && Number(req.session.user.id) === id) req.session.accountDeviceId = device.id;
     return { linked: true, linkId: String(result.link_id), created: result.created === true };
   } catch (error) {
     noteFailure(error, "accountDevices.link", "The sign-in stands; this device did not link the account");
@@ -455,9 +459,10 @@ export async function endAccountOnDevice({ deviceId, userId, reason }, { store =
 }
 
 /**
- * Logout of `userId` on THIS device: its link ends (reason `logout`, not
- * listed). When the device is left with nothing to list, its credential is
- * retired and the cookie cleared. Never throws.
+ * Logout of `userId` on THIS device: that account's rows on this device are
+ * deleted (and its push secondary bindings with them). When the device is left
+ * with no account, the device row is deleted and the cookie cleared. Never
+ * throws.
  */
 export async function endThisDeviceLink(req, { userId, reason = "logout", sessionDeviceId = null }, { store = accountDeviceStore() } = {}) {
   try {
@@ -478,25 +483,14 @@ export async function endThisDeviceLink(req, { userId, reason = "logout", sessio
 }
 
 /**
- * A security change made FROM this device (password change, two-factor on or
- * off): every other device's link for the account ends (`reason`); this
- * device's live link takes the new stamp, because the person just proved
- * themselves here. Never throws.
+ * A password or sign-in security change (password change, two-factor on or
+ * off): the account's link is marked on EVERY device, the one the change was
+ * made from included, so every device asks for a fresh sign-in before it can
+ * switch to the account again (privacy notice r16). The session the change
+ * was made in stays signed in. Never throws.
  */
 export async function securityChangedHere(req, userId, reason, { store = accountDeviceStore() } = {}) {
-  const id = Number(userId);
-  let device = null;
-  try { device = await currentDevice(req, store); } catch (error) { noteFailure(error, "accountDevices.securityChanged", "This device could not be read; every device's link ends"); }
-  const revoked = await revokeAccountLinks(id, reason, { keepDeviceId: device?.id ?? null, store });
-  if (device) {
-    try {
-      const stamp = await readStamp(id);
-      if (stamp) await store.restamp({ deviceId: device.id, userId: id, stamp });
-    } catch (error) {
-      noteFailure(error, "accountDevices.restamp", "This device's link keeps its old stamp; the next switch into it asks for a sign-in");
-    }
-  }
-  return revoked;
+  return revokeAccountLinks(Number(userId), reason, { store });
 }
 
 /** "Log out of all": every other device's link ends; this one's stays. Never throws. */
@@ -516,7 +510,7 @@ export async function revokeOtherDeviceLinks(req, userId, reason = "sessions_rev
  * A one-account device changes nothing. Never throws.
  */
 export async function syncInstallationAccounts(req, { installationId, userId }, { store = accountDeviceStore() } = {}) {
-  if (!accountSwitchEnabled() || typeof installationId !== "string" || !installationId) return null;
+  if (typeof installationId !== "string" || !installationId) return null;
   try {
     const device = await currentDevice(req, store);
     return await store.syncPush({ installationId, deviceId: device?.id ?? null, userId: Number(userId) });
@@ -529,7 +523,6 @@ export async function syncInstallationAccounts(req, { installationId, userId }, 
 // ─── The routes ─────────────────────────────────────────────────────────────
 
 const MESSAGES = Object.freeze({
-  ACCOUNT_SWITCH_UNAVAILABLE: { error: "Not found", userMessage: "Switching accounts isn't available yet." },
   UNAUTHORIZED: { error: "Unauthorized", userMessage: "Sign in to switch accounts." },
   ACCOUNT_NOT_ON_DEVICE: { error: "That account is not on this device.", userMessage: "That account isn't on this device anymore." },
   SIGN_IN_REQUIRED: { error: "Sign in to that account again.", userMessage: "Sign in to that account again to switch to it." },
@@ -542,13 +535,6 @@ const MESSAGES = Object.freeze({
 function refuse(res, status, code, extra = {}) {
   const base = MESSAGES[code] || {};
   return res.status(status).json({ ok: false, error: base.error || "Refused", code, userMessage: base.userMessage || "Something went wrong. Try again.", ...extra });
-}
-
-/** The switch is off: the routes answer as if they did not exist (the client then keeps one account). */
-function switchedOff(res) {
-  if (accountSwitchEnabled()) return false;
-  refuse(res, 404, "ACCOUNT_SWITCH_UNAVAILABLE");
-  return true;
 }
 
 function storeFailure(res, error, context, fallbackCode = "ACCOUNTS_FAILED") {
@@ -580,7 +566,6 @@ const handle = (value) => String(value || "").replace(/^@/, "");
  * whose stamp no longer matches is revoked here and shown `signInRequired`.
  */
 export async function listDeviceAccounts(req, res, overrides = null) {
-  if (switchedOff(res)) return undefined;
   const deps = depsWith(overrides);
   const me = await signedInUserId(req, res, deps);
   if (!me) return undefined;
@@ -588,11 +573,12 @@ export async function listDeviceAccounts(req, res, overrides = null) {
   try {
     const store = deps.store();
     let device = await currentDevice(req, store);
-    if (device) setDeviceCookie(req, device.credential);
-    else {
-      device = await ensureDevice(req, store);
-      if (req.session) req.session.accountDeviceId = device.id;
+    if (!device) {
+      // No credential yet: the signed-in account is linked from its session (issuing the credential). An account
+      // that cannot be linked (restricted, or the store refused) gets no credential and an empty list.
       await linkSignedInAccount(req, { userId: me, via: "session" }, { ...overrides, store: () => store });
+      device = await currentDevice(req, store);
+      if (!device) return res.status(200).json({ ok: true, cap: DEVICE_ACCOUNT_CAP, accounts: [] });
     }
     const rows = await store.list(device.id);
     const accounts = await deps.loadAccounts(rows.map((row) => row.user_id));
@@ -651,7 +637,6 @@ function gateRefusal(res, status, body, username) {
  * 404 ACCOUNT_NOT_ON_DEVICE · 409 SIGN_IN_REQUIRED · 403 the gate's own code · 429 RATE_LIMITED.
  */
 export async function switchDeviceAccount(req, res, overrides = null) {
-  if (switchedOff(res)) return undefined;
   const deps = depsWith(overrides);
   const me = await signedInUserId(req, res, deps);
   if (!me) return undefined;
@@ -690,7 +675,6 @@ export async function switchDeviceAccount(req, res, overrides = null) {
 
   if (targetId === me) {
     // Already this account (a push for the active account, a double tap): nothing rotates.
-    setDeviceCookie(req, device.credential);
     return res.status(200).json(await projectMedia({ ok: true, user: req.session.user }));
   }
   if (link.revoked_at) return refuse(res, 409, "SIGN_IN_REQUIRED", { reason: link.revoked_reason || "revoked" });
@@ -762,18 +746,17 @@ export async function switchDeviceAccount(req, res, overrides = null) {
     logger.warn({ context: "accountDevices.switch", code: error?.code || null }, "The old session's streams were not ended now; their heartbeat ends them");
   });
   await store.use({ deviceId: device.id, linkId: String(link.link_id) }).catch((error) => noteFailure(error, "accountDevices.use", "Link use not recorded"));
-  setDeviceCookie(req, device.credential);
   logger.info({ context: "accountDevices.switch", fromUserId: me, toUserId: targetId }, "Account switched on this device");
   return res.status(200).json(await projectMedia({ ok: true, user: req.session.user }));
 }
 
 /**
  * DELETE /rora/main/auth/accounts/:accountKey → 200 { ok, removed, signedOut }
- * Removes the account from this device. Removing the ACTIVE account is a full
- * logout of it, through `signOut` (the same path POST /logout runs).
+ * Removes the account from this device: its rows here are deleted (a live or a
+ * "sign in again" one). Removing the ACTIVE account is a full logout of it,
+ * through `signOut` (the same path POST /logout runs), which deletes them too.
  */
 export async function removeDeviceAccount(req, res, { signOut } = {}, overrides = null) {
-  if (switchedOff(res)) return undefined;
   const deps = depsWith(overrides);
   const me = await signedInUserId(req, res, deps);
   if (!me) return undefined;
@@ -805,8 +788,8 @@ export async function removeDeviceAccount(req, res, { signOut } = {}, overrides 
   try {
     const result = await store.revokeLink({ deviceId: device.id, linkId: String(link.link_id), reason: "removed" });
     if (!result?.ok) return refuse(res, 404, "ACCOUNT_NOT_ON_DEVICE");
+    // The account's rows on this device are deleted; a device left with no account is deleted too.
     if (result.device_revoked) clearDeviceCookie(req);
-    else setDeviceCookie(req, device.credential);
     return res.status(200).json({ ok: true, removed: true, signedOut: false });
   } catch (error) {
     return storeFailure(res, error, "accountDevices.remove");
