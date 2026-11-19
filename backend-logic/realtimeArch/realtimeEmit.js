@@ -25,7 +25,14 @@
 
 import { logger } from "../shared/logger.js";
 import { projectMediaDeep } from "../mediaArch/mediaProjection.js";
-import { EVENT, TOPIC, buildTopic, realtimeEnabled } from "./realtimeContract.js";
+import {
+  EVENT,
+  POST_PUBLICATION_STATE,
+  POST_SURFACE,
+  TOPIC,
+  buildTopic,
+  realtimeEnabled,
+} from "./realtimeContract.js";
 import { emit } from "./realtimeBus.js";
 import { verseChatScopeKey } from "./realtimeTopics.js";
 
@@ -205,4 +212,49 @@ export function emitVersePresenceChanged({ verseId, roomId = null, channelId = n
   if (!verseId || !scope) return 0;
   const topic = buildTopic(TOPIC.VERSE_PRESENCE, verseId, scope);
   return topic ? safeEmit({ topic, event: EVENT.VERSE_PRESENCE_CHANGED }) : 0;
+}
+
+// ─── Post publication (2.2.19k, client contract S5) ──────────────────────────
+// Emitted only by the drainer of migration 63's outbox
+// (roraArch/services/postPublicationEvents.js), never from a request path.
+
+const ID_RE = /^[1-9][0-9]{0,17}$/;
+const STATES = new Set(Object.values(POST_PUBLICATION_STATE));
+const SURFACES = new Set(Object.values(POST_SURFACE));
+const idString = (value) => (value != null && ID_RE.test(String(value).trim()) ? String(value).trim() : null);
+
+/**
+ * The poster's own post changed publication state: the app refetches it.
+ *
+ * Self-scoped (`posts.publication`), so `userId` is required and is the only
+ * account that can receive it. A doorbell with identifiers: the post, its Verse
+ * (null for a Main post), which surface lists it, and its effective state.
+ */
+export function emitPostPublicationChanged({ userId, postId, verseId = null, surface, state }) {
+  const audience = idString(userId);
+  const post = idString(postId);
+  if (!audience || !post || !SURFACES.has(surface) || !STATES.has(state)) return 0;
+  return safeEmit({
+    topic: TOPIC.POSTS_PUBLICATION,
+    event: EVENT.POSTS_PUBLICATION_CHANGED,
+    audienceUserId: Number(audience),
+    data: { postId: post, verseId: idString(verseId), surface, state },
+  });
+}
+
+/**
+ * A post the Verse's members may see was published: their open feed refetches.
+ *
+ * Only ever `published`; a hold or a removal is announced to the poster alone.
+ */
+export function emitVerseFeedChanged({ verseId, postId }) {
+  const verse = idString(verseId);
+  const post = idString(postId);
+  if (!verse || !post) return 0;
+  const topic = buildTopic(TOPIC.VERSE_FEED, verse);
+  return topic ? safeEmit({
+    topic,
+    event: EVENT.VERSE_FEED_CHANGED,
+    data: { verseId: verse, postId: post, state: POST_PUBLICATION_STATE.PUBLISHED },
+  }) : 0;
 }

@@ -94,7 +94,8 @@ jobs:
       # migration 29's resource deletion completion (PS-FUNC-API-070, the 069 settle), and
       # release 2.2.5 migrations 31–37: provider GIF provenance/delivery, current post counts
       # and owner-controlled image-save policy, and (round 2.2.6) migration 43's private PhotoDNA runtime bucket migration 44's per-case automated report state and migration 45's Cloudflare notice withhold, and (round 2.2.7)
-      # migration 46's once-only Verse Logs post outcomes, and (release 2.2.15) migration 51's Apple disconnect.
+      # migration 46's once-only Verse Logs post outcomes, and (release 2.2.15) migration 51's Apple disconnect,
+      # and (release 2.2.19k) migration 63's post publication events outbox.
       # Each includes its runtime and rollback proof.
       - name: Migration and security proofs (disposable PostgreSQL 17)
         working-directory: backend-logic
@@ -137,7 +138,8 @@ jobs:
             tests/pexelsAsPosts.pgproof.mjs \
             tests/disconnectAppleIdentity.pgproof.mjs \
             tests/providerSignupOwner.pgproof.mjs \
-            tests/release2219eVerseAddress.pgproof.mjs; do
+            tests/release2219eVerseAddress.pgproof.mjs \
+            tests/release2219kPublicationEvents.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

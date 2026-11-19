@@ -65,6 +65,9 @@ export const EVENT = Object.freeze({
   VERSE_CONFIG_INVALIDATED: "verse.config.invalidated",
   VERSE_CHAT_CHANGED: "verse.chat.changed",
   VERSE_PRESENCE_CHANGED: "verse.presence.changed",
+  // 2.2.19k (client contract S5, owner brief H2): a post's screening finished.
+  POSTS_PUBLICATION_CHANGED: "posts.publication.changed",
+  VERSE_FEED_CHANGED: "verse.feed.changed",
 });
 
 // ─── Payload discipline ──────────────────────────────────────────────────────
@@ -80,6 +83,35 @@ export const EVENT = Object.freeze({
 // payload is a Rora application message, never a Postgres row.
 export const PAYLOAD_KIND = Object.freeze({ DOORBELL: "doorbell", CONTENT: "content" });
 
+// ─── 2.2.19k: publication events (client contract S5) ────────────────────────
+// Added by decision, release 2.2.19k (owner brief H2: "add a automatic reload
+// whenever posts are done getting screened"). Both are DOORBELLS: their data
+// names which post changed and to what, so the client knows what to refetch,
+// and nothing else. No body, no media, no reason code, no column name.
+//
+//   posts.publication.changed  → the poster only, on the self-scoped topic
+//     `posts.publication`: { postId, verseId|null, surface, state }
+//   verse.feed.changed         → the Verse's members, on `verse.feed:<verseId>`,
+//     only when a post members may see became published:
+//     { verseId, postId, state: "published" }
+//
+// Ids are strings. `state` is the post's EFFECTIVE publication state, as every
+// read decides it (moderation readFilter): a reader that refetches sees exactly
+// that. Both are emitted by the API's drainer of the database outbox that
+// migration 63 fills in the same transaction as every moderation decision.
+export const POST_PUBLICATION_STATE = Object.freeze({
+  PUBLISHED: "published",
+  HELD: "held",
+  REMOVED: "removed",
+});
+
+export const POST_SURFACE = Object.freeze({
+  SHOWCASE_WORK: "showcase_work",
+  READER_WORK: "reader_work",
+  VERSE_POST: "verse_post",
+  MAIN_POST: "main_post",
+});
+
 // ─── Topic grammar ───────────────────────────────────────────────────────────
 // `<flow>` or `<flow>:<param>[:<param>]`. Flow names are semantic; parameters
 // are identities the caller already possesses (a thread it is in, a Verse it is
@@ -94,6 +126,8 @@ export const TOPIC = Object.freeze({
   VERSE_CONFIG: "verse.config",
   VERSE_CHAT: "verse.chat",
   VERSE_PRESENCE: "verse.presence",
+  POSTS_PUBLICATION: "posts.publication",   // 2.2.19k: self-scoped, the poster's own posts
+  VERSE_FEED: "verse.feed",                 // 2.2.19k: <verseId>, the Verse's members
 });
 
 const TOPIC_SHAPES = Object.freeze({
@@ -105,6 +139,8 @@ const TOPIC_SHAPES = Object.freeze({
   [TOPIC.VERSE_CONFIG]: 1,
   [TOPIC.VERSE_CHAT]: 2,        // <verseId>:<scopeKey>
   [TOPIC.VERSE_PRESENCE]: 2,    // <verseId>:<scopeKey>
+  [TOPIC.POSTS_PUBLICATION]: 0,
+  [TOPIC.VERSE_FEED]: 1,        // <verseId>
 });
 
 const PARAM_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
@@ -177,7 +213,7 @@ function bounded(name, fallback, min, max) {
 export function realtimeLimits() {
   return Object.freeze({
     // Topics one stream may hold. A busy tab needs inbox + unread + activity +
-    // one thread + one Verse chat + presence + config ≈ 7.
+    // one thread + one Verse chat + presence + config + publication + feed ≈ 9.
     maxTopicsPerConnection: bounded("RORA_REALTIME_MAX_TOPICS", 48, 4, 512),
     // Streams one account may hold. Several tabs is ordinary; a hundred is not.
     maxConnectionsPerUser: bounded("RORA_REALTIME_MAX_CONNECTIONS_PER_USER", 8, 1, 64),

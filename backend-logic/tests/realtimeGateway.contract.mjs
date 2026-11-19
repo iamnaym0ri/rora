@@ -40,7 +40,9 @@ const hub = await import("../realtimeArch/realtimeHub.js");
 const topics = await import("../realtimeArch/realtimeTopics.js");
 const emit = await import("../realtimeArch/realtimeEmit.js");
 
-const { EVENT, FRAME, SUB_ERROR, TOPIC, buildTopic, parseTopic, realtimeEnabled, realtimeLimits } = contract;
+const {
+  EVENT, FRAME, POST_PUBLICATION_STATE, POST_SURFACE, SUB_ERROR, TOPIC, buildTopic, parseTopic, realtimeEnabled, realtimeLimits,
+} = contract;
 
 let passed = 0;
 const failures = [];
@@ -96,6 +98,8 @@ check("§1.1 every semantic topic round-trips through build and parse", () => {
     [TOPIC.VERSE_CONFIG, ["214"]],
     [TOPIC.VERSE_CHAT, ["214", "room-9"]],
     [TOPIC.VERSE_PRESENCE, ["214", "chan-7"]],
+    [TOPIC.POSTS_PUBLICATION, []],
+    [TOPIC.VERSE_FEED, ["214"]],
   ];
   for (const [flow, params] of cases) {
     const built = buildTopic(flow, ...params);
@@ -114,6 +118,11 @@ check("§1.2 a wrong parameter count is refused in both directions", () => {
   assert.equal(parseTopic("messages.thread"), null);
   assert.equal(parseTopic("verse.chat:214"), null);
   assert.equal(parseTopic("verse.chat:214:room-9:extra"), null);
+  assert.equal(buildTopic(TOPIC.POSTS_PUBLICATION, "42"), null);
+  assert.equal(buildTopic(TOPIC.VERSE_FEED), null);
+  assert.equal(parseTopic("posts.publication:42"), null, "the poster's topic takes no parameter");
+  assert.equal(parseTopic("verse.feed"), null);
+  assert.equal(parseTopic("verse.feed:214:room-9"), null);
 });
 
 check("§1.3 an unknown flow is refused — the vocabulary is closed", () => {
@@ -148,6 +157,7 @@ check("§1.5 the public vocabulary contains no table name and no Supabase identi
     "main_messages", "dm_messages", "inbox_events", "message_unread_signals",
     "verse_chat_messages", "verse_chat_presence", "friend_activity_events",
     "connector_activity", "user_verse_activity_events",
+    "rora_posts", "moderation_subject_state", "post_publication_events", "visibility_state", "decision_state",
     "postgres_changes", "supabase", "anon",
   ]) {
     assert.equal(vocabulary.toLowerCase().includes(leak), false, `vocabulary leaked ${leak}`);
@@ -160,6 +170,8 @@ check("§1.6 self-scoped topics are identified, and parameterized ones are not",
   assert.equal(topics.isSelfScopedTopic("inbox"), true);
   assert.equal(topics.isSelfScopedTopic("messages.unread"), true);
   assert.equal(topics.isSelfScopedTopic("profile.activity"), true);
+  assert.equal(topics.isSelfScopedTopic("posts.publication"), true);
+  assert.equal(topics.isSelfScopedTopic("verse.feed:214"), false);
   assert.equal(topics.isSelfScopedTopic("messages.thread:5"), false);
   assert.equal(topics.isSelfScopedTopic("verse.chat:1:room-2"), false);
   assert.equal(topics.isSelfScopedTopic("nonsense"), false);
@@ -232,6 +244,23 @@ await checkAsync("§2.3 a shared topic reaches every subscriber, and only subscr
   const delivered = hub.publishLocal({ topic: "verse.chat:1:room-2", event: EVENT.VERSE_CHAT_CHANGED });
   assert.equal(delivered, 2);
   assert.equal(carol.written.filter(([f]) => f === FRAME.EVENT).length, 0);
+  hub.__test.reset();
+});
+
+await checkAsync("§2.4 a poster's publication event reaches ONLY the poster, and never without one", async () => {
+  hub.__test.reset();
+  const poster = fakeConnection(28);
+  const other = fakeConnection(30);
+  await hub.setSubscriptions(poster.connection.id, ["posts.publication"]);
+  await hub.setSubscriptions(other.connection.id, ["posts.publication"]);
+  assert.equal(poster.connection.topics.has("posts.publication"), true, "any signed-in account may hold its own topic");
+
+  emit.emitPostPublicationChanged({ userId: 28, postId: 9001, verseId: 214, surface: POST_SURFACE.SHOWCASE_WORK, state: POST_PUBLICATION_STATE.PUBLISHED });
+  assert.equal(poster.written.filter(([f]) => f === FRAME.EVENT).length, 1);
+  assert.equal(other.written.filter(([f]) => f === FRAME.EVENT).length, 0, "another account never hears of the post");
+
+  assert.equal(hub.publishLocal({ topic: "posts.publication", event: EVENT.POSTS_PUBLICATION_CHANGED }), 0,
+    "a self-scoped publication event with no audience is refused, not broadcast");
   hub.__test.reset();
 });
 
@@ -346,6 +375,12 @@ check("§4.1 no emitter throws, whatever it is handed", () => {
     () => emit.emitVerseChatChanged({ verseId: 1 }),
     () => emit.emitVersePresenceChanged({}),
     () => emit.emitProfileActivityChanged(null),
+    () => emit.emitPostPublicationChanged({}),
+    () => emit.emitPostPublicationChanged({ userId: 1, postId: "1 or 1=1", surface: "main_post", state: "published" }),
+    () => emit.emitPostPublicationChanged({ userId: 1, postId: 1, surface: "nonsense", state: "published" }),
+    () => emit.emitPostPublicationChanged({ userId: 1, postId: 1, surface: "main_post", state: "approved" }),
+    () => emit.emitVerseFeedChanged({}),
+    () => emit.emitVerseFeedChanged({ verseId: "../x", postId: 1 }),
   ];
   for (const call of calls) assert.doesNotThrow(call);
   hub.__test.reset();
@@ -415,6 +450,55 @@ check("§4.5 a content emit with an unusable row degrades to a doorbell", () => 
   hub.__test.reset();
 });
 
+check("§4.6 posts.publication.changed carries exactly the contract's fields (S5), ids as strings", () => {
+  hub.__test.reset();
+  const poster = fakeConnection(28);
+  poster.connection.topics.add("posts.publication");
+  hub.__test.byTopic.set("posts.publication", new Set([poster.connection.id]));
+
+  emit.emitPostPublicationChanged({ userId: 28, postId: 9001, verseId: 214, surface: POST_SURFACE.READER_WORK, state: POST_PUBLICATION_STATE.REMOVED });
+  emit.emitPostPublicationChanged({ userId: "28", postId: "9002", verseId: null, surface: POST_SURFACE.MAIN_POST, state: POST_PUBLICATION_STATE.HELD });
+  const frames = poster.written.filter(([f]) => f === FRAME.EVENT).map(([, frame]) => frame);
+  assert.equal(frames.length, 2);
+  for (const frame of frames) {
+    assert.equal(frame.topic, "posts.publication");
+    assert.equal(frame.event, EVENT.POSTS_PUBLICATION_CHANGED);
+    assert.deepEqual(Object.keys(frame.data).sort(), ["postId", "state", "surface", "verseId"]);
+  }
+  assert.deepEqual(frames[0].data, { postId: "9001", verseId: "214", surface: "reader_work", state: "removed" });
+  assert.deepEqual(frames[1].data, { postId: "9002", verseId: null, surface: "main_post", state: "held" });
+
+  // Refused, not guessed: an unknown state or surface, a malformed id, no poster.
+  for (const bad of [
+    { userId: 28, postId: 9003, surface: "main_post", state: "approved" },
+    { userId: 28, postId: 9003, surface: "feed", state: "published" },
+    { userId: 28, postId: "9003;", surface: "main_post", state: "published" },
+    { userId: null, postId: 9003, surface: "main_post", state: "published" },
+  ]) assert.equal(emit.emitPostPublicationChanged(bad), 0, JSON.stringify(bad));
+  assert.equal(poster.written.filter(([f]) => f === FRAME.EVENT).length, 2);
+  assert.deepEqual(Object.values(POST_SURFACE).sort(), ["main_post", "reader_work", "showcase_work", "verse_post"]);
+  assert.deepEqual(Object.values(POST_PUBLICATION_STATE).sort(), ["held", "published", "removed"]);
+  hub.__test.reset();
+});
+
+check("§4.7 verse.feed.changed is a published-only doorbell on the Verse's own topic", () => {
+  hub.__test.reset();
+  const member = fakeConnection(30);
+  const elsewhere = fakeConnection(31);
+  member.connection.topics.add("verse.feed:214");
+  hub.__test.byTopic.set("verse.feed:214", new Set([member.connection.id]));
+  elsewhere.connection.topics.add("verse.feed:215");
+  hub.__test.byTopic.set("verse.feed:215", new Set([elsewhere.connection.id]));
+
+  assert.equal(emit.emitVerseFeedChanged({ verseId: 214, postId: 9001 }), 1);
+  const [, frame] = member.written.find(([f]) => f === FRAME.EVENT);
+  assert.equal(frame.topic, "verse.feed:214");
+  assert.equal(frame.event, EVENT.VERSE_FEED_CHANGED);
+  assert.deepEqual(frame.data, { verseId: "214", postId: "9001", state: "published" });
+  assert.equal(elsewhere.written.filter(([f]) => f === FRAME.EVENT).length, 0, "another Verse's members hear nothing");
+  hub.__test.reset();
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // §5 Layering and posture
 // ─────────────────────────────────────────────────────────────────────────────
@@ -446,6 +530,8 @@ check("§5.3 every authorizer delegates to a domain authority", () => {
     "getDmThreadMemberSubAccIds",         // dm_members
     "getInvalidationCapability",          // owner + capability + flag
     "createChannelHubChatAuthority",      // the chat chokepoint
+    "fetchActiveMembership",              // verse.feed: the chokepoint's Verse-level membership test
+    "normalizeChannelHubRole",
   ]) {
     assert.ok(src.includes(authority), `missing delegation to ${authority}`);
   }
@@ -515,11 +601,24 @@ check("§5.8 the emitters are fire-and-forget at every call site", () => {
     ["backend-logic/verseArch/verseModel.js", "emitLookIntoThreadChanged"],
     ["backend-logic/verseArch/configCore/invalidationBroadcast.js", "emitVerseConfigInvalidated"],
     ["backend-logic/verseArch/channelHub/send/reliableSendService.js", "emitVerseChatChanged"],
+    ["backend-logic/roraArch/services/postPublicationEvents.js", "emitPostPublicationChanged"],
+    ["backend-logic/roraArch/services/postPublicationEvents.js", "emitVerseFeedChanged"],
   ]) {
     const src = code(file);
     assert.ok(src.includes(fn), `${file} does not emit`);
     assert.equal(new RegExp(`await\\s+${fn}\\(`).test(src), false, `${file} awaits ${fn}`);
   }
+});
+
+check("§5.9 the publication events drainer runs in the API and is the only emitter of the two events (S5)", () => {
+  const server = code("backend-logic/server.js");
+  assert.match(server, /import \{ startPostPublicationEvents \} from "\.\/roraArch\/services\/postPublicationEvents\.js"/);
+  assert.match(server, /startPostPublicationEvents\(\);/);
+  const drainer = code("backend-logic/roraArch/services/postPublicationEvents.js");
+  // Leased rows (FOR UPDATE SKIP LOCKED lives in the claim function), so several instances may drain.
+  assert.match(drainer, /claim_post_publication_events_v1/);
+  assert.match(drainer, /complete_post_publication_events_v1/);
+  assert.match(drainer, /isMissingSchemaObject\(error\)/, "a schema without migration 63 backs off rather than failing");
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
