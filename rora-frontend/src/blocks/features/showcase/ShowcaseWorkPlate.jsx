@@ -1,4 +1,6 @@
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import ProcessingState from "../../../components/ProcessingState.jsx";
+import { isWorkProcessing } from "../../../platform/verseRefresh.js";
 // SHOWCASE — the shared image-led Work PLATE.
 //
 // ONE renderer for every Work collection in the recipe (the Wall, the Works
@@ -56,6 +58,9 @@ export default function ShowcaseWorkPlate({ work, showVisibility = false, onOpen
       <span className="pic">
         {src ? (
           <ProtectedImage src={src} alt={work.title} loading={eager ? "eager" : "lazy"} {...workImageSizing(work.image)} />
+        ) : isWorkProcessing(work) ? (
+          // Release 2.2.19k (owner, H3): still being checked, never a blank plate. It swaps itself in.
+          <span className="ph"><ProcessingState /></span>
         ) : (
           <span className="ph">
             <ImageIcon size={30} strokeWidth={1.3} aria-hidden="true" />

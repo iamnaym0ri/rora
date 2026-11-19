@@ -1,5 +1,7 @@
 import { canShareRecipeWork } from "../../recipeShare.js";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
+import ProcessingState from "../../../../components/ProcessingState.jsx";
+import { isWorkProcessing } from "../../../../platform/verseRefresh.js";
 /* eslint-disable react-refresh/only-export-components -- this module is the deliberate shared presentation primitive seam. */
 import { useEffect, useState } from "react";
 import {
@@ -61,6 +63,7 @@ export function ShowcaseFeaturedHero({ work, canEdit, onOpen, onEdit, onShare })
       <div className="pic"><div className="sw-art">
         {src
           ? <ProtectedImage src={src} alt={work.title} {...workImageSizing(work.image)} />
+          : isWorkProcessing(work) ? <div className="ph"><ProcessingState /></div>
           : <div className="ph"><ImageIcon size={34} strokeWidth={1.3} />{unavailable ? <span className="sw-art-note">{unavailable}</span> : null}</div>}
       </div></div>
       <div className="scrim" />
@@ -95,6 +98,8 @@ export function ShowcaseArtwork({ work, alt = "", className = "", fit = "cover",
     >
       {src
         ? <ProtectedImage src={src} alt={alt} {...workImageSizing(work.image)} />
+        // Release 2.2.19k (owner, H3): a work still being checked shows "Processing", never a blank frame.
+        : isWorkProcessing(work) ? <span className="ph"><ProcessingState /></span>
         : <span className="ph"><ImageIcon size={icon} strokeWidth={1.3} />{unavailable ? <span>{unavailable}</span> : null}</span>}
     </span>
   );

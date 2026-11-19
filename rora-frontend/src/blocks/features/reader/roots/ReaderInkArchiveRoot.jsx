@@ -18,6 +18,8 @@ import VerseCommandIcon from "../../verseCommandIcon.jsx";
 import { useVerse } from "../../../../verseContext.js";
 import useMobileViewport from "../../../../main/mobile/useMobileViewport.js";
 import useReaderPosition from "../useReaderPosition.js";
+import useProfilePullRefresh from "../../../../main/mobile/useProfilePullRefresh.js";
+import VersePullIndicator from "../../../../platform/VersePullIndicator.jsx";
 
 import ReaderComposer from "../ReaderComposer.jsx";
 import ReaderReferenceShelf from "../ReaderReferenceShelf.jsx";
@@ -55,6 +57,14 @@ export default function ReaderInkArchiveRoot({
   // Release 2.2.19k (owner, C5): the header's Focus asks the open work to enter Focus; leaving it returns here.
   const [focusRequest, setFocusRequest] = useState(0);
   const focusTrigger = useRef(null);
+  // Release 2.2.19k (owner, H1): on a phone the archive refreshes when pulled down from its top. Only a page of works
+  // pulls, never an open work or the editor; a failed refresh keeps the page and says so (VersePullIndicator).
+  const scrollRef = useRef(null);
+  const pullState = useProfilePullRefresh(scrollRef, {
+    enabled: isPhone, controls: true, refresh: () => actions.load({ quiet: true }),
+    scope: `${verse.verseId}:ink_archive:${presentation.nav.section}:${presentation.nav.topic}`,
+    canStart: !presentation.activeWork && !presentation.compose && !server.loading,
+  });
   useVerseFieldReveal(frameRef, isPhone);
   useVerseSystemBars(frameRef, isPhone, resolvedDesignStyle);
   const {
@@ -457,7 +467,8 @@ export default function ReaderInkArchiveRoot({
       </a>
       {renderChrome()}
       {!online ? <OfflineStrip /> : null}
-      <div className="rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
+      <div ref={scrollRef} className="rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
+        {isPhone ? <VersePullIndicator state={pullState} label="Refreshing the archive" /> : null}
         {/* The Verse shell's one_region stack renders no landmark of its own,
             so Reader owns the single main landmark for this route. */}
         <main className="rd-page" id="rd-main" ref={focusRefs.mainRef} tabIndex={-1} aria-busy={loading || undefined}>

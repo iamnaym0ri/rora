@@ -5,11 +5,19 @@ import { useEffect, useRef, useState } from 'react';
 // springs to a short hold with the spinner above it, and once the refresh
 // ends the spinner fades and the profile springs back up.
 const TRIGGER = 60, HOLD = 52, MAX = 84, SPRING_MS = 380, MIN_SPIN_MS = 600, FADE_MS = 160;
+// Release 2.2.19k (owner, H1), for a Verse: `controls` lets a pull start on a button or a link (a Showcase wall and a
+// Reader shelf are mostly buttons; the pull still never starts in a field or a dialog, and a pull keeps its touch from
+// the button it began on). `scroller` names the element that really scrolls when the pull root is its stable
+// ancestor: its top decides `is-pull-ready`. Without either, nothing changes for Main, the profile or Aesthetic.
+const UNPULLABLE = 'input,textarea,button,a,[role="dialog"],.main-profile-comments-compact';
+const UNPULLABLE_FIELDS = 'input,textarea,select,[contenteditable="true"],[role="dialog"]';
 
-export default function useProfilePullRefresh(ref, { enabled, refresh, scope, canStart = true }) {
+export default function useProfilePullRefresh(ref, { enabled, refresh, scope, canStart = true, controls = false, scroller = null }) {
   const latest = useRef(refresh), busy = useRef(false);
   const allowed = useRef(canStart);
   allowed.current = canStart;
+  const options = useRef({ controls, scroller });
+  options.current = { controls, scroller };
   latest.current = refresh;
   const [state, setState] = useState('idle');
   useEffect(() => {
@@ -32,12 +40,15 @@ export default function useProfilePullRefresh(ref, { enabled, refresh, scope, ca
     setState('idle');
     // `is-pull-ready` turns off the native overscroll only while the profile
     // sits at its top, where this pull takes over; the bottom keeps its bounce.
-    const syncReady = () => root.classList.toggle('is-pull-ready', root.scrollTop <= 1);
+    const scrollOwner = () => options.current.scroller?.() || root;
+    const syncReady = () => root.classList.toggle('is-pull-ready', (scrollOwner()?.scrollTop || 0) <= 1);
+    // A named scroller sits inside the root: its scrolls reach the root only in the capture phase.
+    const captureScroll = Boolean(options.current.scroller);
     syncReady();
-    root.addEventListener('scroll', syncReady, { passive: true });
+    root.addEventListener('scroll', syncReady, { passive: true, capture: captureScroll });
     const start = event => {
       gesture = null;
-      if (!allowed.current || busy.current || event.touches.length !== 1 || event.target.closest('input,textarea,button,a,[role="dialog"],.main-profile-comments-compact')) return;
+      if (!allowed.current || busy.current || event.touches.length !== 1 || event.target.closest(options.current.controls ? UNPULLABLE_FIELDS : UNPULLABLE)) return;
       for (let node = event.target; node; node = node.parentElement) if (node.scrollTop > 1) return;
       if (document.scrollingElement?.scrollTop > 1) return;
       const touch = event.touches[0];
@@ -85,7 +96,7 @@ export default function useProfilePullRefresh(ref, { enabled, refresh, scope, ca
     return () => {
       disposed = true; busy.current = false;
       for (const id of timers) clearTimeout(id);
-      root.removeEventListener('scroll', syncReady);
+      root.removeEventListener('scroll', syncReady, { capture: captureScroll });
       root.classList.remove('is-pull-active', 'is-pull-dragging', 'is-pull-ready'); setPull(0);
       root.removeEventListener('touchstart', start, true); root.removeEventListener('touchmove', move, true);
       root.removeEventListener('touchend', end, true); root.removeEventListener('touchcancel', cancel, true);

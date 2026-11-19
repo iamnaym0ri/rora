@@ -35,6 +35,7 @@ import { holdBackgroundInertAll } from "../../../utils/backgroundInert.js";
 import useWorkStats from "../../../main/feed/useWorkStats.js";
 import { workRecipeStats } from "../../../main/feed/recipeStats.js";
 import { compactCount, countPhrase } from "../../../main/utils/compactCount.js";
+import { isWorkProcessing } from "../../../platform/verseRefresh.js";
 
 const TYPE_ICON = {
   pdf: FileText,
@@ -642,6 +643,10 @@ export default function ReaderView({
             </div>
           </div>
         </header>
+        {/* Release 2.2.19k (owner, H3): still being checked; the work updates by itself when the check finishes. */}
+        {isWorkProcessing(work) ? <p className="rd-rv-processing" role="status">
+          <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> Processing
+        </p> : null}
       </div>
 
       {/* Mode B: the post carries an abstract/summary + body-lite; the full

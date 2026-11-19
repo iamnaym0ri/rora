@@ -760,11 +760,13 @@ export default function FeedSection({ versePriorityContext = null }) {
     if (!endpoint || packetActionsRef.current.has(key)) return;
     const current = recoveryOwner(user?.id);
     if (!current()) return;
+    // Release 2.2.19k (owner, B1): a Showcase work is starred, so its messages say star; every other post keeps like.
+    const noun = String(packet?.payload?.extra?.feedPresentation?.recipeKey || packet?.verse?.recipeKey || "").toLowerCase() === "showcase_wall" ? "star" : "like";
     packetActionsRef.current.add(key);
     if (packet?.meta?.likeUncertain) {
       const confirmed = await reconcilePacket(packet, "like");
       packetActionsRef.current.delete(key);
-      if (current() && !confirmed) toast.error("The like outcome is still unknown. Reopen Feed to refresh this post.");
+      if (current() && !confirmed) toast.error(`The ${noun} outcome is still unknown. Reopen Feed to refresh this post.`);
       return;
     }
     advancePacket(packet, "like");
@@ -791,10 +793,10 @@ export default function FeedSection({ versePriorityContext = null }) {
         if (confirmed) return;
         handleLikeChanged(packet, likedBefore, countBefore);
         setPackets(previous => previous.map(row => row.packetId === packet.packetId ? { ...row, meta: { ...row.meta, likeUncertain: true } } : row));
-        toast.error("The like outcome is unknown. Tap its button to check before trying again.");
+        toast.error(`The ${noun} outcome is unknown. Tap its button to check before trying again.`);
         return;
       }
-      toast.error(error?.response?.data?.code === "VERSE_MEMBERSHIP_REQUIRED" ? "Join this verse first to interact with its content." : "Could not update like state.");
+      toast.error(error?.response?.data?.code === "VERSE_MEMBERSHIP_REQUIRED" ? "Join this verse first to interact with its content." : noun === "star" ? "Could not update the star." : "Could not update like state.");
     } finally { packetActionsRef.current.delete(key); }
   }, [advancePacket, handleLikeChanged, reconcilePacket, user?.id]);
 

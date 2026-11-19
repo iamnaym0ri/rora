@@ -8,6 +8,8 @@ import useModalFocus from "../../../main/mobile/useModalFocus.js";
 import useBodyScrollLock from "../../../main/mobile/useBodyScrollLock.js";
 import useShowcaseFullZoom from "./useShowcaseFullZoom.js";
 import StarBurst from "../../../components/engagement/StarBurst.jsx";
+import ProcessingState from "../../../components/ProcessingState.jsx";
+import { isWorkProcessing } from "../../../platform/verseRefresh.js";
 import useWorkStats from "../../../main/feed/useWorkStats.js";
 import { workRecipeStats } from "../../../main/feed/recipeStats.js";
 import { compactCount, countPhrase } from "../../../main/utils/compactCount.js";
@@ -217,6 +219,9 @@ export default function ShowcaseWorkView({
                   <button type="button" className="sw-art-open" aria-label={`View ${work.title} full screen`} aria-haspopup="dialog" onClick={openFull}>
                     <ProtectedImage src={heroSrc} alt={work.title} {...workImageSizing(work.image)} />
                   </button>
+                ) : isWorkProcessing(work) ? (
+                  // Release 2.2.19k (owner, H3): still being checked; the picture swaps itself in when it is ready.
+                  <div className="ph"><ProcessingState /></div>
                 ) : (
                   <div className="ph">
                     <ImageIcon size={30} strokeWidth={1.4} aria-hidden="true" />

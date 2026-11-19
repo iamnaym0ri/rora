@@ -29,6 +29,9 @@ import "../../../verse-showcase-promenade.css";
 import "../../../verse-showcase-cabinet.css";
 import "../../../verse-showcase-phone.css";
 import { acknowledgeRuntimeAction } from "../../../commands/runtimeEventBridge.js";
+import useProfilePullRefresh from "../../../main/mobile/useProfilePullRefresh.js";
+import VersePullIndicator from "../../../platform/VersePullIndicator.jsx";
+import useVerseWorkWatch from "../../../platform/useVerseWorkWatch.js";
 
 function resourceType(resource) {
   return String(resource?.resource_type || resource?.resourceType || "file").toLowerCase();
@@ -540,6 +543,18 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   // effect runs before the parent host ref is attached on the first mount.
   useVerseFieldReveal(rootRef, phone);
   useVerseSystemBars(rootRef, phone, designStyle);
+  // Release 2.2.19k (owner, H1): on a phone the wall refreshes when pulled down from its top. The section is the
+  // pull's stable root; the layout's own scroll owner says when it is at its top. Only a listing pulls: never a work,
+  // the editor or anything open over the wall. A failed refresh keeps the wall and says so (VersePullIndicator).
+  const pullState = useProfilePullRefresh(rootRef, {
+    enabled: phone, controls: true, refresh: sc.quietRefresh, scope: `${verseId || publicSlug}:${layoutId}:${section}:${seriesKey}:${workId || ""}`,
+    scroller: () => rootRef.current?.querySelector("[data-showcase-scroll-owner]") || null,
+    canStart: !workId && !composer && !loading && !loadingMore && !deleteTarget && !textNote && !resourceImage.viewerProps,
+  });
+  // Release 2.2.19k (owner, H2): a work posted here, or one the server says finished screening, refreshes the wall;
+  // a work still being checked is re-read until it is ready, so it swaps itself in.
+  useVerseWorkWatch({ verseId, works: activeWork ? [...works, activeWork] : works, recheck: sc.recheckWorks,
+    refresh: sc.quietRefresh, enabled: !isPublic && Boolean(verseId) });
 
   // The canonical, host-POSITIONED onboarding bubble. Roots that place setup
   // themselves render `ShowcaseSetupRegion` from their own slot instead.
@@ -572,6 +587,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     data-field-reveal={phone ? "contained" : undefined}
     data-hang={!phone && setupVisible && !layoutOwnsSetup ? "true" : undefined}>
     {phone && <ShowcasePhoneFrame model={model} emitIntent={emitIntent} layoutId={layoutId} />}
+    {phone && <VersePullIndicator state={pullState} label="Refreshing the wall" />}
     {sc.pendingManagement && <div className="sw-management-pending" role="status">
       <span>A work change is awaiting confirmation.</span>
       <button type="button" className="sw-iconbtn" aria-label="Check work change" onClick={async () => {

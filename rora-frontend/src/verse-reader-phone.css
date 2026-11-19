@@ -590,3 +590,28 @@
   }
   html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-focus) > .rd-nav { grid-row: 3; }
 }
+
+/* Release 2.2.19k (owner, H1): pull the archive down to refresh it. `.rd-scroll` is the pull's root: Main's glass disc
+ * (main.css .main-profile-pull-indicator) waits in a zero-height anchor at its top, drawn in the archive's own ink, and
+ * the page below follows the finger. At rest nothing moves and nothing is transformed. */
+@media (max-width: 599.98px) {
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll > .verse-pull-anchor { position: relative; height: 0; z-index: 3; }
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll > .verse-pull-anchor .main-profile-pull-indicator { border-color: color-mix(in srgb, var(--rd-tx) 70%, transparent); }
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll > .verse-pull-anchor .main-profile-pull-indicator span {
+    border-color: color-mix(in srgb, var(--rd-tx) 28%, transparent); border-top-color: var(--rd-tx);
+  }
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll.is-pull-active > main {
+    transform: translate3d(0, var(--profile-pull, 0px), 0); transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1); will-change: transform;
+  }
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll.is-pull-dragging > main,
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll.is-pull-dragging > .verse-pull-anchor .main-profile-pull-indicator { transition: none; }
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll.is-pull-ready { overscroll-behavior-y: none; }
+}
+@media (max-width: 599.98px) and (prefers-reduced-motion: reduce) {
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll.is-pull-active > main,
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll > .verse-pull-anchor .main-profile-pull-indicator { transition-duration: 1ms; }
+}
+/* Release 2.2.19k (owner, H3): a work still being checked says so where it is listed and where it is read, with the
+ * Reader's own spinner, at every size. */
+.rd-processing { display: inline-flex; align-items: center; gap: 5px; }
+.rd-rv-processing { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; color: var(--rd-dim); font: 500 14px/1.3 var(--rd-ui); }
