@@ -555,6 +555,29 @@ async function sendPacketPosition(res, position, userId, { coverPath = null } = 
   }));
 }
 
+/**
+ * 2.2.19k S7: the Joined-feed packet of one Verse post for a link preview, built for nobody. The caller has already
+ * proved the post anonymously previewable (shareService.resolveShare with publicPreview) and passes the row it read
+ * as an anonymous viewer (accessiblePostReference(id, null)). Null for a post without a numeric, live, non-draft Verse.
+ */
+export async function buildPublicPreviewPacket(row) {
+  const verseId = Number(row?.verse_id);
+  if (!row || row.verse_type == null || !Number.isSafeInteger(verseId) || verseId <= 0) return null;
+  const { data, error } = await supabase
+    .from("verses")
+    .select("verse_id, slug, owner_user_id, template_key, visibility, is_predefined, compiled_payload, builder_config")
+    .eq("verse_id", verseId)
+    .not("status", "in", TERMINAL_STATUS_IN_LIST)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data || data.is_predefined === true) return null;
+  if ((await outreachDraftGuard.filterRows([data])).length === 0) return null;
+  const metaMap = {};
+  for (const m of await getVerseMetadataBatch([row.verse_type])) metaMap[m.verseKey] = m;
+  const [built] = await buildJoinedVersePackets({ posts: [row], userId: null, verseRowsById: new Map([[verseId, data]]), metaMap });
+  return built || null;
+}
+
 // ─── Joined Feed Packets ────────────────────────────────────
 
 /**
@@ -564,11 +587,13 @@ async function sendPacketPosition(res, position, userId, { coverPath = null } = 
  * DM, a share sheet or a deep link is the same packet the feed shows.
  */
 async function buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, metaMap }) {
+  // 2.2.19k S7: a link preview builds its packet for nobody (userId null); every viewer read below is skipped.
+  const viewer = userId != null;
   // 4. Get user's friends for friend tagging
-  const { data: friends } = await supabase
+  const { data: friends } = viewer ? await supabase
     .from("friends")
     .select("friend_id")
-    .eq("user_id", userId);
+    .eq("user_id", userId) : { data: [] };
   const friendIds = new Set((friends || []).map((f) => f.friend_id));
 
   // 5. Get post author info
@@ -598,14 +623,14 @@ async function buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, 
   // 6. Check saved status for all posts in batch
   const saveIdentity = (post) => feedSavedIdentity(post, verseRowsById.get(Number(post.verse_id)));
   const saveCheckItems = trimmed.map(saveIdentity);
-  const savedSet = saveCheckItems.length > 0
+  const savedSet = viewer && saveCheckItems.length > 0
     ? await checkSavedBatch(userId, saveCheckItems)
     : new Set();
 
   // 6b. Check viewer's like status for all posts in batch
   const postIds = trimmed.map((p) => p.id).filter((value) => value != null);
   let likedRows = [];
-  if (postIds.length > 0) {
+  if (viewer && postIds.length > 0) {
     const { data } = await supabase
       .from("rora_post_likes")
       .select("post_id")

@@ -1,0 +1,30 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "9W8CN9V8NR.com.rorasocial.app"
+        ],
+        "components": [
+          {
+            "/": "/",
+            "exclude": true,
+            "comment": "2.2.19k S7: a bare short host goes to rorasocial.com"
+          },
+          {
+            "/": "/.well-known/*",
+            "exclude": true
+          },
+          {
+            "/": "/apple-app-site-association",
+            "exclude": true
+          },
+          {
+            "/": "/*",
+            "comment": "2.2.19k S7: post., invite. and profile.rorasocial.com links open the app"
+          }
+        ]
+      }
+    ]
+  }
+}

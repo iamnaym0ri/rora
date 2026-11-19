@@ -131,6 +131,34 @@ export async function isListingVisualResource({ verseId, row, viewerId }, deps =
   return listingAllowed(Number(verseId), null, db);
 }
 
+/** The viewer a link preview stands in for (2.2.19k S7): its caller proved the Verse may be shown. */
+export const LINK_PREVIEW_VIEWER = "link-preview";
+
+/**
+ * 2.2.19k S7: the storage target of a Verse's current picture in `slot` (hero, background or banner) for a link
+ * preview whose authority the caller has proved (a publicly previewable Verse, or a live invite). The object rules are
+ * a signed-in viewer's (S4): one of the Verse's current pictures, servable, and the listing rule. Null otherwise.
+ */
+export async function listingVisualTarget(verseId, slot, deps = {}) {
+  const db = deps.supabase || supabase;
+  const id = Number(verseId);
+  if (!Number.isSafeInteger(id) || id <= 0 || !LISTING_SLOTS.includes(slot)) return null;
+  const verse = await loadVerseVisuals(id, db);
+  const match = verse?.visuals.find((v) => v.slot === slot);
+  if (!match) return null;
+  if (match.objectKey) {
+    const object = await admitListingVisualObject({ bucket: match.bucket, objectKey: match.objectKey, viewerId: LINK_PREVIEW_VIEWER }, deps);
+    return object ? { bucket: match.bucket, objectKey: match.objectKey, mimeType: null } : null;
+  }
+  if (match.verseId !== id) return null;
+  const { data: row, error } = await db.from("verse_resources")
+    .select("id, verse_id, status, moderation_status, deleted_at, storage_bucket, storage_object_key, mime_type")
+    .eq("id", match.resourceId).maybeSingle();
+  if (error || !row?.storage_bucket || !row?.storage_object_key) return null;
+  if (!(await isListingVisualResource({ verseId: id, row, viewerId: LINK_PREVIEW_VIEWER }, deps))) return null;
+  return { bucket: row.storage_bucket, objectKey: row.storage_object_key, mimeType: row.mime_type || null };
+}
+
 /** Forget a Verse's cached pictures (its visuals changed). */
 export function forgetListingVisuals(verseId) {
   cache.delete(Number(verseId));

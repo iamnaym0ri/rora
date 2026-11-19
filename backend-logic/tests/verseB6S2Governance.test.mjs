@@ -990,7 +990,8 @@ describe("R2: invites (creation is not delivery; tokens only in the create answe
   test("create → 201 with id and tail; the list never carries a token and finds the link by id; revoke by id, then again", async () => {
     const made = await create(U.OWNER);
     expect(made.status).toBe(201);
-    expect(made.body.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    // 2.2.19k S7 (E2): 10 characters, so the short link stays short.
+    expect(made.body.token).toMatch(/^[A-Za-z0-9]{10}$/);
     expect(made.body).toMatchObject({ id: expect.any(Number), token_tail: made.body.token.slice(-6), inbox_emitted: false, recipient_user_id: null });
     expect(mocks.memory.tables.verse_invites[0].token).toBeUndefined();
     const list = await request(app).get(`/verses/${VERSE}/invites`).set(as(U.OWNER));
@@ -1046,7 +1047,7 @@ describe("cp-v2 fixtures, CP-04 increment 2 (android #812)", async () => {
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "shared", "contracts", "verseCommandPanel", "v1", "fixtures");
   const scrub = (value, token) => JSON.parse(JSON.stringify(value, (key, v) => {
     if (key === "traceId") return "<trace id>";
-    if (typeof v === "string" && token && v.includes(token)) return v.replace(token, "<token: 43 characters, shown only in this answer>");
+    if (typeof v === "string" && token && v.includes(token)) return v.replace(token, "<token: 10 characters, shown only in this answer>");
     if (key === "token_tail" && typeof v === "string" && token && v === token.slice(-6)) return "<last 6 characters of the token>";
     return v;
   }));

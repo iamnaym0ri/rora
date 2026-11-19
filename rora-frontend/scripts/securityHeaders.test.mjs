@@ -48,6 +48,7 @@ test('association content types and legal/share routing retain their existing re
   for (const path of ['/terms', '/privacy', '/child-safety', '/delete-account', '/community-guidelines']) {
     assert.equal(config.rewrites.find(row => row.source === path)?.destination, `/public-legal${path}.html`);
   }
-  assert.equal(config.rewrites.filter(row => row.source === '/s/:path*').length, 2);
+  // 2.2.19k S7: a third /s/ rule marks TikTok's crawler, which gets the plain link.
+  assert.equal(config.rewrites.filter(row => row.source === '/s/:path*').length, 3);
   assert.equal(config.rewrites.at(-1).destination, '/index.html');
 });

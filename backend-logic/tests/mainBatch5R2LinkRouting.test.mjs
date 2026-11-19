@@ -13,6 +13,8 @@ import { appHandoffUrl, buildGenericShareHtml } from '../shareArch/shareMetaHtml
 const config = JSON.parse(readFileSync(new URL('../../rora-frontend/vercel.json', import.meta.url), 'utf8'));
 
 function condition(item, request) {
+  // 2.2.19k S7: host conditions (the short hosts); a request without a host is rorasocial.com.
+  if (item.type === 'host') return new RegExp(`^(?:${item.value})$`).test(request.host || 'rorasocial.com');
   if (item.type === 'query') {
     const value = request.query[item.key];
     return value !== undefined && (item.value === undefined || new RegExp(`^(?:${item.value})$`).test(value));
@@ -20,11 +22,15 @@ function condition(item, request) {
   const value = request.headers[item.key.toLowerCase()];
   return value !== undefined && (item.value === undefined || new RegExp(`^(?:${item.value})$`).test(value));
 }
+// Vercel's path-to-regexp sources as regular expressions: `:name(pattern)`, `:name*`, `:name` and raw groups.
+function sourcePattern(source) {
+  if (source === '/s/:path*') return /^\/s\/.+/;
+  return new RegExp(`^${source.replace(/\/:([A-Za-z]+)\*/g, '/(.*)').replace(/\/:([A-Za-z]+)(?=\()/g, '/').replace(/\/:([A-Za-z]+)/g, '/([^/]+)')}$`);
+}
 function route(path, ua, query = {}) {
   const request = { query, headers: { 'user-agent': ua } };
   for (const rule of config.rewrites) {
-    const source = rule.source === '/s/:path*' ? /^\/s\/.+/ : rule.source === '/apple-app-site-association'
-      ? /^\/apple-app-site-association$/ : new RegExp(`^${rule.source}$`);
+    const source = sourcePattern(rule.source);
     if (!source.test(path)) continue;
     if (!(rule.has || []).every((item) => condition(item, request))) continue;
     if ((rule.missing || []).some((item) => condition(item, request))) continue;

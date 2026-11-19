@@ -9,6 +9,11 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ resolve: null, position: null, opens: 0, store: null }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
+// 2.2.19k S7: the rendered preview's own model is tested in release2219kLinkPreviews; here it is allowed.
+vi.mock('../shareArch/previewModel.js', async () => ({
+  ...(await vi.importActual('../shareArch/previewModel.js')),
+  previewModelFor: async (type) => ({ type, model: {}, version: 'v1' }),
+}));
 vi.mock('../roraArch/services/mainPostAccess.js', async () => ({
   ...(await vi.importActual('../roraArch/services/mainPostAccess.js')),
   sharedVersePostAccess: async (ids) => new Map(ids.map((id) => [String(id), h.position(id)])),

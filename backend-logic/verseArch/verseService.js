@@ -47,7 +47,9 @@ const require = createRequire(import.meta.url);
 const templateCompiler = require("./templateCompiler/index.cjs");
 const { compileVersePayload, validateCompiledPayload } = templateCompiler;
 import * as verseModel from "./verseModel.js";
-import { generateInviteToken, inviteTokenColumns } from "../roraArch/contracts/inviteToken.js";
+import { inviteTokenColumns } from "../roraArch/contracts/inviteToken.js";
+import { generateShortInviteToken, inviteShortUrl, shortLinksLive, verseShortUrl } from "../shareArch/shortLinks.js";
+import { verseIsInviteOnly } from "../roraArch/services/postEngagement.js";
 import * as accountLifecycleModel from "../roraArch/models/accountLifecycleModel.js";
 import * as seedAssetModel from "./seedAssetModel.js";
 import {
@@ -20906,7 +20908,9 @@ export async function createVerseInvite(req, res) {
 
     // Generate token. The row stores its hash and tail, never the token; the
     // create response below is the only place the raw value is ever returned.
-    const token = generateInviteToken();
+    // 2.2.19k S7 (E2): 10 characters [A-Za-z0-9] (about 59.5 bits), so the short link stays short. Tokens minted
+    // before keep working: lookup is by hash, whatever the length.
+    const token = generateShortInviteToken();
 
     // Expiry
     const days = Math.min(Math.max(req.body?.expires_in_days || 7, 1), 30);
@@ -20937,7 +20941,13 @@ export async function createVerseInvite(req, res) {
     // which routes correctly and is useless the moment anyone pastes it
     // anywhere. Both now resolve through the same helper, which falls back to
     // the request's own origin rather than emitting a path.
-    const invite_url = absoluteLink(linkOriginForRequest(req), `/join/${token}`);
+    const join_url = absoluteLink(linkOriginForRequest(req), `/join/${token}`);
+    // 2.2.19k S7 (E2, contract S7 "Links the server returns"): the short link once the owner's hosts answer.
+    // An invite-only Verse's link carries the token; a public Verse's is its address. The long /join link stays
+    // valid and is returned as join_url.
+    const shortLive = await shortLinksLive();
+    const tokenUrl = (shortLive && inviteShortUrl(token, verse.slug)) || join_url;
+    const invite_url = verseIsInviteOnly(verse) ? tokenUrl : ((shortLive && verseShortUrl(verse.slug)) || join_url);
 
     // Inbox-native directed invite (Phase C2). Only runs when the caller
     // passed a specific recipient_user_id. Failures are logged but do not
@@ -20963,7 +20973,7 @@ export async function createVerseInvite(req, res) {
             verseTagline,
             verseTemplateKey: verse.template_key,
             inviteToken: token,
-            inviteUrl: invite_url,
+            inviteUrl: tokenUrl,
             expiresAt: expires_at,
           });
           inboxEmitted = !!emitted;
@@ -20986,6 +20996,7 @@ export async function createVerseInvite(req, res) {
       // CANONICAL_INVITE_URL: frontend must use this value directly.
       // Do not reconstruct from window.location.origin.
       invite_url,
+      join_url,
       expires_at,
       max_uses: req.body?.max_uses || null,
       recipient_user_id: recipientUserId,

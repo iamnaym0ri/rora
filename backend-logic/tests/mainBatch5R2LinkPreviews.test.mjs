@@ -25,6 +25,10 @@ vi.mock('../verseArch/outreach/outreachDraftGuardInstance.js', () => ({
     exclusionForOwner: async () => ({ all: false, ids: [] }) },
   verseIdInList: (ids) => `(${ids.join(',')})`,
 }));
+// 2.2.19k S7: the fixture accounts are adults (a minor's profile is tested below), and no browser runs here: a capture
+// fails, so the image route falls back to the generated card these tests describe.
+vi.mock('../roraArch/services/accountAgeSignalService.js', async (orig) => ({ ...(await orig()), readEffectiveAgeStatus: async () => (h.minor ? { minorMode: true } : { minorMode: false }) }));
+vi.mock('../shareArch/previewRenderer.js', async (orig) => ({ ...(await orig()), capturePreview: async () => { throw Object.assign(new Error('no browser in this suite'), { code: 'preview_test' }); } }));
 vi.mock('../roraArch/contracts/verseMetadataRegistry.js', () => ({
   getAllVerseMetadata: async () => new Map([['aesthetics', { verseKey: 'aesthetics', displayName: 'Aesthetic', description: 'Rora aesthetic' }]]),
   getVerseMetadata: async () => null, getVerseMetadataBatch: async () => [],
@@ -110,7 +114,9 @@ describe('C5-2.04 Verse links (B5-2.05.4)', () => {
     const response = await request(app).get('/s/verse/303/my-library').set('User-Agent', DISCORD);
     expect(response.status).toBe(200);
     expect(response.text).toContain('<meta property="og:title" content="My Library on Rora" />');
-    expect(response.text).toMatch(/<meta property="og:image" content="https:\/\/api\.rorasocial\.com\/api\/share\/preview\/verse\/303\.jpg\?v=[0-9a-f]{16}" \/>/);
+    // 2.2.19k S7: the rendered square for most platforms, X's own 1200×628, both versioned by the preview model.
+    expect(response.text).toMatch(/<meta property="og:image" content="https:\/\/api\.rorasocial\.com\/api\/share\/preview\/verse\/303\.jpg\?v=[A-Za-z0-9_-]{16}" \/>/);
+    expect(response.text).toMatch(/<meta name="twitter:image" content="https:\/\/api\.rorasocial\.com\/api\/share\/preview\/verse\/303\.jpg\?v=[A-Za-z0-9_-]{16}&amp;f=wide" \/>/);
     expect(response.text).toContain('<meta property="og:image:width" content="1080" />');
     expect(response.text).toContain('<a href="roratrial://link/s/verse/303">Open in the Rora app</a>');
   });
@@ -313,6 +319,17 @@ describe('W-05 public-only crawler cards', () => {
   test.each([true, null])('hidden or unknown profile lifecycle %s is generic; public is the control', async hidden => {
     expect((await card('profile', OWNER)).text).toContain('Fixture Owner');
     h.ownerHidden = hidden; generic(await card('profile', OWNER));
+  });
+  test('2.2.19k S7: a minor\'s public profile is the plain card with the black image; the adult control describes them', async () => {
+    expect((await card('profile', OWNER)).text).toContain('Fixture Owner');
+    h.minor = true;
+    const minor = await card('profile', OWNER);
+    expect(minor.text).not.toContain('Fixture Owner');
+    expect(minor.text).toContain('/api/share/preview-error/square.jpg');
+    h.fetched = [];
+    const bytes = await image(`/api/share/preview/profile/${OWNER}.jpg`);
+    expect(bytes.status).toBe(200); expect(h.fetched).toEqual([]);
+    h.minor = false;
   });
   test('public metadata is HTML escaped and never changes script policy', async () => {
     seedPost(); h.store.tables.rora_posts[0].text_content = 'A <script>fixture</script> & "quoted"';

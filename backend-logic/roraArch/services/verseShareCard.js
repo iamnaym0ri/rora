@@ -101,7 +101,9 @@ export async function verseShareCards(verseIds, viewerId, options = {}) {
   ]);
   const out = new Map();
   for (const [verseId, card] of cards) {
-    out.set(verseId, projectVerseShareCard(card, counts.get(verseId), metadata.get(card.verse.template_key) || null));
+    // 2.2.19k S7: an invite's link preview shows the Verse's listed pictures, as a signed-in viewer sees them (S4).
+    const seen = options.listingPictures === true ? { ...card, signedInViewer: true } : card;
+    out.set(verseId, projectVerseShareCard(seen, counts.get(verseId), metadata.get(card.verse.template_key) || null));
   }
   return out;
 }
