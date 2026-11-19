@@ -83,8 +83,10 @@ export function projectVerseShareCard(card, stats = {}, verseMeta = null) {
     previewPath: verse.slug ? `/main/${encodeURIComponent(verse.slug)}/preview` : null,
     // C5-2.04: the canonical link for Copy link and the external share row. 2.2.19k S1.4: an invite-only Verse offers
     // no share (its token invite is the way in), so its card carries no link; the card itself still renders.
-    shareable: card.inviteOnly !== true,
-    shareUrl: card.inviteOnly === true ? null : buildCanonicalUrl({ type: SHARE_TYPES.VERSE, id: card.verseId, slug: buildSlug(name || "") }),
+    // 2.2.19k (owner, 19 Nov): only a public Verse shares; an unlisted one offers no share either.
+    shareable: card.inviteOnly !== true && (verse.visibility == null || verse.visibility === "public"),
+    shareUrl: card.inviteOnly === true || (verse.visibility != null && verse.visibility !== "public") ? null
+      : buildCanonicalUrl({ type: SHARE_TYPES.VERSE, id: card.verseId, slug: buildSlug(name || "") }),
   };
 }
 

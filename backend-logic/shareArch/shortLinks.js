@@ -65,17 +65,26 @@ async function hostAnswers(origin, fetchImpl) {
   });
   if (response.status !== 200) return false;
   const body = await response.json().catch(() => null);
-  return Array.isArray(body) && body.some((entry) => entry?.target?.package_name === "com.rorasocial.app");
+  if (!(Array.isArray(body) && body.some((entry) => entry?.target?.package_name === "com.rorasocial.app"))) return false;
+  // The host resolving is not enough: the website deploy carrying the short-link rules must be live, so the bare host
+  // answers its 308 to rorasocial.com (vercel.json). Before that deploy the host serves the plain site.
+  const bare = await fetchImpl(`${origin}/`, { redirect: "manual", signal: AbortSignal.timeout(3000) });
+  return bare.status === 308 && String(bare.headers?.get?.("location") || "").replace(/\/+$/, "") === "https://rorasocial.com";
+}
+
+// Tests pin the answer (no network); production never sets it and reads no variable.
+let pinned = null;
+/** Tests only: `true`/`false` pins the answer, `null` probes again. */
+export function pinShortLinksForTests(value) {
+  pinned = value === true || value === false ? value : null;
 }
 
 /**
- * True once every short host serves Rora's association file. `RORA_SHORT_LINKS=off` holds the long links; `on` skips
- * the probe (tests, or an owner who has checked the hosts). Never throws.
+ * True once every short host serves Rora's association file and the website's short-link rules (the bare host's 308).
+ * Never throws.
  */
 export async function shortLinksLive({ fetchImpl = globalThis.fetch, now = Date.now() } = {}) {
-  const forced = String(process.env.RORA_SHORT_LINKS || "").trim().toLowerCase();
-  if (forced === "off") return false;
-  if (forced === "on") return true;
+  if (pinned !== null) return pinned;
   if (probe.expires > now) return probe.live;
   if (!probe.pending) {
     probe.pending = Promise.all(Object.values(SHORT_HOSTS).map((origin) => hostAnswers(origin, fetchImpl).catch(() => false)))

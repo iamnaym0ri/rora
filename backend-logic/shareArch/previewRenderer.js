@@ -16,6 +16,11 @@ import { mediaPublicOrigin, roraApiUrl } from "../mediaArch/mediaReference.js";
 
 export const PREVIEW_FRAMES = Object.freeze({ square: Object.freeze([1080, 1080]), wide: Object.freeze([1200, 628]) });
 export const frameFor = (value) => (value === "wide" ? "wide" : "square");
+// Laptop notes 3 (19 Nov): the cards are drawn the way the phone app shows them, so each frame is rendered at phone
+// width (CSS px, below Rora's 600 px phone breakpoint) at device scale 3: 360×360 → 1080×1080, 400×209 → 1200×627,
+// padded one black row to X's 628. Logo band and card fitting work in output pixels.
+export const PAGE_FRAMES = Object.freeze({ square: Object.freeze([360, 360]), wide: Object.freeze([400, 209]) });
+export const DEVICE_SCALE = 3;
 
 const NAV_TIMEOUT_MS = 10_000;
 const READY_TIMEOUT_MS = 8_000;
@@ -84,7 +89,13 @@ export async function withLogo(png, width, height, { stage = null } = {}) {
   const margin = Math.round(Math.min(width, height) * 0.035);
   const gap = Math.round(margin * 0.6);
   const logo = { input: badge.input, left: width - badge.width - margin, top: margin };
-  const frame = await sharp(png).resize(width, height, { fit: "cover" }).flatten({ background: "#000000" }).png().toBuffer();
+  // A capture one row short (X's 1200×627 at scale 3) is padded with black, never stretched.
+  const captured = await sharp(png).metadata();
+  const extendBy = { top: 0, left: 0, bottom: Math.max(0, height - (captured.height || height)), right: Math.max(0, width - (captured.width || width)), background: "#000000" };
+  const fitted = extendBy.bottom > 0 && extendBy.bottom <= 2 && extendBy.right === 0
+    ? sharp(png).extend(extendBy)
+    : sharp(png).resize(width, height, { fit: "cover" });
+  const frame = await sharp(await fitted.png().toBuffer()).flatten({ background: "#000000" }).png().toBuffer();
   const band = margin + badge.height + gap;
   const box = stage && Number.isFinite(stage.top) && Number.isFinite(stage.bottom) && stage.bottom > stage.top && stage.right > stage.left
     ? { left: Math.max(0, Math.floor(stage.left)), top: Math.max(0, Math.floor(stage.top)),
@@ -169,15 +180,17 @@ async function exclusive(task) {
  */
 export async function capturePreview({ type, id, version, frame, body = null }, deps = {}) {
   const [width, height] = PREVIEW_FRAMES[frameFor(frame)];
+  const [pageWidth, pageHeight] = PAGE_FRAMES[frameFor(frame)];
   const site = String(deps.siteOrigin || publicSiteOrigin() || "").replace(/\/+$/, "");
   if (!/^https?:\/\//.test(site)) throw Object.assign(new Error("No public site origin"), { code: "preview_unconfigured" });
-  const url = `${site}/__preview/${type}/${encodeURIComponent(String(id))}?v=${encodeURIComponent(version || "")}&w=${width}&h=${height}`;
+  const url = `${site}/__preview/${type}/${encodeURIComponent(String(id))}?v=${encodeURIComponent(version || "")}&w=${pageWidth}&h=${pageHeight}`;
   const origins = deps.origins || allowedOrigins();
   return exclusive(async () => {
     browserPromise ||= (deps.launch || launchBrowser)().catch((err) => { browserPromise = null; throw err; });
     const browser = await browserPromise;
     const context = await browser.newContext({
-      viewport: { width, height }, deviceScaleFactor: 1, serviceWorkers: "block", acceptDownloads: false,
+      viewport: { width: pageWidth, height: pageHeight }, deviceScaleFactor: DEVICE_SCALE,
+      serviceWorkers: "block", acceptDownloads: false,
       colorScheme: "dark", timezoneId: "UTC", locale: "en-US",
       userAgent: "Mozilla/5.0 (compatible; RoraLinkPreview/1.0; +https://rorasocial.com)",
     });
@@ -199,7 +212,7 @@ export async function capturePreview({ type, id, version, frame, body = null }, 
         return value === "1" || value === "refused" ? value : null;
       }, null, { timeout: READY_TIMEOUT_MS, polling: 100 })).jsonValue();
       if (state !== "1") return null;
-      const png = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width, height }, animations: "disabled" });
+      const png = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width: pageWidth, height: pageHeight }, animations: "disabled" });
       // The drawn card's box, when the page drew a card (the Verse widget, a Reader or picture-less post).
       const stage = await page.evaluate(() => {
         const el = document.querySelector("#rora-preview-root .rora-link-preview-stage");
@@ -207,7 +220,9 @@ export async function capturePreview({ type, id, version, frame, body = null }, 
         const r = el.getBoundingClientRect();
         return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
       });
-      return await withLogo(png, width, height, { stage });
+      const scale = DEVICE_SCALE;
+      return await withLogo(png, width, height, { stage: stage && { left: stage.left * scale, top: stage.top * scale,
+        right: stage.right * scale, bottom: stage.bottom * scale } });
     } finally {
       await context.close().catch(() => {});
     }

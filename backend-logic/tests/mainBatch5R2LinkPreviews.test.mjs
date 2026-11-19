@@ -280,8 +280,9 @@ describe('W-05 public-only crawler cards', () => {
       const bytes = await image(`/api/share/preview/verse/${target}.jpg?v=previous`);
       expect(bytes.status).toBe(200); expect(h.fetched).toEqual([]);
       expect(bytes.body.equals((await image('/api/share/preview/verse/99999.jpg')).body)).toBe(true);
-      // 2.2.19k S1.4: an invite-only Verse has no share link, so its JSON resolve is refused too; unlisted shares as usual.
-      if (state === 'unlisted') expect((await request(app).get('/api/share/resolve/verse/303')).status).toBe(200);
+      // 2.2.19k S1.4: an invite-only Verse has no share link, so its JSON resolve is refused too; so does an unlisted one
+      // (owner, 19 Nov: "share button ( ONLY if its a public verse)").
+      if (state === 'unlisted') expect((await request(app).get('/api/share/resolve/verse/303')).status).toBe(404);
       if (state === 'invite_only') expect((await request(app).get('/api/share/resolve/verse/303')).status).toBe(404);
     });
   test.each(['moderation_subject_state', 'verses', 'verse_recipe_instances'])('failed %s read is not public authority', async table => {

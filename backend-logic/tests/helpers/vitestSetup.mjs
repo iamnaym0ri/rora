@@ -5,6 +5,7 @@ import { __pinWithheldObjectsForTests } from "../../mediaArch/withheldObjects.js
 
 __pinWithheldObjectsForTests([]);
 
-// 2.2.19k S7: suites never probe the short-link hosts over the network; a suite that needs them sets
-// RORA_SHORT_LINKS=on itself (release2219kShortLinks / release2219kLinkPreviews).
-process.env.RORA_SHORT_LINKS ||= "off";
+// 2.2.19k S7: suites never probe the short-link hosts over the network; a suite that needs them pins or unpins the
+// answer itself (release2219kShortLinks / release2219kLinkPreviews).
+import { pinShortLinksForTests } from "../../shareArch/shortLinks.js";
+pinShortLinksForTests(false);

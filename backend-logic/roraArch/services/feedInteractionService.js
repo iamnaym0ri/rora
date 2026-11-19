@@ -1,14 +1,16 @@
-import { isReaderWork, LIKES_NOT_OFFERED, SHARE_NOT_ALLOWED_INVITE_ONLY, VERSE_SHARE_NOT_ALLOWED_INVITE_ONLY,
-  verseIsInviteOnly } from "./postEngagement.js";
+import { isReaderWork, LIKES_NOT_OFFERED, shareRefusal } from "./postEngagement.js";
 
-/** 2.2.19k S1.4: true when this Verse is invite-only (read fresh; a missing row is not decided here). */
-async function verseRefusesShare(verseId) {
+/**
+ * 2.2.19k S1.4: the refusal for sharing this Verse (`whole`) or a post of it, or null (read fresh; a missing row is
+ * not decided here). Only a public Verse shares (owner, 19 Nov: "share button ( ONLY if its a public verse)").
+ */
+async function verseShareRefusal(verseId, { whole = false } = {}) {
   const id = Number(verseId);
-  if (!Number.isSafeInteger(id) || id <= 0) return false;
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
   const { data, error } = await supabase.from("verses")
     .select("verse_id, visibility, is_predefined, compiled_payload->manifest->recipe->>key").eq("verse_id", id).maybeSingle();
   if (error) throw error;
-  return Boolean(data) && verseIsInviteOnly(data, data.key || null);
+  return data ? shareRefusal(data, { whole, recipeKey: data.key || null }) : null;
 }
 import { withPostMutationCounts } from "./postMutationCounts.js";
 import { adjustPostCounterAfterCommit } from "../models/postCounterCache.js";
@@ -609,7 +611,8 @@ export async function shareContent(req, res) {
         return reject(404, { error: "Verse not found" });
       }
       // 2.2.19k S1.4: an invite-only Verse has no share; its token invite is the only way in.
-      if (await verseRefusesShare(numericContentId)) return reject(403, VERSE_SHARE_NOT_ALLOWED_INVITE_ONLY);
+      const verseRefusal = await verseShareRefusal(numericContentId, { whole: true });
+      if (verseRefusal) return reject(403, verseRefusal);
     } else if (normalizedContentType === "tracker") {
       // Tracker share — the contentId is the verse seat (subaccount) id.
       // Release 2.2.19 (owner item 8): a person shares only their own
@@ -688,9 +691,8 @@ export async function shareContent(req, res) {
       if (!verseRow || verseRow.status !== "active") return reject(404, { error: "Content not found" });
       // 2.2.19k S1.4 (owner: "It should be impossible to send a post from an invite only server"): refused on the
       // server whatever the client offers. Messages already sent are not rewritten.
-      if (verseIsInviteOnly(verseRow, verseRow.compiled_payload?.manifest?.recipe?.key || null)) {
-        return reject(403, SHARE_NOT_ALLOWED_INVITE_ONLY);
-      }
+      const postRefusal = shareRefusal(verseRow, { recipeKey: verseRow.compiled_payload?.manifest?.recipe?.key || null });
+      if (postRefusal) return reject(403, postRefusal);
       // Release 2.2.19c (owner: "i cant share saved posts in the saved section of someone elses profile"): a
       // predefined Verse (the Aesthetic Verse) is Rora's own and open to every account, and the sender's right to
       // read this post was decided just above (accessiblePostReference). getAccessibleVerseForShare is the profile
@@ -1046,7 +1048,8 @@ export async function trackExternalShare(req, res) {
       const verse = (await loadVerseCard(numericContentId, userId))?.verse || null;
       if (!verse) return res.status(404).json({ error: "Verse not found" });
       // 2.2.19k S1.4: an invite-only Verse offers no share, so none is counted.
-      if (await verseRefusesShare(numericContentId)) return res.status(403).json(VERSE_SHARE_NOT_ALLOWED_INVITE_ONLY);
+      const verseRefusal = await verseShareRefusal(numericContentId, { whole: true });
+      if (verseRefusal) return res.status(403).json(verseRefusal);
       await recordProfileVerseShare({
         verseId: numericContentId,
         userId,
@@ -1088,7 +1091,8 @@ export async function trackExternalShare(req, res) {
     // for a post of an invite-only Verse (S1.4).
     if (contentType === 'verse-post') {
       if (!(await accessiblePostReference(numericContentId, userId))) return res.status(404).json({ error: 'Content not found' });
-      if (await verseRefusesShare(postRow.verse_id)) return res.status(403).json(SHARE_NOT_ALLOWED_INVITE_ONLY);
+      const postRefusal = await verseShareRefusal(postRow.verse_id);
+      if (postRefusal) return res.status(403).json(postRefusal);
     }
 
     await supabase.rpc("increment_share_count", {

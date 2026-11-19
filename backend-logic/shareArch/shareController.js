@@ -43,7 +43,7 @@ import { CORP } from "../mediaArch/mediaContract.js";
 import { accessiblePostReference } from "../roraArch/services/mainPostAccess.js";
 import { projectJoinedVerseRecipeContent } from "../roraArch/contracts/joinedVerseFeed.js";
 import { resolveDelegatedImageTarget, SHOWCASE_WORK_IMAGE_AUTHORITY } from "../verseArch/resources/verseResourceService.js";
-import { verseIsInviteOnly } from "../roraArch/services/postEngagement.js";
+import { shareRefusal } from "../roraArch/services/postEngagement.js";
 import * as verseModel from "../verseArch/verseModel.js";
 
 
@@ -458,10 +458,8 @@ apiRouter.post("/canonical", express.json(), async (req, res) => {
   try {
     // 2.2.19k S1.4 / S7: an invite-only Verse, and its posts, have no share link (its token invite is the way in).
     const verse = await shareVerseRow(normalized, String(id).trim());
-    if (verse && verseIsInviteOnly(verse)) {
-      return res.status(403).json({ code: "SHARE_NOT_ALLOWED", reason: "invite_only",
-        userMessage: "This Verse is invite-only, so it can't be shared. Invite people from the Verse instead." });
-    }
+    const refusal = verse ? shareRefusal(verse, { whole: normalized === SHARE_TYPES.VERSE }) : null;
+    if (refusal) return res.status(403).json(refusal);
     const canonicalUrl = buildCanonicalUrl({ type: normalized, id, slug: slugSource || "" });
     // 2.2.19k S7: the short link, once the owner's hosts answer (null before).
     let shortUrl = null;

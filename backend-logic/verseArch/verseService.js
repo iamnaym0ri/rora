@@ -49,7 +49,7 @@ const { compileVersePayload, validateCompiledPayload } = templateCompiler;
 import * as verseModel from "./verseModel.js";
 import { inviteTokenColumns } from "../roraArch/contracts/inviteToken.js";
 import { generateShortInviteToken, inviteShortUrl, shortLinksLive, verseShortUrl } from "../shareArch/shortLinks.js";
-import { verseIsInviteOnly } from "../roraArch/services/postEngagement.js";
+import { verseOffersShare } from "../roraArch/services/postEngagement.js";
 import * as accountLifecycleModel from "../roraArch/models/accountLifecycleModel.js";
 import * as seedAssetModel from "./seedAssetModel.js";
 import {
@@ -20947,7 +20947,8 @@ export async function createVerseInvite(req, res) {
     // valid and is returned as join_url.
     const shortLive = await shortLinksLive();
     const tokenUrl = (shortLive && inviteShortUrl(token, verse.slug)) || join_url;
-    const invite_url = verseIsInviteOnly(verse) ? tokenUrl : ((shortLive && verseShortUrl(verse.slug)) || join_url);
+    // Only a public Verse has an address link (owner: share ONLY a public Verse); every other invite carries its token.
+    const invite_url = !verseOffersShare(verse) ? tokenUrl : ((shortLive && verseShortUrl(verse.slug)) || join_url);
 
     // Inbox-native directed invite (Phase C2). Only runs when the caller
     // passed a specific recipient_user_id. Failures are logged but do not
