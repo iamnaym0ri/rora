@@ -294,7 +294,10 @@ export async function fetchProfileVerseLibrary({
   const items = page.map((row) => {
     const config = cleanBuilderConfig(effectiveBuilderSurface(row));
     const meta = metadataByKey.get(row.template_key) || null;
-    const ownImagesReadable = designReadable === null || row.visibility === "public" || designReadable.has(Number(row.verse_id));
+    // 2.2.19k S4: a signed-in viewer sees a listed Verse's own pictures (the media authority serves them); a guest keeps
+    // the public rule.
+    const ownImagesReadable = designReadable === null || row.visibility === "public" || designReadable.has(Number(row.verse_id))
+      || Boolean(viewerUserId);
     const heroParts = ownImagesReadable ? { builderConfig: config, heroUi: row.heroUi } : withoutOwnerImages({ builderConfig: config, heroUi: row.heroUi });
     const hero = resolveHeroFromParts({ ...heroParts, verseMeta: meta });
     const verseId = Number(row.verse_id);

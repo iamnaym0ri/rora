@@ -34,7 +34,8 @@ export function projectVerseShareCard(card, stats = {}, verseMeta = null) {
   const config = surface && typeof surface === "object" ? surface : {};
   // The owner's own images reach the owner, members and a public Verse's
   // viewers only, as the media authority serves them (profile cards' rule).
-  const ownImagesReadable = card.isOwner || card.activeMember || verse.visibility === "public";
+  // 2.2.19k S4: and every signed-in viewer, for whom the media authority now serves a listed Verse's current pictures.
+  const ownImagesReadable = card.isOwner || card.activeMember || verse.visibility === "public" || card.signedInViewer === true;
   const parts = ownImagesReadable
     ? { builderConfig: config, heroUi: verse.heroUi }
     : withoutOwnerImages({ builderConfig: config, heroUi: verse.heroUi });

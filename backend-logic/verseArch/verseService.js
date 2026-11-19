@@ -1,4 +1,5 @@
 import { isReaderWork, LIKES_NOT_OFFERED } from "../roraArch/services/postEngagement.js";
+import { withoutDeadListingVisuals } from "../mediaArch/verseListingVisuals.js";
 import { requestTextPostOperation, textOperationIdentity, readTextPostReceipt, textPostOutcome,
   commitTextPost, sendTextPostError, textOperationError } from './recipes/textPostOperation.js';
 import { isAestheticVerse, roomCreationCapabilities, AESTHETIC_ROOM_REFUSAL } from './recipes/aestheticRoomPolicy.js';
@@ -19694,10 +19695,11 @@ export async function getMyVerses(req, res) {
     );
     const joinedVisible = [...joinedById.values()];
     const collectionSettings = (await getCollectionSettings(userId))?.settings || {};
-    const owned = orderVerseCollection(await enrichOwnedRowsWithManifestSurface(ownedVisible), collectionSettings, { owned: true });
+    // 2.2.19k S4: Owned and Joined rows carry the same pictures (2.2.19g's ownedVisuals), never a dead one.
+    const owned = orderVerseCollection(await withoutDeadListingVisuals(await enrichOwnedRowsWithManifestSurface(ownedVisible)), collectionSettings, { owned: true });
     const joined = scope === "owned"
       ? []
-      : orderVerseCollection(await enrichOwnedRowsWithManifestSurface(joinedVisible), collectionSettings);
+      : orderVerseCollection(await withoutDeadListingVisuals(await enrichOwnedRowsWithManifestSurface(joinedVisible)), collectionSettings);
 
     if (scope === "owned") {
       return res.json({
@@ -21301,6 +21303,8 @@ export async function discoverVerses(req, res) {
       templateKey: templateKey || null,
       limit, recipeKey, section, offset, returnPage: true,
     });
+    // 2.2.19k S4: a card never requests a picture that cannot be served (refused, deleted, unscreened).
+    page.verses = await withoutDeadListingVisuals(page.verses);
 
     const body = {
       ...projectMediaDeep(page),

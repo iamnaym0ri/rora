@@ -1,3 +1,4 @@
+import { isListingVisualResource } from "../../mediaArch/verseListingVisuals.js";
 import {
   admitResourceMedia,
   effectiveResourceModerationStatus,
@@ -808,7 +809,11 @@ export async function getResourceContentTarget(ctxInput, resourceId, db = supaba
 
   const row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!row) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
-  if (!canViewResource(loaded.context, row) || workGatedResource(row)) {
+  // 2.2.19k S4: a Verse's current hero, background or banner reaches every signed-in viewer who can see the listing
+  // (owner, 19 Nov: "show them"); every other Resource keeps the Verse's own permissions.
+  const viewable = canViewResource(loaded.context, row)
+    || (!workGatedResource(row) && await isListingVisualResource({ verseId: loaded.verseId, row, viewerId: ctxInput.userId }));
+  if (!viewable || workGatedResource(row)) {
     return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
   }
   if (!["file", "image", "pdf"].includes(String(row.resource_type))) {

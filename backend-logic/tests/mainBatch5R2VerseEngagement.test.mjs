@@ -372,8 +372,10 @@ describe('C5-2.05 the Verse share card, as each viewer may see it', () => {
     const forFriend = (await request(app(FRIEND)).get('/verses/304/share-card')).body.card;
     expect(forFriend).toMatchObject({ verseId: 304, name: 'Inner Circle', memberCount: 2, anonymous: false, author: { kind: 'owner', userId: OWNER },
       stats: { likeCount: 1, commentCount: 1, shareCount: 1 }, previewPath: '/main/inner-circle/preview', visibility: 'invite_only' });
-    // A non-member does not get the owner's own image (the media authority would refuse it).
-    expect(forFriend.heroImageUrl).not.toBe('/media/own-304.jpg');
+    // 2.2.19k S4 (owner, 19 Nov: "show them"): a signed-in non-member gets a listed Verse's own picture, which the media
+    // authority now serves to them (mediaArch/verseListingVisuals.js). S1.4: an invite-only Verse's card has no link.
+    expect(forFriend.heroImageUrl).toBe('/media/own-304.jpg');
+    expect(forFriend).toMatchObject({ shareable: false, shareUrl: null });
     const forStranger = await request(app(STRANGER)).get('/verses/304/share-card');
     expect(forStranger.body.card).toMatchObject({ anonymous: true, author: { kind: 'anonymous', username: 'username' } });
     expect(JSON.stringify(forStranger.body)).not.toContain(`user_${OWNER}`);

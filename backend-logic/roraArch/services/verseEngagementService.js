@@ -323,6 +323,8 @@ export async function loadVerseCards(verseIds, viewerId, {
     cards.set(verseId, {
       verse, verseId, recipeKey, ...accessClass,
       ownerUserId: ownerId, isOwner, isRora: rora,
+      // 2.2.19k S4: a signed-in viewer may see a listed Verse's own pictures (mediaArch/verseListingVisuals.js).
+      signedInViewer: viewer !== null,
       everJoined, activeMember, banned,
       publication, profileVisibility, anonymous,
       settings: setting, membersOnly,

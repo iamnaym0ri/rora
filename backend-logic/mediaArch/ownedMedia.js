@@ -6,6 +6,7 @@ import { validateSessionUser } from '../roraArch/contracts/sessionGuard.js';
 import { AGE_STATUS_COLUMNS } from '../roraArch/contracts/ageRepresentation.js';
 import { viewerEligibility } from '../roraArch/contracts/contentEligibility.js';
 import { restrictionForObject } from './mediaRestrictions.js';
+import { admitListingVisualObject } from './verseListingVisuals.js';
 
 // Whether this account may receive bytes belonging to a restricted post.
 //
@@ -60,7 +61,10 @@ export async function resolveMediaDelivery(req, res, reference) {
   if (!req.session?.user?.id) return null;
   const auth = await validateSessionUser(req, res, { useCache: false, allowOnLookupFailure: false });
   if (!auth.ok) return null;
-  const object = await authorizeOwnedMedia({ ...reference, viewerId: req.user.id });
+  // 2.2.19k S4: a listed Verse's current picture reaches every signed-in viewer who can see the listing (owner, 19 Nov:
+  // "show them"), even where the Verse's own audience would refuse the object.
+  const object = await authorizeOwnedMedia({ ...reference, viewerId: req.user.id })
+    || await admitListingVisualObject({ bucket: reference.bucket, objectKey: reference.objectKey, viewerId: req.user.id });
   if (!object) return null;
   const restriction = await restrictionForObject({ bucket: object.bucket, objectKey: object.object_key });
   if (restriction && !(await viewerMayHaveRestrictedMedia(req.user.id, restriction))) return null;
