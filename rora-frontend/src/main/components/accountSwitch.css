@@ -1,0 +1,167 @@
+/* Release 2.2.19k (owner, 19 Nov: J1–J4): the account switch. */
+
+/* J1. On a phone the navigation island's Profile button shows the signed-in account's picture where its icon was, at
+   the icon's size: the picture covers exactly the circle the icon drew (lucide circle-user-round: radius 10 plus half
+   its 2.15 stroke, in a 24 box) inside the icon's 20px box, so 18.46px. It is not enlarged to the Verse Hub button's
+   size. No picture, or one that cannot load, is Rora's black default avatar (ProtectedImage's pfp fallback), and the
+   circle is black while the picture arrives. Tablets and desktop keep the icon (phone UI freeze rule). */
+.main-shell-root.is-phone .main-dock-btn .main-dock-pfp {
+  --main-dock-pfp-box: 20px;
+  flex: 0 0 auto;
+  display: block;
+  width: calc(var(--main-dock-pfp-box) * 22.15 / 24);
+  height: calc(var(--main-dock-pfp-box) * 22.15 / 24);
+  border-radius: 50%;
+  object-fit: cover;
+  background: #000;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* J2. The own profile's phone title is the switcher's button. It keeps the title's type, size and place; the chevron
+   is small and centred on the title. Centring on the line box is centring on the capitals here: Pacifico at
+   line-height 1 has its capitals from .085em to .925em of the 1em box (centre .505em). */
+.main-shell-root.is-phone .main-mobile-title-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: .16em;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  white-space: nowrap;
+  text-align: left;
+  overflow: visible;
+  cursor: pointer;
+  transform-origin: 0 50%;
+  transition: transform .16s cubic-bezier(.32, .72, 0, 1), opacity .16s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.main-shell-root.is-phone .main-mobile-title-switch:active {
+  transform: scale(.96);
+  opacity: .82;
+}
+.main-shell-root.is-phone .main-mobile-title-switch:focus-visible {
+  outline: 1px solid var(--rora-edge-a24);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.main-shell-root.is-phone .main-mobile-title-chevron {
+  flex: 0 0 auto;
+  width: .46em;
+  height: .46em;
+  opacity: .78;
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-shell-root.is-phone .main-mobile-title-switch { transition: opacity .16s ease; }
+  .main-shell-root.is-phone .main-mobile-title-switch:active { transform: none; }
+}
+
+/* J3/J4. The sheet is Rora's bottom sheet (MobileBottomSheet: handle, swipe down, X, glass and blur). */
+.main-shell-root.is-phone .main-account-switch-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.main-shell-root.is-phone .main-account-switch-row {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border-radius: 16px;
+  border: 1px solid var(--rora-edge-a07);
+  background: var(--rora-ink-a045);
+  color: var(--rora-type-a95);
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .16s ease, opacity .16s ease;
+}
+.main-shell-root.is-phone .main-account-switch-row:active:not(:disabled) {
+  transform: scale(.985);
+}
+.main-shell-root.is-phone .main-account-switch-row:disabled {
+  opacity: .55;
+}
+.main-shell-root.is-phone .main-account-switch-avatar,
+.main-shell-root.is-phone .main-account-switch-add-icon {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.main-shell-root.is-phone .main-account-switch-avatar {
+  display: block;
+  object-fit: cover;
+  background: #000;
+}
+.main-shell-root.is-phone .main-account-switch-add-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid var(--rora-edge-a14);
+  background: var(--rora-ink-a08);
+  color: var(--rora-type-a90);
+}
+/* A long username wraps; it is never cut short. */
+.main-shell-root.is-phone .main-account-switch-handle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+/* The current account is marked as Instagram marks it, a filled check on the right; the others show an empty ring. */
+.main-shell-root.is-phone .main-account-switch-mark {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--rora-edge-a24);
+}
+.main-shell-root.is-phone .main-account-switch-row.is-current .main-account-switch-mark {
+  border-color: transparent;
+  background: var(--rora-type-a95);
+  color: var(--rora-page-base);
+}
+.main-shell-root.is-phone .main-account-switch-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--rora-type-a62);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+}
+.main-shell-root.is-phone .main-account-switch-note {
+  margin: 12px 4px 0;
+  color: var(--rora-type-a62);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-shell-root.is-phone .main-account-switch-row { transition: none; }
+  .main-shell-root.is-phone .main-account-switch-row:active:not(:disabled) { transform: none; }
+}

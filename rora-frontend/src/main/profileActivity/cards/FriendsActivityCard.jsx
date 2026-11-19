@@ -187,17 +187,21 @@ export default function FriendsActivityCard({
                     {verseInstance?.defaultSurface ? <small>#{formatVerseLabel(verseInstance.defaultSurface)}</small> : null}
                   </div>
 
+                  {/* Release 2.2.19k (owner, 19 Nov: K3): the chip names the Verse and nothing else. A friend's new
+                      Verse still opens its preview (no word "Preview" in front of the name; it broke the chip onto
+                      two lines); screen readers still hear where it goes. */}
                   {verseKey ? (
                     <button
                       type="button"
                       className="profile-activity-verse-chip"
+                      aria-label={isCreatedVerse ? `Preview ${verseLabel}` : undefined}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (isCreatedVerse) onVersePreviewNavigate?.(verseInstance);
                         else onVerseNavigate?.(verseKey, verseInstance);
                       }}
                     >
-                      {isCreatedVerse ? 'Preview ' : ''}<NativeVerseTitle packet={verseDisplayPacket({...verseInstance,verseKey})}>{verseLabel}</NativeVerseTitle>
+                      <NativeVerseTitle packet={verseDisplayPacket({...verseInstance,verseKey})}>{verseLabel}</NativeVerseTitle>
                     </button>
                   ) : null}
                 </div>

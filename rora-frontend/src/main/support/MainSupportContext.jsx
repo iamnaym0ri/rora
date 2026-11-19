@@ -8,24 +8,26 @@ import {
   useRef,
   useState,
 } from "react";
-import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
+import { showErrorToast } from "../../platform/ErrorToast.jsx";
 import { startTutorial } from "../tutorial/tutorialStore.js";
 import { feedbackSendError, sendFeedback } from "./feedbackCelebration.js";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import {
-  buildAffectedAreaLabel,
-  FREQUENCY_OPTIONS,
-  IMPACT_OPTIONS,
-  buildBugTitle,
   captureClientContext,
-  describeClientContext,
-  buildFeedbackSubject,
-  feedbackCategoryLabel,
-  getSupportOriginLabel,
+  defaultAreaForOrigin,
+  FEEDBACK_GENERAL_AREA,
   inferDefaultOriginFromSection,
-  SUPPORT_LIMITS,
+  originForArea,
 } from "./supportConfig.js";
+import {
+  bugReportProblem,
+  buildBugReportRequest,
+  buildFeedbackRequest,
+  feedbackProblem,
+  sendSupportRequest,
+  SUPPORT_TOAST_ID,
+} from "./supportRequests.js";
 import {
   BugReportPanel,
   FeedbackPanel,
@@ -37,12 +39,12 @@ const MainSupportContext = createContext(null);
 
 const DESKTOP_SUPPORT_MEDIA_QUERY = "(min-width: 1100px) and (hover: hover) and (pointer: fine)";
 
+// Release 2.2.19k (owner, 19 Nov: R1): one "Where did it happen?" answer (supportConfig SUPPORT_AREAS) replaces the
+// Main/Verse switch and its area list; the request is built in supportRequests.js.
 function createBugForm(originArchitecture) {
   return {
-    originArchitecture,
+    areaKey: defaultAreaForOrigin(originArchitecture),
     verseType: "",
-    areaKey: "",
-    areaDetail: "",
     // No default. `feature_broken` was pre-selected, so a report where nobody
     // touched the category still arrived labelled "Something doesn't work" —
     // indistinguishable from one where somebody chose it.
@@ -56,7 +58,7 @@ function createBugForm(originArchitecture) {
 
 function createFeedbackForm(originArchitecture, verseContext = null) {
   return {
-    originArchitecture,
+    areaKey: verseContext?.verseId ? "inside_verse" : defaultAreaForOrigin(originArchitecture) || FEEDBACK_GENERAL_AREA,
     verseType: verseContext?.verseType || "",
     // Track A / A2c — the Verse this note is about, when the person opened
     // support from inside one. The server re-proves access before storing it,
@@ -75,41 +77,7 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-function buildFeedbackBody(form) {
-  const header = [
-    `Surface: ${getSupportOriginLabel(form.originArchitecture, form.verseType)}`,
-    `Kind: ${feedbackCategoryLabel(form.category) || "unspecified"}`,
-    `Rating: ${form.rating}/5`,
-  ];
-
-  return `${header.join("\n")}\n\n${form.body.trim()}`;
-}
-
-function labelFor(options, value) {
-  return options.find((option) => option.value === value)?.label || "";
-}
-
-function buildBugDescription(form, clientContext) {
-  const impact = labelFor(IMPACT_OPTIONS, form.impact);
-  const frequency = labelFor(FREQUENCY_OPTIONS, form.frequency);
-  const context = describeClientContext(clientContext);
-
-  const notes = [
-    `Surface: ${getSupportOriginLabel(form.originArchitecture, form.verseType)}`,
-    `Area: ${buildAffectedAreaLabel(form)}`,
-    impact || frequency
-      ? `Impact: ${[impact, frequency].filter(Boolean).join(" · ")}`
-      : "",
-    // Repeated in the body as well as the structured field: the admin detail
-    // screen renders the body, and a triager should not have to open a second
-    // panel to learn what browser it was.
-    context ? `Context: ${context}` : "",
-    form.stepsToReproduce.trim() ? `Steps to reproduce:\n${form.stepsToReproduce.trim()}` : "",
-  ].filter(Boolean);
-
-  // Release 2.2.19 (owner item 20): never over the server's limit, whatever the context line adds.
-  return `${form.description.trim()}\n\n${notes.join("\n\n")}`.slice(0, SUPPORT_LIMITS.description);
-}
+const postSupport = (url, body, config) => axios.post(url, body, config);
 
 function DesktopSupportRail({
   menuOpen,
@@ -216,7 +184,8 @@ function DesktopSupportRail({
   );
 }
 
-export function MainSupportProvider({ activeSection, versePreview = false, children }) {
+// `rail` false (Settings) gives the forms without the desktop support rail.
+export function MainSupportProvider({ activeSection, versePreview = false, rail = true, children }) {
   const defaultOrigin = inferDefaultOriginFromSection(activeSection, { versePreview });
   const [desktopEligible, setDesktopEligible] = useState(false);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
@@ -274,35 +243,19 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
     setDesktopMenuOpen(false);
   }, [defaultOrigin]);
 
+  // Release 2.2.19k (owner, 17 Nov rule): what is missing, and a refused send, are 5-second Rora toasts.
   const submitFeedback = useCallback(async (event) => {
     event.preventDefault();
-    if (!feedbackForm.category) {
-      toast.error("Pick what kind of note this is first.");
-      return;
-    }
-    if (!feedbackForm.rating || !feedbackForm.body.trim()) {
-      toast.error("Add a rating and a short note first.");
-      return;
-    }
-    if (feedbackForm.originArchitecture === "verse" && !feedbackForm.verseId && !feedbackForm.verseType) {
-      toast.error("Pick the verse first.");
+    const problem = feedbackProblem(feedbackForm);
+    if (problem) {
+      showErrorToast(problem, SUPPORT_TOAST_ID);
       return;
     }
 
     const sendButton = event.currentTarget?.querySelector?.('button[type="submit"]');
     setSubmitting(true);
     try {
-      const celebrated = await sendFeedback(() => axios.post("/rora/main/moderation/feedback", {
-        category: feedbackForm.category,
-        subject: buildFeedbackSubject(feedbackForm),
-        body: buildFeedbackBody(feedbackForm),
-        origin_architecture: feedbackForm.originArchitecture,
-        verse_type: feedbackForm.originArchitecture === "verse" && feedbackForm.verseType
-          ? feedbackForm.verseType
-          : undefined,
-        // Sent only when support was opened from inside a Verse.
-        verse_id: feedbackForm.verseId || undefined,
-      }, { withCredentials: true }), sendButton);
+      const celebrated = await sendFeedback(() => sendSupportRequest(buildFeedbackRequest(feedbackForm), postSupport), sendButton);
 
       // Release 2.2.19 (owner item 20): sent, the form closes under the confetti (closeModal waits for `submitting`,
       // so the kind is cleared here; the empty form comes back for next time). Reduce Motion: the thank-you as before.
@@ -314,7 +267,7 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
         setModalStage("success");
       }
     } catch (error) {
-      toast.error(feedbackSendError(error));
+      showErrorToast(feedbackSendError(error), SUPPORT_TOAST_ID);
     } finally {
       setSubmitting(false);
     }
@@ -322,39 +275,18 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
 
   const submitBugReport = useCallback(async (event) => {
     event.preventDefault();
-    if (!bugForm.category) {
-      toast.error("Pick the kind of problem first.");
-      return;
-    }
-    if (!bugForm.areaKey || !bugForm.description.trim()) {
-      toast.error("Tell us where it happened and what went wrong.");
-      return;
-    }
-    if (bugForm.originArchitecture === "verse" && !bugForm.verseType) {
-      toast.error("Pick the verse first.");
+    const problem = bugReportProblem(bugForm);
+    if (problem) {
+      showErrorToast(problem, SUPPORT_TOAST_ID);
       return;
     }
 
     setSubmitting(true);
     try {
-      await axios.post("/rora/main/moderation/bug-report", {
-        title: buildBugTitle(bugForm),
-        description: buildBugDescription(bugForm, clientContext),
-        category: bugForm.category,
-        affected_area: buildAffectedAreaLabel(bugForm),
-        steps_to_reproduce: bugForm.stepsToReproduce.trim() || undefined,
-        origin_architecture: bugForm.originArchitecture,
-        verse_type: bugForm.originArchitecture === "verse" ? bugForm.verseType : undefined,
-        // Structured alongside the prose, so triage can filter on it rather
-        // than read for it.
-        impact: bugForm.impact || undefined,
-        frequency: bugForm.frequency || undefined,
-        client_context: clientContext || undefined,
-      }, { withCredentials: true });
-
+      await sendSupportRequest(buildBugReportRequest(bugForm, clientContext), postSupport);
       setModalStage("success");
     } catch (error) {
-      toast.error(feedbackSendError(error));
+      showErrorToast(feedbackSendError(error), SUPPORT_TOAST_ID);
     } finally {
       setSubmitting(false);
     }
@@ -365,11 +297,11 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
     openBugReport,
   }), [openBugReport, openFeedback]);
 
-  const showDesktopRail = desktopEligible && activeSection !== "messages";
+  const showDesktopRail = rail && desktopEligible && activeSection !== "messages";
   const supportTitle = modalKind === "bug" ? "Report a bug" : "Send feedback";
   const supportSubtitle = modalKind === "bug"
-    ? "A guided report so you do not have to over-explain the routing."
-    : "Tell us what you think, rate the feel, and keep it direct.";
+    ? "Tell us what went wrong and we'll look into it."
+    : "Ideas, likes and dislikes all help shape Rora.";
 
   return (
     <MainSupportContext.Provider value={contextValue}>
@@ -421,9 +353,9 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
           <SupportSuccessPanel
             kind="feedback"
             title="Thank you."
-            body="We have your thoughts. That kind of direct signal helps shape what Rora becomes next."
+            body="Your feedback is in. It helps shape what Rora becomes."
             onClose={closeModal}
-            onSwitch={() => openBugReport(feedbackForm.originArchitecture)}
+            onSwitch={() => openBugReport(originForArea(feedbackForm.areaKey))}
           />
         ) : null}
 
@@ -431,9 +363,9 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
           <SupportSuccessPanel
             kind="bug"
             title="Thanks for reporting it."
-            body="Your report is in. Routing and severity stay internal, so you can stay focused on describing the problem."
+            body="Your report is in, and we'll look into it."
             onClose={closeModal}
-            onSwitch={() => openFeedback(bugForm.originArchitecture)}
+            onSwitch={() => openFeedback(originForArea(bugForm.areaKey))}
           />
         ) : null}
       </MainSurfaceModal>
