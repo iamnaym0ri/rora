@@ -132,8 +132,8 @@ describe('rorasocial.com is unchanged', () => {
 });
 
 describe('the server side', () => {
-  beforeEach(() => { delete process.env.RORA_SHORT_LINKS; links.resetShortLinkProbe(); });
-  afterEach(() => { process.env.RORA_SHORT_LINKS = 'off'; links.resetShortLinkProbe(); });
+  beforeEach(() => { links.pinShortLinksForTests(null); links.resetShortLinkProbe(); });
+  afterEach(() => { links.pinShortLinksForTests(false); links.resetShortLinkProbe(); });
   test('invite tokens are 10 characters of [A-Za-z0-9] and do not repeat', () => {
     const seen = new Set();
     for (let i = 0; i < 2000; i += 1) {
@@ -153,17 +153,22 @@ describe('the server side', () => {
     expect(links.profileShortUrl('@some.user_1')).toBe('https://profile.rorasocial.com/some.user_1');
     expect(links.profileShortUrl('no spaces')).toBeNull();
   });
-  test('short links are handed out only once all three hosts answer with the association file', async () => {
-    const ok = { status: 200, json: async () => [{ target: { package_name: 'com.rorasocial.app' } }] };
-    const fetchAll = vi.fn(async () => ok);
-    expect(await links.shortLinksLive({ fetchImpl: fetchAll })).toBe(true);
-    expect(fetchAll).toHaveBeenCalledTimes(3);
+  test('short links are handed out only once all three hosts serve the association file AND the short-link rules', async () => {
+    const assoc = { status: 200, json: async () => [{ target: { package_name: 'com.rorasocial.app' } }] };
+    const redirect = { status: 308, headers: { get: (name) => (name === 'location' ? 'https://rorasocial.com/' : null) } };
+    const live = vi.fn(async (url) => (url.endsWith('/.well-known/assetlinks.json') ? assoc : redirect));
+    expect(await links.shortLinksLive({ fetchImpl: live })).toBe(true);
+    expect(live).toHaveBeenCalledTimes(6);
     links.resetShortLinkProbe();
-    const oneDown = vi.fn(async (url) => (url.startsWith('https://profile.') ? { status: 404, json: async () => null } : ok));
+    // DNS live but the website deploy with the rules not yet out: the bare host answers the site (200).
+    const beforeDeploy = vi.fn(async (url) => (url.endsWith('/.well-known/assetlinks.json') ? assoc : { status: 200, headers: { get: () => null } }));
+    expect(await links.shortLinksLive({ fetchImpl: beforeDeploy })).toBe(false);
+    links.resetShortLinkProbe();
+    const oneDown = vi.fn(async (url) => (url.startsWith('https://profile.') ? { status: 404, json: async () => null } : live(url)));
     expect(await links.shortLinksLive({ fetchImpl: oneDown })).toBe(false);
     links.resetShortLinkProbe();
     expect(await links.shortLinksLive({ fetchImpl: async () => { throw new Error('ENOTFOUND'); } })).toBe(false);
-    process.env.RORA_SHORT_LINKS = 'off';
-    expect(await links.shortLinksLive({ fetchImpl: fetchAll })).toBe(false);
+    links.pinShortLinksForTests(false);
+    expect(await links.shortLinksLive({ fetchImpl: live })).toBe(false);
   });
 });

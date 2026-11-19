@@ -59,6 +59,26 @@ export const VERSE_SHARE_NOT_ALLOWED_INVITE_ONLY = Object.freeze({
   error: "This Verse is invite-only, so it can't be shared.",
   userMessage: "This Verse is invite-only, so it can't be shared. Send an invite link instead.",
 });
+/** 2.2.19k (owner: "share button ( ONLY if its a public verse)"): the same refusal for a Verse that is not public. */
+export const SHARE_NOT_ALLOWED_NOT_PUBLIC = Object.freeze({
+  ok: false,
+  code: "SHARE_NOT_ALLOWED",
+  reason: "not_public",
+  error: "This Verse isn't public, so its posts can't be shared.",
+  userMessage: "This Verse isn't public, so its posts can't be shared.",
+});
+export const VERSE_SHARE_NOT_ALLOWED_NOT_PUBLIC = Object.freeze({
+  ...SHARE_NOT_ALLOWED_NOT_PUBLIC,
+  error: "This Verse isn't public, so it can't be shared.",
+  userMessage: "This Verse isn't public, so it can't be shared. Send an invite link instead.",
+});
+
+/** The refusal for sharing a Verse (`whole`) or one of its posts, or null when it may be shared. */
+export function shareRefusal(verse, { whole = false, recipeKey = null } = {}) {
+  if (verseOffersShare(verse, recipeKey)) return null;
+  if (verseIsInviteOnly(verse, recipeKey)) return whole ? VERSE_SHARE_NOT_ALLOWED_INVITE_ONLY : SHARE_NOT_ALLOWED_INVITE_ONLY;
+  return whole ? VERSE_SHARE_NOT_ALLOWED_NOT_PUBLIC : SHARE_NOT_ALLOWED_NOT_PUBLIC;
+}
 
 /** True when this post is a Reader work (likes are not offered for it). */
 export function isReaderWork(post) {
@@ -66,12 +86,15 @@ export function isReaderWork(post) {
 }
 
 /**
- * Whether a post of this Verse may be shared at all. A post outside any Verse (Main) shares as before. An invite-only
- * Verse (the Library's rule: visibility not public/unlisted, or a first-generation Verse) offers no share.
+ * Whether this Verse, or a post of it, may be shared at all. A post outside any Verse (Main) shares as before. Only a
+ * public Verse offers a share (owner, 19 Nov 2026: "share button ( ONLY if its a public verse)"): an invite-only Verse
+ * (the Library's rule: a first-generation Verse, or visibility not public/unlisted) and an unlisted one offer none.
+ * A row read without its visibility is judged by the first-generation rule alone (callers select it explicitly).
  */
 export function verseOffersShare(verse, recipeKey = null) {
   if (!verse) return true;
-  return !verseIsInviteOnly(verse, recipeKey);
+  if (verseIsInviteOnly(verse, recipeKey)) return false;
+  return verse.visibility == null || verse.visibility === "public";
 }
 
 /**

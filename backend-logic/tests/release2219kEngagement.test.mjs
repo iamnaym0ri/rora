@@ -74,9 +74,13 @@ describe('the engagement object', () => {
 });
 
 describe('the invite-only rule (the Library shelf rule)', () => {
+  test('only a public Verse offers a share (owner, 19 Nov: "share button ( ONLY if its a public verse)")', () => {
+    expect(verseIsInviteOnly({ verse_id: 300, visibility: 'unlisted' })).toBe(false);
+    expect(verseOffersShare({ verse_id: 300, visibility: 'unlisted' })).toBe(false);
+    expect(verseOffersShare({ verse_id: 300, visibility: 'public' })).toBe(true);
+  });
   test.each([
     [{ verse_id: 300, visibility: 'public' }, false],
-    [{ verse_id: 300, visibility: 'unlisted' }, false],
     [{ verse_id: 300, visibility: 'invite_only' }, true],
     [{ verse_id: 300, visibility: 'private' }, true],
     [{ verse_id: 140, visibility: 'public' }, true],     // first generation
@@ -164,13 +168,19 @@ describe('S1.4: an invite-only Verse cannot share, on the server', () => {
     expect(res.body).toEqual(SHARE_NOT_ALLOWED_INVITE_ONLY);
     expect(m.add).not.toHaveBeenCalled();
   });
-  test('a DM share of its Verse card is refused; an unlisted Verse shares as usual', async () => {
+  test('a DM share of its Verse card is refused; an unlisted Verse is refused too (only public Verses share)', async () => {
     let res = response();
     await shareContent({ session: { user: { id: 8 } }, body: { friendId: 9, contentId: '330', contentType: 'verse' },
       headers: { 'idempotency-key': operation.id } }, res);
     expect(res.statusCode).toBe(403);
     expect(res.body).toMatchObject({ code: 'SHARE_NOT_ALLOWED', reason: 'invite_only' });
     verseRow = { ...verseRow, visibility: 'unlisted' };
+    res = response();
+    await shareContent({ session: { user: { id: 8 } }, body: { friendId: 9, contentId: '3600', contentType: 'verse_post' },
+      headers: { 'idempotency-key': operation.id } }, res);
+    expect(res.statusCode).toBe(403);
+    expect(res.body).toMatchObject({ code: 'SHARE_NOT_ALLOWED', reason: 'not_public' });
+    verseRow = { ...verseRow, visibility: 'public' };
     res = response();
     await shareContent({ session: { user: { id: 8 } }, body: { friendId: 9, contentId: '3600', contentType: 'verse_post' },
       headers: { 'idempotency-key': operation.id } }, res);

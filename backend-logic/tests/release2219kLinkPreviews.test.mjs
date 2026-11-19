@@ -231,7 +231,8 @@ setTimeout(() => { document.documentElement.dataset.previewReady = ${JSON.string
     expect(px(100, 100)[0]).toBeGreaterThan(200); // the page's own drawing (pink block)
     // The logo badge's own black, just inside its left edge (badge 157 px wide, 22 px from the top right).
     expect(Math.max(...px(1200 - 22 - renderer.badgeWidthFor(1200, 628) + 6, 50))).toBeLessThan(30);
-    expect(seen.some((u) => u.startsWith('/__preview/post/3452?v=v1&w=1200&h=628'))).toBe(true);
+    // Drawn at phone width (400×209 CSS px) at device scale 3 (laptop notes 3), padded to X's 628.
+    expect(seen.some((u) => u.startsWith('/__preview/post/3452?v=v1&w=400&h=209'))).toBe(true);
     expect(await renderer.capturePreview({ type: 'profile', id: 'refused', version: 'v1', frame: 'square' }, { siteOrigin: origin, origins })).toBeNull();
     // The page's model request is answered from the proved model, never sent on.
     const modelPage = `<!doctype html><html><body><div id="rora-preview-root" style="position:fixed;inset:0;background:#000"></div><script>
@@ -317,16 +318,15 @@ describe('cards and links', () => {
       expect(refused.body).toMatchObject({ code: 'SHARE_NOT_ALLOWED', reason: 'invite_only' });
     }
     rows.verses = { ...rows.verses, visibility: 'public' };
-    process.env.RORA_SHORT_LINKS = 'on';
+    (await import('../shareArch/shortLinks.js')).pinShortLinksForTests(true);
     const post = await request(app).post('/api/share/canonical').send({ type: 'verse-post', id: '3452' });
     expect(post.body).toMatchObject({ ok: true, shortUrl: 'https://post.rorasocial.com/3452' });
     const verse = await request(app).post('/api/share/canonical').send({ type: 'verse', id: '330' });
     expect(verse.body.shortUrl).toBe('https://invite.rorasocial.com/my-verse');
     const profile = await request(app).post('/api/share/canonical').send({ type: 'profile', id: 'testing_user' });
     expect(profile.body.shortUrl).toBe('https://profile.rorasocial.com/testing_user');
-    process.env.RORA_SHORT_LINKS = 'off';
+    (await import('../shareArch/shortLinks.js')).pinShortLinksForTests(false);
     expect((await request(app).post('/api/share/canonical').send({ type: 'verse-post', id: '3452' })).body.shortUrl).toBeNull();
-    process.env.RORA_SHORT_LINKS = 'off';
     vi.doUnmock('../shared/db.js');
   });
 });
