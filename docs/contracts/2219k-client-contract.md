@@ -282,3 +282,40 @@ On either event, refetch the post or the Verse's list. Pull-to-refresh stays the
 **Crawler rules:** X gets `1200×628`, other crawlers get `1080×1080`, and TikTok gets the plain link (no image tags).
 
 **DNS and Vercel:** the steps are in the release report. The owner makes them, and nothing goes live until the hosts resolve.
+
+---
+
+## Section 2 (19 Nov, server: S1, S4 and S5 built on `server/2219k-backend`)
+
+### S1.3: what counts (final, from the live function bodies)
+- **Views:** `record_post_view` inserts one `rora_post_views(post_id, user_id)` row, `ON CONFLICT DO NOTHING`, and adds one to `rora_posts.view_count` only when the row is new. A view is counted **once per person per post, ever**. The routes are `POST /verses/posts/:postId/view` and `POST /verses/:id/showcase/works/:workId/view`; Reader has no view route yet.
+- **Shares:** `increment_share_count` adds one per call. It is called for every DM share (`POST /rora/main/feed/share`) and every external share action (`POST /rora/main/feed/share/external`: copy link, X, Reddit, email, Discord copy). Shares are **not unique**: every send or tap counts. A crawler fetching a link counts nothing.
+- **Stars/likes:** one row per person (`rora_post_likes` primary key `(post_id, user_id)`).
+- **Saves (Reader):** one per person (`saved_content(user_id, content_id, 'reader_work')`).
+- **Where the read is missing,** the server falls back to the 2.2.19j cached columns (`engagement` is still present, with `byMe` false). The client needs no special case.
+
+### S1.4: the Verse share card for an invite-only Verse
+`GET /rora/main/verses/:verseId/share-card` still returns the card, so the invite overlay can show the Verse widget. For an invite-only Verse it carries `shareable:false` and `shareUrl:null`. Use the Command Panel invite (token link) there; there is no share or copy-link row.
+
+The share **actions** are refused with the S1.4 code:
+- the DM share of the post or card;
+- the external share counter;
+- old `/s/verse/<id>` resolves (404 for an invite-only Verse).
+
+### S4: what changed for pictures
+- Discover, hub Owned and Joined rows, share cards and the profile library send each picture URL only if it can be served.
+- A signed-in viewer now gets every listed Verse's current hero, background and banner (invite-only included). A dead one (refused by the image check, deleted, unscreened) is `null`.
+- A **signed-out** profile viewer still gets pictures only for public Verses.
+- No field names changed. Joined rows already carry `showcase.{heroImageUrl, backgroundImageUrl, browseAnimationUrl}`, `hero_type` and `hero_value`; read `showcase.heroImageUrl` when `hero_type` is `"palette"` (the laptop's G1).
+
+### S5: topics to subscribe to (the realtime client's `subscribe`)
+| Event | Topic | Who may subscribe | Payload |
+|---|---|---|---|
+| `posts.publication.changed` | `posts.publication` (self-scoped, no parameter) | the signed-in account; only its own posts' events reach it | `{ postId, verseId|null, surface, state }`, ids as strings |
+| `verse.feed.changed` | `verse.feed:<verseId>` | the Verse's owner and active members (rechecked every 60 s) | `{ verseId, postId, state:"published" }` |
+
+- **When the events fire:**
+  - `posts.publication.changed` fires on every change of the post's effective state: held → published, held → removed, and published → held after an edit.
+  - `verse.feed.changed` fires only when a post becomes published and is visible to members.
+- **No event** is sent for a post the creation gate held in its own insert until that hold is decided (its create already answered `review`).
+- **The stream is gated** by the API's `RORA_REALTIME_ENABLED` and the client's `VITE_RORA_REALTIME`, as for every realtime event.
