@@ -1,0 +1,33 @@
+{
+  "base": "privacy:2026-11-16.r15:4bb7f029bb1569cf",
+  "version": "2026-11-19.r16",
+  "effectiveDate": "2026-12-02",
+  "approval": "Owner, 19 Nov 2026 (release 2.2.19k): \"turn on the feature and add changes to the privacy as needed but do NOT email nobody, no notice, rora is small to care about stuff like that, everything will be noticed when the time is right , rora barely has any users if none at all so just procceed\"; and: \"dont make such a env var, no need , acc switch wont ever be tunrned off\". Privacy Policy r16 = r15 plus the account switch (S3): the device cookie, the server record linking accounts to a device and its deletion, and notifications for every account on the device. No notice of any kind and the 2 December 2026 date stays, by the owner's decision (as r10-r15).",
+  "changes": [
+    {
+      "section": "p3",
+      "index": 1,
+      "sentenceBefore": "When you sign in, your session record keeps a shortened form of your IP address (the network part, not the full address), a device label such as \"Chrome on Android\" and the sign-in time, for as long as the session lasts.",
+      "sentenceAfter": "When you sign in, your session record keeps a shortened form of your IP address (the network part, not the full address), a device label such as \"Chrome on Android\" and the sign-in time, for as long as the session lasts. Switching accounts. If you sign in to more than one account on the same phone or browser, we keep a record that links those accounts to that device, so you can switch between them without signing in again. The record holds which accounts are linked, how and when each was signed in and last used, and a value derived from each account's password and two-step setting that only tells us whether either has changed. It is deleted when you remove an account from the device or sign out of it there, when the account is deleted, and in any case 400 days after the device was last used. If an account's password or sign-in security changes, that device asks for a fresh sign-in before it can switch to the account."
+    },
+    {
+      "section": "p3",
+      "index": 4,
+      "sentenceBefore": "If you allow notifications, we store a push token for each device, together with the device's time zone, which the app sends each time it registers.",
+      "sentenceAfter": "If you allow notifications, we store a push token for each device, together with the device's time zone, which the app sends each time it registers. If more than one account is signed in on a device, notifications for each of them arrive there. The notification data that passes through Apple's or Google's push service names the account it is for, so the app can open it in that account; what the lock screen shows doesn't name the account."
+    },
+    {
+      "section": "p9",
+      "index": 0,
+      "sentenceBefore": "Rora uses session and security cookies to keep you signed in and protect requests.",
+      "sentenceAfter": "Rora uses session and security cookies to keep you signed in and protect requests. If you use more than one account on a device, a device cookie remembers which accounts were signed in there, so you can switch between them; it lasts up to 400 days from its last use and is cleared when no account is left on the device."
+    },
+    {
+      "section": "p10",
+      "index": 14,
+      "sentenceBefore": "• Sessions: the shortened network address, device label and sign-in time, for the life of the session.",
+      "sentenceAfter": "• Sessions: the shortened network address, device label and sign-in time, for the life of the session. Switching accounts: the record linking accounts to a device, and its cookie, until the account is removed from that device or signed out there, or the account is erased, and at most 400 days after the device was last used."
+    }
+  ],
+  "changelog": "19 November 2026: one change to the version of 16 November 2026, with the same 2 December 2026 effective date. Rora now lets you switch between accounts signed in on the same phone or browser. This version describes the device cookie, the record on our servers that links those accounts to the device, how long they are kept, and notifications for every account signed in on the device (see \"Information observed or derived during use\", \"Cookies, browser storage and device choices\" and \"Retention, deletion and remaining copies\"). Nothing else changed."
+}

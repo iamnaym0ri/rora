@@ -15,8 +15,9 @@
 // (see docs/reports/photodna-switch-on-2026-11-11.md, Part 2).
 //
 // After 2 December: it lists r12 as well (release 2.2.16; r12 superseded r11 as the upcoming version with the same
-// effective date), r13 (release 2.2.17a; r13 superseded r12 the same way), r14 (release 2.2.19) and r15 (release
-// 2.2.19g; r15 superseded r14 the same way), the Privacy Policy in force from then (none names Microsoft), so it stays
+// effective date), r13 (release 2.2.17a; r13 superseded r12 the same way), r14 (release 2.2.19), r15 (release
+// 2.2.19g; r15 superseded r14 the same way) and r16 (release 2.2.19k; r16 superseded r15 the same way), the Privacy
+// Policy in force from then (none names Microsoft), so it stays
 // served with it for as long as PhotoDNA is configured, until a later version includes a provider line. The sentence
 // itself is unchanged.
 import crypto from "node:crypto";
@@ -37,7 +38,8 @@ export const PHOTODNA_NOTICE = Object.freeze({
     "privacy:2026-11-12.r12:f93cf4653bf70133", // the upcoming policy until release 2.2.17a superseded it (release 2.2.16)
     "privacy:2026-11-13.r13:8ab24fac9a24518a", // the upcoming policy until release 2.2.19 superseded it (release 2.2.17a)
     "privacy:2026-11-14.r14:6ce9a23332a3b49e", // the upcoming policy until release 2.2.19g superseded it (release 2.2.19, owner-directed)
-    "privacy:2026-11-16.r15:4bb7f029bb1569cf", // the policy in force from 2 December 2026 (release 2.2.19g, owner-approved B8)
+    "privacy:2026-11-16.r15:4bb7f029bb1569cf", // the upcoming policy until release 2.2.19k superseded it (release 2.2.19g, owner-approved B8)
+    "privacy:2026-11-19.r16:852be77135ca3afa", // the policy in force from 2 December 2026 (release 2.2.19k, owner-directed: the account switch)
   ]),
   title: "PhotoDNA",
   paragraphs: PARAGRAPHS,

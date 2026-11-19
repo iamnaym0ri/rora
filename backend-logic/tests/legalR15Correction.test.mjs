@@ -153,19 +153,22 @@ describe("legal r15: r14 plus only the directed AI-setup provider passages (Anth
     for (const id of anthropic) expect(id).not.toMatch(COVERED_MODEL);
   });
 
-  test("the release selects r11 terms and r15 privacy (not activated); the catalog announces them as upcoming", () => {
-    expect(release.intendedSelection).toEqual({ terms: T11, privacy: R15 });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R15].sha256 });
+  test("the release selects r11 terms and the successor of r15 (not activated); the catalog announces them as upcoming", () => {
+    // Release 2.2.19k: restated to the successor pair (r11 terms + r16 privacy; legalR16Correction.test.mjs).
+    const R16 = "privacy:2026-11-19.r16:852be77135ca3afa";
+    expect(release.intendedSelection).toEqual({ terms: T11, privacy: R16 });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R16].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
-    expect(catalog.upcoming).toEqual({ terms: T11, privacy: R15 });
+    expect(catalog.upcoming).toEqual({ terms: T11, privacy: R16 });
   });
 
   test("the notices that cover r14 also cover r15; the Terms notice and the current-only notices are unchanged; PhotoDNA covers r15", () => {
     for (const key of ["backups-interim", "provider-gifs-privacy", "cloudflare-edge-check"]) {
       const list = catalog.interimNotices[key].appliesTo;
       expect(list.indexOf(R15)).toBe(list.indexOf(R14.id) + 1);
-      expect(list.at(-1)).toBe(R15);
+      // Release 2.2.19k: r16 follows r15 (legalR16Correction.test.mjs).
+      expect(list.at(-1)).toBe("privacy:2026-11-19.r16:852be77135ca3afa");
     }
     expect(catalog.interimNotices["provider-gifs-terms"].appliesTo.at(-1)).toBe(T11);
     for (const key of ["safety-checks-interim", "release-2-interim", "deletion-interim"]) {

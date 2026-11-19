@@ -91,13 +91,13 @@ describe("legal r13: r12 plus only the store-verification sentence", () => {
 
   test("the release selects r13 privacy and r10 terms (not activated); the catalog announces them as upcoming", () => {
     // Release 2.2.19: restated to the successor pair (r11 terms + r14 privacy; legalR14Correction.test.mjs).
-    // Release 2.2.19g: restated to the successor pair (r11 terms + r15 privacy; legalR15Correction.test.mjs).
-    expect(release.intendedSelection).toEqual({ terms: "terms:2026-11-14.r11:b2559880b4ee2b0c", privacy: "privacy:2026-11-16.r15:4bb7f029bb1569cf" });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents["terms:2026-11-14.r11:b2559880b4ee2b0c"].sha256, privacy: catalog.documents["privacy:2026-11-16.r15:4bb7f029bb1569cf"].sha256 });
+    // Release 2.2.19k: restated to the successor pair (r11 terms + r16 privacy; legalR16Correction.test.mjs).
+    expect(release.intendedSelection).toEqual({ terms: "terms:2026-11-14.r11:b2559880b4ee2b0c", privacy: "privacy:2026-11-19.r16:852be77135ca3afa" });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents["terms:2026-11-14.r11:b2559880b4ee2b0c"].sha256, privacy: catalog.documents["privacy:2026-11-19.r16:852be77135ca3afa"].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
     expect(release.requirements.reviewedFinalDocuments).toBe(true);
-    expect(catalog.upcoming).toEqual({ terms: "terms:2026-11-14.r11:b2559880b4ee2b0c", privacy: "privacy:2026-11-16.r15:4bb7f029bb1569cf" });
+    expect(catalog.upcoming).toEqual({ terms: "terms:2026-11-14.r11:b2559880b4ee2b0c", privacy: "privacy:2026-11-19.r16:852be77135ca3afa" });
   });
 
   test("the three privacy notices that cover r9-r12 also cover r13; the current-only notices are unchanged", () => {
