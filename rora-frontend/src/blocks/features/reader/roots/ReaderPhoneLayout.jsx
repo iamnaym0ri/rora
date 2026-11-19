@@ -6,6 +6,8 @@ import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
 import useVerseSystemBars from '../../../../platform/useVerseSystemBars.js';
 import useReaderPosition from '../useReaderPosition.js';
+import useProfilePullRefresh from '../../../../main/mobile/useProfilePullRefresh.js';
+import VersePullIndicator from '../../../../platform/VersePullIndicator.jsx';
 import ReaderView from '../ReaderView.jsx';
 import ReaderComposer from '../ReaderComposer.jsx';
 import ReaderReferenceShelf from '../ReaderReferenceShelf.jsx';
@@ -32,6 +34,14 @@ export default function ReaderPhoneLayout({
   // Release 2.2.19k (owner, C5): the header's Focus asks the open work to enter Focus; leaving it returns here.
   const [focusRequest, setFocusRequest] = useState(0);
   const focusTrigger = useRef(null);
+  // Release 2.2.19k (owner, H1): the archive refreshes when pulled down from its top. Only a page of works or shelves
+  // pulls, never an open work or the editor; a failed refresh keeps the page and says so (VersePullIndicator).
+  const scrollRef = useRef(null);
+  const pullState = useProfilePullRefresh(scrollRef, {
+    enabled: true, controls: true, refresh: () => actions.load({ quiet: true }),
+    scope: `${verse.verseId}:${layout}:${presentation.nav.section}:${presentation.nav.topic}:${allWorksOpen}`,
+    canStart: !presentation.activeWork && !presentation.compose && !server.loading,
+  });
   const { nav, activeWork, compose, draft, draftError, pending, discussion, notice, toast } = presentation;
   useEffect(() => { if (presentation.workListRequest) setAllWorksOpen(true); }, [presentation.workListRequest]);
   const { capabilities, topicPresets } = semantic;
@@ -161,7 +171,8 @@ export default function ReaderPhoneLayout({
       </nav>}
     </header>
     {!online && <OfflineStrip />}
-    <div className="rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
+    <div ref={scrollRef} className="rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
+      <VersePullIndicator state={pullState} label="Refreshing the archive" />
       <main id="rd-main" className="rd-phone-page" ref={focusRefs.mainRef} tabIndex={-1}>
         <ReaderNotice notice={notice} onDismiss={actions.clearNotice} />{body()}
       </main>

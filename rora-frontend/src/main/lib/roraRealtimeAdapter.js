@@ -32,6 +32,11 @@ export const roraTopics = Object.freeze({
   messagesThread: (threadId) => `messages.thread:${threadId}`,
   lookIntoThread: (threadId) => `lookinto.thread:${threadId}`,
   verseConfig: (verseId) => `verse.config:${verseId}`,
+  // Release 2.2.19k (contract S5). The contract names the events, not their topics; these follow the stream's own
+  // naming, where a topic is the flow and the event its last word (`verse.config:<id>` rings "verse.config.invalidated"):
+  // "posts.publication.changed" to the poster, "verse.feed.changed" to a Verse's members.
+  postsPublication: () => "posts.publication",
+  verseFeed: (verseId) => (verseId == null || verseId === "" ? null : `verse.feed:${verseId}`),
   verseChat: (verseId, { roomId = null, channelId = null } = {}) => {
     const scope = channelId != null ? `chan-${channelId}` : (roomId != null ? `room-${roomId}` : null);
     return scope ? `verse.chat:${verseId}:${scope}` : null;
@@ -174,6 +179,22 @@ export function subscribeToVersePresence({ verseId, roomId = null, channelId = n
   return bridge(roraTopics.versePresence(verseId, { roomId, channelId }), {
     onEvent: onChange, onResync: onChange, onStatus,
   });
+}
+
+/**
+ * Release 2.2.19k (contract S5): a work finished screening.
+ *
+ * `posts.publication.changed` reaches the poster with `{ postId, verseId|null, surface, state }` (state: published,
+ * held or removed); `verse.feed.changed` rings a Verse's members with `{ verseId, postId, state: "published" }`.
+ * Both are doorbells: `onChanged(data)` rereads. A resync is not passed on: an open Verse has just read its list,
+ * and its pull to refresh and its watch over works still being checked cover a missed ring.
+ */
+export function subscribeToPostPublication({ onChanged, onStatus } = {}) {
+  return bridge(roraTopics.postsPublication(), { onStatus, onEvent: (payload) => onChanged?.(payload?.data || {}) });
+}
+
+export function subscribeToVerseFeed({ verseId, onChanged, onStatus } = {}) {
+  return bridge(roraTopics.verseFeed(verseId), { onStatus, onEvent: (payload) => onChanged?.(payload?.data || {}) });
 }
 
 /**

@@ -159,11 +159,16 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   const clearDenied = useCallback(() => {
     setAccessDenied(true); setRuntime(null); setWorks([]); setCursor(null); setActiveWork(null);
   }, []);
-  const load = useCallback(async () => {
+  // Release 2.2.19k (owner, H1/H2): `quiet` is a refresh over a wall already on screen (a pull, a finished screening).
+  // It shows no loading state and replaces nothing on failure: the works stay and the error is thrown to the caller.
+  // A lost access still ends in the access state, as a full load does.
+  const load = useCallback(async ({ quiet = false } = {}) => {
     if (!ready) return;
     const request = beginCollectionRequest();
-    setLoading(true);
-    setError("");
+    if (!quiet) {
+      setLoading(true);
+      setError("");
+    }
     try {
       if (isPublic) {
         const res = await axios.get(`${base}/wall`, {
@@ -194,13 +199,14 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
       setAccessDenied(false);
     } catch (err) {
       if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {
-        setError(errorMessage(err, "Could not load this wall."));
+        if (!quiet) setError(errorMessage(err, "Could not load this wall."));
         if ([401, 403, 404].includes(err?.response?.status)) {
           clearDenied();
         }
+        if (quiet) throw err;
       }
     } finally {
-      if (isCurrentCollectionRequest(request)) setLoading(false);
+      if (isCurrentCollectionRequest(request) && !quiet) setLoading(false);
     }
   }, [ready, isPublic, base, beginCollectionRequest, isCurrentCollectionRequest, clearDenied, seriesLabel]);
 
@@ -496,6 +502,30 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   const discussion = { verseId, recipeKey: "showcase_wall", workId, available: ready && !isPublic && Boolean(workId) };
 
   const refresh = useCallback(() => load(), [load]);
+  const quietRefresh = useCallback(() => load({ quiet: true }), [load]);
+
+  // Release 2.2.19k (owner, H2): re-read the works still being checked and put each back where it is, so a
+  // finished screening swaps the picture in without reloading or cutting the wall. An older read never replaces a
+  // newer copy, and a work that is gone leaves the wall. Other failures are quiet; the watch tries again.
+  const recheckWorks = useCallback(async (ids) => {
+    for (const id of ids || []) {
+      let fresh = null;
+      try {
+        fresh = await readWork(id);
+      } catch (err) {
+        if ([404, 410].includes(err?.response?.status)) {
+          setWorks((prev) => prev.filter((entry) => String(entry.id) !== String(id)));
+          setActiveWork((prev) => (prev && String(prev.id) === String(id) ? null : prev));
+        }
+        continue;
+      }
+      if (!fresh?.id || String(fresh.id) !== String(id)) continue;
+      const newer = (current) => current && String(current.id) === String(fresh.id)
+        && !(current.updatedAt && fresh.updatedAt && String(current.updatedAt) > String(fresh.updatedAt)) ? fresh : current;
+      setWorks((prev) => prev.map(newer));
+      setActiveWork(newer);
+    }
+  }, [readWork]);
 
   return {
     ready,
@@ -519,6 +549,8 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     applySeriesFilter,
     loadMore,
     refresh,
+    quietRefresh,
+    recheckWorks,
     discussion,
     actions: { checkManagement, readCreateReceipt, readWork, readRuntime, checkWorks, stageMedia, discardMedia, readUpload, createWork, editWork, deleteWork, featureWork, share },
     newIdempotencyKey: uuid,

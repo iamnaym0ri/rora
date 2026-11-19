@@ -445,3 +445,19 @@
 .sw.sw-phone .sw-wv-stat:disabled { cursor: default; }
 .sw.sw-phone .sw-wv-stat:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 8px; }
 .sw.sw-phone .sw-wv-frame .sw-art .sw-wv-views { right: 8px; bottom: 7px; }
+
+/* Release 2.2.19k (owner, H1): pull the wall down to refresh it. The section is the pull's root: Main's glass disc
+   (main.css .main-profile-pull-indicator) waits in a zero-height anchor under the header, drawn in the wall's own ink,
+   and the layout below it follows the finger. At rest nothing moves and nothing is transformed. */
+.sw.sw-phone > .verse-pull-anchor { position: relative; flex: none; height: 0; z-index: 8; }
+.sw.sw-phone > .verse-pull-anchor .main-profile-pull-indicator { border-color: color-mix(in srgb, var(--tx) 70%, transparent); }
+.sw.sw-phone > .verse-pull-anchor .main-profile-pull-indicator span {
+  border-color: color-mix(in srgb, var(--tx) 28%, transparent); border-top-color: var(--tx);
+}
+.sw.sw-phone.is-pull-active > [data-showcase-layout-root] {
+  transform: translate3d(0, var(--profile-pull, 0px), 0); transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1); will-change: transform;
+}
+.sw.sw-phone.is-pull-dragging > [data-showcase-layout-root],
+.sw.sw-phone.is-pull-dragging > .verse-pull-anchor .main-profile-pull-indicator { transition: none; }
+/* Only while the wall's own scroller is at its top: the pull takes over there, the bottom keeps its bounce. */
+.sw.sw-phone.is-pull-ready [data-showcase-scroll-owner] { overscroll-behavior-y: none; }

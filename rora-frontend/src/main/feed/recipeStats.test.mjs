@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  acknowledgedCount, packetRecipeStats, recipeOf, recipeStatOrder, shareAvailable, verseAccess, verseColour,
-  workRecipeStats,
+  acknowledgedCount, engagementStar, packetRecipeStats, recipeOf, recipeStatOrder, shareAvailable, verseAccess, verseColour,
+  workEngagement, workRecipeStats,
 } from './recipeStats.js';
 
 // Run: node --test src/main/feed/recipeStats.test.mjs
@@ -124,4 +124,88 @@ test('the Verse colour: hex in, a light or dark tone and a readable ink out', ()
   assert.deepEqual(verseColour({ colour: { background: '#f4efe4', ink: '#2b2118' } }), { background: '#f4efe4', ink: '#2b2118', tone: 'light' });
   assert.equal(verseColour({ colour: '#0b0a09' }).tone, 'dark');
   for (const verse of [{}, null, { colour: 'red' }, { colour: 'url(x)' }, { colour: '#12345' }, { colour: { background: 'rgb(0,0,0)' } }]) assert.equal(verseColour(verse), null);
+});
+
+// ── The server contract (2219k-client-contract.md S1.1, S1.5) ──────────────────────────────────────────────────────
+const engaged = (kind, engagement, extra = {}) => ({
+  verse: { verseId: 7, recipeKey: kind === 'post' ? 'aesthetic_club' : kind === 'showcase' ? 'showcase_wall' : 'reader', ...(extra.verse || {}) },
+  content: { contentId: 41 },
+  payload: { engagement: { v: 1, kind, ...engagement }, ...(extra.payload || {}) },
+  meta: extra.meta || {},
+});
+
+test('engagement first: what a work offers is the engagement\'s, absent keys are not offered', () => {
+  const showcase = packetRecipeStats(engaged('showcase', { stars: { count: 12, byMe: true }, comments: { count: 4, enabled: true },
+    views: { count: 210 }, shares: { count: 5 }, shareable: true }));
+  assert.deepEqual([showcase.recipe, showcase.reaction, showcase.reacted, showcase.reactionCount, showcase.commentCount, showcase.shareCount, showcase.viewCount],
+    ['showcase', 'star', true, 12, 4, 5, 210]);
+  // No like action is needed: the star posts the existing like route for this post.
+  assert.equal(showcase.reactionEndpoint, '/rora/main/feed/posts/41/like');
+  assert.deepEqual(recipeStatOrder(showcase), ['star', 'comment', 'share']);
+
+  const reader = packetRecipeStats(engaged('reader', { comments: { count: 2, enabled: false }, views: { count: 9 },
+    saves: { count: 3, byMe: true }, shares: { count: 1 }, shareable: true }));
+  assert.deepEqual([reader.reaction, reader.reactionEndpoint, reader.commentsAvailable, reader.saved, reader.saveCount, reader.viewCount],
+    [null, null, false, true, 3, 9]);
+  assert.deepEqual(recipeStatOrder(reader), ['view', 'share', 'save']);
+
+  const post = packetRecipeStats(engaged('post', { likes: { count: 3, byMe: false }, comments: { count: 0, enabled: true }, shares: { count: 0 }, shareable: true }));
+  assert.deepEqual([post.recipe, post.reaction, post.reactionCount], ['standard', 'like', 3]);
+  assert.deepEqual(recipeStatOrder(post), ['like', 'comment', 'share']);
+});
+
+test('shareable:false or shares:null means no share button and no share count, in every recipe', () => {
+  for (const kind of ['showcase', 'reader', 'post']) {
+    for (const engagement of [{ shares: null, shareable: false }, { shares: null }, { shareable: false, shares: { count: 4 } }, {}]) {
+      const stats = packetRecipeStats(engaged(kind, { stars: { count: 0, byMe: false }, likes: { count: 0, byMe: false }, ...engagement }));
+      assert.equal(stats.shareAvailable, false, `${kind} ${JSON.stringify(engagement)}`);
+      assert.ok(!recipeStatOrder(stats).includes('share'));
+    }
+  }
+  // The engagement overrides a Verse that the older fields called public.
+  assert.equal(packetRecipeStats(engaged('showcase', { stars: { count: 1, byMe: false }, shares: null, shareable: false }, { verse: { visibility: 'public' } })).shareAvailable, false);
+});
+
+test('this device\'s own updates to the older fields win over the engagement read with the packet', () => {
+  // The Joined feed's star toggle writes actions[like] and stats.likeCount; its count read writes stats.
+  const packet = engaged('showcase', { stars: { count: 12, byMe: false }, comments: { count: 4, enabled: true } },
+    { payload: { stats: { likeCount: 13, commentCount: 6 }, actions: [{ key: 'like', active: true, endpoint: '/rora/main/feed/posts/41/like' }] } });
+  const stats = packetRecipeStats(packet);
+  assert.deepEqual([stats.reacted, stats.reactionCount, stats.commentCount], [true, 13, 6]);
+  // The feed's save toggle writes meta.isSaved.
+  const reader = packetRecipeStats(engaged('reader', { saves: { count: 3, byMe: false } }, { meta: { isSaved: true } }));
+  assert.equal(reader.saved, true);
+});
+
+test('a runtime work\'s own engagement (and its kept raw row) is read before any packet', () => {
+  const showcaseWork = { id: '41', viewCount: 2, raw: { engagement: { v: 1, kind: 'showcase', stars: { count: 7, byMe: true },
+    comments: { count: 3, enabled: true }, views: { count: 10 }, shares: { count: 2 }, shareable: true } } };
+  assert.equal(workEngagement(showcaseWork).kind, 'showcase');
+  const stats = workRecipeStats('showcase_wall', showcaseWork);
+  assert.deepEqual([stats.reacted, stats.reactionCount, stats.commentCount, stats.shareCount, stats.viewCount], [true, 7, 3, 2, 10]);
+  const readerWork = { id: '9', saved: true, discussion: { enabled: true, total: 5 }, rawPost: { engagement: { v: 1, kind: 'reader',
+    comments: { count: 4, enabled: true }, views: { count: 30 }, saves: { count: 6, byMe: false }, shares: { count: 1 }, shareable: true } } };
+  const reader = workRecipeStats('reader', readerWork);
+  // The native discussion's own total, the saved state the work has now (saved since the count: one more).
+  assert.deepEqual([reader.commentCount, reader.viewCount, reader.saved, reader.saveCount, reader.shareCount], [5, 30, true, 7, 1]);
+  assert.equal(workEngagement({ id: '1' }), null);
+});
+
+test('the like route\'s answer carries the star it set', () => {
+  assert.deepEqual(engagementStar({ liked: true, engagement: { v: 1, kind: 'showcase', stars: { count: 8, byMe: true } } }), { reacted: true, count: 8 });
+  assert.deepEqual(engagementStar({ engagement: { v: 1, kind: 'post', likes: { count: 2, byMe: false } } }), { reacted: false, count: 2 });
+  for (const data of [null, {}, { liked: true }, { engagement: { v: 1, kind: 'reader' } }, { engagement: { v: 1, stars: { count: 'x', byMe: true } } }]) {
+    assert.equal(engagementStar(data), null, JSON.stringify(data));
+  }
+});
+
+test('the colour the server sends (S1.5): value is the shell, scheme picks the ink; null keeps the look', () => {
+  assert.deepEqual(verseColour({ colour: { scheme: 'light', value: '#F4EFE4', source: 'reader_shell.readerBackground' } }),
+    { background: '#f4efe4', ink: '#000000', tone: 'light' });
+  assert.deepEqual(verseColour({ colour: { scheme: 'dark', value: '#0b0b10', source: 'wall_canvas.wallBackground' } }),
+    { background: '#0b0b10', ink: '#ffffff', tone: 'dark' });
+  // The server's own threshold (0.4) decides a mid tone, not this module's.
+  assert.equal(verseColour({ colour: { scheme: 'dark', value: '#8a8a8a' } }).tone, 'dark');
+  assert.equal(verseColour({ colour: null }), null);
+  assert.equal(verseColour({ colour: { scheme: 'dark', value: 'linear-gradient(red, blue)' } }), null);
 });

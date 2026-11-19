@@ -342,16 +342,22 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     }
   }, [resourceClient, verseId]);
 
-  const load = useCallback(async () => {
+  // Release 2.2.19k (owner, H1/H2): `quiet` is a refresh over an archive already on screen (a pull, a finished
+  // screening). It shows no loading state and raises no error banner: what is shown stays, and a failed runtime or
+  // works read is thrown to the caller (the pull says so in a toast). A lost access still ends in the access state.
+  const load = useCallback(async ({ quiet = false } = {}) => {
     if (!verseId) return;
     const ticket = requestRef.current.begin();
     const { controller } = ticket;
-    setLoading(true);
-    // Each dependency clears only its own failure; known content survives until
-    // its own replacement arrives.
-    setError("");
-    setWorksError("");
-    setResourcesError("");
+    let quietFailure = null;
+    if (!quiet) {
+      setLoading(true);
+      // Each dependency clears only its own failure; known content survives until
+      // its own replacement arrives.
+      setError("");
+      setWorksError("");
+      setResourcesError("");
+    }
     const [runtimeSettled, worksSettled, resourceSettled] = await Promise.allSettled([
       axios.get(`/verses/${encodeURIComponent(verseId)}/reader/runtime`, { signal: controller.signal }),
       axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, {
@@ -371,13 +377,16 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       setRuntime(nextRuntime);
       setLoaded((value) => ({ ...value, runtime: true }));
     } else if (runtimeSettled.reason?.code !== "ERR_CANCELED") {
-      setError(errorMessage(runtimeSettled.reason, "This archive could not be opened."));
+      if (quiet) quietFailure = runtimeSettled.reason;
+      else setError(errorMessage(runtimeSettled.reason, "This archive could not be opened."));
       if ([401, 403, 404].includes(runtimeSettled.reason?.response?.status)) {
         // A definitive access loss wins over concurrent, possibly stale reads.
         // Local drafts/operation evidence remain preserved outside this view.
+        if (quiet) setError(errorMessage(runtimeSettled.reason, "This archive could not be opened."));
         setRuntime(null); setActiveWork(null); setWorks([]); setArchivedWorks([]); setSavedWorks([]); setResources([]);
         setLoaded({ runtime: false, works: false, resources: false, archived: false });
         setLoading(false);
+        if (quiet) throw runtimeSettled.reason;
         return;
       }
     }
@@ -389,7 +398,8 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       setNextCursor(worksSettled.value.data?.nextCursor || null);
       setLoaded((value) => ({ ...value, works: true }));
     } else if (worksSettled.reason?.code !== "ERR_CANCELED") {
-      setWorksError(errorMessage(worksSettled.reason, "The works index could not be loaded."));
+      if (quiet) quietFailure ||= worksSettled.reason;
+      else setWorksError(errorMessage(worksSettled.reason, "The works index could not be loaded."));
     }
 
     if (resourceSettled.status === "fulfilled") {
@@ -398,7 +408,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       setResourceCursor(output?.nextCursor || null);
       setResourceCapabilities({ canManageReferences: viewerCanManageResources(output?.viewer) });
       setLoaded((value) => ({ ...value, resources: true }));
-    } else if (resourceSettled.reason?.code !== "ERR_CANCELED") {
+    } else if (resourceSettled.reason?.code !== "ERR_CANCELED" && !quiet) {
       setResourcesError(errorMessage(resourceSettled.reason, "The reference shelf could not be loaded."));
     }
 
@@ -412,7 +422,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         setArchivedCursor(archivedResponse.data?.nextCursor || null);
         setLoaded((value) => ({ ...value, archived: true }));
       } catch (archivedError) {
-        if (archivedError?.code !== "ERR_CANCELED" && mounted.current) {
+        if (archivedError?.code !== "ERR_CANCELED" && mounted.current && !quiet) {
           setWorksError((current) => current || errorMessage(archivedError, "Archived works could not be loaded."));
         }
       }
@@ -442,6 +452,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       }
     }
     if (mounted.current && requestRef.current.isCurrent(ticket)) setLoading(false);
+    if (quiet && quietFailure) throw quietFailure;
   }, [applyUrl, fetchWork, raiseNotice, resourceClient, verseId]);
 
   useEffect(() => {
@@ -946,6 +957,33 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       if (mounted.current) setPending((value) => ({ ...value, retryResources: false }));
     }
   }, [refreshResources]);
+
+  // Release 2.2.19k (owner, H2): re-read the works still being checked and put each back where it is, so a finished
+  // screening shows without reloading the archive. An older read never replaces a newer copy, and a work that is gone
+  // leaves the lists (an open one stays open until its reader leaves it). Other failures are quiet; the watch retries.
+  const recheckWorks = useCallback(async (ids) => {
+    for (const id of ids || []) {
+      let fresh = null;
+      try {
+        fresh = await fetchWork(id);
+      } catch (err) {
+        if ([404, 410].includes(err?.response?.status) && mounted.current) {
+          const keep = (item) => item?.id !== String(id);
+          setWorks((current) => current.filter(keep));
+          setArchivedWorks((current) => current.filter(keep));
+          setSavedWorks((current) => current.filter(keep));
+        }
+        continue;
+      }
+      if (!mounted.current || fresh?.id !== String(id)) continue;
+      const newer = (item) => (item?.id === fresh.id
+        && !(item.updatedAt && fresh.updatedAt && String(item.updatedAt) > String(fresh.updatedAt)) ? fresh : item);
+      setWorks((current) => current.map(newer));
+      setArchivedWorks((current) => current.map(newer));
+      setSavedWorks((current) => current.map(newer));
+      setActiveWork(newer);
+    }
+  }, [fetchWork]);
 
   const retryAll = useCallback(async () => {
     if (inFlight.current.has("retry:all")) return;
@@ -1554,7 +1592,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       trackCountVisibility,
       returnToPanel,
       exitToMain: () => requestTransition(() => emitIntent?.({ type: "EXIT_VERSE", from: "ReaderFrame" }), "Discard this draft and exit the Verse?"),
-      load, loadMore, loadMoreArchived, loadMoreResources, retryWorks, retryResources, retryAll,
+      load, recheckWorks, loadMore, loadMoreArchived, loadMoreResources, retryWorks, retryResources, retryAll,
       setSection, setTopic, openWork, closeWork, beginCompose, closeCompose,
       setDraft: updateDraft, saveDraft, featureWork, requestArchive, requestRestore, requestDelete,
       confirmDiscard, cancelDiscard, acceptConfirm, cancelConfirm: () => setConfirmAction(null),

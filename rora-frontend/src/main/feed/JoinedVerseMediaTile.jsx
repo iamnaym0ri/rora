@@ -26,7 +26,7 @@ import useModalFocus from '../mobile/useModalFocus.js';
 import { normalizeAvatarSource } from '../utils/profileDefaults.js';
 import { formatShortDate } from '../utils/verseVisuals.js';
 import { getPacketAction, isVideoMedia, normalizeMediaItem, normalizeVerseKey } from './packetMedia.js';
-import { shareAvailable } from './recipeStats.js';
+import { packetShareAvailable } from './recipeStats.js';
 
 // A comment's "Confirm delete" replaces the Delete button that asked for it,
 // and focus on the removed button would fall to <body> with nothing said.
@@ -720,7 +720,7 @@ export default function JoinedVerseMediaTile({
     </button>
   );
   // Release 2.2.19k (owner, E15): a post of an invite-only Verse has no share button (recipeStats.js).
-  const shareButton = !shareAvailable(packet?.verse, packet?.payload?.capabilities) ? null : (
+  const shareButton = !packetShareAvailable(packet) ? null : (
     <button
       type="button"
       className="main-media-tile-action"
