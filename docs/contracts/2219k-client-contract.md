@@ -1,0 +1,284 @@
+# 2.2.19k client contract (server ↔ laptop ↔ iMac)
+
+Owner brief of 19 Nov 2026, the pre-launch round. **Server branch:** `server/2219k-backend`.
+
+This file is the contract. Each change after this first push is a **new dated section at the end**. A section is never silently edited. Where a value is marked *pending*, the server will fill it in a later section.
+
+Conventions:
+- Every route below sits behind the existing session cookie (`connect.sid`) and the CSRF double-submit unless it says *public*.
+- Errors keep the platform's shape `{ ok:false, error, code }`, with `userMessage` where a person should read it.
+- Ids are strings in JSON unless stated.
+
+---
+
+## Section 1 (19 Nov, first push)
+
+### S1. Stats and stars (B1, B8, B10, C1–C3, C7, D1)
+
+#### S1.1 One engagement object, the same numbers everywhere
+
+Every Verse post the server hands the client carries `engagement`. One server function computes it, so a work shows the same numbers in every place it appears:
+
+| Where | Field |
+|---|---|
+| Joined feed (`GET /rora/main/feed/joined-verses`) and single packet (`GET /rora/main/feed/posts/:postId/packet`) | `packet.payload.engagement` |
+| DM full packet (`GET …/messages/:messageId/shared-post`) | `packet.payload.engagement` |
+| DM shared-post card (`meta.sharedContent` card refresh) | `card.engagement` |
+| Showcase runtime (`GET /verses/:id/showcase/works`, `…/works/:workId`, public wall) | `work.engagement` |
+| Reader runtime (`GET /verses/:id/reader/works…`) | `work.engagement` |
+
+```jsonc
+"engagement": {
+  "v": 1,
+  "kind": "showcase" | "reader" | "post",   // post = any other Verse post
+  "stars":    { "count": 12, "byMe": true },   // showcase only (the existing like data, shown as a gold star)
+  "likes":    { "count": 3,  "byMe": false },  // kind "post" only (unchanged meaning)
+  "comments": { "count": 4, "enabled": true }, // reader: enabled = the work's discussion is on
+  "views":    { "count": 210 },                // showcase and reader (also present on "post")
+  "saves":    { "count": 9, "byMe": true },    // reader only
+  "shares":   { "count": 5 } | null,           // null when sharing is not offered (see S1.4)
+  "shareable": true                            // false = no share action, no share count
+}
+```
+
+Rules:
+- **Absent means not offered.** A key that is absent is not offered for that kind. A Reader work has no `likes` and no `stars`. A Showcase work has `stars` and never `likes`.
+- **Stars are the existing likes.** The star is the existing like row (`rora_post_likes`), so counts carry over and nothing is rewritten.
+  - **To star or unstar**, call the existing like action, `POST /rora/main/feed/posts/:postId/like`.
+  - **Its response** carries the fresh `engagement` from the same function, alongside the fields it has today.
+- **`GET /rora/main/content/counts`** returns the same numbers. It also gains `engagement` per post id.
+- **Old fields stay for older apps.** `stats` and `actions` keep their shape, and `stats.*` is filled from the same function, so old and new fields agree.
+
+#### S1.2 Reader likes: hidden, data kept, action refused
+
+- No like count, liked-by-me or like action is sent for Reader works anywhere. The `actions` array of a Reader packet has no `like` entry.
+- The like rows stay in the database untouched.
+- **Every like writer refuses a Reader work.** That covers the feed like, the Verse like, the content like and the seed path. The refusal is:
+  `409 { ok:false, code:"LIKES_NOT_OFFERED", error:"Reader works don't take likes.", userMessage:"Reader works don't take likes." }`
+
+#### S1.3 What counts
+
+Definitions taken from the live functions. The exact live definitions follow in a later section (*pending*: the bodies of `record_post_view` and `increment_share_count` are not in the repo, so they are read from the live catalogue before this is final).
+
+| Count | Counts | Unique per person? |
+|---|---|---|
+| stars / likes | rows in `rora_post_likes` for the post | yes (one row per person) |
+| comments | visible comments on the post | no (each comment) |
+| views | `record_post_view`, called by the Verse post view route and the Showcase work view route | *pending* (from the live body) |
+| shares | DM shares of the post plus external link shares (`/feed/share/external`) | no (each send or tap) |
+| saves (Reader) | people who saved the work (`saved_content`) | yes |
+
+#### S1.4 Invite-only Verses cannot share, enforced on the server
+
+- **Invite-only test:** a Verse is invite-only when `verseAccessClass(verse).inviteOnly` is true. That is visibility not `public` or `unlisted`, or a first-generation Verse.
+  - For their posts: `engagement.shareable = false` and `engagement.shares = null`.
+  - Their packets have no `share` action.
+- **Unlisted Verses are not invite-only**, so they share as usual. This follows the owner's "if its not a invite only verse then the share button also linked as ussual".
+- **Every share path refuses** a post, or the Verse card, of an invite-only Verse:
+  - the DM share (`POST /rora/main/feed/share`, for both `verse_post` and `verse`);
+  - the external share counter (`POST /rora/main/feed/share/external`);
+  - the Verse share card (`GET /rora/main/verses/:verseId/share-card`);
+  - the canonical/short link builder (`POST /api/share/canonical`);
+  - the `/s/...` resolve routes;
+  - the Showcase and Reader share routes.
+- **The refusal** is:
+  `403 { ok:false, code:"SHARE_NOT_ALLOWED", reason:"invite_only", userMessage:"This Verse is invite-only, so its posts can't be shared." }`
+- **Not affected:**
+  - Already-sent DMs are not rewritten.
+  - Verse invites (`/verses/:id/invites`, the token link) are not posts and stay allowed.
+
+#### S1.5 The Verse's colour in Joined packets (B4, C8)
+
+New field `packet.verse.colour`:
+```json
+"colour": { "scheme": "dark" | "light", "value": "#0b0b10", "source": "wall_canvas.wallBackground" }
+```
+- **`value` is the Verse's own root background** as its applied design resolves it:
+  - Showcase: `wall_canvas.wallBackground`.
+  - Reader: `reader_shell.readerBackground`.
+  - Channel Hub: `verse_shell.hubBackground`.
+  - Older Verses: `runtime.designTokens.bgBase`, else `runtime.themeTokens.bgBase`.
+- **A gradient paint** reduces to its first stop.
+- **`scheme`** is `dark` when the relative luminance of `value` is below 0.4, else `light`.
+- **`colour` is null** when the Verse names none (predefined Verses). Keep the current look in that case.
+- **Live:** packets are read fresh. A design change already fires `verse.config.invalidated` on the realtime stream, so refetch the Verse's packets on that event.
+
+### S2. Pinned profile Verse posts (P1–P4)
+
+A profile's "Verse posts" are the Verses the owner published to the profile (`profile_verse_publications`), so a pin is on a published Verse.
+
+- **Pin:** `PUT /rora/main/profile/verses/:verseId/pin`. Owner only; the Verse must be published on the owner's profile.
+  - 200 `{ ok:true, pinned:true, pins:["<verseId>", …] }`
+  - 409 `PIN_LIMIT_REACHED` (3 already): `userMessage:"You can pin up to 3 Verse posts. Unpin one first."`
+  - 404 `NOT_PUBLISHED`
+  - 403 `NOT_OWNER`
+- **Unpin:** `DELETE /rora/main/profile/verses/:verseId/pin` → 200 `{ ok:true, pinned:false, pins:[…] }`. Idempotent.
+- **The profile payload** (`GET /rora/main/profile/:userId` and the public variant) changes in three ways:
+  - Every library item gains `pinned` (boolean) and `pinnedAt` (ISO or null).
+  - On the **first page** (no `contentBefore`), the pinned items the viewer may see come first, then the rest.
+  - Pinned items never appear again on later pages.
+  - `content.pinLimit = 3` is added.
+- **Order among pins:** newest first, by the same key as the list (newest Verse first). The owner can change this.
+- **Pins drop automatically** when the Verse is unpublished, archived or removed from the profile, discarded or archived as a Verse, or changes owner. They also drop when the owner's account is erased.
+- **Visibility:** a pin shows to every viewer who may see that item today. Pinning never widens who sees it.
+
+### S3. Account switch (J1–J5): design note (no auth change is applied before this is final)
+
+**Model: a device-linked account set.** It needs no native secure-storage plugin and keeps no extra secrets in the WebView.
+
+**Device credential**
+- The device holds one httpOnly cookie, `rora_device`: 32 random bytes, base64url.
+- The cookie is Secure, SameSite=None, 400 days rolling.
+- The server stores only its SHA-256.
+- It is issued on the first full sign-in or sign-up after this release, or on the first `GET /auth/accounts` from a signed-in session.
+
+**Account links**
+- The server records which accounts were added on this device: `account_device_links(device_id, user_id)`.
+- Each link is made by a **full** login or sign-up on this device (password + 2FA, OAuth, or the mobile browser handoff).
+- The account signed in when the device credential is first issued is linked from its live session, because that session itself came from a full sign-in.
+- Cap: **5 accounts per device.**
+
+**Routes**
+- **`GET /auth/accounts`** returns:
+  `{ ok, cap:5, accounts:[{ accountKey, username, displayName, pfp, active:boolean, signInRequired:boolean }] }`
+  - `accountKey` is an opaque per-device link id, never a user id.
+- **`POST /auth/accounts/switch`** with `{ accountKey }` → 200 `{ ok, user }`, the same shape as `/me`. The session id rotates.
+  - 404 `ACCOUNT_NOT_ON_DEVICE`
+  - 409 `SIGN_IN_REQUIRED` (link revoked; show sign-in for that account)
+  - 403 with the gate's own code
+  - 429 `RATE_LIMITED`
+- **`DELETE /auth/accounts/:accountKey`** removes the account from this device. Removing the active account is a logout of it.
+- **Add an account:** show the normal sign-in or sign-up screens **without logging out first**. A successful sign-in links the new account and makes it active. The previous account stays in the list.
+
+**Switch checks**
+- The device credential is valid.
+- The link is active.
+- The target account exists and is not banned, suspended, deactivated, pending deletion or dormant.
+- The region check passes.
+- **The link is revoked if the target's password changed or 2FA was turned on after the link was made.** That means a fresh sign-in.
+- Legal acceptance, age, eligibility review and parent time limits apply on the next request, as for any session (`requireAuth`).
+- Switching is rate-limited per device and per account (*pending numbers*).
+
+**Revocation:** a link is revoked by:
+- logout of that account on the device;
+- password change or reset;
+- ban or suspension;
+- deletion request;
+- deactivation;
+- "log out of all" (revokes that account's links on every device);
+- removal from the device.
+
+Revoking the device credential (all links) happens on the device's "remove all", or when every link is gone.
+
+**Push**
+- Every linked account's pushes reach the device, each labelled.
+- The push payload gains `acct: { key:"<accountKey>", username:"<username>" }`.
+- Tapping a push for a non-active account calls `switch` with that key, then opens the item.
+
+**Calls and the DM island follow the active account**
+- On switch, the server ends the old session's realtime streams.
+- The client must close realtime and reload its account scope, as it does today for `account_change`.
+- A call in progress is left before switching. The client confirms with the person.
+
+**Risks (written plainly)**
+1. **A stolen device cookie** lets its holder switch into linked accounts without a password. Mitigations:
+   - httpOnly cookie;
+   - per-account revocation;
+   - re-sign-in after a password or 2FA change;
+   - rate limits;
+   - a 5-account cap;
+   - a session-list entry per switch.
+2. **Minors.** A linked minor account keeps its own gates; parent time limits apply per account. A teen with an unsupervised second account on the same phone could switch to it. This is the same as Instagram, and is noted for the owner.
+3. **Push multi-binding** changes the dispatcher's recipient lookup. It is guarded by tests, and nothing about it changes for devices with one account.
+4. **The session id rotates on each switch.** Old-session pushes, streams and caches are ended on the server; the client reloads.
+
+### S4. Verse pictures (G1–G4)
+
+- **Listed Verses show their pictures to anyone who can see the listing.** That covers discover, the hub's owned, joined and library rows, the profile library and the share card, and includes invite-only Verses.
+  - The hero, background and banner URLs in those rows are served to that viewer.
+  - Posts, rooms and members stay private.
+- **No unreadable URLs.** A picture the viewer cannot read, or whose object is gone, is sent as `null`, never a URL that 404s.
+- **Joined and Library rows** carry the same fields Owned has had since 2.2.19g (`showcase.heroImageUrl`, `showcase.backgroundImageUrl`, `showcase.browseAnimationUrl`, `hero_type`, `hero_value`).
+- **The laptop's G1 change** (read `showcase.heroImageUrl` when `hero_type` is "palette") matches this.
+- The report lists which Verses need a re-upload.
+
+### S5. Screening finished → the Verse refreshes (H2)
+
+New realtime events on the existing stream (`/rora/realtime/v1/stream`):
+- **`posts.publication.changed`** goes to the poster:
+  `{ postId, verseId|null, surface:"showcase_work"|"reader_work"|"verse_post"|"main_post", state:"published"|"held"|"removed" }`
+- **`verse.feed.changed`** is a doorbell to the Verse's members (*pending*: cost check):
+  `{ verseId, postId, state:"published" }`
+
+On either event, refetch the post or the Verse's list. Pull-to-refresh stays the fallback.
+
+### S6. Report a bug / Send feedback (R1–R3)
+
+- `POST /rora/main/moderation/bug-report` and `/feedback` are unchanged in shape.
+- **Bug categories** are allowlisted on the server: `ALL_BUG_CATEGORIES`, 19 values in `moderationArch/shared/contracts.js`. **Feedback categories** likewise: `ALL_FEEDBACK_CATEGORIES`.
+- **New categories:** post your new category list in a new section of this file. The server will accept it alongside the old values (older apps keep working), with a severity for each new bug category.
+
+### S7. Short links and link previews (E1–E14)
+
+#### Hosts
+
+| Host | Path | People (browser) | Crawlers |
+|---|---|---|---|
+| `post.rorasocial.com` | `/<postId>` (numeric) | 308 → `https://rorasocial.com/s/verse-post/<id>`, or `/s/post/<id>` for a Main post | preview card |
+| `invite.rorasocial.com` | `/<address>` (public Verse) | 308 → `https://rorasocial.com/main/<address>/preview` | Verse card |
+| `invite.rorasocial.com` | `/<10-char token>/<address>` | 308 → `https://rorasocial.com/join/<token>` | Verse card if the token is valid, else the black image |
+| `profile.rorasocial.com` | `/<username>` | 308 → `https://rorasocial.com/s/profile/<username>` | profile card |
+| any of the three | `/` (nothing after the host) | 308 → `https://rorasocial.com` | 308 → `https://rorasocial.com` |
+
+- **Inside the app:** the app opens these directly (the laptop's `shortLinkPath` matches this table).
+- **Old links keep working:** `/s/verse-post/<id>`, `/s/verse/<id>`, `/s/profile/<username>` and `/join/<token>`.
+- **Association files:** all three hosts serve `/.well-known/assetlinks.json` (package `com.rorasocial.app`, the existing fingerprints) and `/.well-known/apple-app-site-association`.
+  - The AASA on the short hosts claims `/*` except `/` and `/.well-known/*`.
+  - The AASA on rorasocial.com is unchanged.
+
+#### Links the server returns
+
+- **`POST /verses/:id/invites`** returns `invite_url` alongside the existing link:
+  - For an invite-only Verse: `https://invite.rorasocial.com/<token>/<address>`, where `token` is 10 characters `[A-Za-z0-9]`.
+  - For a public Verse: `https://invite.rorasocial.com/<address>`.
+  - **Expiry:** set as today (1–30 days, default 7) from the Command Panel InviteSheet. The panel's `comms:invite` already sends `expires_in_days`.
+  - Existing 43-character tokens keep working.
+- **`POST /api/share/canonical`** returns the short URL for post, verse and profile.
+
+#### Preview images
+
+- **Rendered from the real components.** The laptop builds render pages in the website build. The server renders them to images with headless Chromium in the API service, and caches each image in storage under a content version.
+- **Invalidation is by construction.** The image URL carries the version; Verse visuals, post edits and pfp/banner changes all change it.
+
+**Render-page contract (the laptop builds these):**
+- **Paths on the website:**
+  - `/__preview/post/<postId>`
+  - `/__preview/verse/<verseId>`
+  - `/__preview/profile/<username>`
+  - `/__preview/invite/<token>`
+- **Query string:** `?v=<version>&w=<px>&h=<px>`.
+- **Sizes:** `w×h` is `1080×1080` (square: Instagram, Facebook, WhatsApp, iMessage, Discord) or `1200×628` (X's `summary_large_image`).
+- **Data:** public read, `GET https://api.rorasocial.com/api/share/preview-model/<type>/<id>?v=<version>` (*public*, no cookies).
+  - It returns either `{ ok:true, type, model }` or `{ ok:true, refused:true }`.
+  - The model holds exactly what a signed-out stranger may see. It is the same data the real component reads: the Joined-feed packet for a post, the share-overlay Verse widget data for a Verse, and pfp, banner, display name and username for a profile.
+- **Root element:** `#rora-preview-root`, exactly `w×h` px, at the top-left of the page, with no scrollbars.
+  - The page draws **no Rora logo**. The server adds it top right after capture, except on the black image.
+- **Ready signal:** when every image inside the root has loaded or failed, and fonts are ready (`document.fonts.ready`), set:
+  - `document.documentElement.dataset.previewReady = "1"`.
+  - On a refused or missing model, set `"refused"` instead and draw nothing. The server then uses the black image.
+  - The server waits at most 8 s.
+- **Post previews:** the post's image fills the square. A Reader post renders its Joined-feed card.
+- **Verse:** the share-overlay Verse widget, exactly.
+- **Profile:** a big pfp, the display name with the username under it on the left, and the banner as the background.
+
+**Error / refused image:** pure black, with the Rora star centred and no logo. It replaces today's white image. It is used for:
+- posts in invite-only Verses;
+- held or removed media;
+- private, blocked, deleted, banned or suspended profiles;
+- **every profile of an account under 18**;
+- invalid or expired invite tokens;
+- anything that fails.
+
+**Crawler rules:** X gets `1200×628`, other crawlers get `1080×1080`, and TikTok gets the plain link (no image tags).
+
+**DNS and Vercel:** the steps are in the release report. The owner makes them, and nothing goes live until the hosts resolve.
