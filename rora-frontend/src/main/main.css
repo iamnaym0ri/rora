@@ -16923,7 +16923,23 @@ body.main-shell-viewport-lock {
 .profile-friends-presence.is-idle,
 .profile-friends-presence.is-inactive,
 .profile-friends-presence.is-dnd { background: #fac15d; }
+/* Release 2.2.19k (owner, 19 Nov: K1/K2): the card gives every span a 4px top margin (.main-profile-activity-card
+   span), which put the row's dot 2px below the line it leads and pushed the chip's Verse name 2px low in its pill (the
+   cause 2.2.19c found in the Connections pill). The dot sits on the row's centre; the name sits in the pill's middle,
+   which keeps its height (the 4px is now 2px above and 2px below). */
+.profile-friends-activity-meta > .profile-friends-presence {
+  display: block;
+  margin: 0;
+}
+.profile-friends-activity-copy .profile-activity-verse-chip > span {
+  margin: 0;
+  padding-block: 2px;
+}
 .profile-activity-verse-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   border: 1px solid var(--rora-edge-a20);
   background: var(--rora-ink-a06);
   color: var(--main-text);
