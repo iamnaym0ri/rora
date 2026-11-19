@@ -11,6 +11,7 @@ import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import { supabase } from "../../shared/db.js";
 import { submitFeedback } from "../../moderationArch/feedback/feedbackService.js";
+import { revokeAccountLinks } from "./accountDevices.js";
 
 function requireUserId(req, res) {
   const userId = Number(req.session?.user?.id ?? req.user?.id);
@@ -146,6 +147,8 @@ export async function requestDeactivation(req, res) {
     await sessionModel.deleteOtherSessionsForUser(userId, []).catch((sessionError) => {
       logger.warn({ err: sessionError, userId, context: "requestDeactivation.sessions" }, "Account deactivated but sessions could not all be revoked");
     });
+    // 2.2.19k S3: a dormant account is not switched into; it comes back by signing in.
+    await revokeAccountLinks(userId, "deactivated");
 
     logger.info({ userId, reactivateAfter, verseCount: owned.length, force, context: "requestDeactivation" }, "Account deactivated");
     const payload = {

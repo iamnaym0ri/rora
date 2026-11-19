@@ -49,7 +49,7 @@ import { settingForEvent } from "../roraArch/contracts/inboxEventVocabulary.js";
 import {
   FAILURE_CLASS, BASE_BACKOFF_SECONDS, PUSHABLE_EVENT_TYPES,
   buildPushPayload, buildConversationPayload, assertPayloadIsPrivacySafe, isPushableEvent,
-  isRetryableFailure, retiresRegistration, ttlSecondsFor, withBadge,
+  isRetryableFailure, retiresRegistration, ttlSecondsFor, withBadge, accountLabel, withAccountLabel,
 } from "./pushContract.js";
 import * as installationModel from "./pushInstallationModel.js";
 import { currentInstallationTimeZone } from "./pushInstallationModel.js";
@@ -61,6 +61,7 @@ import {
   DM_EVENT_TYPE, alertDecision, badgeTotal, conversationUnread, supersededByNewer, threadIdOf,
 } from "./pushConversation.js";
 import { assertSendableBinding, pushProviderStatus } from "./providers/providerConfig.js";
+import { accountSwitchEnabled } from "../shared/accountSwitch.js";
 import { invalidTokenAppliesToCurrentRow } from "./providers/providerClassification.js";
 import { sendApns } from "./providers/apnsAdapter.js";
 import { sendFcm } from "./providers/fcmAdapter.js";
@@ -173,26 +174,57 @@ export async function enqueueForInboxEvent(event, deps = defaultDeps, { attached
  * silently drops a real notification, and retrying a permanent one burns the
  * budget for nothing.
  */
-export async function evaluateEligibility({ delivery, installation, event }, deps = defaultDeps) {
+export async function evaluateEligibility({ delivery, installation, event, account }, deps = defaultDeps) {
   if (!installation) return { suppress: true, reason: "installation_gone" };
   if (installation.disabled_at) return { suppress: true, reason: "installation_disabled" };
   if (!installation.notifications_enabled) return { suppress: true, reason: "device_off" };
   if (new Date(installation.expires_at).getTime() <= deps.now()) {
     return { suppress: true, reason: "attachment_expired" };
   }
-  // The two checks that stop account A's notification reaching account B.
-  if (Number(installation.user_id) !== Number(delivery.user_id)) {
-    return { suppress: true, reason: "account_changed" };
-  }
-  if (Number(installation.attachment_revision) !== Number(delivery.attachment_revision)) {
-    return { suppress: true, reason: "binding_superseded" };
-  }
-  // The request that wrote this binding has not (yet) seen its session live
-  // after the write: it may be a phone that signed out while registering.
-  // Never sent to; retried until the writer or the sweep settles it (a
-  // detach then suppresses this delivery above). Absent column: confirmed.
-  if (installation.binding_confirmed_at === null) {
-    return { retry: true, reason: "binding_unconfirmed" };
+  if (Number(delivery.attachment_revision) < 0) {
+    // 2.2.19k S3: queued under a SECONDARY binding (another account is active
+    // on this device; this one is linked to it). The same two checks, against
+    // that binding: still this account's, still the same revision. The device
+    // switch, expiry and provider state above are the installation's and
+    // apply to every account on it.
+    // The account switch turned off (RORA_ACCOUNT_SWITCH) after this was queued: never sent.
+    if (!accountSwitchEnabled()) return { suppress: true, reason: "account_switch_off" };
+    if (Number(installation.user_id) === Number(delivery.user_id)) {
+      // The account became the device's active one: its secondary binding has
+      // ended, and the primary binding carries its notifications from now on.
+      return { suppress: true, reason: "binding_superseded" };
+    }
+    let binding = account;
+    if (binding === undefined) {
+      if (typeof deps.installationModel?.findAccountBinding !== "function") return { suppress: true, reason: "account_changed" };
+      try {
+        binding = await deps.installationModel.findAccountBinding({ installationId: installation.installation_id, userId: delivery.user_id }, deps.db);
+      } catch (error) {
+        logger.warn({ code: error?.code || null, context: "push.eligibility" }, "Secondary binding unreadable; retrying rather than sending");
+        return { retry: true, reason: "binding_unavailable" };
+      }
+    }
+    if (binding?.binding !== "secondary") return { suppress: true, reason: "account_changed" };
+    if (-Number(binding.revision) !== Number(delivery.attachment_revision)) {
+      return { suppress: true, reason: "binding_superseded" };
+    }
+    // Never sent unlabelled: the app could neither name the account nor switch to it.
+    if (!accountLabel({ key: binding.linkId, username: binding.username })) return { suppress: true, reason: "account_unlabelled" };
+  } else {
+    // The two checks that stop account A's notification reaching account B.
+    if (Number(installation.user_id) !== Number(delivery.user_id)) {
+      return { suppress: true, reason: "account_changed" };
+    }
+    if (Number(installation.attachment_revision) !== Number(delivery.attachment_revision)) {
+      return { suppress: true, reason: "binding_superseded" };
+    }
+    // The request that wrote this binding has not (yet) seen its session live
+    // after the write: it may be a phone that signed out while registering.
+    // Never sent to; retried until the writer or the sweep settles it (a
+    // detach then suppresses this delivery above). Absent column: confirmed.
+    if (installation.binding_confirmed_at === null) {
+      return { retry: true, reason: "binding_unconfirmed" };
+    }
   }
 
   if (!event) return { suppress: true, reason: "event_gone" };
@@ -257,7 +289,25 @@ export async function evaluateEligibility({ delivery, installation, event }, dep
  * Returns `{ payload, protocol, alert }` or `{ suppress: reason }`; throws
  * when a read fails.
  */
-export async function payloadFor({ delivery, installation, event }, deps = defaultDeps) {
+export async function payloadFor({ delivery, installation, event, account = null }, deps = defaultDeps) {
+  // With the account switch off (RORA_ACCOUNT_SWITCH) no payload is labelled: byte for byte what it was before 2.2.19k.
+  const switchOn = accountSwitchEnabled();
+  const label = switchOn && account?.linkId && account?.username ? { key: account.linkId, username: account.username } : null;
+  if (switchOn && account?.binding === "secondary") {
+    // 2.2.19k S3: a push for a linked account that is NOT the device's active
+    // one. Always protocol 1: the device's renderer holds only the active
+    // account's display credential and conversation secret, so a conversation
+    // payload could be neither authorised nor grouped for this account, and no
+    // badge (the icon's number is the active account's). Its tag is the one
+    // this installation's binding WILL carry once this account is its active
+    // one (the revision after the current), which is what a tap that switches
+    // to the account and is replayed afterwards is checked against. Until then
+    // it matches no binding the device holds, so a client that does not read
+    // `acct` ignores it, as it ignores any other account's push.
+    const tag = attachmentTag({ installationId: installation.installation_id, revision: Number(installation.attachment_revision) + 1 });
+    const payload = withAccountLabel(buildPushPayload({ eventType: event.event_type, eventId: event.id, attachmentTag: tag, category: delivery.category }), label);
+    return { protocol: PROTOCOL_V1, payload };
+  }
   const tag = attachmentTag({
     installationId: installation.installation_id,
     revision: installation.attachment_revision,
@@ -282,7 +332,7 @@ export async function payloadFor({ delivery, installation, event }, deps = defau
     if (!groupKey) return { suppress: "not_pushable" };
     return {
       protocol, alert,
-      payload: buildConversationPayload({ eventId: event.id, attachmentTag: tag, groupKey, unread, alert, badge }),
+      payload: withAccountLabel(buildConversationPayload({ eventId: event.id, attachmentTag: tag, groupKey, unread, alert, badge }), label),
     };
   }
 
@@ -290,7 +340,30 @@ export async function payloadFor({ delivery, installation, event }, deps = defau
   if (payload && protocol === PROTOCOL_V2 && installation.provider === "apns") {
     payload = withBadge(payload, (await deps.conversation.badgeTotal(Number(event.user_id))).badge);
   }
-  return { protocol, payload };
+  // On a device that carries other accounts too, the active account's pushes
+  // are labelled as well (`acct`); on a one-account device `label` is null.
+  return { protocol, payload: withAccountLabel(payload, label) };
+}
+
+/**
+ * The account binding a delivery goes through (2.2.19k S3): a secondary
+ * binding (negative revision) or, on a multi-account device, the label of the
+ * installation's own account. Null on a one-account device, and for a harness
+ * without the lookup. A failed read: thrown for a secondary delivery (it
+ * retries), and for a primary one answered as null (it is sent unlabelled,
+ * exactly as before 2.2.19k). Always null with the account switch off.
+ */
+async function deliveryAccount({ delivery, installation }, deps) {
+  if (!accountSwitchEnabled() || !installation || typeof deps.installationModel?.findAccountBinding !== "function") return null;
+  const secondary = Number(delivery.attachment_revision) < 0;
+  if (!secondary && Number(installation.user_id) !== Number(delivery.user_id)) return null;
+  try {
+    return await deps.installationModel.findAccountBinding({ installationId: installation.installation_id, userId: delivery.user_id }, deps.db);
+  } catch (error) {
+    if (secondary) throw error;
+    logger.debug?.({ code: error?.code || null, context: "push.send" }, "Account label unavailable; sending unlabelled");
+    return null;
+  }
 }
 
 /**
@@ -301,7 +374,16 @@ export async function sendOne(delivery, deps = defaultDeps) {
   const installation = await deps.installationModel.findByInstallationId(delivery.installation_id, deps.db);
   const event = await deps.deliveryModel.readEventForDelivery(delivery.event_id, deps.db);
 
-  const eligibility = await evaluateEligibility({ delivery, installation, event }, deps);
+  let account;
+  try {
+    account = await deliveryAccount({ delivery, installation }, deps);
+  } catch (error) {
+    logger.warn({ code: error?.code || null, context: "push.send" }, "Secondary binding unreadable; retrying rather than sending");
+    await deps.deliveryModel.failDelivery({ id: delivery.id, code: "binding_unavailable", retryable: true }, deps.db);
+    return { outcome: "retry", reason: "binding_unavailable" };
+  }
+
+  const eligibility = await evaluateEligibility({ delivery, installation, event, account }, deps);
   if (eligibility.suppress) {
     await deps.deliveryModel.suppressDelivery({ id: delivery.id, reason: eligibility.reason }, deps.db);
     return { outcome: "suppressed", reason: eligibility.reason };
@@ -333,7 +415,7 @@ export async function sendOne(delivery, deps = defaultDeps) {
 
   let built;
   try {
-    built = await payloadFor({ delivery, installation, event }, deps);
+    built = await payloadFor({ delivery, installation, event, account }, deps);
   } catch (error) {
     // The protocol, count or run could not be read. Retry rather than send a
     // guess: a wrong guess splits one conversation into two notifications.

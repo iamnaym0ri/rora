@@ -124,6 +124,7 @@ import { discoverOperations, executeOperation, previewOperation } from "../../co
 import { inspectConfirmationBlast, inspectReopenBlast } from "../../controlPlaneArch/adapters/fulfillmentAdapter.js";
 import { MATCH_MODE, escapeLikePattern, matchesRegistryTerm, parseUserQuery } from "./privSearchContract.js";
 import { endAccountStreams } from "../../realtimeArch/realtimeSessions.js";
+import { revokeAccountLinks } from "../../roraArch/services/accountDevices.js";
 import {
   ACTOR_TIER_VOCABULARY,
   AUDIT_ACTION_VOCABULARY,
@@ -241,6 +242,15 @@ async function stepUpAttemptLimiter(req, res, next) {
       error: "Step-up protection unavailable",
     });
   }
+}
+
+// 2.2.19k S3: a banned or suspended account's sessions end, and so do its
+// device links (the account switch), so no device can switch back into it.
+// The links end whatever the session revocation answered; that never throws.
+async function revokeMainUserAccess(userId, context) {
+  const outcome = await revokeMainUserSessions(userId, context);
+  await revokeAccountLinks(userId, "account_restricted");
+  return outcome;
 }
 
 async function revokeMainUserSessions(userId, context) {
@@ -2187,7 +2197,7 @@ router.post("/users/:userId/ban", async (req, res) => {
       metadata: { ban_type: "permanent" },
     });
 
-    const sessionRevocation = await revokeMainUserSessions(userId, "ban");
+    const sessionRevocation = await revokeMainUserAccess(userId, "ban");
 
     recordPrivilegedEvent({
       subjectType: "user_profile",
@@ -2239,7 +2249,7 @@ router.post("/users/:userId/suspend", async (req, res) => {
       metadata: { ban_type: "suspension", suspended_until: suspendedUntil },
     });
 
-    const sessionRevocation = await revokeMainUserSessions(userId, "suspend");
+    const sessionRevocation = await revokeMainUserAccess(userId, "suspend");
 
     recordPrivilegedEvent({
       subjectType: "user_profile",

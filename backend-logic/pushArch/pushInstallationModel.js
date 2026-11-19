@@ -29,6 +29,7 @@ import { supabase } from "../shared/db.js";
 import { decryptField, encryptField, lookupHash } from "../shared/protectedData.js";
 import { logger } from "../shared/logger.js";
 import { ATTACHMENT_TTL_DAYS } from "./pushContract.js";
+import { accountSwitchEnabled } from "../shared/accountSwitch.js";
 
 const TOKEN_PURPOSE = "push-device-token";
 const TOKEN_LOOKUP_LABEL = "push_device_token";
@@ -313,7 +314,20 @@ export async function detachAllForUser(userId, reason, db = supabase) {
   return detached;
 }
 
-/** Every installation eligible to be sent to for this account, right now. */
+/**
+ * Every installation eligible to be sent to for this account, right now.
+ *
+ * Release 2.2.19k S3: also every installation that carries this account as a
+ * SECONDARY binding (another account is active on that device; this one is
+ * linked to it, migration 64). Such a row is the binding, not the
+ * installation: `attachment_revision` is the secondary binding's own revision,
+ * NEGATED, so a delivery queued under it can never be mistaken for one queued
+ * under the installation's own (primary) binding, whose revisions are >= 0;
+ * `attached_at` is when the secondary binding was attached. A one-account
+ * device has no secondary binding, so its answer is exactly what it was. The
+ * secondary read failing (or migration 64 absent) costs only the secondary
+ * rows: the primary ones are answered as before.
+ */
 export async function listDispatchable(userId, db = supabase) {
   const { data, error } = await db
     .from("push_installations").select(SAFE_COLUMNS)
@@ -322,7 +336,73 @@ export async function listDispatchable(userId, db = supabase) {
     .is("disabled_at", null)
     .gt("expires_at", new Date().toISOString());
   if (error) throw error;
-  return data || [];
+  const primary = data || [];
+  const secondary = await listSecondaryDispatchable(userId, db);
+  if (!secondary.length) return primary;
+  const held = new Set(primary.map((row) => String(row.installation_id)));
+  return [...primary, ...secondary.filter((row) => !held.has(String(row.installation_id)))];
+}
+
+/** A delivery revision that names a secondary binding (2.2.19k S3): negative. */
+export function isSecondaryRevision(revision) {
+  return Number(revision) < 0;
+}
+
+let secondaryMissingUntil = 0;
+function isSecondaryStoreMissing(error) {
+  const code = String(error?.code || "").toUpperCase();
+  const message = String(error?.message || "").toLowerCase();
+  return code === "PGRST202" || code === "42883" || code === "42P01" || code === "PGRST205"
+    || (message.includes("push_") && (message.includes("does not exist") || message.includes("could not find")));
+}
+
+async function listSecondaryDispatchable(userId, db, now = Date.now()) {
+  // The account switch off (RORA_ACCOUNT_SWITCH): no secondary binding is read, so nothing is queued through one.
+  if (!accountSwitchEnabled() || secondaryMissingUntil > now || typeof db?.rpc !== "function") return [];
+  try {
+    const { data, error } = await db.rpc("push_secondary_dispatchable_v1", { p_user: Number(userId) });
+    if (error) throw error;
+    return (Array.isArray(data) ? data : data ? [data] : [])
+      .filter((row) => row?.installation_id && Number(row.attachment_revision) >= 1)
+      .map((row) => ({
+        installation_id: row.installation_id,
+        attachment_revision: -Number(row.attachment_revision),
+        attached_at: row.attached_at,
+        binding: "secondary",
+      }));
+  } catch (error) {
+    if (isSecondaryStoreMissing(error)) { secondaryMissingUntil = now + 60_000; return []; }
+    logger.warn({ context: "push.listDispatchable", code: error?.code || null }, "Secondary push bindings could not be read; the account's own devices are still notified");
+    return [];
+  }
+}
+
+/**
+ * Which binding of `userId` this installation carries (2.2.19k S3), for a
+ * delivery's eligibility and its payload's account label:
+ *   { binding: "secondary", linkId, username, revision }  a live secondary binding;
+ *   { binding: "primary", linkId, username }               the installation's own account on a device that
+ *                                                          carries other accounts too;
+ *   null                                                   a one-account device, migration 64 absent, or the
+ *                                                          account switch off (RORA_ACCOUNT_SWITCH).
+ * Throws when it cannot be read, so a secondary delivery retries rather than
+ * guesses.
+ */
+export async function findAccountBinding({ installationId, userId }, db = supabase, now = Date.now()) {
+  if (!accountSwitchEnabled() || secondaryMissingUntil > now || typeof db?.rpc !== "function") return null;
+  const { data, error } = await db.rpc("push_binding_account_v1", { p_installation: installationId, p_user: Number(userId) });
+  if (error) {
+    if (isSecondaryStoreMissing(error)) { secondaryMissingUntil = now + 60_000; return null; }
+    throw error;
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row || !row.binding) return null;
+  return {
+    binding: row.binding === "secondary" ? "secondary" : "primary",
+    linkId: row.link_id ? String(row.link_id) : null,
+    username: typeof row.username === "string" ? row.username : null,
+    revision: row.attachment_revision == null ? null : Number(row.attachment_revision),
+  };
 }
 
 /** What the settings screen shows a person about their own devices. */
@@ -673,6 +753,7 @@ export function resetSessionRefState() {
   sessionRefMissingUntil = 0;
   confirmationMissingUntil = 0;
   timeZoneMissingUntil = 0;
+  secondaryMissingUntil = 0;
 }
 
 /** Account deletion and the retention sweep. */

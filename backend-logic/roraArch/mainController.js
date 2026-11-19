@@ -67,6 +67,7 @@ import * as backerAds from "./services/backerAdsService.js";
 import * as verseHub from "./services/verseHubService.js";
 import * as inbox from "./services/inboxService.js";
 import * as push from "../pushArch/pushRegistrationService.js";
+import * as accountDevices from "./services/accountDevices.js";
 import * as pushDisplay from "../pushArch/pushDisplayService.js";
 import { endSessionStreams } from "../realtimeArch/realtimeSessions.js";
 import * as onboarding from "./services/onboardingService.js";
@@ -764,7 +765,11 @@ router.post("/register", async (req, res, next) => {
 }, validate(registerSchema), identity.register);
 router.post("/login", validate(loginSchema), identity.login);
 // PS-AGE-LEGAL-901: the declared US state for a sign-in left pending in this session (contract signup-gates, stateGates_901.signIn).
-router.post("/auth/region", rateLimit("auth-region", 15 * 60, 10), (req, res) => confirmSignInRegion(req, res, { establish: identity.establishSessionForUserId }));
+router.post("/auth/region", rateLimit("auth-region", 15 * 60, 10), (req, res) => {
+  // 2.2.19k S3: the pending sign-in's own first step names how the account is linked to this device.
+  const via = { password: "login", two_factor: "2fa", oauth: "oauth" }[String(req.session?.pendingRegionSignIn?.via || "")] || "login";
+  return confirmSignInRegion(req, res, { establish: (request, userId) => identity.establishSessionForUserId(request, userId, { via }) });
+});
 router.get("/auth/oauth/link-context", getOAuthLinkContext);
 router.delete("/auth/oauth/link-context", cancelOAuthAccountLink);
 router.post("/createSubaccount", checkHeaders, validate(createSubaccountSchema), identity.createSubaccount);
@@ -912,7 +917,13 @@ router.get("/me", async (req, res) => {
   res.status(200).json(projectMediaDeep({ user: req.session.user }));
 });
 
-router.post("/logout", (req, res) => {
+/**
+ * Sign THIS session out: POST /logout, and removing the active account from
+ * the device (DELETE /auth/accounts/:accountKey, 2.2.19k S3) run exactly this.
+ * Answers `{ ok: true }` once the session row is gone (cookies cleared), or
+ * `{ ok: false, status: 503, body }` when the sign-out did not happen.
+ */
+function signOutThisSession(req, res) {
   // Signing out has to reach the push registry too. A device that stops
   // holding a session keeps its provider token, and the server is the only
   // party that can stop using it: `PushNotifications.unregister()` on the
@@ -952,21 +963,22 @@ router.post("/logout", (req, res) => {
       callback(null);
     }, (error) => callback(error || new Error("sign_out_failed")))
     : (callback) => req.session.destroy(callback);
-  endSession(async (destroyError) => {
+  return new Promise((resolve) => endSession(async (destroyError) => {
     // The sign-out is the deleted session row; everything below relies on it.
     // A failed delete is retried once. If the row still stands, the answer
     // says so (503, retry) instead of claiming a sign-out that did not happen,
     // and nothing is detached: that session is still signed in.
     let deleteError = destroyError || null;
     if (deleteError) {
-      deleteError = await new Promise((resolve) => setTimeout(() => (typeof store?.signOut === "function"
-        ? store.signOut(sessionId, { revoke }).then(() => { delete req.session; resolve(null); }, (error) => resolve(error || new Error("sign_out_failed")))
-        : store.destroy(sessionId, (error) => resolve(error || null))), 250));
+      deleteError = await new Promise((settle) => setTimeout(() => (typeof store?.signOut === "function"
+        ? store.signOut(sessionId, { revoke }).then(() => { delete req.session; settle(null); }, (error) => settle(error || new Error("sign_out_failed")))
+        : store.destroy(sessionId, (error) => settle(error || null))), 250));
     }
     if (deleteError) {
       logger.error({ context: "logout", code: deleteError?.code || deleteError?.name || null }, "Session could not be deleted; the sign-out did not complete");
       res.set("Retry-After", "2");
-      return res.status(503).json({ code: "logout_incomplete", retryable: true, message: "Signing out didn't finish. Please try again." });
+      resolve({ ok: false, status: 503, body: { code: "logout_incomplete", retryable: true, message: "Signing out didn't finish. Please try again." } });
+      return;
     }
     try {
       // Signing out reaches this session's realtime streams too: a stream is one
@@ -992,11 +1004,32 @@ router.post("/logout", (req, res) => {
     } catch (error) {
       logger.warn({ err: error, context: "push.logout" }, "Sign-out cleanup failed; the session is gone and the attachment will expire on its own");
     }
+    // 2.2.19k S3: signing out of an account on this device ends this device's
+    // link to it, so no other account here can switch back into it. Its push
+    // secondary bindings detach with the link. Never fails the sign-out.
+    if (signedIn) await accountDevices.endThisDeviceLink(req, { userId, reason: "logout", sessionDeviceId: session?.accountDeviceId });
     res.clearCookie("connect.sid");
     res.clearCookie(push.SESSION_INSTALLATION_COOKIE, pushCookieOptions);
-    return res.status(200).json({ message: "Successfully logged out :)" });
-  });
+    resolve({ ok: true });
+  }));
+}
+
+router.post("/logout", async (req, res) => {
+  const outcome = await signOutThisSession(req, res);
+  if (!outcome.ok) return res.status(outcome.status).json(outcome.body);
+  return res.status(200).json({ message: "Successfully logged out :)" });
 });
+
+// ─── Account switch (2.2.19k S3) ─────────────────────────────────────
+// The accounts fully signed in on THIS device (the `rora_device` credential),
+// a switch between them without a password, and removing one. Behind the
+// session and the CSRF double-submit like every other route here; the routes
+// check the session themselves (validateSessionUser), not requireAuth, so an
+// account held at a gate (legal, age, review) can still switch AWAY. The
+// account switched TO meets requireAuth on its next request.
+router.get("/auth/accounts", (req, res) => accountDevices.listDeviceAccounts(req, res));
+router.post("/auth/accounts/switch", (req, res) => accountDevices.switchDeviceAccount(req, res));
+router.delete("/auth/accounts/:accountKey", (req, res) => accountDevices.removeDeviceAccount(req, res, { signOut: signOutThisSession }));
 
 // ─── Public Appeal Submission (no auth — user is banned) ─────────────
 

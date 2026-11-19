@@ -65,6 +65,7 @@ import {
 import { recordPrivilegedEvent } from "../../moderationArch/shared/audit.js";
 import { assertCan } from "../../moderationArch/privilege/privilegePolicyGate.js";
 import { endAccountStreams } from "../../realtimeArch/realtimeSessions.js";
+import { revokeAccountLinks } from "../../roraArch/services/accountDevices.js";
 import { logger } from "../../shared/logger.js";
 
 const MIN_HOURS = 1;
@@ -141,7 +142,7 @@ export async function executeRestrictUser({ legacyActor, params = {}, ctx = {} }
     },
   });
 
-  const sessionRevocation = await revokeSessions(userId);
+  const sessionRevocation = await endRestrictedAccess(userId);
 
   // The moderation-domain event. Best-effort exactly as in Phase 1: the
   // control-plane audit is the required record, and this is the moderation
@@ -167,6 +168,15 @@ export async function executeRestrictUser({ legacyActor, params = {}, ctx = {} }
     reasonCodes,
     ...sessionRevocation,
   };
+}
+
+// 2.2.19k S3: the restricted account's sessions end, and so do its device
+// links (the account switch), so no device can switch back into it. The links
+// end whatever the session revocation answered; that never throws.
+async function endRestrictedAccess(userId) {
+  const outcome = await revokeSessions(userId);
+  await revokeAccountLinks(userId, "account_restricted");
+  return outcome;
 }
 
 async function revokeSessions(userId) {

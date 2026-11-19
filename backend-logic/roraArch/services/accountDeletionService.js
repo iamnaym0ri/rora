@@ -27,6 +27,7 @@ import { verifyDeletionReauth } from "./accountSecurityService.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import { detachAllForUser } from "../../pushArch/pushInstallationModel.js";
+import { revokeAccountLinks } from "./accountDevices.js";
 
 function requireUserId(req, res) {
   const userId = Number(req.session?.user?.id ?? req.user?.id);
@@ -169,6 +170,9 @@ export async function requestDeletion(req, res) {
     await detachAllForUser(userId, "deletion_requested").catch((pushError) => {
       logger.warn({ err: pushError, userId, context: "requestDeletion.push" }, "Deletion scheduled but push devices could not be detached");
     });
+    // 2.2.19k S3: no device may switch into an account scheduled for deletion;
+    // restoring it starts with a full sign-in (every device, this one too).
+    await revokeAccountLinks(userId, "deletion_requested");
 
     logger.info({ userId, purgeAfter: request.purge_after, context: "requestDeletion" }, "Account deletion scheduled");
     return res.status(200).json({

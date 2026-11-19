@@ -47,6 +47,7 @@ import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import { detachAllForUser, detachForSessionRefs, revokeSignedOutBindings } from "../../pushArch/pushInstallationModel.js";
+import { endAccountOnDevice, revokeAccountLinks, revokeOtherDeviceLinks, securityChangedHere } from "./accountDevices.js";
 import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDigest, verificationCodeMatches } from "../contracts/verificationCode.js";
 
 export const PASSWORD_RESET_PURPOSE = "password_reset";
@@ -81,6 +82,19 @@ export async function listSessions(req, res) {
   }
 }
 
+/** The account-switch device a stored session was established on (2.2.19k S3), or null. Never throws. */
+async function sessionDeviceOf(userId, sid) {
+  try {
+    const rows = await sessionModel.listSessionsForUser(userId);
+    const row = (rows || []).find((candidate) => candidate.sid === sid || candidate.sid === sessionRowKey(sid));
+    const deviceId = row?.sess?.accountDeviceId;
+    return typeof deviceId === "string" && deviceId ? deviceId : null;
+  } catch (error) {
+    logger.warn({ code: error?.code || null, context: "revokeSession.device" }, "The ended session's device could not be read; its link is not ended here");
+    return null;
+  }
+}
+
 export async function revokeSession(req, res) {
   const userId = requireUserId(req, res);
   if (!userId) return undefined;
@@ -101,6 +115,11 @@ export async function revokeSession(req, res) {
   }
 
   try {
+    // 2.2.19k S3: the device that session was on (recorded in the session at
+    // sign-in or switch), read before the row goes. Ending the session must
+    // also end that device's link to this account, or the device could switch
+    // straight back into it.
+    const endedDevice = await sessionDeviceOf(userId, sid);
     // The phone that session registered stops being notified in the same
     // transaction as the delete; the detach below is the follow-up pass.
     const removed = await sessionModel.deleteSessionForUser(userId, sid, {
@@ -117,6 +136,7 @@ export async function revokeSession(req, res) {
     await detachForSessionRefs({ userId, sessionRefs: [sid, sessionRowKey(sid)], reason: "session_revoked" }).catch((error) => {
       logger.warn({ err: error, userId, context: "revokeSession.push" }, "Session revoked but its push device could not be detached");
     });
+    if (endedDevice) await endAccountOnDevice({ deviceId: endedDevice, userId, reason: "session_revoked" });
     logger.info({ userId, context: "revokeSession" }, "Session revoked by owner");
     return res.status(200).json({ message: "Session ended.", revoked: 1 });
   } catch (error) {
@@ -139,6 +159,9 @@ export async function revokeOtherSessions(req, res) {
     await detachAllForUser(userId, "sessions_revoked").catch((error) => {
       logger.warn({ err: error, userId, context: "revokeOtherSessions.push" }, "Sessions revoked but push devices could not be detached");
     });
+    // 2.2.19k S3: "log out of all" also ends this account's links on every
+    // other device, so none of them can switch back into it without signing in.
+    await revokeOtherDeviceLinks(req, userId, "sessions_revoked");
     logger.info({ userId, revoked, context: "revokeOtherSessions" }, "Other sessions revoked by owner");
     return res.status(200).json({
       message: revoked === 1 ? "1 other session ended." : `${revoked} other sessions ended.`,
@@ -208,6 +231,9 @@ export async function changePassword(req, res) {
     await detachAllForUser(userId, "password_changed").catch((error) => {
       logger.warn({ err: error, userId, context: "changePassword.push" }, "Password changed but push devices could not be detached");
     });
+    // 2.2.19k S3: every other device needs a fresh sign-in to switch into this
+    // account; this device's link takes the new password's stamp.
+    await securityChangedHere(req, userId, "password_changed");
 
     logger.info({ userId, revoked, context: "changePassword" }, "Password changed; other sessions revoked");
     return res.status(200).json({ message: "Password updated.", revokedSessions: revoked });
@@ -341,6 +367,9 @@ export async function confirmPasswordReset(req, res) {
     await detachAllForUser(user.id, "password_reset").catch((error) => {
       logger.warn({ err: error, userId: user.id, context: "confirmPasswordReset.push" }, "Password reset but push devices could not be detached");
     });
+    // 2.2.19k S3: a reset is a recovery: no device may switch into the account
+    // until it is signed in again.
+    await revokeAccountLinks(user.id, "password_reset");
 
     logger.info({ userId: user.id, revoked, context: "confirmPasswordReset" }, "Password reset; all sessions revoked");
     return res.status(200).json({ message: "Password reset. Sign in with your new password." });
@@ -449,6 +478,9 @@ export async function confirmTwoFactorEnrollment(req, res) {
     if (!result.ok) return res.status(result.status).json(result.body);
 
     await setTwoFactorFlag(userId, true);
+    // 2.2.19k S3: a link made without the second factor no longer switches
+    // into the account; this device's link takes the new stamp.
+    await securityChangedHere(req, userId, "two_factor_changed");
     logger.info({ userId, context: "twoFactor" }, "Two-factor enabled");
     return res.status(200).json({ message: "Two-factor authentication is on.", twoFactorEnabled: true });
   } catch (error) {
@@ -487,6 +519,9 @@ export async function disableTwoFactor(req, res) {
     }
 
     await setTwoFactorFlag(userId, false);
+    // 2.2.19k S3: the stamp covers the two-factor state either way; the other
+    // devices sign in again, this one keeps its link under the new stamp.
+    await securityChangedHere(req, userId, "two_factor_changed");
     logger.info({ userId, context: "twoFactor" }, "Two-factor disabled");
     return res.status(200).json({ message: "Two-factor authentication is off.", twoFactorEnabled: false });
   } catch (error) {

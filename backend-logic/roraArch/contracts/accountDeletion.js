@@ -138,6 +138,13 @@ export const DELETION_MANIFEST = Object.freeze([
   // `push_deliveries` goes first, so the row is gone before the installation
   // it points at.
   { table: "push_deliveries",                 columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  // Release 2.2.19k S3 (migration 64): the account switch. Both reference
+  // rora(id) ON DELETE CASCADE, so the account row's delete removes them; listed
+  // CASCADE so the purge's census classifies them (and so a purge that runs
+  // before migration 64 is applied does not look for them). A device left with
+  // no links is deleted by its own trigger; it never held an account column.
+  { table: "push_installation_accounts",      columns: ["user_id"],        disposition: DISPOSITION.CASCADE },
+  { table: "account_device_links",            columns: ["user_id"],        disposition: DISPOSITION.CASCADE },
   { table: "push_installations",              columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   // Compact native replay tombstones and full receipts are both account-scoped.
   { table: "verse_dm_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.PURGE },

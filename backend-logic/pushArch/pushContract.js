@@ -368,6 +368,44 @@ export function buildConversationPayload({ eventId, attachmentTag, groupKey, unr
   };
 }
 
+// ─── 2.2.19k S3: which account a push is for ─────────────────────────────────
+//
+// With several accounts signed in on one device (the account switch), every
+// push that device receives names the account it is for, so the app can label
+// it and, on a tap, switch to that account before opening the item. It is the
+// one exception to "no account in the payload", made by the owner ("all
+// accounts, labelled", 19 Nov 2026): the account's opaque per-device link key
+// (never a user id) and its @username. It travels in `data` only, as one JSON
+// string (FCM data values must be strings; the client reads either form):
+// `acct: '{"key":"<link key>","username":"<username>"}'`. The visible copy is
+// unchanged: no name on the lock screen. A device with one account gets no
+// `acct` at all, so its payloads are exactly what they were.
+
+export const ACCOUNT_KEY_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+export const ACCOUNT_USERNAME_PATTERN = /^[A-Za-z0-9._]{1,30}$/;
+const ACCOUNT_LABEL_PATTERN = /^\{"key":"[A-Za-z0-9_-]{1,128}","username":"[A-Za-z0-9._]{1,30}"\}$/;
+
+/** The `acct` value for a key and username, or null when either is not in the shape the client accepts. */
+export function accountLabel({ key, username } = {}) {
+  const k = String(key ?? "");
+  const u = String(username ?? "").replace(/^@/, "");
+  if (!ACCOUNT_KEY_PATTERN.test(k) || !ACCOUNT_USERNAME_PATTERN.test(u)) return null;
+  return JSON.stringify({ key: k, username: u });
+}
+
+/** A payload naming its account (2.2.19k S3). Unchanged when there is no valid label. */
+export function withAccountLabel(payload, account) {
+  const label = accountLabel(account || {});
+  if (!payload || !label) return payload;
+  return { ...payload, data: { ...payload.data, acct: label } };
+}
+
+function assertAccountLabel(data) {
+  if (data.acct !== undefined && (typeof data.acct !== "string" || !ACCOUNT_LABEL_PATTERN.test(data.acct))) {
+    throw new Error("push_payload_bad_account");
+  }
+}
+
 /** A v1 payload for a protocol-2 iPhone, carrying the badge snapshot. */
 export function withBadge(payload, badge) {
   if (!payload || !(Number.isInteger(badge) && badge >= 0)) return payload;
@@ -382,13 +420,13 @@ export function withBadge(payload, badge) {
  * that mistake is private data on a stranger's lock screen — so the check is
  * in the send path where it cannot be skipped.
  */
-const ALLOWED_DATA_KEYS = new Set(["v", "e", "a", "c"]);
+const ALLOWED_DATA_KEYS = new Set(["v", "e", "a", "c", "acct"]);
 const FORBIDDEN_SUBSTRINGS = [
   "token", "secret", "password", "cookie", "authorization", "bearer",
   "slug", "username", "email", "@", "http://", "https://",
 ];
 
-const ALLOWED_DATA_KEYS_V2 = new Set(["v", "e", "a", "c", "g", "n", "s", "b"]);
+const ALLOWED_DATA_KEYS_V2 = new Set(["v", "e", "a", "c", "g", "n", "s", "b", "acct"]);
 const ALLOWED_APNS_KEYS = new Set(["badge", "sound", "interruptionLevel", "mutableContent", "priority", "category"]);
 
 function assertProviderOptionsAreSafe(payload, version) {
@@ -431,6 +469,7 @@ function assertConversationPayloadIsSafe(payload) {
   if (!/^[1-9]\d{0,3}$/.test(d.n)) throw new Error("push_payload_bad_count");
   if (!/^[01]$/.test(d.s)) throw new Error("push_payload_bad_alert_flag");
   if (d.b !== undefined && !/^\d{1,5}$/.test(d.b)) throw new Error("push_payload_bad_badge");
+  assertAccountLabel(d);
   if (payload.apns?.badge !== undefined && String(payload.apns.badge) !== d.b) throw new Error("push_payload_badge_mismatch");
   // The category says the same count as `n`, in the bounded vocabulary only.
   if (payload.apns?.category !== undefined && payload.apns.category !== conversationCountCategory(Number(d.n))) {
@@ -467,6 +506,7 @@ export function assertPayloadIsPrivacySafe(payload) {
   if (!/^\d+$/.test(payload.data.e)) throw new Error("push_payload_bad_event_ref");
   if (!/^[a-f0-9]{16,64}$/.test(payload.data.a)) throw new Error("push_payload_bad_tag");
   if (payload.data.c && !/^[A-Za-z]+$/.test(payload.data.c)) throw new Error("push_payload_bad_category");
+  assertAccountLabel(payload.data);
 
   const visible = `${payload.visible?.title || ""} ${payload.visible?.body || ""}`.toLowerCase();
   for (const needle of FORBIDDEN_SUBSTRINGS) {

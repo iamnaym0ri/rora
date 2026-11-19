@@ -95,7 +95,8 @@ jobs:
       # release 2.2.5 migrations 31–37: provider GIF provenance/delivery, current post counts
       # and owner-controlled image-save policy, and (round 2.2.6) migration 43's private PhotoDNA runtime bucket migration 44's per-case automated report state and migration 45's Cloudflare notice withhold, and (round 2.2.7)
       # migration 46's once-only Verse Logs post outcomes, and (release 2.2.15) migration 51's Apple disconnect,
-      # and (release 2.2.19k) migration 63's post publication events outbox.
+      # and (release 2.2.19k) migration 63's post publication events outbox and migration 64's device-linked accounts
+      # (the account switch: the cap of 5 under concurrency, cascades, push secondary bindings).
       # Each includes its runtime and rollback proof.
       - name: Migration and security proofs (disposable PostgreSQL 17)
         working-directory: backend-logic
@@ -141,7 +142,8 @@ jobs:
             tests/release2219eVerseAddress.pgproof.mjs \
             tests/release2219kPostEngagement.pgproof.mjs \
             tests/release2219kProfilePins.pgproof.mjs \
-            tests/release2219kPublicationEvents.pgproof.mjs; do
+            tests/release2219kPublicationEvents.pgproof.mjs \
+            tests/release2219kAccountDevices.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"
