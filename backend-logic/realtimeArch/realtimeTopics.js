@@ -9,8 +9,13 @@
 //   lookinto.thread      → dm_members ∩ the caller's own active subaccounts
 //   verse.chat/presence  → resolveChannelHubChatAuthority (read / presence)
 //   verse.config         → getInvalidationCapability (owner + capability + flag)
+//   verse.feed           → the chat authority's Verse-level membership test:
+//                          an active Verse, and its owner or an active member
+//                          with a canonical role (fetchVerseById,
+//                          fetchActiveMembership, normalizeChannelHubRole)
 //   inbox / unread /
-//   profile.activity     → row ownership: these topics ARE the caller
+//   profile.activity /
+//   posts.publication    → row ownership: these topics ARE the caller
 //
 // Two properties this file exists to guarantee:
 //
@@ -38,6 +43,7 @@ async function messagingModel() { return import("../roraArch/models/messagingMod
 async function verseModel() { return import("../verseArch/verseModel.js"); }
 async function configCore() { return (await import("../verseArch/configCore/configCoreService.js")).configCoreService; }
 async function db() { return (await import("../shared/db.js")).supabase; }
+async function chatAuthorityRules() { return import("../verseArch/services/channelHubChatAuthority.js"); }
 async function chatAuthority() {
   const [{ createChannelHubChatAuthority }, model] = await Promise.all([
     import("../verseArch/services/channelHubChatAuthority.js"),
@@ -74,7 +80,8 @@ export function verseChatScopeKey({ roomId = null, channelId = null } = {}) {
 /**
  * Self-scoped topics.
  *
- * `inbox`, `messages.unread` and `profile.activity` carry no parameter at all,
+ * `inbox`, `messages.unread`, `profile.activity` and (2.2.19k)
+ * `posts.publication` carry no parameter at all,
  * which is the point: the topic IS the caller. There is no id to forge and no
  * cross-user variant to request, so the only check is that somebody is signed
  * in — and the fan-out side keys delivery on the connection's own user id.
@@ -187,6 +194,29 @@ async function authorizeVerseChatScope(userId, [verseId, scopeKey], action) {
   }
 }
 
+/**
+ * A Verse's feed doorbell (2.2.19k, client contract S5).
+ *
+ * The audience is the Verse's members: the same Verse-level test the chat
+ * chokepoint (`resolveChannelHubChatAuthority`) applies before any room or
+ * channel is considered — the Verse is active, and the caller is its owner or
+ * holds an active membership whose role resolves to a canonical one. Nothing
+ * room- or channel-specific applies, because a feed is the Verse's, not a
+ * room's. The doorbell names only a post id; the feed read the client then
+ * makes applies every visibility and moderation filter itself.
+ */
+async function authorizeVerseFeed(userId, [verseId]) {
+  if (!/^[1-9][0-9]{0,17}$/.test(String(verseId))) return deny();
+  const id = Number(verseId);
+  const [model, rules] = await Promise.all([verseModel(), chatAuthorityRules()]);
+  const verse = await model.fetchVerseById(id);
+  if (!verse || !rules.isActiveChannelHubRow(verse) || Number(verse.verse_id) !== id) return deny();
+  if (Number(verse.owner_user_id) === Number(userId)) return allow();
+  const membership = await model.fetchActiveMembership(id, userId);
+  if (!membership || Number(membership.verse_id) !== id || Number(membership.user_id) !== Number(userId)) return deny();
+  return rules.normalizeChannelHubRole({ membershipRole: membership.role, isOwner: false }) ? allow() : deny();
+}
+
 const AUTHORIZERS = Object.freeze({
   [TOPIC.INBOX]: (userId) => authorizeSelf(userId),
   [TOPIC.MESSAGES_UNREAD]: (userId) => authorizeSelf(userId),
@@ -196,6 +226,8 @@ const AUTHORIZERS = Object.freeze({
   [TOPIC.VERSE_CONFIG]: authorizeVerseConfig,
   [TOPIC.VERSE_CHAT]: (userId, params) => authorizeVerseChatScope(userId, params, "read"),
   [TOPIC.VERSE_PRESENCE]: (userId, params) => authorizeVerseChatScope(userId, params, "presence"),
+  [TOPIC.POSTS_PUBLICATION]: (userId) => authorizeSelf(userId),
+  [TOPIC.VERSE_FEED]: authorizeVerseFeed,
 });
 
 /**
@@ -235,7 +267,8 @@ export function isSelfScopedTopic(topic) {
   if (!parsed) return false;
   return parsed.flow === TOPIC.INBOX
     || parsed.flow === TOPIC.MESSAGES_UNREAD
-    || parsed.flow === TOPIC.PROFILE_ACTIVITY;
+    || parsed.flow === TOPIC.PROFILE_ACTIVITY
+    || parsed.flow === TOPIC.POSTS_PUBLICATION;
 }
 
 // Test seam, matching the `__deps` convention used elsewhere in this codebase.

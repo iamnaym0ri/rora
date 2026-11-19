@@ -3,6 +3,7 @@ import { runCallLifecycleMaintenance } from './roraArch/services/callService.js'
 import { assertMobileSchemaReady } from "./pushArch/mobileReleasePrerequisites.js";
 import { startAccountLifecycleScheduler } from "./roraArch/services/accountLifecycleScheduler.js";
 import { startMediaReleaseDrainer } from "./roraArch/services/mediaReleaseDrainer.js";
+import { startPostPublicationEvents } from "./roraArch/services/postPublicationEvents.js";
 import {createMediaRuntimeBoundary,startMediaCleanupScheduler} from './mediaArch/mediaRuntime.js';
 import { legalReleaseBoundary } from "./middlewares/legalReleaseBoundary.js";
 import ownedMediaRouter from "./mediaArch/ownedMedia.js";
@@ -539,6 +540,11 @@ try {
   // Media safety §3.5: delivers released media (doorbell, unread, seats, inbox)
   // from the release outbox. Leased rows, so every instance may run it.
   startMediaReleaseDrainer();
+  // 2.2.19k H2 (contract S5): a post's screening finished → realtime events to
+  // its poster and the Verse's members, from migration 63's outbox. Leased rows
+  // (every instance may run it); it never throws, and backs off when the
+  // outbox is not installed.
+  startPostPublicationEvents();
 } catch (err) {
   logger.fatal({ err }, "Failed to attach routes");
   throw err;
