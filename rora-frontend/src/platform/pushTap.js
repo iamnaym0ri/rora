@@ -1,3 +1,5 @@
+import { readPushAccount } from './accountSwitch.js';
+
 // Replay bookkeeping is NOT a read receipt. Only opaque event/binding/status
 // values cross a restart; every attempt authenticates and resolves again.
 export const PUSH_PAYLOAD_VERSION = '1';
@@ -20,8 +22,13 @@ export function readTapPayload(data) {
   if (!fields) return { ok: false, reason: 'malformed' };
   if (!PUSH_PAYLOAD_VERSIONS.includes(String(fields.v))) return { ok: false, reason: 'unsupported_version' };
   if (!/^\d{1,19}$/.test(String(fields.e || '')) || !/^[a-f0-9]{16,64}$/.test(String(fields.a || ''))) return { ok: false, reason: 'malformed' };
-  return { ok: true, eventRef: String(fields.e), tag: String(fields.a) };
+  // Release 2.2.19k (S3 "Push"): with several accounts on the device, a push names the one it is for.
+  const account = readPushAccount(fields);
+  return { ok: true, eventRef: String(fields.e), tag: String(fields.a), ...(account ? { account } : {}) };
 }
+// A journal row keeps a push's account (k/u) beside its event and binding, so a tap held while the session restores
+// still knows whose it is when it is replayed.
+const rowAccount = row => readPushAccount({ acct_key: row.k, acct_username: row.u });
 export function createTapJournal({ storage = () => globalThis.localStorage, now = Date.now } = {}) {
   let rows = [], writable = true;
   // Persisted recovery is not a new OS tap. Only notifications actually tapped
@@ -38,7 +45,11 @@ export function createTapJournal({ storage = () => globalThis.localStorage, now 
         readTapPayload({ v: 1, e: row.e, a: row.a }).ok && STATES.has(row.s)
         && Number.isFinite(row.until) && row.until > now() && row.until <= now()+PENDING_TTL
         && Number.isFinite(row.at) && row.at <= now() && row.at >= now()-PENDING_TTL)
-        .slice(-50).map(row => ({ e: row.e, a: row.a, s: row.s === 'processing' ? 'retryable' : row.s, at: row.at, until: row.until }));
+        .slice(-50).map(row => {
+          const account = rowAccount(row);
+          return { e: row.e, a: row.a, s: row.s === 'processing' ? 'retryable' : row.s, at: row.at, until: row.until,
+            ...(account ? { k: account.key, u: account.username } : {}) };
+        });
     }
   } catch { rows = []; }
   function prune() { rows = rows.filter(row => row.until > now()).slice(-50); }
@@ -52,13 +63,21 @@ export function createTapJournal({ storage = () => globalThis.localStorage, now 
       requestedHere.add(`${parsed.tag}:${parsed.eventRef}`);
       const old = this.get(parsed);
       rows = rows.filter(row => row !== old);
+      const account = parsed.account || (old ? rowAccount(old) : null);
       rows.push({ e: parsed.eventRef, a: parsed.tag, s: state, at: old?.at ?? now(),
-        until: ['handled','terminal'].includes(state) ? now()+COMPLETED_TTL : old?.until ?? now()+PENDING_TTL });
+        until: ['handled','terminal'].includes(state) ? now()+COMPLETED_TTL : old?.until ?? now()+PENDING_TTL,
+        ...(account ? { k: account.key, u: account.username } : {}) });
       persist();
     },
-    pending(tag) { prune(); return rows.filter(row => requestedHere.has(`${row.a}:${row.e}`) && (!tag || row.a === tag) && !['handled','terminal'].includes(row.s))
-      .map(row => ({ data: { v: '1', e: row.e, a: row.a } })); },
-    retainTag(tag) { rows = rows.filter(row => row.a === tag); persist(); },
+    // A held tap for another account on the device is replayed with that account (2.2.19k), so it can switch.
+    pending(tag) { prune(); return rows.filter(row => requestedHere.has(`${row.a}:${row.e}`) && (!tag || row.a === tag || rowAccount(row)) && !['handled','terminal'].includes(row.s))
+      .map(row => {
+        const account = rowAccount(row);
+        return { data: { v: '1', e: row.e, a: row.a, ...(account ? { acct: { key: account.key, username: account.username } } : {}) } };
+      }); },
+    // A binding change drops the old binding's taps; a tap that names its account (2.2.19k) stays, because replaying
+    // it switches to that account rather than opening anything for this one.
+    retainTag(tag) { rows = rows.filter(row => row.a === tag || rowAccount(row)); persist(); },
     clear() { rows = []; requestedHere.clear(); writable = true; try { storage()?.removeItem(TAP_STORAGE_KEY); } catch { /* unavailable */ } },
   };
 }
@@ -90,6 +109,20 @@ export async function handlePushTap(notification, deps) {
   try {
     const tag = deps.attachmentTag();
     if (!tag) { hold('pending'); return 'pending'; }
+    // Release 2.2.19k (S3 "Push"): a push for another account on this device switches to that account first
+    // (NativePlatformBridge confirms a call, switches, and opens the item once that account is signed in). Without a
+    // switch to run, or for this same account, the rules below are unchanged.
+    if (parsed.account && deps.switchAccount && deps.isOtherAccount?.(parsed.account)) {
+      const outcome = await deps.switchAccount(parsed.account, parsed);
+      // 'same_account': the server says the push's account is the one signed in; open it as an ordinary tap.
+      if (outcome !== 'same_account') {
+        // A held tap that could not switch (cancelled, refused) is not replayed on every resume. A switch that went
+        // ahead clears the journal with the account change.
+        if (outcome !== 'switching' && store.get(parsed)) store.set(parsed, 'terminal');
+        return outcome;
+      }
+      if (!current()) return 'ignored_other_account';
+    }
     if (tag !== parsed.tag) return 'ignored_other_account';
     store.set(parsed, 'processing');
     const user = await deps.refreshUser();

@@ -59,7 +59,7 @@ export function AccountSwitchTitle({ text, expanded = false, onOpen }) {
 
 export default function AccountSwitchSheet({ open = false, onClose }) {
   const navigate = useNavigate();
-  const { user, setAuthedUser } = useAuth();
+  const { user } = useAuth();
   const [step, setStep] = useState("accounts");
   const [listing, setListing] = useState(() => singleAccountListing(user));
   const [switchingId, setSwitchingId] = useState("");
@@ -78,23 +78,33 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
   const current = listing.accounts.find((account) => account.current) || null;
   const atLimit = listing.accounts.length >= listing.limit;
 
+  const signInAgain = (account) => {
+    onClose?.();
+    startAddAccount("login", { navigate, identifier: account.username });
+  };
+
+  // The switch itself runs in AccountSwitchHost (platform/accountSwitch.js): a call in progress is confirmed and left
+  // first, and the switched-to account is adopted, which reloads the account's scope.
   const choose = async (account) => {
     if (switchingId) return;
     if (account.current) {
       onClose?.();
       return;
     }
+    if (account.signInRequired) {
+      signInAgain(account);
+      return;
+    }
     setSwitchingId(account.id);
     try {
-      const result = await switchAccount(account.id, {
-        currentUser: user,
-        adopt: (next) => setAuthedUser(next, "account-switch"),
-      });
-      if (!result?.ok) throw new Error(result?.reason || "unavailable");
-      onClose?.();
-      if (result.switched) navigate("/app", { replace: true });
-    } catch {
-      showErrorToast(`Couldn't switch to @${account.username}. Try again.`, TOAST_ID);
+      const result = await switchAccount(account.accountKey, { username: account.username, currentUser: user });
+      if (result.ok) {
+        onClose?.();
+        return;
+      }
+      if (result.reason === "cancelled") return;
+      showErrorToast(result.userMessage || `Couldn't switch to @${account.username}. Try again.`, TOAST_ID);
+      if (result.signInRequired) signInAgain(account);
     } finally {
       setSwitchingId("");
     }
@@ -126,7 +136,10 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
                 onClick={() => { void choose(account); }}
               >
                 <ProtectedImage className="main-account-switch-avatar" src={normalizeAvatarSource(account.pfp)} alt="" />
-                <strong className="main-account-switch-handle">@{account.username}</strong>
+                <span className="main-account-switch-copy">
+                  <strong className="main-account-switch-handle">@{account.username}</strong>
+                  {account.signInRequired ? <small className="main-account-switch-hint">Sign in again</small> : null}
+                </span>
                 <span className="main-account-switch-mark" aria-hidden="true">
                   {account.current ? <Check size={13} strokeWidth={3} /> : null}
                 </span>
@@ -161,7 +174,8 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
               <span>Create a new account</span>
             </button>
           </div>
-          {/* Said plainly while one account is signed in per device: finishing either signs this one out. */}
+          {/* Said plainly only while the API keeps one account per device (no accounts route yet): finishing either
+              signs this one out. With the route, the current account stays on the device, listed. */}
           {!listing.multiAccount && current ? (
             <p className="main-account-switch-note">
               Signing in or creating an account here signs @{current.username} out on this device.

@@ -5947,6 +5947,7 @@ export default function ProfileSection() {
                   <ProfileVerseLibrary
                     mode={mode}
                     verses={profile.content?.items || []}
+                    pinLimit={profile.content?.pinLimit}
                     savedItems={profile.savedContent?.items || []}
                     savedVisible={!!profile.savedContent}
                     owner={profile.core || {}}
