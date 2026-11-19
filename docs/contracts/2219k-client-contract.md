@@ -415,3 +415,65 @@ The share **actions** are refused with the S1.4 code:
 - **The black image:** pure black with the Rora star centred, no logo, at `/api/share/preview-error/<square|wide>.jpg`.
 - **Caching:** in memory only, keyed by the model's version, for 15 minutes. Every image request re-proves the model first, so a refused or changed item never serves an old image. **No rendered image is stored anywhere.**
 - **Fallback:** if a capture fails (timeout, or no browser), the image is the generated card of MAIN-B5 (the black image for invites) and nothing is cached.
+
+---
+
+## Section 5 (19 Nov, server: S3 built, shipped OFF)
+
+### S3: account switch, as built
+- **Why it ships off.** Rora's privacy notice (r15) describes session cookies and a per-session device label. When on, the switch adds three things the notice doesn't describe:
+  - a 400-day device cookie;
+  - a server record that one device holds several accounts;
+  - pushes delivered for accounts that are not the active one.
+
+  The brief forbids policy text changes without the owner, so the owner decides the wording and then sets the switch. Until then the app behaves exactly as today: one account per device. Your client already treats the routes' 404 that way.
+- **Server switch.**
+  - `RORA_ACCOUNT_SWITCH=on` (exactly) turns it on. It must be set on **both** the API and the push dispatcher.
+  - **Off (the default):**
+    - the three routes answer 404 `{ ok:false, code:"ACCOUNT_SWITCH_UNAVAILABLE", userMessage }`;
+    - no `rora_device` cookie is read or set, and no account is linked;
+    - a signed-in app or browser cannot add an account: 409 `mobile_logout_required` or `oauth_already_signed_in`, as before;
+    - push payloads are byte-identical to before.
+- **Routes:**
+  - **Where:** under `/rora/main`, behind the session and CSRF.
+  - **Auth:** they need a signed-in session but not `requireAuth`, so an account held at a gate can switch away.
+  - **Errors:**
+    - every error is `{ ok:false, error, code, userMessage }`;
+    - 401 `UNAUTHORIZED` when signed out;
+    - 501 `ACCOUNTS_UNAVAILABLE` when the database part is missing;
+    - 503 on a transient failure.
+  - **`GET /auth/accounts`** → `{ ok, cap:5, accounts:[{ accountKey, username, displayName, pfp, active, signInRequired }], full? }`.
+    - Order: the active account first, then the oldest link first.
+    - `full:true` at 5 live links.
+    - A session with no device credential gets one, and its account is linked from the session.
+    - A live link whose account's password or 2FA changed is revoked when listed.
+  - **`POST /auth/accounts/switch { accountKey }`** → 200 `{ ok, user }`:
+    - `user` is the `/me` user;
+    - the session rotates and the old session's streams end;
+    - the active account's own key answers 200 and nothing rotates.
+
+    Refusals:
+    - 404 `ACCOUNT_NOT_ON_DEVICE`: an unknown, malformed or other device's key, or an account logged out or removed;
+    - 409 `SIGN_IN_REQUIRED`, with `reason`: the revocation reason, `security_changed`, or `region_required` (the switch can't declare a US state; that link is not revoked);
+    - 403 with the gate's own code: `account_banned`, `account_suspended`, `account_deactivated`, `account_pending_deletion`, or the region refusal;
+    - 503: `age_status_unavailable`, `account_status_unavailable` or `SWITCH_FAILED`;
+    - 429 `RATE_LIMITED`: 10 per minute and 60 per hour per device, 30 per hour per account switched to.
+
+    Request-time gates (legal acceptance, age, review) apply to the switched-to account on its next request, as after any sign-in.
+  - **`DELETE /auth/accounts/:accountKey`** → `{ ok, removed:true, signedOut }`. Removing the active account runs the `POST /logout` path.
+- **Linking:**
+  - Every full sign-in links the account after its gates: password, 2FA, region confirmation, web OAuth, sign-up, and the mobile handoff redemption. The handoff's system browser never links.
+  - A banned or suspended account is never linked.
+  - A 6th live account signs in but is not linked.
+- **Listed with `signInRequired`** until removed: links revoked for `security_changed`, `password_changed`, `password_reset`, `two_factor_changed`, `sessions_revoked`, `session_revoked`, `account_restricted`, `deletion_requested` or `deactivated`.
+  - Links ended by `logout` or `removed` are not listed.
+  - A device with nothing left to list is retired and its cookie cleared.
+- **Revocation** (beyond §S3):
+  - Ending **one** session in account security ends that session's device link.
+  - Log out of all, a password change, and turning 2FA on **or off** end the account's links on every **other** device. This device's link keeps working with the new stamp.
+  - A password reset, deletion request, deactivation, ban, suspension or restriction ends them on every device.
+- **Push:**
+  - On a device holding more than one account, every push's `data` carries `acct: '{"key":"<accountKey>","username":"<username>"}'`: one JSON string, because FCM data must be strings.
+  - A one-account device gets no `acct`.
+  - A push for a non-active account is protocol 1: generic copy, no badge, no per-conversation grouping. Its tag `a` is the tag the installation will carry once that account is active, so a tap replayed after the switch and re-registration matches.
+  - The lock-screen text never names the account.
