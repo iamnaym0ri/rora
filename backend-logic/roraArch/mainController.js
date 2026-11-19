@@ -1,5 +1,6 @@
 import { callHistoryQuery, callStateQuery, validateCallQuery } from './schemas/callReadSchema.js';
 import { orderVerseCollection } from "./contracts/verseCollectionOrder.js";
+import { PROFILE_VERSE_PIN_LIMIT } from "./contracts/profileVerseLibrary.js";
 import { screenTextBeforeWrite, clientOperationReceipt, lookIntoOperationReceipt } from "../middlewares/textScreeningGate.js";
 import { takedownRequestSchema, takedownLookupSchema } from "./schemas/takedownRequestSchema.js";
 import * as takedownRequests from "./services/takedownRequestService.js";
@@ -741,6 +742,8 @@ async function buildPublicProfilePayload(profileUserId, {
     items: verseLibrary.items,
     hasMore: verseLibrary.hasMore,
     nextCursor: verseLibrary.nextCursor,
+    // 2.2.19k S2: how many Verse posts the owner may pin.
+    pinLimit: PROFILE_VERSE_PIN_LIMIT,
   };
 
   return {
@@ -1443,6 +1446,11 @@ router.patch("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLi
 router.delete("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), profileVerseLibrary.deleteComment);
 router.post("/profile/verses/:verseId/like", requireAuth, rateLimit("profile-verse-like", 60, 60), profileVerseLibrary.toggleLike);
 router.patch("/profile/verses/:verseId/publication", requireAuth, rateLimit("profile-verse-publication", 60, 20), validate(profileVersePublicationSchema), profileVerseLibrary.updatePublication);
+// 2.2.19k S2: pin or unpin one of the owner's Verse posts (at most three pins).
+// Owner-only and published-only in the database (migration 61); CSRF is the
+// global double-submit; containment is the router gate above (profile/verses).
+router.put("/profile/verses/:verseId/pin", requireAuth, rateLimit("profile-verse-pin", 60, 30), profileVerseLibrary.pinProfileVerse);
+router.delete("/profile/verses/:verseId/pin", requireAuth, rateLimit("profile-verse-pin", 60, 30), profileVerseLibrary.unpinProfileVerse);
 
 // MAIN-B5 C5-2.08/2.09: a Verse's card. The same likes, comments and shares as
 // its profile post (one store), open to anyone who can see the card; comment
@@ -2544,6 +2552,8 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
       items: verseLibrary.items,
       hasMore: verseLibrary.hasMore,
       nextCursor: verseLibrary.nextCursor,
+      // 2.2.19k S2: how many Verse posts the owner may pin.
+      pinLimit: PROFILE_VERSE_PIN_LIMIT,
     };
 
     if (aggregated.savedContent) {

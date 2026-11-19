@@ -137,7 +137,8 @@ jobs:
             tests/pexelsAsPosts.pgproof.mjs \
             tests/disconnectAppleIdentity.pgproof.mjs \
             tests/providerSignupOwner.pgproof.mjs \
-            tests/release2219eVerseAddress.pgproof.mjs; do
+            tests/release2219eVerseAddress.pgproof.mjs \
+            tests/release2219kProfilePins.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

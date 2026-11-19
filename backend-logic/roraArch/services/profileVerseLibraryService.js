@@ -27,6 +27,7 @@ import { outreachDraftGuard, verseIdInList } from "../../verseArch/outreach/outr
 import { COMMENT_ACCESS, loadVerseCard, loadVerseCards } from "./verseEngagementService.js";
 import { togglePredefinedVerseLike } from "./verseLikeService.js";
 import { readVerseLikeCount } from "./verseLikeCount.js";
+import { makeProfileVersePins } from "./profileVersePins.js";
 
 const PROFILE_VERSE_SELECT = `
   verse_id, slug, template_key, visibility, status, builder_config, is_predefined, created_at, founding_at,
@@ -204,9 +205,28 @@ export async function designReadableVerseIds(page, viewerUserId, ownerId) {
   return new Set((data || []).map((row) => Number(row.verse_id)));
 }
 
+// 2.2.19k S2: pinned profile Verse posts (roraArch/services/profileVersePins.js;
+// the database authority is migration 61).
+const profileVersePins = makeProfileVersePins({
+  client: supabase,
+  hidesDraft: (input) => outreachDraftGuard.hidesVerse(input),
+  logger,
+});
+
+/** The owner's pins, newest Verse first; fails soft to none. */
+export function readProfileVersePins(ownerUserId) {
+  return profileVersePins.readPins(ownerUserId);
+}
+
 /**
  * Profile publication is independently controllable, while the database guard
  * guarantees it can only narrow the Verse's canonical visibility.
+ *
+ * 2.2.19k S2 (pins): the first page (no `before`) leads with the pinned items
+ * this viewer may see, newest Verse first, then the page as before. Pinned
+ * items are excluded from every page's own query, so they never appear twice
+ * and the cursor (the last unpinned item) is unchanged. The first page may
+ * therefore carry up to `limit + PROFILE_VERSE_PIN_LIMIT` items.
  */
 export async function fetchProfileVerseLibrary({
   ownerUserId,
@@ -230,49 +250,70 @@ export async function fetchProfileVerseLibrary({
 
   const cap = Math.max(1, Math.min(Number(limit) || 24, 80));
   const allowedAudiences = profileVerseAudiencesForRelation(viewerRelation);
-  let query = supabase
-    .from("verses")
-    .select(PROFILE_VERSE_SELECT)
-    .eq("owner_user_id", ownerId)
-    .eq("status", "active")
-    .eq("is_predefined", false)
-    .eq("publication.status", "published")
+  const beforeId = positiveInt(before);
+  // One set of filters for the page, its count and (first page) the pinned
+  // rows, so a pin is shown exactly to the viewers who may see that item.
+  const visibleTo = (builder) => {
+    let scoped = builder
+      .eq("owner_user_id", ownerId)
+      .eq("status", "active")
+      .eq("is_predefined", false)
+      .eq("publication.status", "published");
+    if (allowedAudiences) scoped = scoped.in("publication.audience", allowedAudiences);
+    return scoped;
+  };
+  let query = visibleTo(supabase.from("verses").select(PROFILE_VERSE_SELECT))
     .order("verse_id", { ascending: false })
     .limit(cap + 1);
-  let countQuery = supabase
+  let countQuery = visibleTo(supabase
     .from("verses")
-    .select("verse_id, publication:profile_verse_publications!inner(audience,status)", { count: "exact", head: true })
-    .eq("owner_user_id", ownerId)
-    .eq("status", "active")
-    .eq("is_predefined", false)
-    .eq("publication.status", "published");
+    .select("verse_id, publication:profile_verse_publications!inner(audience,status)", { count: "exact", head: true }));
 
-  if (allowedAudiences) {
-    query = query.in("publication.audience", allowedAudiences);
-    countQuery = countQuery.in("publication.audience", allowedAudiences);
-  }
   // Track A / A2a (R3) — outreach drafts never appear in a profile library,
   // not even the operator's own. LOAD-BEARING: an invite_only Verse publishes
   // to the owner's friends by default, so privacy alone does not keep a draft
   // off this list. Applied to the count too, so the public total stays true.
-  const draftExclusion = await outreachDraftGuard.exclusionForOwner(ownerId);
+  const [draftExclusion, pins] = await Promise.all([
+    outreachDraftGuard.exclusionForOwner(ownerId),
+    readProfileVersePins(ownerId),
+  ]);
   if (draftExclusion.all && Number(viewerUserId) !== ownerId) {
     return { items: [], hasMore: false, nextCursor: null, totalCount: 0 };
   }
+  const pinnedAtById = new Map(pins.map((pin) => [pin.verseId, pin.pinnedAt]));
+  // Pinned items never come from the page query, on any page: the first page
+  // leads with them, and later pages must not repeat them.
+  const pageExclusion = [...draftExclusion.ids, ...pinnedAtById.keys()];
+  if (pageExclusion.length) query = query.not("verse_id", "in", verseIdInList(pageExclusion));
   if (draftExclusion.ids.length) {
-    query = query.not("verse_id", "in", verseIdInList(draftExclusion.ids));
     countQuery = countQuery.not("verse_id", "in", verseIdInList(draftExclusion.ids));
   }
-  const beforeId = positiveInt(before);
   if (beforeId) query = query.lt("verse_id", beforeId);
 
-  const [{ data, error }, { count, error: countError }] = await Promise.all([query, countQuery]);
+  let pinnedQuery = null;
+  if (!beforeId && pinnedAtById.size > 0) {
+    pinnedQuery = visibleTo(supabase.from("verses").select(PROFILE_VERSE_SELECT))
+      .in("verse_id", [...pinnedAtById.keys()])
+      .order("verse_id", { ascending: false });
+    if (draftExclusion.ids.length) pinnedQuery = pinnedQuery.not("verse_id", "in", verseIdInList(draftExclusion.ids));
+  }
+
+  const [{ data, error }, { count, error: countError }, pinned] = await Promise.all([
+    query,
+    countQuery,
+    pinnedQuery || Promise.resolve({ data: [], error: null }),
+  ]);
   if (error) throw error;
   if (countError) throw countError;
+  if (pinned.error) throw pinned.error;
 
   const rows = data || [];
   const hasMore = rows.length > cap;
-  const page = rows.slice(0, cap);
+  const pageRows = rows.slice(0, cap);
+  const pinnedRows = (pinned.data || [])
+    .filter((row) => pinnedAtById.has(Number(row.verse_id)))
+    .sort((a, b) => Number(b.verse_id) - Number(a.verse_id));
+  const page = [...pinnedRows, ...pageRows.filter((row) => !pinnedAtById.has(Number(row.verse_id)))];
   if (page.length === 0) {
     return { items: [], hasMore: false, nextCursor: null, totalCount: Number(count || 0) };
   }
@@ -341,13 +382,17 @@ export async function fetchProfileVerseLibrary({
         canWriteComments: commentAccessOf(verseId) === COMMENT_ACCESS.READ_WRITE,
       },
       commentsMembersOnly: cards.get(verseId)?.membersOnly === true,
+      // 2.2.19k S2: pinned items lead the first page and appear nowhere else.
+      pinned: pinnedAtById.has(verseId),
+      pinnedAt: pinnedAtById.get(verseId) || null,
     };
   });
 
   return {
     items,
     hasMore,
-    nextCursor: hasMore ? items[items.length - 1]?.verseId || null : null,
+    // The last item of the page query, never a pin: pins are outside the cursor's order.
+    nextCursor: hasMore ? positiveInt(pageRows[pageRows.length - 1]?.verse_id) : null,
     totalCount: Number(count || 0),
   };
 }
@@ -992,6 +1037,12 @@ export async function updatePublication(req, res) {
     return res.status(500).json({ error: "Failed to update this Profile Verse post" });
   }
 }
+
+// ─── 2.2.19k S2: pin and unpin (owner only; at most three) ──────────────────
+/** PUT /rora/main/profile/verses/:verseId/pin */
+export const pinProfileVerse = profileVersePins.routeHandler(true);
+/** DELETE /rora/main/profile/verses/:verseId/pin */
+export const unpinProfileVerse = profileVersePins.routeHandler(false);
 
 export async function recordShare({ verseId, userId, channel = "internal", recipientUserId = null } = {}) {
   const numericVerseId = positiveInt(verseId);

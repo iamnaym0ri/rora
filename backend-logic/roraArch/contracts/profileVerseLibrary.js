@@ -1,5 +1,10 @@
 export const PROFILE_VERSE_CONTENT_MODEL = "profile_verse_library_v1";
 
+// 2.2.19k S2: an owner may pin at most this many Verse posts. The database holds
+// the same number (migration 61, profile_verse_pin_guard); the payload sends it
+// as `content.pinLimit`.
+export const PROFILE_VERSE_PIN_LIMIT = 3;
+
 const FRIEND_VISIBLE = Object.freeze(["public", "friends"]);
 
 /**
