@@ -22,7 +22,16 @@ export function validatedPostCounts(counts, expectedId) {
   return counts;
 }
 
+// Release 2.2.19k (contract S1.1): the like route's answer carries the post's fresh engagement; its star (Showcase) or
+// like count is the newest number there is. Older servers answer with counts or likeCount, as before.
+function engagementLikeCount(engagement) {
+  const reaction = engagement && typeof engagement === 'object' ? engagement.stars || engagement.likes : null;
+  return validPostCount(reaction?.count) ? reaction.count : null;
+}
+
 export function acknowledgedLikeCount(data, packet, previous) {
+  const fromEngagement = engagementLikeCount(data?.engagement);
+  if (fromEngagement !== null) return fromEngagement;
   if (hasPostCounts(data)) return validatedPostCounts(data.counts, packetCountPostId(packet))?.likeCount ?? previous;
   return validPostCount(data?.likeCount) ? data.likeCount : previous;
 }

@@ -107,3 +107,94 @@ Every stat row reads through it, so the server contract maps in one place. These
 - Full view sits at the far right of the Showcase stats row.
 - The views overlay also shows at 0.
 - Exact optical centring of numbers on icons needs a device look (no Playwright or phone in this run).
+
+---
+
+# Follow-up 1: Verse reload (H1–H3), Playwright selectors, FeedSection wording
+
+Branch fast-forwarded to `laptop/2219k-client` `92cb0305` first. Commit `46229965b`.
+
+| ID | Status | What changed |
+|---|---|---|
+| H1 | Fixed on phones | **Pull down to refresh** in the Showcase wall and the Reader archive (Reading Room, Broadsheet and Ink Archive phone layouts). |
+| H2 | Fixed (client); the server event is mapped in follow-up 2 | **The Verse refreshes itself** after a post finishes posting, and re-reads works that are still being checked. |
+| H3 | Fixed | **A work still being checked shows "Processing"**, never a blank tile, and swaps itself in when the check finishes. |
+
+**H1, pull down to refresh:**
+- Uses Main's own glass spinner (`.main-profile-pull-indicator`) in a zero-height anchor, drawn in the Verse's ink.
+- `useProfilePullRefresh` gains two opt-in options. Main, the profile and Aesthetic are unchanged: `tests/pull-refresh` passes 7/7.
+  - `controls`: a Showcase wall and a Reader shelf are mostly buttons, so the pull may start on one. It still never starts in a field or a dialog.
+  - `scroller`: the Showcase section is the stable pull root, while each layout has its own scroll owner.
+- The reloads are quiet: `useShowcaseRuntime.load({ quiet })`, `quietRefresh`, and `useReaderRuntime.load({ quiet })`. Content stays on screen, and a failure is the 5-second Rora toast (`VersePullIndicator` → `ErrorToast`).
+- There is no pull while a work, the editor, the delete dialog, a note or the image viewer is open.
+
+**H2, the Verse refreshes itself:**
+- `platform/verseRefresh.js` holds the shared pieces:
+  - `notifyVerseWorkScreened(verseId, postId)`, the hook for the server's event;
+  - `notifyVerseWorkPosted`;
+  - `subscribeVerseWorks`;
+  - the backoff;
+  - `isWorkProcessing`: the screening state is `checking` or `awaiting_review`, read from Showcase `image._moderation` or the post's `_moderation`.
+- `platform/useVerseWorkWatch.js` is mounted by `ShowcaseHost` and `readerArchiveBlock`.
+- **A posted or screened event** runs a quiet reload of that Verse's list.
+  - Showcase: the event is sent from the posting job's submit, so a "Try again" from the posting island also counts.
+  - Reader: the event is sent when the editor closes onto a newly published work.
+- **Works still being checked are re-read in place** (`recheckWorks`):
+  - on a 3, 5, 8, 13, 21, 34, then 55 s backoff, for about 3 minutes;
+  - an older read never replaces a newer copy;
+  - the watch pauses in the background and restarts when the app returns to the front.
+
+**H3, the "Processing" state:**
+- `components/ProcessingState.jsx` uses Rora's `LoadingState` ring and label, built from spans so it can sit inside a button.
+- Showcase: plates, artwork, featured hero and work view.
+- Reader: rows and the work view, with the Reader's own spinner.
+
+**Playwright** (not run here). Updated for the selectors my first commit changed:
+- `reader-work-header.spec.ts`: Focus is opened by its name.
+- `verse-b6-reader-operations.spec.ts` and `verse-b6-showcase-operations.spec.ts`: the names now carry a count.
+- The other specs listed earlier target desktop frames, or selectors that still exist.
+
+**FeedSection (bound, display text only):** a failed Showcase star now says "star", not "like". The recipe check is written inline, so the test harness that extracts `togglePacketLike` keeps working.
+
+# Follow-up 2: the server contract (2219k-client-contract.md S1, S1.5, S5)
+
+**S1.1 engagement** is mapped in `recipeStats.js`.
+- Read first, from:
+  - `packet.payload.engagement`;
+  - `card.engagement` (DM fallback card in `SharedPostCard`);
+  - `work.engagement`, kept in Showcase `work.raw` and Reader `work.rawPost`.
+- **Absent means not offered:** no star, comment, share or save button for a missing key. `shareable:false` or `shares:null` means no share button and no share count, in every recipe (Aesthetic tile and generic cards use `packetShareAvailable`).
+- **Numbers and "by me" flags:** this device still writes them into the older fields, and those win where present.
+  - The Joined feed's star and save toggles write `actions[like].active`, `stats.likeCount` and `meta.isSaved`.
+  - The 30-second count read writes `stats`.
+  - The server fills both from one function, so they agree on arrival and differ only after a local update.
+  - Once FeedSection and `postCounts` patch `engagement` directly, the older fields can go.
+- **The like answer's `engagement`:**
+  - updates the Verse star (`useWorkStats`, through `engagementStar`);
+  - updates the feed count (`acknowledgedLikeCount` reads it first).
+- **`work.engagement` present:** `useWorkStats` skips the one-off packet read.
+
+**S1.5 colour:** `verse.colour = { scheme, value, source }`.
+- `value` is the shell background; `scheme` picks the ink.
+- `null` keeps the current look.
+- **Live:** the Joined feed has no realtime listener, and `verse.config:<id>` is owner-authorized, so members' feeds cannot hear `verse.config.invalidated`.
+  - The hook belongs in `FeedSection` (coordinator's file), next to `useVisiblePostCounts`, with a topic members are allowed to subscribe to.
+  - Until then the colour updates on the next feed read: pull to refresh, or reopening the feed.
+
+**S5 realtime:**
+- `roraRealtimeAdapter.js` gains:
+  - the topics `posts.publication` and `verse.feed:<verseId>`;
+  - `subscribeToPostPublication` and `subscribeToVerseFeed`.
+- The contract names the events but not their topics. These names follow the stream's flow + event convention (`verse.config:<id>` rings "verse.config.invalidated"). The server must confirm them; an unknown topic is refused alone, without harm.
+- In `useVerseWorkWatch` both rings become `notifyVerseWorkScreened(verseId, postId)`, so the open runtime refreshes. A work whose ring arrived is no longer polled; polling stays the fallback.
+
+**Tests:**
+- `recipeStats` 16/16, `postCounts` 23/23, `verseRefresh` 5/5, `compactCount` 6/6.
+- All related tests: only the known pre-existing failures.
+- Broad run (`src/main/feed`, `contracts`, `profileLibrary`, `utils`, `src/platform`): 1354/1355; the one failure, `savedPostEnter`, is pre-existing.
+- ESLint: 0 errors.
+- `npx vite build`: exit 0, with the bound files at their recorded content in this worktree.
+
+**Bound files changed in the follow-ups:**
+- `rora-frontend/src/main/sections/FeedSection.jsx` needs a re-record (sha256 `ef301d3f121aeb32a9f179554d2ea322134f7f064e5b963b3b100ecc8eb67c35`).
+- `AestheticPhonePostFocus.jsx` is unchanged since commit 1. It matches the hash the client branch already re-recorded (`f468e5f2…`).

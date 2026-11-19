@@ -7,7 +7,7 @@ import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Eye, GalleryHorizontal, Heart, MessageCircle, Star } from "lucide-react";
-import { RECIPE_READER, RECIPE_SHOWCASE, RECIPE_STANDARD, recipeOf } from "../../feed/recipeStats.js";
+import { RECIPE_READER, RECIPE_SHOWCASE, RECIPE_STANDARD, engagementOf, recipeOf } from "../../feed/recipeStats.js";
 import { compactCount } from "../../utils/compactCount.js";
 import { normalizeMedia } from "../lib/messageNormalize.js";
 import { formatShortDate, getVerseMeta } from "../../utils/verseVisuals.js";
@@ -175,11 +175,17 @@ function PostCardContent({ sharedContent, messageBody, createdAt, pending, onOpe
     ""
   ).trim();
   // Release 2.2.19k (owner, D1): an older shared post keeps its recipe's stats here too. A Showcase work counts stars
-  // (its likes, kept), a Reader work its views (Reader has no like), anything else hearts.
-  const recipe = recipeOf(recipeKey);
+  // (its likes, kept), a Reader work its views (Reader has no like), anything else hearts. The card's engagement
+  // (contract S1.1) decides first; a key it leaves out is not offered.
+  const engagement = engagementOf(sharedContent?.card?.engagement ?? sharedContent?.engagement);
+  const recipe = engagement ? recipeOf(engagement.kind) : recipeOf(recipeKey);
   const ReactionIcon = recipe === RECIPE_SHOWCASE ? Star : recipe === RECIPE_READER ? Eye : Heart;
-  const likeCount = recipe === RECIPE_READER ? sharedContent?.viewCount : sharedContent?.likeCount;
-  const commentCount = sharedContent?.commentCount;
+  const likeCount = engagement
+    ? (recipe === RECIPE_READER ? engagement.views : engagement.stars || engagement.likes)?.count
+    : recipe === RECIPE_READER ? sharedContent?.viewCount : sharedContent?.likeCount;
+  const commentCount = engagement
+    ? (engagement.comments?.enabled === false ? null : engagement.comments?.count)
+    : sharedContent?.commentCount;
   const hasCount = count => count != null && Number.isFinite(Number(count));
   const shownCount = count => (recipe === RECIPE_STANDARD ? formatCount(count) : compactCount(count));
 

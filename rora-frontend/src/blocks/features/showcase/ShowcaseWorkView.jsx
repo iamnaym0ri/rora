@@ -11,7 +11,7 @@ import StarBurst from "../../../components/engagement/StarBurst.jsx";
 import ProcessingState from "../../../components/ProcessingState.jsx";
 import { isWorkProcessing } from "../../../platform/verseRefresh.js";
 import useWorkStats from "../../../main/feed/useWorkStats.js";
-import { workRecipeStats } from "../../../main/feed/recipeStats.js";
+import { workEngagement, workRecipeStats } from "../../../main/feed/recipeStats.js";
 import { compactCount, countPhrase } from "../../../main/utils/compactCount.js";
 // SHOWCASE — Work detail: a gallery INSPECTION surface.
 //
@@ -132,7 +132,7 @@ export default function ShowcaseWorkView({
   const discussTriggerRef = useRef(null);
   const fullTriggerRef = useRef(null);
   // Release 2.2.19k (owner, B1/B6): the work's star and counts. A public wall has nobody signed in to star with.
-  const counts = useWorkStats({ workId: work?.id, enabled: Boolean(work?.id) && !publicShowcaseSlug });
+  const counts = useWorkStats({ workId: work?.id, enabled: Boolean(work?.id) && !publicShowcaseSlug, read: !workEngagement(work) });
   // A changed/withdrawn work must not resurrect an earlier Full selection.
   useEffect(() => { setFullOpen(false); }, [work?.id, work?.image?.src, work?.image?.kind, verseId, publicShowcaseSlug]);
   useEffect(() => { setStarBurst(0); }, [work?.id]);
