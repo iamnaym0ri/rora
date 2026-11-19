@@ -19,6 +19,7 @@ import PostOpenView, { postOpenState } from '../feed/PostOpenView.jsx';
 import { getPacketFeedPresentation, getPacketVerseIdentity } from '../feed/joinedVerseBundles.js';
 import MainCommentsSheet from '../feed/MainCommentsSheet.jsx';
 import ShareSheetModal from './ShareSheetModal.jsx';
+import { postShareUrl } from '../../platform/shareLinks.js';
 
 export const openSharedVersePost = shared => window.dispatchEvent(new CustomEvent('rora:shared-verse-post', { detail: shared }));
 const uncertain = new Set(), flights = new Set();
@@ -144,7 +145,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
     } catch { if (owns() && alive.current) failRora('Could not join this Verse. Try again.'); }
     finally { joining.current = false; if (owns() && alive.current) setBusy(false); }
   };
-  const shareTarget = packet ? { type: 'verse-post', id, packet, canonicalUrl: `https://rorasocial.com/s/verse-post/${id}`,
+  const shareTarget = packet ? { type: 'verse-post', id, packet, canonicalUrl: postShareUrl(id),
     title: packet.verse?.verseName || 'Share this post', internalShare: { contentId: id, contentType: 'verse_post' } } : null;
   if (packet) return <>
     <PostOpenView state={postOpenState(packet)} packet={packet} onClose={onClose} savedLayout={shared.savedLayout === true}

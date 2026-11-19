@@ -52,6 +52,7 @@ import {
   buildJoinedVerseBundles,
   getPacketFeedPresentation,
   getPacketVerseIdentity,
+  keptJoinedVerseBundles,
 } from "../feed/joinedVerseBundles.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import useProfilePullRefresh from "../mobile/useProfilePullRefresh.js";
@@ -69,6 +70,7 @@ import {
   DEEP_LINK_RESTORE_STATE_KEY,
   rememberDeepLinkOrigin,
 } from "../utils/deepLinkReturn.js";
+import { postShareUrl } from "../../platform/shareLinks.js";
 
 const FEED_LIMIT = 30;
 const packetActionFlights = new Set();
@@ -375,6 +377,7 @@ export default function FeedSection({ versePriorityContext = null }) {
   const packetVersions = useRef(createPacketActionVersions());
   // Release 2.2.18 (owner item 22): the mix this list was read with (feed/feedShuffleSeed.js). None on a cold open.
   const feedSeedRef = useRef(null);
+  const bundleKeepRef = useRef({ generation: 0, bundles: [], builtFor: -1 });
   const advancePacket = useCallback((packet, action) => packetVersions.current.advance(packet, action), []);
   const reconcilePacket = useCallback(async (packet, action) => {
     const current = recoveryOwner(user?.id);
@@ -643,6 +646,8 @@ export default function FeedSection({ versePriorityContext = null }) {
       });
       if (!current()) return;
       feedSeedRef.current = seed;
+      // Release 2.2.19k: a fresh read (not "load more") lays the bundles out anew; loading more keeps them.
+      if (!append) bundleKeepRef.current = { generation: bundleKeepRef.current.generation + 1, bundles: [], builtFor: -1 };
       setFeedDenial(null); setFeedError(""); setFeedFeedback(false);
       const nextPackets = Array.isArray(res.data?.packets) ? res.data.packets : [];
       setPackets(previous => {
@@ -949,12 +954,23 @@ export default function FeedSection({ versePriorityContext = null }) {
   );
   // Release 2.2.19 (owner item 11): a pull to refresh shuffles the bundles too, by the same seed as the page's mix.
   // The seed is set just before the page's packets, so this runs with the seed those packets were read with.
-  const feedBundles = useMemo(() => buildJoinedVerseBundles(packets, {
-    preferredVerseId: defaultPriorityVerseId,
-    preferredVerseKey: defaultPriorityVerse,
-    seed: feedSeedRef.current,
-    seedWindow: FEED_LIMIT,
-  }), [defaultPriorityVerse, defaultPriorityVerseId, packets]);
+  // Release 2.2.19k (owner, 19 Nov): no two bundles from one Verse in a row; two other Verses between, unless
+  // variety runs out (joinedVerseBundles.js). Within one read (a cold open or a pull to refresh and the pages it
+  // loads), the bundles already on screen are kept exactly, so loading more never moves or regroups them.
+  const feedBundles = useMemo(() => {
+    const kept = bundleKeepRef.current;
+    return buildJoinedVerseBundles(packets, {
+      preferredVerseId: defaultPriorityVerseId,
+      preferredVerseKey: defaultPriorityVerse,
+      seed: feedSeedRef.current,
+      seedWindow: FEED_LIMIT,
+      keep: kept.builtFor === kept.generation ? kept.bundles : [],
+    });
+  }, [defaultPriorityVerse, defaultPriorityVerseId, packets]);
+  useEffect(() => {
+    const kept = bundleKeepRef.current;
+    bundleKeepRef.current = { generation: kept.generation, bundles: keptJoinedVerseBundles(feedBundles), builtFor: kept.generation };
+  }, [feedBundles]);
 
   const canOpenCommentProfile = useCallback((actorUserId) => {
     const actorId = Number(actorUserId);
@@ -1109,7 +1125,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       type: shareType,
       packet,
       packetMeta: getVerseMeta(packet?.verse?.verseKey, metaMap),
-      canonicalUrl: isVersePacket ? `https://rorasocial.com/s/verse-post/${contentId}` : undefined,
+      canonicalUrl: isVersePacket ? postShareUrl(contentId) : undefined,
       id: contentId,
       slugSource: text || authorUsername || `post-${contentId}`,
       title: authorUsername ? `@${authorUsername} on Rora` : "Rora post",

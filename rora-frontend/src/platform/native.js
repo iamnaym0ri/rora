@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
 import { Browser } from '@capacitor/browser';
-import { externalHttps, parseInternalDestination } from './urlPolicy.js';
+import { externalHttps, parseInternalDestination, shortLinkPath } from './urlPolicy.js';
 
 /**
  * Is this the bundled app rather than the website?
@@ -27,9 +27,11 @@ export const trialSiteOrigin = () => import.meta.env.VITE_MOBILE_SITE_ORIGIN;
 /** Exact associated hosts; links Rora creates still use the configured website origin. */
 export const appLinkOrigins = () => [...new Set(['https://rorasocial.com', 'https://app.rorasocial.com', 'https://www.rorasocial.com', import.meta.env.VITE_MOBILE_LINK_ORIGIN].filter(Boolean))];
 export async function shareCanonicalLink(url, title) {
-  const path = parseInternalDestination(url, trialSiteOrigin());
-  if (!isNativeTrial() || !path) throw new Error('This link is not available for native sharing');
-  return Share.share({ title: title || 'Rora', url: new URL(path, trialSiteOrigin()).href, dialogTitle: 'Share Rora link' });
+  // Release 2.2.19k: a short link (post., invite., profile.rorasocial.com) is shared exactly as it is.
+  const short = shortLinkPath(url) ? new URL(url).href : null;
+  const path = short ? null : parseInternalDestination(url, trialSiteOrigin());
+  if (!isNativeTrial() || (!short && !path)) throw new Error('This link is not available for native sharing');
+  return Share.share({ title: title || 'Rora', url: short || new URL(path, trialSiteOrigin()).href, dialogTitle: 'Share Rora link' });
 }
 export async function openExternal(value) {
   const url = externalHttps(value);
