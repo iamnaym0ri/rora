@@ -151,6 +151,29 @@ export function MobileBottomSheet({
     return registerNativeDismiss(() => { if (dismissibleRef.current) requestCloseRef.current?.(); });
   }, [rendered]);
 
+  // 2.2.19k F2: WebKit starts a CSS animation's clock when its style resolves,
+  // not when the sheet is first painted. A heavy mount (comments, discussion)
+  // delayed that paint by up to ~100 ms, so on iPhone a sheet first appeared
+  // already part-way up instead of rising from the very bottom. Hold the rise
+  // on its first keyframe until the sheet has been painted once, as the
+  // Aesthetic sheet does with its two-frame open (AestheticBottomSheet).
+  // Android's compositor already starts the clock at first paint.
+  const { ready: overlayReady, mountNode: overlayMountNode } = overlayRoot;
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!rendered || !overlayReady || !section) return undefined;
+    section.style.animationPlayState = "paused";
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => { section.style.animationPlayState = ""; });
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+      section.style.animationPlayState = "";
+    };
+  }, [rendered, overlayReady, overlayMountNode]);
+
   // Every sheet is a real dialog: focus moves in when it opens, Tab stays
   // inside, Escape asks it to close, the page behind is inert, and focus
   // returns to whatever opened it once it has gone.
