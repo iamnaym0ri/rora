@@ -167,7 +167,7 @@ async function exclusive(task) {
  * Captures one render page. Resolves to the JPEG with the logo, or null when the page refused (the caller then
  * answers the black image). Throws on a failure (timeout, no browser), which the caller answers without caching.
  */
-export async function capturePreview({ type, id, version, frame }, deps = {}) {
+export async function capturePreview({ type, id, version, frame, body = null }, deps = {}) {
   const [width, height] = PREVIEW_FRAMES[frameFor(frame)];
   const site = String(deps.siteOrigin || publicSiteOrigin() || "").replace(/\/+$/, "");
   if (!/^https?:\/\//.test(site)) throw Object.assign(new Error("No public site origin"), { code: "preview_unconfigured" });
@@ -183,6 +183,15 @@ export async function capturePreview({ type, id, version, frame }, deps = {}) {
     });
     try {
       await context.route("**/*", (route) => (allowedRequestUrl(route.request().url(), origins) ? route.continue() : route.abort()));
+      // The page's own model request is answered with the model the server has just proved (`body`), so the image is
+      // drawn from exactly what was checked, without a second trip through the network.
+      if (body) {
+        const answer = JSON.stringify(body);
+        await context.route((url) => url.pathname.startsWith("/api/share/preview-model/"), (route) => route.fulfill({
+          status: 200, contentType: "application/json", body: answer,
+          headers: { "access-control-allow-origin": "*", "cache-control": "no-store" },
+        }));
+      }
       const page = await context.newPage();
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT_MS });
       const state = await (await page.waitForFunction(() => {

@@ -233,6 +233,20 @@ setTimeout(() => { document.documentElement.dataset.previewReady = ${JSON.string
     expect(Math.max(...px(1200 - 22 - renderer.badgeWidthFor(1200, 628) + 6, 50))).toBeLessThan(30);
     expect(seen.some((u) => u.startsWith('/__preview/post/3452?v=v1&w=1200&h=628'))).toBe(true);
     expect(await renderer.capturePreview({ type: 'profile', id: 'refused', version: 'v1', frame: 'square' }, { siteOrigin: origin, origins })).toBeNull();
+    // The page's model request is answered from the proved model, never sent on.
+    const modelPage = `<!doctype html><html><body><div id="rora-preview-root" style="position:fixed;inset:0;background:#000"></div><script>
+fetch('${origin}/api/share/preview-model/post/3452?v=v2', { credentials: 'omit' }).then((r) => r.json()).then((b) => {
+  document.getElementById('rora-preview-root').style.background = b.model && b.model.colour === 'white' ? '#fff' : '#000';
+  document.documentElement.dataset.previewReady = '1';
+});</script></body></html>`;
+    seen.length = 0;
+    server.removeAllListeners('request');
+    server.on('request', (req, res) => { seen.push(req.url); res.writeHead(200, { 'content-type': 'text/html' }).end(modelPage); });
+    const fromModel = await renderer.capturePreview({ type: 'post', id: '3452', version: 'v2', frame: 'square',
+      body: { ok: true, type: 'post', version: 'v2', model: { colour: 'white' } } }, { siteOrigin: origin, origins });
+    const centre = await sharp(fromModel).extract({ left: 540, top: 700, width: 1, height: 1 }).raw().toBuffer();
+    expect(centre[0]).toBeGreaterThan(230);
+    expect(seen.some((u) => u.includes('/api/share/preview-model/'))).toBe(false);
   }, 60_000);
 });
 
