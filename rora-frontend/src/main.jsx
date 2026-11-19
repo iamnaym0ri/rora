@@ -3,7 +3,7 @@ import MainDmIsland from './main/messages/notifications/MainDmIsland.jsx';
 import IncomingCallIsland from './main/messages/notifications/IncomingCallIsland.jsx';
 import VersePostingIsland from './platform/VersePostingIsland.jsx';
 import ContentLinkHandoff from './platform/ContentLinkHandoff.jsx';
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Toaster } from 'react-hot-toast';
 import {BrowserRouter, Routes, Route, Navigate} from 'react-router';
@@ -50,6 +50,7 @@ import NativeAccountScope from './platform/NativeAccountScope.jsx';
 import { isNativeTrial } from './platform/native.js';
 import RecoveryStorageGate from './platform/RecoveryStorageGate.jsx';
 import AppUpdateGate from './platform/AppUpdateGate.jsx';
+import AccountSwitchHost from './platform/AccountSwitchHost.jsx';
 
 const removeMediaFallback = installMediaFallback({ document, backendUrl: import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL });
 if (import.meta.hot) import.meta.hot.dispose(removeMediaFallback);
@@ -69,8 +70,17 @@ if (import.meta.hot) import.meta.hot.dispose(removeTheme);
 
 if (isNativeTrial() && window.location.pathname === '/') window.history.replaceState(null, '', '/app');
 
+// Release 2.2.19k (E2–E5; contract S7): /__preview/… are the website's link-preview render pages, captured by the server
+// for Instagram, X and the rest. They render alone (no providers, gates or chrome) at their own fixed size, so the
+// display scale is undone, and they are not in the phone app's bundle (the branch is dead code there).
+const LinkPreviewApp = import.meta.env.VITE_MOBILE_BUNDLED !== '1' && window.location.pathname.startsWith('/__preview/')
+  ? lazy(() => import('./linkPreview/LinkPreviewApp.jsx'))
+  : null;
+if (LinkPreviewApp) removeDisplayScale();
+
 createRoot(document.getElementById('root')).render(
-  isNativeTrial() && import.meta.env.VITE_MOBILE_CONFIGURED !== '1'
+  LinkPreviewApp ? <Suspense fallback={null}><LinkPreviewApp /></Suspense>
+  : isNativeTrial() && import.meta.env.VITE_MOBILE_CONFIGURED !== '1'
   ? <main style={{ padding: 'max(32px, env(safe-area-inset-top)) 24px', fontFamily: 'system-ui' }}>
       <h1>Rora trial setup required</h1>
       <p>This installation checks packaging only. Rebuild with the approved test environment before signing in.</p>
@@ -96,7 +106,8 @@ createRoot(document.getElementById('root')).render(
           {/* 2.2.19h review: the website's toasts sit above the Verse overlays (z-index 99999 to 100050), as the app's
               notices do (2147483000), and below the legal gate. */}
           {isNativeTrial() ? <AppNoticeHost /> : <Toaster containerStyle={{ zIndex: 2147483000 }} toastOptions={{ duration: 4000, error: { duration: 5000 } }} />}
-          <CallProvider><IncomingCallIsland /><InfoRouteHost>
+          {/* 2.2.19k (J5): account switching runs here, inside the call provider, on every route. */}
+          <CallProvider><IncomingCallIsland /><AccountSwitchHost /><InfoRouteHost>
           <Routes>
             <Route path='/' element={<Login />} />
             <Route path='/login' element={<Login />} />

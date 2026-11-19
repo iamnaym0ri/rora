@@ -1,47 +1,55 @@
-// Release 2.2.19k (owner, 19 Nov: P1–P4): pin up to three Verse posts to the top of a profile's Verse post list.
+// Release 2.2.19k (owner, 19 Nov: P1–P4; contract S2): pin up to three Verse posts to the top of a profile's Verse
+// post list.
 //
 // Not the desktop/iPad "pinned Verses" (MainShell's quick-access workbench, togglePinnedVerse): that one keeps a
-// person's own shortcuts. These pins order one profile's Verse posts for everyone who opens it.
+// person's own shortcuts. These pins order one profile's Verse posts for everyone who may see them.
 //
-// ASSUMED SERVER CONTRACT (P1 is the server's; the coordinator wires the final shape here, and only here):
-//   Read   each Verse post in the profile payload (content.items, profile_verse_library_v1) carries
-//          `publication.pinnedAt`: ISO 8601, or null when it is not pinned. Pinned posts come in the first page,
-//          whatever their age. A payload without the field has no pins, and the list keeps its order.
-//   Pin    PUT    /rora/main/profile/verses/:verseId/pin   200 { publication: { …, pinnedAt } }
-//          409 { code: "profile_pin_limit", limit: 3 }       three are already pinned
-//   Unpin  DELETE /rora/main/profile/verses/:verseId/pin   200 { publication: { …, pinnedAt: null } }
-//   Owner only (the profile's own account), like PATCH …/publication.
-//   An API without the routes answers 404/405: the change is refused with a plain message and nothing moves.
+// The server's contract (S2):
+//   Read   every library item (content.items, profile_verse_library_v1) carries `pinned` (boolean) and `pinnedAt`
+//          (ISO or null); `content.pinLimit` is 3. On the first page the pinned items the viewer may see come first,
+//          newest Verse first, and they never appear again on later pages. The client keeps its own pinned-first order
+//          only as a fallback (a pin changed here, or an older API), and it agrees with the server's.
+//   Pin    PUT    /rora/main/profile/verses/:verseId/pin   200 { ok, pinned: true, pins: ["<verseId>", …] }
+//          409 PIN_LIMIT_REACHED (userMessage "You can pin up to 3 Verse posts. Unpin one first.")
+//          404 NOT_PUBLISHED · 403 NOT_OWNER
+//   Unpin  DELETE /rora/main/profile/verses/:verseId/pin   200 { ok, pinned: false, pins: […] } (idempotent)
 
 export const PROFILE_PIN_LIMIT = 3;
-export const PROFILE_PIN_LIMIT_MESSAGE = "You can pin up to 3 posts.";
 export const PROFILE_PIN_TOAST_ID = "profile-verse-pin";
 
-function stampOf(value) {
-  if (value == null || value === "" || value === false) return null;
-  const stamp = new Date(value).getTime();
-  return Number.isFinite(stamp) ? stamp : null;
+/** The server's own words for a fourth pin, used before asking it too. */
+export function pinLimitMessage(limit = PROFILE_PIN_LIMIT) {
+  return `You can pin up to ${limit} Verse posts. Unpin one first.`;
+}
+export const PROFILE_PIN_LIMIT_MESSAGE = pinLimitMessage(PROFILE_PIN_LIMIT);
+
+/** The profile's pin limit (`content.pinLimit`), else 3. */
+export function profilePinLimit(value) {
+  const limit = Number(value);
+  return Number.isInteger(limit) && limit > 0 ? limit : PROFILE_PIN_LIMIT;
 }
 
-/** When a Verse post was pinned (ms), or null. Reads `publication.pinnedAt` (also `pinnedAt` on the post itself). */
-export function pinnedAtOf(verse) {
-  return stampOf(verse?.publication?.pinnedAt ?? verse?.publication?.pinned_at ?? verse?.pinnedAt ?? verse?.pinned_at);
+/** Whether a library item is pinned: its `pinned` flag (`pinnedAt` alone counts for a payload without the flag). */
+export function itemPinned(verse) {
+  if (typeof verse?.pinned === "boolean") return verse.pinned;
+  const stamp = new Date(verse?.pinnedAt ?? "").getTime();
+  return verse?.pinnedAt != null && Number.isFinite(stamp);
 }
 
-/** The pin state this screen shows: a change made here (overrides, by verse id) wins over the loaded payload. */
-export function effectivePinnedAt(verse, overrides = null) {
+/** The pin state this screen shows: a change made here (overrides: verse id → boolean) wins over the payload. */
+export function effectivePinned(verse, overrides = null) {
   const key = String(verse?.verseId ?? "");
-  if (overrides?.has?.(key)) return stampOf(overrides.get(key));
-  return pinnedAtOf(verse);
+  if (overrides?.has?.(key)) return overrides.get(key) === true;
+  return itemPinned(verse);
 }
 
 export function countPinned(verses = [], overrides = null) {
-  return verses.reduce((count, verse) => count + (effectivePinnedAt(verse, overrides) ? 1 : 0), 0);
+  return verses.reduce((count, verse) => count + (effectivePinned(verse, overrides) ? 1 : 0), 0);
 }
 
 /** True when pinning one more would pass the limit (unpinning never does). */
-export function pinLimitReached(verses = [], overrides = null) {
-  return countPinned(verses, overrides) >= PROFILE_PIN_LIMIT;
+export function pinLimitReached(verses = [], overrides = null, limit = PROFILE_PIN_LIMIT) {
+  return countPinned(verses, overrides) >= profilePinLimit(limit);
 }
 
 export function profilePinPath(verseId) {
@@ -49,23 +57,44 @@ export function profilePinPath(verseId) {
 }
 
 /**
- * Pins or unpins one Verse post. `request` is the app's axios instance. Resolves `{ pinnedAt }` (an ISO string, or
- * null once unpinned); a refusal throws the request's error.
+ * Pins or unpins one Verse post. `request` is the app's axios instance. Resolves `{ pinned, pins }`, where `pins` is
+ * the server's full list of pinned verse ids (strings), or null when it sent none; a refusal throws the request's error.
  */
 export async function setVersePostPinned(request, verseId, pinned) {
   const path = profilePinPath(verseId);
   const response = pinned ? await request.put(path) : await request.delete(path);
-  const answered = response?.data?.publication?.pinnedAt ?? response?.data?.pinnedAt;
-  const pinnedAt = pinned ? (stampOf(answered) ? answered : new Date().toISOString()) : null;
-  return { pinnedAt };
+  const data = response?.data || {};
+  return {
+    pinned: typeof data.pinned === "boolean" ? data.pinned : Boolean(pinned),
+    pins: Array.isArray(data.pins) ? data.pins.map((id) => String(id)) : null,
+  };
 }
 
-/** What a refused pin says, in plain words (shown as a 5-second error toast). */
-export function profilePinErrorMessage(error, pinning = true) {
+/**
+ * The pin overrides after the server answered: with its `pins` list, every listed post's state follows it (a pin the
+ * server dropped on its own shows as dropped too); without one, only the post that changed.
+ */
+export function overridesAfterPin(current, verses, verseId, answer) {
+  const next = new Map(current || []);
+  if (Array.isArray(answer?.pins)) {
+    const pinnedIds = new Set(answer.pins);
+    for (const verse of verses) next.set(String(verse.verseId), pinnedIds.has(String(verse.verseId)));
+  }
+  next.set(String(verseId), answer?.pinned === true);
+  return next;
+}
+
+/** What a refused pin says (a 5-second error toast): the server's `userMessage` first. */
+export function profilePinErrorMessage(error, pinning = true, limit = PROFILE_PIN_LIMIT) {
   const status = Number(error?.response?.status);
-  const code = String(error?.response?.data?.code || "");
-  if (status === 409 || code === "profile_pin_limit") return PROFILE_PIN_LIMIT_MESSAGE;
-  // An API without the route answers a bare 404 (no code); a 404 with a code is about the post itself.
+  const data = error?.response?.data || {};
+  const code = String(data.code || "");
+  const said = String(data.userMessage || "").trim();
+  if (said) return said;
+  if (code === "PIN_LIMIT_REACHED" || status === 409) return pinLimitMessage(profilePinLimit(limit));
+  if (code === "NOT_PUBLISHED") return "This Verse isn't published on your profile anymore.";
+  if (code === "NOT_OWNER" || status === 403) return "Only the profile's owner can pin its Verse posts.";
+  // An API without the route answers a bare 404 (no code).
   if ((status === 404 && !code) || status === 405 || status === 501) return "Pinning isn't available yet.";
   return pinning ? "Couldn't pin this post. Try again." : "Couldn't unpin this post. Try again.";
 }

@@ -32,10 +32,12 @@ import {
 } from "lucide-react";
 import { showErrorToast } from "../../platform/ErrorToast.jsx";
 import {
-  effectivePinnedAt,
+  effectivePinned,
+  overridesAfterPin,
+  pinLimitMessage,
   pinLimitReached,
   profilePinErrorMessage,
-  PROFILE_PIN_LIMIT_MESSAGE,
+  profilePinLimit,
   PROFILE_PIN_TOAST_ID,
   setVersePostPinned,
 } from "./profilePins.js";
@@ -646,6 +648,7 @@ export default function ProfileVerseLibrary({
   owner = {},
   viewer = {},
   metaMap = {},
+  pinLimit,
   onRequireAuth,
   onVerseHidden,
 }) {
@@ -665,11 +668,13 @@ export default function ProfileVerseLibrary({
     () => verses.filter((verse) => !hiddenVerseIds.has(String(verse.verseId))),
     [hiddenVerseIds, verses],
   );
-  // Release 2.2.19k (owner, 19 Nov: P2–P4): up to three pinned posts lead the list (profilePins.js). A pin changed here
-  // shows at once; the loaded profile says the rest.
+  // Release 2.2.19k (owner, 19 Nov: P2–P4; contract S2): pinned posts lead the list. The server sends them first with
+  // `pinned` on each item; a pin changed here shows at once (overrides), and the client's pinned-first order is the
+  // fallback that agrees with the server's.
+  const pinCap = profilePinLimit(pinLimit);
   const [pinOverrides, setPinOverrides] = useState(() => new Map());
   const [pinPendingId, setPinPendingId] = useState("");
-  const isPinned = useCallback((verse) => Boolean(effectivePinnedAt(verse, pinOverrides)), [pinOverrides]);
+  const isPinned = useCallback((verse) => effectivePinned(verse, pinOverrides), [pinOverrides]);
   const verseTimeline = useMemo(() => {
     return buildProfileVerseTimeline(visibleVerses, timelineNow, { isPinned });
   }, [isPinned, timelineNow, visibleVerses]);
@@ -678,18 +683,18 @@ export default function ProfileVerseLibrary({
     const key = String(verse.verseId);
     const pinning = !isPinned(verse);
     if (pinPendingId) return false;
-    if (pinning && pinLimitReached(visibleVerses, pinOverrides)) {
-      showErrorToast(PROFILE_PIN_LIMIT_MESSAGE, PROFILE_PIN_TOAST_ID);
+    if (pinning && pinLimitReached(visibleVerses, pinOverrides, pinCap)) {
+      showErrorToast(pinLimitMessage(pinCap), PROFILE_PIN_TOAST_ID);
       return false;
     }
     setPinPendingId(key);
     try {
-      const { pinnedAt } = await setVersePostPinned(axios, verse.verseId, pinning);
-      setPinOverrides((current) => new Map(current).set(key, pinnedAt));
-      confirmRora(pinning ? "Pinned" : "Unpinned");
+      const answer = await setVersePostPinned(axios, verse.verseId, pinning);
+      setPinOverrides((current) => overridesAfterPin(current, visibleVerses, verse.verseId, answer));
+      confirmRora(answer.pinned ? "Pinned" : "Unpinned");
       return true;
     } catch (error) {
-      showErrorToast(profilePinErrorMessage(error, pinning), PROFILE_PIN_TOAST_ID);
+      showErrorToast(profilePinErrorMessage(error, pinning, pinCap), PROFILE_PIN_TOAST_ID);
       return false;
     } finally {
       setPinPendingId("");

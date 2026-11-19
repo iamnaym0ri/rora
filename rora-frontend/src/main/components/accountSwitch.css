@@ -125,6 +125,19 @@
   font-weight: 700;
   line-height: 1.25;
 }
+.main-shell-root.is-phone .main-account-switch-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+/* An account whose link on this device needs a fresh sign-in (password or 2FA changed): tapping it opens Log in. */
+.main-shell-root.is-phone .main-account-switch-hint {
+  color: var(--rora-type-a62);
+  font-size: .76rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
 /* The current account is marked as Instagram marks it, a filled check on the right; the others show an empty ring. */
 .main-shell-root.is-phone .main-account-switch-mark {
   flex: 0 0 22px;
