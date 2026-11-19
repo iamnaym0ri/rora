@@ -1,3 +1,4 @@
+import { engagementForPosts } from "../../roraArch/services/postEngagement.js";
 import { contentPolicyCapabilities } from '../contentPolicy/contentPolicyProjection.js';
 import { canShareRecipeVerse, recipeWorkShareMap, recipeWorkShareProjection } from './recipeShareCapabilities.js';
 import { withPostMutationCounts } from "../../roraArch/services/postMutationCounts.js";
@@ -1102,6 +1103,7 @@ export function projectReaderWork(row, curator = null, extras = {}) {
       total: 0,
       preview: [],
     },
+    ...(extras.engagement ? { engagement: extras.engagement } : {}),
     createdAt: row.created_at || null,
     updatedAt: row.updated_at || null,
   };
@@ -1248,6 +1250,13 @@ async function loadReaderWorkExtras(context, rows) {
     commentsByPost.get(key).push(projected);
   }
   const previewByPost = new Map(previewRows.map((row) => [String(row.post_id), row]));
+  // 2.2.19k S1.1: views, comments, saves and shares — the same numbers the Joined feed shows. No like is offered.
+  let engagementById = new Map();
+  try {
+    engagementById = await engagementForPosts({
+      viewerId: context.userId, posts: rows, verseFor: () => context.verse, recipeKeyFor: () => "reader",
+    });
+  } catch { engagementById = new Map(); }
   return new Map(rows.map((row) => {
     const id = String(row.id);
     const presence = presenceByKey.get(readerPresenceKey(row.id)) || { total: 0, members: [] };
@@ -1255,6 +1264,7 @@ async function loadReaderWorkExtras(context, rows) {
     const enabled = projectReaderMetadata(row.metadata)?.discussionEnabled === true;
     return [id, {
       saved: saved.has(id),
+      engagement: engagementById.get(id) || null,
       presence,
       discussion: {
         enabled,

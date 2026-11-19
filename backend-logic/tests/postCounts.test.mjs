@@ -24,8 +24,23 @@ test('one aggregate only for authorized IDs, stable input order, opaque null for
   expect(await service.read(['4','2','1'], 9)).toEqual({ measuredAt: timestamp, items: [
     { postId:'4', counts:null }, { postId:'2', counts:{ postId:'2',likeCount:2,commentCount:3,shareCount:4,measuredAt:timestamp } }, { postId:'1', counts:null },
   ] });
-  expect(database.rpc).toHaveBeenCalledExactlyOnceWith('post_counts_for_reader_v1', { p_viewer:9,p_ids:['2'] });
+  // 2.2.19k S1.1: the one engagement read (migration 60).
+  expect(database.rpc).toHaveBeenCalledExactlyOnceWith('post_engagement_v1', { p_viewer:9,p_ids:['2'] });
   expect(visible.mock.calls[0][2]).toMatchObject({ database, accessOnly:true });
+});
+test('2.2.19k: without migration 60 the read falls back to migration 36 and keeps the 2.2.19j shape', async () => {
+  database.rpc.mockImplementationOnce(async () => ({ data: null, error: { code: '42883' } }));
+  const out = await service.read(['2'], 9);
+  expect(database.rpc.mock.calls.map(c => c[0])).toEqual(['post_engagement_v1', 'post_counts_for_reader_v1']);
+  expect(out.items[0].counts).toEqual({ postId:'2',likeCount:2,commentCount:3,shareCount:4,measuredAt:timestamp });
+});
+test('2.2.19k: migration 60 rows add views, saves, by-me flags and the engagement object', async () => {
+  database.rpc.mockImplementationOnce(async (_n, { p_ids }) => ({ data: p_ids.map(post_id => ({ post_id, like_count:'5', liked_by_me:true,
+    comment_count:'1', share_count:'2', view_count:'30', save_count:'0', saved_by_me:false })), error: null }));
+  visible.mockImplementation(async ids => new Map(ids.map(id => [String(id), { metadata: { showcase: { kind: 'work' } } }])));
+  const [item] = (await service.read(['2'], 9)).items;
+  expect(item.counts).toMatchObject({ likeCount:5, viewCount:30, likedByMe:true, savedByMe:false,
+    engagement: { kind:'showcase', stars:{ count:5, byMe:true }, views:{ count:30 }, shares:{ count:2 } } });
 });
 test('wholly denied batch does not query counts or reveal existence', async () => {
   visible.mockResolvedValue(new Map());

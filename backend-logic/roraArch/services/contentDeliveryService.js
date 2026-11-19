@@ -16,6 +16,8 @@ import { serializeUtcPostTimestamp } from "../../shared/postTimestamp.js";
 import { getVerseMetadataBatch } from "../contracts/verseMetadataRegistry.js";
 import { resolveRenderer } from "../contracts/rendererRegistry.js";
 import { checkSavedBatch } from "./savedContentService.js";
+import { engagementForPosts, isReaderWork, legacyStats } from "./postEngagement.js";
+import { verseColoursFor } from "./verseColour.js";
 import { feedSavedIdentity } from "../contracts/feedSavedIdentity.js";
 import { annotatePacketsForFeed, filterMainMessages } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
@@ -135,7 +137,7 @@ export async function getJoinedVerseFeed(req, res) {
         // NOTE: `verses` has no `name` column — the instance display name lives
         // in compiled_payload.name / builder_config.name (see verseModel.js).
         // Selecting a non-existent `name` here makes PostgREST 500 the whole feed.
-        .select("verse_id, slug, template_key, is_predefined, compiled_payload, builder_config")
+        .select("verse_id, slug, template_key, visibility, is_predefined, compiled_payload, builder_config")
         .in("verse_id", joinedVerseIds)
         // A3 (Translation Layer V2): an archived or discarded Verse must not
         // feed content anywhere. The viewer's seat in it survives archiving —
@@ -518,7 +520,7 @@ async function sendPacketPosition(res, position, userId, { coverPath = null } = 
     if (Number.isSafeInteger(numericVerseId) && numericVerseId > 0) {
       const { data, error } = await supabase
         .from("verses")
-        .select("verse_id, slug, owner_user_id, template_key, is_predefined, compiled_payload, builder_config")
+        .select("verse_id, slug, owner_user_id, template_key, visibility, is_predefined, compiled_payload, builder_config")
         .eq("verse_id", numericVerseId)
         .not("status", "in", TERMINAL_STATUS_IN_LIST)
         .maybeSingle();
@@ -613,6 +615,19 @@ async function buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, 
   }
   const likedSet = new Set((likedRows || []).map((r) => r.post_id));
 
+  // 6c. Release 2.2.19k (S1): one engagement read for every surface, and each Verse's own colour (S1.5).
+  const recipeKeyOfVerse = (verse) => verse?.compiled_payload?.manifest?.recipe?.key || null;
+  const verseOfPost = (post) => (post.verse_id != null ? verseRowsById.get(Number(post.verse_id)) || null : null);
+  const [engagementById, colourByVerse] = await Promise.all([
+    engagementForPosts({
+      viewerId: userId,
+      posts: trimmed,
+      verseFor: verseOfPost,
+      recipeKeyFor: (post) => recipeKeyOfVerse(verseOfPost(post)),
+    }),
+    verseColoursFor([...new Map(trimmed.map(verseOfPost).filter(Boolean).map((v) => [Number(v.verse_id), v])).values()]),
+  ]);
+
   // 7. Transform into content packets
   return trimmed.map((post) => {
     const verseKey = post.verse_type;
@@ -620,7 +635,10 @@ async function buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, 
     const author = userMap[post.user_id];
     const contentType = post.post_type === "verse_post" ? `${verseKey}_post` : post.post_type;
     const isSaved = savedSet.has(`${post.id}:${saveIdentity(post).contentType}`);
-    const isLiked = likedSet.has(post.id);
+    const engagement = engagementById.get(String(post.id)) || null;
+    const isLiked = engagement ? Boolean((engagement.stars || engagement.likes)?.byMe) : likedSet.has(post.id);
+    const readerWork = isReaderWork(post);
+    const shareable = engagement ? engagement.shareable !== false : true;
     let mediaParsed = parseMedia(post.media);
     let mediaPresentation = buildMediaPresentation(mediaParsed);
 
@@ -729,20 +747,23 @@ async function buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, 
       media: mediaParsed,
       mediaPresentation,
       enterVerseUrl,
-      stats: {
+      stats: engagement ? legacyStats(engagement, post) : {
         likeCount: post.like_count || 0,
         commentCount: post.comment_count || 0,
         viewCount: post.view_count || 0,
         shareCount: post.share_count || 0,
         saveCount: post.save_count || 0,
       },
+      // 2.2.19k: a Reader work offers no like (S1.2); an invite-only Verse's post offers no share (S1.4).
       actions: [
-        { key: "like", label: "Like", icon: "Heart", active: isLiked, endpoint: `/rora/main/feed/posts/${post.id}/like` },
+        ...(readerWork ? [] : [{ key: "like", label: engagement?.kind === "showcase" ? "Star" : "Like", icon: engagement?.kind === "showcase" ? "Star" : "Heart", active: isLiked, endpoint: `/rora/main/feed/posts/${post.id}/like` }]),
         { key: "comment", label: "Comment", icon: "MessageCircle", endpoint: `/rora/main/feed/posts/${post.id}/interaction` },
         { key: "save", label: isSaved ? "Unsave" : "Save", icon: "Bookmark", active: isSaved, endpoint: "/rora/main/saved/toggle" },
-        { key: "share", label: "Share", icon: "Share2", endpoint: "/rora/main/feed/share" },
+        ...(shareable ? [{ key: "share", label: "Share", icon: "Share2", endpoint: "/rora/main/feed/share" }] : []),
         { key: "enter_verse", label: "View in Verse", icon: "ExternalLink", endpoint: enterVerseUrl },
       ],
+      engagement,
+      verseColour: postVerseRow ? (colourByVerse.get(Number(postVerseRow.verse_id)) ?? null) : null,
       extra: {
         hashtags: post.hashtags || [],
         metadata: post.metadata || {},

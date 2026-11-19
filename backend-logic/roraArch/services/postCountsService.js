@@ -3,6 +3,7 @@ import { supabase } from '../../shared/db.js';
 import { logger } from '../../shared/logger.js';
 import { visiblePostReferences } from './mainPostAccess.js';
 import { filterContentList } from '../../moderationArch/moderation/readFilter.js';
+import { buildEngagement, verseOffersShare } from './postEngagement.js';
 
 const MAX_IDS = 50;
 const invalid = () => Object.assign(new Error('Invalid post IDs'), { status: 400, code: 'invalid_post_ids' });
@@ -36,13 +37,34 @@ export function makePostCountsService({ database = supabase, visible = visiblePo
     const measuredAt = now().toISOString();
     const counts = new Map();
     if (keys.length) {
-      const { data, error } = await database.rpc('post_counts_for_reader_v1', { p_viewer: Number(userId), p_ids: keys });
+      // 2.2.19k S1.1: the one engagement read (migration 60); migration 36's read while 60 is not applied.
+      let { data, error } = await database.rpc('post_engagement_v1', { p_viewer: Number(userId), p_ids: keys });
+      if (error) ({ data, error } = await database.rpc('post_counts_for_reader_v1', { p_viewer: Number(userId), p_ids: keys }));
       if (error || !Array.isArray(data)) throw unavailable();
+      // Only migration 60's rows carry views and saves; migration 36's keep the 2.2.19j shape.
+      const engagementRead = data.length > 0 && data.every(row => row && 'view_count' in row && 'save_count' in row);
+      const verseIds = [...new Set(keys.map(id => Number(allowed.get(id)?.verse_id)).filter(id => Number.isSafeInteger(id) && id > 0))];
+      let verses = new Map();
+      if (engagementRead && verseIds.length && typeof database.from === 'function') {
+        try {
+          const { data: verseRows } = await database.from('verses')
+            .select('verse_id, visibility, is_predefined, key:compiled_payload->manifest->recipe->>key').in('verse_id', verseIds);
+          verses = new Map((verseRows || []).map(row => [Number(row.verse_id), row]));
+        } catch { verses = new Map(); }
+      }
       for (const row of data) {
         const id = String(row.post_id);
         if (!keys.includes(id) || counts.has(id)) throw unavailable();
-        counts.set(id, { postId: id, likeCount: count(row.like_count), commentCount: count(row.comment_count),
-          shareCount: count(row.share_count), measuredAt });
+        const entry = { postId: id, likeCount: count(row.like_count), commentCount: count(row.comment_count),
+          shareCount: count(row.share_count), measuredAt };
+        if (engagementRead) {
+          const post = allowed.get(id) || {};
+          const verse = verses.get(Number(post.verse_id)) || null;
+          const engagement = buildEngagement(post, row, { shareable: verseOffersShare(verse, verse?.key || null) });
+          Object.assign(entry, { viewCount: count(row.view_count), saveCount: count(row.save_count),
+            likedByMe: row.liked_by_me === true, savedByMe: row.saved_by_me === true, engagement });
+        }
+        counts.set(id, entry);
       }
       // Access may have been revoked while the aggregate ran. Never serve a
       // previous permission decision as current. This does not cache authority.

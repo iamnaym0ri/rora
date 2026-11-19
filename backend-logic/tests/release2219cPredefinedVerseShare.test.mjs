@@ -46,7 +46,7 @@ beforeEach(() => {
   vi.clearAllMocks(); friendship = true;
   // An Aesthetic Verse post by another account (the sender is neither its author nor the person who saved it).
   post = { id: 3529, user_id: 7, verse_type: 'aesthetics', verse_id: 1, text_content: 'Aeshetic', media: [], metadata: {} };
-  verseRow = { verse_id: 1, status: 'active', slug: 'aesthetics', is_predefined: true, template_key: 'aesthetics',
+  verseRow = { verse_id: 1, status: 'active', slug: 'aesthetics', is_predefined: true, template_key: 'aesthetics', visibility: 'public',
     compiled_payload: { manifest: { runtime: { defaultSurface: 'feed' } } } };
   m.operation.mockResolvedValue(operation); m.previous.mockResolvedValue(null); m.tombstoned.mockResolvedValue(false);
   m.blocked.mockResolvedValue(false); m.restricted.mockResolvedValue([]); m.post.mockImplementation(async () => post);

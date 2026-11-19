@@ -1,3 +1,4 @@
+import { isReaderWork, LIKES_NOT_OFFERED } from "../roraArch/services/postEngagement.js";
 import { requestTextPostOperation, textOperationIdentity, readTextPostReceipt, textPostOutcome,
   commitTextPost, sendTextPostError, textOperationError } from './recipes/textPostOperation.js';
 import { isAestheticVerse, roomCreationCapabilities, AESTHETIC_ROOM_REFUSAL } from './recipes/aestheticRoomPolicy.js';
@@ -13512,6 +13513,8 @@ async function likeSeedAssetAsPost({ req, res, traceId, userId, verseType, subAc
   const raw = await loadPostForViewer(postId);
   const post = Array.isArray(raw) ? raw[0] : raw;
   if (!post || !(await viewerMayReadPost(post, subAcc))) return unavailable();
+  // 2.2.19k S1.2: a Reader work takes no like, curated or not.
+  if (isReaderWork(post)) return res.status(409).json({ ...LIKES_NOT_OFFERED, traceId });
   const { verseType: postVerseType } = resolvePostRuntime(req.verseCtx, post);
   const postAccess = await resolvePostPrivateAccess({ post, viewerSubAcc: subAcc, verseType: postVerseType || verseType });
   if (!postAccess.canView) {
@@ -14379,7 +14382,7 @@ export async function getWatchPostItem(req, res) {
         scope: "verse",
         verseType,
       }).catch(() => []),
-      verseModel.hasUserLikedPost({ userId, postId: Number(postId) }).catch(() => false),
+      verseModel.hasUserLikedPost(Number(postId), userId).catch(() => false), // 2.2.19k: was an object argument, so always false
     ]);
 
     const filteredComments = await filterComments(comments || [], userId);
@@ -15795,6 +15798,8 @@ export async function likeVersePost(req, res) {
     const postRaw = await loadPostForViewer(Number(postId));
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return sendError(res, traceId, 404, "Post not found");
+    // 2.2.19k S1.2: a Reader work takes no like.
+    if (isReaderWork(postForAccess)) return res.status(409).json({ ...LIKES_NOT_OFFERED, traceId });
     const { verseType, verseId: numericVerseId } = resolvePostRuntime(ctx, postForAccess);
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 

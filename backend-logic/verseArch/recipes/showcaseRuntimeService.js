@@ -1,3 +1,4 @@
+import { engagementForPosts } from "../../roraArch/services/postEngagement.js";
 import { contentPolicyCapabilities } from '../contentPolicy/contentPolicyProjection.js';
 import { canShareRecipeVerse, recipeWorkShareMap, recipeWorkShareProjection } from './recipeShareCapabilities.js';
 import { withPostMutationCounts } from "../../roraArch/services/postMutationCounts.js";
@@ -74,6 +75,7 @@ import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import {
   SHOWCASE_FEED_V2,
   SHOWCASE_FIELD_KEYS,
+  SHOWCASE_RECIPE_KEY,
   isShowcaseManifest,
   isShowcaseRecipeInstance,
   normalizeShowcaseMetadata,
@@ -589,7 +591,7 @@ function showcaseImageGatePath(context, workId) {
   return `/verses/${encodeURIComponent(String(context.verseId))}/showcase/works/${encodeURIComponent(String(workId))}/image`;
 }
 
-export function projectShowcaseWork(context, row, artist, imageInfo, share = null) {
+export function projectShowcaseWork(context, row, artist, imageInfo, share = null, engagement = null) {
   const showcase = projectShowcaseMetadata(row?.metadata);
   if (!row || !showcase) return null;
   return {
@@ -603,7 +605,9 @@ export function projectShowcaseWork(context, row, artist, imageInfo, share = nul
     createdAt: row.created_at || null,
     // The canonical shared counter on the post row. Read-only here: it is only
     // ever moved by the shared `record_post_view` primitive.
-    viewCount: Math.max(0, Number(row.view_count) || 0),
+    viewCount: engagement ? engagement.views.count : Math.max(0, Number(row.view_count) || 0),
+    // 2.2.19k S1.1: stars (the existing like rows), comments, views and shares — the same numbers the feed shows.
+    ...(engagement ? { engagement } : {}),
     // The CAS coordinate an owner must echo back on the next edit. Present for
     // every viewer because it is a revision marker, not a capability.
     updatedAt: row.updated_at || null,
@@ -729,8 +733,9 @@ export async function listShowcaseWorks(context, { series = null, limit, cursor 
   }).canView);
   const page = visible.slice(0, pageSize);
   const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, page)]);
-  const shares = await recipeWorkShareMap(context, page);
-  const works = page.map((row) => projectShowcaseWork(context, row, artist, images.get(String(row.id)), shares.get(String(row.id)))).filter(Boolean);
+  const [shares, engagement] = await Promise.all([recipeWorkShareMap(context, page), showcaseEngagement(context, page)]);
+  const works = page.map((row) => projectShowcaseWork(context, row, artist, images.get(String(row.id)), shares.get(String(row.id)),
+    engagement.get(String(row.id)) || null)).filter(Boolean);
   const last = rawPage[rawPage.length - 1];
   return {
     works,
@@ -751,8 +756,23 @@ export async function listShowcaseWorks(context, { series = null, limit, cursor 
 export async function getShowcaseWork(context, workId) {
   const row = await fetchWorkRow(context, workId);
   const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, [row])]);
-  const shares = await recipeWorkShareMap(context, [row]);
-  return projectShowcaseWork(context, row, artist, images.get(String(row.id)), shares.get(String(row.id)));
+  const [shares, engagement] = await Promise.all([recipeWorkShareMap(context, [row]), showcaseEngagement(context, [row])]);
+  return projectShowcaseWork(context, row, artist, images.get(String(row.id)), shares.get(String(row.id)),
+    engagement.get(String(row.id)) || null);
+}
+
+/** 2.2.19k S1.1: engagement for a page of works, as this viewer (null on the signed-out public wall). */
+async function showcaseEngagement(context, rows) {
+  try {
+    return await engagementForPosts({
+      viewerId: context.isAnonymous ? null : context.userId,
+      posts: rows,
+      verseFor: () => context.verse,
+      recipeKeyFor: () => SHOWCASE_RECIPE_KEY,
+    });
+  } catch {
+    return new Map();
+  }
 }
 
 // ── Setup truth ──────────────────────────────────────────────────────────────

@@ -36,6 +36,7 @@ const { createMemoryTables } = await import('./helpers/memoryTables.mjs');
 const service = await import('../shareArch/shareService.js');
 const { publicEntryRouter, apiRouter } = await import('../shareArch/shareController.js');
 const preview = await import('../shareArch/sharePreviewImage.js');
+const { verseShareCards } = await import('../roraArch/services/verseShareCard.js');
 const { resolveFrontendRedirectTarget } = await import('../roraArch/contracts/oauthRedirects.js');
 
 const OWNER = 30;
@@ -90,12 +91,12 @@ describe('C5-2.04 Verse links (B5-2.05.4)', () => {
       verse: { name: 'My Library', memberCount: 120, anonymous: false, author: { kind: 'owner', username: 'fixture_owner' }, stats: { likeCount: 4 } } });
   });
 
-  test('G2: an invite-only Verse whose post is friends-only is anonymous to a visitor: the owner\'s chosen name, never the owner', async () => {
-    const payload = await service.resolveShare({ type: 'verse', id: '304' });
-    expect(payload.verse).toMatchObject({ anonymous: true, author: { kind: 'anonymous', username: 'Night Owl', userId: null }, memberCount: 9 });
-    // The owner's own hero is members-only: the visitor's card uses the template art.
-    expect(payload.verse.heroImageUrl).not.toBe('https://api.rorasocial.com/media/v1/o/hero-304');
-    expect(JSON.stringify(payload)).not.toMatch(/fixture_owner|Fixture Owner/);
+  test('G2: an invite-only Verse has no share link: its old /s/verse resolve is refused and names nobody (2.2.19k S1.4)', async () => {
+    await expect(service.resolveShare({ type: 'verse', id: '304' })).rejects.toMatchObject({ status: 404 });
+    // The share card the app shows still renders (anonymous, never the owner) but carries no link.
+    const card = (await verseShareCards([304], null)).get(304);
+    expect(card).toMatchObject({ anonymous: true, author: { kind: 'anonymous', username: 'Night Owl', userId: null }, shareable: false, shareUrl: null });
+    expect(JSON.stringify(card)).not.toMatch(/fixture_owner|Fixture Owner/);
   });
 
   test('Rora\'s own Verse: the Rora author; missing, malformed, contained and non-numeric ids are 404', async () => {
@@ -273,7 +274,9 @@ describe('W-05 public-only crawler cards', () => {
       const bytes = await image(`/api/share/preview/verse/${target}.jpg?v=previous`);
       expect(bytes.status).toBe(200); expect(h.fetched).toEqual([]);
       expect(bytes.body.equals((await image('/api/share/preview/verse/99999.jpg')).body)).toBe(true);
-      if (['invite_only', 'unlisted'].includes(state)) expect((await request(app).get('/api/share/resolve/verse/303')).status).toBe(200);
+      // 2.2.19k S1.4: an invite-only Verse has no share link, so its JSON resolve is refused too; unlisted shares as usual.
+      if (state === 'unlisted') expect((await request(app).get('/api/share/resolve/verse/303')).status).toBe(200);
+      if (state === 'invite_only') expect((await request(app).get('/api/share/resolve/verse/303')).status).toBe(404);
     });
   test.each(['moderation_subject_state', 'verses', 'verse_recipe_instances'])('failed %s read is not public authority', async table => {
     h.failures[table] = { code: 'fixture_offline', message: 'Private marker' };

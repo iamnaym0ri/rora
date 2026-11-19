@@ -1,3 +1,4 @@
+import { isReaderWork, LIKES_NOT_OFFERED } from "./postEngagement.js";
 import { withPostMutationCounts } from "./postMutationCounts.js";
 import { projectVerseComments } from './verseCommentProjection.js';
 import { requestOperation, readOperationResult, operationError } from "../reliability/operationIdentity.js";
@@ -531,6 +532,8 @@ export async function toggleLike(req, res) {
     // Enforcement: check allowLikes
     const postData = await accessiblePostReference(postId, userId);
     if (!postData) return res.status(404).json({ error: "Content not found" });
+    // 2.2.19k S1.2: a Reader work takes no like.
+    if (isReaderWork(postData)) return res.status(409).json(LIKES_NOT_OFFERED);
     // A like on a Verse post takes a seat in its Verse, not only the right to read it.
     if (!(await versePostParticipation(postData, userId)).participant) {
       return res.status(403).json(verseMembershipRequired(postData));

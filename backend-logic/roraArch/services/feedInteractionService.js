@@ -1,3 +1,15 @@
+import { isReaderWork, LIKES_NOT_OFFERED, SHARE_NOT_ALLOWED_INVITE_ONLY, VERSE_SHARE_NOT_ALLOWED_INVITE_ONLY,
+  verseIsInviteOnly } from "./postEngagement.js";
+
+/** 2.2.19k S1.4: true when this Verse is invite-only (read fresh; a missing row is not decided here). */
+async function verseRefusesShare(verseId) {
+  const id = Number(verseId);
+  if (!Number.isSafeInteger(id) || id <= 0) return false;
+  const { data, error } = await supabase.from("verses")
+    .select("verse_id, visibility, is_predefined, compiled_payload->manifest->recipe->>key").eq("verse_id", id).maybeSingle();
+  if (error) throw error;
+  return Boolean(data) && verseIsInviteOnly(data, data.key || null);
+}
 import { withPostMutationCounts } from "./postMutationCounts.js";
 import { adjustPostCounterAfterCommit } from "../models/postCounterCache.js";
 import { buildSharedPostRoute } from "../contracts/sharedPostTarget.js";
@@ -175,6 +187,8 @@ export async function toggleLikeV2(req, res) {
 
     const postMeta = await accessiblePostReference(postId, userId);
     if (!postMeta) return res.status(404).json({ error: "Post not found" });
+    // 2.2.19k S1.2: a Reader work takes no like (its existing like rows are kept, never shown).
+    if (isReaderWork(postMeta)) return res.status(409).json(LIKES_NOT_OFFERED);
 
     if (postMeta.verse_type == null) {
       const send = res.json.bind(res);
@@ -594,6 +608,8 @@ export async function shareContent(req, res) {
       if (!profileVerseData) {
         return reject(404, { error: "Verse not found" });
       }
+      // 2.2.19k S1.4: an invite-only Verse has no share; its token invite is the only way in.
+      if (await verseRefusesShare(numericContentId)) return reject(403, VERSE_SHARE_NOT_ALLOWED_INVITE_ONLY);
     } else if (normalizedContentType === "tracker") {
       // Tracker share — the contentId is the verse seat (subaccount) id.
       // Release 2.2.19 (owner item 8): a person shares only their own
@@ -665,11 +681,16 @@ export async function shareContent(req, res) {
     if (postData && Number.isInteger(Number(postData.verse_id)) && Number(postData.verse_id) > 0) {
       const { data: verseRow, error: verseError } = await supabase
         .from("verses")
-        .select("verse_id, owner_user_id, slug, template_key, status, is_predefined, compiled_payload")
+        .select("verse_id, owner_user_id, slug, template_key, visibility, status, is_predefined, compiled_payload")
         .eq("verse_id", Number(postData.verse_id))
         .maybeSingle();
       if (verseError) throw verseError;
       if (!verseRow || verseRow.status !== "active") return reject(404, { error: "Content not found" });
+      // 2.2.19k S1.4 (owner: "It should be impossible to send a post from an invite only server"): refused on the
+      // server whatever the client offers. Messages already sent are not rewritten.
+      if (verseIsInviteOnly(verseRow, verseRow.compiled_payload?.manifest?.recipe?.key || null)) {
+        return reject(403, SHARE_NOT_ALLOWED_INVITE_ONLY);
+      }
       // Release 2.2.19c (owner: "i cant share saved posts in the saved section of someone elses profile"): a
       // predefined Verse (the Aesthetic Verse) is Rora's own and open to every account, and the sender's right to
       // read this post was decided just above (accessiblePostReference). getAccessibleVerseForShare is the profile
@@ -1024,6 +1045,8 @@ export async function trackExternalShare(req, res) {
       // adds one share; anyone who can see the card may share it.
       const verse = (await loadVerseCard(numericContentId, userId))?.verse || null;
       if (!verse) return res.status(404).json({ error: "Verse not found" });
+      // 2.2.19k S1.4: an invite-only Verse offers no share, so none is counted.
+      if (await verseRefusesShare(numericContentId)) return res.status(403).json(VERSE_SHARE_NOT_ALLOWED_INVITE_ONLY);
       await recordProfileVerseShare({
         verseId: numericContentId,
         userId,
@@ -1038,7 +1061,7 @@ export async function trackExternalShare(req, res) {
 
     let postQuery = supabase
       .from("rora_posts")
-      .select("id")
+      .select("id, verse_id")
       .eq("id", numericContentId)
       .limit(1)
       .maybeSingle();
@@ -1060,6 +1083,12 @@ export async function trackExternalShare(req, res) {
 
     if (contentType === 'post' && !(await accessiblePostReference(numericContentId, null))) {
       return res.status(404).json({ error: 'Content not found' });
+    }
+    // 2.2.19k: a Verse post is counted only for a sender who may read it (it used to check existence only), and never
+    // for a post of an invite-only Verse (S1.4).
+    if (contentType === 'verse-post') {
+      if (!(await accessiblePostReference(numericContentId, userId))) return res.status(404).json({ error: 'Content not found' });
+      if (await verseRefusesShare(postRow.verse_id)) return res.status(403).json(SHARE_NOT_ALLOWED_INVITE_ONLY);
     }
 
     await supabase.rpc("increment_share_count", {

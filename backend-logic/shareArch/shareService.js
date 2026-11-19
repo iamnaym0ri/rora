@@ -1031,6 +1031,9 @@ async function resolveShareTarget({ type, id, publicPreview }) {
       const card = (await verseShareCards([Number(rawId)], null)).get(Number(rawId));
       if (!card) throw new ApiError("verse_not_found", "Verse not found.", 404);
       if (publicPreview) await requirePublicPreviewVerse(card.verseId);
+      // 2.2.19k S1.4: an invite-only Verse has no share link, so an old /s/verse link to one resolves to nothing
+      // (its token invite is the way in).
+      if (card.shareable === false) throw new ApiError("verse_not_found", "Verse not found.", 404);
       return await buildVersePayload(card);
     }
     case SHARE_TYPES.TRACKER: {

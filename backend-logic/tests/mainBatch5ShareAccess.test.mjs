@@ -171,7 +171,11 @@ describe('C5-9.3 GET /feed/posts/:postId/packet', () => {
     const response = await request(app(MEMBER)).get('/feed/posts/3452/packet');
     expect(response.status).toBe(200);
     expect(response.body.access).toBe('member');
-    expect(JSON.stringify(response.body.packet)).toContain('/rora/main/feed/posts/3452/like');
+    // 2.2.19k S1.2: a Reader work offers no like; its interaction route is still the feed's.
+    expect(JSON.stringify(response.body.packet)).not.toContain('/rora/main/feed/posts/3452/like');
+    expect(JSON.stringify(response.body.packet)).toContain('/rora/main/feed/posts/3452/interaction');
+    expect(response.body.packet.payload.engagement).toMatchObject({ kind: 'reader' });
+    expect(response.body.packet.payload.engagement.likes).toBeUndefined();
     expect(JSON.stringify(response.body.packet)).toContain('MEMBERS ONLY WORK');
     expect(response.headers['cache-control']).toBe('private, no-store');
   });

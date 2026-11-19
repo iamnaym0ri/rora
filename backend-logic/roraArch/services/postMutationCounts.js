@@ -24,5 +24,5 @@ export async function withPostMutationCounts(body, postId, userId, eligibility =
   if (result.payload && Object.hasOwn(result.payload, 'like_count')) {
     result.payload = { ...result.payload, like_count: counts?.likeCount ?? null };
   }
-  return { ...result, counts, ...(failed ? { countsUnavailable:true } : {}) };
+  return { ...result, counts, ...(counts?.engagement ? { engagement: counts.engagement } : {}), ...(failed ? { countsUnavailable:true } : {}) };
 }

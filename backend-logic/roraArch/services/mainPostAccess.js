@@ -1,3 +1,4 @@
+import { engagementForPosts } from "./postEngagement.js";
 import { buildSharedPostRoute } from "../contracts/sharedPostTarget.js";
 import { projectJoinedVerseRecipeContent } from "../contracts/joinedVerseFeed.js";
 import { collectSharedPostMedia } from "../contracts/sharedPostMedia.js";
@@ -547,7 +548,7 @@ const storedVerseRef = (message) => {
 // The rich card for a Verse post the viewer may read, rebuilt from the current
 // native work, never from a message snapshot. Null when its native route is
 // missing or the work is archived (then it is unavailable).
-function versePostCard(row, verse) {
+function versePostCard(row, verse, engagement = null) {
   const enterVerseUrl = buildSharedPostRoute(row, verse);
   const manifest = verse?.compiled_payload?.manifest || {};
   const recipeKey = manifest.recipe?.key || null;
@@ -561,7 +562,11 @@ function versePostCard(row, verse) {
     contentId: String(row.id), contentType: 'verse_post', source: 'verse', postType: row.post_type,
     verseType: row.verse_type, verseId: row.verse_id, authorUserId: row.user_id,
     authorSubaccountId: row.verse_subaccount_id, text: row.text_content || row.media?.caption || null,
-    media, likeCount: row.like_count || 0, commentCount: row.comment_count || 0,
+    media,
+    // 2.2.19k S1.1: counts from the one engagement read (cached columns when it is unavailable).
+    likeCount: engagement ? ((engagement.stars || engagement.likes)?.count ?? 0) : row.like_count || 0,
+    commentCount: engagement ? engagement.comments.count : row.comment_count || 0,
+    ...(engagement ? { engagement } : {}),
     recipeKey, recipeContent, verseSlug: verse?.slug || null, verseName: verse?.compiled_payload?.name || null,
     defaultSurface: manifest.runtime?.defaultSurface || null,
     enterVerseUrl, navTarget: { verseKey: verse?.slug || row.verse_type, enterVerseUrl, params: {
@@ -652,8 +657,16 @@ export async function refreshSharedPostMessages(messages, viewerId, { readPosts 
     .filter(row => row.verse_type != null)
     .map(row => Number(row.verse_id)).filter(id => Number.isSafeInteger(id) && id > 0))];
   const verseRows = verseIds.length ? await rows(database.from('verses')
-    .select('verse_id, slug, template_key, compiled_payload').in('verse_id', verseIds)) : [];
+    .select('verse_id, slug, template_key, visibility, is_predefined, compiled_payload').in('verse_id', verseIds)) : [];
   const verses = new Map(verseRows.map(row => [Number(row.verse_id), row]));
+  // 2.2.19k S1.1: the same engagement numbers the feed and the Verse show.
+  const cardRows = [...new Map([...visible.values(), ...[...positions.values()].map((entry) => entry.row).filter(Boolean)]
+    .filter((row) => row?.verse_type != null).map((row) => [String(row.id), row])).values()];
+  const engagementById = cardRows.length ? await engagementForPosts({
+    viewerId, posts: cardRows,
+    verseFor: (row) => verses.get(Number(row.verse_id)) || null,
+    recipeKeyFor: (row) => verses.get(Number(row.verse_id))?.compiled_payload?.manifest?.recipe?.key || null,
+  }, { supabase: database }) : new Map();
   return messages.map(message => {
     const id = sharedPostId(message);
     if (!id) return message;
@@ -671,7 +684,7 @@ export async function refreshSharedPostMessages(messages, viewerId, { readPosts 
         return unavailableCard(message, forwarding, id, row || storedVerseRef(message) ? 'verse_post' : 'post');
       }
       const readable = state === SHARED_POST_ACCESS.MEMBER ? row : position.row;
-      const card = readable ? versePostCard(readable, verses.get(Number(readable.verse_id))) : null;
+      const card = readable ? versePostCard(readable, verses.get(Number(readable.verse_id)), engagementById.get(String(readable.id)) || null) : null;
       if (state === SHARED_POST_ACCESS.MEMBER) {
         return card ? sharedCardMessage(message, forwarding, { ...card, access: SHARED_POST_ACCESS.MEMBER })
           : unavailableCard(message, forwarding, id, 'verse_post');

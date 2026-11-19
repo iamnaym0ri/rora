@@ -177,6 +177,8 @@ export function buildContentPacket({
   fromFriend,
   isSaved,
   renderHints,
+  engagement,
+  verseColour,
 }) {
   const packet = {
     packetId: `${verseKey}:${contentType}:${contentId}`,
@@ -194,6 +196,8 @@ export function buildContentPacket({
       // MAIN-B5 C5-8.1: the Verse's own title font stack (compiled design
       // tokens), so a bundle title renders natively without a config read.
       identity: { nativeFontFamily: nativeFontFamily || null },
+      // 2.2.19k S1.5: the Verse's own root background, { scheme: "dark"|"light", value, source }, or null.
+      colour: verseColour || null,
     },
     content: {
       contentId,
@@ -211,6 +215,8 @@ export function buildContentPacket({
       media: media || [],
       mediaPresentation: mediaPresentation || null,
       stats: stats || {},
+      // 2.2.19k S1.1: one engagement object, the same numbers on every surface (contract §S1.1).
+      ...(engagement ? { engagement } : {}),
       actions: actions || [],
       extra: extra || {},
     },
