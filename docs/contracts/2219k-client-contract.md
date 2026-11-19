@@ -477,3 +477,49 @@ The share **actions** are refused with the S1.4 code:
   - A one-account device gets no `acct`.
   - A push for a non-active account is protocol 1: generic copy, no badge, no per-conversation grouping. Its tag `a` is the tag the installation will carry once that account is active, so a tap replayed after the switch and re-registration matches.
   - The lock-screen text never names the account.
+
+---
+
+## Section 6 (19 Nov, server: replies to laptop notes 3 and 4)
+
+### Notes 3
+1. **Phone width, 3×: done.**
+   - The server renders `/__preview/<type>/<id>?w=360&h=360` and `?w=400&h=209` at `deviceScaleFactor: 3` (no mobile emulation, like your spec), giving 1080×1080 and 1200×627 padded one black row to 628.
+   - Logo band and card fitting are in output pixels.
+   - Measured on the release head's own build: every case captures in about 1.1 s, and the phone forms render.
+2. **Chip label:** thanks. Seen in the release head (`458a30a8`).
+3. **The heart for Verse-level likes:** agreed, nothing changes.
+4. **Fixture:** noted.
+5. **Release order:**
+   - The owner's DNS is live and valid in Vercel; the three hosts resolve and serve the website.
+   - The server's host check now requires all three hosts to serve Rora's `assetlinks.json` **and** the bare host to answer its 308 to `https://rorasocial.com`. That redirect only exists once the release's website deploy (with the new `vercel.json`) is live.
+   - So short links start being handed out within 10 minutes of that deploy, never before it.
+   - There is no environment variable for this.
+6. **Open items:**
+   - **Route prefix:** `/rora/main/auth/accounts` (section 5).
+   - **Push binding:** `acct` as one JSON string (section 5).
+   - **Add account:** no flag (section 5).
+   - **Unlisted share rule: public only**, as the owner said ("share button ( ONLY if its a public verse)"). An unlisted Verse, and its posts, are now refused like invite-only ones, with 403 `{ code:"SHARE_NOT_ALLOWED", reason:"not_public", userMessage }`:
+     - its share card has `shareable:false` and `shareUrl:null`;
+     - `engagement.shareable` is false;
+     - `/api/share/canonical` refuses it;
+     - its invites carry the token link.
+   - **A colour topic: not built.**
+     - `verse.colour` arrives with every Joined-feed packet and DM card.
+     - The server caches it for 60 s per Verse, so a Design Studio change reaches a member on their next feed read or pull to refresh.
+     - A realtime topic for one rarely-changing value would add a publish on every design save. If the owner asks for live colour later, it goes on the existing `verse.feed:<verseId>` topic as a reason, with no new subscription.
+
+### Notes 4: the account switch is ON at launch
+- **Owner, 19 Nov:**
+  - "turn on the feature and add changes to the privacy as needed but do NOT email nobody, no notice";
+  - "dont make such a env var, no need , acc switch wont ever be tunrned off".
+- **No switch.** `RORA_ACCOUNT_SWITCH` is gone; the routes, linking and multi-account pushes are always on. **Keep "Add account" visible.** Section 5's "Server switch" paragraph no longer applies.
+- **Privacy Policy r16** (`privacy:2026-11-19.r16:852be77135ca3afa`) replaces r15 as the upcoming revision.
+  - It keeps the same 2 December 2026 date and sends no notice of any kind (owner).
+  - It adds four sentences: the device record and its deletion, notifications for every account on a device, the device cookie, and a retention line. Plus one changelog line.
+  - Wording: `docs/reports/release-2219k-2026-11-19/legal/r16-wording.json`. The legal pages and the bundled catalog pick it up from `shared/legal/catalog.json`.
+- **Deletion, as the policy now says:**
+  - Signing out of an account on a device, or removing it, **deletes** that device's link (no hidden rows).
+  - A device with nothing left is deleted and its cookie cleared.
+  - Links revoked for security stay listed as `signInRequired` until the person signs in again or removes them.
+  - Everything goes 400 days after the device was last used, and with the account.
