@@ -61,7 +61,6 @@ import {
   DM_EVENT_TYPE, alertDecision, badgeTotal, conversationUnread, supersededByNewer, threadIdOf,
 } from "./pushConversation.js";
 import { assertSendableBinding, pushProviderStatus } from "./providers/providerConfig.js";
-import { accountSwitchEnabled } from "../shared/accountSwitch.js";
 import { invalidTokenAppliesToCurrentRow } from "./providers/providerClassification.js";
 import { sendApns } from "./providers/apnsAdapter.js";
 import { sendFcm } from "./providers/fcmAdapter.js";
@@ -187,8 +186,6 @@ export async function evaluateEligibility({ delivery, installation, event, accou
     // that binding: still this account's, still the same revision. The device
     // switch, expiry and provider state above are the installation's and
     // apply to every account on it.
-    // The account switch turned off (RORA_ACCOUNT_SWITCH) after this was queued: never sent.
-    if (!accountSwitchEnabled()) return { suppress: true, reason: "account_switch_off" };
     if (Number(installation.user_id) === Number(delivery.user_id)) {
       // The account became the device's active one: its secondary binding has
       // ended, and the primary binding carries its notifications from now on.
@@ -290,10 +287,8 @@ export async function evaluateEligibility({ delivery, installation, event, accou
  * when a read fails.
  */
 export async function payloadFor({ delivery, installation, event, account = null }, deps = defaultDeps) {
-  // With the account switch off (RORA_ACCOUNT_SWITCH) no payload is labelled: byte for byte what it was before 2.2.19k.
-  const switchOn = accountSwitchEnabled();
-  const label = switchOn && account?.linkId && account?.username ? { key: account.linkId, username: account.username } : null;
-  if (switchOn && account?.binding === "secondary") {
+  const label = account?.linkId && account?.username ? { key: account.linkId, username: account.username } : null;
+  if (account?.binding === "secondary") {
     // 2.2.19k S3: a push for a linked account that is NOT the device's active
     // one. Always protocol 1: the device's renderer holds only the active
     // account's display credential and conversation secret, so a conversation
@@ -351,10 +346,10 @@ export async function payloadFor({ delivery, installation, event, account = null
  * installation's own account. Null on a one-account device, and for a harness
  * without the lookup. A failed read: thrown for a secondary delivery (it
  * retries), and for a primary one answered as null (it is sent unlabelled,
- * exactly as before 2.2.19k). Always null with the account switch off.
+ * exactly as before 2.2.19k).
  */
 async function deliveryAccount({ delivery, installation }, deps) {
-  if (!accountSwitchEnabled() || !installation || typeof deps.installationModel?.findAccountBinding !== "function") return null;
+  if (!installation || typeof deps.installationModel?.findAccountBinding !== "function") return null;
   const secondary = Number(delivery.attachment_revision) < 0;
   if (!secondary && Number(installation.user_id) !== Number(delivery.user_id)) return null;
   try {

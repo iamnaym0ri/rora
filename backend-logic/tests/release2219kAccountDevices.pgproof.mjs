@@ -7,10 +7,13 @@
 //   - one live link per (device, account); a relink keeps its key and takes the new stamp;
 //   - the cap of 5 live links per device: the function answers DEVICE_FULL, the guard refuses any writer, and both
 //     hold under concurrency (racing links through the API store, and racing direct inserts);
-//   - listing (security-revoked listed, logout/removal not), removal, device retirement, cross-device revocation
-//     with a kept device, restamp, a revoked link never revived;
-//   - push secondary bindings: sync, idempotence, owner-only, detach on revocation with a revision bump, the
-//     dispatcher's reads (negated revision, labels), and a one-account device unchanged;
+//   - deletion: a logout or a removal DELETES that account's rows on the device (and its push bindings); a security
+//     revocation is marked and listed until removed or relinked (the relink deletes it); a device left with no row is
+//     deleted; a device unseen for 400 days is never resolved and is pruned with its links and bindings, 100 a call;
+//   - cross-device revocation with a kept device, last use, a revoked link never revived, no empty device left behind;
+//   - push secondary bindings: sync, idempotence, owner-only, detach on a security revocation with a new revision
+//     (never reused, even after the row was deleted and made again), the dispatcher's reads (negated revision,
+//     labels), and a one-account device unchanged;
 //   - cascade on account delete (links, bindings, the emptied device), and erasure of another account's rows only;
 //   - client roles are refused everything; verify passes (rolled back) and the rollback removes exactly what 64 added.
 //
@@ -22,12 +25,10 @@ import pg from "pg";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
 import { createPgRestSubset } from "./helpers/pgRestSubset.mjs";
 
-// The account switch ships OFF (RORA_ACCOUNT_SWITCH); the dispatcher's reads are proved with it ON.
-process.env.RORA_ACCOUNT_SWITCH = "on";
 process.env.SUPABASE_URL ||= "http://127.0.0.1:9";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "proof-not-a-real-key";
 const { makeAccountDeviceStore, deviceCredentialHash, newDeviceCredential, securityStamp } = await import("../roraArch/services/accountDevices.js");
-const { listDispatchable, findAccountBinding, resetSessionRefState } = await import("../pushArch/pushInstallationModel.js");
+const { listDispatchable, findAccountBinding, pruneAccountDevices, resetSessionRefState } = await import("../pushArch/pushInstallationModel.js");
 
 const SQL = (name) => readFileSync(new URL(`../scripts/sql/${name}`, import.meta.url), "utf8").replace(/\r/g, "");
 const PUSH = SQL("TRACK_B_2026-09-23_push_delivery.sql");
@@ -76,6 +77,7 @@ try {
   const catalog = async () => (await admin.query(`
     SELECT 'table ' || c.relname || ' ' || coalesce(c.relacl::text, '') AS x FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r'
     UNION ALL SELECT 'index ' || c.relname FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'i'
+    UNION ALL SELECT 'sequence ' || c.relname || ' ' || coalesce(c.relacl::text, '') FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'S'
     UNION ALL SELECT 'function ' || p.oid::regprocedure::text || ' ' || coalesce(p.proacl::text, '') FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace
     UNION ALL SELECT 'trigger ' || t.tgname || ' on ' || t.tgrelid::regclass::text FROM pg_trigger t WHERE NOT t.tgisinternal
     ORDER BY 1`)).rows.map((r) => r.x);
@@ -91,7 +93,7 @@ try {
   const TABLES = ["account_devices", "account_device_links", "push_installation_accounts"];
   const CALLABLE = ["account_device_issue_v1(text)", "account_device_resolve_v1(text)", "account_device_link_v1(uuid,bigint,text,text)",
     "account_device_links_v1(uuid)", "account_device_link_revoke_v1(uuid,uuid,text)", "account_device_end_v1(uuid,bigint,text)",
-    "account_device_revoke_account_v1(bigint,text,uuid)", "account_device_restamp_v1(uuid,bigint,text)", "account_device_link_use_v1(uuid,uuid)",
+    "account_device_revoke_account_v1(bigint,text,uuid)", "account_device_prune_v1()", "account_device_link_use_v1(uuid,uuid)",
     "push_installation_accounts_sync_v1(uuid,uuid,bigint)", "push_binding_account_v1(uuid,bigint)", "push_secondary_dispatchable_v1(bigint)"];
   const INTERNAL = ["account_device_link_guard()", "account_device_link_detach_push()", "account_device_link_gc()", "account_device_retire_if_empty(uuid)"];
 
@@ -110,6 +112,10 @@ try {
         WHERE p.oid = $1::regprocedure AND a.privilege_type = 'EXECUTE' AND coalesce(r.rolname, 'PUBLIC') <> current_user`, [`public.${fn}`])).rows[0].g;
       assert.equal(grantees, CALLABLE.includes(fn) ? "service_role" : "", fn);
     }
+    const seq = (await admin.query(`SELECT coalesce(string_agg(coalesce(r.rolname, 'PUBLIC') || ':' || a.privilege_type, ',' ORDER BY 1), '') AS g
+      FROM pg_class c CROSS JOIN LATERAL aclexplode(c.relacl) a LEFT JOIN pg_roles r ON r.oid = a.grantee
+      WHERE c.oid = 'public.push_installation_accounts_revision_seq'::regclass AND coalesce(r.rolname, 'PUBLIC') <> current_user`)).rows[0].g;
+    assert.equal(seq, "", "the revision sequence is granted to nobody");
   });
 
   await step("verify (as service_role, rolled back) passes on live-shaped data (10 accounts: links, cap, push); nothing persists", async () => {
@@ -130,6 +136,18 @@ try {
   };
   const liveLinks = async (device) => (await admin.query(
     "SELECT user_id::int AS u FROM public.account_device_links WHERE device_id = $1 AND revoked_at IS NULL ORDER BY 1", [device])).rows.map((r) => r.u);
+
+  // Push fixtures (the live push_installations table).
+  const installation = async (userId, { revision = 3, enabled = true } = {}) => {
+    const id = randomUUID();
+    await admin.query(`INSERT INTO public.push_installations (installation_id, platform, provider, app_namespace, environment, token_hash, token_sealed,
+      user_id, attached_at, attachment_revision, expires_at, notifications_enabled)
+      VALUES ($1, 'android', 'fcm', 'com.rorasocial.trial', 'development', $2, 'sealed', $3, CASE WHEN $3::bigint IS NULL THEN NULL ELSE now() END, $4, now() + interval '30 days', $5)`,
+    [id, `hash-${id}`, userId, revision, enabled]);
+    return id;
+  };
+  const bindings = async (inst) => (await admin.query(`SELECT user_id::int AS u, attachment_revision::int AS rev, attached_at IS NOT NULL AS live, detached_reason AS why
+    FROM public.push_installation_accounts WHERE installation_id = $1 ORDER BY user_id`, [inst])).rows;
 
   let d1;
   await step("the credential: issued as its SHA-256 only; resolves to its device; an unknown or malformed one resolves to nothing", async () => {
@@ -157,6 +175,11 @@ try {
     assert.deepEqual(await liveLinks(d1.id), [A]);
     assert.deepEqual(await store.link({ deviceId: randomUUID(), userId: A, via: "login", stamp: STAMP }), { ok: false, code: "DEVICE_UNKNOWN" });
     assert.deepEqual(await store.link({ deviceId: d1.id, userId: 999999, via: "login", stamp: STAMP }), { ok: false, code: "ACCOUNT_UNKNOWN" });
+    // A credential issued for a sign-in whose account is gone is not kept: the empty device is deleted.
+    const empty = await newDevice();
+    assert.deepEqual(await store.link({ deviceId: empty.id, userId: 999999, via: "login", stamp: STAMP }), { ok: false, code: "ACCOUNT_UNKNOWN" });
+    assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.account_devices WHERE id = $1", [empty.id])).rows[0].n, 0);
+    assert.equal(await store.resolve(deviceCredentialHash(d1.credential)), d1.id, "a device holding an account is not deleted by it");
     await assert.rejects(store.link({ deviceId: d1.id, userId: B, via: "phone", stamp: STAMP }), /account_device_arguments/);
   });
 
@@ -216,7 +239,7 @@ try {
     const dev = await newDevice();
     const { link_id: key } = await store.link({ deviceId: dev.id, userId: A, via: "login", stamp: STAMP });
     const { link_id: live } = await store.link({ deviceId: dev.id, userId: B, via: "login", stamp: STAMP });
-    await store.end({ deviceId: dev.id, userId: A, reason: "logout" });
+    await store.end({ deviceId: dev.id, userId: A, reason: "session_revoked" });
     await assert.rejects(admin.query("UPDATE public.account_device_links SET revoked_at = NULL, revoked_reason = NULL WHERE id = $1", [key]), /account_device_link_revoked/);
     await assert.rejects(admin.query("UPDATE public.account_device_links SET security_stamp = $2 WHERE id = $1", [key, STAMP2]), /account_device_link_revoked/);
     assert.match(String(live), /^[0-9a-f-]{36}$/);
@@ -224,49 +247,96 @@ try {
     await assert.rejects(admin.query("UPDATE public.account_device_links SET device_id = $2 WHERE id = $1", [live, d1.id]), /account_device_link_immutable/);
   });
 
-  await step("listing: one row per account; security-revoked listed until removed, logout and removal never; a new sign-in supersedes a revoked row", async () => {
+  await step("logout and removal DELETE the account's rows on the device; a security revocation is marked and listed until removed; a relink deletes it", async () => {
     const dev = await newDevice();
     const keys = {};
     for (const u of [A, B, C]) keys[u] = (await store.link({ deviceId: dev.id, userId: u, via: "login", stamp: STAMP })).link_id;
+    const rowsOf = async (u) => (await admin.query("SELECT id, revoked_reason FROM public.account_device_links WHERE device_id = $1 AND user_id = $2", [dev.id, u])).rows;
     let r = await store.revokeLink({ deviceId: dev.id, linkId: keys[B], reason: "security_changed" });
     assert.deepEqual(r, { ok: true, user_id: B, revoked: true, device_revoked: false });
-    await store.end({ deviceId: dev.id, userId: C, reason: "logout" });
+    assert.deepEqual(await rowsOf(B), [{ id: keys[B], revoked_reason: "security_changed" }]);
+    // Logout: C's row is deleted, not marked.
+    assert.deepEqual(await store.end({ deviceId: dev.id, userId: C, reason: "logout" }), { ok: true, revoked: true, device_revoked: false });
+    assert.deepEqual(await rowsOf(C), []);
     let rows = await store.list(dev.id);
     assert.deepEqual(rows.map((x) => [Number(x.user_id), x.revoked_reason]).sort(), [[A, null], [B, "security_changed"]]);
-    // Removing the revoked row hides it; a key from another device is not on this one.
+    // Removal of the security-revoked row deletes it; a key from another device is not on this one.
     assert.deepEqual(await store.revokeLink({ deviceId: d1.id, linkId: keys[B], reason: "removed" }), { ok: false, code: "NOT_ON_DEVICE" });
     r = await store.revokeLink({ deviceId: dev.id, linkId: keys[B], reason: "removed" });
     assert.equal(r.revoked, true);
+    assert.deepEqual(await rowsOf(B), []);
     assert.deepEqual((await store.list(dev.id)).map((x) => Number(x.user_id)), [A]);
-    // B signs in again: a new key; the list shows it once.
-    const relinked = await store.link({ deviceId: dev.id, userId: B, via: "login", stamp: STAMP });
-    assert.notEqual(relinked.link_id, keys[B]);
-    // A security revocation then a fresh sign-in: only the live row lists.
+    // Removal of a live link deletes it too.
+    const live = (await store.link({ deviceId: dev.id, userId: B, via: "login", stamp: STAMP })).link_id;
+    assert.notEqual(live, keys[B]);
+    assert.equal((await store.revokeLink({ deviceId: dev.id, linkId: live, reason: "removed" })).revoked, true);
+    assert.deepEqual(await rowsOf(B), []);
+    // A security revocation then a fresh sign-in on this device: the revoked row is deleted, only the new one stays.
     await store.revokeAccount({ userId: A, reason: "password_changed" });
-    await store.link({ deviceId: dev.id, userId: A, via: "login", stamp: STAMP2 });
-    rows = await store.list(dev.id);
-    assert.deepEqual(rows.map((x) => [Number(x.user_id), x.revoked_at === null]).sort(), [[A, true], [B, true]]);
-    assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.account_device_links WHERE device_id = $1 AND user_id = $2 AND removed_at IS NOT NULL", [dev.id, A])).rows[0].n, 1);
+    const fresh = (await store.link({ deviceId: dev.id, userId: A, via: "login", stamp: STAMP2 })).link_id;
+    assert.deepEqual(await rowsOf(A), [{ id: fresh, revoked_reason: null }]);
+    // Nothing writes the reasons logout or removed: the schema refuses them.
+    await assert.rejects(admin.query("UPDATE public.account_device_links SET revoked_at = now(), revoked_reason = 'logout' WHERE id = $1", [fresh]), /account_device_links_reason/);
   });
 
-  await step("a device with nothing left to list is retired: its credential resolves to nothing and lists nothing", async () => {
+  await step("a device left with no account is deleted (logout or removal of its last one): its credential resolves to nothing", async () => {
     const dev = await newDevice();
     const { link_id: key } = await store.link({ deviceId: dev.id, userId: A, via: "login", stamp: STAMP });
     await store.link({ deviceId: dev.id, userId: B, via: "login", stamp: STAMP });
     assert.equal((await store.revokeLink({ deviceId: dev.id, linkId: key, reason: "removed" })).device_revoked, false);
     assert.equal((await store.end({ deviceId: dev.id, userId: B, reason: "logout" })).device_revoked, true);
+    assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.account_devices WHERE id = $1", [dev.id])).rows[0].n, 0);
     assert.equal(await store.resolve(deviceCredentialHash(dev.credential)), null);
     assert.deepEqual(await store.list(dev.id), []);
     assert.deepEqual(await store.link({ deviceId: dev.id, userId: C, via: "login", stamp: STAMP }), { ok: false, code: "DEVICE_UNKNOWN" });
+    // The same through a removal of the last row (a security-revoked one).
+    const other = await newDevice();
+    const { link_id: only } = await store.link({ deviceId: other.id, userId: A, via: "login", stamp: STAMP });
+    await store.revokeLink({ deviceId: other.id, linkId: only, reason: "security_changed" });
+    assert.equal((await store.revokeLink({ deviceId: other.id, linkId: only, reason: "removed" })).device_revoked, true);
+    assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.account_devices WHERE id = $1", [other.id])).rows[0].n, 0);
   });
 
-  await step("an account's links end on every device but the one kept; restamp and use touch only a live link", async () => {
+  await step("400 days unseen: never resolved; deleted (with links and push bindings) by the dispatcher's timer and by every issue or resolve, 100 a call; 399 days stays", async () => {
+    const oldDev = await newDevice();
+    const youngDev = await newDevice();
+    for (const dev of [oldDev, youngDev]) for (const u of [D, E]) await store.link({ deviceId: dev.id, userId: u, via: "login", stamp: STAMP });
+    const inst = await installation(D);
+    await store.syncPush({ installationId: inst, deviceId: oldDev.id, userId: D });
+    assert.equal((await bindings(inst)).length, 1);
+    await admin.query("UPDATE public.account_devices SET last_seen_at = now() - interval '401 days' WHERE id = $1", [oldDev.id]);
+    await admin.query("UPDATE public.account_devices SET last_seen_at = now() - interval '399 days' WHERE id = $1", [youngDev.id]);
+    // 150 more stale devices, each with a link of F (who also holds links on live devices).
+    const linksOfF = async () => (await admin.query("SELECT count(*)::int AS n FROM public.account_device_links WHERE user_id = $1", [F])).rows[0].n;
+    const liveLinksOfF = await linksOfF();
+    await admin.query(`WITH d AS (INSERT INTO public.account_devices (credential_hash, last_seen_at)
+        SELECT encode(sha256(('stale-' || g)::bytea), 'hex'), now() - interval '500 days' FROM generate_series(1, 150) g RETURNING id)
+      INSERT INTO public.account_device_links (device_id, user_id, linked_via, security_stamp) SELECT id, $1, 'login', $2 FROM d`, [F, STAMP]);
+    const stale = async () => (await admin.query("SELECT count(*)::int AS n FROM public.account_devices WHERE last_seen_at < now() - interval '400 days'")).rows[0].n;
+    assert.equal(await stale(), 151);
+    // The old credential no longer resolves; that call also prunes the first 100 (oldest first).
+    assert.equal(await store.resolve(deviceCredentialHash(oldDev.credential)), null);
+    assert.equal(await stale(), 51);
+    await newDevice(); // an issue prunes the rest
+    assert.equal(await stale(), 0);
+    assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.account_device_links WHERE device_id = $1", [oldDev.id])).rows[0].n, 0);
+    assert.equal(await linksOfF(), liveLinksOfF, "the stale devices' links went; F's links elsewhere stay");
+    assert.deepEqual(await bindings(inst), [], "the pruned device's push bindings went with its links");
+    // The push dispatcher's timer (the REAL model, as the runtime role): no device traffic needed.
+    await admin.query(`INSERT INTO public.account_devices (credential_hash, last_seen_at)
+      SELECT encode(sha256(('timer-' || g)::bytea), 'hex'), now() - interval '401 days' FROM generate_series(1, 230) g`);
+    assert.equal(await pruneAccountDevices({}, db), 230);
+    assert.equal(await stale(), 0);
+    assert.equal(await pruneAccountDevices({}, db), 0);
+    assert.equal(await store.resolve(deviceCredentialHash(youngDev.credential)), youngDev.id, "399 days: still the device");
+    assert.deepEqual((await liveLinks(youngDev.id)), [D, E]);
+  });
+
+  await step("an account's links are marked on every device but the one kept (or on all); last use touches only a live link", async () => {
     const [x, y, z] = [await newDevice(), await newDevice(), await newDevice()];
     for (const dev of [x, y, z]) await store.link({ deviceId: dev.id, userId: J, via: "login", stamp: STAMP });
     assert.equal(await store.revokeAccount({ userId: J, reason: "sessions_revoked", keepDeviceId: y.id }), 2);
     assert.deepEqual([await liveLinks(x.id), await liveLinks(y.id), await liveLinks(z.id)], [[], [J], []]);
-    assert.equal(await store.restamp({ deviceId: y.id, userId: J, stamp: STAMP2 }), true);
-    assert.equal(await store.restamp({ deviceId: x.id, userId: J, stamp: STAMP2 }), false);
     const yKey = (await store.list(y.id))[0].link_id;
     assert.equal(await store.use({ deviceId: y.id, linkId: yKey }), true);
     assert.equal(await store.use({ deviceId: x.id, linkId: yKey }), false);
@@ -275,17 +345,6 @@ try {
   });
 
   // ── Push secondary bindings ──
-  const installation = async (userId, { revision = 3, enabled = true } = {}) => {
-    const id = randomUUID();
-    await admin.query(`INSERT INTO public.push_installations (installation_id, platform, provider, app_namespace, environment, token_hash, token_sealed,
-      user_id, attached_at, attachment_revision, expires_at, notifications_enabled)
-      VALUES ($1, 'android', 'fcm', 'com.rorasocial.trial', 'development', $2, 'sealed', $3, CASE WHEN $3::bigint IS NULL THEN NULL ELSE now() END, $4, now() + interval '30 days', $5)`,
-    [id, `hash-${id}`, userId, revision, enabled]);
-    return id;
-  };
-  const bindings = async (inst) => (await admin.query(`SELECT user_id::int AS u, attachment_revision::int AS rev, attached_at IS NOT NULL AS live, detached_reason AS why
-    FROM public.push_installation_accounts WHERE installation_id = $1 ORDER BY user_id`, [inst])).rows;
-
   let phone, phoneInst, keys;
   await step("sync: the device's other live links bind to the active account's installation; idempotent; only the attached account may sync", async () => {
     phone = await newDevice();
@@ -293,7 +352,9 @@ try {
     for (const u of [A, B, C]) keys[u] = (await store.link({ deviceId: phone.id, userId: u, via: "login", stamp: STAMP })).link_id;
     phoneInst = await installation(A);
     assert.deepEqual(await store.syncPush({ installationId: phoneInst, deviceId: phone.id, userId: A }), { ok: true, attached: 2, detached: 0 });
-    assert.deepEqual(await bindings(phoneInst), [{ u: B, rev: 1, live: true, why: null }, { u: C, rev: 1, live: true, why: null }]);
+    const first = await bindings(phoneInst);
+    assert.deepEqual(first.map(({ u, live, why }) => ({ u, live, why })), [{ u: B, live: true, why: null }, { u: C, live: true, why: null }]);
+    assert.notEqual(first[0].rev, first[1].rev, "revisions come from one sequence");
     assert.deepEqual(await store.syncPush({ installationId: phoneInst, deviceId: phone.id, userId: A }), { ok: true, attached: 0, detached: 0 });
     assert.deepEqual(await store.syncPush({ installationId: phoneInst, deviceId: phone.id, userId: B }), { ok: false, code: "NOT_ATTACHED" });
     assert.deepEqual(await store.syncPush({ installationId: randomUUID(), deviceId: phone.id, userId: A }), { ok: false, code: "INSTALLATION_UNKNOWN" });
@@ -301,35 +362,49 @@ try {
 
   await step("the dispatcher's reads (REAL model): secondary rows carry the binding's own revision NEGATED; labels name the link key and username", async () => {
     resetSessionRefState();
+    const revB = (await bindings(phoneInst)).find((b) => b.u === B).rev;
     const forB = await listDispatchable(B, db);
-    assert.deepEqual(forB.map((r) => [r.installation_id, r.attachment_revision, r.binding]), [[phoneInst, -1, "secondary"]]);
+    assert.deepEqual(forB.map((r) => [r.installation_id, r.attachment_revision, r.binding]), [[phoneInst, -revB, "secondary"]]);
     const forA = await listDispatchable(A, db);
     assert.equal(forA.length, 1); assert.equal(forA[0].installation_id, phoneInst); assert.equal(Number(forA[0].attachment_revision), 3);
-    assert.deepEqual(await findAccountBinding({ installationId: phoneInst, userId: B }, db), { binding: "secondary", linkId: keys[B], username: `user${B}`, revision: 1 });
+    assert.deepEqual(await findAccountBinding({ installationId: phoneInst, userId: B }, db), { binding: "secondary", linkId: keys[B], username: `user${B}`, revision: revB });
     assert.deepEqual(await findAccountBinding({ installationId: phoneInst, userId: A }, db), { binding: "primary", linkId: keys[A], username: `user${A}`, revision: null });
     assert.equal(await findAccountBinding({ installationId: phoneInst, userId: D }, db), null);
   });
 
-  await step("a revoked link detaches its binding in the same transaction (revision bump); a re-link re-attaches it with a newer revision", async () => {
-    await store.end({ deviceId: phone.id, userId: B, reason: "logout" });
-    assert.deepEqual((await bindings(phoneInst))[0], { u: B, rev: 2, live: false, why: "link_revoked" });
+  await step("a security revocation detaches the binding (new revision); a relink deletes the old link and its binding and binds again with a revision never used before; a logout deletes link and binding", async () => {
+    const before = (await bindings(phoneInst)).find((b) => b.u === B);
+    await store.end({ deviceId: phone.id, userId: B, reason: "session_revoked" });
+    const detached = (await bindings(phoneInst)).find((b) => b.u === B);
+    assert.deepEqual({ live: detached.live, why: detached.why }, { live: false, why: "link_revoked" });
+    assert.ok(detached.rev > before.rev);
     assert.deepEqual(await listDispatchable(B, db), []);
     assert.equal(await findAccountBinding({ installationId: phoneInst, userId: B }, db), null);
+    // B signs in again on the phone: the revoked link (and, by cascade, its binding row) is deleted; the sync binds anew.
     keys[B] = (await store.link({ deviceId: phone.id, userId: B, via: "login", stamp: STAMP })).link_id;
+    assert.equal((await bindings(phoneInst)).some((b) => b.u === B), false);
     await store.syncPush({ installationId: phoneInst, deviceId: phone.id, userId: A });
-    assert.deepEqual((await bindings(phoneInst))[0], { u: B, rev: 3, live: true, why: null });
+    const rebound = (await bindings(phoneInst)).find((b) => b.u === B);
+    assert.equal(rebound.live, true);
+    assert.ok(rebound.rev > detached.rev, "a revision is never reused, even for a binding made again");
     // A secondary binding never outlives a device switched off, disabled or expired: none is dispatchable.
     await admin.query("UPDATE public.push_installations SET notifications_enabled = false WHERE installation_id = $1", [phoneInst]);
     assert.deepEqual(await listDispatchable(B, db), []);
     await admin.query("UPDATE public.push_installations SET notifications_enabled = true WHERE installation_id = $1", [phoneInst]);
+    // Logout of C on the phone: its rows and its binding are deleted.
+    await store.end({ deviceId: phone.id, userId: C, reason: "logout" });
+    assert.equal((await bindings(phoneInst)).some((b) => b.u === C), false);
+    assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.account_device_links WHERE device_id = $1 AND user_id = $2", [phone.id, C])).rows[0].n, 0);
+    keys[C] = (await store.link({ deviceId: phone.id, userId: C, via: "login", stamp: STAMP })).link_id;
+    await store.syncPush({ installationId: phoneInst, deviceId: phone.id, userId: A });
   });
 
   await step("the active account changes: its own secondary binding detaches (now_active); a request with no device detaches every binding", async () => {
     // B becomes the installation's attached account (the transfer a registration makes after a switch).
     await admin.query("UPDATE public.push_installations SET user_id = $2, attachment_revision = attachment_revision + 1 WHERE installation_id = $1", [phoneInst, B]);
     assert.deepEqual(await store.syncPush({ installationId: phoneInst, deviceId: phone.id, userId: B }), { ok: true, attached: 1, detached: 1 });
-    assert.deepEqual(await bindings(phoneInst), [
-      { u: A, rev: 1, live: true, why: null }, { u: B, rev: 4, live: false, why: "now_active" }, { u: C, rev: 1, live: true, why: null }]);
+    assert.deepEqual((await bindings(phoneInst)).map(({ u, live, why }) => ({ u, live, why })), [
+      { u: A, live: true, why: null }, { u: B, live: false, why: "now_active" }, { u: C, live: true, why: null }]);
     assert.deepEqual(await listDispatchable(B, db).then((rows) => rows.map((r) => r.binding ?? "primary")), ["primary"]);
     assert.deepEqual(await store.syncPush({ installationId: phoneInst, deviceId: null, userId: B }), { ok: true, attached: 0, detached: 2 });
     assert.deepEqual((await bindings(phoneInst)).filter((b) => b.live), []);
@@ -381,6 +456,7 @@ try {
         await assert.rejects(c.query(`SELECT * FROM public.account_device_links_v1($1)`, [d1.id]), /permission denied/);
         await assert.rejects(c.query(`SELECT public.account_device_link_v1($1, $2, 'login', $3)`, [d1.id, A, STAMP]), /permission denied/);
         await assert.rejects(c.query(`SELECT * FROM public.push_secondary_dispatchable_v1($1)`, [A]), /permission denied/);
+        await assert.rejects(c.query("SELECT public.account_device_prune_v1()"), /permission denied/);
       } finally { await c.end(); }
     }
     // The runtime role writes only through the functions.
@@ -388,6 +464,9 @@ try {
     await assert.rejects(runtime.query(`UPDATE public.account_device_links SET revoked_at = NULL`), /permission denied/);
     await assert.rejects(runtime.query(`DELETE FROM public.push_installation_accounts`), /permission denied/);
     await assert.rejects(runtime.query(`SELECT public.account_device_retire_if_empty($1)`, [d1.id]), /permission denied/);
+    // The prune is the runtime role's to run (the push dispatcher's timer); nothing else is.
+    assert.equal(typeof (await runtime.query("SELECT public.account_device_prune_v1() AS n")).rows[0].n, "number");
+    await assert.rejects(runtime.query(`SELECT nextval('public.push_installation_accounts_revision_seq')`), /permission denied/);
   });
 
   await step("the security stamp the API computes is deterministic per account, password hash and two-factor state", async () => {

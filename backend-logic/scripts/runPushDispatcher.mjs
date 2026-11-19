@@ -23,6 +23,7 @@ import { hostname } from "node:os";
 import { logger } from "../shared/logger.js";
 import { runDispatchPass, reconcileMissedEvents, settleUnconfirmedBindings } from "../pushArch/pushDispatchService.js";
 import { pushProviderStatus } from "../pushArch/providers/providerConfig.js";
+import { pruneAccountDevices } from "../pushArch/pushInstallationModel.js";
 import { closeApnsSessions } from "../pushArch/providers/apnsAdapter.js";
 
 const watch = process.argv.includes("--watch");
@@ -55,6 +56,10 @@ let recoveryCursor = null;
 // to meanwhile, then confirmed or detached from the rows themselves.
 const SETTLE_EVERY_MS = 60_000;
 let lastSettle = 0;
+// 2.2.19k S3: account-switch devices unseen for 400 days (their cookie's lifetime) are deleted, with their links
+// and push secondary bindings, on this timer, so the deletion never waits for device traffic.
+const PRUNE_DEVICES_EVERY_MS = 10 * 60_000;
+let lastDevicePrune = 0;
 
 async function pass() {
   // The sweep that closes the event-commit/enqueue gap. Cheap — the read
@@ -75,6 +80,11 @@ async function pass() {
     logger.warn({ context: "push.dispatcher", reason: reconciled.unavailable }, "Push recovery is not available");
   }
   if (reconcileOnly) return { dm, reconciled };
+  if (Date.now() - lastDevicePrune >= PRUNE_DEVICES_EVERY_MS) {
+    lastDevicePrune = Date.now();
+    const pruned = await pruneAccountDevices();
+    if (pruned) logger.info({ context: "push.dispatcher", pruned }, "Account-switch devices unseen for 400 days deleted");
+  }
   let settled = null;
   if (Date.now() - lastSettle >= SETTLE_EVERY_MS) {
     lastSettle = Date.now();

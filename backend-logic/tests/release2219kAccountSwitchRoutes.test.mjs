@@ -3,14 +3,11 @@
 // as the in-memory double (tests/helpers/fakeAccountDeviceStore.mjs).
 //   - the three routes exist beside the other /auth/* routes and are not behind requireAuth (an account held at a
 //     gate can still switch away); each ends in the service's handler;
-//   - POST /logout ends THIS device's link to the account (not listed again) and, with nothing left to list,
-//     retires the credential and clears its cookie; another device's link and another account's are untouched;
+//   - POST /logout DELETES this device's rows for the account and, when the device holds no account any more,
+//     the device row too (its cookie cleared); another device's link and another account's are untouched;
 //   - DELETE /auth/accounts/:key of the ACTIVE account is that same sign-out;
 //   - POST /auth/region links the account with how its pending sign-in started (password, second factor, OAuth).
-import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
-// The account switch ships OFF (RORA_ACCOUNT_SWITCH); this suite runs it ON. Its off state: release2219kAccountSwitchDark.test.mjs.
-process.env.RORA_ACCOUNT_SWITCH = "on";
-afterAll(() => { delete process.env.RORA_ACCOUNT_SWITCH; });
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { fakeAccountDeviceStore, fakeExchange } from "./helpers/fakeAccountDeviceStore.mjs";
 import { generateKeyMaterial } from "../shared/protectedData.js";
 
@@ -73,7 +70,7 @@ describe("the routes on the real main router", () => {
 });
 
 describe("POST /logout", () => {
-  test("ends this device's link to the account (not listed again); the device's other accounts and other devices keep theirs; the response is unchanged", async () => {
+  test("deletes this device's rows for the account; the device's other accounts and other devices keep theirs; the response is unchanged", async () => {
     const phone = await device([30, 31]);
     const laptop = await device([30]);
     const { req, res } = signedInOn(phone);
@@ -82,17 +79,19 @@ describe("POST /logout", () => {
     expect(res.body).toEqual({ message: "Successfully logged out :)" });
     expect(store.calls).toContainEqual(["end", { deviceId: phone.id, userId: 30, reason: "logout" }]);
     expect((await store.list(phone.id)).map((r) => r.user_id)).toEqual([31]);
+    expect(store.links.some((l) => l.device_id === phone.id && l.user_id === 30)).toBe(false);
     expect((await store.list(laptop.id)).map((r) => r.user_id)).toEqual([30]);
     expect(res.cleared.map((c) => c.name)).not.toContain(DEVICE_COOKIE);
     expect(res.cleared.map((c) => c.name)).toContain("connect.sid");
   });
 
-  test("with nothing left to list, the credential is retired and its cookie cleared", async () => {
+  test("the device's last account signing out deletes the device row and clears its cookie", async () => {
     const solo = await device([30]);
     const { req, res } = signedInOn(solo);
     await handlerOf("post", "/logout")(req, res);
     expect(res.statusCode).toBe(200);
-    expect(store.devices.get(solo.id).revoked).toBe(true);
+    expect(store.devices.has(solo.id)).toBe(false);
+    expect(store.links).toEqual([]);
     expect(res.cleared.map((c) => c.name)).toContain(DEVICE_COOKIE);
   });
 

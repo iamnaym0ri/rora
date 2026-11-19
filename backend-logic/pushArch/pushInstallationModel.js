@@ -29,7 +29,6 @@ import { supabase } from "../shared/db.js";
 import { decryptField, encryptField, lookupHash } from "../shared/protectedData.js";
 import { logger } from "../shared/logger.js";
 import { ATTACHMENT_TTL_DAYS } from "./pushContract.js";
-import { accountSwitchEnabled } from "../shared/accountSwitch.js";
 
 const TOKEN_PURPOSE = "push-device-token";
 const TOKEN_LOOKUP_LABEL = "push_device_token";
@@ -357,8 +356,7 @@ function isSecondaryStoreMissing(error) {
 }
 
 async function listSecondaryDispatchable(userId, db, now = Date.now()) {
-  // The account switch off (RORA_ACCOUNT_SWITCH): no secondary binding is read, so nothing is queued through one.
-  if (!accountSwitchEnabled() || secondaryMissingUntil > now || typeof db?.rpc !== "function") return [];
+  if (secondaryMissingUntil > now || typeof db?.rpc !== "function") return [];
   try {
     const { data, error } = await db.rpc("push_secondary_dispatchable_v1", { p_user: Number(userId) });
     if (error) throw error;
@@ -383,13 +381,12 @@ async function listSecondaryDispatchable(userId, db, now = Date.now()) {
  *   { binding: "secondary", linkId, username, revision }  a live secondary binding;
  *   { binding: "primary", linkId, username }               the installation's own account on a device that
  *                                                          carries other accounts too;
- *   null                                                   a one-account device, migration 64 absent, or the
- *                                                          account switch off (RORA_ACCOUNT_SWITCH).
+ *   null                                                   a one-account device (or migration 64 absent).
  * Throws when it cannot be read, so a secondary delivery retries rather than
  * guesses.
  */
 export async function findAccountBinding({ installationId, userId }, db = supabase, now = Date.now()) {
-  if (!accountSwitchEnabled() || secondaryMissingUntil > now || typeof db?.rpc !== "function") return null;
+  if (secondaryMissingUntil > now || typeof db?.rpc !== "function") return null;
   const { data, error } = await db.rpc("push_binding_account_v1", { p_installation: installationId, p_user: Number(userId) });
   if (error) {
     if (isSecondaryStoreMissing(error)) { secondaryMissingUntil = now + 60_000; return null; }
@@ -754,6 +751,31 @@ export function resetSessionRefState() {
   confirmationMissingUntil = 0;
   timeZoneMissingUntil = 0;
   secondaryMissingUntil = 0;
+}
+
+/**
+ * 2.2.19k S3: delete the account-switch devices (with their links and push
+ * secondary bindings) not seen for 400 days, the lifetime of their cookie. The
+ * push dispatcher runs it on a timer so the deletion happens whatever the
+ * device traffic. Bounded: at most `maxBatches` of 100. Answers how many went,
+ * or null before migration 64. Never throws.
+ */
+export async function pruneAccountDevices({ maxBatches = 10 } = {}, db = supabase) {
+  let total = 0;
+  try {
+    for (let batch = 0; batch < maxBatches; batch += 1) {
+      const { data, error } = await db.rpc("account_device_prune_v1", {});
+      if (error) throw error;
+      const n = Number(Array.isArray(data) ? data[0] : data) || 0;
+      total += n;
+      if (n < 100) break;
+    }
+    return total;
+  } catch (error) {
+    if (isSecondaryStoreMissing(error)) return null;
+    logger.warn({ context: "push.pruneAccountDevices", code: error?.code || null }, "Account-switch devices past 400 days were not pruned this time; the next pass tries again");
+    return total || null;
+  }
 }
 
 /** Account deletion and the retention sweep. */

@@ -26,7 +26,7 @@ import { appleAvailability } from "../contracts/appleReadiness.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
 import { resolveEmail } from "../contracts/protectedFields.js";
 import { stampSessionDevice } from "../contracts/sessionDevice.js";
-import { accountSwitchEnabled, linkSignedInAccount, prepareSessionDevice } from "./accountDevices.js";
+import { linkSignedInAccount, prepareSessionDevice } from "./accountDevices.js";
 import { reserveBackerClaim, finalizeReservation, releaseReservation } from "../contracts/backerClaimCode.js";
 import {
   isWaitlistOnly,
@@ -1120,14 +1120,13 @@ export async function handleOAuthCallback(req, res, profile) {
     // Minting a pending signup here would offer them a second account, which is
     // never what they meant. Send them back to settings, where linking is a
     // deliberate action, and say so.
-    // 2.2.19k S3: with the account switch on (RORA_ACCOUNT_SWITCH), an explicit
-    // Create account (`intent=signup`) while signed in is how a second account
-    // is added to this device ("Add account"), so it continues to the ordinary
-    // pending signup; the session moves to the new account only when its
-    // profile is completed. A login round trip that found no account, and every
-    // signed-in round trip while the switch is off, keep this refusal.
+    // 2.2.19k S3: an explicit Create account (`intent=signup`) while signed in
+    // is how a second account is added to this device ("Add account"), so it
+    // continues to the ordinary pending signup; the session moves to the new
+    // account only when its profile is completed. A login round trip that
+    // found no account keeps this refusal.
     const signedInUserId = Number(req.session?.user?.id) || 0;
-    if (signedInUserId > 0 && !(intent === "signup" && accountSwitchEnabled())) {
+    if (signedInUserId > 0 && intent !== "signup") {
       setOAuthTripwireSnapshot(req, {
         trace,
         provider,
