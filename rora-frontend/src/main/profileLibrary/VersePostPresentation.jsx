@@ -5,6 +5,7 @@ import { ArrowUpRight, EllipsisVertical, Eye, Users, Heart, MessageCircle, Pin, 
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import roraStar from '../../assets/star.png';
 import VerseDescription from '../engagement/VerseDescription.jsx';
+import { verseKindLabel } from "../../commands/providers/recipeLabels.js";
 
 function countLabel(value) {
   const count = Math.max(0, Number(value || 0));
@@ -72,7 +73,7 @@ export default function VersePostPresentation({ verse, owner = {}, packet, publi
             {onAuthor && !platform && owner.tappable !== false ? <button type="button" className="main-verse-author-link" onClick={onAuthor}>{ownerName(owner)}</button> : <strong>{platform ? "Rora" : ownerName(owner)}</strong>}
           </div>
           <div className="main-profile-verse-owner-meta">
-            <span>{verse.recipeKey || verse.templateKey || "self Verse"}</span>
+            <span>{verseKindLabel(verse.recipeKey, verse.templateKey) || "self Verse"}</span>
             <span><Users size={15} /> {countLabel(verse?.stats?.memberCount)}</span>
           </div>
           {onManage ? (
