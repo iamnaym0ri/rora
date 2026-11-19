@@ -140,6 +140,7 @@ jobs:
             tests/providerSignupOwner.pgproof.mjs \
             tests/release2219eVerseAddress.pgproof.mjs \
             tests/release2219kPostEngagement.pgproof.mjs \
+            tests/release2219kProfilePins.pgproof.mjs \
             tests/release2219kPublicationEvents.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
