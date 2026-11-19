@@ -332,7 +332,8 @@ async function sendRenderedPreview(res, pageType, id, frame) {
     const hit = cachedPreview(key);
     if (hit) return send(hit);
     try {
-      const bytes = await capturePreview({ type: pageType, id, version: model.version, frame });
+      const bytes = await capturePreview({ type: pageType, id, version: model.version, frame,
+        body: { ok: true, type: model.type, version: model.version, model: model.model } });
       if (!bytes) return send(await errorImage(frame));
       rememberPreview(key, bytes);
       return send(bytes);
