@@ -102,6 +102,19 @@ describe("legal r16: r15 plus only the directed account-switch sentences", () =>
     expect(bodyOf(T11)).not.toMatch(/switch between (them|accounts)/);
   });
 
+  test("each new claim holds in the code: the cookie's 400 days, deletion on sign-out and removal, the 400-day prune", () => {
+    const devices = read("backend-logic/roraArch/services/accountDevices.js");
+    expect(devices).toMatch(/export const DEVICE_COOKIE_MAX_AGE_MS = 400 \* 24 \* 60 \* 60 \* 1000;/);
+    expect(devices).not.toMatch(/RORA_ACCOUNT_SWITCH|accountSwitchEnabled/); // always on (owner)
+    const m64 = read("backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-19_64_account_device_links.sql");
+    expect(m64).toMatch(/CREATE FUNCTION public\.account_device_prune_v1/);
+    expect(m64).toMatch(/interval '400 days'/);
+    expect(m64).toMatch(/DELETE FROM public\.account_device_links/);
+    // Logout and removal are no longer kept as revoked rows.
+    expect(m64).not.toMatch(/'logout', 'removed', 'security_changed'/);
+    expect(read("backend-logic/scripts/runPushDispatcher.mjs")).toMatch(/account_device_prune_v1|pruneAccountDevices/);
+  });
+
   test("the release selects r11 terms and r16 privacy (not activated); the catalog announces them as upcoming", () => {
     expect(release.intendedSelection).toEqual({ terms: T11, privacy: R16 });
     expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R16].sha256 });

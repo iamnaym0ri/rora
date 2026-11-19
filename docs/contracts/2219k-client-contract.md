@@ -523,3 +523,26 @@ The share **actions** are refused with the S1.4 code:
   - A device with nothing left is deleted and its cookie cleared.
   - Links revoked for security stay listed as `signInRequired` until the person signs in again or removes them.
   - Everything goes 400 days after the device was last used, and with the account.
+
+---
+
+## Section 7 (19 Nov, server: S3 always on, as built)
+
+This replaces section 5's "Why it ships off", "Server switch" and "Revocation" bullets. Everything else in section 5 stands.
+
+- **Always on** (owner, 19 Nov): there is no server switch.
+  - GET, POST and DELETE never answer `ACCOUNT_SWITCH_UNAVAILABLE`.
+  - 501 `ACCOUNTS_UNAVAILABLE` only while migration 64 is not installed.
+  - A signed-in app or browser can add an account through the mobile handoff or an OAuth Create account.
+  - The push dispatcher needs no variable.
+- **The device record** (Privacy Policy r16):
+  - `rora_device` lasts 400 days from its last use (re-issued on every read). It is cleared when no account is left on the device, or when it names a device that no longer exists.
+  - A logout or a removal on a device **deletes** that account's record there.
+  - The device record goes when no account is left on it, when its accounts are erased, and in any case 400 days after the device was last used. The dispatcher deletes stale devices every 10 minutes.
+- **Listed with `signInRequired`** until the person removes the account or signs in to it there again: links revoked for `security_changed`, `password_changed`, `password_reset`, `two_factor_changed`, `sessions_revoked`, `session_revoked`, `account_restricted`, `deletion_requested` or `deactivated`.
+  - A logged-out or removed account is simply gone from the list.
+- **Revocation:**
+  - Ending **one** session in account security marks that session's device.
+  - Log out of all marks every **other** device.
+  - These mark **every** device, the acting one included: a password change or reset, 2FA on or off, a ban, suspension or restriction, a deletion request, and a deactivation. The acting device asks for a fresh sign-in before it switches to that account again; its current session stays signed in.
+- **`DELETE /auth/accounts/:accountKey`** → `{ ok, removed:true, signedOut }`. The account's rows on this device are deleted. The active account is signed out through the `POST /logout` path, which deletes them too.
