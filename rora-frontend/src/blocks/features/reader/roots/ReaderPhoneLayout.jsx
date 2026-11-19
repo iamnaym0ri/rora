@@ -10,7 +10,7 @@ import ReaderView from '../ReaderView.jsx';
 import ReaderComposer from '../ReaderComposer.jsx';
 import ReaderReferenceShelf from '../ReaderReferenceShelf.jsx';
 import { formatWorkDate, readingMinutes } from '../readerWork.js';
-import { ReaderPaperSwitch, ReaderPhoneBack, ReaderWorkOptions } from '../parts/ReaderPhoneChrome.jsx';
+import { ReaderFocusButton, ReaderPhoneBack, ReaderWorkOptions } from '../parts/ReaderPhoneChrome.jsx';
 import {
   OfflineStrip, ReaderCuratorPage, ReaderFatal, ReaderNotice,
   ReaderWorkRow, ReaderWorksIndex,
@@ -29,6 +29,9 @@ export default function ReaderPhoneLayout({
   const room = layout === 'reading_room';
   const phoneWorkRowCtx = { ...workRowCtx, compact: true };
   const [allWorksOpen, setAllWorksOpen] = useState(false);
+  // Release 2.2.19k (owner, C5): the header's Focus asks the open work to enter Focus; leaving it returns here.
+  const [focusRequest, setFocusRequest] = useState(0);
+  const focusTrigger = useRef(null);
   const { nav, activeWork, compose, draft, draftError, pending, discussion, notice, toast } = presentation;
   useEffect(() => { if (presentation.workListRequest) setAllWorksOpen(true); }, [presentation.workListRequest]);
   const { capabilities, topicPresets } = semantic;
@@ -117,6 +120,7 @@ export default function ReaderPhoneLayout({
       resourcesLoading={resourcesState === 'loading'} onBack={actions.closeWork}
       onShare={activeWork.archivedAt ? null : actions.shareWork} onOpenResource={actions.openResource}
       paperMode={paperMode} onTogglePaper={setPaperMode} onOpenProfile={actions.openProfile} verseTitle={verseTitle}
+      focusRequest={focusRequest} focusTrigger={focusTrigger}
       onEdit={capabilities.canManageWorks ? actions.beginCompose : null} onFeature={capabilities.canManageWorks ? actions.featureWork : null}
       onArchive={capabilities.canManageWorks ? actions.requestArchive : null} onRestore={capabilities.canManageWorks ? actions.requestRestore : null}
       onDelete={capabilities.canManageWorks ? actions.requestDelete : null} onToggleSave={actions.toggleSave}
@@ -144,9 +148,10 @@ export default function ReaderPhoneLayout({
       {/* Every page but the home has a < before the title (owner, 25 Oct). */}
       {!compose && (!atRoot || presentation.panelOrigin) && <ReaderPhoneBack label={!activeWork && presentation.panelOrigin ? 'Back to Command Panel' : 'Back'} onBack={activeWork ? actions.closeWork : goHome} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
-      {activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
-      {activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}
-        onFeature={actions.featureWork} onArchive={actions.requestArchive} onRestore={actions.requestRestore} onDelete={actions.requestDelete}
+      {activeWork && !compose && <ReaderFocusButton onFocus={event => { focusTrigger.current = event.currentTarget; setFocusRequest(count => count + 1); }} />}
+      {activeWork && !compose && <ReaderWorkOptions work={activeWork} paperMode={paperMode} onPaperChange={setPaperMode}
+        {...(capabilities.canManageWorks ? { onEdit: actions.beginCompose, onFeature: actions.featureWork, onArchive: actions.requestArchive,
+          onRestore: actions.requestRestore, onDelete: actions.requestDelete } : {})}
         pending={activeMutationPending} />}
       <button type="button" className="rd-phone-menu" data-role="verse-command-launcher" aria-label="Open Verse menu"
         onClick={() => verse.emitIntent({ type: 'OPEN_COMMAND_PANEL', from: 'ReaderFrame', payload: {} })}><VerseCommandIcon /></button>

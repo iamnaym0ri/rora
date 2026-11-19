@@ -7,7 +7,7 @@
 // This root owns no transport, cache, timer, draft, permission or normalization.
 // It receives the already-authorized grouped model from `ReaderArchiveHost`.
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
 import useVerseSystemBars from '../../../../platform/useVerseSystemBars.js';
@@ -22,7 +22,7 @@ import useReaderPosition from "../useReaderPosition.js";
 import ReaderComposer from "../ReaderComposer.jsx";
 import ReaderReferenceShelf from "../ReaderReferenceShelf.jsx";
 import ReaderView from "../ReaderView.jsx";
-import { ReaderPaperSwitch, ReaderPhoneBack, ReaderWorkOptions } from "../parts/ReaderPhoneChrome.jsx";
+import { ReaderFocusButton, ReaderPhoneBack, ReaderWorkOptions } from "../parts/ReaderPhoneChrome.jsx";
 import {
   OfflineStrip, ReaderCuratorCard, ReaderCuratorPage, ReaderFatal, ReaderFeaturedCard,
   ReaderNoteBoard, ReaderNoteSquare, ReaderNotice, ReaderSetupPanel, ReaderTopicIndex, ReaderWorkRow,
@@ -52,6 +52,9 @@ export default function ReaderInkArchiveRoot({
   const verse = useVerse();
   const frameRef = useRef(null);
   const { isPhone } = useMobileViewport();
+  // Release 2.2.19k (owner, C5): the header's Focus asks the open work to enter Focus; leaving it returns here.
+  const [focusRequest, setFocusRequest] = useState(0);
+  const focusTrigger = useRef(null);
   useVerseFieldReveal(frameRef, isPhone);
   useVerseSystemBars(frameRef, isPhone, resolvedDesignStyle);
   const {
@@ -105,9 +108,10 @@ export default function ReaderInkArchiveRoot({
       {/* Every page but the home has a < before the title (owner, 25 Oct). */}
       {isPhone && !compose && (!atHome || presentation.panelOrigin) && <ReaderPhoneBack label={!activeWork && presentation.panelOrigin ? 'Back to Command Panel' : 'Back'} onBack={activeWork ? actions.closeWork : presentation.panelOrigin ? actions.returnToPanel : () => actions.setTopic("all")} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
-      {isPhone && activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
-      {isPhone && activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}
-        onFeature={actions.featureWork} onArchive={actions.requestArchive} onRestore={actions.requestRestore} onDelete={actions.requestDelete}
+      {isPhone && activeWork && !compose && <ReaderFocusButton onFocus={event => { focusTrigger.current = event.currentTarget; setFocusRequest(count => count + 1); }} />}
+      {isPhone && activeWork && !compose && <ReaderWorkOptions work={activeWork} paperMode={paperMode} onPaperChange={setPaperMode}
+        {...(capabilities.canManageWorks ? { onEdit: actions.beginCompose, onFeature: actions.featureWork, onArchive: actions.requestArchive,
+          onRestore: actions.requestRestore, onDelete: actions.requestDelete } : {})}
         pending={activeMutationPending} />}
       {isPhone && <button type="button" className="rd-phone-menu" data-role="verse-command-launcher"
         onClick={() => verse.emitIntent({ type: "OPEN_COMMAND_PANEL", from: "ReaderFrame", payload: {} })} aria-label="Open Verse menu">
@@ -411,7 +415,7 @@ export default function ReaderInkArchiveRoot({
     if (activeWork) {
       return (
         <ReaderView work={activeWork} resources={attachedResources}
-          phoneReading={isPhone}
+          phoneReading={isPhone} focusRequest={focusRequest} focusTrigger={focusTrigger}
           resourcesLoading={resourcesState === "loading"} onBack={actions.closeWork}
           onShare={activeWork.archivedAt ? null : actions.shareWork} onOpenResource={actions.openResource}
           paperMode={paperMode} onTogglePaper={setPaperMode}

@@ -1051,7 +1051,9 @@ function ShareSheetContent({
                     </div>
                   ) : null}
 
-                  <footer className="main-share-sheet-post-preview-foot">
+                  {/* Release 2.2.19k (owner, D2): a Verse post's stats are its recipe's (a Showcase star, Reader views), which
+                      this generic footer cannot show; its real card replaces this preview once its packet is read. */}
+                  {isVersePostShare ? null : <footer className="main-share-sheet-post-preview-foot">
                     <span>
                       <Heart size={14} />
                       {sharePreview.counts.likeCount} likes
@@ -1064,7 +1066,7 @@ function ShareSheetContent({
                       <Send size={14} />
                       {sharePreview.counts.shareCount} shares
                     </span>
-                  </footer>
+                  </footer>}
                 </article>
               )}
             </div>

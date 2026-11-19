@@ -5,9 +5,9 @@ import { canShareRecipeWork } from "../recipeShare.js";
 // normalized work shape (readerWork.normalizeWork): masthead topic, italic
 // display title, serif abstract/deck, body-lite, source label, and the
 // attached Reference Shelf items (Mode B — the full paper/PDF lives in
-// Resource Core, linked through metadata.reader.resourceIds). It NEVER renders
-// likes / comment counts / repost chrome — Reader is a reading room, not a
-// social feed.
+// Resource Core, linked through metadata.reader.resourceIds). It never renders
+// likes: Reader has none. Release 2.2.19k (owner): on a phone the work's
+// signals (views, discussion, shares, saves) show their numbers.
 //
 // Used by:
 //   - ReaderArchiveBlock (internal full-surface view, onBack → archive)
@@ -22,7 +22,7 @@ import {
   Send as Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
   Newspaper, Quote, Lock, Users,
   PenLine, Archive, RotateCcw, Loader2, Bookmark, ChevronLeft, ChevronRight,
-  MessageCircle, Trash2, User, X, Flag,
+  MessageCircle, Trash2, User, X, Flag, Eye,
 } from "lucide-react";
 import { formatWorkDate, readingMinutes } from "./readerWork.js";
 import { readerPresenceCopy } from "./readerRuntimeModel.js";
@@ -32,6 +32,9 @@ import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscu
 import { EditedMark } from "../../../components/discussion/CommentTime.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { holdBackgroundInertAll } from "../../../utils/backgroundInert.js";
+import useWorkStats from "../../../main/feed/useWorkStats.js";
+import { workRecipeStats } from "../../../main/feed/recipeStats.js";
+import { compactCount, countPhrase } from "../../../main/utils/compactCount.js";
 
 const TYPE_ICON = {
   pdf: FileText,
@@ -133,6 +136,10 @@ export default function ReaderView({
   backLabel = "Back to archive",
   phoneReading = false,
   verseTitle = "",
+  // Release 2.2.19k (owner, C5): on a phone Focus lives in the Verse header; each new request opens it, and leaving
+  // Focus returns to that header button.
+  focusRequest = 0,
+  focusTrigger = null,
 }) {
   const bodyParas = useMemo(() => {
     const raw = String(work?.body || "").trim();
@@ -165,6 +172,17 @@ export default function ReaderView({
     setFocusMode(next);
   }, [focusMode, phoneReading]);
   useDismissLayer(focusMode, () => changeFocus(false));
+  const changeFocusRef = useRef(changeFocus);
+  changeFocusRef.current = changeFocus;
+  const handledFocusRequest = useRef(focusRequest);
+  useEffect(() => {
+    if (!focusRequest || focusRequest === handledFocusRequest.current) return;
+    handledFocusRequest.current = focusRequest;
+    if (focusTrigger?.current) focusTriggerRef.current = focusTrigger.current;
+    changeFocusRef.current(true);
+  }, [focusRequest, focusTrigger]);
+  // Release 2.2.19k (owner, C6): the work's own counts on a phone (views, discussion, shares, saves).
+  const counts = useWorkStats({ workId: work?.id, enabled: phoneReading && Boolean(work?.id) });
   // Paging bookkeeping that must NOT re-run effects: the settle timer and the
   // page the reader is currently resting on.
   const settleRef = useRef(0);
@@ -455,12 +473,14 @@ export default function ReaderView({
     </button>
   );
   // Stage 2 (owner, 23 Oct): on a phone the work's controls share the title's
-  // row, all the same circle: Discuss, Save and Share right after the title,
-  // Focus set apart at the far end. The owner's work options sit in the Verse
-  // header (ReaderPhoneChrome.jsx). In Focus
-  // the row is the reading toolbar: Back, the title centred, Focus at the end.
-  // Back from the work and the Ink/Paper switch live in the Verse header
+  // row. In Focus the row is the reading toolbar: Back, the title centred,
+  // Focus at the end. Back from the work lives in the Verse header
   // (ReaderPhoneChrome.jsx).
+  // Release 2.2.19k (owner, C3/C5/C6): the controls are the work's stats now, each with its number: views first, then
+  // the discussion (only while it is on), Share (public Verses only) and Save. Focus moved up into the Verse header
+  // and Ink/Paper into the work's ⋯ there.
+  const stats = workRecipeStats("reader", work, counts.packet);
+  const statValue = count => <span className="rd-rv-stat-value" aria-hidden="true">{compactCount(count)}</span>;
   const phoneTitleRow = (
     <div className="rd-rv-titlerow" data-focus={focusMode ? "true" : undefined}>
       {focusMode && (
@@ -470,17 +490,27 @@ export default function ReaderView({
       )}
       <h1>{work.title}</h1>
       {!focusMode && (
-        <div className="rd-rv-actions" role="group" aria-label="Work actions">
-          {canDiscuss && <button ref={discussTriggerRef} type="button" className="rd-rv-circle" aria-label="Open discussion"
-            aria-haspopup="dialog" onClick={() => setDiscussionOpen(true)}><MessageCircle size={16} aria-hidden="true" /></button>}
-          {canSave && <button type="button" className={`rd-rv-circle${work.saved ? " on" : ""}`} aria-label={work.saved ? "Remove from Saved" : "Save work"}
-            aria-pressed={Boolean(work.saved)} aria-busy={savePending || undefined} disabled={savePending} onClick={() => onToggleSave(work)}>
-            {savePending ? <Loader2 className="rd-skel-spin" size={16} aria-hidden="true" /> : <Bookmark size={16} fill={work.saved ? "currentColor" : "none"} aria-hidden="true" />}
+        <div className="rd-rv-actions rd-rv-stats" role="group" aria-label="Work stats">
+          <span className="rd-rv-stat is-view">
+            <Eye size={18} aria-hidden="true" />{statValue(stats.viewCount)}<span className="rd-sr">{countPhrase(stats.viewCount, "view")}</span>
+          </span>
+          {canDiscuss && <button ref={discussTriggerRef} type="button" className="rd-rv-stat" aria-haspopup="dialog"
+            aria-label={`Open discussion, ${countPhrase(stats.commentCount, "comment")}`} onClick={() => setDiscussionOpen(true)}>
+            <MessageCircle size={18} aria-hidden="true" />{statValue(stats.commentCount)}
           </button>}
-          {canShareRecipeWork(work) && onShare && <button type="button" className="rd-rv-circle" aria-label="Share work" onClick={() => onShare(work)}><Share2 size={16} aria-hidden="true" /></button>}
+          {canShareRecipeWork(work) && onShare && <button type="button" className="rd-rv-stat" aria-label={`Share work, ${countPhrase(stats.shareCount, "share")}`}
+            onClick={() => onShare(work)}>
+            <Share2 size={18} aria-hidden="true" />{statValue(stats.shareCount)}
+          </button>}
+          {canSave && <button type="button" className={`rd-rv-stat${work.saved ? " on" : ""}`}
+            aria-label={`${work.saved ? "Remove from Saved" : "Save work"}, ${countPhrase(stats.saveCount, "save")}`}
+            aria-pressed={Boolean(work.saved)} aria-busy={savePending || undefined} disabled={savePending} onClick={() => onToggleSave(work)}>
+            {savePending ? <Loader2 className="rd-skel-spin" size={18} aria-hidden="true" /> : <Bookmark size={18} fill={work.saved ? "currentColor" : "none"} aria-hidden="true" />}
+            {statValue(stats.saveCount)}
+          </button>}
         </div>
       )}
-      {focusToggle}
+      {focusMode ? focusToggle : null}
     </div>
   );
 

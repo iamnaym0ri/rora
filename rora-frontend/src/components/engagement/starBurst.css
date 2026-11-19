@@ -1,0 +1,43 @@
+/* Release 2.2.19k (owner, B2): Showcase's golden star replaces the red heart. The heart burst's shape and timing
+   (likeBurst.css: transform and opacity only, then gone), with a short turn and a gold glow. */
+:root { --rora-star-gold: #f5c518; }
+
+.rora-star-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  color: var(--rora-star-gold);
+  pointer-events: none;
+  animation: rora-star-burst 520ms cubic-bezier(.2, .84, .18, 1) both;
+  will-change: transform, opacity;
+}
+
+.rora-star-burst svg {
+  filter: drop-shadow(0 0 16px rgba(245, 197, 24, .55)) drop-shadow(0 6px 18px rgba(0, 0, 0, .45));
+}
+
+@keyframes rora-star-burst {
+  0% { opacity: 0; transform: scale(.35) rotate(-30deg); }
+  28% { opacity: 1; transform: scale(1.16) rotate(8deg); }
+  50% { opacity: 1; transform: scale(.94) rotate(-3deg); }
+  72% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(-10px) scale(1.06) rotate(0deg); }
+}
+
+/* The star button's own star: one short pop and turn when the person stars. */
+.rora-star-pop {
+  animation: rora-star-pop 360ms cubic-bezier(.2, .9, .24, 1.28);
+}
+
+@keyframes rora-star-pop {
+  0% { transform: scale(.7) rotate(-24deg); }
+  55% { transform: scale(1.28) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rora-star-burst { display: none; }
+  .rora-star-pop { animation: none; }
+}
