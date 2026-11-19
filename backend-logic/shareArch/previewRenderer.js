@@ -1,0 +1,196 @@
+// Release 2.2.19k (owner brief S7, E5–E11; contract S7 "Preview images"): link-preview images captured from the
+// website's render pages (/__preview/<type>/<id>?v=&w=&h=, the laptop's real components) in headless Chromium.
+//
+//   - Square 1080×1080 for Instagram, Facebook, WhatsApp, iMessage and Discord; 1200×628 for X (summary_large_image).
+//   - The page draws no logo; the official logo (rora-frontend/src/assets/RoraSM.png, cropped, never redrawn) is set
+//     top right on its own black badge. The black image (refusals and failures) has no logo: the Rora star, centred.
+//   - The browser only reaches Rora's site, API and media origins; anything else is aborted. No cookies, no storage,
+//     no service workers: it is a stranger. One capture at a time, a short queue, and the browser closes when idle.
+//   - Cache: in memory only, keyed by the model's version, so a cached image is served only while the model a
+//     stranger may see is unchanged (the caller re-proves it on every request). No rendered image is ever stored.
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+import { logger } from "../shared/logger.js";
+import { publicSiteOrigin } from "./publicOrigin.js";
+import { mediaPublicOrigin, roraApiUrl } from "../mediaArch/mediaReference.js";
+
+export const PREVIEW_FRAMES = Object.freeze({ square: Object.freeze([1080, 1080]), wide: Object.freeze([1200, 628]) });
+export const frameFor = (value) => (value === "wide" ? "wide" : "square");
+
+const NAV_TIMEOUT_MS = 10_000;
+const READY_TIMEOUT_MS = 8_000;
+const IDLE_CLOSE_MS = 60_000;
+const MAX_WAITING = 6;
+const CACHE_TTL_MS = 15 * 60_000;
+const CACHE_MAX = 160;
+const LOGO_FILE = fileURLToPath(new URL("./previewAssets/RoraSM.png", import.meta.url));
+
+// The Rora star (rora-frontend/src/components/LoadingState.jsx), as on the existing preview card.
+const STAR_SVG = (size) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="-100 -100 200 200">
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="-100" y1="0" x2="100" y2="0">
+<stop offset="0" stop-color="#191819"/><stop offset=".3333" stop-color="#E11364"/><stop offset=".6667" stop-color="#9E309F"/><stop offset="1" stop-color="#0E0C0C"/></linearGradient></defs>
+<path fill="url(#g)" fill-rule="evenodd" d="M100 0 32.01-32.01 0-100-32.01-32.01-100 0-32.01 32.01 0 100 32.01 32.01ZM44.84 0 14.27-14.27 0-44.84-14.27-14.27-44.84 0-14.27 14.27 0 44.84 14.27 14.27Z"/></svg>`);
+
+// ── The black image ─────────────────────────────────────────────────────────────────────────────────────────────
+const errorImages = new Map();
+/** Pure black with the Rora star centred, no logo (contract S7). */
+export async function errorImage(frame = "square") {
+  const key = frameFor(frame);
+  if (!errorImages.has(key)) {
+    const [width, height] = PREVIEW_FRAMES[key];
+    const star = Math.round(Math.min(width, height) * 0.3);
+    errorImages.set(key, sharp({ create: { width, height, channels: 3, background: "#000000" } })
+      .composite([{ input: STAR_SVG(star), left: Math.round((width - star) / 2), top: Math.round((height - star) / 2) }])
+      .jpeg({ quality: 90, mozjpeg: true }).toBuffer());
+  }
+  return errorImages.get(key);
+}
+
+// ── The logo badge ──────────────────────────────────────────────────────────────────────────────────────────────
+const badges = new Map();
+async function logoBadge(width) {
+  const badgeWidth = Math.round(width * 0.2);
+  if (!badges.has(badgeWidth)) {
+    badges.set(badgeWidth, (async () => {
+      // The wordmark's own box in the file, with some of its black around it; the file is otherwise untouched.
+      const { info } = await sharp(LOGO_FILE).trim({ threshold: 10 }).toBuffer({ resolveWithObject: true });
+      const meta = await sharp(LOGO_FILE).metadata();
+      const box = { left: -info.trimOffsetLeft, top: -info.trimOffsetTop, width: info.width, height: info.height };
+      const pad = Math.round(box.height * 0.32);
+      const crop = {
+        left: Math.max(0, box.left - pad), top: Math.max(0, box.top - pad),
+        width: Math.min(meta.width, box.left + box.width + pad) - Math.max(0, box.left - pad),
+        height: Math.min(meta.height, box.top + box.height + pad) - Math.max(0, box.top - pad),
+      };
+      const height = Math.round(badgeWidth * (crop.height / crop.width));
+      const radius = Math.round(height * 0.28);
+      const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${badgeWidth}" height="${height}"><rect width="${badgeWidth}" height="${height}" rx="${radius}" ry="${radius}" fill="#fff"/></svg>`);
+      const input = await sharp(LOGO_FILE).extract(crop).resize(badgeWidth, height).ensureAlpha()
+        .composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
+      return { input, width: badgeWidth, height };
+    })());
+  }
+  return badges.get(badgeWidth);
+}
+
+/** A captured PNG with the logo top right, as the JPEG crawlers receive. */
+export async function withLogo(png, width, height) {
+  const badge = await logoBadge(width);
+  const margin = Math.round(Math.min(width, height) * 0.035);
+  return sharp(png).resize(width, height, { fit: "cover" }).flatten({ background: "#000000" })
+    .composite([{ input: badge.input, left: width - badge.width - margin, top: margin }])
+    .jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+}
+
+// ── The browser ────────────────────────────────────────────────────────────────────────────────────────────────
+let browserPromise = null;
+let idleTimer = null;
+let running = false;
+const waiting = [];
+
+export function allowedRequestUrl(url, origins = allowedOrigins()) {
+  if (/^(data|blob):/i.test(String(url))) return true;
+  try { return origins.has(new URL(url).origin); } catch { return false; }
+}
+function allowedOrigins() {
+  const out = new Set();
+  for (const value of [publicSiteOrigin(), mediaPublicOrigin(), roraApiUrl("/")]) {
+    try { if (value) out.add(new URL(value).origin); } catch { /* not configured */ }
+  }
+  return out;
+}
+
+async function launchBrowser() {
+  const { chromium } = await import("playwright-core");
+  const browser = await chromium.launch({
+    headless: true,
+    // The container runs as root, where Chromium's sandbox cannot start; the page is Rora's own site, every other
+    // origin is aborted, JIT is off, and uploaded pictures were re-encoded on the way in.
+    chromiumSandbox: false,
+    args: ["--disable-dev-shm-usage", "--disable-gpu", "--js-flags=--jitless", "--no-first-run", "--mute-audio"],
+  });
+  browser.on("disconnected", () => { browserPromise = null; });
+  return browser;
+}
+
+function scheduleIdleClose() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(async () => {
+    if (running || waiting.length || !browserPromise) return;
+    const pending = browserPromise;
+    browserPromise = null;
+    try { await (await pending).close(); } catch { /* already gone */ }
+  }, IDLE_CLOSE_MS);
+  idleTimer.unref?.();
+}
+
+async function exclusive(task) {
+  if (running) {
+    if (waiting.length >= MAX_WAITING) throw Object.assign(new Error("Link preview renderer busy"), { code: "preview_busy" });
+    await new Promise((resolve) => waiting.push(resolve));
+  }
+  running = true;
+  try { return await task(); } finally {
+    running = false;
+    const next = waiting.shift();
+    if (next) next(); else scheduleIdleClose();
+  }
+}
+
+/**
+ * Captures one render page. Resolves to the JPEG with the logo, or null when the page refused (the caller then
+ * answers the black image). Throws on a failure (timeout, no browser), which the caller answers without caching.
+ */
+export async function capturePreview({ type, id, version, frame }, deps = {}) {
+  const [width, height] = PREVIEW_FRAMES[frameFor(frame)];
+  const site = String(deps.siteOrigin || publicSiteOrigin() || "").replace(/\/+$/, "");
+  if (!/^https?:\/\//.test(site)) throw Object.assign(new Error("No public site origin"), { code: "preview_unconfigured" });
+  const url = `${site}/__preview/${type}/${encodeURIComponent(String(id))}?v=${encodeURIComponent(version || "")}&w=${width}&h=${height}`;
+  const origins = deps.origins || allowedOrigins();
+  return exclusive(async () => {
+    browserPromise ||= (deps.launch || launchBrowser)().catch((err) => { browserPromise = null; throw err; });
+    const browser = await browserPromise;
+    const context = await browser.newContext({
+      viewport: { width, height }, deviceScaleFactor: 1, serviceWorkers: "block", acceptDownloads: false,
+      colorScheme: "dark", userAgent: "Mozilla/5.0 (compatible; RoraLinkPreview/1.0; +https://rorasocial.com)",
+    });
+    try {
+      await context.route("**/*", (route) => (allowedRequestUrl(route.request().url(), origins) ? route.continue() : route.abort()));
+      const page = await context.newPage();
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT_MS });
+      const state = await (await page.waitForFunction(() => {
+        const value = document.documentElement.dataset.previewReady;
+        return value === "1" || value === "refused" ? value : null;
+      }, null, { timeout: READY_TIMEOUT_MS, polling: 100 })).jsonValue();
+      if (state !== "1") return null;
+      const png = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width, height }, animations: "disabled" });
+      return await withLogo(png, width, height);
+    } finally {
+      await context.close().catch(() => {});
+    }
+  });
+}
+
+// ── The memory cache ───────────────────────────────────────────────────────────────────────────────────────────
+const cache = new Map();
+export function cachedPreview(key, now = Date.now()) {
+  const hit = cache.get(key);
+  if (!hit) return null;
+  if (hit.expires <= now) { cache.delete(key); return null; }
+  return hit.bytes;
+}
+export function rememberPreview(key, bytes, now = Date.now()) {
+  cache.delete(key);
+  cache.set(key, { bytes, expires: now + CACHE_TTL_MS });
+  while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
+}
+export function resetPreviewRenderer() {
+  cache.clear();
+  errorImages.clear();
+  badges.clear();
+}
+export async function closePreviewBrowser() {
+  const pending = browserPromise;
+  browserPromise = null;
+  if (pending) { try { await (await pending).close(); } catch { /* gone */ } }
+}

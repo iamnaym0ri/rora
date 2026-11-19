@@ -6,13 +6,15 @@ import { associationResources } from '../../scripts/mobile/associations.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url));
 const json = path => JSON.parse(read(path));
-const apple = json('../../public/.well-known/apple-app-site-association');
+// 2.2.19k S7: the reviewed Apple file is served from aasa/main.json on rorasocial.com (same bytes); the short hosts
+// (post., invite., profile.rorasocial.com) get aasa/short.json. vercel.json routes /.well-known/apple-app-site-association by host.
+const apple = json('../../public/.well-known/aasa/main.json');
 const android = json('../../public/.well-known/assetlinks.json');
 const config = json('../../vercel.json');
 
 test('W06 website payloads match the reviewed association-2026-11-04.1 bytes', () => {
   for (const [file, hash] of [
-    ['apple-app-site-association', 'ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2'],
+    ['aasa/main.json', 'ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2'],
     ['assetlinks.json', 'd73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171'],
   ]) assert.equal(createHash('sha256').update(read('../../public/.well-known/' + file)).digest('hex'), hash, file);
 });
@@ -28,9 +30,18 @@ test('W06 generator preserves the reviewed app paths and ordered browser escape'
     ['/app', '/s/*', '/verse/*', '/join/*', '/profile/*', '/main/*', '/showcase/*', '/p/*']);
 });
 
-test('W06 website routing retains JSON headers, no redirect, SPA exclusions and deploy guard', () => {
+test('W06 website routing retains JSON headers, no redirect on Rora\'s own hosts, SPA exclusions and deploy guard', () => {
   assert.equal(config.git.deploymentEnabled, false);
-  assert.deepEqual(config.redirects || [], []);
+  // 2.2.19k S7: redirects exist only for the short hosts; rorasocial.com, app. and www. are never redirected.
+  for (const row of config.redirects || []) {
+    const host = (row.has || []).find((item) => item.type === 'host');
+    assert.ok(host && /^(post|invite|profile)\\\.rorasocial\\\.com$/.test(host.value), row.source);
+  }
+  for (const host of ['rorasocial.com', 'app.rorasocial.com', 'www.rorasocial.com']) {
+    const apple = config.rewrites.find((row) => row.source === '/.well-known/apple-app-site-association'
+      && (row.has || []).every((item) => item.type !== 'host' || new RegExp(`^(?:${item.value})$`).test(host)));
+    assert.equal(apple?.destination, '/.well-known/aasa/main.json', host);
+  }
   const spa = new RegExp('^' + config.rewrites.find(row => row.destination === '/index.html').source + '$');
   for (const path of ['/.well-known/assetlinks.json', '/.well-known/apple-app-site-association']) {
     assert.equal(spa.test(path), false);

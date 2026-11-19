@@ -6,8 +6,9 @@
   "body": {
     "id": 1001,
     "token_tail": "<last 6 characters of the token>",
-    "token": "<token: 43 characters, shown only in this answer>",
-    "invite_url": "https://rorasocial.example/join/<token: 43 characters, shown only in this answer>",
+    "token": "<token: 10 characters, shown only in this answer>",
+    "invite_url": "https://rorasocial.example/join/<token: 10 characters, shown only in this answer>",
+    "join_url": "https://rorasocial.example/join/<token: 10 characters, shown only in this answer>",
     "expires_at": "2026-11-02T09:00:00.000Z",
     "max_uses": null,
     "recipient_user_id": null,

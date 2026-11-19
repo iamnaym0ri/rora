@@ -65,7 +65,262 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/:id([1-9][0-9]{0,18})",
+      "has": [
+        {
+          "type": "host",
+          "value": "post\\.rorasocial\\.com"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|TelegramBot|SkypeUriPreview|Pinterestbot|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|Iframely|Embedly|Bytespider|TikTokBot|TikTokSpider|Snap URL Preview|vkShare|Mastodon|Cardyb|Bluesky).*"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(WhatsApp|Pinterest|Tumblr)/.*"
+        }
+      ],
+      "destination": "https://rorasocial.com/s/verse-post/:id",
+      "permanent": true
+    },
+    {
+      "source": "/((?!\\.well-known(?:/|$)|apple-app-site-association$|[1-9][0-9]{0,18}$).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "post\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "https://rorasocial.com",
+      "permanent": true
+    },
+    {
+      "source": "/:token([A-Za-z0-9]{10})/:address((?!apple-app-site-association$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?)",
+      "has": [
+        {
+          "type": "host",
+          "value": "invite\\.rorasocial\\.com"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|TelegramBot|SkypeUriPreview|Pinterestbot|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|Iframely|Embedly|Bytespider|TikTokBot|TikTokSpider|Snap URL Preview|vkShare|Mastodon|Cardyb|Bluesky).*"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(WhatsApp|Pinterest|Tumblr)/.*"
+        }
+      ],
+      "destination": "https://rorasocial.com/join/:token",
+      "permanent": true
+    },
+    {
+      "source": "/:address((?!apple-app-site-association$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?)",
+      "has": [
+        {
+          "type": "host",
+          "value": "invite\\.rorasocial\\.com"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|TelegramBot|SkypeUriPreview|Pinterestbot|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|Iframely|Embedly|Bytespider|TikTokBot|TikTokSpider|Snap URL Preview|vkShare|Mastodon|Cardyb|Bluesky).*"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(WhatsApp|Pinterest|Tumblr)/.*"
+        }
+      ],
+      "destination": "https://rorasocial.com/main/:address/preview",
+      "permanent": true
+    },
+    {
+      "source": "/((?!\\.well-known(?:/|$)|apple-app-site-association$|[A-Za-z0-9]{10}/[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?$|[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?$).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "invite\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "https://rorasocial.com",
+      "permanent": true
+    },
+    {
+      "source": "/:username((?!(?:favicon\\.ico|robots\\.txt|index\\.html|sitemap\\.xml)$)[A-Za-z0-9._]{1,30})",
+      "has": [
+        {
+          "type": "host",
+          "value": "profile\\.rorasocial\\.com"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|TelegramBot|SkypeUriPreview|Pinterestbot|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|Iframely|Embedly|Bytespider|TikTokBot|TikTokSpider|Snap URL Preview|vkShare|Mastodon|Cardyb|Bluesky).*"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(WhatsApp|Pinterest|Tumblr)/.*"
+        }
+      ],
+      "destination": "https://rorasocial.com/s/profile/:username",
+      "permanent": true
+    },
+    {
+      "source": "/((?!\\.well-known(?:/|$)|apple-app-site-association$|[A-Za-z0-9._]{1,30}$).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "profile\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "https://rorasocial.com",
+      "permanent": true
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/:id([1-9][0-9]{0,18})",
+      "has": [
+        {
+          "type": "host",
+          "value": "post\\.rorasocial\\.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(TikTokBot|TikTokSpider|Bytespider).*"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/verse-post/:id?card=1&ua=tiktok"
+    },
+    {
+      "source": "/:id([1-9][0-9]{0,18})",
+      "has": [
+        {
+          "type": "host",
+          "value": "post\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/verse-post/:id?card=1"
+    },
+    {
+      "source": "/:token([A-Za-z0-9]{10})/:address((?!apple-app-site-association$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?)",
+      "has": [
+        {
+          "type": "host",
+          "value": "invite\\.rorasocial\\.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(TikTokBot|TikTokSpider|Bytespider).*"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/invite/:token/:address?card=1&ua=tiktok"
+    },
+    {
+      "source": "/:token([A-Za-z0-9]{10})/:address((?!apple-app-site-association$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?)",
+      "has": [
+        {
+          "type": "host",
+          "value": "invite\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/invite/:token/:address?card=1"
+    },
+    {
+      "source": "/:address((?!apple-app-site-association$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?)",
+      "has": [
+        {
+          "type": "host",
+          "value": "invite\\.rorasocial\\.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(TikTokBot|TikTokSpider|Bytespider).*"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/verse/:address?card=1&ua=tiktok"
+    },
+    {
+      "source": "/:address((?!apple-app-site-association$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?)",
+      "has": [
+        {
+          "type": "host",
+          "value": "invite\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/verse/:address?card=1"
+    },
+    {
+      "source": "/:username((?!(?:favicon\\.ico|robots\\.txt|index\\.html|sitemap\\.xml)$)[A-Za-z0-9._]{1,30})",
+      "has": [
+        {
+          "type": "host",
+          "value": "profile\\.rorasocial\\.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(TikTokBot|TikTokSpider|Bytespider).*"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/profile/:username?card=1&ua=tiktok"
+    },
+    {
+      "source": "/:username((?!(?:favicon\\.ico|robots\\.txt|index\\.html|sitemap\\.xml)$)[A-Za-z0-9._]{1,30})",
+      "has": [
+        {
+          "type": "host",
+          "value": "profile\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/profile/:username?card=1"
+    },
+    {
+      "source": "/.well-known/apple-app-site-association",
+      "has": [
+        {
+          "type": "host",
+          "value": "(post|invite|profile)\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "/.well-known/aasa/short.json"
+    },
+    {
+      "source": "/.well-known/apple-app-site-association",
+      "destination": "/.well-known/aasa/main.json"
+    },
+    {
+      "source": "/apple-app-site-association",
+      "has": [
+        {
+          "type": "host",
+          "value": "(post|invite|profile)\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "/.well-known/aasa/short.json"
+    },
+    {
+      "source": "/apple-app-site-association",
+      "destination": "/.well-known/aasa/main.json"
+    },
     {
       "source": "/legal/:page(history|upcoming)",
       "has": [
@@ -126,6 +381,23 @@
         {
           "type": "header",
           "key": "user-agent",
+          "value": ".*(TikTokBot|TikTokSpider|Bytespider).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "rora_web"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/:path*?card=1&ua=tiktok"
+    },
+    {
+      "source": "/s/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
           "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|TelegramBot|SkypeUriPreview|Pinterestbot|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|Iframely|Embedly|Bytespider|TikTokBot|TikTokSpider|Snap URL Preview|vkShare|Mastodon|Cardyb|Bluesky).*"
         }
       ],
@@ -158,10 +430,6 @@
         }
       ],
       "destination": "https://api.rorasocial.com/s/:path*?card=1"
-    },
-    {
-      "source": "/apple-app-site-association",
-      "destination": "/.well-known/apple-app-site-association"
     },
     {
       "source": "/((?!\\.well-known(?:/|$)|apple-app-site-association$).*)",

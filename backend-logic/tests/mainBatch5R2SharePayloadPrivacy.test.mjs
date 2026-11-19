@@ -14,6 +14,11 @@ vi.mock('../shared/db.js', () => ({ supabase: { from: (...a) => h.store.client.f
 vi.mock('../shared/logger.js', () => ({ logger: { info() {}, warn() {}, error() {}, debug() {} } }));
 const post = (id, verseId) => ({ id, user_id: 30, verse_id: String(verseId), verse_type: 'self_verse', verse_subaccount_id: 900, visibility: 'public',
   text_content: null, media: ['https://api.rorasocial.com/media/v1/o/photo'], metadata: {}, post_type: 'post' });
+// 2.2.19k S7: the rendered preview's model (persona-only author) is tested in release2219kLinkPreviews; allowed here.
+vi.mock('../shareArch/previewModel.js', async () => ({
+  ...(await vi.importActual('../shareArch/previewModel.js')),
+  previewModelFor: async (type) => ({ type, model: {}, version: 'v1' }),
+}));
 vi.mock('../roraArch/services/mainPostAccess.js', () => ({
   accessiblePostReference: async (id) => ({ 5001: post(5001, 305), 5002: post(5002, 303) })[Number(id)] || null,
   outreachHiddenVerseIds: async () => new Set(),

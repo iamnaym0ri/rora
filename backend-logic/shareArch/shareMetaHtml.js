@@ -93,11 +93,15 @@ export function shareCardCsp(origin = "") {
   return ["default-src 'none'", `script-src ${scriptOrigin}`, "img-src https: data:", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join("; ");
 }
 
-function document({ title, description, canonical, image, imageAlt, largeImage, ogType, noindex, openUrl, imageSize = null, redirectScript = null }) {
+// 2.2.19k S7 (E9): crawlers that draw a square (Instagram, Facebook, WhatsApp, iMessage, Discord) read og:image; X reads
+// twitter:image, which may be its own 1200×628 picture; TikTok gets the plain link, so `noImage` drops every image tag.
+function document({ title, description, canonical, image, imageAlt, largeImage, ogType, noindex, openUrl, imageSize = null, redirectScript = null,
+  twitterImage = null, twitterImageSize = null, noImage = false }) {
   const t = escapeHtml(title || SITE_NAME);
   const d = escapeHtml(description || "Open this on Rora.");
   const c = escapeAttr(canonical || "");
-  const i = image ? escapeAttr(image) : "";
+  const i = image && !noImage ? escapeAttr(image) : "";
+  const ti = noImage ? "" : twitterImage ? escapeAttr(twitterImage) : i;
   const alt = escapeAttr(imageAlt || title || SITE_NAME);
   const open = escapeAttr(openUrl || canonical || "/");
   const handoff = appHandoffUrl(canonical);
@@ -110,8 +114,16 @@ function document({ title, description, canonical, image, imageAlt, largeImage, 
   const imageTags = i
     ? `
     <meta property="og:image" content="${i}" />${sizeTags}
-    <meta property="og:image:alt" content="${alt}" />
-    <meta name="twitter:image" content="${i}" />
+    <meta property="og:image:alt" content="${alt}" />`
+    : "";
+  const twitterSize = ti && twitterImage && Array.isArray(twitterImageSize)
+    ? `
+    <meta name="twitter:image:width" content="${Number(twitterImageSize[0])}" />
+    <meta name="twitter:image:height" content="${Number(twitterImageSize[1])}" />`
+    : "";
+  const twitterTags = ti
+    ? `
+    <meta name="twitter:image" content="${ti}" />${twitterSize}
     <meta name="twitter:image:alt" content="${alt}" />`
     : "";
   const appLinks = c
@@ -140,7 +152,7 @@ function document({ title, description, canonical, image, imageAlt, largeImage, 
     <meta property="og:description" content="${d}" />
     <meta property="og:url" content="${c}" />${imageTags}
 
-    <meta name="twitter:card" content="${i && largeImage ? "summary_large_image" : "summary"}" />
+    <meta name="twitter:card" content="${ti && largeImage ? "summary_large_image" : "summary"}" />${twitterTags}
     <meta name="twitter:title" content="${t}" />
     <meta name="twitter:description" content="${d}" />${appLinks}
   </head>
@@ -159,8 +171,9 @@ function document({ title, description, canonical, image, imageAlt, largeImage, 
  * @param {string} humanRedirect - Absolute URL a person should open (the canonical share URL)
  * @param {{ origin?: string }} [options]
  */
-export function buildShareMetaHtml(payload, humanRedirect, { origin = "", previewImageUrl = null, previewSize = null } = {}) {
-  const canonical = payload.canonicalUrl || humanRedirect || "";
+export function buildShareMetaHtml(payload, humanRedirect, { origin = "", previewImageUrl = null, previewSize = null,
+  twitterImageUrl = null, twitterImageSize = null, noImage = false, canonicalUrl = null } = {}) {
+  const canonical = canonicalUrl || payload.canonicalUrl || humanRedirect || "";
   // MAIN-B5 C5-2.04.3: the server-generated preview image when there is one.
   const image = previewImageUrl || payload.previewImage || brandImageUrl(origin);
   return document({
@@ -169,6 +182,9 @@ export function buildShareMetaHtml(payload, humanRedirect, { origin = "", previe
     canonical,
     image,
     imageSize: previewImageUrl ? previewSize : null,
+    twitterImage: twitterImageUrl,
+    twitterImageSize,
+    noImage,
     imageAlt: payload.title,
     largeImage: Boolean(previewImageUrl || payload.previewImage),
     ogType: OG_TYPES[payload.type] || "website",
@@ -203,14 +219,19 @@ export function buildVerseCardHtml({ verse, canonicalUrl, origin = "", previewIm
  * The generic Rora card: the same for missing, private, held, invite-only and
  * first-generation items, so a card never confirms what exists behind a link.
  */
-export function buildGenericShareHtml({ canonicalUrl, origin = "" }) {
+export function buildGenericShareHtml({ canonicalUrl, origin = "", image = null, imageSize = null, twitterImage = null, twitterImageSize = null, noImage = false }) {
+  // 2.2.19k S7 (E8): with `image`, the black image with the Rora star (refusals and failures), square and X-wide.
   return document({
     title: SITE_NAME,
     description: `Open this link in ${SITE_NAME}.`,
     canonical: canonicalUrl,
-    image: brandImageUrl(origin),
+    image: image || brandImageUrl(origin),
+    imageSize: image ? imageSize : null,
+    twitterImage,
+    twitterImageSize,
+    noImage,
     imageAlt: SITE_NAME,
-    largeImage: false,
+    largeImage: Boolean(image),
     ogType: "website",
     noindex: true,
     openUrl: webOpenUrl(canonicalUrl),
