@@ -146,7 +146,10 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
               </button>
             </li>
           ))}
-          <li>
+          {/* Release 2.2.19k (laptop note 4): "Add account" only while the server keeps several accounts per device
+              (RORA_ACCOUNT_SWITCH on). Off, the accounts route answers 404, a sign-in over a live session is refused,
+              and this sheet never signs anyone out, so there is nothing the row could do. */}
+          {listing.multiAccount ? <li>
             <button
               type="button"
               className="main-account-switch-row is-add"
@@ -156,7 +159,7 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
               <span className="main-account-switch-add-icon" aria-hidden="true"><Plus size={20} /></span>
               <strong className="main-account-switch-handle">Add account</strong>
             </button>
-          </li>
+          </li> : null}
         </ul>
       ) : (
         <div className="main-account-switch-add">
