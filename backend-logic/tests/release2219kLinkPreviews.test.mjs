@@ -167,6 +167,25 @@ describe('the black image and the logo', () => {
       expect(Math.max(...px(Math.round(w / 2), Math.round(h / 2) - Math.round(Math.min(w, h) * 0.1)))).toBeGreaterThan(80);
     }
   });
+  test('a card the badge would cover is fitted whole below the logo band (X\'s wide frame); one clear of it is left alone', async () => {
+    // A white card filling 92% of the wide frame's height, as the render page fits the Verse widget.
+    const card = { left: 130, top: 25, right: 1070, bottom: 603 };
+    const capture = await sharp({ create: { width: 1200, height: 628, channels: 3, background: '#000000' } })
+      .composite([{ input: await sharp({ create: { width: 940, height: 578, channels: 3, background: '#ffffff' } }).png().toBuffer(), left: 130, top: 25 }])
+      .png().toBuffer();
+    const { data } = await sharp(await renderer.withLogo(capture, 1200, 628, { stage: card })).raw().toBuffer({ resolveWithObject: true });
+    const px = (x, y) => [...data.subarray((y * 1200 + x) * 3, (y * 1200 + x) * 3 + 3)];
+    expect(Math.max(...px(600, 40))).toBeLessThan(20); // the band above the card is clear
+    expect(Math.min(...px(600, 400))).toBeGreaterThan(235); // the card, moved down, whole
+    expect(Math.max(...px(600, 622))).toBeLessThan(20); // and not cut at the bottom
+    // A card well clear of the badge (the square frame) is not moved.
+    const square = await sharp({ create: { width: 1080, height: 1080, channels: 3, background: '#000000' } })
+      .composite([{ input: await sharp({ create: { width: 994, height: 600, channels: 3, background: '#ffffff' } }).png().toBuffer(), left: 43, top: 240 }])
+      .png().toBuffer();
+    const kept = await sharp(await renderer.withLogo(square, 1080, 1080, { stage: { left: 43, top: 240, right: 1037, bottom: 840 } })).raw().toBuffer({ resolveWithObject: true });
+    const kpx = (x, y) => [...kept.data.subarray((y * 1080 + x) * 3, (y * 1080 + x) * 3 + 3)];
+    expect(Math.min(...kpx(540, 245))).toBeGreaterThan(235);
+  });
   test('the badge sits top right on a capture', async () => {
     const white = await sharp({ create: { width: 1080, height: 1080, channels: 3, background: '#ffffff' } }).png().toBuffer();
     const { data } = await sharp(await renderer.withLogo(white, 1080, 1080)).raw().toBuffer({ resolveWithObject: true });
@@ -210,7 +229,8 @@ setTimeout(() => { document.documentElement.dataset.previewReady = ${JSON.string
     const { data } = await sharp(wide).raw().toBuffer({ resolveWithObject: true });
     const px = (x, y) => [...data.subarray((y * 1200 + x) * 3, (y * 1200 + x) * 3 + 3)];
     expect(px(100, 100)[0]).toBeGreaterThan(200); // the page's own drawing (pink block)
-    expect(Math.max(...px(1200 - 50, 50))).toBeLessThan(60); // the logo badge
+    // The logo badge's own black, just inside its left edge (badge 157 px wide, 22 px from the top right).
+    expect(Math.max(...px(1200 - 22 - renderer.badgeWidthFor(1200, 628) + 6, 50))).toBeLessThan(30);
     expect(seen.some((u) => u.startsWith('/__preview/post/3452?v=v1&w=1200&h=628'))).toBe(true);
     expect(await renderer.capturePreview({ type: 'profile', id: 'refused', version: 'v1', frame: 'square' }, { siteOrigin: origin, origins })).toBeNull();
   }, 60_000);

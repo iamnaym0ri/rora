@@ -48,8 +48,9 @@ export async function errorImage(frame = "square") {
 
 // ── The logo badge ──────────────────────────────────────────────────────────────────────────────────────────────
 const badges = new Map();
-async function logoBadge(width) {
-  const badgeWidth = Math.round(width * 0.2);
+/** The badge's width: a fifth of the shorter side (216 px on the square), a little larger on X's wide frame (157 px). */
+export const badgeWidthFor = (width, height) => Math.round(Math.min(width, height) * 0.2 * (width > height ? 1.25 : 1));
+async function logoBadge(badgeWidth) {
   if (!badges.has(badgeWidth)) {
     badges.set(badgeWidth, (async () => {
       // The wordmark's own box in the file, with some of its black around it; the file is otherwise untouched.
@@ -73,12 +74,37 @@ async function logoBadge(width) {
   return badges.get(badgeWidth);
 }
 
-/** A captured PNG with the logo top right, as the JPEG crawlers receive. */
-export async function withLogo(png, width, height) {
-  const badge = await logoBadge(width);
+/**
+ * A captured PNG with the logo top right, as the JPEG crawlers receive. `stage` is the drawn card's box (the render
+ * page's .rora-link-preview-stage, on black) when there is one: a card that would sit under the badge is fitted, whole,
+ * below the logo's band and centred, so the logo never covers it. A full-frame picture or profile keeps the logo over it.
+ */
+export async function withLogo(png, width, height, { stage = null } = {}) {
+  const badge = await logoBadge(badgeWidthFor(width, height));
   const margin = Math.round(Math.min(width, height) * 0.035);
-  return sharp(png).resize(width, height, { fit: "cover" }).flatten({ background: "#000000" })
-    .composite([{ input: badge.input, left: width - badge.width - margin, top: margin }])
+  const gap = Math.round(margin * 0.6);
+  const logo = { input: badge.input, left: width - badge.width - margin, top: margin };
+  const frame = await sharp(png).resize(width, height, { fit: "cover" }).flatten({ background: "#000000" }).png().toBuffer();
+  const band = margin + badge.height + gap;
+  const box = stage && Number.isFinite(stage.top) && Number.isFinite(stage.bottom) && stage.bottom > stage.top && stage.right > stage.left
+    ? { left: Math.max(0, Math.floor(stage.left)), top: Math.max(0, Math.floor(stage.top)),
+      right: Math.min(width, Math.ceil(stage.right)), bottom: Math.min(height, Math.ceil(stage.bottom)) } : null;
+  const covered = box && box.top < band && box.right > logo.left - gap;
+  if (!covered) {
+    return sharp(frame).composite([logo]).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+  }
+  const pad = Math.round(height * 0.04);
+  const cardW = box.right - box.left;
+  const cardH = box.bottom - box.top;
+  const scale = Math.min(1, (height - band - pad) / cardH, (width - 2 * pad) / cardW);
+  const fitW = Math.max(1, Math.round(cardW * scale));
+  const fitH = Math.max(1, Math.round(cardH * scale));
+  const card = await sharp(frame).extract({ left: box.left, top: box.top, width: cardW, height: cardH }).resize(fitW, fitH).png().toBuffer();
+  return sharp({ create: { width, height, channels: 3, background: "#000000" } })
+    .composite([
+      { input: card, left: Math.round((width - fitW) / 2), top: band + Math.round((height - band - pad - fitH) / 2) },
+      logo,
+    ])
     .jpeg({ quality: 88, mozjpeg: true }).toBuffer();
 }
 
@@ -152,7 +178,8 @@ export async function capturePreview({ type, id, version, frame }, deps = {}) {
     const browser = await browserPromise;
     const context = await browser.newContext({
       viewport: { width, height }, deviceScaleFactor: 1, serviceWorkers: "block", acceptDownloads: false,
-      colorScheme: "dark", userAgent: "Mozilla/5.0 (compatible; RoraLinkPreview/1.0; +https://rorasocial.com)",
+      colorScheme: "dark", timezoneId: "UTC", locale: "en-US",
+      userAgent: "Mozilla/5.0 (compatible; RoraLinkPreview/1.0; +https://rorasocial.com)",
     });
     try {
       await context.route("**/*", (route) => (allowedRequestUrl(route.request().url(), origins) ? route.continue() : route.abort()));
@@ -164,7 +191,14 @@ export async function capturePreview({ type, id, version, frame }, deps = {}) {
       }, null, { timeout: READY_TIMEOUT_MS, polling: 100 })).jsonValue();
       if (state !== "1") return null;
       const png = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width, height }, animations: "disabled" });
-      return await withLogo(png, width, height);
+      // The drawn card's box, when the page drew a card (the Verse widget, a Reader or picture-less post).
+      const stage = await page.evaluate(() => {
+        const el = document.querySelector("#rora-preview-root .rora-link-preview-stage");
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      });
+      return await withLogo(png, width, height, { stage });
     } finally {
       await context.close().catch(() => {});
     }

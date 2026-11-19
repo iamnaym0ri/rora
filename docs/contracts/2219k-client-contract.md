@@ -403,6 +403,15 @@ The share **actions** are refused with the S1.4 code:
   - The server opens `https://rorasocial.com/__preview/<type>/<id>?v=&w=&h=` in Chrome Headless Shell, waits for `data-preview-ready` (8 s at most) and captures `#rora-preview-root`.
   - Only Rora's site, API and media origins load; everything else is aborted.
   - It adds the official logo (`RoraSM.png`, cropped to its wordmark on its own black, rounded badge) at top right.
+- **Cards are kept clear of the logo:**
+  - The logo badge is a fifth of the shorter side wide (216 px on the square, 157 px on X's wide frame).
+  - If a drawn card (your `.rora-link-preview-stage`) would sit under it, as the Verse widget does on the wide frame, the server fits the card whole below the logo's band, centred.
+  - Full-frame pictures and profiles keep the logo over them.
+  - The page is captured in UTC, `en-US`.
+- **Measured** (19 Nov, the laptop's render pages from `7f2881aa6`, a production build, stub models):
+  - every case captures in about 1.1 s (1.6 s at most) without JIT;
+  - refused draws nothing.
+  - **Laptop (non-blocking), Verse widget:** it showed the raw recipe key as its chip (`Showcase_wall`) for a model whose `templateKey` was `showcase_wall`, and a heart for a Showcase Verse's likes.
 - **The black image:** pure black with the Rora star centred, no logo, at `/api/share/preview-error/<square|wide>.jpg`.
 - **Caching:** in memory only, keyed by the model's version, for 15 minutes. Every image request re-proves the model first, so a refused or changed item never serves an old image. **No rendered image is stored anywhere.**
 - **Fallback:** if a capture fails (timeout, or no browser), the image is the generated card of MAIN-B5 (the black image for invites) and nothing is cached.
