@@ -319,3 +319,20 @@ The share **actions** are refused with the S1.4 code:
   - `verse.feed.changed` fires only when a post becomes published and is visible to members.
 - **No event** is sent for a post the creation gate held in its own insert until that hold is decided (its create already answered `review`).
 - **The stream is gated** by the API's `RORA_REALTIME_ENABLED` and the client's `VITE_RORA_REALTIME`, as for every realtime event.
+
+---
+
+## Section 3 (19 Nov, server: S2 built)
+
+### S2: pins, as built
+- **Routes** as in §S2: `PUT` and `DELETE /rora/main/profile/verses/:verseId/pin`.
+  - 409 `PIN_LIMIT_REACHED` carries the stated message.
+  - 404 `NOT_PUBLISHED`: "Only Verse posts on your profile can be pinned." This is also the answer for a non-numeric id or an outreach draft.
+  - 403 `NOT_OWNER`: "You can only pin your own Verse posts."
+  - Unpinning a Verse you don't own answers 200 and changes nothing. `pins` is always your own list of ids, as strings.
+- **The first page** (no `contentBefore`) carries the pinned items you may see **in addition to** the normal page, so it can hold up to `contentLimit + 3` items.
+  - `nextCursor` is still the last **unpinned** item, so paging is unchanged.
+  - Pinned items never appear on later pages.
+- **Keep pinned items first.** `buildProfileVerseTimeline` re-sorts items by `createdAt`, so the client must keep `pinned:true` items at the top, newest Verse first, as the server sends them.
+- **Changing the pin order** is not built: pins are always newest Verse first. If the owner wants manual order, it is a follow-up.
+- **Pins drop** when a Verse post leaves `published`, the Verse leaves `active`, or the owner changes. They also go with the Verse or the account. A restored post comes back unpinned.
