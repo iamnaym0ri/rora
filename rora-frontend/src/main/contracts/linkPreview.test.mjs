@@ -101,7 +101,8 @@ test("the four render pages, their sizes and the public model they read", () => 
   assert.equal(parseLinkPreviewLocation({ pathname: "/__preview/verse/12", search: "?w=999&h=999" }).height, 1080);
   assert.equal(parseLinkPreviewLocation({ pathname: "/__preview/settings/1", search: "" }), null);
   assert.equal(parseLinkPreviewLocation({ pathname: "/__preview/profile/a%2Fb", search: "" }), null);
-  assert.deepEqual(LINK_PREVIEW_SIZES.map(({ width, height }) => `${width}x${height}`), ["1080x1080", "1200x628"]);
+  // The phone-width sizes are what the server captures at device-pixel-ratio 3 (laptop note 2).
+  assert.deepEqual(LINK_PREVIEW_SIZES.map(({ width, height }) => `${width}x${height}`), ["1080x1080", "1200x628", "360x360", "400x209"]);
   assert.equal(previewModelPath({ type: "post", id: "42", version: "7" }), "/api/share/preview-model/post/42?v=7");
   assert.equal(previewModelPath({ type: "invite", id: "Ab3dE5gH9k", version: "" }), "/api/share/preview-model/invite/Ab3dE5gH9k");
 });

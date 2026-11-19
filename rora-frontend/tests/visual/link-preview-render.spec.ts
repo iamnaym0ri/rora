@@ -32,7 +32,7 @@ const CASES: Record<string, { type: string; id: string; body: unknown }> = {
   "post-reader": {
     type: "post", id: "502",
     body: { ok: true, type: "post", model: {
-      packetId: "502", verse: { verseId: 318, verseKey: "reader", recipeKey: "reader", verseName: "Ink Hall", colour: { scheme: "dark", value: "#0b0b10" } },
+      packetId: "502", packetType: "post", verse: { verseId: 318, verseKey: "reader", recipeKey: "reader", verseName: "Ink Hall", colour: { scheme: "dark", value: "#0b0b10" } },
       payload: {
         text: "The lamp was still warm when she came back for the letters.",
         extra: {
@@ -137,4 +137,25 @@ test.describe("link-preview render pages (S7)", () => {
     await expect.poll(() => readyState(page), { timeout: 8_000 }).toBe("refused");
     expect(seen.length).toBe(0);
   });
+});
+
+// 2.2.19k (laptop note 2 to the server): the owner wants the preview to be the card "the way its displayed on rora",
+// i.e. the phone form. Captured at a phone-width page with device-pixel-ratio 3, a 360 x 360 page gives the
+// 1080 x 1080 square and 400 x 209 gives X's card. These renders are the ones shown to the owner.
+test.describe("link-preview render pages at phone width, 3x", () => {
+  test.use({ deviceScaleFactor: 3 });
+  for (const name of ["post-reader", "verse", "profile", "post-image"]) {
+    for (const size of [{ width: 360, height: 360 }, { width: 400, height: 209 }]) {
+      test(`${name} at ${size.width}x${size.height} css (x3)`, async ({ page }, testInfo) => {
+        const { type, id, body } = CASES[name];
+        await answerModel(page, body);
+        await page.setViewportSize(size);
+        await page.goto(`/__preview/${type}/${id}?v=1&w=${size.width}&h=${size.height}`);
+        await expect.poll(() => readyState(page), { timeout: 8_000 }).toBe("1");
+        const box = await page.locator("#rora-preview-root").boundingBox();
+        expect(box).toEqual({ x: 0, y: 0, width: size.width, height: size.height });
+        await page.locator("#rora-preview-root").screenshot({ path: testInfo.outputPath(`phone3x-${name}-${size.width * 3}x${size.height * 3}.png`) });
+      });
+    }
+  }
 });

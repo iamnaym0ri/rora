@@ -2,15 +2,20 @@
 // Pure, so node --test runs it. The page itself is LinkPreviewApp.jsx, on the website only.
 //
 //   /__preview/post/<postId> · /__preview/verse/<verseId> · /__preview/profile/<username> · /__preview/invite/<token>
-//   ?v=<version>&w=<px>&h=<px>, w×h one of 1080×1080 (square) or 1200×628 (X's summary_large_image)
+//   ?v=<version>&w=<px>&h=<px>, w×h one of LINK_PREVIEW_SIZES (phone width at ratio 3, or 1080×1080 / 1200×628)
 //   Data: GET <api>/api/share/preview-model/<type>/<id>?v=<version>, public, no cookies:
 //         { ok: true, type, model } or { ok: true, refused: true }
 
 export const LINK_PREVIEW_PREFIX = "/__preview/";
 export const LINK_PREVIEW_TYPES = Object.freeze(["post", "verse", "profile", "invite"]);
+// The server captures at phone width with device-pixel-ratio 3 (laptop note 2: the cards' phone form is what the
+// owner wants in the preview), so a 360 x 360 page becomes the 1080 x 1080 square and 400 x 209 becomes X's card.
+// The 1080/1200 sizes stay valid for a capture at ratio 1.
 export const LINK_PREVIEW_SIZES = Object.freeze([
   Object.freeze({ width: 1080, height: 1080 }),
   Object.freeze({ width: 1200, height: 628 }),
+  Object.freeze({ width: 360, height: 360 }),
+  Object.freeze({ width: 400, height: 209 }),
 ]);
 
 export function isLinkPreviewPath(pathname) {
