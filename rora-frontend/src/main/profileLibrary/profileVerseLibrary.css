@@ -52,6 +52,16 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+/* 2.2.19n (iMac, G6): on the iPhone a 1 s hold on the picture selected text across the card (from the tabs above it)
+   and opened iOS's Copy / Look Up / Translate menu. The layer is not selectable and has no callout. Only iOS WebKit
+   knows -webkit-touch-callout, so nothing changes elsewhere. */
+@supports (-webkit-touch-callout: none) {
+  .main-profile-verse-hero > .main-double-tap-like-layer {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
 .main-profile-verse-card.has-hero-layer .main-profile-verse-title-overlay {
   pointer-events: none;
 }
