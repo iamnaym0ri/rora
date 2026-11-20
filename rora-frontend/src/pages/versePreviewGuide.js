@@ -64,14 +64,19 @@ const GENERIC = Object.freeze({
   ],
 });
 
-const RECIPE_ALIASES = Object.freeze({ showcase: 'showcase_wall', aesthetics: 'aesthetic', aesthetic_club: 'aesthetic' });
+const RECIPE_ALIASES = Object.freeze({ showcase: 'showcase_wall', aesthetics: 'aesthetic' });
 
-/** The Verse's recipe: the payload's own key first (2.2.19n server S10), then the Verse's key, never a guess beyond. */
+/**
+ * The Verse's recipe: the payload's own key (2.2.19n server S10). Without it, only the built-in Aesthetic Verse is
+ * known by its key. Never the template key: every user-made Verse is built on `aesthetic_club`, whatever its recipe
+ * (a Showcase read as "An Aesthetic Verse" on the A16), so an unknown recipe stays the plain "A Verse".
+ */
 export function previewRecipeKey(preview, verseKey = '') {
-  const raw = preview?.verse?.recipe_key || preview?.verse?.recipeKey || preview?.product?.recipeKey
-    || preview?.verse?.template_key || verseKey || '';
-  const key = String(raw).trim().toLowerCase();
-  return RECIPE_ALIASES[key] || key;
+  const own = preview?.verse?.recipe_key || preview?.verse?.recipeKey || preview?.product?.recipeKey || '';
+  const key = String(own).trim().toLowerCase();
+  if (key) return RECIPE_ALIASES[key] || key;
+  const verse = String(verseKey || preview?.verse?.slug || '').trim().toLowerCase();
+  return verse === 'aesthetic' || verse === 'aesthetics' ? 'aesthetic' : '';
 }
 
 function kindFor(recipeKey, kindLabel) {
@@ -161,12 +166,16 @@ export function guideFacts(preview, kind, now = Date.now()) {
   return facts;
 }
 
-/** The owner's own highlight numbers (showcase.stats), as "12 Episodes" phrases. */
+/**
+ * The owner's own highlight numbers (showcase.stats), as "12 Episodes" phrases. Only rows whose value is a number read
+ * as a sentence; setup rows ("Ready" / "Launch state") are left out (they read "Ready Launch state" on the A16).
+ */
+const NUMBER_VALUE = /^\d[\d,.]*\s*[KkMm]?\+?$/;
 export function guideHighlights(preview) {
   const rows = Array.isArray(preview?.showcase?.stats) ? preview.showcase.stats : [];
   return rows
     .map(row => [String(row?.value ?? '').trim(), String(row?.label ?? '').trim()])
-    .filter(([value, label]) => value && label)
+    .filter(([value, label]) => label && NUMBER_VALUE.test(value))
     .slice(0, 4)
     .map(([value, label]) => `${value} ${label}`);
 }

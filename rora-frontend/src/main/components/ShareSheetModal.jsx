@@ -393,10 +393,16 @@ function ShareSheetContent({
     const value = Number(target?.preview?.counts?.shareCount ?? previewPacket?.payload?.stats?.shareCount);
     return Number.isFinite(value) && value >= 0 ? value : null;
   };
+  // The server's count when it sent one (S7). A missing or null field is "no answer", never zero.
+  const answeredShareCount = (answer) => {
+    if (answer?.shareCount == null || answer.shareCount === '') return null;
+    const fresh = Number(answer.shareCount);
+    return Number.isFinite(fresh) && fresh >= 0 ? fresh : null;
+  };
   const publishPostShare = (answer) => {
     const account = nativeSessionBoundary.account();
-    const fresh = Number(answer?.shareCount);
-    if (Number.isFinite(fresh) && fresh >= 0) {
+    const fresh = answeredShareCount(answer);
+    if (fresh !== null) {
       publishPostStats(account, postShareId, { shareCount: fresh, exact: true }, { source: 'share-sheet' });
       return;
     }
@@ -771,7 +777,14 @@ function ShareSheetContent({
         if (base !== null) publishPostStats(account, postShareId, { shareCount: base + 1 }, { source: 'share-sheet' });
         try {
           const response = await recordExternalPostTap(axios, postShareId, action);
-          if (owns()) { publishPostShare(response?.data); target?.onExternalShareSuccess?.(response?.data); }
+          if (owns()) {
+            const answer = response?.data;
+            // Not counted (the same share again within the server's window): the early +1 is taken back.
+            if (answer?.tracked === false && answeredShareCount(answer) === null) {
+              if (base !== null) publishPostStats(account, postShareId, { shareCount: base, exact: true }, { source: 'share-sheet' });
+            } else publishPostShare(answer);
+            target?.onExternalShareSuccess?.(answer);
+          }
         } catch (error) {
           if (owns() && base !== null) publishPostStats(account, postShareId, { shareCount: base, exact: true }, { source: 'share-sheet' });
           throw error;

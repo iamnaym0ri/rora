@@ -49,13 +49,19 @@ test('a view is sent once per account and post, shows +1 at once for a first vie
     'account 28: +1 at once then the answer; account 30 (seen before): no guess, only the answer');
 });
 
-test('a failed view call is quiet and can be tried again by the next interaction', async () => {
+test('a failed view call is quiet, takes back its early +1, and can be tried again by the next interaction', async () => {
   const { recordPostView, resetPostViewsForTests } = await import('../main/feed/postViews.js');
   resetPostViewsForTests();
+  const events = [];
+  const stop = subscribePostStats((event) => events.push(event.patch));
   let calls = 0;
   const failing = async () => { calls += 1; throw new Error('offline'); };
-  assert.equal(await recordPostView({ accountId: '28', postId: '77', post: failing }), null);
+  assert.equal(await recordPostView({ accountId: '28', postId: '77', viewCount: 4, viewerViewed: false, post: failing }), null);
   await recordPostView({ accountId: '28', postId: '77', post: failing });
   assert.equal(calls, 2);
   assert.equal(recordPostView({ accountId: null, postId: '77', post: failing }), null);
+  // A missing count in the answer is no answer, never zero.
+  await recordPostView({ accountId: '28', postId: '78', post: async () => ({ data: { viewed: true, viewCount: null } }) });
+  stop();
+  assert.deepEqual(events, [{ viewCount: 5 }, { viewCount: 4, exact: true }]);
 });

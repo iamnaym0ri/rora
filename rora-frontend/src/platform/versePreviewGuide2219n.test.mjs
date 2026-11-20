@@ -17,6 +17,9 @@ test('each recipe gets its own plain explanation; an unknown kind names itself',
   assert.equal(buildVersePreviewGuide({ preview: { verse: { recipe_key: 'open_hours' } }, kindLabel: 'Open Hours' }).kind.title, 'An Open Hours Verse');
   assert.equal(buildVersePreviewGuide({ preview: { verse: {} } }).kind.title, 'A Verse');
   assert.equal(previewRecipeKey({ product: { recipeKey: 'SHOWCASE' } }), 'showcase_wall');
+  // Every user-made Verse is built on the aesthetic_club template: that never makes it "An Aesthetic Verse".
+  assert.equal(previewRecipeKey({ verse: { template_key: 'aesthetic_club', slug: 'cipher' } }, 'aesthetic_club'), '');
+  assert.equal(buildVersePreviewGuide({ preview: { verse: { template_key: 'aesthetic_club', slug: 'cipher' } }, verseKey: 'aesthetic_club' }).kind.title, 'A Verse');
 });
 
 test('the join sentence fits the viewer: member, open, invite only, requested, invited, coming soon, dormant, signed out', () => {
@@ -35,7 +38,7 @@ test('facts read as short sentences, from the S10 fields first, and missing data
     now: NOW,
     preview: {
       verse: { recipe_key: 'reader', member_count: 1, post_count: 42, like_count: 1234, created_at: '2026-03-09T10:00:00Z', last_activity_at: '2026-11-20T09:00:00Z' },
-      showcase: { stats: [{ label: 'Episodes', value: '12' }, { label: '', value: '3' }] },
+      showcase: { stats: [{ label: 'Episodes', value: '12' }, { label: '', value: '3' }, { label: 'Launch state', value: 'Ready' }, { label: 'Owner setup', value: 'Command Panel' }] },
     },
   });
   assert.deepEqual(guide.facts, [

@@ -28,12 +28,15 @@ export function recordPostView({ accountId, postId, viewCount, viewerViewed, pos
   const flight = Promise.resolve()
     .then(() => post(`/verses/posts/${id}/view`))
     .then((response) => {
-      const counted = Number(response?.data?.viewCount);
+      const raw = response?.data?.viewCount;
+      const counted = raw == null || raw === '' ? NaN : Number(raw);
       if (Number.isFinite(counted) && counted >= 0) publishPostStats(accountId, id, { viewCount: counted, exact: true });
       return response?.data ?? null;
     })
     .catch(() => {
       sent.delete(key); // another interaction may try again
+      // The view was not counted: the early +1 is taken back, so the number shown stays true.
+      if (viewerViewed === false) publishPostStats(accountId, id, { viewCount: before, exact: true });
       return null;
     });
   sent.set(key, flight);
