@@ -438,8 +438,9 @@
   min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--tx);
   font: 600 15px/1 var(--ui); font-variant-numeric: tabular-nums; cursor: pointer;
 }
-.sw.sw-phone .sw-wv-stat > svg { display: block; flex: none; }
-.sw.sw-phone .sw-wv-stat-value { display: block; line-height: 1; }
+/* 2.2.19k owner follow-up (20 Nov): larger stat icons (21px to 24px), smaller values (15px to 12px). */
+.sw.sw-phone .sw-wv-stat > svg { display: block; flex: none; width: 24px; height: 24px; }
+.sw.sw-phone .sw-wv-stat-value { display: block; line-height: 1; font-size: 12px; }
 .sw.sw-phone .sw-wv-stat.sw-wv-full { justify-content: flex-end; }
 .sw.sw-phone .sw-wv-stat.is-star.is-on { color: var(--rora-star-gold, #f5c518); }
 .sw.sw-phone .sw-wv-stat:disabled { cursor: default; }
