@@ -3204,7 +3204,7 @@ function MainShellInner({ customStageContent = null }) {
                 <item.Icon size={22} />
               )}
               {item.key === "messages" && messagesUnreadCount > 0 ? (
-                <UnreadBadge className="main-dock-badge" count={messagesUnreadCount} overflow="+99" label={messagesUnreadFresh ? 'unread messages' : 'last known unread messages'} />
+                <UnreadBadge className="main-dock-badge" count={messagesUnreadCount} overflow="+99" fit label={messagesUnreadFresh ? 'unread messages' : 'last known unread messages'} />
               ) : null}
             </button>
           ))}

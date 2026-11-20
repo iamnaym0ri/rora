@@ -11,7 +11,7 @@
 // - N9. The add row reads "Create or log into existing account" and goes straight to Log in (which also creates).
 // - N12. The title's chevron is about the size of the "e", bolder, centred on the title; a red dot on its right says
 //   another account has unread notifications or messages.
-// - N13/N14. Each other account shows its unread notifications (inbox icon and red count, "+N New Notification(s)"
+// - N13/N14. Each other account shows its unread notifications (inbox icon and red count, "+N New" (addendum; was "+N New Notification(s)")
 //   since the sheet was last closed) and "• N New Messages" under the username, live while the sheet is open.
 //   The rules are platform/accountUnread.js; one read of the device's accounts is shared by the title and the sheet.
 //
@@ -273,7 +273,9 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
                     {unread.notifications ? (
                       <span className="main-account-switch-inbox" aria-hidden="true">
                         <Mail size={17} strokeWidth={2.1} />
-                        <b className="main-account-switch-count">{badgeCount(unread.notifications)}</b>
+                        <b className="main-account-switch-count" data-length={badgeCount(unread.notifications).length}>
+                          <span className="main-account-switch-count-text">{badgeCount(unread.notifications)}</span>
+                        </b>
                         {fresh ? <em className="main-account-switch-fresh">{newNotificationsLabel(fresh)}</em> : null}
                       </span>
                     ) : null}

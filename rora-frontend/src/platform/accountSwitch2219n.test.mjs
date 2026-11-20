@@ -77,14 +77,14 @@ test("N13, the owner's walk-through: 3; close; one arrives: 4 and +1; another wh
   session = openingBaselines({}, [nova(9), rhea(4)], seen);
   let fresh = newSinceBaseline(4, session.k_rhea);
   assert.equal(badgeCount(4), "4");
-  assert.equal(newNotificationsLabel(fresh), "+1 New Notification");
+  assert.equal(newNotificationsLabel(fresh), "+1 New");
 
   // Another arrives while it is open: the baseline holds, so 5 and "+2 New Notifications".
   const unchanged = openingBaselines(session, [nova(9), rhea(5)], seen);
   assert.equal(unchanged, session, "an account keeps the baseline it got when the sheet opened");
   fresh = newSinceBaseline(5, unchanged.k_rhea);
   assert.equal(badgeCount(5), "5");
-  assert.equal(newNotificationsLabel(fresh), "+2 New Notifications");
+  assert.equal(newNotificationsLabel(fresh), "+2 New");
 
   // Closed and reopened: 5 is the new default, so no "+N".
   writeSeenCounts(seenAfterClose(seen, [nova(9), rhea(5)]), opts);
@@ -131,8 +131,8 @@ test("N14 and N13: singular and plural", () => {
   assert.equal(newMessagesLabel(3), "3 New Messages");
   assert.equal(newMessagesLabel(0), "");
   assert.equal(newMessagesLabel("x"), "");
-  assert.equal(newNotificationsLabel(1), "+1 New Notification");
-  assert.equal(newNotificationsLabel(2), "+2 New Notifications");
+  assert.equal(newNotificationsLabel(1), "+1 New"); // 2.2.19n addendum: "+(n) New"
+  assert.equal(newNotificationsLabel(2), "+2 New");
   assert.equal(newNotificationsLabel(0), "");
   assert.equal(badgeCount(99), "99");
   assert.equal(badgeCount(120), "99+");

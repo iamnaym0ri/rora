@@ -204,21 +204,43 @@
   flex: 0 0 auto;
   display: block;
 }
+/* 2.2.19n addendum (owner, 20 Nov: "make it actually circular and smaller than the icon itself"): a 13px circle beside
+   the 17px inbox icon (was an 18px pill), whatever the count. Its number is 8px (Android's WebView draws no text
+   smaller); "99+" (data-length 3) scales the number itself down, which that minimum does not stop, to stay inside. */
 .main-shell-root.is-phone .main-account-switch-count {
-  min-width: 18px;
-  height: 18px;
+  flex: 0 0 13px;
+  width: 13px;
+  min-width: 13px;
+  height: 13px;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 5px;
-  border-radius: 999px;
+  padding: 0;
+  border-radius: 50%;
   background: var(--mobile-accent, #ff4f73);
   color: #fff;
-  font-size: .64rem;
+  font-size: 8px;
   font-weight: 800;
+  letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.main-shell-root.is-phone .main-account-switch-count-text {
+  display: block;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+/* Owner: the number never touches the circle. Two digits and "99+" scale down to keep about 2px clear on each side. */
+.main-shell-root.is-phone .main-account-switch-count[data-length="2"] .main-account-switch-count-text {
+  transform: scale(.84);
+}
+.main-shell-root.is-phone .main-account-switch-count[data-length="3"] .main-account-switch-count-text {
+  font-weight: 700;
+  letter-spacing: -.04em;
+  transform: scale(.6);
 }
 .main-shell-root.is-phone .main-account-switch-fresh {
   margin-left: 2px;
@@ -228,7 +250,8 @@
   font-weight: 600;
   line-height: 1.2;
 }
-/* N14. "• 3 New Messages" under the username, white, with a red dot centred on the line. */
+/* N14. "• 3 New Messages" under the username, white, with a red dot centred on the line.
+   2.2.19n addendum (owner, 20 Nov: "reduce the font weight of the New message(s) wording"): 600 → 500. */
 .main-shell-root.is-phone .main-account-switch-messages {
   display: inline-flex;
   align-items: center;
@@ -236,7 +259,7 @@
   min-width: 0;
   color: var(--rora-tonetype-ffffff-a1, #fff);
   font-size: .8rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
 }
 .main-shell-root.is-phone .main-account-switch-messages i {

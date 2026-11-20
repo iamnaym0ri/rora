@@ -25,11 +25,14 @@ export function badgeCount(value) {
   return n > 99 ? "99+" : String(n);
 }
 
-/** "+1 New Notification", "+3 New Notifications"; "" for none. */
+/**
+ * "+1 New", "+3 New"; "" for none. 2.2.19n addendum (owner, 20 Nov: "remove the notifications part and just have it be
+ * +(n) New"); the row's spoken name still says what is new (accountRowLabel).
+ */
 export function newNotificationsLabel(value) {
   const n = count(value);
   if (!n) return "";
-  return `+${n} New Notification${n === 1 ? "" : "s"}`;
+  return `+${n} New`;
 }
 
 /** "New Message" for one, "3 New Messages" for more; "" for none. */

@@ -35,26 +35,51 @@
    button: a 17px red circle at the top right, on the active button's round edge, with a dark ring where it meets the
    icon. It is centred on the icon's top-right corner, so a wide "+99" spreads both ways instead of covering the icon.
    The phone dock hides every span in its buttons (main.css `.main-dock-btn span`), so the badge is named. */
+/* 2.2.19n addendum (owner, 20 Nov: "adjust its position to be more top right … make sure its circular as well and
+   reduce its size"; "even in double digits the red circle … will always stay circular"): a 15px circle (was a 17px
+   pill), whatever the count. Its centre sits on the button's round edge at the top right (16px right of the icon's
+   centre line, 3px above the button), not on the icon's corner. Two digits keep the size; "+99" (UnreadBadge
+   `data-length` 3) sets its type smaller to stay inside the circle. */
 .main-shell-root.is-phone .main-dock-btn > .main-unread-count.main-dock-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   position: absolute;
-  top: 2px;
+  top: -3px;
   right: auto;
-  left: calc(50% + 13px);
+  left: calc(50% + 16px);
   transform: translateX(-50%);
-  min-width: 17px;
-  height: 17px;
-  min-height: 17px;
-  padding: 0 4px;
-  border-radius: 999px;
+  box-sizing: border-box;
+  width: 15px;
+  min-width: 15px;
+  height: 15px;
+  min-height: 15px;
+  padding: 0;
+  border-radius: 50%;
   background: var(--mobile-accent, #ff4f73);
   color: #fff;
-  font-size: .56rem;
+  font-size: 8.5px;
   font-weight: 800;
+  letter-spacing: -.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
   box-shadow: 0 0 0 2px rgba(4, 4, 6, .9);
   pointer-events: none;
+}
+/* The number never touches the circle (owner: "make sure the value never touches the walls of the red circle"). It is
+   drawn at 8px (Android's WebView draws no smaller text), and "+99" scales the number itself down, which that minimum
+   does not stop, leaving a clear margin inside the circle. */
+.main-shell-root.is-phone .main-dock-badge .main-unread-count-text {
+  display: block;
+  flex: 0 0 auto;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: 1;
+}
+.main-shell-root.is-phone .main-dock-btn > .main-unread-count.main-dock-badge[data-length="3"] .main-unread-count-text {
+  font-weight: 700;
+  letter-spacing: -.03em;
+  transform: scale(.66);
 }
