@@ -62,3 +62,16 @@ test('numbers and times are written the way people say them', () => {
   assert.equal(monthYear('2025-12-31T23:00:00Z'), 'December 2025');
   assert.equal(monthYear('not a date'), null);
 });
+
+// 2.2.19n (iMac, N26): the preview of an invite-only Verse to a signed-in non-member is the server's `catalog` one too
+// (access "catalog", viewer.authenticated true, joinState "requestable"); its sheet said "Sign in to Rora to join".
+test('a signed-in viewer of a catalog preview reads the invite-only sentence; a signed-out one is asked to sign in', () => {
+  const invited = { access: 'catalog', verse: { visibility: 'invite_only' }, viewer: { authenticated: true, isMember: false, cta: 'invite_required', joinState: 'requestable' } };
+  const signedIn = buildVersePreviewGuide({ preview: invited, joinState: 'requestable', ctaKind: 'requestable', catalogPreview: true, now: NOW });
+  assert.match(signedIn.join[1], /This Verse is invite only/);
+  assert.doesNotMatch(signedIn.join[1], /Sign in/);
+  const signedOut = buildVersePreviewGuide({ preview: { ...invited, viewer: { authenticated: false } }, joinState: 'requestable', ctaKind: 'requestable', catalogPreview: true, now: NOW });
+  assert.match(signedOut.join[1], /Sign in to Rora to join/);
+  const noViewer = buildVersePreviewGuide({ preview: { access: 'catalog', verse: {} }, joinState: 'joinable', ctaKind: 'joinable', catalogPreview: true, now: NOW });
+  assert.match(noViewer.join[1], /Sign in to Rora to join/, 'a preview with no viewer block stays a signed-out one');
+});

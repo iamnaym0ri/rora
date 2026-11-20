@@ -186,7 +186,9 @@ export function buildVersePreviewGuide({ preview, verseKey, kindLabel, joinState
   return {
     recipeKey,
     kind: { icon: kind.icon, title: kind.title, intro: kind.intro },
-    join: joinSentence({ joinState, ctaKind, comingSoon, isDormant, catalogPreview }),
+    // 2.2.19n (iMac, N26): the server also sends its `catalog` preview to a signed-in non-member of an invite-only
+    // Verse; "Sign in to Rora" is only for a viewer who is not signed in, so a signed-in one reads the invite-only line.
+    join: joinSentence({ joinState, ctaKind, comingSoon, isDormant, catalogPreview: catalogPreview && preview?.viewer?.authenticated !== true }),
     actions: kind.actions,
     facts: guideFacts(preview, kind, now),
     highlights: guideHighlights(preview),
