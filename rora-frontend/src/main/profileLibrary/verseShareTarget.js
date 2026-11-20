@@ -1,8 +1,10 @@
+import { verseShareUrl } from "../../platform/shareLinks.js";
+
 const ownerName = owner => owner.name || owner.displayName || owner.username || "username";
 const avatar = owner => owner.profilePicture || owner.pfp || "";
 
 export function buildVerseShareTarget(verse, owner, { onShare, timeline, publication } = {}) {
-  const canonicalUrl = `https://rorasocial.com/s/verse/${verse.verseId}`;
+  const canonicalUrl = verseShareUrl({ slug: verse.slug || verse.verseKey, verseId: verse.verseId });
   return {
     type: "verse",
     id: String(verse.verseId),

@@ -423,3 +423,41 @@
   border: 1px solid var(--lineS); border-radius: 50%; background: var(--elev); font: 600 12px/1 var(--ui); color: var(--tx);
 }
 .sw.sw-phone .sp-sheet-artist .av img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Release 2.2.19k (owner, B5-B7): the work's title above it, centred; under it, on the left where the title was,
+   Star, Comment and Share, each number centred on its icon, a little larger and further apart than the old circles;
+   Full at the far end. */
+.sw.sw-phone .sw-wv-heading {
+  margin: 0 0 14px; text-align: center; overflow-wrap: anywhere;
+  font: 600 28px/1.08 var(--disp); letter-spacing: -0.032em; color: var(--tx);
+}
+.sw.sw-phone .sw-wv-stats { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -10px; }
+.sw.sw-phone .sw-wv-statgroup { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.sw.sw-phone .sw-wv-stat {
+  position: relative; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px;
+  min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--tx);
+  font: 600 15px/1 var(--ui); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.sw.sw-phone .sw-wv-stat > svg { display: block; flex: none; }
+.sw.sw-phone .sw-wv-stat-value { display: block; line-height: 1; }
+.sw.sw-phone .sw-wv-stat.sw-wv-full { justify-content: flex-end; }
+.sw.sw-phone .sw-wv-stat.is-star.is-on { color: var(--rora-star-gold, #f5c518); }
+.sw.sw-phone .sw-wv-stat:disabled { cursor: default; }
+.sw.sw-phone .sw-wv-stat:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 8px; }
+.sw.sw-phone .sw-wv-frame .sw-art .sw-wv-views { right: 8px; bottom: 7px; }
+
+/* Release 2.2.19k (owner, H1): pull the wall down to refresh it. The section is the pull's root: Main's glass disc
+   (main.css .main-profile-pull-indicator) waits in a zero-height anchor under the header, drawn in the wall's own ink,
+   and the layout below it follows the finger. At rest nothing moves and nothing is transformed. */
+.sw.sw-phone > .verse-pull-anchor { position: relative; flex: none; height: 0; z-index: 8; }
+.sw.sw-phone > .verse-pull-anchor .main-profile-pull-indicator { border-color: color-mix(in srgb, var(--tx) 70%, transparent); }
+.sw.sw-phone > .verse-pull-anchor .main-profile-pull-indicator span {
+  border-color: color-mix(in srgb, var(--tx) 28%, transparent); border-top-color: var(--tx);
+}
+.sw.sw-phone.is-pull-active > [data-showcase-layout-root] {
+  transform: translate3d(0, var(--profile-pull, 0px), 0); transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1); will-change: transform;
+}
+.sw.sw-phone.is-pull-dragging > [data-showcase-layout-root],
+.sw.sw-phone.is-pull-dragging > .verse-pull-anchor .main-profile-pull-indicator { transition: none; }
+/* Only while the wall's own scroller is at its top: the pull takes over there, the bottom keeps its bounce. */
+.sw.sw-phone.is-pull-ready [data-showcase-scroll-owner] { overscroll-behavior-y: none; }

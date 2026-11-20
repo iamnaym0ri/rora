@@ -6,7 +6,9 @@ import SharedProfileCard from '../../components/SharedProfileCard.jsx';
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, GalleryHorizontal, Heart, MessageCircle } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Eye, GalleryHorizontal, Heart, MessageCircle, Star } from "lucide-react";
+import { RECIPE_READER, RECIPE_SHOWCASE, RECIPE_STANDARD, engagementOf, recipeOf } from "../../feed/recipeStats.js";
+import { compactCount } from "../../utils/compactCount.js";
 import { normalizeMedia } from "../lib/messageNormalize.js";
 import { formatShortDate, getVerseMeta } from "../../utils/verseVisuals.js";
 
@@ -161,7 +163,7 @@ function PostCardContent({ sharedContent, messageBody, createdAt, pending, onOpe
     : {};
   const nativeTitle = String(recipeContent?.title || recipeContent?.name || "").trim();
   const nativeDetail = recipeKey === "showcase_wall"
-    ? [recipeContent?.medium, recipeContent?.year, recipeContent?.series].filter(Boolean).join(" Â· ")
+    ? [recipeContent?.medium, recipeContent?.year, recipeContent?.series].filter(Boolean).join(" · ")
     : String(recipeContent?.topic || recipeContent?.sourceLabel || "").trim();
   const captionText = String(
     recipeContent?.excerpt ||
@@ -172,9 +174,20 @@ function PostCardContent({ sharedContent, messageBody, createdAt, pending, onOpe
     messageBody ||
     ""
   ).trim();
-  const likeCount = sharedContent?.likeCount;
-  const commentCount = sharedContent?.commentCount;
+  // Release 2.2.19k (owner, D1): an older shared post keeps its recipe's stats here too. A Showcase work counts stars
+  // (its likes, kept), a Reader work its views (Reader has no like), anything else hearts. The card's engagement
+  // (contract S1.1) decides first; a key it leaves out is not offered.
+  const engagement = engagementOf(sharedContent?.card?.engagement ?? sharedContent?.engagement);
+  const recipe = engagement ? recipeOf(engagement.kind) : recipeOf(recipeKey);
+  const ReactionIcon = recipe === RECIPE_SHOWCASE ? Star : recipe === RECIPE_READER ? Eye : Heart;
+  const likeCount = engagement
+    ? (recipe === RECIPE_READER ? engagement.views : engagement.stars || engagement.likes)?.count
+    : recipe === RECIPE_READER ? sharedContent?.viewCount : sharedContent?.likeCount;
+  const commentCount = engagement
+    ? (engagement.comments?.enabled === false ? null : engagement.comments?.count)
+    : sharedContent?.commentCount;
   const hasCount = count => count != null && Number.isFinite(Number(count));
+  const shownCount = count => (recipe === RECIPE_STANDARD ? formatCount(count) : compactCount(count));
 
   return (
     <div className="shared-post-card" onClick={handleClick} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleClick(); } }} role="button" tabIndex={0}>
@@ -252,10 +265,10 @@ function PostCardContent({ sharedContent, messageBody, createdAt, pending, onOpe
 
       {hasCount(likeCount) || hasCount(commentCount) ? <div className="shared-post-card-stats">
         {hasCount(likeCount) ? <span className="shared-post-card-stat">
-          <Heart size={13} /> {formatCount(likeCount)}
+          <ReactionIcon size={13} /> {shownCount(likeCount)}
         </span> : null}
         {hasCount(commentCount) ? <span className="shared-post-card-stat">
-          <MessageCircle size={13} /> {formatCount(commentCount)}
+          <MessageCircle size={13} /> {shownCount(commentCount)}
         </span> : null}
       </div> : null}
 

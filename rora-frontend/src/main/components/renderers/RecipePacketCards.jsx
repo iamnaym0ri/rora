@@ -6,12 +6,14 @@ import { useMain } from '../../useMain.js';
 import { useUserModeration } from '../../moderation/userModerationContext.js';
 import { postReportSubject } from '../../moderation/reportSubmission.js';
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import StarBurst from "../../../components/engagement/StarBurst.jsx";
 import { useRef, useState } from "react";
 import {
   Send,
   Bookmark,
   BookOpen,
   ExternalLink,
+  Eye,
   FileText,
   Flag,
   Heart,
@@ -22,7 +24,12 @@ import {
   Star,
 } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
+import { compactCount, countPhrase } from "../../utils/compactCount.js";
+import {
+  RECIPE_READER, RECIPE_STANDARD, acknowledgedCount, packetRecipeStats, recipeStatOrder, verseColour,
+} from "../../feed/recipeStats.js";
 import { resolveMediaUrl } from "../../../blocks/features/showcase/showcaseMedia.js";
+import "../../feed/recipeStats.css";
 
 function recipeContent(packet) {
   const value = packet?.payload?.extra?.recipeContent;
@@ -38,13 +45,6 @@ function mediaItems(packet) {
       kind: String(item?.kind || item?.type || "image").toLowerCase(),
     }))
     .filter((item) => item.url);
-}
-
-function compactCount(value) {
-  const count = Math.max(0, Number(value || 0) || 0);
-  if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1).replace(".0", "")}M`;
-  if (count >= 1_000) return `${(count / 1_000).toFixed(1).replace(".0", "")}K`;
-  return String(Math.round(count));
 }
 
 function authorName(packet) {
@@ -72,22 +72,37 @@ function RecipeAuthor({ packet, onOpenAuthorProfile }) {
   );
 }
 
-export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, hideEnter = false, compact = false, staticPreview = false }) {
+// Release 2.2.19k (owner, 19 Nov): each recipe shows its own stats in its own order (recipeStats.js), every value
+// centred on its icon (recipeStats.css) and shown with the one compact number (B9).
+//   Showcase: star (the like, as a golden star) · comment · share (public Verses) · Enter.
+//   Reader: view · comment (only while the work's discussion is on) · share (public Verses) · save · Enter.
+//           Reader has no like and no star.
+//   Others: heart · comment · save · share · Enter, as before.
+// An invite-only Verse has no share button in any recipe (E15).
+export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, onStarred, shareIncrement = 0, hideEnter = false, compact = false, staticPreview = false }) {
   const { user } = useMain();
   const { openReport } = useUserModeration();
   const report = postReportSubject(packet, user?.id);
   const busy = useRef({ like: false, save: false });
   const [savePending, setSavePending] = useState(false);
   const [likePending, setLikePending] = useState(false);
-  const likeAction = packet?.payload?.actions?.find((action) => action?.key === "like");
-  const liked = likeAction?.active === true;
-  const stats = packet?.payload?.stats || {};
-  const discussion = (packet?.payload?.extra?.feedPresentation?.recipeKey || packet?.verse?.recipeKey) === 'reader';
+  const [starPop, setStarPop] = useState(0);
+  const stats = packetRecipeStats(packet, { shareIncrement });
+  // The save count was measured with the saved state the packet arrived with; the viewer's own save since moves it.
+  const saveBase = useRef(null);
+  if (saveBase.current?.id !== packet?.packetId || saveBase.current?.count !== stats.saveCount) {
+    saveBase.current = { id: packet?.packetId, count: stats.saveCount, saved: stats.saved };
+  }
+  const saveCount = acknowledgedCount(saveBase.current.count, saveBase.current.saved, stats.saved);
+  const discussion = stats.recipe === RECIPE_READER;
+  const label = compact ? 'rora-sr-only' : undefined;
 
-  const toggleLike = async () => {
-    if (!onToggleLike || !likeAction?.endpoint || busy.current.like) return;
+  const toggleReaction = async () => {
+    if (!onToggleLike || !stats.reactionEndpoint || busy.current.like) return;
     busy.current.like = true;
     setLikePending(true);
+    // The star answers at once, as the heart did; its count and state follow the server's answer.
+    if (stats.reaction === 'star' && !stats.reacted) { setStarPop(count => count + 1); onStarred?.(); }
     try {
       await onToggleLike(packet);
     } finally {
@@ -104,44 +119,90 @@ export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVe
     finally { busy.current.save = false; setSavePending(false); }
   };
 
-  if (staticPreview) return <div className="main-recipe-card-actions">
-    <span><Heart size={13} /> {compactCount(stats.likeCount)}</span>
-    <span><MessageCircle size={13} /> {compactCount(stats.commentCount)}</span>
-  </div>;
+  const order = recipeStatOrder(stats);
+  const value = count => <span className="main-recipe-stat-value" aria-hidden="true">{compactCount(count)}</span>;
+
+  if (staticPreview) {
+    const icons = { star: Star, like: Heart, view: Eye, comment: MessageCircle, share: Send, save: Bookmark };
+    const numbers = { star: stats.reactionCount, like: stats.reactionCount, view: stats.viewCount, comment: stats.commentCount, share: stats.shareCount, save: saveCount };
+    return <div className="main-recipe-card-actions">
+      {order.filter(key => stats.recipe !== RECIPE_STANDARD || key !== 'share').map(key => {
+        const Icon = icons[key];
+        const on = (key === 'star' && stats.reacted) || (key === 'save' && stats.saved);
+        return <span key={key} className={`main-recipe-stat is-${key}${on && key === 'star' ? ' is-starred' : ''}`}>
+          <Icon size={13} fill={on ? 'currentColor' : 'none'} aria-hidden="true" />{value(numbers[key])}
+          <span className="rora-sr-only">{countPhrase(numbers[key], key)}</span>
+        </span>;
+      })}
+    </div>;
+  }
+
+  const items = {
+    star: <button key="star" type="button" className={`main-recipe-stat is-star${stats.reacted ? ' is-active is-starred' : ''}`}
+      onClick={toggleReaction} aria-pressed={stats.reacted} disabled={likePending || !stats.reactionEndpoint}
+      aria-label={`${stats.reacted ? 'Unstar' : 'Star'} work, ${countPhrase(stats.reactionCount, 'star')}`}>
+      <Star key={starPop} size={13} className={starPop ? 'rora-star-pop' : undefined} fill={stats.reacted ? 'currentColor' : 'none'} aria-hidden="true" />{value(stats.reactionCount)}
+    </button>,
+    like: <button key="like" type="button" className={`main-recipe-stat is-like${stats.reacted ? ' is-active' : ''}`}
+      onClick={toggleReaction} aria-pressed={stats.reacted} disabled={likePending || !stats.reactionEndpoint}
+      aria-label={`${stats.reacted ? 'Unlike' : 'Like'} post, ${countPhrase(stats.reactionCount, 'like')}`}>
+      <Heart size={13} fill={stats.reacted ? 'currentColor' : 'none'} aria-hidden="true" />{value(stats.reactionCount)}
+    </button>,
+    view: <span key="view" className="main-recipe-stat is-view">
+      <Eye size={13} aria-hidden="true" />{value(stats.viewCount)}<span className="rora-sr-only">{countPhrase(stats.viewCount, 'view')}</span>
+    </span>,
+    comment: <button key="comment" type="button" className="main-recipe-stat is-comment" onClick={() => (onComment || onEnterVerse)?.(packet)} title={discussion ? 'Open discussion' : 'Open comments'}
+      aria-label={discussion ? `${countPhrase(stats.commentCount, 'discussion entry', 'discussion entries')}, open discussion` : `${countPhrase(stats.commentCount, 'comment')}, open comments`}>
+      <MessageCircle size={13} aria-hidden="true" />{value(stats.commentCount)}
+    </button>,
+    share: stats.recipe === RECIPE_STANDARD
+      ? <button key="share" type="button" onClick={() => onShare?.(packet)}><Send size={13} /><span className={label}>Share</span></button>
+      : <button key="share" type="button" className="main-recipe-stat is-share" onClick={() => onShare?.(packet)}
+        aria-label={`Share work, ${countPhrase(stats.shareCount, 'share')}`}>
+        <Send size={13} aria-hidden="true" />{value(stats.shareCount)}
+      </button>,
+    save: <button key="save" type="button" className={`main-recipe-stat is-save${stats.saved ? ' is-active' : ''}`} onClick={save} disabled={savePending}
+      aria-pressed={stats.saved} aria-label={`${stats.saved ? 'Unsave' : 'Save'} work, ${countPhrase(saveCount, 'save')}`}>
+      <Bookmark size={13} fill={stats.saved ? 'currentColor' : 'none'} aria-hidden="true" />{value(saveCount)}
+    </button>,
+  };
+  // Other recipes keep their worded Save beside the rest; in the Joined feed its corner menu holds it (main.css).
+  const legacySave = <button key="legacy-save" type="button" className={stats.saved ? "is-active" : ""} onClick={save} disabled={savePending} aria-pressed={stats.saved}>
+    <Bookmark size={13} fill={stats.saved ? "currentColor" : "none"} />
+    <span className={label}>{stats.saved ? "Saved" : "Save"}</span>
+  </button>;
+  const row = stats.recipe === RECIPE_STANDARD
+    ? [...order.filter(key => key !== 'share').map(key => items[key]), legacySave, ...(order.includes('share') ? [items.share] : [])]
+    : order.map(key => items[key]);
 
   return (
     <div className={`main-recipe-card-actions${compact ? ' is-compact' : ''}`}>
-      <button type="button" className={liked ? "is-active" : ""} onClick={toggleLike} aria-pressed={liked} disabled={likePending || !likeAction?.endpoint} aria-label={`${liked ? "Unlike" : "Like"} post, ${compactCount(stats.likeCount)} like${Number(stats.likeCount) === 1 ? "" : "s"}`}>
-        <Heart size={13} fill={liked ? "currentColor" : "none"} /> {compactCount(stats.likeCount)}
-      </button>
-      <button type="button" onClick={() => (onComment || onEnterVerse)?.(packet)} title={discussion ? 'Open discussion' : 'Open comments'} aria-label={discussion ? `${compactCount(stats.commentCount)} discussion entries, open discussion` : `${compactCount(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}, open comments`}>
-        <MessageCircle size={13} /> {compactCount(stats.commentCount)}
-      </button>
-      <button type="button" className={packet?.meta?.isSaved ? "is-active" : ""} onClick={save} disabled={savePending} aria-pressed={packet?.meta?.isSaved === true}>
-        <Bookmark size={13} fill={packet?.meta?.isSaved ? "currentColor" : "none"} />
-        <span className={compact ? 'rora-sr-only' : undefined}>{packet?.meta?.isSaved ? "Saved" : "Save"}</span>
-      </button>
-      <button type="button" onClick={() => onShare?.(packet)}><Send size={13} /><span className={compact ? 'rora-sr-only' : undefined}>Share</span></button>
-      {report ? <button type="button" aria-label="Report post" onClick={event => { event.stopPropagation(); void openReport(report); }}><Flag size={13} /><span className={compact ? 'rora-sr-only' : undefined}>Report</span></button> : null}
+      {row}
+      {report ? <button type="button" aria-label="Report post" onClick={event => { event.stopPropagation(); void openReport(report); }}><Flag size={13} /><span className={label}>Report</span></button> : null}
       {hideEnter ? null : <button type="button" data-post-enter="true" onClick={() => onEnterVerse?.(packet)}><ExternalLink size={13} /> Enter</button>}
     </div>
   );
 }
 
+// Release 2.2.19k (owner, B4 / C8): a Showcase or Reader post takes its Verse's own colour, light or black, and
+// follows it when it changes (the colour comes with each packet; recipeStats.js names the field).
 function RecipeCardShell({ packet, tone, children, showActions = true, ...actions }) {
   if (postMediaView(packet).removed) return <RemovedPost post={packet} />;
+  const colour = tone === "showcase" || tone === "reader" ? verseColour(packet?.verse) : null;
   return (
-    <article className={`main-recipe-card is-${tone}`} onClick={tone === "reader" ? (event) => {
-      if (event.target.closest("button, a, input, textarea, select, [role=button]") || window.getSelection()?.toString()) return;
-      actions.onOpenOverlay?.(packet, 0);
-    } : undefined}>
+    <article className={`main-recipe-card is-${tone}${colour ? " has-verse-colour" : ""}`} data-verse-tone={colour?.tone}
+      style={colour ? { "--recipe-verse-bg": colour.background, "--recipe-verse-ink": colour.ink } : undefined}
+      onClick={tone === "reader" ? (event) => {
+        if (event.target.closest("button, a, input, textarea, select, [role=button]") || window.getSelection()?.toString()) return;
+        actions.onOpenOverlay?.(packet, 0);
+      } : undefined}>
       {children}
       {showActions ? <RecipeActions packet={packet} {...actions} /> : null}
     </article>
   );
 }
 
-function MediaWell({ packet, className = "", onOpenOverlay, alt, staticPreview, expanded = false }) {
+function MediaWell({ packet, className = "", onOpenOverlay, alt, staticPreview, expanded = false, burst = 0 }) {
   const [index, setIndex] = useState(0);
   const media = mediaItems(packet);
   const first = media[0];
@@ -156,6 +217,7 @@ function MediaWell({ packet, className = "", onOpenOverlay, alt, staticPreview, 
     </div>
     {gallery.viewer}
     {media.length > 1 ? <span className="main-recipe-media-count">{index + 1}/{media.length}</span> : null}
+    <StarBurst burst={burst} />
   </div>;
   return (
     <button type="button" className={`main-recipe-media ${className}`.trim()} onClick={activate}>
@@ -165,6 +227,7 @@ function MediaWell({ packet, className = "", onOpenOverlay, alt, staticPreview, 
         <PostImage post={packet} src={first.url} alt={alt || "Verse work"} loading={staticPreview ? "eager" : "lazy"} width={first.width || undefined} height={first.height || undefined} />
       )}
       {media.length > 1 ? <span className="main-recipe-media-count">+{media.length - 1}</span> : null}
+      <StarBurst burst={burst} />
     </button>
   );
 }
@@ -201,9 +264,11 @@ export function ShowcaseWorkCard({ packet, onOpenOverlay, ...actions }) {
   const content = recipeContent(packet);
   const title = content.title || packet?.payload?.text || "Untitled work";
   const details = [content.medium, content.year, content.series].filter(Boolean);
+  // Release 2.2.19k (owner, B2): starring a work answers with the golden star over it, as liking answered with the heart.
+  const [starBurst, setStarBurst] = useState(0);
   return (
-    <RecipeCardShell packet={packet} tone="showcase" {...actions}>
-      <MediaWell expanded={actions.expanded} staticPreview={actions.staticPreview} packet={packet} onOpenOverlay={onOpenOverlay} alt={title} className="is-showcase" />
+    <RecipeCardShell packet={packet} tone="showcase" {...actions} onStarred={() => setStarBurst(count => count + 1)}>
+      <MediaWell expanded={actions.expanded} staticPreview={actions.staticPreview} packet={packet} onOpenOverlay={onOpenOverlay} alt={title} className="is-showcase" burst={starBurst} />
       <div className="main-showcase-work-copy">
         <span className="main-recipe-kicker">{content.featured ? "Featured showcase work" : "Showcase work"}</span>
         <h4>{title}</h4>

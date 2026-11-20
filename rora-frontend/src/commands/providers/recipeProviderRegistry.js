@@ -32,18 +32,9 @@ export const RECIPE_COMMAND_PROVIDERS = Object.freeze({
   discovery_loop:   discoveryLoopCommands,
 });
 
-// User-facing recipe names. Providers MUST use these (never the internal
-// `aesthetic_club` template key, never the raw recipeKey slug) so command
-// titles/subtitles read as product language. See the §13.7 identity contract.
-export const RECIPE_LABELS = Object.freeze({
-  channel_hub:      "Channel Hub",
-  hearth:           "Hearth",
-  open_hours:       "Open Hours",
-  reader:           "Reader",
-  showcase_wall:    "Showcase Wall",
-  collection_atlas: "Collection Atlas",
-  discovery_loop:   "Discovery Loop",
-});
+// User-facing recipe names live in ./recipeLabels.js (a light module a card can import); re-exported here.
+export { RECIPE_LABELS, recipeUserFacingLabel } from "./recipeLabels.js";
+import { RECIPE_LABELS } from "./recipeLabels.js";
 
 function normalizeKey(recipeKey) {
   return String(recipeKey || "").trim().toLowerCase();
@@ -58,13 +49,6 @@ export function getRecipeCommandProvider(recipeKey) {
   return RECIPE_COMMAND_PROVIDERS[key] || null;
 }
 
-// Friendly name for a recipe key, falling back to the key itself so an
-// unregistered recipe never crashes a label. Never returns `aesthetic_club`.
-export function recipeUserFacingLabel(recipeKey) {
-  const key = normalizeKey(recipeKey);
-  if (!key) return "this Verse";
-  return RECIPE_LABELS[key] || key;
-}
 
 // Completion authority is recipe policy, not panel presentation. The observed
 // setup projection includes durable share completion and live content checks.

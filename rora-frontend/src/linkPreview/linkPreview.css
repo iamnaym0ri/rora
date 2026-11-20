@@ -1,0 +1,105 @@
+/* Release 2.2.19k (contract S7): the link-preview render pages. The frame is exactly w×h at the page's top-left, on
+   pure black, with no scrollbars and nothing of the app around it. */
+html.rora-link-preview,
+html.rora-link-preview body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+}
+html.rora-link-preview ::-webkit-scrollbar { display: none; }
+
+#rora-preview-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  box-sizing: border-box;
+}
+
+/* A card drawn at its width on Rora, then fitted whole into the frame (LinkPreviewApp). Its viewport-relative sizes
+   read a pinned 1440×900 desktop viewport (the --rora-* units every vw/vh compiles to), so the same card looks the
+   same in the square and the wide frame. Hidden until it is fitted. */
+.rora-link-preview-stage {
+  --rora-vw: 14.4px; --rora-dvw: 14.4px; --rora-svw: 14.4px; --rora-lvw: 14.4px;
+  --rora-vh: 9px; --rora-dvh: 9px; --rora-svh: 9px; --rora-lvh: 9px;
+  --rora-vmin: 9px; --rora-vmax: 14.4px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+
+/* A post's picture fills the frame. */
+.rora-link-preview-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* E5: a profile. The banner is the whole background (pure black without one); the big picture, the display name and
+   the username below it sit on the left, centred top to bottom. Sizes follow the frame's shorter side. */
+.rora-link-preview-profile {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+.rora-link-preview-profile-banner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rora-link-preview-profile.has-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .78) 0%, rgba(0, 0, 0, .46) 48%, rgba(0, 0, 0, .12) 100%);
+}
+.rora-link-preview-profile-identity {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(var(--pv-unit) * 8);
+  right: calc(var(--pv-unit) * 8);
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--pv-unit) * 2.4);
+}
+.rora-link-preview-profile-pfp {
+  width: calc(var(--pv-unit) * 40);
+  height: calc(var(--pv-unit) * 40);
+  border-radius: 50%;
+  object-fit: cover;
+  background: #000;
+  box-shadow: 0 0 0 calc(var(--pv-unit) * .5) rgba(255, 255, 255, .16), 0 calc(var(--pv-unit) * 2) calc(var(--pv-unit) * 6) rgba(0, 0, 0, .5);
+}
+.rora-link-preview-profile-names {
+  display: grid;
+  gap: calc(var(--pv-unit) * .8);
+  max-width: 100%;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .55);
+}
+.rora-link-preview-profile-names strong {
+  font-family: var(--main-font-name);
+  font-size: calc(var(--pv-unit) * 7.6 * var(--pv-name-scale, 1));
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.rora-link-preview-profile-names span {
+  font-family: var(--main-font-read);
+  font-size: calc(var(--pv-unit) * 4.4);
+  line-height: 1.2;
+  color: rgba(255, 255, 255, .74);
+  overflow-wrap: anywhere;
+}

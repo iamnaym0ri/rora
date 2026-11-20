@@ -25,8 +25,9 @@ for(const layout of ['ink_archive','reading_room','broadsheet']) for(const role 
     await page.getByRole('button',{name:'More',exact:true}).click();
     await expect(page.getByRole('button',{name:'Edit work',exact:true})).toHaveCount(role==='owner'?1:0);
     await expect(page.getByRole('button',{name:'Delete work',exact:true})).toHaveCount(role==='owner'?1:0);
-    await page.getByRole('button',{name:'Save work',exact:true}).click();
-    await expect(page.getByRole('button',{name:'Remove from Saved',exact:true})).toHaveAttribute('aria-pressed','true');
+    // 2.2.19k (C3/C6): the save stat carries its count in its name.
+    await page.getByRole('button',{name:/^Save work/}).click();
+    await expect(page.getByRole('button',{name:/^Remove from Saved/})).toHaveAttribute('aria-pressed','true');
     await page.getByRole('button',{name:'Close Reading options',exact:true}).click();
     await page.getByRole('button',{name:'Discuss',exact:true}).click();
     await page.getByLabel('Add to the discussion',{exact:true}).fill('An isolated response.');

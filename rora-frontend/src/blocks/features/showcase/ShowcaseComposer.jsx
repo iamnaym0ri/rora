@@ -1,5 +1,6 @@
 import { useDurableDraft } from '../../../platform/useDurableDraft.js';
 import { versePostingJobs } from '../../../platform/versePostingJobs.js';
+import { notifyVerseWorkPosted } from '../../../platform/verseRefresh.js';
 import { prepareShowcasePosting, submitShowcasePosting } from './showcasePosting.js';
 import { describeAttachment, sameAttachmentSource } from '../../../main/messages/lib/mainAttachmentActions.js';
 import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
@@ -227,7 +228,12 @@ export default function ShowcaseComposer({
         if (!owned() || !mounted.current) return;
         const pending = versePostingJobs.start({ key: `${account}:${draftKey}:${posting.id}`, account, file,
           thumbnail: previewSrc, submit: progress => submitShowcasePosting({ store: recoveryStore, account, key: draftKey,
-            live: owned, posting, file, actions, progress }) });
+            live: owned, posting, file, actions, progress }).then(result => {
+            // Release 2.2.19k (owner, H2): once confirmed (here or from the island's Try again) the wall it was posted
+            // to refreshes itself, and keeps re-reading the work while it is still being checked (useVerseWorkWatch.js).
+            if (result?.work?.id) notifyVerseWorkPosted(verseId, result.work.id);
+            return result;
+          }) });
         onCancel?.();
         await pending;
         return;

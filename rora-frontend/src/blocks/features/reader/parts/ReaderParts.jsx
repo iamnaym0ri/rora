@@ -32,6 +32,7 @@ import { readerPresenceCopy } from "../readerRuntimeModel.js";
 // Track A / A2a — outreach draft preview mode. `useDraftPreview()` is null for
 // every live archive, so each preview branch below is inert outside a preview.
 import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
+import { isWorkProcessing } from "../../../../platform/verseRefresh.js";
 import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 /* ── small helpers, shared by every root ─────────────────────────────────── */
@@ -295,6 +296,10 @@ export function ReaderWorkRow({ work, ctx, archived = false, columns = false, pr
         </span></> : null}
         {work.featured && !archived ? <><span aria-hidden="true">·</span><span className="rd-featmark">
           <Star size={11} fill="currentColor" aria-hidden="true" /> Featured
+        </span></> : null}
+        {/* Release 2.2.19k (owner, H3): still being checked; the row updates by itself when the check finishes. */}
+        {isWorkProcessing(work) ? <><span aria-hidden="true">·</span><span className="rd-processing" role="status">
+          <Loader2 size={11} className="rd-skel-spin" aria-hidden="true" /> Processing
         </span></> : null}
       </div>
       <h3>

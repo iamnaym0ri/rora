@@ -80,6 +80,17 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${trialLinkHost}" />
             </intent-filter>
+            <!-- Release 2.2.19k: Rora's short share links open the app directly. Only a path with an identifier is
+                 claimed (a bare host is the website's redirect to rorasocial.com); urlPolicy.shortLinkPath maps each
+                 onto the route the app already accepts. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="post.rorasocial.com" android:pathPattern="/..*" />
+                <data android:scheme="https" android:host="invite.rorasocial.com" android:pathPattern="/..*" />
+                <data android:scheme="https" android:host="profile.rorasocial.com" android:pathPattern="/..*" />
+            </intent-filter>
             <!-- Website aliases share the same product paths, never a wildcard subdomain. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />

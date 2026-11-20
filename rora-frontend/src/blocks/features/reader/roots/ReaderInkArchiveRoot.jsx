@@ -7,7 +7,7 @@
 // This root owns no transport, cache, timer, draft, permission or normalization.
 // It receives the already-authorized grouped model from `ReaderArchiveHost`.
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
 import useVerseSystemBars from '../../../../platform/useVerseSystemBars.js';
@@ -18,11 +18,13 @@ import VerseCommandIcon from "../../verseCommandIcon.jsx";
 import { useVerse } from "../../../../verseContext.js";
 import useMobileViewport from "../../../../main/mobile/useMobileViewport.js";
 import useReaderPosition from "../useReaderPosition.js";
+import useProfilePullRefresh from "../../../../main/mobile/useProfilePullRefresh.js";
+import VersePullIndicator from "../../../../platform/VersePullIndicator.jsx";
 
 import ReaderComposer from "../ReaderComposer.jsx";
 import ReaderReferenceShelf from "../ReaderReferenceShelf.jsx";
 import ReaderView from "../ReaderView.jsx";
-import { ReaderPaperSwitch, ReaderPhoneBack, ReaderWorkOptions } from "../parts/ReaderPhoneChrome.jsx";
+import { ReaderFocusButton, ReaderPhoneBack, ReaderWorkOptions } from "../parts/ReaderPhoneChrome.jsx";
 import {
   OfflineStrip, ReaderCuratorCard, ReaderCuratorPage, ReaderFatal, ReaderFeaturedCard,
   ReaderNoteBoard, ReaderNoteSquare, ReaderNotice, ReaderSetupPanel, ReaderTopicIndex, ReaderWorkRow,
@@ -52,6 +54,17 @@ export default function ReaderInkArchiveRoot({
   const verse = useVerse();
   const frameRef = useRef(null);
   const { isPhone } = useMobileViewport();
+  // Release 2.2.19k (owner, C5): the header's Focus asks the open work to enter Focus; leaving it returns here.
+  const [focusRequest, setFocusRequest] = useState(0);
+  const focusTrigger = useRef(null);
+  // Release 2.2.19k (owner, H1): on a phone the archive refreshes when pulled down from its top. Only a page of works
+  // pulls, never an open work or the editor; a failed refresh keeps the page and says so (VersePullIndicator).
+  const scrollRef = useRef(null);
+  const pullState = useProfilePullRefresh(scrollRef, {
+    enabled: isPhone, controls: true, refresh: () => actions.load({ quiet: true }),
+    scope: `${verse.verseId}:ink_archive:${presentation.nav.section}:${presentation.nav.topic}`,
+    canStart: !presentation.activeWork && !presentation.compose && !server.loading,
+  });
   useVerseFieldReveal(frameRef, isPhone);
   useVerseSystemBars(frameRef, isPhone, resolvedDesignStyle);
   const {
@@ -105,9 +118,10 @@ export default function ReaderInkArchiveRoot({
       {/* Every page but the home has a < before the title (owner, 25 Oct). */}
       {isPhone && !compose && (!atHome || presentation.panelOrigin) && <ReaderPhoneBack label={!activeWork && presentation.panelOrigin ? 'Back to Command Panel' : 'Back'} onBack={activeWork ? actions.closeWork : presentation.panelOrigin ? actions.returnToPanel : () => actions.setTopic("all")} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
-      {isPhone && activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
-      {isPhone && activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}
-        onFeature={actions.featureWork} onArchive={actions.requestArchive} onRestore={actions.requestRestore} onDelete={actions.requestDelete}
+      {isPhone && activeWork && !compose && <ReaderFocusButton onFocus={event => { focusTrigger.current = event.currentTarget; setFocusRequest(count => count + 1); }} />}
+      {isPhone && activeWork && !compose && <ReaderWorkOptions work={activeWork} paperMode={paperMode} onPaperChange={setPaperMode}
+        {...(capabilities.canManageWorks ? { onEdit: actions.beginCompose, onFeature: actions.featureWork, onArchive: actions.requestArchive,
+          onRestore: actions.requestRestore, onDelete: actions.requestDelete } : {})}
         pending={activeMutationPending} />}
       {isPhone && <button type="button" className="rd-phone-menu" data-role="verse-command-launcher"
         onClick={() => verse.emitIntent({ type: "OPEN_COMMAND_PANEL", from: "ReaderFrame", payload: {} })} aria-label="Open Verse menu">
@@ -411,7 +425,7 @@ export default function ReaderInkArchiveRoot({
     if (activeWork) {
       return (
         <ReaderView work={activeWork} resources={attachedResources}
-          phoneReading={isPhone}
+          phoneReading={isPhone} focusRequest={focusRequest} focusTrigger={focusTrigger}
           resourcesLoading={resourcesState === "loading"} onBack={actions.closeWork}
           onShare={activeWork.archivedAt ? null : actions.shareWork} onOpenResource={actions.openResource}
           paperMode={paperMode} onTogglePaper={setPaperMode}
@@ -453,7 +467,8 @@ export default function ReaderInkArchiveRoot({
       </a>
       {renderChrome()}
       {!online ? <OfflineStrip /> : null}
-      <div className="rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
+      <div ref={scrollRef} className="rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
+        {isPhone ? <VersePullIndicator state={pullState} label="Refreshing the archive" /> : null}
         {/* The Verse shell's one_region stack renders no landmark of its own,
             so Reader owns the single main landmark for this route. */}
         <main className="rd-page" id="rd-main" ref={focusRefs.mainRef} tabIndex={-1} aria-busy={loading || undefined}>

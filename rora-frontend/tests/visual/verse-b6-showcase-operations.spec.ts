@@ -185,7 +185,8 @@ for (const available of [true, false]) test(`signed-out Share canonical projecti
   await expect.poll(() => page.evaluate(() => window.__copied)).toBe(`https://rorasocial.com/s/verse/${SHOWCASE_VERSE_ID}/${SHOWCASE_SLUG}`);
   await page.locator('.sw-phone-piece').first().click();
   const id = new URL(page.url()).searchParams.get('work');
-  await page.getByRole('button', { name: 'Share work', exact: true }).click();
+  // 2.2.19k (B6): the share stat carries its count in its name.
+  await page.getByRole('button', { name: /^Share work/ }).click();
   await expect.poll(() => page.evaluate(() => window.__copied)).toBe(`https://rorasocial.com/s/verse-post/${id}`);
 });
 

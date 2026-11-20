@@ -22,7 +22,7 @@ function titleCase(value = "") {
 // report landed as "Something is broken · moderate" and reached Root only if
 // they happened to type a word from `LEVEL_1_KEYWORDS` like "data loss".
 //
-// The two entries below marked `escalates` close that. They are written to be
+// The entries below marked `escalates` close that. They are written to be
 // picked ONLY by someone the thing actually happened to — "I cannot get into my
 // account" is not a phrase you choose when a button looks wrong.
 //
@@ -30,73 +30,81 @@ function titleCase(value = "") {
 // returns a generic acknowledgement on purpose ("don't reveal severity
 // classification to user"), and a form that labelled one option URGENT would
 // teach people to pick it.
+//
+// Release 2.2.19k (owner, 19 Nov: R1): plain words for what went wrong, in the order people meet them. Every value is
+// one the server already accepts (BUG_CATEGORIES, moderationArch/shared/contracts.js), so nothing changes on its side:
+// "Messages or calls" is dm_failure, and "Something private is showing" is security_vulnerability, the one the old
+// Settings form offered as "Security issue". The Verse a problem happened in is now the "Where" answer (an area), so
+// the Verse-only "The verse behaved oddly" is no longer a separate kind.
 
 const CATEGORY_LIBRARY = {
-  cannot_access: {
-    value: "authentication_issue",
-    label: "I can't get into my account",
-    hint: "Sign-in, sign-up, or being signed out unexpectedly.",
-    escalates: true,
-  },
-  missing_data: {
-    value: "data_integrity",
-    label: "Something of mine is missing or wrong",
-    hint: "Posts, messages, or settings that vanished or changed on their own.",
-    escalates: true,
-  },
   broken: {
     value: "feature_broken",
     label: "Something doesn't work",
-    hint: "A button or action did nothing, or failed.",
-  },
-  wrong_content: {
-    value: "content_display_error",
-    label: "It's showing the wrong thing",
-    hint: "Someone else's content, stale data, or the wrong count.",
-  },
-  verse_behaviour: {
-    value: "verse_behavior",
-    label: "The verse behaved oddly",
-    hint: "Something specific to this verse worked in a way it should not.",
-  },
-  notifications: {
-    value: "notification_failure",
-    label: "Messages or notifications are off",
-    hint: "Missing, repeated, delayed, or arriving for the wrong thing.",
-  },
-  cannot_find: {
-    value: "search_failure",
-    label: "I can't find or open something",
-    hint: "Search or a link did not take you where it should.",
+    hint: "A button, page or action failed or did nothing.",
   },
   looks_wrong: {
     value: "visual_glitch",
     label: "It looks wrong",
-    hint: "Layout, overlap, flicker, or something cut off.",
+    hint: "Layout, overlap, flicker, or text cut off.",
+  },
+  wrong_content: {
+    value: "content_display_error",
+    label: "It shows the wrong thing",
+    hint: "Wrong posts, pictures, names or counts.",
+  },
+  messages_calls: {
+    value: "dm_failure",
+    label: "Messages or calls aren't working",
+    hint: "Messages not sending or arriving, or calls not connecting.",
+  },
+  notifications: {
+    value: "notification_failure",
+    label: "Notifications are off",
+    hint: "Missing, late, repeated, or about the wrong thing.",
+  },
+  cannot_find: {
+    value: "search_failure",
+    label: "I can't find or open something",
+    hint: "Search, a link or a share didn't take you where it should.",
   },
   slow: {
     value: "performance_minor",
-    label: "It's slow or stuck",
-    hint: "Lagging, freezing, or taking too long.",
+    label: "It's slow or freezes",
+    hint: "Lagging, stuck, or taking too long.",
+  },
+  missing_data: {
+    value: "data_integrity",
+    label: "Something of mine is missing or changed",
+    hint: "Posts, messages, Verses or settings that vanished or changed on their own.",
+    escalates: true,
+  },
+  cannot_access: {
+    value: "authentication_issue",
+    label: "I can't get into my account",
+    hint: "Signing in, signing up, or being signed out on its own.",
+    escalates: true,
+  },
+  privacy: {
+    value: "security_vulnerability",
+    label: "Something private is showing",
+    hint: "Private posts, messages or details visible to people who shouldn't see them.",
+    escalates: true,
   },
   something_else: {
     value: "edge_case",
     label: "Something else",
-    hint: "None of these are close enough.",
+    hint: "None of these fit.",
   },
 };
 
 const MAIN_CATEGORY_KEYS = [
-  "cannot_access", "missing_data", "broken", "wrong_content",
-  "notifications", "cannot_find", "looks_wrong", "slow", "something_else",
+  "broken", "looks_wrong", "wrong_content", "messages_calls", "notifications",
+  "cannot_find", "slow", "missing_data", "cannot_access", "privacy", "something_else",
 ];
 
-// Inside a verse, "the verse behaved oddly" is a real and distinct answer, and
-// "I can't get into my account" is not — you are already signed in.
-const VERSE_CATEGORY_KEYS = [
-  "broken", "verse_behaviour", "missing_data", "wrong_content",
-  "notifications", "cannot_find", "looks_wrong", "slow", "something_else",
-];
+// Inside a Verse "I can't get into my account" is not an answer: you are already signed in.
+const VERSE_CATEGORY_KEYS = MAIN_CATEGORY_KEYS.filter((key) => key !== "cannot_access");
 
 export function getBugCategoryOptions(originArchitecture) {
   const keys = originArchitecture === "verse" ? VERSE_CATEGORY_KEYS : MAIN_CATEGORY_KEYS;
@@ -144,37 +152,65 @@ export const FREQUENCY_OPTIONS = [
 // "experience feedback".
 
 export const FEEDBACK_CATEGORY_OPTIONS = [
-  { value: "feature_request", label: "An idea" },
+  { value: "feature_request", label: "An idea or request" },
   { value: "praise", label: "Something I like" },
-  { value: "complaint", label: "Something I don't" },
-  { value: "experience_feedback", label: "How it feels" },
+  { value: "complaint", label: "Something I don't like" },
+  { value: "experience_feedback", label: "How Rora feels to use" },
   { value: "other", label: "Something else" },
 ];
 
-export const MAIN_AREA_OPTIONS = [
-  { value: "navigation", label: "Navigation / top bar" },
-  { value: "feed", label: "Feed" },
-  { value: "messages", label: "Messages" },
-  { value: "overview", label: "Overview" },
-  { value: "profile", label: "Profile" },
-  { value: "settings", label: "Settings" },
-  { value: "search", label: "Search" },
-  { value: "composer", label: "Create flow" },
-  { value: "notifications", label: "Inbox / notifications" },
-  { value: "other", label: "Something else in Main" },
+// ─── WHERE IT HAPPENED ──────────────────────────────────────────────────────
+//
+// Release 2.2.19k (owner, 19 Nov: R1/R3): one list of Rora's parts, by the names the app uses today, in place of the
+// "Rora Main / Verse" switch and its two older lists ("Navigation / top bar", "Verse landing", …). The part decides
+// `origin_architecture` (a Verse's own screens and its Command Panel are "verse", everything else is Rora Main) and is
+// what `affected_area` says, so the requests keep their shape.
+
+export const SUPPORT_AREAS = [
+  { value: "joined_feed", label: "Joined Feed", origin: "main" },
+  { value: "verse_hub", label: "Verse Hub", origin: "main" },
+  { value: "inside_verse", label: "Inside a Verse", origin: "verse" },
+  { value: "verse_creation", label: "Creating a Verse", origin: "main" },
+  { value: "command_panel", label: "Command Panel", origin: "verse" },
+  { value: "messages", label: "Messages", origin: "main" },
+  { value: "calls", label: "Calls", origin: "main" },
+  { value: "profile", label: "Profile", origin: "main" },
+  { value: "overview", label: "Overview", origin: "main" },
+  { value: "notifications", label: "Notifications and inbox", origin: "main" },
+  { value: "search", label: "Search", origin: "main" },
+  { value: "sharing", label: "Sharing and links", origin: "main" },
+  { value: "sign_in", label: "Signing in or signing up", origin: "main" },
+  { value: "settings", label: "Settings", origin: "main" },
+  { value: "elsewhere", label: "Somewhere else", origin: "main" },
 ];
 
-export const VERSE_AREA_OPTIONS = [
-  { value: "landing", label: "Verse landing" },
-  { value: "discovery", label: "Verse discovery" },
-  { value: "feed", label: "Verse feed" },
-  { value: "profile", label: "Verse profile" },
-  { value: "interactions", label: "Verse interactions" },
-  { value: "settings", label: "Verse settings" },
-  { value: "other", label: "Something else in the verse" },
+// Feedback need not be about one part: it starts at "Rora in general".
+export const FEEDBACK_GENERAL_AREA = "general";
+export const FEEDBACK_AREA_OPTIONS = [
+  { value: FEEDBACK_GENERAL_AREA, label: "Rora in general", origin: "main" },
+  ...SUPPORT_AREAS.filter((area) => area.value !== "elsewhere"),
 ];
 
-export const FEEDBACK_PLACEHOLDER = "Likes, dislikes, or improvement areas.";
+export function getSupportArea(areaKey) {
+  return FEEDBACK_AREA_OPTIONS.find((area) => area.value === areaKey)
+    || SUPPORT_AREAS.find((area) => area.value === areaKey)
+    || null;
+}
+
+export function originForArea(areaKey) {
+  return getSupportArea(areaKey)?.origin === "verse" ? "verse" : "main";
+}
+
+export function isVerseArea(areaKey) {
+  return originForArea(areaKey) === "verse";
+}
+
+// The part a form opened on starts selected only inside a Verse (as "Verse" was before); elsewhere the person picks.
+export function defaultAreaForOrigin(originArchitecture) {
+  return originArchitecture === "verse" ? "inside_verse" : "";
+}
+
+export const FEEDBACK_PLACEHOLDER = "What should we keep, change or add?";
 
 export function getSupportOriginLabel(originArchitecture, verseType = "") {
   if (originArchitecture === "verse") {
@@ -191,15 +227,6 @@ export const SUPPORT_LIMITS = {
   title: 200, subject: 200, body: 5000, description: 5000, steps: 2000, affectedArea: 200,
   guidedFeedback: 4800, guidedDescription: 2400, guidedSteps: 1500, guidedSpot: 100,
 };
-
-export function getSupportAreaOptions(originArchitecture) {
-  return originArchitecture === "verse" ? VERSE_AREA_OPTIONS : MAIN_AREA_OPTIONS;
-}
-
-export function getSupportAreaLabel(originArchitecture, areaKey) {
-  const entry = getSupportAreaOptions(originArchitecture).find((option) => option.value === areaKey);
-  return entry?.label || "General";
-}
 
 export function getBugCategoryLabel(category) {
   // Release 2.2.19 (owner item 20): every category's own words, the Verse-only ones too. Looking only in Main's list
@@ -222,20 +249,16 @@ export function getVerseSupportOptions() {
     .sort((left, right) => left.label.localeCompare(right.label));
 }
 
-export function buildAffectedAreaLabel({ originArchitecture, verseType, areaKey, areaDetail }) {
-  const parts = [
-    getSupportOriginLabel(originArchitecture, verseType),
-    getSupportAreaLabel(originArchitecture, areaKey),
-    String(areaDetail || "").trim(),
-  ].filter(Boolean);
-  return parts.join(" / ");
+// "Messages", or "Inside a Verse / Showcase Verse" when the kind of Verse is known.
+export function buildAffectedAreaLabel({ areaKey, verseType }) {
+  const area = getSupportArea(areaKey)?.label || "Somewhere in Rora";
+  const verse = isVerseArea(areaKey) && verseType ? getSupportOriginLabel("verse", verseType) : "";
+  return [area, verse].filter(Boolean).join(" / ");
 }
 
-export function buildBugTitle({ originArchitecture, verseType, areaKey, category }) {
-  const area = getSupportAreaLabel(originArchitecture, areaKey);
-  const surface = getSupportOriginLabel(originArchitecture, verseType);
-  const issue = getBugCategoryLabel(category);
-  return `${issue} in ${surface}${area ? ` · ${area}` : ""}`;
+// "Something doesn't work · Messages"
+export function buildBugTitle({ areaKey, verseType, category }) {
+  return `${getBugCategoryLabel(category)} · ${buildAffectedAreaLabel({ areaKey, verseType })}`;
 }
 
 export function formatRatingLabel(value) {
@@ -248,12 +271,20 @@ export function feedbackCategoryLabel(category) {
   return FEEDBACK_CATEGORY_OPTIONS.find((option) => option.value === category)?.label || "";
 }
 
-export function buildFeedbackSubject({ originArchitecture, verseType, rating, category }) {
-  const kind = feedbackCategoryLabel(category);
+// What a note is about: the Verse it was sent from, else the part picked ("Rora in general" by default).
+export function feedbackAboutLabel({ areaKey, verseType, verseId, verseName }) {
+  if (verseId) return String(verseName || "").trim() || "A Verse";
+  if (!areaKey || areaKey === FEEDBACK_GENERAL_AREA) return "Rora in general";
+  return buildAffectedAreaLabel({ areaKey, verseType });
+}
+
+// "Feedback · Messages · An idea or request · 4 stars"
+export function buildFeedbackSubject(form) {
   return [
-    `${getSupportOriginLabel(originArchitecture, verseType)} feedback`,
-    kind,
-    `${formatRatingLabel(rating)} stars`,
+    "Feedback",
+    feedbackAboutLabel(form),
+    feedbackCategoryLabel(form.category),
+    `${formatRatingLabel(form.rating)} stars`,
   ].filter(Boolean).join(" · ");
 }
 

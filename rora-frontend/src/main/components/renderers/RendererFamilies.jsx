@@ -19,6 +19,7 @@ import {
   Star,
 } from "lucide-react";
 import { formatShortDate, resolveCardAsset } from "../../utils/verseVisuals.js";
+import { packetShareAvailable } from "../../feed/recipeStats.js";
 import { DEFAULT_PFP_URL, normalizeAvatarSource } from "../../utils/profileDefaults.js";
 import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
 
@@ -139,10 +140,11 @@ function PacketActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, on
         <Bookmark size={14} />
         {packet?.meta?.isSaved ? "Saved" : "Save"}
       </button>
-      <button className="vf-action" type="button" onClick={() => onShare?.(packet)}>
+      {/* Release 2.2.19k (owner, E15): a post of an invite-only Verse has no share button. */}
+      {packetShareAvailable(packet) ? <button className="vf-action" type="button" onClick={() => onShare?.(packet)}>
         <ArrowUpRight size={14} />
         Share
-      </button>
+      </button> : null}
       <button className="vf-action" type="button" onClick={() => onEnterVerse?.(packet)}>
         Enter Verse
       </button>

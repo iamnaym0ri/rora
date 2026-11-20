@@ -19,3 +19,24 @@
 .main-profile-saved-native-card .main-profile-saved-strip-head {
   right: 52px;
 }
+
+/* Release 2.2.19k (owner, 19 Nov: P3): a pinned Verse post has a pin beside its Verse name, as tall as the name. The
+   row takes the name's size (.main-profile-verse-title-overlay h3, main.css), so the pin's 1em is the name's em; it
+   sits on the name's first line (line-height 1.03) when a long name wraps. */
+.main-profile-verse-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: .22em;
+  min-width: 0;
+  font-size: clamp(1.45rem, 2.8vw, 2.45rem);
+}
+.main-profile-verse-title-row > h3 {
+  min-width: 0;
+}
+.main-profile-verse-pin {
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+  margin-top: .015em;
+  filter: drop-shadow(0 2px 8px #000);
+}

@@ -554,3 +554,64 @@
   .rd-command-sheet .v-sheet-btn:disabled { opacity: .55; }
   .rd-command-sheet .cp-choice-trigger { min-height: 48px; padding: 10px 14px; border: 1px solid var(--cmd-line); border-radius: 12px; background: var(--cmd-panel); color: var(--cmd-body-color); font: inherit; }
 }
+
+/* Release 2.2.19k (owner, C4-C6): while a work is open the header is Back, the Verse title, Focus, the work's ⋯ (whose
+ * options now begin with Ink/Paper, for every reader) and the Command Panel button, one height across. Under the
+ * work's title sit its stats, each number centred on its icon: views, the discussion (only while it is on), Share
+ * (public Verses only) and Save. */
+@media (max-width: 599.98px) {
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back):has(> .rd-phone-focus) { grid-template-columns: 36px minmax(0, 1fr) 44px 44px 44px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back):has(> .rd-phone-focus) > .rd-phone-focus { grid-column: 3; grid-row: 1; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back):has(> .rd-phone-focus) > .rd-phone-options { grid-column: 4; grid-row: 1; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back):has(> .rd-phone-focus) > .rd-phone-menu { grid-column: 5; }
+  .rd-phone-focus {
+    box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
+    border: 1px solid var(--rd-line-s); border-radius: 50%; background: transparent; color: var(--rd-tx); cursor: pointer;
+  }
+  .rd-work-option.rd-work-mode { justify-content: space-between; cursor: default; }
+
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading]:not(.focus) .rd-rv-titlerow { flex-wrap: wrap; row-gap: 4px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading]:not(.focus) .rd-rv-titlerow > h1 { flex: 1 1 100%; }
+  .rd-rv-actions.rd-rv-stats { flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin-inline-end: 0; }
+  .rd-rv-stat {
+    position: relative; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 0;
+    border: 0; background: transparent; color: var(--rd-tx); font: 600 15px/1 var(--rd-ui); font-variant-numeric: tabular-nums; cursor: pointer;
+  }
+  .rd-rv-stat.is-view { cursor: default; }
+  .rd-rv-stat > svg { display: block; flex: none; }
+  .rd-rv-stat-value { display: block; line-height: 1; }
+  .rd-rv-stat:disabled { opacity: .55; }
+  .rd-rv-stat:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 8px; }
+}
+/* Larger text: the work's header gives the Verse title its own row, as it did beside Ink/Paper. */
+@media (max-width: 599.98px) {
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-focus) > .nm {
+    grid-column: 1 / -1; grid-row: 2; box-sizing: border-box; padding-inline-start: 14px; overflow-wrap: break-word;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-focus) > .rd-nav { grid-row: 3; }
+}
+
+/* Release 2.2.19k (owner, H1): pull the archive down to refresh it. `.rd-scroll` is the pull's root: Main's glass disc
+ * (main.css .main-profile-pull-indicator) waits in a zero-height anchor at its top, drawn in the archive's own ink, and
+ * the page below follows the finger. At rest nothing moves and nothing is transformed. */
+@media (max-width: 599.98px) {
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll > .verse-pull-anchor { position: relative; height: 0; z-index: 3; }
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll > .verse-pull-anchor .main-profile-pull-indicator { border-color: color-mix(in srgb, var(--rd-tx) 70%, transparent); }
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll > .verse-pull-anchor .main-profile-pull-indicator span {
+    border-color: color-mix(in srgb, var(--rd-tx) 28%, transparent); border-top-color: var(--rd-tx);
+  }
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll.is-pull-active > main {
+    transform: translate3d(0, var(--profile-pull, 0px), 0); transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1); will-change: transform;
+  }
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll.is-pull-dragging > main,
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll.is-pull-dragging > .verse-pull-anchor .main-profile-pull-indicator { transition: none; }
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll.is-pull-ready { overscroll-behavior-y: none; }
+}
+@media (max-width: 599.98px) and (prefers-reduced-motion: reduce) {
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll.is-pull-active > main,
+  :is(.rd-ink, .rd-reader-phone) .rd-scroll > .verse-pull-anchor .main-profile-pull-indicator { transition-duration: 1ms; }
+}
+/* Release 2.2.19k (owner, H3): a work still being checked says so where it is listed and where it is read, with the
+ * Reader's own spinner, at every size. */
+.rd-processing { display: inline-flex; align-items: center; gap: 5px; }
+.rd-rv-processing { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; color: var(--rd-dim); font: 500 14px/1.3 var(--rd-ui); }

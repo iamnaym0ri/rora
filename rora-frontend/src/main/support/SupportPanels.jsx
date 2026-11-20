@@ -3,38 +3,43 @@ import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { verseDisplayPacket } from '../utils/verseDisplay.js';
 import StarRatingInput from "./StarRatingInput.jsx";
 import {
+  FEEDBACK_AREA_OPTIONS,
   FEEDBACK_CATEGORY_OPTIONS,
   FEEDBACK_PLACEHOLDER,
   FREQUENCY_OPTIONS,
   IMPACT_OPTIONS,
+  SUPPORT_AREAS,
   SUPPORT_LIMITS,
   describeClientContext,
   formatRatingLabel,
   getBugCategoryOptions,
-  getSupportAreaOptions,
   getVerseSupportOptions,
+  isVerseArea,
+  originForArea,
 } from "./supportConfig.js";
 
-function SupportOriginPicker({ value, onChange, disabled = false }) {
+// Release 2.2.19k (owner, 19 Nov: R1/R3): "Where did it happen?" names Rora's parts as the app does today (one list,
+// supportConfig SUPPORT_AREAS), in place of the Rora Main / Verse switch. A Verse's own part asks, optionally, which
+// kind of Verse. What is missing is said by a 5-second toast on Send (MainSupportContext), so the forms skip the
+// browser's own validation bubbles (`noValidate`) and keep `required` for screen readers.
+function VerseKindField({ value, onChange, disabled }) {
+  const verseOptions = getVerseSupportOptions();
   return (
-    <div className="main-support-segment" role="radiogroup" aria-label="Support surface">
-      {[
-        { value: "main", label: "Rora Main" },
-        { value: "verse", label: "Verse" },
-      ].map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          className={`main-support-segment__option${value === option.value ? " is-active" : ""}`}
-          aria-pressed={value === option.value}
-          onClick={() => onChange(option.value)}
-          disabled={disabled}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <label className="main-support-field">
+      <span>What kind of Verse? (optional)</span>
+      <select value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled}>
+        <option value="">Not sure</option>
+        {verseOptions.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
+        ))}
+      </select>
+    </label>
   );
+}
+
+function stillNeeded(items) {
+  const missing = items.filter(Boolean);
+  return missing.length ? `Still needed: ${missing.join(" • ")}` : "Ready to send.";
 }
 
 export function SupportMenuPanel({ onOpenFeedback, onOpenBugReport, onTakeTour = null }) {
@@ -67,57 +72,46 @@ export function FeedbackPanel({
   submitting,
   onSubmit,
 }) {
-  const verseOptions = getVerseSupportOptions();
   // Track A / A2c — support opened from inside a Verse already knows which
   // one. The picker is then a statement, not a question.
   const pinnedVerse = form.verseId ? (form.verseName || "this Verse") : null;
-  const needsVerse = form.originArchitecture === "verse" && !form.verseType && !form.verseId;
-  const needsCategory = !form.category;
-  const needsBody = !form.body.trim();
-  const needsRating = !form.rating;
 
   return (
-    <form className="main-support-sheet" onSubmit={onSubmit}>
+    <form className="main-support-sheet" onSubmit={onSubmit} noValidate>
       <div className="main-support-sheet__intro">
-        <p>Tell us what you think about Rora.</p>
+        <p>Tell us what you think of Rora.</p>
       </div>
 
       <label className="main-support-field">
-        <span>About</span>
+        <span>What's it about?</span>
         {pinnedVerse ? (
           <NativeVerseTitle className="main-support-pinned" data-role="support-verse-context" packet={verseDisplayPacket(form)}>{pinnedVerse}</NativeVerseTitle>
         ) : (
-        <SupportOriginPicker
-          value={form.originArchitecture}
-          onChange={(nextOrigin) => setForm((current) => ({
-            ...current,
-            originArchitecture: nextOrigin,
-            verseType: nextOrigin === "verse" ? current.verseType : "",
-          }))}
-          disabled={submitting}
-        />
-        )}
-      </label>
-
-      {form.originArchitecture === "verse" && !pinnedVerse ? (
-        <label className="main-support-field">
-          <span>Which verse</span>
           <select
-            value={form.verseType}
-            onChange={(event) => setForm((current) => ({ ...current, verseType: event.target.value }))}
+            value={form.areaKey}
+            onChange={(event) => {
+              const areaKey = event.target.value;
+              setForm((current) => ({ ...current, areaKey, verseType: isVerseArea(areaKey) ? current.verseType : "" }));
+            }}
             disabled={submitting}
-            required
           >
-            <option value="">Choose a verse</option>
-            {verseOptions.map((option) => (
+            {FEEDBACK_AREA_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
           </select>
-        </label>
+        )}
+      </label>
+
+      {!pinnedVerse && isVerseArea(form.areaKey) ? (
+        <VerseKindField
+          value={form.verseType}
+          onChange={(verseType) => setForm((current) => ({ ...current, verseType }))}
+          disabled={submitting}
+        />
       ) : null}
 
       <ChoiceRow
-        legend="What kind of note is this?"
+        legend="What kind of feedback?"
         options={FEEDBACK_CATEGORY_OPTIONS}
         value={form.category}
         onChange={(category) => setForm((current) => ({ ...current, category }))}
@@ -125,7 +119,7 @@ export function FeedbackPanel({
       />
 
       <label className="main-support-field">
-        <span>What do you think?</span>
+        <span>Your feedback</span>
         <textarea
           value={form.body}
           onChange={(event) => setForm((current) => ({ ...current, body: event.target.value }))}
@@ -138,7 +132,7 @@ export function FeedbackPanel({
       </label>
 
       <div className="main-support-field main-support-field--rating">
-        <span>How does it feel?</span>
+        <span>How would you rate Rora?</span>
         <div className="main-support-rating-card">
           <StarRatingInput
             value={form.rating}
@@ -146,8 +140,7 @@ export function FeedbackPanel({
             disabled={submitting}
           />
           <div className="main-support-rating-card__meta">
-            <strong>rate rora please :)</strong>
-            {form.rating ? <small>{formatRatingLabel(form.rating)} / 5</small> : null}
+            <strong>{form.rating ? `${formatRatingLabel(form.rating)} out of 5` : "Tap a star"}</strong>
           </div>
         </div>
       </div>
@@ -158,14 +151,11 @@ export function FeedbackPanel({
         </button>
       </div>
       <p className="main-support-caption">
-        {needsVerse || needsCategory || needsBody || needsRating
-          ? [
-            needsVerse ? "pick a verse" : "",
-            needsCategory ? "pick what kind of note this is" : "",
-            needsBody ? "write a short note" : "",
-            needsRating ? "add a rating" : "",
-          ].filter(Boolean).join(" • ")
-          : "Ready to send."}
+        {stillNeeded([
+          !form.category ? "what kind of feedback" : "",
+          !form.body.trim() ? "a short note" : "",
+          !form.rating ? "a rating" : "",
+        ])}
       </p>
     </form>
   );
@@ -204,78 +194,57 @@ export function BugReportPanel({
   onSubmit,
   clientContext,
 }) {
-  const verseOptions = getVerseSupportOptions();
-  const areaOptions = getSupportAreaOptions(form.originArchitecture);
-  const categoryOptions = getBugCategoryOptions(form.originArchitecture);
-  const needsVerse = form.originArchitecture === "verse" && !form.verseType;
-  const needsArea = !form.areaKey;
-  const needsCategory = !form.category;
-  const needsDescription = !form.description.trim();
+  const verseArea = isVerseArea(form.areaKey);
+  const categoryOptions = getBugCategoryOptions(originForArea(form.areaKey));
   const contextSummary = describeClientContext(clientContext);
 
   return (
-    <form className="main-support-sheet" onSubmit={onSubmit}>
+    <form className="main-support-sheet" onSubmit={onSubmit} noValidate>
       <div className="main-support-sheet__intro">
-        <p>Four quick answers and a sentence about what happened.</p>
+        <p>Where it happened, what went wrong, and a sentence about it. That's all we need.</p>
       </div>
 
       {/* ── 1. Where ─────────────────────────────────────────────────────── */}
       <div className="main-support-grid main-support-grid--two">
         <label className="main-support-field">
-          <span>Where were you?</span>
-          <SupportOriginPicker
-            value={form.originArchitecture}
-            onChange={(nextOrigin) => setForm((current) => ({
-              ...current,
-              originArchitecture: nextOrigin,
-              verseType: nextOrigin === "verse" ? current.verseType : "",
-              areaKey: "",
-              // The category lists differ between Main and a verse, so a
-              // selection that no longer exists must not silently survive.
-              category: "",
-            }))}
-            disabled={submitting}
-          />
-        </label>
-
-        {form.originArchitecture === "verse" ? (
-          <label className="main-support-field">
-            <span>Which verse?</span>
-            <select
-              value={form.verseType}
-              onChange={(event) => setForm((current) => ({ ...current, verseType: event.target.value }))}
-              disabled={submitting}
-              required
-            >
-              <option value="">Choose a verse</option>
-              {verseOptions.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-
-        <label className="main-support-field">
-          <span>Which part?</span>
+          <span>Where did it happen?</span>
           <select
             value={form.areaKey}
-            onChange={(event) => setForm((current) => ({ ...current, areaKey: event.target.value }))}
+            onChange={(event) => {
+              const areaKey = event.target.value;
+              // A kind that is not offered for the new part (Main and a Verse differ by one) does not silently survive.
+              const offered = getBugCategoryOptions(originForArea(areaKey)).map((option) => option.value);
+              setForm((current) => ({
+                ...current,
+                areaKey,
+                verseType: isVerseArea(areaKey) ? current.verseType : "",
+                category: offered.includes(current.category) ? current.category : "",
+              }));
+            }}
             disabled={submitting}
             required
           >
-            <option value="">Choose a section</option>
-            {areaOptions.map((option) => (
+            <option value="">Choose a part of Rora</option>
+            {SUPPORT_AREAS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
           </select>
         </label>
+
+        {verseArea ? (
+          <VerseKindField
+            value={form.verseType}
+            onChange={(verseType) => setForm((current) => ({ ...current, verseType }))}
+            disabled={submitting}
+          />
+        ) : null}
       </div>
 
-      {/* ── 2. What kind ─────────────────────────────────────────────────── */}
+      {/* ── 2. What went wrong ───────────────────────────────────────────── */}
       <div className="main-support-field">
         <div className="main-support-field__label-block">
-          <span>What kind of problem?</span>
-          <p>Pick the closest. It does not need to be exact.</p>
+          <span>What went wrong?</span>
+          <p>Pick the closest one.</p>
         </div>
         <div className="main-support-choice-grid">
           {categoryOptions.map((option) => (
@@ -294,25 +263,7 @@ export function BugReportPanel({
         </div>
       </div>
 
-      {/* ── 3. How much it got in the way, and how often ─────────────────── */}
-      <div className="main-support-grid main-support-grid--two">
-        <ChoiceRow
-          legend="Could you carry on?"
-          options={IMPACT_OPTIONS}
-          value={form.impact}
-          onChange={(impact) => setForm((current) => ({ ...current, impact }))}
-          disabled={submitting}
-        />
-        <ChoiceRow
-          legend="How often?"
-          options={FREQUENCY_OPTIONS}
-          value={form.frequency}
-          onChange={(frequency) => setForm((current) => ({ ...current, frequency }))}
-          disabled={submitting}
-        />
-      </div>
-
-      {/* ── 4. What happened ─────────────────────────────────────────────── */}
+      {/* ── 3. What happened, and how to make it happen again ───────────── */}
       <label className="main-support-field">
         <span>What happened?</span>
         <textarea
@@ -326,33 +277,35 @@ export function BugReportPanel({
         />
       </label>
 
-      <details className="main-support-more">
-        <summary>Add more detail</summary>
-        <div className="main-support-more__body">
-          <label className="main-support-field">
-            <span>Exact spot</span>
-            <input
-              type="text"
-              value={form.areaDetail}
-              onChange={(event) => setForm((current) => ({ ...current, areaDetail: event.target.value }))}
-              placeholder="Example: the profile card, or the comment box"
-              maxLength={SUPPORT_LIMITS.guidedSpot}
-              disabled={submitting}
-            />
-          </label>
-          <label className="main-support-field">
-            <span>Steps to reproduce it</span>
-            <textarea
-              value={form.stepsToReproduce}
-              onChange={(event) => setForm((current) => ({ ...current, stepsToReproduce: event.target.value }))}
-              placeholder="A few quick steps, if you can retrace them."
-              maxLength={SUPPORT_LIMITS.guidedSteps}
-              rows={3}
-              disabled={submitting}
-            />
-          </label>
-        </div>
-      </details>
+      <label className="main-support-field">
+        <span>Steps to make it happen again (optional)</span>
+        <textarea
+          value={form.stepsToReproduce}
+          onChange={(event) => setForm((current) => ({ ...current, stepsToReproduce: event.target.value }))}
+          placeholder={"1. Open …\n2. Tap …\n3. …"}
+          maxLength={SUPPORT_LIMITS.guidedSteps}
+          rows={3}
+          disabled={submitting}
+        />
+      </label>
+
+      {/* ── 4. How much it got in the way, and how often (optional) ──────── */}
+      <div className="main-support-grid main-support-grid--two">
+        <ChoiceRow
+          legend="Could you keep going?"
+          options={IMPACT_OPTIONS}
+          value={form.impact}
+          onChange={(impact) => setForm((current) => ({ ...current, impact }))}
+          disabled={submitting}
+        />
+        <ChoiceRow
+          legend="How often does it happen?"
+          options={FREQUENCY_OPTIONS}
+          value={form.frequency}
+          onChange={(frequency) => setForm((current) => ({ ...current, frequency }))}
+          disabled={submitting}
+        />
+      </div>
 
       {/* Shown, not hidden: the person should be able to see exactly what is
           attached on their behalf before they send it. */}
@@ -365,18 +318,15 @@ export function BugReportPanel({
 
       <div className="main-support-actions">
         <button type="submit" className="main-support-primary-btn" disabled={submitting}>
-          {submitting ? "Submitting..." : "Submit report"}
+          {submitting ? "Sending..." : "Send report"}
         </button>
       </div>
       <p className="main-support-caption">
-        {needsVerse || needsArea || needsCategory || needsDescription
-          ? [
-            needsVerse ? "pick a verse" : "",
-            needsArea ? "choose the section" : "",
-            needsCategory ? "pick a problem kind" : "",
-            needsDescription ? "describe what happened" : "",
-          ].filter(Boolean).join(" • ")
-          : "Ready to send."}
+        {stillNeeded([
+          !form.areaKey ? "where it happened" : "",
+          !form.category ? "what went wrong" : "",
+          !form.description.trim() ? "what happened" : "",
+        ])}
       </p>
     </form>
   );

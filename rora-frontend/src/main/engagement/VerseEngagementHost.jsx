@@ -6,6 +6,7 @@ import useCommentController from '../../components/discussion/useCommentControll
 import { CommentsSheetView } from '../feed/MainCommentsSheet.jsx';
 import ShareSheetModal from '../components/ShareSheetModal.jsx';
 import { verseDisplayPacket } from '../utils/verseDisplay.js';
+import { verseShareUrl } from '../../platform/shareLinks.js';
 
 export default function VerseEngagementHost() {
   const [selection, setSelection] = useState(null);
@@ -18,7 +19,7 @@ function VerseOverlay({ verseId, mode, verse, onClose }) {
   const resource = useMemo(() => profileVerseCommentResource({ verseId, name: 'Verse' }, { card: true }), [verseId]);
   const packet = useMemo(() => ({ ...verseDisplayPacket({ ...verse, ...model.item, verseId }), payload: { stats: model.item?.stats } }), [verseId, model.item, verse]);
   const comments = useCommentController({ resource, packet, open: mode === 'comments', accountId: user?.id, mainSurface: true, onCountChange: model.refresh });
-  const target = { type: 'verse', id: verseId, title: 'Share this Verse', canonicalUrl: `https://rorasocial.com/s/verse/${verseId}`,
+  const target = { type: 'verse', id: verseId, title: 'Share this Verse', canonicalUrl: verseShareUrl({ slug: verse?.slug || model.item?.slug, verseId }),
     internalShare: { contentId: verseId, contentType: 'verse' }, onInternalShareSuccess: model.refresh, onExternalShareSuccess: model.refresh };
   return mode === 'share' ? <ShareSheetModal open target={target} onClose={onClose} /> : <CommentsSheetView {...{ resource, packet }} model={comments} open onClose={onClose} />;
 }

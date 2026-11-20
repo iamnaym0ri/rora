@@ -58,6 +58,7 @@ import {
 import OAuthProviderIcon from "../components/OAuthProviderIcon.jsx";
 import { isNativeTrial } from "../../platform/native.js";
 import { clearTranslate, overlayOpen, settleTranslate, startsOnSideways, trackSidewaysSwipe } from "../mobile/swipeGestures.js";
+import { profileShareUrl } from '../../platform/shareLinks.js';
 
 const PROFILE_EDIT_CLOSE_MS = 190;
 
@@ -4158,7 +4159,7 @@ export default function ProfileSection() {
     const avatarUrl = normalizeImageSource(profile?.core?.profilePicture || "");
     return {
       type: "profile",
-      canonicalUrl: `https://rorasocial.com/s/profile/${encodeURIComponent(username)}`,
+      canonicalUrl: profileShareUrl(username) || `https://rorasocial.com/s/profile/${encodeURIComponent(username)}`,
       internalShare: { contentType: "profile", contentId: String(profile?.core?.userId || profile?.core?.id || targetUserId) },
       id: String(profile?.core?.userId || profile?.core?.id || targetUserId || username).trim(),
       slugSource: username || nextProfileDisplayName || "profile",
@@ -5946,6 +5947,7 @@ export default function ProfileSection() {
                   <ProfileVerseLibrary
                     mode={mode}
                     verses={profile.content?.items || []}
+                    pinLimit={profile.content?.pinLimit}
                     savedItems={profile.savedContent?.items || []}
                     savedVisible={!!profile.savedContent}
                     owner={profile.core || {}}

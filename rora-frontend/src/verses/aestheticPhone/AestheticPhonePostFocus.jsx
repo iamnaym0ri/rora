@@ -104,6 +104,7 @@ import {
 } from "../../main/contracts/contentPacket.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import { shareAvailable } from "../../main/feed/recipeStats.js";
 import ErrorToast from "../../platform/ErrorToast.jsx";
 import { authoredPosts } from '../authoredPosts.js';
 
@@ -366,8 +367,10 @@ function carouselScrollBehavior() {
 }
 
 export default function AestheticPhonePostFocus({ postId: requestedPostId, verseType: verseTypeProp, initialPost = null, arrival = false }) {
-  const { emitIntent, routeState, setRouteState, userSubAccount } = useVerse();
+  const { emitIntent, routeState, setRouteState, userSubAccount, rawPayload } = useVerse();
   const runtime = useVerseRuntime();
+  // Release 2.2.19k (owner, E15): a post of an invite-only Verse cannot be shared, so it shows no Share.
+  const canShare = shareAvailable(rawPayload?.verse);
   const verseId = runtime.verseId;
   const verseType =
     normalizeVerseAvailabilityKey(verseTypeProp || routeState?.postFocus?.verseType || runtime.verseType) || "aesthetics";
@@ -1176,7 +1179,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
                   <span>{engagement.commentCount}</span>
                 </button>
               ) : null}
-              <button
+              {canShare ? <button
                 type="button"
                 className="av-phone-postFocus__action"
                 data-action="share"
@@ -1186,7 +1189,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
               >
                 <Share2 size={18} />
                 <span>Share</span>
-              </button>
+              </button> : null}
               {!isSeedAsset ? (
                 <button
                   type="button"
@@ -1364,10 +1367,10 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
           onClose={() => setActiveSheet(null)}
           onHide={handleHide}
           onCopyLink={handleCopyLink}
-          onShare={() => {
+          onShare={canShare ? () => {
             setActiveSheet(null);
             handleShare();
-          }}
+          } : null}
           onSave={() => setActiveSheet("save")}
           hasInfo={Boolean(curatedPostCredit(post?.raw))}
           onInfo={() => setActiveSheet("info")}
@@ -2200,12 +2203,12 @@ function PostActionsSheet({ open, post, isOwner, isSeedAsset, onClose, onHide, o
       </header>
 
       <ul className="av-phone-postFocus__actionList" data-role="actions-list">
-        <li>
+        {onShare ? <li>
           <button type="button" onClick={onShare} data-action="share">
             <Share2 size={16} />
             <span>Share</span>
           </button>
-        </li>
+        </li> : null}
         <li>
           <button type="button" onClick={onCopyLink} data-action="copy-link">
             <LinkIcon size={16} />

@@ -130,7 +130,8 @@ test('Verse actions like/unlike, centered comments, draft, send and exact share 
   await card.getByRole('button', { name: /^Share Verse/ }).click();
   await centered(page, page.locator('.main-share-sheet-card'));
   await page.locator('.main-share-sheet-card').getByRole('button', { name: /Copy link/ }).click();
-  await expect.poll(() => page.evaluate(() => (window as any).__copied)).toBe('https://rorasocial.com/s/verse/1');
+  // Release 2.2.19k: a public Verse with an address copies its short link (shareLinks.verseShareUrl).
+  await expect.poll(() => page.evaluate(() => (window as any).__copied)).toBe('https://invite.rorasocial.com/aesthetics');
   await page.screenshot({ path: `${evidence}/verse-share-1440.png` });
 });
 

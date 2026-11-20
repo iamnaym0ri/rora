@@ -187,7 +187,8 @@ test.describe("work header — Focus", () => {
   for (const frame of FRAMES) {
     test(`the toolbar survives the header wrapper and stays pinned — ${frame.name}`, async ({ page }) => {
       await openWork(page, frame);
-      await page.locator("[data-role='reader-focus-toggle']").click();
+      // 2.2.19k (C5): on a phone Focus opens from the Verse header; on wider frames from the work's toolbar.
+      await page.getByRole("button", { name: "Focus", exact: true }).click();
       await expect(page.locator(".rd-readerview.focus")).toHaveCount(1);
       const m = await page.evaluate(async () => {
         const layer = document.querySelector(".rd-readerview.focus") as HTMLElement;
@@ -257,7 +258,7 @@ test.describe("scroll gutters", () => {
     test(`the page controls sit centred in the byline rule, never over the sheet${focus ? " — Focus" : ""}`, async ({ page }) => {
       await openDeck(page, { width: 1440, height: 900 });
       if (focus) {
-        await page.locator("[data-role='reader-focus-toggle']").click();
+        await page.getByRole("button", { name: "Focus", exact: true }).click();
         await expect(page.locator(".rd-readerview.focus")).toHaveCount(1);
       }
       const m = await page.evaluate(() => {

@@ -23,7 +23,33 @@ const ROUTES = [
 const isLinkOrigin = (origin, url) => {
   try { const link = new URL(origin); return link.protocol === 'https:' && link.origin === origin && url.origin === origin; } catch { return false; }
 };
+// Release 2.2.19k (owner, 19 Nov): Rora's short share links. Each maps onto one route the app already accepts, and
+// nothing else on these hosts is a destination (a bare host is the website's redirect to rorasocial.com).
+//   https://post.rorasocial.com/<post id>                      -> /s/verse-post/<post id>
+//   https://invite.rorasocial.com/<verse address>              -> /verse/<verse address>
+//   https://invite.rorasocial.com/<10-char token>/<address>    -> /join/<token>
+//   https://profile.rorasocial.com/<username>                  -> /profile/<username>
+export const SHORT_LINK_ORIGINS = Object.freeze(['https://post.rorasocial.com', 'https://invite.rorasocial.com', 'https://profile.rorasocial.com']);
+const VERSE_ADDRESS = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/i;
+export function shortLinkPath(value) {
+  if (typeof value !== 'string' || value.length > 512 || /[\\\u0000-\u0020]/.test(value) || /%(?:2f|5c|2e|00)/i.test(value)) return null;
+  let url;
+  try { url = new URL(value); } catch { return null; }
+  if (url.protocol !== 'https:' || url.username || url.password || url.hash || url.port) return null;
+  const parts = url.pathname.split('/').filter(Boolean);
+  if (url.pathname.replace(/\/+$/, '') !== `/${parts.join('/')}` && url.pathname !== '/') return null;
+  if (url.origin === 'https://post.rorasocial.com' && parts.length === 1 && /^[1-9][0-9]{0,18}$/.test(parts[0])) return `/s/verse-post/${parts[0]}`;
+  if (url.origin === 'https://invite.rorasocial.com') {
+    if (parts.length === 1 && VERSE_ADDRESS.test(parts[0])) return `/verse/${parts[0].toLowerCase()}`;
+    if (parts.length === 2 && /^[A-Za-z0-9]{10}$/.test(parts[0]) && VERSE_ADDRESS.test(parts[1])) return `/join/${parts[0]}`;
+  }
+  if (url.origin === 'https://profile.rorasocial.com' && parts.length === 1 && /^[A-Za-z0-9._]{1,30}$/.test(parts[0])) return `/profile/${parts[0]}`;
+  return null;
+}
+
 export function parseInternalDestination(value, siteOrigin, linkOrigins = []) {
+  const short = shortLinkPath(value);
+  if (short) return short;
   if (typeof value === 'string' && value.startsWith('roratrial:')) value = parseContentHandoff(value);
   if (typeof value !== 'string' || value.length > 2048 || /[\\\u0000-\u0020]/.test(value)
     || /%(?:2f|5c|2e|00)/i.test(value) || /\/(?:\.|\.\.)(?:\/|$)/.test(value) || value.startsWith('//')) return null;

@@ -1,10 +1,11 @@
 import { verseDisplayName, verseDisplayPacket } from '../utils/verseDisplay.js';
 import { postAudienceLabel } from '../components/sharePresentation.js';
 import ProtectedImage from '../../components/media/ProtectedImage.jsx';
-import { ArrowUpRight, EllipsisVertical, Eye, Users, Heart, MessageCircle, Send as Share2 } from 'lucide-react';
+import { ArrowUpRight, EllipsisVertical, Eye, Users, Heart, MessageCircle, Pin, Send as Share2 } from 'lucide-react';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import roraStar from '../../assets/star.png';
 import VerseDescription from '../engagement/VerseDescription.jsx';
+import { verseKindLabel } from "../../commands/providers/recipeLabels.js";
 
 function countLabel(value) {
   const count = Math.max(0, Number(value || 0));
@@ -46,7 +47,8 @@ export function VersePostStats({ stats = {}, onPreview, verseName = "" }) {
 
 // The profile post and shared Verse presentations render this exact hero/body.
 export default function VersePostPresentation({ verse, owner = {}, packet, publication = verse.publication || {}, timeline,
-  onManage, commentPreview, onComments, onAuthor, shared = false, children }) {
+  onManage, commentPreview, onComments, onAuthor, shared = false, pinned = false, children }) {
+  const title = <NativeVerseTitle as="h3" packet={packet || verseDisplayPacket(verse)}>{verseDisplayName(verse)}</NativeVerseTitle>;
   const platform = owner.kind === 'rora' || verse.isRoraVerse === true || verse.is_predefined === true || verse.isPredefined === true;
   // Release 2.2.18 (owner item 3): a shared Verse shows its owner as the profile post does (picture, else initial).
   // Only a Verse that is anonymous to this reader keeps the blank avatar, so it never hints at who owns it.
@@ -71,7 +73,7 @@ export default function VersePostPresentation({ verse, owner = {}, packet, publi
             {onAuthor && !platform && owner.tappable !== false ? <button type="button" className="main-verse-author-link" onClick={onAuthor}>{ownerName(owner)}</button> : <strong>{platform ? "Rora" : ownerName(owner)}</strong>}
           </div>
           <div className="main-profile-verse-owner-meta">
-            <span>{verse.recipeKey || verse.templateKey || "self Verse"}</span>
+            <span>{verseKindLabel(verse.recipeKey, verse.templateKey) || "self Verse"}</span>
             <span><Users size={15} /> {countLabel(verse?.stats?.memberCount)}</span>
           </div>
           {onManage ? (
@@ -81,7 +83,14 @@ export default function VersePostPresentation({ verse, owner = {}, packet, publi
           ) : null}
         </header>
         <div className="main-profile-verse-title-overlay">
-          <NativeVerseTitle as="h3" packet={packet || verseDisplayPacket(verse)}>{verseDisplayName(verse)}</NativeVerseTitle>
+          {/* Release 2.2.19k (owner, 19 Nov: P3): a pinned post has a pin beside its Verse name, as tall as the name
+              (profileVerseLibrary.css). */}
+          {pinned ? (
+            <div className="main-profile-verse-title-row">
+              {title}
+              <Pin className="main-profile-verse-pin" role="img" aria-label="Pinned" />
+            </div>
+          ) : title}
           <VerseDescription as="p" verse={verse} />
           <small>
             {audienceLabel(publication)} · {verse.visibility === "invite_only" ? "Invite-only Verse" : verse.visibility === "unlisted" ? "Unlisted Verse" : verse.visibility === "private" ? "Private Verse" : "Public Verse"}

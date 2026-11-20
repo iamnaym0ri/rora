@@ -9,12 +9,13 @@ import { changeSavedPost } from './savedPostAction.js';
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import VersePostPresentation from './VersePostPresentation.jsx';
 import { buildVerseShareTarget } from './verseShareTarget.js';
+import { shareAvailable } from '../feed/recipeStats.js';
 import ProfileVerseComments from './ProfileVerseComments.jsx';
 import './profileVerseLibrary.css';
 import { profileVerseCommentResource } from './profileVerseCommentResource.js';
 import useCommentController from '../../components/discussion/useCommentController.js';
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
 import {
@@ -25,10 +26,22 @@ import {
   Heart,
   LockKeyhole,
   MessageCircle,
+  Pin,
   Send as Share2,
   Trash2,
   Users,
 } from "lucide-react";
+import { showErrorToast } from "../../platform/ErrorToast.jsx";
+import {
+  effectivePinned,
+  overridesAfterPin,
+  pinLimitMessage,
+  pinLimitReached,
+  profilePinErrorMessage,
+  profilePinLimit,
+  PROFILE_PIN_TOAST_ID,
+  setVersePostPinned,
+} from "./profilePins.js";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
@@ -92,7 +105,8 @@ function inheritedAudience(visibility) {
   return "self";
 }
 
-function ProfileVersePublicationModal({ open, verse, publication, profileVisibility, onClose, onUpdated, onHidden }) {
+function ProfileVersePublicationModal({ open, verse, publication, profileVisibility, onClose, onUpdated, onHidden,
+  pinned = false, pinPending = false, onTogglePin }) {
   const [selection, setSelection] = useState("inherit");
   const [pending, setPending] = useState(false);
   const [confirmAction, setConfirmAction] = useState("");
@@ -226,6 +240,14 @@ function ProfileVersePublicationModal({ open, verse, publication, profileVisibil
               <span>These actions never archive or delete the Verse itself.</span>
             </div>
             <div className="main-profile-verse-publication-actions">
+              {/* Release 2.2.19k (owner, 19 Nov: P4): pin the post to the top of the profile's Verse posts (up to 3). */}
+              {onTogglePin ? (
+                <button type="button" aria-pressed={pinned} disabled={pending || pinPending}
+                  onClick={async () => { if (await onTogglePin()) onClose(); }}>
+                  <Pin size={17} />
+                  <span><strong>{pinned ? "Unpin" : "Pin"}</strong><small>{pinned ? "Put it back in date order." : "Keep it at the top of your Verse posts."}</small></span>
+                </button>
+              ) : null}
               <button type="button" onClick={() => setConfirmAction("archived")} disabled={pending}><Archive size={17} /><span><strong>Archive post</strong><small>Hide it from Main for now.</small></span></button>
               <button type="button" className="is-danger" onClick={() => setConfirmAction("removed")} disabled={pending}><Trash2 size={17} /><span><strong>Remove from Main</strong><small>Unpublish this profile card.</small></span></button>
             </div>
@@ -277,10 +299,13 @@ export function VerseLibraryCard(props) {
 }
 
 function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, onShareTarget, onHidden, resource,
-  commentsOpen: sharedCommentsOpen, onCommentsToggle }) {
+  commentsOpen: sharedCommentsOpen, onCommentsToggle, pinned = false, pinPending = false, onTogglePin }) {
   const engagement = useVerseEngagement(verse.verseId, viewer?.id);
   const stats = engagement.item?.stats || verse.stats || {};
   const liked = stats.viewerLiked === true, likeCount = Number(stats.likeCount || 0), shareCount = Number(stats.shareCount || 0), commentCount = Number(stats.commentCount || 0);
+  // Release 2.2.19k (owner: share "ONLY if its a public verse"; contract section 6): only a public Verse's card offers
+  // Share. The server's viewer.canShare can only take it away.
+  const canShare = shareAvailable(verse) && engagement.item?.viewer?.canShare !== false;
   // A library passes one shared open card, so opening a card's comments
   // closes the others the same way their own button would.
   const [ownCommentsOpen, setOwnCommentsOpen] = useState(false);
@@ -341,7 +366,7 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
 
   const activeOverlayComment = overlayComments[cycleIndex % Math.max(overlayComments.length, 1)] || null;
   return (
-    <VersePostPresentation {...{ verse, owner, packet, publication, timeline }}
+    <VersePostPresentation {...{ verse, owner, packet, publication, timeline, pinned }}
       onManage={canManage ? () => setManageOpen(true) : undefined} commentPreview={activeOverlayComment} onComments={toggleComments}>
       {/* Each count shows only a number; the names say what it counts. */}
       <div className="main-profile-verse-actions" ref={engagement.activityRef}>
@@ -352,9 +377,9 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
           <button type="button" onClick={toggleComments} aria-expanded={commentsOpen} aria-label={`${countLabel(commentCount)} comment${Number(commentCount) === 1 ? "" : "s"}`}>
             <MessageCircle size={23} /><span>{countLabel(commentCount)}</span>
           </button>
-          <button type="button" onClick={openShare} aria-label={`Share Verse, ${countLabel(shareCount)} share${Number(shareCount) === 1 ? "" : "s"}`}>
+          {canShare ? <button type="button" onClick={openShare} aria-label={`Share Verse, ${countLabel(shareCount)} share${Number(shareCount) === 1 ? "" : "s"}`}>
             <Share2 size={23} /><span>{countLabel(shareCount)}</span>
-          </button>
+          </button> : null}
         </div>
         <button
           type="button"
@@ -377,6 +402,9 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
           onClose={() => setManageOpen(false)}
           onUpdated={setPublication}
           onHidden={onHidden}
+          pinned={pinned}
+          pinPending={pinPending}
+          onTogglePin={onTogglePin}
         />
       ) : null}
     </VersePostPresentation>
@@ -624,6 +652,7 @@ export default function ProfileVerseLibrary({
   owner = {},
   viewer = {},
   metaMap = {},
+  pinLimit,
   onRequireAuth,
   onVerseHidden,
 }) {
@@ -643,10 +672,38 @@ export default function ProfileVerseLibrary({
     () => verses.filter((verse) => !hiddenVerseIds.has(String(verse.verseId))),
     [hiddenVerseIds, verses],
   );
+  // Release 2.2.19k (owner, 19 Nov: P2–P4; contract S2): pinned posts lead the list. The server sends them first with
+  // `pinned` on each item; a pin changed here shows at once (overrides), and the client's pinned-first order is the
+  // fallback that agrees with the server's.
+  const pinCap = profilePinLimit(pinLimit);
+  const [pinOverrides, setPinOverrides] = useState(() => new Map());
+  const [pinPendingId, setPinPendingId] = useState("");
+  const isPinned = useCallback((verse) => effectivePinned(verse, pinOverrides), [pinOverrides]);
   const verseTimeline = useMemo(() => {
-    return buildProfileVerseTimeline(visibleVerses, timelineNow);
-  }, [timelineNow, visibleVerses]);
+    return buildProfileVerseTimeline(visibleVerses, timelineNow, { isPinned });
+  }, [isPinned, timelineNow, visibleVerses]);
   const isOwner = Number(owner?.userId) === Number(viewer?.id);
+  const togglePin = async (verse) => {
+    const key = String(verse.verseId);
+    const pinning = !isPinned(verse);
+    if (pinPendingId) return false;
+    if (pinning && pinLimitReached(visibleVerses, pinOverrides, pinCap)) {
+      showErrorToast(pinLimitMessage(pinCap), PROFILE_PIN_TOAST_ID);
+      return false;
+    }
+    setPinPendingId(key);
+    try {
+      const answer = await setVersePostPinned(axios, verse.verseId, pinning);
+      setPinOverrides((current) => overridesAfterPin(current, visibleVerses, verse.verseId, answer));
+      confirmRora(answer.pinned ? "Pinned" : "Unpinned");
+      return true;
+    } catch (error) {
+      showErrorToast(profilePinErrorMessage(error, pinning, pinCap), PROFILE_PIN_TOAST_ID);
+      return false;
+    } finally {
+      setPinPendingId("");
+    }
+  };
   const openPreview = (verse, cardNode = null) => {
     const scrollContainer = cardNode?.closest?.(".main-profile-stream-shell")
       || cardNode?.closest?.(".main-profile-content-panel")
@@ -690,7 +747,7 @@ export default function ProfileVerseLibrary({
       {mode === "content" ? (
         visibleVerses.length > 0 ? (
           <div className="main-profile-verse-library">
-            {verseTimeline.map(({ verse, timeline, showCluster }) => (
+            {verseTimeline.map(({ verse, timeline, showCluster, pinned }) => (
               <Fragment key={verse.verseId}>
                 {showCluster ? (
                   <div
@@ -713,6 +770,9 @@ export default function ProfileVerseLibrary({
                   commentsOpen={openCommentsVerseId === verse.verseId}
                   onCommentsToggle={(open) => setOpenCommentsVerseId((current) => (
                     open ? verse.verseId : current === verse.verseId ? null : current))}
+                  pinned={pinned}
+                  pinPending={pinPendingId === String(verse.verseId)}
+                  onTogglePin={isOwner ? () => togglePin(verse) : undefined}
                 />
               </Fragment>
             ))}

@@ -21,6 +21,7 @@ import { signInRegionRequired } from './auth/signInRegion.js';
 import AuthAlert from "./auth/AuthAlert.jsx";
 import ErrorToast from "../platform/ErrorToast.jsx";
 import { withoutErrorQuery } from "./auth/authErrorQuery.js";
+import { addAccountIdentifier } from "../platform/accountSwitch.js";
 
 /**
  * OAuth debug findings snapshot (2026-03-11):
@@ -145,7 +146,8 @@ export default function Login() {
   const navigate = useNavigate();
   const { user, login, verifyTwoFactor, confirmRegionLogin } = useAuth();
 
-  const [identifier, setIdentifier] = useState("");
+  // Release 2.2.19k (J5): signing an account on this device in again (`?account=add&identifier=`) starts at its name.
+  const [identifier, setIdentifier] = useState(() => addAccountIdentifier(location.search));
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [oauthBusy, setOauthBusy] = useState("");

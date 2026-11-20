@@ -35,6 +35,8 @@ import {
 } from "./reader/readerWork.js";
 import { readerPresentationStyle } from "./reader/readerPresentationTokens.js";
 import useReaderRuntime from "./reader/useReaderRuntime.js";
+import useVerseWorkWatch from "../../platform/useVerseWorkWatch.js";
+import { notifyVerseWorkPosted } from "../../platform/verseRefresh.js";
 import ReaderOverlays from "./reader/parts/ReaderOverlays.jsx";
 import ReaderLayoutUnavailable from "./reader/presentation/ReaderLayoutUnavailable.jsx";
 import { readerLayoutIdFromProjection } from "./reader/presentation/readerLayoutCatalog.js";
@@ -66,6 +68,18 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
   const { nav, activeWork, pending } = model.presentation;
   const actions = model.actions;
   const [paperMode, setPaperMode] = useState(false);
+  // Release 2.2.19k (owner, H2): a work posted here, or one the server says finished screening, refreshes the
+  // archive; a work still being checked is re-read until it is ready.
+  useVerseWorkWatch({ verseId, works: activeWork ? [...works, activeWork] : works, recheck: actions.recheckWorks,
+    refresh: () => actions.load({ quiet: true }), enabled: Boolean(verseId) });
+  // A new work is confirmed when its editor closes onto it (saveDraft opens the work it published).
+  const composeMode = model.presentation.compose?.mode || null;
+  const lastComposeMode = useRef(composeMode);
+  useEffect(() => {
+    const was = lastComposeMode.current;
+    lastComposeMode.current = composeMode;
+    if (was === "create" && !composeMode && activeWork?.id) notifyVerseWorkPosted(verseId, activeWork.id);
+  }, [activeWork?.id, composeMode, verseId]);
   const [setupOpen, setSetupOpen] = useState(false);
   const mainRef = useRef(null);
 

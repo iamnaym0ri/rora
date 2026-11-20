@@ -55,17 +55,40 @@ function verseStamp(verse) {
   return Number.isFinite(stamp) ? stamp : Number.NEGATIVE_INFINITY;
 }
 
-export function buildProfileVerseTimeline(verses = [], now = Date.now()) {
+function newestFirst(left, right) {
+  return verseStamp(right) - verseStamp(left)
+    || Number(right?.verseId || 0) - Number(left?.verseId || 0);
+}
+
+/**
+ * The profile's Verse posts in display order.
+ *
+ * Release 2.2.19k (owner, 19 Nov: P2): `isPinned(verse)` marks up to three pinned posts. They lead the list, newest
+ * post first among them, as the list itself runs. A pinned post carries its date beside the card, never a date
+ * separator, so an older pinned post does not head the newer posts under it; the first unpinned post shows its own.
+ */
+export function buildProfileVerseTimeline(verses = [], now = Date.now(), { isPinned = null } = {}) {
+  const pinned = [];
+  const rest = [];
+  for (const verse of verses) (typeof isPinned === "function" && isPinned(verse) ? pinned : rest).push(verse);
+
+  const pinnedRows = pinned.sort(newestFirst).map((verse) => {
+    const timeline = versePostTimeline(verse?.createdAt, now);
+    return {
+      verse,
+      pinned: true,
+      showCluster: false,
+      timeline: { ...timeline, inlineLabel: timeline.inlineLabel || timeline.clusterLabel, clusterKey: "", clusterLabel: "" },
+    };
+  });
+
   let previousClusterKey = "";
-  return [...verses]
-    .sort((left, right) => (
-      verseStamp(right) - verseStamp(left)
-      || Number(right?.verseId || 0) - Number(left?.verseId || 0)
-    ))
-    .map((verse) => {
-      const timeline = versePostTimeline(verse?.createdAt, now);
-      const showCluster = !!timeline.clusterKey && timeline.clusterKey !== previousClusterKey;
-      previousClusterKey = timeline.clusterKey;
-      return { verse, timeline, showCluster };
-    });
+  const restRows = rest.sort(newestFirst).map((verse) => {
+    const timeline = versePostTimeline(verse?.createdAt, now);
+    const showCluster = !!timeline.clusterKey && timeline.clusterKey !== previousClusterKey;
+    previousClusterKey = timeline.clusterKey;
+    return { verse, timeline, showCluster, pinned: false };
+  });
+
+  return [...pinnedRows, ...restRows];
 }

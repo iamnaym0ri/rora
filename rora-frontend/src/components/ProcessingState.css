@@ -1,0 +1,9 @@
+/* Release 2.2.19k (owner, H3): "Processing" on a work still being checked, in place of its picture. White on the
+   placeholder's own dark well, whatever the Verse's colours. */
+/* A work's frame may zero its font metrics (the Showcase matte); the label keeps its own. */
+.rora-processing-state { width: auto; padding: 0; color: #fff; line-height: 1.2; }
+.rora-processing-state .rora-loading-state__spinner { border-color: rgba(255, 255, 255, .28); border-top-color: #fff; }
+.rora-processing-state .rora-loading-state__label { color: rgba(255, 255, 255, .86); line-height: 1.2; }
+@media (prefers-reduced-motion: reduce) {
+  .rora-processing-state .rora-loading-state__spinner { animation: none; }
+}

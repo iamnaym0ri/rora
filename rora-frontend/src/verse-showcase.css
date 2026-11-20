@@ -1281,3 +1281,15 @@
 /* The work art is also the Full trigger; retain its existing matte and sizing. */
 .sw-art-open { display: block; width: 100%; min-height: 48px; padding: 0; border: 0; background: transparent; color: inherit; cursor: zoom-in; }
 .sw-art-open:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Release 2.2.19k (owner, B8): a work's views sit on the work itself, at its very bottom right, in white. The
+   matte zeroes its font metrics, so the label sets its own; it never takes a tap from the picture under it. */
+.sw-wv-frame .sw-art .sw-wv-views {
+  position: absolute; z-index: 3; right: 10px; bottom: 9px; display: inline-flex; align-items: center; gap: 5px;
+  color: #fff; font: 600 13px/1 var(--ui); font-variant-numeric: tabular-nums; letter-spacing: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .65); pointer-events: none;
+}
+.sw-wv-frame .sw-art .sw-wv-views > svg { display: block; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+/* B1: Showcase's star on the work's bar, gold while it is on. */
+.sw-ghostbtn.sw-wv-starbtn { font-variant-numeric: tabular-nums; }
+.sw-ghostbtn.sw-wv-starbtn.on { color: var(--rora-star-gold, #f5c518); border-color: color-mix(in srgb, var(--rora-star-gold, #f5c518) 45%, transparent); }

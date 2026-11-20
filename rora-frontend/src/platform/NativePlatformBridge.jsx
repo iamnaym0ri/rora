@@ -36,6 +36,8 @@ import { cancelMobileOAuth, finishMobileOAuth, mobileOAuthBrowserClosed, noteMob
 import { signInOutcomeAction } from './oauthOutcome.js';
 import { currentAttachment, recheckNotificationBinding, syncPush } from './pushController.js';
 import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from './pushTap.js';
+import { addAccountPath, forgetSwitchTap, isOtherAccount, rememberSwitchTap, switchAccount, takeSwitchTap } from './accountSwitch.js';
+import { showErrorToast } from './ErrorToast.jsx';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { dismissNativeTop, escapeTopModal } from './backStack.js';
 import { historyBackAction } from './historyBack.js';
@@ -242,6 +244,7 @@ export default function NativePlatformBridge() {
       replay: async () => {
         const tag = currentAttachment()?.attachmentTag;
         if (tag && !stopped) {
+          await replaySwitchTap();
           retainTapBinding(tag);
           for (const tap of pendingPushTaps(tag)) await deliverTap(tap);
         }
@@ -275,9 +278,37 @@ export default function NativePlatformBridge() {
       deliveries += 1;
       try { return await resolveAndOpenTap(notification); } finally { deliveries -= 1; }
     }
+    // Release 2.2.19k (S3 "Push"): a push for another account on this phone switches to it (a call in progress is
+    // confirmed and left first, by AccountSwitchHost), then opens the item. An account change reloads this document,
+    // so the tap waits in a one-shot handoff; the next document replays it as an ordinary tap once the switched-to
+    // account is signed in and its binding is known (replaySwitchTap), so every session, binding and destination
+    // check still runs, and nothing ever opens for an account other than the one signed in.
+    async function switchForTap(account, parsed) {
+      const auth = current.current.auth;
+      rememberSwitchTap({ eventRef: parsed.eventRef, tag: parsed.tag, username: account.username });
+      const result = await switchAccount(account.key, {
+        username: account.username,
+        currentUser: auth.user,
+        request: axios,
+        adopt: (user) => auth.setAuthedUser(user, 'account-switch'),
+      });
+      if (result.ok && result.switched) return 'switching';
+      forgetSwitchTap();
+      if (result.ok) return 'same_account';
+      if (result.reason === 'cancelled' || stopped) return 'cancelled';
+      showErrorToast(result.userMessage, 'account-switch');
+      if (result.signInRequired) current.current.navigate(addAccountPath('login', { identifier: account.username }));
+      return 'switch_failed';
+    }
+    async function replaySwitchTap() {
+      const tap = takeSwitchTap(current.current.auth.user);
+      if (tap && !stopped) await deliverTap(tap);
+    }
     async function resolveAndOpenTap(notification) {
       const outcome = await handlePushTap(notification, {
         capture: nativeSessionBoundary.capture, current: nativeSessionBoundary.current,
+        isOtherAccount: (account) => isOtherAccount(account, current.current.auth.user),
+        switchAccount: switchForTap,
         // While the session is still being restored, report no tag: the tap is
         // then journaled as pending (it survives the remount that restoring
         // the account causes) and replayed the moment auth settles, below.
@@ -316,6 +347,7 @@ export default function NativePlatformBridge() {
     replayHeldTaps.current = async () => {
       const tag = pushBinding()?.tag;
       if (!tag || stopped) return;
+      await replaySwitchTap();
       const held = pendingPushTaps(tag);
       if (!held.length) return;
       for (const tap of held) await deliverTap(tap);

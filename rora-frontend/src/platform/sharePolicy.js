@@ -1,8 +1,16 @@
+import { SHARE_HOSTS } from './shareLinks.js';
+
+// Rora's own link hosts. Release 2.2.19k adds the short-link hosts (post., invite., profile.rorasocial.com), which the
+// app and the server now hand out; without them every external share of a short link failed. The Android
+// (RoraSharePlugin.java) and iOS (RoraSharePolicy.swift) copies of this list must stay the same.
+export const SHARE_URL_HOSTS = Object.freeze(['rorasocial.com', 'app.rorasocial.com',
+  ...Object.values(SHARE_HOSTS).map(origin => new URL(origin).hostname)]);
+
 export function trustedShareUrl(value) {
   if (typeof value !== 'string' || /[\s\\]/.test(value) || new TextEncoder().encode(value).length > 2048) return null;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && ['rorasocial.com', 'app.rorasocial.com'].includes(url.hostname)
+    return url.protocol === 'https:' && SHARE_URL_HOSTS.includes(url.hostname)
       && !url.username && !url.password && !url.port && !url.hash ? url.href : null;
   } catch { return null; }
 }

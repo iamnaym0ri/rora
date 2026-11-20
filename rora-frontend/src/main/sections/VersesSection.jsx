@@ -2132,7 +2132,9 @@ export default function VersesSection({ versePriorityContext = null }) {
         favouriteVerseId: priorityState.preferenceKey.startsWith("verse:") ? priorityState.verseId : null,
         title,
         titleClass,
-        heroImage: meta?.heroImageUrl || row.heroImageUrl || row.image || null,
+        // Release 2.2.19k (owner: "the miss.ethereal verse hero doesnt show on the joined section"): a Showcase
+        // Verse's hero is its showcase picture (hero_type "palette"), as Owned already reads it (2.2.19g).
+        heroImage: row.showcase?.heroImageUrl || meta?.heroImageUrl || row.heroImageUrl || row.image || row.showcase?.backgroundImageUrl || null,
         description: verseDescription(row, PLACEHOLDER_VERSE_DESCRIPTIONS),
         joined: true,
         canFavourite: true,
@@ -2180,7 +2182,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         identityKey,
         title,
         titleClass,
-        heroImage: meta?.heroImageUrl || verse.heroImageUrl || verse.image || null,
+        heroImage: verse.showcase?.heroImageUrl || meta?.heroImageUrl || verse.heroImageUrl || verse.image || verse.showcase?.backgroundImageUrl || null,
         description: verseDescription(verse, PLACEHOLDER_VERSE_DESCRIPTIONS),
         reasons,
         joined,

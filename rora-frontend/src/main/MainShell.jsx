@@ -36,6 +36,7 @@ import starIcon from "../assets/star.png";
 import MainProvider from "./MainContext.jsx";
 import MainContent from "./MainContent.jsx";
 import MainInboxOverlay from "./components/MainInboxOverlay.jsx";
+import AccountSwitchSheet, { ACCOUNT_SWITCH_TITLE_EMS, AccountSwitchTitle } from "./components/AccountSwitchSheet.jsx";
 import { readLayoutViewport } from "../displayScale/displayScale.js";
 import RecentSearches from "./components/RecentSearches.jsx";
 import { normalizeFocusTarget, normalizeNavTarget } from "./inbox/inboxEventRegistry.js";
@@ -584,6 +585,7 @@ function MainShellInner({ customStageContent = null }) {
   const [quickAccessDropdownOpen, setQuickAccessDropdownOpen] = useState(false);
   const [mobileSearchSheetOpen, setMobileSearchSheetOpen] = useState(false);
   const [mobileTopbarMenuOpen, setMobileTopbarMenuOpen] = useState(false);
+  const [accountSheetOpen, setAccountSheetOpen] = useState(false);
   const [isTabletChromeLayout, setIsTabletChromeLayout] = useState(false);
   const [isDesktopChromeLayout, setIsDesktopChromeLayout] = useState(false);
   const [shellBackgroundSizeMode, setShellBackgroundSizeMode] = useState("cover");
@@ -2032,6 +2034,12 @@ function MainShellInner({ customStageContent = null }) {
         && routeProfileUsername.toLowerCase() !== String(user?.username || "").replace(/^@/, "").trim().toLowerCase()
       )
     );
+  // Release 2.2.19k (owner, 19 Nov: J2/J3): on your own profile the phone title opens the account switcher.
+  const accountSwitchTitle = isPhone && activeSection === "profile" && !viewingOtherProfile
+    && !isGuestProfileShareRoute && !!user?.id;
+  useEffect(() => {
+    if (!accountSwitchTitle) setAccountSheetOpen(false);
+  }, [accountSwitchTitle]);
 
   // Someone else's profile is a full-screen page with a way back, so on a
   // phone a swipe right takes it (Settings, an open DM and a Verse preview
@@ -2695,8 +2703,12 @@ function MainShellInner({ customStageContent = null }) {
               ) : null}
               {/* --main-mobile-title-ems approximates the title's width in
                   Pacifico (~0.52em a character) so a long one scales to fit. */}
-              <div className="main-mobile-title-copy" style={{ "--main-mobile-title-ems": (mobileTitleText.length * 0.54).toFixed(2) }}>
-                <p>{mobileTitleText}</p>
+              <div className="main-mobile-title-copy" style={{ "--main-mobile-title-ems": (mobileTitleText.length * 0.54 + (accountSwitchTitle ? ACCOUNT_SWITCH_TITLE_EMS : 0)).toFixed(2) }}>
+                <p>
+                  {accountSwitchTitle ? (
+                    <AccountSwitchTitle text={mobileTitleText} expanded={accountSheetOpen} onOpen={() => setAccountSheetOpen(true)} />
+                  ) : mobileTitleText}
+                </p>
                 <span>{topChromePlaceholder}</span>
               </div>
             </div>
@@ -2766,6 +2778,10 @@ function MainShellInner({ customStageContent = null }) {
           // default Verse are desktop shortcuts (a phone sets its default in Overview).
           onOpenVerseSettings={() => navigate("/verse-settings")}
         />
+      ) : null}
+
+      {isPhone && user?.id ? (
+        <AccountSwitchSheet open={accountSheetOpen && accountSwitchTitle} onClose={() => setAccountSheetOpen(false)} />
       ) : null}
 
       {showUserSearchOverlay ? (
@@ -3176,6 +3192,10 @@ function MainShellInner({ customStageContent = null }) {
                   alt=""
                   aria-hidden="true"
                 />
+              ) : item.key === "profile" && isPhone ? (
+                // Release 2.2.19k (owner, 19 Nov: J1): on a phone, the signed-in account's picture at the icon's size
+                // (components/accountSwitch.css); none is the black default avatar.
+                <ProtectedImage className="main-dock-pfp" src={normalizeAvatarSource(user?.pfp)} alt="" aria-hidden="true" draggable={false} />
               ) : (
                 <item.Icon size={22} />
               )}
