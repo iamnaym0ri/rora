@@ -1,8 +1,9 @@
 /* Release 2.2.19l (owner, 20 Nov): the overlay a Verse card's tap opens (VerseDetailSheetContent, phone only).
-   The picture runs from just under a thin header (no title, a smaller X) to the very bottom of the screen, with
-   slightly smaller top corners. Its controls sit on its top right in one row, centred on one line: Enter and Preview
-   in Rora's glass (the profile's blur), then the like count and heart, then the favourite star. The title, larger,
-   sits on the picture above the description. */
+   The picture runs from just under the sheet's handle to the very bottom of the screen, with slightly smaller top
+   corners: no header, no title row and no X (the owner removed it; the sheet closes by a swipe down, a tap outside
+   it, or Back). Its controls sit on its top right in one row, centred on one line: Enter and Preview in Rora's glass
+   (the profile's blur), then the heart and its count, then the favourite star. The title, larger, sits on the
+   picture above the description. */
 
 .main-shell-root.is-phone .main-mobile-sheet.main-verse-detail-sheet {
   height: min(74dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
@@ -10,29 +11,7 @@
 }
 
 .main-shell-root.is-phone .main-verse-detail-sheet .main-mobile-sheet-header {
-  justify-content: flex-end;
-  padding: 0 2px 6px;
-  border-bottom: 0;
-}
-
-.main-shell-root.is-phone .main-verse-detail-sheet .main-mobile-sheet-header .main-subtle-close {
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px;
-}
-
-/* The smaller X keeps a 44px touch target. */
-.main-shell-root.is-phone .main-verse-detail-sheet .main-mobile-sheet-header .main-subtle-close::before {
-  content: "";
-  position: absolute;
-  inset: -7px;
-  border-radius: 999px;
-}
-
-.main-shell-root.is-phone .main-verse-detail-sheet .main-mobile-sheet-header .main-subtle-close svg {
-  width: 14px;
-  height: 14px;
+  display: none;
 }
 
 .main-shell-root.is-phone .main-verse-detail-sheet .main-mobile-sheet-body {

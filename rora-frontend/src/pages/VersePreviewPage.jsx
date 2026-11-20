@@ -24,6 +24,8 @@ import { BookOpen, ChevronLeft, ChevronRight, Settings, Settings2, X } from "luc
 import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import ProtectedImage from "../components/media/ProtectedImage.jsx";
+import { useProtectedMedia } from "../platform/useProtectedMedia.js";
+import { resolveMediaUrl } from "../blocks/features/showcase/showcaseMedia.js";
 import { MainContext } from "../main/MainContext.jsx";
 import { useAuth } from "../useAuth.js";
 import { getCurrentClientPath, withNextQuery } from "../main/utils/authNext.js";
@@ -299,6 +301,15 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const heroImageUrl = String(preview?.showcase?.heroImageUrl || "").trim();
   const backgroundImagePosition = String(preview?.showcase?.backgroundImagePosition || "50% 50%").trim();
   const heroImagePosition = String(preview?.showcase?.heroImagePosition || "50% 50%").trim();
+  // Release 2.2.19l (owner: "check that art.my shows its hero and background in preview"). A listed invite-only
+  // Verse's pictures are API routes a non-member may read with their session (2.2.19k S4). A CSS url() cannot send
+  // the session, and in the app a relative route resolved against the app's own origin, so the preview drew black.
+  // Both pictures now draw through the protected-media loader the Hub cards use (VerseHeroBackdrop); on the web it
+  // is the plain API URL.
+  const heroMedia = useProtectedMedia(heroImageUrl ? resolveMediaUrl(heroImageUrl) : "");
+  const backgroundMedia = useProtectedMedia(backgroundImageUrl ? resolveMediaUrl(backgroundImageUrl) : "");
+  const heroDrawUrl = heroImageUrl && heroMedia.state === "ready" ? heroMedia.url : "";
+  const backgroundDrawUrl = backgroundImageUrl && backgroundMedia.state === "ready" ? backgroundMedia.url : "";
   const previewStats = useMemo(() => resolvePreviewStats(preview), [preview]);
   const previewDefaultSurface = String(preview?.product?.defaultSurface || "feed").trim() || "feed";
   const previewArchetype = String(preview?.product?.archetype || "").trim();
@@ -447,11 +458,11 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
   useEffect(() => {
     if (!usesShellBackground) return undefined;
-    setVerseShellBackground(backgroundImageUrl || null);
+    setVerseShellBackground(backgroundDrawUrl || null);
     return () => {
       setVerseShellBackground(null);
     };
-  }, [backgroundImageUrl, setVerseShellBackground, usesShellBackground]);
+  }, [backgroundDrawUrl, setVerseShellBackground, usesShellBackground]);
 
   // Embedded phone render uses the shared MobileBottomSheet primitive (portaled
   // to the shell root) so the details panel has the exact same render behaviour
@@ -604,11 +615,11 @@ export default function VersePreviewPage({ embeddedShell = false }) {
       className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}${isDormant ? " is-dormant" : ""}`}
       ref={previewSectionRef}
     >
-      {!usesShellBackground && backgroundImageUrl ? (
+      {!usesShellBackground && backgroundDrawUrl ? (
         <div
           className="main-verse-preview-viewportBg"
           aria-hidden="true"
-          style={{ backgroundImage: `url(${backgroundImageUrl})`, backgroundPosition: backgroundImagePosition }}
+          style={{ backgroundImage: `url(${backgroundDrawUrl})`, backgroundPosition: backgroundImagePosition }}
         />
       ) : null}
 
@@ -647,10 +658,10 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                 <div className="main-verse-hero-column is-owned-showcase is-preview-page">
                   <div className="main-hero-shell">
                     <article className="main-hero-box is-owned-showcase is-preview-page">
-                      {heroImageUrl ? (
+                      {heroDrawUrl ? (
                         <span
                           className="main-hero-media-layer is-current is-visible"
-                          style={{ backgroundImage: `url(${heroImageUrl})`, backgroundPosition: heroImagePosition }}
+                          style={{ backgroundImage: `url(${heroDrawUrl})`, backgroundPosition: heroImagePosition }}
                         />
                       ) : null}
                       {heroEngagementId ? <VerseHeroLikeArea verseId={heroEngagementId} /> : null}

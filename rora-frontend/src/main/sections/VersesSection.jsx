@@ -2458,10 +2458,12 @@ export default function VersesSection({ versePriorityContext = null }) {
         </div>
 
         {/* Release 2.2.19l (owner, 20 Nov): the overlay is the Verse's picture to the bottom of the screen, its controls
-            on the picture's top right, the title on the picture (VerseDetailSheetContent). */}
+            on the picture's top right, the title on the picture (VerseDetailSheetContent). No X: it closes by a swipe
+            down, a tap outside it, or Back. */}
         <MobileBottomSheet
           open={!!phoneDetail}
           className="main-verse-detail-sheet"
+          hideClose
           onClose={() => setPhoneDetail(null)}
           labelledBy={VERSE_DETAIL_TITLE_ID}
           labelledByContent

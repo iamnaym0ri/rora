@@ -101,7 +101,7 @@ test('the star follows the favourite as the Hub last saved it, then as the card 
   assert.match(render({ ...joined, favourited: true, isFavourite: false }).html, /aria-pressed="false" aria-label="Favourite verse"><svg data-active="false">/);
 });
 
-test('the overlay heart: count on the left, the store state, never pressed before the counts are in', () => {
+test('the overlay heart: count on the right, the store state, never pressed before the counts are in', () => {
   const toggles = [];
   const Like = (model, props) => sourceFunction('main/engagement/VerseDetailLike.jsx', 'VerseDetailLike', {
     React,
@@ -110,7 +110,7 @@ test('the overlay heart: count on the left, the store state, never pressed befor
     compactCount: value => (value >= 1000 ? `${(value / 1000).toFixed(1)}K` : String(value)),
   })(props);
   const liked = renderToStaticMarkup(Like({ item: { stats: { viewerLiked: true, likeCount: 1234 } } }, { verseId: 1, onToggle: want => toggles.push(want) }));
-  assert.match(liked, /^<button type="button" class="main-verse-detail-like is-on" aria-pressed="true" aria-label="Unlike Verse, 1,234 likes"><span class="main-verse-detail-like-count" aria-hidden="true">1.2K<\/span><svg data-active="true"><\/svg><\/button>$/);
+  assert.match(liked, /^<button type="button" class="main-verse-detail-like is-on" aria-pressed="true" aria-label="Unlike Verse, 1,234 likes"><svg data-active="true"><\/svg><span class="main-verse-detail-like-count" aria-hidden="true">1.2K<\/span><\/button>$/);
   Like({ item: { stats: { viewerLiked: true, likeCount: 3 } } }, { verseId: 1, onToggle: want => toggles.push(want) }).props.onClick();
   Like({ item: { stats: { viewerLiked: false, likeCount: 3 } } }, { verseId: 1, onToggle: want => toggles.push(want) }).props.onClick();
   assert.deepEqual(toggles, [false, true], 'each tap asks for the other state');

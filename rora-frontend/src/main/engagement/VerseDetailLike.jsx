@@ -2,7 +2,7 @@ import useVerseEngagement from './useVerseEngagement.js';
 import VerseLikeIcon from '../components/VerseLikeIcon.jsx';
 import { compactCount } from '../utils/verseCardData.js';
 
-// Release 2.2.19l (owner, 20 Nov): the Verse overlay's like, a plain heart with the Verse's like count on its left.
+// Release 2.2.19l (owner, 20 Nov): the Verse overlay's like, a plain heart with the Verse's like count on its right.
 // Both answer at once from the shared engagement store (the one the card's heart uses), which sends one request at a
 // time and puts the heart and the count back if the server refuses. A built-in Verse without an id has no count.
 export default function VerseDetailLike({ verseId, likedWithoutId = false, onToggle }) {
@@ -19,8 +19,8 @@ export default function VerseDetailLike({ verseId, likedWithoutId = false, onTog
       aria-label={`${liked ? 'Unlike' : 'Like'} Verse${total == null ? '' : `, ${total.toLocaleString()} likes`}`}
       onClick={() => onToggle?.(!liked)}
     >
-      {total == null ? null : <span className="main-verse-detail-like-count" aria-hidden="true">{compactCount(total)}</span>}
       <VerseLikeIcon active={liked} />
+      {total == null ? null : <span className="main-verse-detail-like-count" aria-hidden="true">{compactCount(total)}</span>}
     </button>
   );
 }
