@@ -7,8 +7,9 @@
 // - a post: its picture fills the frame (object-fit cover). A Reader work, or a post without a picture, is its
 //   Joined-feed card: the share overlay's own post preview (SharePacketPreview → JoinedFeedPost), fed the model as the
 //   packet it is.
-// - a Verse, and the Verse of an invite token: the share overlay's Verse widget itself (SharedVerseCard).
-// - a profile: ProfilePreviewCard (big picture, display name with the username below it, the banner behind).
+// - a Verse, and the Verse of an invite token: its hero filling the frame with its name on the bottom left
+//   (VerseHeroPreviewCard, 2.2.19n N23; it was the share overlay's Verse widget).
+// - a profile: ProfilePreviewCard (the banner behind; the picture centred, the display name and username below it).
 // The reused cards keep their own components and styles. They are drawn at the width they have on Rora, with a
 // desktop viewport pinned for their viewport-relative sizes, then scaled whole into the frame on black. Where a card
 // asks for Main or Auth, it gets a signed-out stranger (read-only stubs), never a session.
@@ -20,13 +21,13 @@ import "../main/profileLibrary/profileVerseLibrary.css";
 import "./linkPreview.css";
 import { MainContext } from "../main/MainContext.jsx";
 import { AuthContext } from "../authContext.js";
-import SharedVerseCard from "../main/components/SharedVerseCard.jsx";
 import SharePacketPreview from "../main/components/SharePacketPreview.jsx";
 import { getPacketFeedPresentation } from "../main/feed/joinedVerseBundles.js";
 import { normalizeMediaItem } from "../main/feed/packetMedia.js";
 import { resolveRenderer } from "../main/contracts/rendererRegistry.js";
 import { buildBackendUrl } from "../main/utils/backendUrl.js";
 import ProfilePreviewCard from "./ProfilePreviewCard.jsx";
+import VerseHeroPreviewCard from "./VerseHeroPreviewCard.jsx";
 import {
   fitStage,
   packetPreviewMediaItem,
@@ -40,9 +41,8 @@ import { markPreview, PREVIEW_READY, PREVIEW_REFUSED, settlePreview } from "./li
 const SIGNED_OUT_MAIN = Object.freeze({ user: null });
 const SIGNED_OUT_AUTH = Object.freeze({ user: null, loading: false, accountState: null });
 
-// The width a card has on Rora: the desktop share overlay's widget column (its 920px sheet less the 22px panel margins
-// and 18px preview padding), and a Joined-feed card.
-const STAGE_WIDTH = { widget: 838, card: 560 };
+// The width a Joined-feed card has on Rora.
+const STAGE_WIDTH = { card: 560 };
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
 
@@ -54,14 +54,16 @@ function postRendererId(packet) {
 function PreviewContent({ result, page, stageRef }) {
   const { type, model } = result;
   if (type === "profile") return <ProfilePreviewCard model={model} width={page.width} height={page.height} />;
+  // 2.2.19n (owner, 20 Nov: N23): a Verse, and an invite's Verse, is its hero filling the frame with its name on the
+  // bottom left (it was the share overlay's Verse widget, which Instagram's box cut down).
+  if (type === "verse" || type === "invite") return <VerseHeroPreviewCard model={model} width={page.width} height={page.height} />;
   if (type === "post" && previewPostMode(model, { rendererId: postRendererId(model) }) === "image") {
     const { url } = normalizeMediaItem(packetPreviewMediaItem(model));
     return <img className="rora-link-preview-image" src={url} alt="" />;
   }
-  const widget = type === "verse" || type === "invite";
   return (
-    <div ref={stageRef} className="rora-link-preview-stage" style={{ width: widget ? STAGE_WIDTH.widget : STAGE_WIDTH.card }}>
-      {widget ? <SharedVerseCard card={model} /> : <SharePacketPreview packet={model} />}
+    <div ref={stageRef} className="rora-link-preview-stage" style={{ width: STAGE_WIDTH.card }}>
+      <SharePacketPreview packet={model} />
     </div>
   );
 }

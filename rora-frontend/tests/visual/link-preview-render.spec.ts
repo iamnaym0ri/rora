@@ -110,10 +110,43 @@ test.describe("link-preview render pages (S7)", () => {
     await expect(page.locator("#rora-preview-root .main-share-packet-preview .main-recipe-card.is-reader")).toHaveCount(1);
   });
 
-  test("a Verse, and an invite's Verse, is the share overlay's widget", async ({ page }, testInfo) => {
-    await render(page, testInfo, "invite", SIZES[1]);
-    await expect(page.locator("#rora-preview-root .main-profile-card-placement .main-profile-verse-card")).toHaveCount(1);
-  });
+  // 2.2.19n (owner, 20 Nov: N23): "that whole box should show the hero image and overlayed on the bottom left is the
+  // verse name". The logo is the server's (no container, S9), so the page draws none.
+  for (const name of ["verse", "invite"]) {
+    for (const size of SIZES) {
+      test(`a ${name} link is its hero filling the frame with its name on the bottom left (${size.width}x${size.height})`, async ({ page }, testInfo) => {
+        await render(page, testInfo, name, size);
+        const hero = page.locator("#rora-preview-root .rora-link-preview-verse.has-picture > img.rora-link-preview-verse-hero");
+        await expect(hero).toHaveCount(1);
+        expect(await hero.boundingBox()).toEqual({ x: 0, y: 0, width: size.width, height: size.height });
+        const title = page.locator("#rora-preview-root .rora-link-preview-verse-name");
+        await expect(title).toHaveText("Art.my");
+        const box = await title.boundingBox();
+        expect(box!.x).toBeLessThan(size.width * 0.1);
+        expect(box!.y + box!.height).toBeGreaterThan(size.height * 0.82);
+        await expect(page.locator("#rora-preview-root .main-profile-verse-card")).toHaveCount(0);
+      });
+    }
+  }
+
+  // 2.2.19n (owner, 20 Nov: N24): "the pfp should be in the center then the Display name below it then the username
+  // while the entire background is the banner image".
+  for (const size of SIZES) {
+    test(`a profile is its banner with the picture, name and username centred (${size.width}x${size.height})`, async ({ page }, testInfo) => {
+      await render(page, testInfo, "profile", size);
+      const root = page.locator("#rora-preview-root");
+      expect(await root.locator(".rora-link-preview-profile-banner").boundingBox()).toEqual({ x: 0, y: 0, width: size.width, height: size.height });
+      const centre = async (selector: string) => { const b = (await root.locator(selector).boundingBox())!; return { x: b.x + b.width / 2, top: b.y, bottom: b.y + b.height }; };
+      const pfp = await centre(".rora-link-preview-profile-pfp");
+      const name = await centre(".rora-link-preview-profile-names strong");
+      const handle = await centre(".rora-link-preview-profile-names span");
+      for (const part of [pfp, name, handle]) expect(Math.abs(part.x - size.width / 2)).toBeLessThanOrEqual(2);
+      expect(pfp.bottom).toBeLessThanOrEqual(name.top);
+      expect(name.bottom).toBeLessThanOrEqual(handle.top + 1);
+      await expect(root.locator(".rora-link-preview-profile-names strong")).toHaveText("Nova K");
+      await expect(root.locator(".rora-link-preview-profile-names span")).toHaveText("@nova");
+    });
+  }
 
   test("a refused model draws nothing and says so", async ({ page }) => {
     await answerModel(page, { ok: true, refused: true });

@@ -41,8 +41,9 @@ html.rora-link-preview ::-webkit-scrollbar { display: none; }
   object-fit: cover;
 }
 
-/* E5: a profile. The banner is the whole background (pure black without one); the big picture, the display name and
-   the username below it sit on the left, centred top to bottom. Sizes follow the frame's shorter side. */
+/* E5: a profile. 2.2.19n (owner, 20 Nov: N24): the banner is the whole background (pure black without one); the
+   picture is centred, with the display name and the username below it, all centred. Sizes follow the frame's shorter
+   side. */
 .rora-link-preview-profile {
   position: absolute;
   inset: 0;
@@ -61,7 +62,7 @@ html.rora-link-preview ::-webkit-scrollbar { display: none; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, .78) 0%, rgba(0, 0, 0, .46) 48%, rgba(0, 0, 0, .12) 100%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .34) 0%, rgba(0, 0, 0, .58) 72%, rgba(0, 0, 0, .7) 100%);
 }
 .rora-link-preview-profile-identity {
   position: absolute;
@@ -71,12 +72,13 @@ html.rora-link-preview ::-webkit-scrollbar { display: none; }
   right: calc(var(--pv-unit) * 8);
   transform: translateY(-50%);
   display: grid;
-  justify-items: start;
-  gap: calc(var(--pv-unit) * 2.4);
+  justify-items: center;
+  gap: calc(var(--pv-unit) * 3);
+  text-align: center;
 }
 .rora-link-preview-profile-pfp {
-  width: calc(var(--pv-unit) * 40);
-  height: calc(var(--pv-unit) * 40);
+  width: calc(var(--pv-unit) * 36);
+  height: calc(var(--pv-unit) * 36);
   border-radius: 50%;
   object-fit: cover;
   background: #000;
@@ -84,6 +86,7 @@ html.rora-link-preview ::-webkit-scrollbar { display: none; }
 }
 .rora-link-preview-profile-names {
   display: grid;
+  justify-items: center;
   gap: calc(var(--pv-unit) * .8);
   max-width: 100%;
   text-shadow: 0 2px 18px rgba(0, 0, 0, .55);
@@ -101,5 +104,44 @@ html.rora-link-preview ::-webkit-scrollbar { display: none; }
   font-size: calc(var(--pv-unit) * 4.4);
   line-height: 1.2;
   color: rgba(255, 255, 255, .74);
+  overflow-wrap: anywhere;
+}
+
+/* 2.2.19n (owner, 20 Nov: N23): a Verse, and an invite's Verse. The hero fills the frame (pure black without one) and
+   the Verse's name, in its own type, sits on the bottom left over a soft shade. The server adds the logo top right. */
+.rora-link-preview-verse {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+.rora-link-preview-verse-hero {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rora-link-preview-verse.has-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, .34) 72%, rgba(0, 0, 0, .78) 100%);
+}
+.rora-link-preview-verse-name {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--pv-unit) * 6.5);
+  right: calc(var(--pv-unit) * 6.5);
+  bottom: calc(var(--pv-unit) * 6);
+  display: block;
+  font-family: var(--main-font-name);
+  font-size: calc(var(--pv-unit) * 9 * var(--pv-name-scale, 1));
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -.01em;
+  text-align: left;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, .6);
   overflow-wrap: anywhere;
 }

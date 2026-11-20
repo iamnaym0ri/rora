@@ -1,6 +1,6 @@
-// Release 2.2.19k (owner, 19 Nov: E5): a shared profile's link-preview picture. "a big pfp then the display name on the
-// left side and username below it then the background is the banner pic". Pure black where there is no banner (or it
-// fails to load); the black default avatar where there is no picture. The owner sees a render before it goes live.
+// Release 2.2.19k (owner, 19 Nov: E5): a shared profile's link-preview picture. 2.2.19n (owner, 20 Nov: N24): "the pfp
+// should be in the center then the Display name below it then the username while the entire background is the banner
+// image". Pure black where there is no banner (or it fails to load); the black default avatar where there is no picture.
 import { useState } from "react";
 import { DEFAULT_PFP_URL } from "../main/utils/profileDefaults.js";
 import { profilePreviewFields } from "./linkPreviewModel.js";
