@@ -366,6 +366,45 @@ async function defaultRotate(req, sessionUser) {
   return rotateSignedInSession(req, sessionUser);
 }
 
+// 2.2.19n S1 (N12–N14): each account's unread counts in the account sheet. notifications = its inbox activity (no
+// DMs, unreadInboxV2().activity); messages = its unread MESSAGES that alert (Main DMs without closed or muted threads,
+// plus Look Into), the same number its Messages button shows (unread-summary messageCount). A part that cannot be
+// read within UNREAD_TIMEOUT_MS is 0 (logged), never a failed list.
+const UNREAD_TIMEOUT_MS = 2500;
+export const ACCOUNT_LIST_LIMIT = Object.freeze({ windowSec: 60, limit: 40 });
+function withinTime(promise, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error(`${label} timed out`), { code: "UNREAD_TIMEOUT" })), UNREAD_TIMEOUT_MS); }),
+  ]).finally(() => clearTimeout(timer));
+}
+const countOr0 = (value) => {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0 ? n : 0;
+};
+let unreadModules = null;
+const loadUnreadModules = () => (unreadModules ||= Promise.all([
+  import("./inboxConversationService.js"),
+  import("./messagingService.js"),
+]).catch((error) => { unreadModules = null; throw error; }));
+async function defaultUnread(userId) {
+  const [{ unreadInboxV2 }, { unreadAlertMessageCount }] = await loadUnreadModules();
+  const [inbox, messages] = await Promise.allSettled([
+    withinTime(unreadInboxV2(userId), "inbox"),
+    withinTime(unreadAlertMessageCount(userId), "messages"),
+  ]);
+  for (const [part, result] of [["notifications", inbox], ["messages", messages]]) {
+    if (result.status === "rejected") {
+      logger.warn({ context: "accountDevices.unread", part, code: result.reason?.code || result.reason?.name || null }, "An account's unread count could not be read; shown as 0");
+    }
+  }
+  return {
+    notifications: inbox.status === "fulfilled" ? countOr0(inbox.value?.activity) : 0,
+    messages: messages.status === "fulfilled" ? countOr0(messages.value) : 0,
+  };
+}
+
 /** Everything the routes reach outside this file, so a test can replace any of it. */
 export const defaultDeps = Object.freeze({
   store: () => accountDeviceStore(),
@@ -379,6 +418,8 @@ export const defaultDeps = Object.freeze({
   deactivation: (userId) => defaultDeactivation(userId),
   region: (req, userId) => defaultRegion(req, userId),
   rotate: (req, sessionUser) => defaultRotate(req, sessionUser),
+  startSession: async (req, sessionUser) => (await import("./identityService.js")).startSessionAfterSignOut(req, sessionUser),
+  unread: (userId) => defaultUnread(userId),
   endStreams: async (args) => (await lazy.realtimeSessions()).endSessionStreams(args),
   validateSession: async (req, res) => (await lazy.sessionGuard()).validateSessionUser(req, res, { useCache: true }),
   profilePicture: async (value) => (await lazy.profileDefaults()).resolveProfilePicture(value),
@@ -394,7 +435,27 @@ const depsWith = (overrides) => ({ ...defaultDeps, ...(overrides || {}) });
  * A banned or suspended account is never linked; a device at the cap is left
  * as it is (DEVICE_FULL).
  */
-export async function linkSignedInAccount(req, { userId = null, userRow = null, via }, overrides = null) {
+export async function linkSignedInAccount(req, args, overrides = null) {
+  const result = await linkSignedInAccountOnce(req, args, overrides);
+  // 2.2.19n S3: the sign-in's answer says what happened to this device's list ("deviceLink"), so a full device is
+  // shown ("This phone already has 5 accounts") instead of a silent no-op.
+  if (req && typeof req === "object") req.accountDeviceLink = deviceLinkOutcome(result);
+  return result;
+}
+
+/** 2.2.19n S3: "linked" | "full" | "failed" for a linkSignedInAccount result. */
+export function deviceLinkOutcome(result) {
+  if (result?.linked) return "linked";
+  return result?.reason === "DEVICE_FULL" ? "full" : "failed";
+}
+
+/** 2.2.19n S3: `{ deviceLink }` for a sign-in or sign-up answer, when this request linked (or tried to). */
+export function deviceLinkField(req) {
+  const value = req?.accountDeviceLink;
+  return value === "linked" || value === "full" || value === "failed" ? { deviceLink: value } : {};
+}
+
+async function linkSignedInAccountOnce(req, { userId = null, userRow = null, via }, overrides = null) {
   const deps = depsWith(overrides);
   const id = Number(userId ?? userRow?.id ?? req?.session?.user?.id);
   if (!Number.isSafeInteger(id) || id <= 0 || !LINKED_VIA.includes(via)) return { linked: false, reason: "invalid" };
@@ -560,7 +621,8 @@ const handle = (value) => String(value || "").replace(/^@/, "");
 
 /**
  * GET /rora/main/auth/accounts →
- *   200 { ok, cap: 5, accounts: [{ accountKey, username, displayName, pfp, active, signInRequired }], full? }
+ *   200 { ok, cap: 5, accounts: [{ accountKey, username, displayName, pfp, active, signInRequired,
+ *         unread: { notifications, messages } }], full? }   (2.2.19n S1: unread; 40 per 60 s per account)
  * A signed-in session with no device credential gets one now, and its account
  * is linked from the session (it came from a full sign-in). A listed live link
  * whose stamp no longer matches is revoked here and shown `signInRequired`.
@@ -570,6 +632,11 @@ export async function listDeviceAccounts(req, res, overrides = null) {
   const me = await signedInUserId(req, res, deps);
   if (!me) return undefined;
   res.set?.("Cache-Control", "private, no-store");
+  // 2.2.19n S1: the sheet polls (focus, every 60 s, every 10 s while open), and each list now reads counts.
+  {
+    const { allowed } = await deps.rateLimit({ key: `auth-accounts:${me}`, ...ACCOUNT_LIST_LIMIT });
+    if (!allowed) return refuse(res, 429, "RATE_LIMITED", { error: "Too many account list reads.", userMessage: "Couldn't refresh your accounts. Try again in a moment." });
+  }
   try {
     const store = deps.store();
     let device = await currentDevice(req, store);
@@ -596,6 +663,7 @@ export async function listDeviceAccounts(req, res, overrides = null) {
         }
       }
       listed.push({
+        userId,
         linkedAt: Date.parse(row.linked_at) || 0,
         live: !row.revoked_at && !signInRequired,
         row: {
@@ -610,6 +678,12 @@ export async function listDeviceAccounts(req, res, overrides = null) {
     }
     listed.sort((a, b) => Number(b.row.active) - Number(a.row.active) || a.linkedAt - b.linkedAt);
     const live = listed.filter((entry) => entry.live).length;
+    // 2.2.19n S1: counts for every account, the active one included; "sign in again" accounts show 0s.
+    await Promise.all(listed.map(async (entry) => {
+      entry.row.unread = entry.row.signInRequired
+        ? { notifications: 0, messages: 0 }
+        : await Promise.resolve(deps.unread(entry.userId)).catch(() => ({ notifications: 0, messages: 0 }));
+    }));
     return res.status(200).json(await projectMedia({
       ok: true,
       cap: DEVICE_ACCOUNT_CAP,
@@ -748,6 +822,74 @@ export async function switchDeviceAccount(req, res, overrides = null) {
   await store.use({ deviceId: device.id, linkId: String(link.link_id) }).catch((error) => noteFailure(error, "accountDevices.use", "Link use not recorded"));
   logger.info({ context: "accountDevices.switch", fromUserId: me, toUserId: targetId }, "Account switched on this device");
   return res.status(200).json(await projectMedia({ ok: true, user: req.session.user }));
+}
+
+// ─── Logout that switches (2.2.19n S2) ──────────────────────────────────────
+// Owner, 20 Nov 2026: "if i log out of an account and there is atlease 1 account available to switch too then i will
+// be automatically be switched over to it, not taken back to the login page".
+
+/**
+ * Before POST /logout { switchToNext: true } signs `userId` out: the account to switch to afterwards, or null. The
+ * device's other live links, most recently used first; the first that passes every gate the switch route applies
+ * (the security stamp, block, deactivation, pending deletion, region) is chosen. A link whose stamp changed is revoked
+ * here, as the list and the switch do. Never throws: anything unreadable means no switch (a plain logout).
+ */
+export async function planLogoutSwitch(req, userId, overrides = null) {
+  const deps = depsWith(overrides);
+  const me = Number(userId);
+  try {
+    const store = deps.store();
+    const device = await currentDevice(req, store);
+    if (!device) return null;
+    const links = (await store.list(device.id))
+      .filter((row) => Number(row.user_id) !== me && !row.revoked_at)
+      .sort((a, b) => (Date.parse(b.last_used_at) || 0) - (Date.parse(a.last_used_at) || 0)
+        || (Date.parse(b.linked_at) || 0) - (Date.parse(a.linked_at) || 0));
+    for (const link of links) {
+      const targetId = Number(link.user_id);
+      const loaded = await deps.loadSessionUser(targetId);
+      if (!loaded?.userRow || !loaded.sessionUser) continue;
+      const settingsRow = await deps.settingsRow(targetId);
+      const stamp = securityStamp({ userId: targetId, passwordHash: loaded.userRow.password, twoFactorEnabled: isTwoFactorEnabled(settingsRow?.settings) });
+      if (!stampsEqual(stamp, link.security_stamp)) {
+        await store.revokeLink({ deviceId: device.id, linkId: String(link.link_id), reason: "security_changed" });
+        continue;
+      }
+      if (await deps.accountBlock(targetId)) continue;
+      if (await deps.deactivation(targetId)) continue;
+      if (await deps.pendingDeletion(targetId)) continue;
+      const region = await deps.region(req, targetId);
+      if (region && region.outcome && region.outcome !== "allowed") continue;
+      return { store, device, link, targetId, sessionUser: loaded.sessionUser, username: handle(loaded.userRow.username) };
+    }
+    return null;
+  } catch (error) {
+    if (isAccountDeviceStoreMissing(error)) noteFailure(error, "accountDevices.logoutSwitch");
+    else logger.warn({ context: "accountDevices.logoutSwitch", code: error?.code || error?.name || null }, "The next account could not be checked; a plain logout follows");
+    return null;
+  }
+}
+
+/**
+ * After this session signed out (its row and cookie gone): start the planned account's session on a fresh session id.
+ * Answers { switched: true, account: { accountKey, username }, user } or { switched: false }. Never throws.
+ */
+export async function switchAfterLogout(req, plan, { fromUserId = null } = {}, overrides = null) {
+  const deps = depsWith(overrides);
+  if (!plan?.link || !plan.sessionUser) return { switched: false };
+  try {
+    await deps.startSession(req, plan.sessionUser);
+  } catch (error) {
+    logger.error({ context: "accountDevices.logoutSwitch", code: error?.code || error?.name || null }, "Signed out; the next account's session could not start");
+    return { switched: false };
+  }
+  await plan.store.use({ deviceId: plan.device.id, linkId: String(plan.link.link_id) }).catch((error) => noteFailure(error, "accountDevices.use", "Link use not recorded"));
+  logger.info({ context: "accountDevices.logoutSwitch", fromUserId, toUserId: plan.targetId }, "Signed out and switched to the next account on this device");
+  return {
+    switched: true,
+    account: { accountKey: String(plan.link.link_id), username: plan.username },
+    user: (await projectMedia({ user: req.session.user })).user,
+  };
 }
 
 /**

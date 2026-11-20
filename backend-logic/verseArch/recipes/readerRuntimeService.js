@@ -1262,13 +1262,18 @@ async function loadReaderWorkExtras(context, rows) {
     const presence = presenceByKey.get(readerPresenceKey(row.id)) || { total: 0, members: [] };
     const preview = previewByPost.get(id);
     const enabled = projectReaderMetadata(row.metadata)?.discussionEnabled === true;
+    const engagement = engagementById.get(id) || null;
+    // 2.2.19n S7.2 (owner: "not two different values"): the discussion total is the engagement read's comment count
+    // (every visible comment, replies included), the number the Joined feed shows. The preview RPC's raw total counted
+    // hidden and held comments too; it is used only when the engagement read gave nothing.
+    const canonicalComments = Number.isSafeInteger(engagement?.comments?.count) ? engagement.comments.count : null;
     return [id, {
       saved: saved.has(id),
-      engagement: engagementById.get(id) || null,
+      engagement,
       presence,
       discussion: {
         enabled,
-        total: enabled ? Number(preview?.total_count || 0) : 0,
+        total: enabled ? (canonicalComments ?? Number(preview?.total_count || 0)) : 0,
         preview: enabled ? (commentsByPost.get(id) || []).slice(0, 2) : [],
       },
     }];

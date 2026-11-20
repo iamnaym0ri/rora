@@ -583,6 +583,20 @@ export async function getContacts(req, res) {
  * Rails fail independently. Legacy numeric fallbacks remain, but availability
  * explicitly distinguishes them from an authoritative zero.
  */
+/**
+ * 2.2.19n S1/S5: one account's unread MESSAGES that alert (Main DMs without closed or muted threads, plus Look Into),
+ * the number the Messages button shows (messageCount) and the account sheet shows (unread.messages). Throws when
+ * either part cannot be read.
+ */
+export async function unreadAlertMessageCount(userId) {
+  const { countUnreadLookInto } = await import("./lookIntoService.js");
+  const [direct, lookInto] = await Promise.all([
+    messagingModel.countUnreadAlertMessages(userId).then(unreadCount),
+    countUnreadLookInto(userId).then(unreadCount),
+  ]);
+  return unreadCount(direct + lookInto);
+}
+
 export async function getUnreadSummary(req, res) {
   res.set("Cache-Control", "private, no-store");
   try {
@@ -594,10 +608,17 @@ export async function getUnreadSummary(req, res) {
     //
     // `allSettled`, not `all`: retain a successful rail when the other fails.
     const { countUnreadLookInto } = await import("./lookIntoService.js");
-    const [directResult, lookIntoResult] = await Promise.allSettled([
+    // 2.2.19n S5: the Main DM messages that alert (muted threads left out), read beside the two rails.
+    const alertRead = Promise.resolve().then(() => messagingModel.countUnreadAlertMessages(userId)).then(unreadCount);
+    const [directResult, lookIntoResult, alertResult] = await Promise.allSettled([
       messagingModel.countUnreadThreads(userId).then(unreadCount),
       countUnreadLookInto(userId).then(unreadCount),
+      alertRead,
     ]);
+    if (alertResult.status === "rejected") {
+      logger.warn({ err: alertResult.reason, context: "messaging.getUnreadSummary.alert", userId },
+        "Muted-aware unread count unavailable; messageCount uses the unmuted total");
+    }
 
     for (const [rail, result] of [["direct", directResult], ["lookInto", lookIntoResult]]) {
       if (result.status === "rejected") {
@@ -609,10 +630,14 @@ export async function getUnreadSummary(req, res) {
     const direct = available.direct ? directResult.value : 0;
     const lookInto = available.lookInto ? lookIntoResult.value : 0;
 
+    const alertDirect = alertResult.status === "fulfilled" ? alertResult.value : direct;
     return res.status(200).json({
       direct,
       lookInto,
       total: unreadCount(direct + lookInto),
+      // 2.2.19n S5 (owner: "the total number of messages the user has from all his friends"): unread MESSAGES across
+      // Main DMs and Look Into, without closed or muted DMs. Equals the account sheet's unread.messages.
+      messageCount: unreadCount(alertDirect + lookInto),
       available,
       lookIntoScope: 'direct_messages_and_listed_channels',
       measuredAt: new Date().toISOString(),
@@ -1626,6 +1651,55 @@ export async function closeThread(req, res) {
   } catch (error) {
     logger.error({ err: error, context: "messaging.closeThread" }, "Failed to close thread");
     return res.status(500).json({ message: "Failed to close this conversation" });
+  }
+}
+
+// ─── Mute (2.2.19n S4, N19) ──────────────────────────────────────────────────
+// Owner, 20 Nov 2026: "IF a user is muted, any incoming message wont be alerted to the user, bascally mute the
+// notifcations". The caller's own seat only; nobody else is told. Muted: no push for the thread (the dispatcher's
+// check), and the thread is left out of the alerting totals (messageCount, the push badge, the account sheet). The
+// thread list's own unreadCount, realtime delivery and calls are unchanged.
+export const MUTE_DURATIONS_MS = Object.freeze({
+  "15m": 15 * 60 * 1000,
+  "1h": 60 * 60 * 1000,
+  "8h": 8 * 60 * 60 * 1000,
+  "1d": 24 * 60 * 60 * 1000,
+  "1w": 7 * 24 * 60 * 60 * 1000,
+  forever: Infinity,
+});
+
+/** POST /messages/threads/:threadId/mute { duration } → 200 { ok, mutedUntil: ISO | "forever" } */
+export async function muteThread(req, res) {
+  try {
+    const duration = String(req.body?.duration || "");
+    if (!Object.prototype.hasOwnProperty.call(MUTE_DURATIONS_MS, duration)) {
+      return res.status(400).json({ ok: false, code: "invalid_mute_duration", error: "Unknown mute duration",
+        userMessage: "Choose how long to mute this conversation." });
+    }
+    const ctx = await requireSeat(req, res);
+    if (!ctx) return undefined;
+    const ms = MUTE_DURATIONS_MS[duration];
+    const stored = ms === Infinity ? "infinity" : new Date(Date.now() + ms).toISOString();
+    const seat = await messagingModel.setSeatMuted({ threadId: ctx.threadId, userId: ctx.userId, mutedUntil: stored });
+    if (!seat) return res.status(404).json({ ok: false, message: "Thread not found" });
+    return res.status(200).json({ ok: true, threadId: ctx.threadId, mutedUntil: messagingModel.mutedUntilView(seat.muted_until ?? stored) });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.muteThread" }, "Failed to mute thread");
+    return res.status(500).json({ ok: false, error: "Failed to mute", userMessage: "Couldn't mute this conversation. Try again." });
+  }
+}
+
+/** DELETE /messages/threads/:threadId/mute → 200 { ok, mutedUntil: null } */
+export async function unmuteThread(req, res) {
+  try {
+    const ctx = await requireSeat(req, res);
+    if (!ctx) return undefined;
+    const seat = await messagingModel.setSeatMuted({ threadId: ctx.threadId, userId: ctx.userId, mutedUntil: null });
+    if (!seat) return res.status(404).json({ ok: false, message: "Thread not found" });
+    return res.status(200).json({ ok: true, threadId: ctx.threadId, mutedUntil: null });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.unmuteThread" }, "Failed to unmute thread");
+    return res.status(500).json({ ok: false, error: "Failed to unmute", userMessage: "Couldn't unmute this conversation. Try again." });
   }
 }
 

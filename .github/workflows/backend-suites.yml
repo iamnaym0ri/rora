@@ -143,7 +143,9 @@ jobs:
             tests/release2219kPostEngagement.pgproof.mjs \
             tests/release2219kProfilePins.pgproof.mjs \
             tests/release2219kPublicationEvents.pgproof.mjs \
-            tests/release2219kAccountDevices.pgproof.mjs; do
+            tests/release2219kAccountDevices.pgproof.mjs \
+            tests/release2219nDmMute.pgproof.mjs \
+            tests/release2219nPostEngagementV2.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

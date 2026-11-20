@@ -56,6 +56,8 @@ function makeDeps() {
     }),
     endStreams: vi.fn(),
     profilePicture: async (value) => value || "https://cdn.example/default.png",
+    // 2.2.19n S1: each account's unread counts (the real reader is tested in release2219nAccountUnread.test.mjs).
+    unread: vi.fn(async (userId) => ({ notifications: userId % 7, messages: userId % 5 })),
   };
 }
 
@@ -104,6 +106,7 @@ describe("GET /auth/accounts", () => {
     expect(req.session.accountDeviceId).toBe(store.links[0].device_id);
     expect(res.body).toEqual({ ok: true, cap: 5, accounts: [{
       accountKey: store.links[0].id, username: "nova", displayName: "Nova", pfp: "https://cdn.example/11.png", active: true, signInRequired: false,
+      unread: { notifications: 4, messages: 1 },
     }] });
     expect(res.headers["Cache-Control"]).toBe("private, no-store");
   });

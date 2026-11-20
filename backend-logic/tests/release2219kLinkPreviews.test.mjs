@@ -186,11 +186,21 @@ describe('the black image and the logo', () => {
     const kpx = (x, y) => [...kept.data.subarray((y * 1080 + x) * 3, (y * 1080 + x) * 3 + 3)];
     expect(Math.min(...kpx(540, 245))).toBeGreaterThan(235);
   });
-  test('the badge sits top right on a capture', async () => {
+  test('the badge sits top right on a capture, with no box behind it (2.2.19n S9)', async () => {
     const white = await sharp({ create: { width: 1080, height: 1080, channels: 3, background: '#ffffff' } }).png().toBuffer();
     const { data } = await sharp(await renderer.withLogo(white, 1080, 1080)).raw().toBuffer({ resolveWithObject: true });
     const px = (x, y) => [...data.subarray((y * 1080 + x) * 3, (y * 1080 + x) * 3 + 3)];
-    expect(Math.max(...px(1080 - 60, 60))).toBeLessThan(60); // inside the black badge
+    // The badge's box (216 px wide, 38 px from the top right): its corners are the capture, not black.
+    const margin = Math.round(1080 * 0.035);
+    const left = 1080 - margin - renderer.badgeWidthFor(1080, 1080);
+    for (const [x, y] of [[left + 2, margin + 2], [1080 - margin - 3, margin + 2]]) expect(Math.min(...px(x, y))).toBeGreaterThan(235);
+    // The star is there, in its own colours, in the badge's right part.
+    let pink = 0;
+    for (let y = margin; y < margin + 100; y += 1) for (let x = left + 150; x < 1080 - margin; x += 1) {
+      const [r, g, b] = px(x, y);
+      if (r > 180 && g < 110 && b > 60) pink += 1;
+    }
+    expect(pink).toBeGreaterThan(40);
     expect(Math.min(...px(60, 60))).toBeGreaterThan(240); // the capture elsewhere
   });
 });
@@ -229,8 +239,8 @@ setTimeout(() => { document.documentElement.dataset.previewReady = ${JSON.string
     const { data } = await sharp(wide).raw().toBuffer({ resolveWithObject: true });
     const px = (x, y) => [...data.subarray((y * 1200 + x) * 3, (y * 1200 + x) * 3 + 3)];
     expect(px(100, 100)[0]).toBeGreaterThan(200); // the page's own drawing (pink block)
-    // The logo badge's own black, just inside its left edge (badge 157 px wide, 22 px from the top right).
-    expect(Math.max(...px(1200 - 22 - renderer.badgeWidthFor(1200, 628) + 6, 50))).toBeLessThan(30);
+    // No box behind the logo (2.2.19n S9): just inside the badge's left edge the page's own white shows.
+    expect(Math.min(...px(1200 - 22 - renderer.badgeWidthFor(1200, 628) + 3, 25))).toBeGreaterThan(200);
     // Drawn at phone width (400×209 CSS px) at device scale 3 (laptop notes 3), padded to X's 628.
     expect(seen.some((u) => u.startsWith('/__preview/post/3452?v=v1&w=400&h=209'))).toBe(true);
     expect(await renderer.capturePreview({ type: 'profile', id: 'refused', version: 'v1', frame: 'square' }, { siteOrigin: origin, origins })).toBeNull();

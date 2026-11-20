@@ -330,7 +330,9 @@ function oauthConnectFailureRedirect(req, code, bucket = "connect_passport_failu
 // callback reads the same vocabulary back out of the session.
 function normalizeOAuthIntent(value) {
   const clean = String(value || "").trim().toLowerCase();
-  if (clean === "login" || clean === "signup" || clean === "connect") return clean;
+  // 2.2.19n S3: add_account = "Create or log into existing account" (an existing identity signs in, a new one signs
+  // up), allowed while another account is signed in on this device.
+  if (clean === "login" || clean === "signup" || clean === "connect" || clean === "add_account") return clean;
   return "";
 }
 
@@ -923,7 +925,7 @@ router.get("/me", async (req, res) => {
  * Answers `{ ok: true }` once the session row is gone (cookies cleared), or
  * `{ ok: false, status: 503, body }` when the sign-out did not happen.
  */
-function signOutThisSession(req, res) {
+function signOutThisSession(req, res, { clearSessionCookie = true } = {}) {
   // Signing out has to reach the push registry too. A device that stops
   // holding a session keeps its provider token, and the server is the only
   // party that can stop using it: `PushNotifications.unregister()` on the
@@ -1008,16 +1010,30 @@ function signOutThisSession(req, res) {
     // link to it, so no other account here can switch back into it. Its push
     // secondary bindings detach with the link. Never fails the sign-out.
     if (signedIn) await accountDevices.endThisDeviceLink(req, { userId, reason: "logout", sessionDeviceId: session?.accountDeviceId });
-    res.clearCookie("connect.sid");
+    // 2.2.19n S2: a logout that switches leaves the cookie to the next session (express-session sets it on this
+    // response); the caller clears it when no switch happens.
+    if (clearSessionCookie) res.clearCookie("connect.sid");
     res.clearCookie(push.SESSION_INSTALLATION_COOKIE, pushCookieOptions);
     resolve({ ok: true });
   }));
 }
 
 router.post("/logout", async (req, res) => {
-  const outcome = await signOutThisSession(req, res);
+  // 2.2.19n S2 (N15; owner: "if i log out of an account and there is atlease 1 account available to switch too then i
+  // will be automatically be switched over to it, not taken back to the login page"). With { switchToNext: true }:
+  // the next account is chosen BEFORE the sign-out (this device's other live links, most recently used first, the
+  // switch route's gates), this account signs out exactly as below, then the chosen one starts on a new session.
+  const switchToNext = req.body?.switchToNext === true;
+  const fromUserId = Number(req.session?.user?.id);
+  const plan = switchToNext && Number.isSafeInteger(fromUserId) && fromUserId > 0
+    ? await accountDevices.planLogoutSwitch(req, fromUserId)
+    : null;
+  const outcome = await signOutThisSession(req, res, { clearSessionCookie: !plan });
   if (!outcome.ok) return res.status(outcome.status).json(outcome.body);
-  return res.status(200).json({ message: "Successfully logged out :)" });
+  if (!switchToNext) return res.status(200).json({ message: "Successfully logged out :)" });
+  const switched = plan ? await accountDevices.switchAfterLogout(req, plan, { fromUserId }) : { switched: false };
+  if (!switched.switched && plan) res.clearCookie("connect.sid");
+  return res.status(200).json({ ok: true, ...switched, message: "Successfully logged out :)" });
 });
 
 // ─── Account switch (2.2.19k S3) ─────────────────────────────────────
@@ -1531,6 +1547,9 @@ router.post("/messages/read", requireAuth, rateLimit("message-read", 60, 120), m
 // Per-side closure. Closing hides the thread from the caller's rail only; the
 // thread is destroyed outright once every seat on it is closed.
 router.post("/messages/threads/:threadId/close", requireAuth, rateLimit("msg-thread", 60, 20), messaging.closeThread);
+// 2.2.19n S4 (N19): mute this conversation's alerts for the caller's own seat; the same limit as close.
+router.post("/messages/threads/:threadId/mute", requireAuth, rateLimit("msg-thread", 60, 20), messaging.muteThread);
+router.delete("/messages/threads/:threadId/mute", requireAuth, rateLimit("msg-thread", 60, 20), messaging.unmuteThread);
 router.post("/messages/threads/:threadId/open", requireAuth, rateLimit("msg-thread", 60, 20), messaging.reopenThread);
 
 // Group threads. `createGroup` and `updateGroup` are multipart because both

@@ -243,7 +243,8 @@ describe("production mode, end to end (mocked provider)", () => {
     // The real redemption: the app session becomes the signed-in session.
     const redeemed = await appAgent.post("/rora/main/mobile-trial/redeem").send({ ...intercepted, verifier: leg.verifier });
     expect(redeemed.status, JSON.stringify(redeemed.body)).toBe(200);
-    expect(redeemed.body).toEqual({ userId: 42 });
+    // 2.2.19n S3: deviceLink beside userId (no device store in this test: "failed").
+    expect(redeemed.body).toEqual({ userId: 42, deviceLink: "failed" });
     expect((await appAgent.get("/test/who")).body.user).toEqual({ id: 42 });
     // Single use.
     expect((await appAgent.post("/rora/main/mobile-trial/redeem").send({ ...intercepted, verifier: leg.verifier })).status).toBe(400);

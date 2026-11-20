@@ -36,7 +36,9 @@ export const OUTCOMES = Object.freeze({
   // still has to confirm the account's password (and its second factor, when on) before anything is linked.
   LINK_CONFIRMATION: 'link_confirmation',
 });
-export const INTENTS = Object.freeze({ LOGIN: 'login', SIGNUP: 'signup', LINK: 'link' });
+// 2.2.19n S3: ADD_ACCOUNT ("Create or log into existing account" in the account sheet) finishes as a login does: an
+// existing identity signs in, a new one continues to profile setup (the same outcomes as LOGIN since 2.2.16).
+export const INTENTS = Object.freeze({ LOGIN: 'login', SIGNUP: 'signup', LINK: 'link', ADD_ACCOUNT: 'add_account' });
 /**
  * Which outcomes each intent may finish as.
  *
@@ -60,6 +62,7 @@ const INTENT_OUTCOMES = Object.freeze({
   [INTENTS.LOGIN]: Object.freeze([OUTCOMES.SIGNUP, ...SIGN_IN_OUTCOMES]),
   [INTENTS.SIGNUP]: Object.freeze([OUTCOMES.SIGNUP, ...SIGN_IN_OUTCOMES]),
   [INTENTS.LINK]: Object.freeze([OUTCOMES.LINK]),
+  [INTENTS.ADD_ACCOUNT]: Object.freeze([OUTCOMES.SIGNUP, ...SIGN_IN_OUTCOMES]),
 });
 /** sha256 hex, the shape signupEligibilityService derives from a session id. */
 const ELIGIBILITY_KEY = /^[a-f0-9]{64}$/;

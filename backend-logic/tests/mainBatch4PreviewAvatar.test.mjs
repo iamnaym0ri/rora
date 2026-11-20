@@ -58,7 +58,8 @@ vi.mock('../verseSupportArch/verseContainmentGate.js', () => ({ refuseIfContaine
 // reaches the viewer unless a test says otherwise (`state.anonymous`).
 vi.mock('../roraArch/services/verseEngagementService.js', async importOriginal => {
   const actual = await importOriginal();
-  return { ...actual, loadVerseCard: async (verseId, viewer) => (state.cardMissing ? null : {
+  // 2.2.19n S10: the Verse's own like count (a read of its card engagement), fixed here like the other counts.
+  return { ...actual, verseOwnLikeCount: async () => 5, loadVerseCard: async (verseId, viewer) => (state.cardMissing ? null : {
     verseId, verse: { verse_id: verseId, slug: 'fixture' }, isOwner: Number(viewer) === 30, anonymous: Boolean(state.anonymous) && Number(viewer) !== 30, isRora: false,
     author: state.anonymous ? actual.projectVerseAuthor({ anonymous: true, settings: { anonymous_name: state.anonymousName || null } }) : null,
     settings: null, publication: { audience: 'friends', status: 'published' }, profileVisibility: 'public', membersOnly: false,
@@ -80,6 +81,7 @@ vi.mock('../verseArch/verseModel.js', async importOriginal => ({
   fetchInviteByToken: async token => token === 'isolated-invite' ? state.invite : null,
   countActiveMembers: async () => 2, countActiveRooms: async () => 1,
   sumVersePostLikes: async () => { if (state.likesUnavailable) throw Error('unavailable'); return state.likeCount ?? 3; }, fetchVerseLastActivityAt: async () => null,
+  countVersePosts: async () => 12, // 2.2.19n S10
 }));
 
 const { fetchVerseAuthorProfile } = await import('../verseArch/verseModel.js');
@@ -253,6 +255,14 @@ test('bearer invitation gives only the existing admission card, never creator or
 });
 test.each(['discarded', 'archived'])('%s Verse remains unavailable before author projection', async status => {
   state.verse.status = status; expect((await preview(30)).status).toBe(404); expect(state.reads).toEqual([]);
+});
+test('2.2.19n S10: preview.verse carries the info sheet facts (recipe, counts, the Verse\'s own likes, join mode)', async () => {
+  const response = await preview(28);
+  expect(response.status).toBe(200);
+  expect(response.body.verse).toMatchObject({ member_count: 2, post_count: 12, like_count: 5, last_activity_at: null });
+  expect(response.body.verse).toHaveProperty('recipe_key');
+  expect(['public', 'link', 'invite_only']).toContain(response.body.verse.join_mode);
+  expect(response.body.stats).toMatchObject({ memberCount: 2, likeCount: 3 }); // preview.stats unchanged
 });
 test('containment refusal and predefined author absence are preserved', async () => {
   state.contained = true; expect((await preview(28)).status).toBe(404); expect(state.reads).toEqual([]);

@@ -36,7 +36,11 @@ vi.mock('../verseArch/verseModel.js',async original=>({...await original(),
  fetchVerseById:async id=>f.rows.verses.find(v=>v.verse_id===Number(id)),
  countActiveMembers:async()=>1,countActiveRooms:async()=>0,sumVersePostLikes:async()=>0,fetchVerseLastActivityAt:async()=>null,
  fetchVerseAuthorProfile:async()=>null,fetchSubAccountUser:async()=>null,
+ // 2.2.19n S10: the info sheet's post count (a read).
+ countVersePosts:async()=>4,
 }));
+// 2.2.19n S10: the Verse's own like count is a read (this file's database double records every RPC as a write).
+vi.mock('../roraArch/services/verseEngagementService.js',async original=>({...await original(),verseOwnLikeCount:async()=>2}));
 import { assertFirstGenerationSelfJoin, isFirstGenerationVerse, hasExistingFirstGenerationAccess } from '../verseArch/shared/firstGenerationAdmission.js';
 import { joinVerse } from '../roraArch/services/verseHubService.js';
 import { verse as enterVerse, getVersePreview, resolveVerse } from '../verseArch/verseService.js';

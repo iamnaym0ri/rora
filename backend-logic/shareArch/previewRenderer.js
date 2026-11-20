@@ -3,7 +3,8 @@
 //
 //   - Square 1080×1080 for Instagram, Facebook, WhatsApp, iMessage and Discord; 1200×628 for X (summary_large_image).
 //   - The page draws no logo; the official logo (rora-frontend/src/assets/RoraSM.png, cropped, never redrawn) is set
-//     top right on its own black badge. The black image (refusals and failures) has no logo: the Rora star, centred.
+//     top right with its black made transparent and a soft shadow, no box (2.2.19n S9). The black image (refusals and
+//     failures) has no logo: the Rora star, centred.
 //   - The browser only reaches Rora's site, API and media origins; anything else is aborted. No cookies, no storage,
 //     no service workers: it is a stranger. One capture at a time, a short queue, and the browser closes when idle.
 //   - Cache: in memory only, keyed by the model's version, so a cached image is served only while the model a
@@ -29,6 +30,7 @@ const MAX_WAITING = 6;
 const CACHE_TTL_MS = 15 * 60_000;
 const CACHE_MAX = 160;
 const LOGO_FILE = fileURLToPath(new URL("./previewAssets/RoraSM.png", import.meta.url));
+const LOGO_SHADOW_OPACITY = 0.55;
 
 // The Rora star (rora-frontend/src/components/LoadingState.jsx), as on the existing preview card.
 const STAR_SVG = (size) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="-100 -100 200 200">
@@ -69,10 +71,29 @@ async function logoBadge(badgeWidth) {
         height: Math.min(meta.height, box.top + box.height + pad) - Math.max(0, box.top - pad),
       };
       const height = Math.round(badgeWidth * (crop.height / crop.width));
-      const radius = Math.round(height * 0.28);
-      const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${badgeWidth}" height="${height}"><rect width="${badgeWidth}" height="${height}" rx="${radius}" ry="${radius}" fill="#fff"/></svg>`);
-      const input = await sharp(LOGO_FILE).extract(crop).resize(badgeWidth, height).ensureAlpha()
-        .composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
+      // 2.2.19n S9 (owner: "no black container, just the rora logo with the star"): the same crop at the same size
+      // and place, but the file's black becomes transparency. The logo is drawn on pure black, so each pixel is its
+      // colour times its coverage: coverage = the brightest channel, colour = pixel / coverage ("un-blending" from
+      // black). Over black it gives back the file's pixels exactly; nothing is redrawn. A soft shadow under it keeps
+      // the white wordmark legible on bright pictures, with no box.
+      const { data } = await sharp(LOGO_FILE).extract(crop).resize(badgeWidth, height).removeAlpha().raw()
+        .toBuffer({ resolveWithObject: true });
+      const logo = Buffer.alloc(badgeWidth * height * 4);
+      const shadow = Buffer.alloc(badgeWidth * height * 4);
+      for (let i = 0, o = 0; i < data.length; i += 3, o += 4) {
+        const a = Math.max(data[i], data[i + 1], data[i + 2]);
+        if (a < 3) continue;
+        logo[o] = Math.min(255, Math.round((data[i] * 255) / a));
+        logo[o + 1] = Math.min(255, Math.round((data[i + 1] * 255) / a));
+        logo[o + 2] = Math.min(255, Math.round((data[i + 2] * 255) / a));
+        logo[o + 3] = a;
+        shadow[o + 3] = Math.round(a * LOGO_SHADOW_OPACITY);
+      }
+      const raw = { raw: { width: badgeWidth, height, channels: 4 } };
+      const dy = Math.max(1, Math.round(height * 0.03));
+      const blurred = await sharp(shadow, raw).extend({ top: dy, bottom: 0, left: 0, right: 0, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .extract({ left: 0, top: 0, width: badgeWidth, height }).blur(Math.max(0.6, height * 0.06)).png().toBuffer();
+      const input = await sharp(blurred).composite([{ input: await sharp(logo, raw).png().toBuffer() }]).png().toBuffer();
       return { input, width: badgeWidth, height };
     })());
   }

@@ -51,6 +51,7 @@ import { classifyCommitError, classifyPrecommitError, mediaError, sendMediaError
 import * as messageSignalModel from "../models/messageSignalModel.js";
 import { moderateMainDm, moderateComment, filterComments } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import { rateLimitKeyed, resetRateLimitKey } from "../../shared/rateLimit.js";
 import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
 import { TRACKER_SHARE_MESSAGE, trackerCardSnapshot, trackerShareLegacyFields } from "../../verseArch/shared/trackerShareCard.js";
 import { servedTrackerSnapshot } from "../../verseArch/services/trackerShareSnapshot.js";
@@ -875,7 +876,7 @@ export async function shareContent(req, res) {
           navTarget: canonicalNavTarget,
         };
 
-    const acknowledge = async (message, replayed = false) => {
+    const acknowledge = async (message, replayed = false, extra = {}) => {
       if (replayed) {
         const { ownerMainMessageView } = await import("./messagingService.js");
         const membership = await getThreadForUser(userId, message.thread_id || message.threadId, { limit: 1 });
@@ -885,7 +886,7 @@ export async function shareContent(req, res) {
       }
       return res.json({ shared: true, committed: true, messageId: message.id,
         threadId: message.thread_id || message.threadId || thread?.id,
-        deliveredToUserId: numericFriendId || null, ...(operation ? { operationId: operation.id } : {}) });
+        deliveredToUserId: numericFriendId || null, ...(operation ? { operationId: operation.id } : {}), ...extra });
     };
     if (previous) return await acknowledge(previous, true);
     if (!thread) thread = await findOrCreateDirectThread(userId, numericFriendId);
@@ -952,16 +953,17 @@ export async function shareContent(req, res) {
         "Shared content unread signal fan-out failed"
       ));
 
-    // Persist share (fire-and-forget — don't block the response)
+    // Persist the share. 2.2.19n S7 (owner: "they always stay linked"): the count is written before the answer so
+    // the answer can carry the post's fresh shareCount (null when it could not be read; the client keeps its own).
+    let shareExtra = {};
     if (postData) {
-      Promise.all([
-        supabase
-          .from("rora_post_shares")
-          .insert({ post_id: postData.id, user_id: userId }),
-        supabase.rpc("increment_share_count", {
-          p_post_id: postData.id,
-        }),
-      ]).catch((err) => logger.error({ err, context: 'shareContent.persist' }, 'Share tracking failed'));
+      const [shareRow, increment] = await Promise.allSettled([
+        supabase.from("rora_post_shares").insert({ post_id: postData.id, user_id: userId }),
+        supabase.rpc("increment_share_count", { p_post_id: postData.id }),
+      ]);
+      const failure = [shareRow, increment].find((r) => r.status === "rejected" || r.value?.error);
+      if (failure) logger.error({ err: failure.reason || failure.value?.error, context: 'shareContent.persist' }, 'Share tracking failed');
+      shareExtra = { shareCount: increment.status === "fulfilled" && !increment.value?.error ? await readPostShareCount(postData.id) : null };
     }
     if (profileVerseData) {
       recordProfileVerseShare({
@@ -1000,7 +1002,7 @@ export async function shareContent(req, res) {
         }) : null;
     shareEvent?.catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
 
-    return await acknowledge(message);
+    return await acknowledge(message, false, shareExtra);
   } catch (err) {
     const known = operationError(err);
     if (known) return res.status(known.status).json(known.body);
@@ -1019,6 +1021,20 @@ export async function shareContent(req, res) {
   }
 }
 
+const EXTERNAL_SHARE_DEDUPE_SECONDS = 600;
+
+/** A post's share count as every engagement read shows it (post_engagement_v1 reads this column), or null. */
+async function readPostShareCount(postId) {
+  try {
+    const { data, error } = await supabase.from("rora_posts").select("share_count").eq("id", postId).maybeSingle();
+    if (error || !data) return null;
+    const n = Number(data.share_count);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * POST /rora/main/feed/share/external
  *
@@ -1027,7 +1043,8 @@ export async function shareContent(req, res) {
  * sheet. This does not run when the sheet merely opens.
  *
  * Body: { contentId, contentType, channel? }
- * Response: { tracked: true }
+ * Response: { tracked: true, shareCount } for a post; { tracked: false, deduped: true, shareCount } for a repeat of the
+ * same person, post and channel within 10 minutes (2.2.19n S7.1); { tracked: true } for a whole Verse.
  */
 export async function trackExternalShare(req, res) {
   try {
@@ -1095,11 +1112,20 @@ export async function trackExternalShare(req, res) {
       if (postRefusal) return res.status(403).json(postRefusal);
     }
 
-    await supabase.rpc("increment_share_count", {
-      p_post_id: numericContentId,
-    });
+    // 2.2.19n S7.1: one count per person, post and channel in 10 minutes, so repeated Copy taps don't inflate it. A
+    // repeat answers tracked:false with the current count (the client shows that number).
+    const dedupeKey = `share-external:${userId}:${numericContentId}:${channel || "external"}`;
+    const first = await rateLimitKeyed({ key: dedupeKey, windowSec: EXTERNAL_SHARE_DEDUPE_SECONDS, limit: 1 });
+    if (!first.allowed) return res.json({ tracked: false, deduped: true, shareCount: await readPostShareCount(numericContentId) });
 
-    return res.json({ tracked: true });
+    const { error: incrementError } = await supabase.rpc("increment_share_count", { p_post_id: numericContentId });
+    if (incrementError) {
+      await resetRateLimitKey({ key: dedupeKey }).catch(() => {});
+      logger.error({ err: incrementError, context: "trackExternalShare.increment", contentId: numericContentId, contentType, channel }, "External share increment failed");
+      return res.status(500).json({ error: "Failed to record external share" });
+    }
+
+    return res.json({ tracked: true, shareCount: await readPostShareCount(numericContentId) });
   } catch (err) {
     logger.error({ err, context: "trackExternalShare" }, "Failed to record external share");
     return res.status(500).json({ error: "Failed to record external share" });

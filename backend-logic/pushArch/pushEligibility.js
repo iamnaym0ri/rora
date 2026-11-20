@@ -53,8 +53,18 @@ export async function strictVersePreference({ userId, verseId, category }, db = 
 
 // Uses exactly the persisted message and seat read marks used by unread-summary.
 // An old closed seat may be reopened by a NEW message; a closure at/after this
-// message silences it. There is no separate Main thread-mute field: restrict,
-// closed seats, account category and device switches are the existing controls.
+// message silences it. 2.2.19n S4: a seat muted now (main_message_participants
+// .muted_until, migration 65) gets no push. That is decided when the push is
+// SENT ('dispatch'), never at emission (the inbox carrier still lists the
+// thread) or at a tap (a notification that arrived before the mute still opens).
+
+/** True while `value` (a seat's muted_until: an ISO time, 'infinity' or null) is in the future. */
+export function seatMutedNow(value, now = Date.now()) {
+  if (value == null || value === '') return false;
+  if (String(value).trim().toLowerCase() === 'infinity') return true;
+  const at = Date.parse(String(value).trim().replace(/([+-]\d{2})$/, '$1:00').replace(' ', 'T'));
+  return Number.isFinite(at) && at > now;
+}
 export async function dmEligibility(event, { db = supabase, now = Date.now(), mode = 'dispatch' } = {}) {
   const delivery = await columnAvailableOr('main_messages', 'visible_at', false, { db });
   const message = await checked(db.from('main_messages').select(delivery ? 'id,thread_id,sender_id,created_at,visible_at,meta' : 'id,thread_id,sender_id,created_at')
@@ -70,12 +80,14 @@ export async function dmEligibility(event, { db = supabase, now = Date.now(), mo
   const deliveredAt = Date.parse(deliveredAtOf(message, 'main_messages') || message.created_at);
   const recipient = Number(event.user_id), sender = Number(message.sender_id);
   if (recipient === sender || deliveredAt+4*3600_000<=now) return deny('message_expired');
-  const seats = await checked(db.from('main_message_participants').select('user_id,joined_at,last_read_at,closed_at')
+  const muteColumn = await columnAvailableOr('main_message_participants', 'muted_until', false, { db });
+  const seats = await checked(db.from('main_message_participants').select(muteColumn ? 'user_id,joined_at,last_read_at,closed_at,muted_until' : 'user_id,joined_at,last_read_at,closed_at')
     .eq('thread_id', message.thread_id).in('user_id', [recipient,sender]));
   const seat = seats?.find(row => Number(row.user_id) === recipient);
   if (!seat || !seats.some(row => Number(row.user_id) === sender)
     || Date.parse(seat.joined_at)>Date.parse(message.created_at)) return deny('membership_ended');
   if (seat.closed_at && Date.parse(seat.closed_at)>=Date.parse(message.created_at)) return deny('thread_closed');
+  if (mode === 'dispatch' && seatMutedNow(seat.muted_until, now)) return deny('thread_muted');
   if (mode !== 'tap' && Date.parse(seat.last_read_at)>=deliveredAt) return deny('message_read');
   if (!await relationAllows(recipient, sender, db, { restricted: true })) return deny('relationship_denied');
   if (!await accountEligible(sender, db, now) || !await subjectVisible('main_dm_message', message.id, db, now)) return deny('message_unavailable');

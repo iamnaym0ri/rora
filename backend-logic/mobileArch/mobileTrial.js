@@ -265,7 +265,8 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
     // 2.2.19k S3: the account is linked to THIS app's device (the browser leg
     // never links), after the browser leg's gates and this session check.
     await linkSignedInAccount(req, { userId: auth.user.id, via: 'handoff' });
-    res.json({ userId: result.userId });
+    // 2.2.19n S3: deviceLink says whether this device's account list took the account ("full" at 5).
+    res.json({ userId: result.userId, ...(req.accountDeviceLink ? { deviceLink: req.accountDeviceLink } : {}) });
   } catch (error) { failure(res, error); }
 });
 mobileTrialRouter.post('/cancel', async (req, res) => {
@@ -380,7 +381,8 @@ export function captureMobileTrialCallback(req, res, next) {
       }
 
       // Release 2.2.16: a login round trip ends here too when the provider account is new (owner rule).
-      if ((intent === INTENTS.SIGNUP || intent === INTENTS.LOGIN) && completedPendingSignup(req.session, context)) {
+      // 2.2.19n S3: add_account finishes as a login does, a new identity included.
+      if ((intent === INTENTS.SIGNUP || intent === INTENTS.LOGIN || intent === INTENTS.ADD_ACCOUNT) && completedPendingSignup(req.session, context)) {
         // No account and no session: the callback stopped at complete-profile.
         // The pending token is read out of the redirect the callback was about
         // to issue, so the ordinary signup branch needs no knowledge of this.

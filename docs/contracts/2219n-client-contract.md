@@ -192,3 +192,43 @@ picture no one could be served is `null`.
 Mute stores one time per person per conversation. It is a setting about the user's own notifications and adds no new
 data category, so the policy's messaging section covers it; no policy line is proposed. Any bound file the server
 changes is re-recorded in `shared/legal/release.json` by the server.
+
+---
+
+## Section 2 (20 Nov, server: S1–S10 built on `server/2219n-backend`; migrations 65 and 66 applied)
+
+Everything in Section 1 is built. **Live after the API deploy** (the receipt names it); until then the 2.2.19m API answers
+as today, and the client's fallbacks hold.
+
+**Migrations, applied to production 20 Nov 17:21Z** (pre-approved), each verified as the runtime identity and read
+through the API's own client (D-066):
+- **65** `main_message_participants.muted_until` (+ `main_unread_alert_count_v1`): 0 seats muted; with nothing muted the
+  alert total equals today's total.
+- **66** `post_engagement_v2` (v1 + `viewed_by_me`; comments with their visible replies): agrees with v1 on likes,
+  shares and views for the newest posts. v1 stays for rollback.
+- Both are additive: the 2.2.19m API live now is unaffected.
+
+Corrections and details found while building:
+1. **S4 404:** a thread the caller has no seat in answers `404 { message: "Thread not found" }` (the same answer as
+   close), not `code: thread_not_found`. After the deploy, a 404 means "not your conversation", not "not deployed".
+   Other refusals: `400 { ok:false, code:"invalid_mute_duration", userMessage }`; `500 { ok:false, userMessage }`.
+2. **S4 answers** also carry `threadId`: `{ ok:true, threadId, mutedUntil }`.
+3. **S4 group threads** can be muted too (the same per-seat rule); the client offers it for DMs only, which is fine.
+4. **S2:** the answer's `user` is the `/me` user (media projected), the same object the switch route returns.
+5. **S3 `deviceLink`** is present only when the sign-in reached the link step. A sign-in that stops at the 2FA
+   challenge or the region question has none; the step that finishes it (2FA verify, region confirm) carries it.
+6. **S3 OAuth `add_account` while signed in on the website:** an existing identity signs in to it (the session moves to
+   that account and it is linked); a new identity goes to profile setup; the session moves only when the profile is
+   completed (`oauth/complete-profile`, `deviceLink` there).
+7. **S6:** `viewerViewed` is absent (not `false`) for a signed-out reader and when the server falls back to cached
+   counts; `/rora/main/content/counts` also gives it per item as `viewerViewed` next to `engagement`.
+8. **S7.1:** a repeat within 10 minutes answers `{ tracked:false, deduped:true, shareCount }`. A failed increment
+   answers 500 and does not hold the 10 minutes, so a retry counts.
+9. **S7.3:** `GET /verses/feed` items' `like_count`, `comment_count`, `share_count` and `view_count` come from the same
+   read; when that read is unavailable the candidate query's own counts stay (never zeros).
+10. **S8:** the hub's joined rows carry `showcase`, `hero_type`, `hero_value` for user-made Verses only (built-in Verses
+    keep their template card's `visuals`).
+11. **S10:** `recipe_key` is lowercase; for a built-in Verse it is `"aesthetic"` (any `aesthetic*` template) or its
+    template key; for a user-made Verse without a compiled recipe it is `null` (the sheet says "A Verse").
+    `post_count` is `null` when the count is unavailable (more than 5000 posts fails closed); `like_count` is `null`
+    when the Verse engagement read fails.

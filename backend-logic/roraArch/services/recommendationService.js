@@ -619,6 +619,12 @@ export async function buildRecommendationSnapshot(userId) {
         ownerUserId: membership.ownerUserId || null,
         // Track A / A2c — carried from the membership row; display only.
         foundingAt: membership.foundingAt || null,
+        // 2.2.19n S8: a user-made Verse's own pictures (as /verses/mine's joined rows).
+        ...(membership.showcase ? {
+          showcase: membership.showcase,
+          hero_type: membership.hero_type || null,
+          hero_value: membership.hero_value || null,
+        } : {}),
         title: membership.name || card?.title || `${vt} verse`,
         description: membership.isPredefined === true
           ? (card?.description || "")

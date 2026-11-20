@@ -101,7 +101,7 @@ describe('reading counts', () => {
     const rpc = vi.fn(async (_fn, { p_ids }) => ({ data: p_ids.map((id) => ({ post_id: id, ...counts })) }));
     const { rows, available } = await readEngagementCounts(5, Array.from({ length: 120 }, (_, i) => i + 1), { supabase: { rpc } });
     expect(available).toBe(true); expect(rows.size).toBe(120); expect(rpc).toHaveBeenCalledTimes(3);
-    expect(rpc.mock.calls[0][0]).toBe('post_engagement_v1');
+    expect(rpc.mock.calls[0][0]).toBe('post_engagement_v2'); // 2.2.19n: migration 66's read first (v1 when missing)
     const failed = await readEngagementCounts(5, [1], { supabase: { rpc: async () => ({ error: { code: '42883' } }) } });
     expect(failed).toMatchObject({ available: false }); expect(failed.rows.size).toBe(0);
   });

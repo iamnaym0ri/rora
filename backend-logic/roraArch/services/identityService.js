@@ -161,6 +161,26 @@ export async function rotateSignedInSession(req, sessionUser) {
 }
 
 /**
+ * 2.2.19n S2: start a NEW session for `sessionUser` after this request's session was signed out (POST /logout with
+ * switchToNext). The signed-out session's row is already gone (signOutThisSession), so there is nothing to
+ * regenerate: the session store makes a fresh session with a new id, exactly as express-session does for any new
+ * visitor, and it carries what a sign-in's session carries. express-session sets its cookie on this response.
+ */
+export async function startSessionAfterSignOut(req, sessionUser) {
+  if (req.session) throw Object.assign(new Error("A session is still present"), { code: "session_still_present" });
+  if (typeof req.sessionStore?.generate !== "function") {
+    throw Object.assign(new Error("The session store cannot start a session"), { code: "session_store_cannot_generate" });
+  }
+  req.sessionStore.generate(req);
+  req.session.user = sessionUser;
+  req.session.lastActivity = Date.now();
+  stampSessionDevice(req);
+  await prepareSessionDevice(req);
+  await persistSession(req);
+  return sessionUser;
+}
+
+/**
  * Build and establish a session. The ONE place a signed-in session is created
  * from a user row, so the password path and the two-factor path cannot drift
  * apart on session rotation, device stamping, or what the session carries.
@@ -453,6 +473,7 @@ export async function login(req, res) {
       successful: true,
       ...(req.oauthLinkedProvider ? { linkedProvider: req.oauthLinkedProvider } : {}),
       ...(pendingDeletion ? { pendingDeletion } : {}),
+      ...(req.accountDeviceLink ? { deviceLink: req.accountDeviceLink } : {}), // 2.2.19n S3
     });
   } catch (err) {
     if (err?.oauthLinkError) {

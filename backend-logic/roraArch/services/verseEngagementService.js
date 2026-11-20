@@ -424,6 +424,24 @@ export async function verseCardCounts(cards, viewerId, { database = supabase } =
   return out;
 }
 
+/**
+ * 2.2.19n S10: one Verse's OWN like count (its card engagement: profile_verse_likes, or Rora's template-keyed
+ * verse_likes), not the sum of its posts' likes. Null when it cannot be read.
+ */
+export async function verseOwnLikeCount(verse, viewerId, deps = {}) {
+  const id = positiveId(verse?.verse_id);
+  if (!id) return null;
+  try {
+    const card = { verseId: id, isRora: isRoraVerse(verse), verse };
+    const counts = await verseCardCounts(new Map([[id, card]]), viewerId, deps);
+    const n = counts.get(id)?.likeCount;
+    return Number.isSafeInteger(n) ? n : null;
+  } catch (err) {
+    logger.warn({ err: { code: err?.code, message: err?.message }, where: "verseOwnLikeCount" }, "Verse likes unavailable");
+    return null;
+  }
+}
+
 const EMPTY_STATS = Object.freeze({ likeCount: 0, commentCount: 0, shareCount: 0, memberCount: 0, viewerLiked: false });
 
 /** The engagement row a client gets for one card. */

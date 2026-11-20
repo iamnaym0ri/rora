@@ -65,9 +65,13 @@ vi.mock("../roraArch/services/authOnboardingService.js", () => ({
   LINK_OUTCOMES: { SUCCESS: "success", ALREADY_MINE: "already_mine" },
   linkProviderIdentity: async () => ({ outcome: "success" }),
 }));
-const hooks = vi.hoisted(() => ({ linked: [], prepared: [] }));
+const hooks = vi.hoisted(() => ({ linked: [], prepared: [], deviceLink: null }));
 vi.mock("../roraArch/services/accountDevices.js", () => ({
-  linkSignedInAccount: async (req, args) => { hooks.linked.push({ sessionUserId: req.session?.user?.id ?? null, ...args }); return { linked: true }; },
+  linkSignedInAccount: async (req, args) => {
+    hooks.linked.push({ sessionUserId: req.session?.user?.id ?? null, ...args });
+    if (hooks.deviceLink) req.accountDeviceLink = hooks.deviceLink;
+    return { linked: hooks.deviceLink !== "full" };
+  },
   prepareSessionDevice: async (req) => { hooks.prepared.push(req.session?.user?.id ?? null); return null; },
 }));
 
@@ -199,5 +203,41 @@ describe("Add account through the mobile handoff, signed in", () => {
     const app = buildApp();
     const appAgent = request.agent(app);
     expect((await appAgent.post("/rora/main/mobile-trial/attempt").send({ challenge: challengeOf(token()), state: token(), provider: "google", intent: "link" })).status).toBe(401);
+  }));
+
+  // 2.2.19n S3: "Create or log into existing account" sends intent=add_account (it used to answer 400
+  // mobile_intent_unsupported). It finishes as a login does: an existing identity signs in (and is linked to this
+  // app's device), a new one comes back as the pending signup for profile setup. The redemption says deviceLink.
+  test("add_account: accepted, signs in an existing identity and links it; deviceLink in the redemption", () => withEnv(PROD, async () => {
+    const app = buildApp();
+    const appAgent = request.agent(app);
+    await appAgent.post("/test/sign-in").send({ id: 7 });
+    hooks.linked.length = 0;
+    hooks.deviceLink = "linked";
+    const leg = await browserLeg(app, appAgent, { intent: "add_account", outcome: "login" });
+    const redeemed = await appAgent.post("/rora/main/mobile-trial/redeem").send({ attempt: leg.attempt, state: leg.state, code: leg.code, verifier: leg.verifier });
+    expect(redeemed.status, JSON.stringify(redeemed.body)).toBe(200);
+    expect(redeemed.body).toEqual({ userId: 42, deviceLink: "linked" });
+    expect((await appAgent.get("/test/who")).body.user).toEqual({ id: 42 });
+    expect(hooks.linked).toEqual([{ sessionUserId: 42, userId: 42, via: "handoff" }]);
+    hooks.deviceLink = "full";
+    const second = await browserLeg(app, appAgent, { intent: "add_account", outcome: "login" });
+    const full = await appAgent.post("/rora/main/mobile-trial/redeem").send({ attempt: second.attempt, state: second.state, code: second.code, verifier: second.verifier });
+    expect(full.body).toEqual({ userId: 42, deviceLink: "full" });
+    hooks.deviceLink = null;
+  }));
+
+  test("add_account: a new identity comes back as the pending signup (profile setup creates and links the account)", () => withEnv(PROD, async () => {
+    const app = buildApp();
+    const appAgent = request.agent(app);
+    await appAgent.post("/test/sign-in").send({ id: 7 });
+    await appAgent.post("/test/screen"); // this fixture's pending signup has no owner: the screened (2.2.15) binding
+    hooks.linked.length = 0;
+    const leg = await browserLeg(app, appAgent, { intent: "add_account", outcome: "signup" });
+    const redeemed = await appAgent.post("/rora/main/mobile-trial/redeem").send({ attempt: leg.attempt, state: leg.state, code: leg.code, verifier: leg.verifier });
+    expect(redeemed.status, JSON.stringify(redeemed.body)).toBe(200);
+    expect(redeemed.body).toMatchObject({ signupToken: leg.signupToken });
+    expect((await appAgent.get("/test/who")).body.user).toEqual({ id: 7 });
+    expect(hooks.linked).toEqual([]);
   }));
 });

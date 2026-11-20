@@ -756,9 +756,13 @@ export async function getVerseHub(req, res) {
 
   try {
     const snapshot = await buildRecommendationSnapshot(userId);
+    // 2.2.19n S8: joined cards carry the Verse's own pictures; a picture no one could be served is sent as null
+    // (2.2.19k S4), exactly as /verses/mine and /verses/discover do.
+    const { withoutDeadListingVisuals } = await import("../../mediaArch/verseListingVisuals.js");
+    const joined = await withoutDeadListingVisuals(snapshot.joinedVerses);
     return res.status(200).json(projectMediaDeep({
       message: "Verse hub fetched",
-      joined: snapshot.joinedVerses,
+      joined,
       recommended: snapshot.recommendedVerses,
       directory: snapshot.directory,
       buckets: snapshot.recommendedBuckets,
