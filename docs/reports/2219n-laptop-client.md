@@ -116,3 +116,34 @@
 - **Bindings:** `Login.jsx`, `Register.jsx` and `SignupPasswordField.jsx` re-recorded: "357 bound files checked, 0 problem(s)".
 - **The A16:** left on the addendum test build so the owner can try it. On `/profile/rora`, drafts 7/0/1, lock released.
 - **The iPhone:** `rora-coordinator/sweep/brief-imac-2219n-addendum-1.md`. The iMac merges this branch and checks H1–H9.
+
+## Addendum 2 (20 Nov): badges, rings and "+N New": `000aa1451`
+| Ask | Done | Checked on the A16 (test build `index-DBZuD_-c.js`, live API) |
+|---|---|---|
+| The sheet's unread count next to the inbox icon: truly circular, smaller than the icon | A 13px circle; the number is scaled inside it (`data-length` 2 → .84, 3 → .6), because Android's WebView draws no text under 8px | The real other account's "10": 13×13 circle, about 2.1px clear on each side |
+| "New message(s)" lighter | Weight 500 | Weight 500 |
+| The dock's Messages count: higher and further right, circular, smaller; still circular in double digits; "+99" never touches the edge | A 15×15 circle at the icon's top right; the number scales inside (`fit`), "+99" at .66 | Real "1"; samples "12" and "+99", each about 2px clear |
+| A thin 10% white ring on every dock button | `border-color: rgba(255,255,255,.1)`; the active button stays pink | Feed, Messages, Verse Hub, Overview 0.1 white; Profile pink |
+| "+(n) New Notification(s)" → "+(n) New" | `newNotificationsLabel` | "+1 New" |
+
+## Addendum 3 (20 Nov): unsent drafts kept per account: `9b508d99f`, `c82dec55c`
+- **What changed:**
+  - A switch of account erases nothing; each account sees only its own unsent work.
+  - Leaving an account with none next (Log out, an ended session, a missing account) erases that account's work only.
+  - An emptied comment box keeps no blank draft.
+- **Why:** the owner's 7 journal drafts went to 0 when they added and switched accounts on the A16. The old code erased everything on any change of account.
+- **The A16:** a typed, unsent comment survived a real switch to the other account and back; emptied, its row was removed; nothing was posted.
+- **Tests:** `recovery.test.mjs` and `failedSendsPersist.test.mjs` updated (a send cut off by a switch stays `pending` with its id); journal specs 24/24. `Auth.jsx` re-recorded (comment only).
+
+## The iMac's fixes, checked on Android (21:35–21:47Z)
+The branch was fast-forwarded to `imac/2219n-release` `7bb5727de` (one line of history). Test build: entry **`index-EL2Ki03w.js`**, the same as the iPhone's test build 2. `test:mobile` 877 tests, 873 pass, 0 fail, 4 skipped (Windows). Bindings: 357 checked, 0 problems.
+
+| iMac fix | Before (old build `index-DBZuD_-c.js`) | After (`index-EL2Ki03w.js`) |
+|---|---|---|
+| N1/N22: the iPhone's late `dblclick` ran the double tap twice | **Not on Android.** A real double tap (adb, touches 80 ms apart) on the overlay picture logged no `dblclick` at all. One `POST …/like` each way: liked 0→1, then 1→0 | Overlay: one call each way (0→1→0). Profile's first Verse card: one call each way (0→1→0). Android never sends the `dblclick`, so the new guard has nothing to drop |
+| N26: "Sign in to Rora" to a signed-in viewer of an invite-only Verse | **Also on Android.** The Order (invite only, not a member): "Sign in to Rora to join and take part." | The Order: "This Verse is invite only. Ask to join, and its owner decides." Cipher (public, not a member): "Anyone can join. Tap Join to take part." A Verse rora is in: "You are a member. Tap Enter to jump back in." |
+| G6: a long press selects text (iOS) | 1 s hold on the overlay picture: no selection, no menu, no like change | The same. `CSS.supports('-webkit-touch-callout','none')` is false and `user-select` stays `auto`: the rule never applies on Android |
+| H6: the shell stays scrolled after stepping back with the keyboard up (iOS) | n/a (Android's keyboard lies over the page; the window never scrolls) | Keyboard up on Log in, then a real swipe: Profile at the top, `scrollY` 0, shell 0–832, dock 728–770. With Back: the first press closes the keyboard, the second lands the same. Cold start, then all five tabs: `scrollY` 0, no sideways overflow |
+
+- **Not run live:** a feed tile's double tap (it would leave a like to undo, and the touch path it uses is unchanged), and the signed-out website's sentence (covered by the iMac's unit case).
+- **The A16 after:** test build `index-EL2Ki03w.js`, `/profile/rora`, nothing open; journal 0/0, Verse draft 1; every like back where it started; lock released.
