@@ -950,6 +950,7 @@ function MainShellInner({ customStageContent = null }) {
     htmlNode.classList.add("main-shell-viewport-lock");
     bodyNode.classList.add("main-shell-viewport-lock");
     rootNode?.classList.add("main-shell-viewport-lock");
+    lockStartsAtTop(window);
 
     return () => {
       htmlNode.classList.remove("main-shell-viewport-lock");
@@ -3222,6 +3223,17 @@ function MainShellInner({ customStageContent = null }) {
       </MainSupportProvider>
     </div>
   );
+}
+
+// 2.2.19n (iMac, addendum 1 H6): on the iPhone, a field focused on Log in scrolls the window up to clear the keyboard.
+// Stepping back from there (a swipe, the arrow) opened the locked shell still scrolled: 88 px up, its dock off the
+// screen, with no way to scroll back. The lock starts at the top. Android resizes for its keyboard instead, so its
+// window is already at the top and nothing changes there.
+function lockStartsAtTop(win) {
+  if (!win || typeof win.scrollTo !== "function") return false;
+  if (!win.scrollY && !win.scrollX) return false;
+  win.scrollTo(0, 0);
+  return true;
 }
 
 export default function MainShell({ forcedActiveSection = "", customStageContent = null }) {
