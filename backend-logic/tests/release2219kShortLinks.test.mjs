@@ -1,7 +1,7 @@
 // Release 2.2.19k (owner brief S7, E1–E4; contract S7 "Hosts"): post., invite. and profile.rorasocial.com.
 // Evaluates the ACTUAL rora-frontend/vercel.json in Vercel's order (redirects, then the filesystem, then rewrites;
 // every `has` must match, no `missing` may match, the first match wins), and the server's short-link helpers.
-import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -110,8 +110,9 @@ describe('everything else on a short host goes to rorasocial.com; the associatio
 
 describe('rorasocial.com is unchanged', () => {
   test('its association file is the same bytes, served at both paths; app links and the site work as before', () => {
-    const before = execFileSync('git', ['show', '2ba845c62:rora-frontend/public/.well-known/apple-app-site-association'], { cwd: new URL('.', root) });
-    expect(readFileSync(new URL('public/.well-known/aasa/main.json', root))).toEqual(before);
+    // The reviewed W06 bytes (association-2026-11-04.1), the same pin as rora-frontend/tests/contracts/sweep225Associations.
+    const served = readFileSync(new URL('public/.well-known/aasa/main.json', root));
+    expect(createHash('sha256').update(served).digest('hex')).toBe('ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2');
     for (const host of ['rorasocial.com', 'app.rorasocial.com', 'www.rorasocial.com']) {
       expect(serve(host, '/.well-known/apple-app-site-association')).toEqual({ rewrite: '/.well-known/aasa/main.json' });
       expect(serve(host, '/apple-app-site-association')).toEqual({ rewrite: '/.well-known/aasa/main.json' });
