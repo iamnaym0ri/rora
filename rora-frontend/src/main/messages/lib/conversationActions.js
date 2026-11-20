@@ -71,10 +71,23 @@ export function mutedUntilFromResponse(data, duration, now = Date.now()) {
   return option.ms == null ? MUTED_FOREVER : new Date(now + option.ms).toISOString();
 }
 
+// The route's own 404 (the caller has no seat in this conversation; contract 2.2.19n S4 `thread_not_found`, and the
+// seat check's "Thread not found" before it) is not "the route isn't there yet".
+const noSeat = (data) => data?.code === 'thread_not_found' || /^thread not found$/i.test(String(data?.message || '').trim());
+
 // A route that is not deployed yet answers 404 (or 501): say so, and never show the thread as muted.
 export function muteUnavailable(error) {
   const status = Number(error?.response?.status);
-  return status === 404 || status === 501;
+  if (status === 501) return true;
+  return status === 404 && !noSeat(error?.response?.data);
+}
+
+/** The toast for a failed mute or unmute: the server's sentence for a person (`userMessage`) when it gives one. */
+export function muteFailureText(error, fallback) {
+  if (muteUnavailable(error)) return "Mute isn't available yet";
+  const data = error?.response?.data;
+  if (Number(error?.response?.status) === 404) return "This conversation isn't available anymore";
+  return String(data?.userMessage || data?.message || '').trim() || fallback;
 }
 
 const muteRoute = (threadId) => `/rora/main/messages/threads/${encodeURIComponent(String(threadId))}/mute`;

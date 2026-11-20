@@ -27,7 +27,7 @@ import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import { CloseDmDialog, ConversationOptionsMenu, MuteDialog } from './components/ConversationActions.jsx';
 import {
   blockedComposerNotice, blockRelationFrom, closeDmToast, conversationHandle, conversationMenuItems, mutedUntilText,
-  muteToast, muteUnavailable, readMutedUntil, requestMute, requestUnmute, unmuteToast,
+  muteFailureText, muteToast, muteUnavailable, readMutedUntil, requestMute, requestUnmute, unmuteToast,
 } from './lib/conversationActions.js';
 import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
 import { NATIVE_STAGED_ENDPOINT, nativeAttachmentRefusal } from './lib/nativeAttachmentActions.js';
@@ -2538,12 +2538,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setConversationDialog((current) => (current ? { ...current, open: false } : current));
       confirmRora(muteToast(dialog.who, duration));
     } catch (error) {
-      if (muteUnavailable(error)) {
+      if (muteUnavailable(error) || Number(error?.response?.status) === 404) {
         setConversationDialog((current) => (current ? { ...current, open: false } : current));
-        failRora("Mute isn't available yet");
-      } else {
-        failRora(error?.response?.data?.message || "Couldn't mute. Try again.");
       }
+      failRora(muteFailureText(error, "Couldn't mute. Try again."));
     } finally {
       setMuteBusyDuration(null);
     }
@@ -2556,7 +2554,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       applyThreadMute(threadId, null);
       confirmRora(unmuteToast(who));
     } catch (error) {
-      failRora(muteUnavailable(error) ? "Mute isn't available yet" : (error?.response?.data?.message || "Couldn't unmute. Try again."));
+      failRora(muteFailureText(error, "Couldn't unmute. Try again."));
     }
   }, [applyThreadMute]);
 

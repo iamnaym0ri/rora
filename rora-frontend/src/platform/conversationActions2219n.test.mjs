@@ -10,7 +10,7 @@ import { sourceFunction } from '../../tests/contracts/cpSourceHarness.mjs';
 import {
   blockedComposerNotice, blockRelationFrom, blockSections, blockToast, closeDmPoints, closeDmToast, conversationHandle,
   conversationMenuItems, isMuted, isThreadMuted, messagesBadgeCount, messagesBadgeLabel, MUTE_OPTIONS, MUTED_FOREVER,
-  mutedUntilFromResponse, mutedUntilText, muteOption, muteToast, muteUnavailable, normalizeMutedUntil, readMutedUntil,
+  mutedUntilFromResponse, mutedUntilText, muteFailureText, muteOption, muteToast, muteUnavailable, normalizeMutedUntil, readMutedUntil,
   requestMute, requestUnmute, unblockPoints, unmuteToast,
 } from '../main/messages/lib/conversationActions.js';
 import { EMPTY_UNREAD, mergeUnread, unreadNumber } from '../main/messages/lib/unreadCounts.js';
@@ -153,6 +153,17 @@ test('a mute route that is not deployed yet (404, 501) reads as unavailable; oth
   assert.equal(muteUnavailable({ response: { status: 501 } }), true);
   for (const status of [400, 403, 429, 500, 503]) assert.equal(muteUnavailable({ response: { status } }), false, String(status));
   assert.equal(muteUnavailable(new Error('Network Error')), false);
+  // The route's own 404 (no seat in the conversation) is not "not deployed".
+  assert.equal(muteUnavailable({ response: { status: 404, data: { ok: false, code: 'thread_not_found' } } }), false);
+  assert.equal(muteUnavailable({ response: { status: 404, data: { message: 'Thread not found' } } }), false);
+});
+
+test('a failed mute says why: not shipped, no longer here, the server\'s own sentence, or the fallback', () => {
+  assert.equal(muteFailureText({ response: { status: 404 } }, 'x'), "Mute isn't available yet");
+  assert.equal(muteFailureText({ response: { status: 404, data: { code: 'thread_not_found' } } }, 'x'), "This conversation isn't available anymore");
+  assert.equal(muteFailureText({ response: { status: 429, data: { code: 'RATE_LIMITED', userMessage: 'Slow down a little.' } } }, 'x'), 'Slow down a little.');
+  assert.equal(muteFailureText({ response: { status: 400, data: { message: 'Pick a time.' } } }, 'x'), 'Pick a time.');
+  assert.equal(muteFailureText(new Error('Network Error'), "Couldn't mute. Try again."), "Couldn't mute. Try again.");
 });
 
 test('the in-app DM island never rings for a muted conversation, until its mute ends', () => {
