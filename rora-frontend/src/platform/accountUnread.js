@@ -109,6 +109,18 @@ export function writeSeenCounts(seen, { storage = localStore } = {}) {
   } catch { /* the next opening starts from its counts */ }
 }
 
+/**
+ * 2.2.19n addendum (owner, 20 Nov: "change it to {displayName}'s Accounts"): the sheet's title, the signed-in
+ * account's display name (its username when it has none). "Your Accounts" when neither is known yet.
+ */
+export function accountsSheetTitle(user, accounts = []) {
+  const current = Array.isArray(accounts) ? accounts.find((account) => account?.current) : null;
+  const name = [user?.name, user?.displayName, current?.displayName, user?.username, current?.username]
+    .map((value) => String(value ?? "").trim().replace(/^@/, ""))
+    .find(Boolean);
+  return name ? `${name}'s Accounts` : "Your Accounts";
+}
+
 /** A row's spoken name: the handle, then what the badges say. */
 export function accountRowLabel(account, { fresh = 0 } = {}) {
   const parts = [`@${String(account?.username || "").replace(/^@/, "")}`];

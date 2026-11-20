@@ -234,12 +234,25 @@ function currentClientPath() {
   return where ? `${where.pathname || ""}${where.search || ""}${where.hash || ""}` : "";
 }
 
-/** Remembers, for this tab, where the signed-in `account` began adding an account. Without an account, forgets. */
-export function rememberAddAccountFlow({ origin = "", account = "" } = {}, { storage = sessionStore, now = Date.now } = {}) {
+/** A router history index (react-router's `history.state.idx`): a whole number, or null. */
+export function historyIndex(value) {
+  const n = typeof value === "number" ? value : Number.NaN;
+  return Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
+/**
+ * Remembers, for this tab, where the signed-in `account` began adding an account. Without an account, forgets.
+ * 2.2.19n addendum (owner, 20 Nov: "swipe back to go back to login page once more then one more swipe back will bring
+ * u back to the profile page"): `originIdx` is that page's place in the router history, so going back walks the
+ * screens one at a time and the last step lands on the page the flow began on.
+ */
+export function rememberAddAccountFlow({ origin = "", account = "", originIdx = null } = {}, { storage = sessionStore, now = Date.now } = {}) {
   const who = String(account ?? "").trim();
   try {
     if (!who) { storage()?.removeItem(ADD_ACCOUNT_FLOW_KEY); return; }
-    storage()?.setItem(ADD_ACCOUNT_FLOW_KEY, JSON.stringify({ v: 1, origin: flowOrigin(origin), account: who, at: now() }));
+    storage()?.setItem(ADD_ACCOUNT_FLOW_KEY, JSON.stringify({
+      v: 1, origin: flowOrigin(origin), account: who, at: now(), originIdx: historyIndex(originIdx),
+    }));
   } catch { /* the query still carries the flow; the way back falls back to the profile */ }
 }
 
@@ -252,7 +265,7 @@ export function readAddAccountFlow(user, { storage = sessionStore, now = Date.no
   if (row?.v !== 1 || String(row.account) !== who) return null;
   const at = Number(row.at);
   if (!Number.isFinite(at) || at > now() || now() - at > ADD_ACCOUNT_FLOW_TTL) return null;
-  return { origin: flowOrigin(row.origin) };
+  return { origin: flowOrigin(row.origin), originIdx: historyIndex(row.originIdx) };
 }
 
 export function forgetAddAccountFlow({ storage = sessionStore } = {}) {
@@ -264,10 +277,14 @@ export function forgetAddAccountFlow({ storage = sessionStore } = {}) {
  * starts Log in at that account (an account whose link on this device needs a fresh sign-in). `account` (the signed-in
  * user's id) has this tab remember where the flow began (`origin`, by default the current page) for the way back.
  */
-export function startAddAccount(mode, { navigate = null, identifier = "", account = "", origin, storage, now } = {}) {
+export function startAddAccount(mode, { navigate = null, identifier = "", account = "", origin, originIdx, storage, now } = {}) {
   const resolved = ADD_ACCOUNT_MODES.includes(mode) ? mode : "login";
   const path = addAccountPath(resolved, { identifier });
-  rememberAddAccountFlow({ origin: origin ?? currentClientPath(), account }, { storage, now });
+  rememberAddAccountFlow({
+    origin: origin ?? currentClientPath(),
+    account,
+    originIdx: originIdx === undefined ? globalThis.history?.state?.idx : originIdx,
+  }, { storage, now });
   navigate?.(path);
   return { mode: resolved, path };
 }

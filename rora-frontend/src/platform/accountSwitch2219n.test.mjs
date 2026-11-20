@@ -226,7 +226,8 @@ test("N10: the tab remembers where the flow began, for the account that began it
   const started = startAddAccount("login", { navigate: (path) => visits.push(path), account: me.id, origin: "/profile/nova?tab=verses", ...opts });
   assert.equal(started.path, "/login?account=add");
   assert.deepEqual(visits, ["/login?account=add"]);
-  assert.deepEqual(readAddAccountFlow(me, opts), { origin: "/profile/nova?tab=verses" });
+  // 2.2.19n addendum: the record also keeps the origin's history index (none outside a browser).
+  assert.deepEqual(readAddAccountFlow(me, opts), { origin: "/profile/nova?tab=verses", originIdx: null });
   assert.equal(readAddAccountFlow({ id: 52 }, opts), null, "another account's flow is not this one's");
   assert.equal(readAddAccountFlow(null, opts), null);
 
@@ -246,9 +247,9 @@ test("N10: the tab remembers where the flow began, for the account that began it
   clock += 60 * 60_000 + 1;
   assert.equal(readAddAccountFlow(me, opts), null);
   rememberAddAccountFlow({ origin: "/login?account=add", account: me.id }, opts);
-  assert.deepEqual(readAddAccountFlow(me, opts), { origin: "" });
+  assert.deepEqual(readAddAccountFlow(me, opts), { origin: "", originIdx: null });
   rememberAddAccountFlow({ origin: "//evil.example/x", account: me.id }, opts);
-  assert.deepEqual(readAddAccountFlow(me, opts), { origin: "" });
+  assert.deepEqual(readAddAccountFlow(me, opts), { origin: "", originIdx: null });
   // No account: nothing is kept.
   rememberAddAccountFlow({ origin: "/main/feed", account: "" }, opts);
   assert.equal(storage.has(ADD_ACCOUNT_FLOW_KEY), false);
@@ -332,12 +333,15 @@ test("N11: a state step in an add-account sign-in waits for the new account, not
   assert.match(login, /if \(regionStep === 'region_required' && user\?\.id && String\(user\.id\) !== regionStartAccount\.current\) navigate\(nextPath \|\| '\/app', \{ replace: true \}\);/);
 });
 
-test("N10: the way back returns to where the flow began, in one step, and leaving the screens ends the flow", () => {
+// 2.2.19n addendum (owner, 20 Nov): the way back is now one screen at a time (Create account › Log in › the origin),
+// by the arrow, a swipe to the right or Back; without a usable history index it still lands on the origin directly.
+test("N10: the way back steps through the flow to where it began, and leaving the screens ends the flow", () => {
   const host = src("./AccountSwitchHost.jsx");
   assert.match(host, /const addingAccount = isAddingAccount\(location, user\);/);
-  assert.match(host, /const origin = readAddAccountFlow\(user\)\?\.origin;\n\s*forgetAddAccountFlow\(\);\n\s*navigate\(origin \|\| "\/profile", \{ replace: true \}\);/);
+  assert.match(host, /const step = addAccountBackStep\(\{ flow: readAddAccountFlow\(userRef\.current\), historyIdx: currentHistoryIdx\(\) \}\);/);
+  assert.match(host, /if \(step\.kind === "history"\) \{ navigate\(-1\); return; \}\n\s*forgetAddAccountFlow\(\);\n\s*navigate\(step\.path, \{ replace: true \}\);/);
+  assert.match(host, /onClick=\{\(\) => stepBack\(\)\}/, "the arrow takes the same step as the swipe");
   assert.match(host, /if \(endsAddAccountFlow\(location\.pathname\)\) forgetAddAccountFlow\(\);/);
-  assert.doesNotMatch(host, /navigate\(-1\)/, "no stepping back through the sign-in screens");
   const sheet = src("../main/components/AccountSwitchSheet.jsx");
   assert.match(sheet, /startAddAccount\("login", \{ navigate, account: user\?\.id \}\);/);
   assert.match(sheet, /startAddAccount\("login", \{ navigate, identifier: account\.username, account: user\?\.id \}\);/);

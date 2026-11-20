@@ -30,6 +30,7 @@ import SignupGate from './auth/SignupGate.jsx';
 import { signupCountryUnavailable, signupGateFailure } from './auth/signupGates.js';
 import { nativeSessionBoundary } from '../platform/sessionBoundary.js';
 import { isAddingAccount, rememberDeviceLinkNotice, withAddAccount } from '../platform/accountSwitch.js';
+import { cameFrom, fromScreen } from '../platform/addAccountGestures.js';
 import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
 import {
   WAITLIST_URL_FALLBACK,
@@ -163,6 +164,13 @@ export default function Register() {
   // its way back); the account made here is added to this device by the server and becomes the one signed in.
   const addingAccount = isAddingAccount(location, user);
   const loginPath = withAddAccount(withNextQuery("/login", nextPath), { adding: addingAccount });
+  // 2.2.19n addendum (owner, 20 Nov): while adding an account, Log in opened before this screen is stepped back to
+  // (never opened a second time), so going back walks Create account › Log in › where the flow began.
+  const backToLogin = addingAccount && cameFrom(location.state, "login");
+  const goToLogin = () => {
+    if (backToLogin) navigate(-1);
+    else navigate(loginPath, addingAccount ? { state: fromScreen("register") } : undefined);
+  };
 
   const [initialDraft] = useState(readRegisterDraft);
   const [step, setStep] = useState(1);
@@ -850,7 +858,7 @@ export default function Register() {
                 key={`suggested-${provider}`}
                 type="button"
                 className="auth-entry-secondary-btn"
-                onClick={() => navigate(loginPath)}
+                onClick={goToLogin}
               >
                 {`Sign in with ${providerLabel(provider)}`}
               </button>
@@ -878,7 +886,7 @@ export default function Register() {
                 Join the waitlist
               </a>
             ) : null}
-            <button type="button" className="auth-entry-secondary-btn" onClick={() => navigate(loginPath)}>
+            <button type="button" className="auth-entry-secondary-btn" onClick={goToLogin}>
               Go to sign in
             </button>
           </div>
@@ -944,7 +952,7 @@ export default function Register() {
                 onChange={event => { setPassword(event.target.value); setStepOneErrors(previous => ({ ...previous, password: "" })); }}
                 onBlur={checkPasswordConfirmation}
                 error={stepOneErrors.password} hint="At least 8 characters." />
-              <SignupPasswordField id="signup-confirm-password" label="Confirm password" value={confirmPassword}
+              <SignupPasswordField id="signup-confirm-password" label="Confirm password" value={confirmPassword} revealable={false}
                 onChange={event => { setConfirmPassword(event.target.value); setStepOneErrors(previous => ({ ...previous, confirm: "" })); }}
                 onBlur={checkPasswordConfirmation}
                 error={confirmationError} />
@@ -1159,7 +1167,18 @@ export default function Register() {
         ) : null}
 
         <p className="auth-entry-footer-copy">
-          Already have an account? <Link to={loginPath}>Log in</Link>
+          Already have an account?{" "}
+          <Link
+            to={loginPath}
+            state={addingAccount ? fromScreen("register") : undefined}
+            onClick={(event) => {
+              if (!backToLogin) return;
+              event.preventDefault();
+              navigate(-1);
+            }}
+          >
+            Log in
+          </Link>
         </p>
       </div>
 

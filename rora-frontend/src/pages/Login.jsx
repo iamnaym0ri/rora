@@ -22,6 +22,7 @@ import AuthAlert from "./auth/AuthAlert.jsx";
 import ErrorToast from "../platform/ErrorToast.jsx";
 import { withoutErrorQuery } from "./auth/authErrorQuery.js";
 import { addAccountIdentifier, isAddingAccount, withAddAccount } from "../platform/accountSwitch.js";
+import { cameFrom, fromScreen } from "../platform/addAccountGestures.js";
 
 /**
  * OAuth debug findings snapshot (2026-03-11):
@@ -399,7 +400,11 @@ export default function Login() {
         return;
       }
 
-      navigate(flowPath("/register"));
+      // 2.2.19n addendum (owner, 20 Nov): while adding an account, Create account is opened with a note that it came from
+      // here; if this Log in was itself opened from Create account, this link steps back to it instead. The screens
+      // never pile up, so going back walks them in order: Create account › Log in › where the flow began.
+      if (addingAccount && cameFrom(location.state, "register")) navigate(-1);
+      else navigate(flowPath("/register"), addingAccount ? { state: fromScreen("login") } : undefined);
     } finally {
       setSignupGateChecking(false);
     }
