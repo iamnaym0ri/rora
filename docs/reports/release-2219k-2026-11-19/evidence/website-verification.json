@@ -1,0 +1,108 @@
+{
+  "at": "2026-11-20T01:55:02.732Z",
+  "associations": [
+    {
+      "host": "rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "same": true
+    },
+    {
+      "host": "rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "same": true
+    },
+    {
+      "host": "rorasocial.com",
+      "path": "/.well-known/assetlinks.json",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "same": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "same": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "same": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/.well-known/assetlinks.json",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "same": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "same": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "same": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/.well-known/assetlinks.json",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "same": true
+    }
+  ],
+  "pages": [
+    {
+      "host": "rorasocial.com",
+      "preview": 200,
+      "spa": true,
+      "entry": "assets/index-OkDi6_m0.js",
+      "cspSame": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "preview": 200,
+      "spa": true,
+      "entry": "assets/index-OkDi6_m0.js",
+      "cspSame": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "preview": 200,
+      "spa": true,
+      "entry": "assets/index-OkDi6_m0.js",
+      "cspSame": true
+    }
+  ],
+  "shortHosts": [
+    {
+      "host": "post.rorasocial.com",
+      "status": 308,
+      "location": "https://rorasocial.com/"
+    },
+    {
+      "host": "invite.rorasocial.com",
+      "status": 308,
+      "location": "https://rorasocial.com/"
+    },
+    {
+      "host": "profile.rorasocial.com",
+      "status": 308,
+      "location": "https://rorasocial.com/"
+    }
+  ]
+}

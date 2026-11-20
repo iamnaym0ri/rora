@@ -1,0 +1,8 @@
+{"at":"2026-11-20T01:43:46.128Z","step":"ci","ok":true}
+{"at":"2026-11-20T01:43:47.053Z","step":"preconditions","prior":{"id":"4298cb76-8597-4866-b04a-c53ff9ffded6","sha":"b4642c052118e47f296f9373b494e0deb673d1ae","canRollback":true},"varsBefore":"c6e1ccfa6953dbaa"}
+{"at":"2026-11-20T01:43:48.139Z","step":"triggered","deploymentId":"dba5045a-1006-4ac7-ae4d-281b4f16d1a0"}
+{"at":"2026-11-20T01:43:48.279Z","step":"status","status":"INITIALIZING","sha":"2908e372417d6ce05a3f3d905ce0ff588cab297a"}
+{"at":"2026-11-20T01:43:58.539Z","step":"status","status":"BUILDING","sha":"2908e372417d6ce05a3f3d905ce0ff588cab297a"}
+{"at":"2026-11-20T01:51:50.087Z","step":"status","status":"DEPLOYING","sha":"2908e372417d6ce05a3f3d905ce0ff588cab297a"}
+{"at":"2026-11-20T01:52:00.358Z","step":"status","status":"SUCCESS","sha":"2908e372417d6ce05a3f3d905ce0ff588cab297a"}
+{"at":"2026-11-20T01:52:00.701Z","step":"PASS","deploymentId":"dba5045a-1006-4ac7-ae4d-281b4f16d1a0","sha":"2908e372417d6ce05a3f3d905ce0ff588cab297a","varsUnchanged":true,"othersUnchanged":true}

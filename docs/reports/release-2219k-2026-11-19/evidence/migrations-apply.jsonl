@@ -1,0 +1,5 @@
+{"step":"60","applied":true,"started":"2026-11-20T01:22:27.741Z","committedBy":"2026-11-20T01:22:27.768Z","verified":true,"notices":["migration_60_verify_ok"]}
+{"step":"61","applied":true,"started":"2026-11-20T01:22:27.828Z","committedBy":"2026-11-20T01:22:27.858Z","verified":true,"notices":["m61_ok","migration_61_verify_ok"]}
+{"step":"62","applied":true,"started":"2026-11-20T01:22:27.892Z","committedBy":"2026-11-20T01:22:27.914Z","verified":true,"notices":["migration_62_verify: public owned banners granted 5 of 5","migration_62_verify_ok"]}
+{"step":"63","applied":true,"started":"2026-11-20T01:22:29.076Z","committedBy":"2026-11-20T01:22:29.133Z","verified":true,"notices":["m63_ok","migration_63_verify_ok"]}
+{"step":"64","applied":true,"started":"2026-11-20T01:22:29.160Z","committedBy":"2026-11-20T01:22:29.223Z","verified":true,"notices":["m64_ok","migration_64_verify_ok"]}

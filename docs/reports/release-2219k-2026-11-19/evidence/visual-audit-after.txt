@@ -1,0 +1,53 @@
+{"level":"info","time":"2026-11-20T01:56:14.934Z","service":"rora-backend","keyType":"service_role","host":"rora-tail-gateway.railway.internal:8080","requestTimeoutMs":10000,"msg":"Supabase client initialized"}
+{"verseId":1,"vis":"public","predefined":true,"hero":"none","background":"none","banner":"none"}
+{"verseId":2,"vis":"invite_only","predefined":true,"hero":"none","background":"none","banner":"none"}
+{"verseId":3,"vis":"invite_only","predefined":true,"hero":"none","background":"none","banner":"none"}
+{"verseId":4,"vis":"invite_only","predefined":true,"hero":"none","background":"none","banner":"none"}
+{"verseId":11,"vis":"invite_only","predefined":false,"hero":"none","background":"none","banner":"none"}
+{"verseId":12,"vis":"invite_only","predefined":false,"hero":"none","background":"none","banner":"none"}
+{"verseId":13,"vis":"invite_only","predefined":false,"hero":"none","background":"none","banner":"none"}
+{"verseId":14,"vis":"invite_only","predefined":false,"hero":"none","background":"none","banner":"none"}
+{"verseId":139,"vis":"invite_only","predefined":false,"hero":"none","background":"none","banner":"none"}
+{"verseId":216,"vis":"public","predefined":false,"hero":"none","background":"none","banner":"none"}
+{"verseId":297,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"none"}
+{"verseId":317,"vis":"public","predefined":false,"hero":"media|owned:owner|anon:200","background":"media|owned:owner|anon:200","banner":"media|owned:owner|anon:200"}
+{"verseId":318,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|owned:owner|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":319,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":321,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":322,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":323,"vis":"invite_only","predefined":false,"hero":"route|resource:members/active/clean","background":"route|resource:members/active/clean","banner":"route|resource:members/active/clean"}
+{"verseId":328,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/pending|anon:404"}
+{"verseId":329,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":330,"vis":"invite_only","predefined":false,"hero":"route|resource:members/active/clean","background":"route|resource:members/active/clean","banner":"route|resource:members/active/clean"}
+{"verseId":331,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":334,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":335,"vis":"public","predefined":false,"hero":"media|owned:owner|anon:200","background":"media|owned:owner|anon:200","banner":"media|owned:owner|anon:200"}
+{"verseId":336,"vis":"public","predefined":false,"hero":"media|owned:owner|anon:200","background":"media|owned:owner|anon:200","banner":"media|owned:owner|anon:200"}
+{"verseId":337,"vis":"public","predefined":false,"hero":"media|owned:owner|anon:200","background":"media|owned:owner|anon:200","banner":"media|owned:owner|anon:200"}
+{"verseId":338,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":339,"vis":"public","predefined":false,"hero":"media|owned:owner|anon:200","background":"media|owned:owner|anon:200","banner":"media|owned:owner|anon:200"}
+{"verseId":340,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":341,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":342,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":343,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":344,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":345,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":346,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+{"verseId":347,"vis":"public","predefined":false,"hero":"media|resource:public/active/clean|anon:200","background":"media|resource:public/active/clean|anon:200","banner":"media|resource:public/active/clean|anon:200"}
+TALLY
+8 background invite_only none
+2 background invite_only route|resource:members/active/clean
+6 background public media|owned:owner anon:200
+17 background public media|resource:public/active/clean anon:200
+2 background public none
+8 banner invite_only none
+2 banner invite_only route|resource:members/active/clean
+5 banner public media|owned:owner anon:200
+16 banner public media|resource:public/active/clean anon:200
+1 banner public media|resource:public/active/pending anon:404
+3 banner public none
+8 hero invite_only none
+2 hero invite_only route|resource:members/active/clean
+5 hero public media|owned:owner anon:200
+18 hero public media|resource:public/active/clean anon:200
+2 hero public none
