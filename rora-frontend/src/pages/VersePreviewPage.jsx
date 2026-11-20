@@ -330,7 +330,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   // with icons, a template per recipe (versePreviewGuide.js), instead of raw manifest data.
   const previewGuide = useMemo(() => (preview ? buildVersePreviewGuide({
     preview, verseKey,
-    kindLabel: verseKindLabel(preview?.verse?.recipe_key || preview?.product?.recipeKey, preview?.verse?.template_key),
+    // The recipe only: every user-made Verse is built on the aesthetic_club template, whatever its recipe.
+    kindLabel: verseKindLabel(preview?.verse?.recipe_key || preview?.product?.recipeKey),
     joinState, ctaKind, comingSoon, isDormant, catalogPreview,
   }) : null), [preview, verseKey, joinState, ctaKind, comingSoon, isDormant, catalogPreview]);
 
