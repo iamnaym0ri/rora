@@ -83,6 +83,8 @@ export function MobileBottomSheet({
   children,
   footer = null,
   labelledBy = "main-mobile-sheet-title",
+  // The sheet's name is an element of its own content (2.2.19l Verse overlay: the title sits on the picture).
+  labelledByContent = false,
   placement = "bottom",
   swipeToClose = true,
   dismissible = true,
@@ -282,7 +284,7 @@ export function MobileBottomSheet({
         data-sheet-expanded={canExpand ? (expanded ? "true" : "false") : undefined}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={title ? labelledBy : undefined}
+        aria-labelledby={title || labelledByContent ? labelledBy : undefined}
         tabIndex={-1}
         style={sheetStyle}
       >

@@ -1,6 +1,7 @@
 import { verseEntryIdentity } from "../../verses/verseEntryPresentation.js";
 import VerseDescription from '../engagement/VerseDescription.jsx';
 import VerseFavouriteIcon from '../components/VerseFavouriteIcon.jsx';
+import VerseDetailSheetContent, { VERSE_DETAIL_TITLE_ID } from '../verses/VerseDetailSheetContent.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { buildDeepLinkOrigin, rememberDeepLinkOrigin, DEEP_LINK_RESTORE_STATE_KEY } from '../utils/deepLinkReturn.js';
 import { restoreElementScroll } from '../../platform/restoreElementScroll.js';
@@ -1432,7 +1433,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     openVersePreview(verse.slug || recommendationVerseKey(verse), "library");
   }, [openVersePreview]);
 
-  const toggleLike = useCallback(async (verse) => {
+  const toggleLike = useCallback(async (verse, { want } = {}) => {
     const key = recommendationVerseKey(verse);
     const stateKey = recommendationLikeStateKey(verse);
     const request = recommendationLikeRequest(verse);
@@ -1441,8 +1442,9 @@ export default function VersesSection({ versePriorityContext = null }) {
     const verseId = positiveVerseId(verse);
     if (verseId) {
       // Release 2.2.18 (owner item 21): the heart moves at once; the shared engagement store sends one request at a
-      // time and settles it, and a refusal puts the heart back.
-      const wanted = !likesSet.has(stateKey);
+      // time and settles it, and a refusal puts the heart back. 2.2.19l: the Verse overlay's heart says which way
+      // (`want`, from the store's own state), so it never toggles against a stale Hub row.
+      const wanted = typeof want === 'boolean' ? want : !likesSet.has(stateKey);
       setLikesSet(current => updateRecommendationLikeSet(current, verse, wanted));
       try {
         const outcome = await likeVerseEngagement(user?.id, verseId, { want: wanted });
@@ -2323,7 +2325,6 @@ export default function VersesSection({ versePriorityContext = null }) {
       titleOf: (row) => row?.title || getVerseMeta(normalizeVerseKey(row?.verseType || row?.verseKey), metaMap)?.displayName,
     });
     const phoneRecEntries = recommendationsEnabled ? recommendationEntries : [];
-    const detailActions = buildVerseActions(phoneDetail);
 
     return (
       <section className="main-section main-verses-section is-phone-verses" data-phone-verse-view={phoneVerseView} data-tutorial-anchor="verse-hub">
@@ -2456,37 +2457,25 @@ export default function VersesSection({ versePriorityContext = null }) {
           </div>
         </div>
 
+        {/* Release 2.2.19l (owner, 20 Nov): the overlay is the Verse's picture to the bottom of the screen, its controls
+            on the picture's top right, the title on the picture (VerseDetailSheetContent). */}
         <MobileBottomSheet
           open={!!phoneDetail}
-          title={phoneDetail ? <NativeVerseTitle packet={verseDisplayPacket(phoneDetail.raw)}>{phoneDetail.title}</NativeVerseTitle> : "Verse"}
+          className="main-verse-detail-sheet"
           onClose={() => setPhoneDetail(null)}
-          labelledBy="main-verses-mobile-detail-title"
+          labelledBy={VERSE_DETAIL_TITLE_ID}
+          labelledByContent
         >
           {phoneDetail ? (
-            <div className="main-verses-mobile-detail-sheet">
-              {/* The card's hero sits above the description; nothing is drawn on it. */}
-              <VerseHeroBackdrop className="main-verses-mobile-detail-hero" image={phoneDetail.heroImage} aria-hidden="true" />
-              <div className="main-verses-mobile-card-body">
-                <VerseDescription as="p" className="main-verses-mobile-detail-desc" verse={phoneDetail.raw} />
-                <div className="main-verses-mobile-detail-actions">
-                  {detailActions.map((action, idx) => (
-                    <button
-                      key={action.key}
-                      type="button"
-                      disabled={action.disabled}
-                      aria-disabled={action.unavailable || undefined}
-                      className={`main-verses-mobile-detail-btn${action.variant === "primary" || idx === 0 ? " is-primary" : ""}${action.variant === "destructive" ? " is-destructive" : ""}`}
-                      onClick={() => {
-                        action.onClick?.();
-                        if (action.variant === "primary" && !action.unavailable) setPhoneDetail(null);
-                      }}
-                    >
-                      {action.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <VerseDetailSheetContent
+              descriptor={phoneDetail}
+              actions={buildVerseActions(phoneDetail)}
+              Backdrop={VerseHeroBackdrop}
+              verseId={phoneDetail.verseId || positiveVerseId(phoneDetail.raw)}
+              liked={likesSet.has(recommendationLikeStateKey(phoneDetail.raw))}
+              onLike={(want) => toggleLike(phoneDetail.raw, { want })}
+              onClose={() => setPhoneDetail(null)}
+            />
           ) : null}
         </MobileBottomSheet>
 
