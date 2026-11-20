@@ -442,7 +442,9 @@ export function projectCardEngagement(card, stats = EMPTY_STATS) {
       canReadComments: access !== COMMENT_ACCESS.COUNTS_ONLY,
       canWriteComments: access === COMMENT_ACCESS.READ_WRITE,
       canLike: true,
-      canShare: true,
+      // 2.2.19k (owner: "share button ( ONLY if its a public verse)"; laptop notes 5): the same rule every share path
+      // enforces (postEngagement.shareRefusal, verseShareCard): not invite-only, and public.
+      canShare: card.inviteOnly !== true && (card.verse?.visibility == null || card.verse.visibility === "public"),
     },
     commentsMembersOnly: card.membersOnly,
     anonymous: card.anonymous,
