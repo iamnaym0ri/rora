@@ -147,3 +147,12 @@ The branch was fast-forwarded to `imac/2219n-release` `7bb5727de` (one line of h
 
 - **Not run live:** a feed tile's double tap (it would leave a like to undo, and the touch path it uses is unchanged), and the signed-out website's sentence (covered by the iMac's unit case).
 - **The A16 after:** test build `index-EL2Ki03w.js`, `/profile/rora`, nothing open; journal 0/0, Verse draft 1; every like back where it started; lock released.
+
+## Two owner-rule fixes from the iMac's notes: `cb5a66f4f`
+- **Error pills last 5 s:** `failRora` (41 callers) closed after 4 s, against the owner's 17 Nov rule (errors are Rora toasts that close after 5 s). It now uses `ERROR_TOAST_MS`. Confirmations are not errors and keep 2.4 s. The iMac brief's "about 5 s" for the mute confirmations was the laptop's mistake; the iMac's 2.4 s readings are correct.
+- **The DM ⋮ menu is pure black:** `#0b0b0d` → `#000`, keeping its 10% white border.
+- **Checks:** new `errorPill2219n.test.mjs` (2); `test:mobile` 879 tests, 875 pass, 0 fail, 4 skipped; ESLint clean; bindings 357, 0 problems.
+- **The A16** (test build `index-CkM-QKbL.js`): the shipped bundle has the error pill at `5e3` ms and confirmations at `2400`; the `.main-chat-menu` rule reads `rgb(0, 0, 0)`. Left on `/profile/rora`, nothing open, journal 0/0, Verse draft 1, lock released.
+- **Answers to the iMac's other notes:**
+  - **N13:** yes, "+N New" counts only notifications since the sheet was last closed. An account with one old notification shows its inbox count and no "+1".
+  - **The add-account arrow under the status bar while the iPhone's keyboard is up:** known (the floating-arrow item), not in this release.
