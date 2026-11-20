@@ -11,11 +11,20 @@
   padding-bottom: 0;
 }
 
-/* The double-tap layer covers the whole picture, under the controls; the title and description let taps through. */
+/* The double-tap layer covers the whole picture, under the controls; the title and description let taps through.
+   2.2.19n (owner: the overlay's double tap did nothing on the iPhone): `touch-action: manipulation` keeps iOS's own
+   double-tap zoom gesture off the picture, as the feed's picture tiles already do (main.css .main-media-tile-media),
+   so both taps reach the layer. */
+.main-shell-root.is-phone .main-verse-detail-media,
+.main-shell-root.is-phone .main-verse-detail-like-area {
+  touch-action: manipulation;
+}
+
 .main-shell-root.is-phone .main-verse-detail-like-area {
   position: absolute;
   inset: 0;
   z-index: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .main-shell-root.is-phone .main-verse-detail-sheet .main-mobile-sheet-header {
