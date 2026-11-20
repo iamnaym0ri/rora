@@ -15,6 +15,10 @@ export function useDoubleTapAction({
   const touchMovedRef = useRef(false);
   const singleTapTimerRef = useRef(null);
   const ignoreClickUntilRef = useRef(0);
+  // Release 2.2.19n (iMac, N1/N22): when the touch path has just handled a double tap, iOS WebKit still sends its
+  // own dblclick about 10-20 ms later (touch-action: manipulation lets it through), which ran the double tap a
+  // second time: a like and then an unlike, so the like never showed. That dblclick is dropped.
+  const touchDoubleTapUntilRef = useRef(0);
 
   const clearPendingSingleTap = useCallback(() => {
     if (singleTapTimerRef.current != null) {
@@ -109,6 +113,7 @@ export function useDoubleTapAction({
 
     if (elapsed > 0 && elapsed < maxDelay && dx < maxDistance && dy < maxDistance) {
       event.preventDefault();
+      touchDoubleTapUntilRef.current = now + maxDelay + 80;
       fireDoubleTap();
       return;
     }
@@ -140,6 +145,7 @@ export function useDoubleTapAction({
   const onDoubleClick = useCallback((event) => {
     if (!enabled) return;
     event.preventDefault();
+    if (Date.now() < touchDoubleTapUntilRef.current) return;
     fireDoubleTap();
   }, [enabled, fireDoubleTap]);
 
