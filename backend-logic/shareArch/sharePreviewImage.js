@@ -112,14 +112,15 @@ async function readCapped(response, max) {
 
 /**
  * The bytes of one source image, fetched as an anonymous visitor, or null.
- * Only https URLs on Rora's public media or site origin; a relative path is
- * resolved against the site. Exported for tests.
+ * Only https URLs on Rora's public media or site origin (or the `origins` a
+ * caller names: a provider's image host, providerPicture.js); a relative path
+ * is resolved against the site. Exported for tests.
  */
-export async function fetchSourceImage(url, { fetchImpl = globalThis.fetch } = {}) {
+export async function fetchSourceImage(url, { fetchImpl = globalThis.fetch, origins = allowedSourceOrigins() } = {}) {
   if (!url) return null;
   let target;
   try { target = new URL(String(url), publicSiteOrigin() || undefined); } catch { return null; }
-  if (target.protocol !== "https:" || target.username || target.password || !allowedSourceOrigins().has(target.origin)) return null;
+  if (target.protocol !== "https:" || target.username || target.password || !origins.has(target.origin)) return null;
   try {
     const response = await fetchImpl(target.toString(), {
       redirect: "error",

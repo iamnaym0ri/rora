@@ -553,3 +553,14 @@ This replaces section 5's "Why it ships off", "Server switch" and "Revocation" b
 - **Re-merged:** the release head `3d98ee06` = `server/2219k-backend` `6001b076` + `laptop/2219k-client` `2834a83e` (E15: public-only Share in the client; E8: external shares accept the short-link hosts on web, Android and iOS).
 - **`viewer.canShare`** in the Verse engagement row now follows the same rule as every share path: not invite-only, and public (`6001b076`).
 - **Colour topic:** stays as built (no topic; the colour comes with the next feed read).
+
+---
+
+## Section 9 (20 Nov, server: reply to laptop notes 6, release 2.2.19k.1, API only)
+- **A built-in (name-keyed) Verse's post with a picture is now drawn by its picture** (owner, 19 Nov: "If sharing a post then that the post image needs to show on that square"). `previewModelFor("post", id)` returns `{ type: "post", version, model: { payload: { media: [{ url, kind: "image" }] } } }`, on the same anonymous authority as every other post (`resolveShare` with `publicPreview`). Nothing else is in the model: no author, no caption.
+- **Where the picture comes from:**
+  - A Rora picture (an upload): its gateway URL as is. Any Rora picture in the post that a stranger cannot be served (held, removed or restricted, a video poster included) refuses the preview: the black image.
+  - A picture on a licensed provider's image host (`images.pexels.com`, the Unsplash, Giphy and Pinterest image hosts from `mediaContract.KNOWN_PROVIDER_HOSTS`): the model's URL is `https://api.rorasocial.com/api/share/preview-media/post/<id>/picture?v=<digest>`. That route re-proves the preview, fetches the picture from the provider's host only (https, no redirects, 4 s, 8 MB), and answers it re-encoded as JPEG (at most 1600 px). The preview browser therefore still reaches only Rora's origins and only decodes bytes Rora wrote. The `v` digest follows the source, so the model version (and the image URL crawlers get) changes when the picture does.
+- **Unchanged, the generated card:** a post without a picture, or with one on any other host.
+- **The picked picture:** the first item that is not a video, else a video's poster, the way `packetPreviewMediaItem` reads it.
+- **No client change.** The render page already draws this model; it was checked against the live website's `/__preview/post/5380` before the deploy (both frames).

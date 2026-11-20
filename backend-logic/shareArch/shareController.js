@@ -28,6 +28,7 @@ import {
   previewFromResolution,
 } from "./shareService.js";
 import { renderPreviewImage, previewVersion, PREVIEW_SIZE } from "./sharePreviewImage.js";
+import { providerPictureJpeg } from "./providerPicture.js";
 import { roraApiUrl } from "../mediaArch/mediaReference.js";
 import { buildShareMetaHtml, buildGenericShareHtml, shareCardCsp } from "./shareMetaHtml.js";
 import { isBotUserAgent } from "./botDetector.js";
@@ -166,7 +167,7 @@ async function crawlerCard(type, id, humanRedirect, { noImage = false, canonical
     if (!model.refused) return buildShareMetaHtml({ ...preview.payload, previewImage: null }, humanRedirect,
       { origin, ...renderedImageUrls(normalized, id, model.version), noImage, canonicalUrl });
   }
-  // Main posts, and legacy predefined Verse posts, keep their generated card (MAIN-B5 C5-2.04.3).
+  // Main posts, and built-in Verse posts without a picture, keep their generated card (MAIN-B5 C5-2.04.3).
   const imageUrl = previewImageUrl(normalized, id, preview);
   // Never fall back to an unchecked raw/signed media URL when the public image origin is unavailable.
   return buildShareMetaHtml({ ...preview.payload, previewImage: null }, humanRedirect,
@@ -377,7 +378,8 @@ apiRouter.get("/preview-model/:type/:id", async (req, res) => {
 /**
  * GET /api/share/preview-media/<post|verse|invite>/<id>/<slot> — a picture the render page draws that the media
  * gateway would not give a stranger: a Showcase work's cover (members-only) and a Verse's listed pictures (S4's
- * rule). Each request re-proves the preview's own authority, then the object's.
+ * rule). Each request re-proves the preview's own authority, then the object's. 2.2.19k.1: `post/<id>/picture` is a
+ * built-in Verse post's provider picture (the Pexels feed), fetched from the provider's image host and re-encoded.
  */
 apiRouter.get("/preview-media/:type/:id/:slot", async (req, res) => {
   const { type, slot } = req.params;
@@ -385,6 +387,15 @@ apiRouter.get("/preview-media/:type/:id/:slot", async (req, res) => {
   const notFound = () => res.status(404).json({ code: "media_unavailable", message: "This image is unavailable." });
   try {
     let target = null;
+    if (type === "post" && slot === "picture" && /^[1-9][0-9]{0,18}$/.test(id)) {
+      const model = await previewModelFor("post", id);
+      const bytes = !model.refused && model.pictureSource ? await providerPictureJpeg(model.pictureSource) : null;
+      if (!bytes) return notFound();
+      res.set("Cache-Control", "private, no-store");
+      res.set("Cross-Origin-Resource-Policy", "cross-origin");
+      res.set("X-Content-Type-Options", "nosniff");
+      return res.status(200).type("image/jpeg").send(bytes);
+    }
     if (type === "post" && slot === "cover" && /^[1-9][0-9]{0,18}$/.test(id)) {
       const model = await previewModelFor("post", id);
       if (model.refused) return notFound();

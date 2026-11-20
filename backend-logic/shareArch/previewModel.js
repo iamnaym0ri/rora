@@ -4,7 +4,7 @@
 //
 // The model holds exactly what a signed-out stranger may see, in the shape the real component reads:
 //   post    — a Verse post's Joined-feed packet (the feed's own builder, run for nobody), for SharePacketPreview, or
-//             its picture filling the frame;
+//             its picture filling the frame; a built-in (name-keyed) Verse's post is only its picture (2.2.19k.1);
 //   verse   — the share-overlay Verse widget's card (verseShareCards for nobody), for SharedVerseCard;
 //   invite  — the card of the Verse an invite opens (invite-only Verses included), keyed by an opaque preview key,
 //             never by the token itself;
@@ -36,12 +36,14 @@ import { roraApiUrl, resolveOwnMediaUrl } from "../mediaArch/mediaReference.js";
 import { authorizeOwnedMedia } from "../mediaArch/ownedMedia.js";
 import { restrictionForObject } from "../mediaArch/mediaRestrictions.js";
 import { projectMediaDeep } from "../mediaArch/mediaProjection.js";
+import { providerPictureUrl } from "./providerPicture.js";
 
 export const PREVIEW_TYPES = Object.freeze(["post", "verse", "profile", "invite"]);
 /** Bump to re-render every preview (a change in how images are drawn). */
 export const PREVIEW_RENDER_REVISION = "2219k.1";
 export const REFUSED = Object.freeze({ refused: true });
-/** Not refused for safety: a kind the render pages do not draw (a legacy predefined Verse's post keeps its old card). */
+/** Not refused for safety: a kind the render pages do not draw (a built-in Verse's post without a picture keeps its
+ *  old card). */
 export const UNSUPPORTED = Object.freeze({ refused: true, reason: "unsupported" });
 export const VERSE_PICTURE_SLOTS = Object.freeze({ heroImageUrl: "hero", backgroundImageUrl: "background" });
 
@@ -103,6 +105,24 @@ function packetMediaUrls(packet) {
   return [...new Set(urls)];
 }
 
+const VIDEO_KIND = /^video/i;
+const VIDEO_URL = /\.(?:mp4|webm|ogg|mov|m4v)(?:[?#]|$)/i;
+const mediaRows = (media) => (Array.isArray(media) ? media : [])
+  .map((item) => (typeof item === "string" ? { url: item } : item))
+  .filter((item) => item && typeof item === "object" && String(item.url || item.src || "").trim());
+
+/**
+ * The picture a post's preview fills its frame with, read as the render page reads it (linkPreviewModel's
+ * packetPreviewMediaItem): the first item that is not a video, else a video's poster. Null for a post with neither.
+ */
+export function firstPicture(media) {
+  const rows = mediaRows(media);
+  const isVideo = (item) => VIDEO_KIND.test(String(item.kind || item.type || item.mediaType || "")) || VIDEO_URL.test(String(item.url || item.src || ""));
+  const picture = rows.find((item) => !isVideo(item));
+  if (picture) return String(picture.url || picture.src).trim();
+  return rows.map((item) => String(item.poster || item.posterUrl || item.thumbnailUrl || "").trim()).find(Boolean) || null;
+}
+
 function swapUrls(value, swap) {
   if (typeof value === "string") return swap(value) ?? value;
   if (Array.isArray(value)) return value.map((item) => swapUrls(item, swap));
@@ -116,8 +136,8 @@ async function postModel(id, deps) {
   const share = await (deps.resolveShare || resolveShare)({ type: SHARE_TYPES.VERSE_POST, id, publicPreview: true });
   const row = await (deps.readPost || accessiblePostReference)(id, null);
   if (!row || row.verse_type == null || String(row.id) !== id) return REFUSED;
-  // A legacy name-keyed (predefined) Verse's post has no Joined-feed packet; it keeps its generated card.
-  if (!/^[1-9][0-9]{0,9}$/.test(String(row.verse_id ?? ""))) return UNSUPPORTED;
+  // A built-in (name-keyed) Verse's post has no Joined-feed packet: drawn by its picture, or its generated card.
+  if (!/^[1-9][0-9]{0,9}$/.test(String(row.verse_id ?? ""))) return namedVersePostModel(id, share, deps);
   let packet = await (deps.buildPacket || buildPublicPreviewPacket)(row);
   if (!packet) return REFUSED;
   packet = projectMediaDeep(packet);
@@ -144,6 +164,37 @@ async function postModel(id, deps) {
       meta: { ...packet.meta, authorUserId: null, isSaved: false, fromFriend: false },
     },
   };
+}
+
+/**
+ * Release 2.2.19k.1 (laptop notes 6): a post in a built-in Verse (the Aesthetic Verse holds most posts) is drawn by
+ * its picture, on the same anonymous authority as every other post: the share resolved for a stranger (resolveShare,
+ * publicPreview), any Rora picture in it one a stranger can open (else the black image). A picture on a licensed
+ * provider's image host (the Pexels feed) is drawn through the preview picture route, which fetches and re-encodes
+ * it (providerPicture.js); its URL carries the source's digest, so the version follows the picture. A post without a
+ * picture, or with one on any other host, keeps its generated card.
+ */
+async function namedVersePostModel(id, share, deps) {
+  const media = Array.isArray(share?.media) ? share.media : [];
+  for (const item of mediaRows(media)) {
+    for (const field of ["url", "src", "poster", "posterUrl", "thumbnailUrl"]) {
+      const url = item[field] ? String(item[field]) : "";
+      if (url && resolveOwnMediaUrl(url) && !(await anonymouslyServable(url, deps))) return REFUSED;
+    }
+  }
+  const source = firstPicture(media);
+  if (!source) return UNSUPPORTED;
+  let url = null;
+  let pictureSource = null;
+  if (resolveOwnMediaUrl(source)) {
+    url = source;
+  } else if (providerPictureUrl(source)) {
+    pictureSource = providerPictureUrl(source);
+    url = previewPictureUrl("post", id, "picture", createHash("sha256").update(pictureSource).digest("base64url").slice(0, 12));
+  } else {
+    return UNSUPPORTED;
+  }
+  return { type: "post", model: { payload: { media: [{ url, kind: "image" }] } }, pictureSource };
 }
 
 // ── verse and invite ───────────────────────────────────────────────────────────────────────────────────────────
@@ -254,7 +305,10 @@ export function modelVersion(type, model) {
   return createHash("sha256").update(`${PREVIEW_RENDER_REVISION}|${type}|${JSON.stringify(model)}`).digest("base64url").slice(0, 16);
 }
 
-/** { type, model, version } or REFUSED. Never throws: a failure refuses. */
+/**
+ * { type, model, version } or REFUSED (or UNSUPPORTED). Never throws: a failure refuses. A built-in Verse's post drawn
+ * from a provider's picture also carries `pictureSource` (that picture's URL, for the preview picture route only).
+ */
 export async function previewModelFor(type, id, deps = {}) {
   const build = BUILDERS[String(type || "")];
   if (!build) return REFUSED;
