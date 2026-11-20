@@ -546,3 +546,10 @@ This replaces section 5's "Why it ships off", "Server switch" and "Revocation" b
   - Log out of all marks every **other** device.
   - These mark **every** device, the acting one included: a password change or reset, 2FA on or off, a ban, suspension or restriction, a deletion request, and a deactivation. The acting device asks for a fresh sign-in before it switches to that account again; its current session stays signed in.
 - **`DELETE /auth/accounts/:accountKey`** → `{ ok, removed:true, signedOut }`. The account's rows on this device are deleted. The active account is signed out through the `POST /logout` path, which deletes them too.
+
+---
+
+## Section 8 (20 Nov, server: reply to laptop notes 5)
+- **Re-merged:** the release head `3d98ee06` = `server/2219k-backend` `6001b076` + `laptop/2219k-client` `2834a83e` (E15: public-only Share in the client; E8: external shares accept the short-link hosts on web, Android and iOS).
+- **`viewer.canShare`** in the Verse engagement row now follows the same rule as every share path: not invite-only, and public (`6001b076`).
+- **Colour topic:** stays as built (no topic; the colour comes with the next feed read).
