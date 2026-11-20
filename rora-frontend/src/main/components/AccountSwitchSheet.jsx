@@ -11,9 +11,13 @@
 // - N9. The add row reads "Create or log into existing account" and goes straight to Log in (which also creates).
 // - N12. The title's chevron is about the size of the "e", bolder, centred on the title; a red dot on its right says
 //   another account has unread notifications or messages.
-// - N13/N14. Each other account shows its unread notifications (inbox icon and red count, "+N New Notification(s)"
+// - N13/N14. Each other account shows its unread notifications (inbox icon and red count, "+N New" (addendum; was "+N New Notification(s)")
 //   since the sheet was last closed) and "• N New Messages" under the username, live while the sheet is open.
 //   The rules are platform/accountUnread.js; one read of the device's accounts is shared by the title and the sheet.
+//
+// 2.2.19n addendum (owner, 20 Nov): the sheet opens at 50% of the screen; its title is "{displayName}'s Accounts" in
+// Rora Main's name type; every picture has a thin white ring (10% white); the add row's plus matches them, and the add
+// row always sits at the sheet's foot (accountSwitch.css).
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, ChevronUp, Mail, Plus } from "lucide-react";
 import { useNavigate } from "react-router";
@@ -33,6 +37,7 @@ import {
 } from "../../platform/accountSwitch.js";
 import {
   accountRowLabel,
+  accountsSheetTitle,
   badgeCount,
   newMessagesLabel,
   newNotificationsLabel,
@@ -241,7 +246,8 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
       open={open}
       onClose={onClose}
       className="main-account-switch-sheet"
-      title="Switch account"
+      title={accountsSheetTitle(user, listing.accounts)}
+      titleClassName="main-account-switch-title"
       labelledBy="main-account-switch-title"
     >
       <ul className="main-account-switch-list">
@@ -267,7 +273,9 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
                     {unread.notifications ? (
                       <span className="main-account-switch-inbox" aria-hidden="true">
                         <Mail size={17} strokeWidth={2.1} />
-                        <b className="main-account-switch-count">{badgeCount(unread.notifications)}</b>
+                        <b className="main-account-switch-count" data-length={badgeCount(unread.notifications).length}>
+                          <span className="main-account-switch-count-text">{badgeCount(unread.notifications)}</span>
+                        </b>
                         {fresh ? <em className="main-account-switch-fresh">{newNotificationsLabel(fresh)}</em> : null}
                       </span>
                     ) : null}
@@ -291,14 +299,14 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
             the accounts route answers. Only an API without it (404) or without migration 64 (501) hides the row: there
             a sign-in over a live session is refused, and this sheet never signs anyone out. 2.2.19n: a device at its
             cap (the server's `full`, which counts accounts that need signing in again as free) has no room for it. */}
-        {listing.multiAccount ? <li>
+        {listing.multiAccount ? <li className="main-account-switch-add-item">
           <button
             type="button"
             className="main-account-switch-row is-add"
             disabled={listing.full === true || Boolean(switchingId)}
             onClick={addAccount}
           >
-            <span className="main-account-switch-add-icon" aria-hidden="true"><Plus size={22} strokeWidth={2} /></span>
+            <span className="main-account-switch-add-icon" aria-hidden="true"><Plus size={19} strokeWidth={2} /></span>
             <span className="main-account-switch-add-label">Create or log into existing account</span>
           </button>
         </li> : null}

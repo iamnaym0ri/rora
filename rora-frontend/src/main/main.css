@@ -1481,7 +1481,10 @@ body.main-shell-viewport-lock {
     min-width: 42px;
     min-height: 42px;
     padding: 0;
-    border-color: transparent;
+    /* 2.2.19n addendum (owner, 20 Nov: "give each button in the section nav a thin white border .1 opacity"): the
+       1px border every dock button already had, now 10% white (it was transparent). The active button keeps its
+       pink ring; the Verse button already had this ring. */
+    border-color: rgba(255, 255, 255, .1);
     background: transparent;
     color: var(--rora-type-a56);
     /* No tap flash: Android drew its blue highlight box over a tapped dock

@@ -97,3 +97,22 @@
 - **Owner walkthrough:**
   - the second-account items (N11–N15);
   - a message badge with real unread messages (N6).
+
+## Addendum 1 (20 Nov, owner's follow-ups): `laptop/2219n-a1-client` = `49424bcc0`, on `main` `f00284f5f`
+| Ask | Done | Checked on the A16 (test build `index-wUzMB4F2.js`, live API) |
+|---|---|---|
+| Swipe right to go back while adding an account: Create account › Log in › the profile; refine the transitions | One step of history per swipe, arrow or Back key (`addAccountBackStep`); the swipe follows the finger and commits at a third of the width or on a flick; slides in from the right forward and from the left back; Log in ↔ Create account step back to each other instead of piling up | Real swipes (`adb input swipe`): Create account (idx 3) › Log in (2) › Profile (1). The "Log in" link on Create account went to idx 2, not 4. Vertical scroll, a short slow drag and a swipe from the Email field all stayed. Arrow: Create account › Log in. Back key: Log in › Profile. Every slide recorded through `Element.animate` |
+| The sheet 10% of the screen taller | 50% | 416 / 832 = 0.500 |
+| Title "{displayName}'s Accounts" in Rora Main's name type | `accountsSheetTitle`, `--main-font-name` (Montserrat) | "rora's Accounts", Montserrat 700 |
+| The plus matches the pictures; every picture has a thin 10% white ring | All 56px black circles with a 1px `rgba(255,255,255,.1)` ring; plus glyph 22 → 19 px | Both 56×56 with the ring; glyph 19 px |
+| The add row always at the bottom of the sheet | The body is a column; the add row takes the space above it | Add row bottom 772 = body bottom 772 |
+| No show-password button on Create account's Confirm password | `SignupPasswordField revealable={false}` | Only "Show password" remains; both inputs 151×44 |
+
+- **Tests:**
+  - `test:mobile`: 868 tests, 864 pass, 0 fail, 4 skipped;
+  - new: `addAccountNav2219n` (8);
+  - two N10 tests updated for the step-by-step way back.
+- **Lint and build:** ESLint 0 errors; `vite build` OK.
+- **Bindings:** `Login.jsx`, `Register.jsx` and `SignupPasswordField.jsx` re-recorded: "357 bound files checked, 0 problem(s)".
+- **The A16:** left on the addendum test build so the owner can try it. On `/profile/rora`, drafts 7/0/1, lock released.
+- **The iPhone:** `rora-coordinator/sweep/brief-imac-2219n-addendum-1.md`. The iMac merges this branch and checks H1–H9.

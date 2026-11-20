@@ -5,6 +5,9 @@ import axios from '../../axios.jsx';
 import useServiceReadRecovery from '../../platform/useServiceReadRecovery.js';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
+
+// 2.2.19n addendum (drafts per account): an emptied comment box keeps no draft on the device (it was kept as "").
+const emptyCommentDraft = (value) => typeof value !== 'string' || value.trim() === '';
 import { submissionHandle, useReliableAction } from '../../platform/useReliableAction.js';
 import useUnreceiptedCommentAction from './useUnreceiptedCommentAction.js';
 import useBackgroundRefresh from './useBackgroundRefresh.js';
@@ -27,7 +30,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
   const legacyScope = `comment:${resource.endpoint}`;
   // Preserve R7 generic drafts/attempts without changing their original operation body.
   const actionScope = !resource.native && recoveryStore.get(user?.id, `action:${legacyScope}`) ? legacyScope : scope;
-  const [draft, setDraft, draftState] = useDurableDraft(scope, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}`) || '' : '', { accountId: user?.id });
+  const [draft, setDraft, draftState] = useDurableDraft(scope, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}`) || '' : '', { accountId: user?.id, isEmpty: emptyCommentDraft });
   const [reply, setReply, replyState] = useDurableDraft(`${scope}:reply`, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}:reply`) : null, { accountId: user?.id });
   const [edit, setEdit] = useState(null);
   // R12 kept a reply in the ordinary draft slot. Split that pair once, on

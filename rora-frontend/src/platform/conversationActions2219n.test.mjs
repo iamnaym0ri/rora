@@ -60,10 +60,15 @@ test('a summary with a rail down, a bad date or a bad count never replaces the l
 test('UnreadBadge: "+99" on the Messages button, "99+" everywhere else', () => {
   const UnreadBadge = sourceFunction('main/messages/components/UnreadBadge.jsx', 'UnreadBadge', { React, unreadNumber });
   const render = (props) => renderToStaticMarkup(h(UnreadBadge, props));
+  // 2.2.19n addendum: it says how many characters it shows, so the round dock badge can fit "+99" inside its circle.
   assert.equal(render({ count: 150, className: 'main-dock-badge', overflow: '+99' }),
-    '<span class="main-unread-count main-dock-badge" aria-label="150 unread messages">+99</span>');
+    '<span class="main-unread-count main-dock-badge" aria-label="150 unread messages" data-length="3">+99</span>');
   assert.match(render({ count: 150 }), />99\+</);
-  assert.match(render({ count: 42, overflow: '+99' }), />42</);
+  assert.match(render({ count: 42, overflow: '+99' }), /data-length="2">42</);
+  assert.match(render({ count: 7 }), /data-length="1">7</);
+  // The dock's round badge wraps its number so it can scale it inside the circle.
+  assert.equal(render({ count: 150, className: 'main-dock-badge', overflow: '+99', fit: true }),
+    '<span class="main-unread-count main-dock-badge" aria-label="150 unread messages" data-length="3"><b class="main-unread-count-text">+99</b></span>');
   assert.equal(render({ count: 0, overflow: '+99' }), '');
 });
 

@@ -25,11 +25,14 @@ export function badgeCount(value) {
   return n > 99 ? "99+" : String(n);
 }
 
-/** "+1 New Notification", "+3 New Notifications"; "" for none. */
+/**
+ * "+1 New", "+3 New"; "" for none. 2.2.19n addendum (owner, 20 Nov: "remove the notifications part and just have it be
+ * +(n) New"); the row's spoken name still says what is new (accountRowLabel).
+ */
 export function newNotificationsLabel(value) {
   const n = count(value);
   if (!n) return "";
-  return `+${n} New Notification${n === 1 ? "" : "s"}`;
+  return `+${n} New`;
 }
 
 /** "New Message" for one, "3 New Messages" for more; "" for none. */
@@ -107,6 +110,18 @@ export function writeSeenCounts(seen, { storage = localStore } = {}) {
     }
     storage()?.setItem(UNREAD_SEEN_KEY, JSON.stringify({ v: 1, seen: kept }));
   } catch { /* the next opening starts from its counts */ }
+}
+
+/**
+ * 2.2.19n addendum (owner, 20 Nov: "change it to {displayName}'s Accounts"): the sheet's title, the signed-in
+ * account's display name (its username when it has none). "Your Accounts" when neither is known yet.
+ */
+export function accountsSheetTitle(user, accounts = []) {
+  const current = Array.isArray(accounts) ? accounts.find((account) => account?.current) : null;
+  const name = [user?.name, user?.displayName, current?.displayName, user?.username, current?.username]
+    .map((value) => String(value ?? "").trim().replace(/^@/, ""))
+    .find(Boolean);
+  return name ? `${name}'s Accounts` : "Your Accounts";
 }
 
 /** A row's spoken name: the handle, then what the badges say. */

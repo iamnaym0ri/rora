@@ -84,17 +84,38 @@
 }
 
 /* J3/J4. The sheet is Rora's bottom sheet (MobileBottomSheet: handle, swipe down, X, glass and blur).
-   2.2.19n (N7): it opens at 40% of the screen's height and grows with its accounts, up to every sheet's shared cap. */
+   2.2.19n (N7): it opens at 40% of the screen's height and grows with its accounts, up to every sheet's shared cap.
+   2.2.19n addendum (owner, 20 Nov: "increase the Account switch overlay height by 10% of the screen size"): 50%. */
 .main-shell-root.is-phone .main-mobile-sheet.main-account-switch-sheet {
-  min-height: 40vh;
-  min-height: 40dvh;
+  min-height: 50vh;
+  min-height: 50dvh;
+}
+/* 2.2.19n addendum: "{displayName}'s Accounts" in Rora Main's name type (the type its display names and usernames
+   use), at the sheet title's size and weight. A long name wraps; it is never cut. */
+.main-shell-root.is-phone .main-account-switch-sheet .main-account-switch-title {
+  font-family: var(--main-font-name, "Montserrat", "Sora", sans-serif);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+/* 2.2.19n addendum (owner, 20 Nov: "Have the login or create account option always sit at the bottom of the
+   overlay"): the body is a column the list fills, and the add row (the list's last item) takes the space left above
+   it, so it sits at the sheet's foot however few accounts there are; with more accounts the sheet grows and the add
+   row stays last, under them. */
+.main-shell-root.is-phone .main-account-switch-sheet .main-mobile-sheet-body {
+  display: flex;
+  flex-direction: column;
 }
 .main-shell-root.is-phone .main-account-switch-list {
-  display: grid;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
   gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.main-shell-root.is-phone .main-account-switch-list > .main-account-switch-add-item {
+  margin-top: auto;
 }
 /* 2.2.19n (N8/N9): a row is its picture and words on the sheet itself, with no box of its own. */
 .main-shell-root.is-phone .main-account-switch-row {
@@ -120,26 +141,27 @@
 .main-shell-root.is-phone .main-account-switch-row:disabled {
   opacity: .55;
 }
+/* 2.2.19n addendum (owner, 20 Nov: "all pfps should have a thin white border, .1 opacity"; the plus "make it match the
+   pfps"): every picture and the add row's plus are the same 56px black circle inside a 1px ring of 10% white, so the
+   plus no longer reads bigger than a picture (its old 1.5px ring at 24% white did); its glyph is a little smaller. */
 .main-shell-root.is-phone .main-account-switch-avatar,
 .main-shell-root.is-phone .main-account-switch-add-icon {
   flex: 0 0 56px;
   width: 56px;
   height: 56px;
+  box-sizing: border-box;
   border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: #000;
 }
 .main-shell-root.is-phone .main-account-switch-avatar {
   display: block;
   object-fit: cover;
-  background: #000;
 }
-/* The plus keeps its ring, like the pictures' circle; the row around it has no box. */
 .main-shell-root.is-phone .main-account-switch-add-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  border: 1.5px solid var(--rora-edge-a24);
-  background: transparent;
   color: var(--rora-type-a90);
 }
 /* A long username wraps; it is never cut short. N8: Rora Main's username type (Montserrat), the @ included. */
@@ -182,21 +204,43 @@
   flex: 0 0 auto;
   display: block;
 }
+/* 2.2.19n addendum (owner, 20 Nov: "make it actually circular and smaller than the icon itself"): a 13px circle beside
+   the 17px inbox icon (was an 18px pill), whatever the count. Its number is 8px (Android's WebView draws no text
+   smaller); "99+" (data-length 3) scales the number itself down, which that minimum does not stop, to stay inside. */
 .main-shell-root.is-phone .main-account-switch-count {
-  min-width: 18px;
-  height: 18px;
+  flex: 0 0 13px;
+  width: 13px;
+  min-width: 13px;
+  height: 13px;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 5px;
-  border-radius: 999px;
+  padding: 0;
+  border-radius: 50%;
   background: var(--mobile-accent, #ff4f73);
   color: #fff;
-  font-size: .64rem;
+  font-size: 8px;
   font-weight: 800;
+  letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.main-shell-root.is-phone .main-account-switch-count-text {
+  display: block;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+/* Owner: the number never touches the circle. Two digits and "99+" scale down to keep about 2px clear on each side. */
+.main-shell-root.is-phone .main-account-switch-count[data-length="2"] .main-account-switch-count-text {
+  transform: scale(.84);
+}
+.main-shell-root.is-phone .main-account-switch-count[data-length="3"] .main-account-switch-count-text {
+  font-weight: 700;
+  letter-spacing: -.04em;
+  transform: scale(.6);
 }
 .main-shell-root.is-phone .main-account-switch-fresh {
   margin-left: 2px;
@@ -206,7 +250,8 @@
   font-weight: 600;
   line-height: 1.2;
 }
-/* N14. "• 3 New Messages" under the username, white, with a red dot centred on the line. */
+/* N14. "• 3 New Messages" under the username, white, with a red dot centred on the line.
+   2.2.19n addendum (owner, 20 Nov: "reduce the font weight of the New message(s) wording"): 600 → 500. */
 .main-shell-root.is-phone .main-account-switch-messages {
   display: inline-flex;
   align-items: center;
@@ -214,7 +259,7 @@
   min-width: 0;
   color: var(--rora-tonetype-ffffff-a1, #fff);
   font-size: .8rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
 }
 .main-shell-root.is-phone .main-account-switch-messages i {

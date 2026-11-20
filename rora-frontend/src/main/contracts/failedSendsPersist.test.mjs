@@ -669,7 +669,9 @@ test("another run of the same operation settled it (Messages left mid-send): thi
   assert.deepEqual(device.server.copies(CUE), []);
 });
 
-test("account boundaries: another account never reads a kept message, and a switch forgets it", async () => {
+// 2.2.19n addendum (owner, 20 Nov: "keep drafts per account"): a switch keeps the account left's stopped messages for
+// its return; the account switched to never reads them.
+test("account boundaries: another account never reads a kept message, and a switch keeps it for its own account", async () => {
   const device = phone();
   let app = device.launch(ME);
   let screen = messages(app);
@@ -681,11 +683,15 @@ test("account boundaries: another account never reads a kept message, and a swit
   assert.equal(app.unsent.keep(null, THREAD, app.unsent.list(ME, THREAD)[0]), false, "never without an account");
   // Another account signs in on this phone.
   app.boundary.reset(PEER, { reason: "account_change" });
-  assert.deepEqual(app.unsent.list(ME, THREAD), [], "forgotten with the drafts");
+  assert.equal(app.unsent.list(ME, THREAD).length, 1, "kept for its own account");
+  assert.deepEqual(app.unsent.list(PEER, THREAD), [], "and never the other account's");
   app = device.launch(PEER);
   screen = messages(app);
   await screen.open(THREAD, HISTORY);
   assert.deepEqual(screen.rows.filter((row) => row.failed), []);
+  // Back on the first account (a switch back reloads the app), its stopped message is still there.
+  app = device.launch(ME);
+  assert.equal(app.unsent.list(ME, THREAD).length, 1);
 });
 
 test("a conversation keeps its latest stopped messages, one per operation", () => {

@@ -2,10 +2,15 @@
 // bytes, signed media URLs, conversations, or feed snapshots.
 export const RECOVERY_KEY = 'rora.recovery.v1';
 export const RECOVERY_TTL = 7 * 86400_000;
+// 2.2.19n addendum (owner, 20 Nov: "yes keep drafts per account"): with several accounts on one device (the account
+// switch), each keeps its own unsent work here. Every row already carries its account and every read is of the
+// signed-in account, so switching accounts erases nothing: the account left keeps its drafts for when it comes back,
+// and the account shown sees only its own. Leaving an account with none taking its place (Log out, a session that
+// ended, an account that is gone) erases that account's rows only. Before, any change of account erased everything,
+// and each launch erased every other account's rows.
 export function attachRecoveryBoundary(store, boundary) {
   return boundary.onReset(({ previousAccount, nextAccount }) => {
-    if (!nextAccount || (previousAccount && String(previousAccount) !== String(nextAccount))) store.clear();
-    else store.retainAccount(nextAccount);
+    if (!nextAccount && previousAccount) store.clearAccount(previousAccount);
   });
 }
 export function createRecoveryStore({ storage, now = Date.now, maxBytes = 768 * 1024, maxRows = 50 } = {}) {

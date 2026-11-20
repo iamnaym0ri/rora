@@ -147,8 +147,8 @@ export default function AuthProvider({ children }) {
             realtimeAccountIdRef.current = null;
             setUser(null);
             setLoading(true);
-            // The boundary cleared the previous account's working copy.
-            // Finish its disk checkpoint before dropping the native document.
+            // The boundary kept each account's own unsent work (2.2.19n addendum: drafts per account; a sign-out
+            // erases that account's). Finish the disk checkpoint before dropping the native document.
             const generation = nativeSessionBoundary.capture();
             void recoveryStore.flush().finally(() => {
                 if (nativeSessionBoundary.current(generation)) window.location.replace(nextDocument);
