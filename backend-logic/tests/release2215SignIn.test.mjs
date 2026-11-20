@@ -382,7 +382,8 @@ describe("5: Register → a provider that is already linked signs the person in 
     expect(leg.code).toMatch(/^[A-Za-z0-9_-]{43}$/);
     const redeemed = await redeem(appAgent, attempt, leg.code);
     expect(redeemed.status, JSON.stringify(redeemed.body)).toBe(200);
-    expect(redeemed.body).toEqual({ userId: USER.id });
+    // 2.2.19n S3: the redemption also says what happened to this device's account list (no device store here: "failed").
+    expect(redeemed.body).toEqual({ userId: USER.id, deviceLink: "failed" });
     expect((await appAgent.get("/test/who")).body.user).toMatchObject({ id: USER.id });
     expect(f.auth.createPendingSignup).not.toHaveBeenCalled();
   });
@@ -444,7 +445,8 @@ describe("compatibility: the 2.2.14 app (no handoff version) keeps exactly the r
     const fresh = request.agent(app); await fresh.post("/test/screen");
     const signup = await createAttempt(fresh, { provider: "discord", intent: "signup", version: 0 });
     const leg2 = await browserLeg(app, signup, LINKED_DISCORD);
-    expect((await redeem(fresh, signup, leg2.code)).body).toEqual({ userId: USER.id }); // the shape 2.2.14 already handles
+    // The shape 2.2.14 already handles: userId (2.2.19n adds deviceLink, a field an older app ignores).
+    expect((await redeem(fresh, signup, leg2.code)).body).toEqual({ userId: USER.id, deviceLink: "failed" });
   });
 });
 

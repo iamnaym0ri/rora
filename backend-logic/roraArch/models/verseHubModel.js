@@ -157,6 +157,29 @@ export async function getJoinedVerseSubaccounts(userId) {
 // thread `verseId` to the backend setters. When the memberships table
 // is unavailable the function falls back to the legacy versetype-only
 // row shape with `verseId: null`.
+/**
+ * 2.2.19n S8: (verse row) → { showcase, hero_type, hero_value } for a user-made Verse, {} otherwise; the same
+ * projection as verseService.ownedVisuals (/verses/mine). Resolved lazily (the Verse model is large).
+ */
+export async function joinedVerseVisuals() {
+  const [{ mergeShowcaseVisuals }, { projectMediaDeep }] = await Promise.all([
+    import("../../verseArch/verseModel.js"),
+    import("../../mediaArch/mediaProjection.js"),
+  ]);
+  return (verse) => {
+    if (!verse || verse.is_predefined === true) return {};
+    const surface = effectiveBuilderSurface(verse);
+    const heroFeatureUi = verse?.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui || {};
+    const showcase = mergeShowcaseVisuals(surface?.showcase, heroFeatureUi);
+    if (!showcase) return {};
+    return {
+      showcase: projectMediaDeep(showcase),
+      hero_type: surface?.hero?.type || heroFeatureUi.heroType || null,
+      hero_value: projectMediaDeep(surface?.hero?.value || heroFeatureUi.heroValue || null),
+    };
+  };
+}
+
 export async function getJoinedMemberships(userId) {
   try {
     const data = await allUserRows(() => supabase
@@ -201,10 +224,14 @@ export async function getJoinedMemberships(userId) {
       slugKey: (row) => row.verse?.slug,
       ownerKey: (row) => row.verse?.owner_user_id,
     });
+    // 2.2.19n S8 (N4; owner: "why the joined section in verse hub doesnt show the hero images"): the Verse's own
+    // pictures, as /verses/mine's joined rows carry them (verseService.ownedVisuals), for every user-made Verse.
+    const visualsOf = await joinedVerseVisuals();
     return listed
       .map((row) => {
         const manifest = row.verse?.compiled_payload?.manifest || null;
         return {
+          ...visualsOf(row.verse),
           verseId:        Number(row.verse_id) || null,
           subaccountId:   Number(row.subaccount_id) || null,
           versetype:      String(row.subaccount?.versetype || row.verse?.template_key || "").trim().toLowerCase() || null,

@@ -88,7 +88,9 @@ async function connectableProviders() {
  */
 function normalizeOAuthIntent(value) {
   const clean = String(value || "").trim().toLowerCase();
-  if (clean === "login" || clean === "signup" || clean === "connect") return clean;
+  // 2.2.19n S3: add_account = "Create or log into existing account" (an existing identity signs in, a new one signs
+  // up), allowed while another account is signed in on this device.
+  if (clean === "login" || clean === "signup" || clean === "connect" || clean === "add_account") return clean;
   return "";
 }
 
@@ -661,7 +663,9 @@ async function storeSignupAgeSignal(userId, ageSignal, holdReason, context) {
 }
 
 /** The completion's 201: the session and response show the account's real hold state. */
-async function finishSignupAfterAgeSignal(req, res, result, holdReason, body) {
+async function finishSignupAfterAgeSignal(req, res, result, holdReason, completed) {
+  // 2.2.19n S3: what happened to this device's account list (createUserAndSetSession linked the new account).
+  const body = req.accountDeviceLink ? { ...completed, deviceLink: req.accountDeviceLink } : completed;
   if (holdReason) {
     // Pending: the signal is not recorded yet. Held: pending, or the stored
     // signal itself restricts (a revoked consent).
@@ -1125,8 +1129,9 @@ export async function handleOAuthCallback(req, res, profile) {
     // continues to the ordinary pending signup; the session moves to the new
     // account only when its profile is completed. A login round trip that
     // found no account keeps this refusal.
+    // 2.2.19n S3: `intent=add_account` ("Create or log into existing account") continues the same way.
     const signedInUserId = Number(req.session?.user?.id) || 0;
-    if (signedInUserId > 0 && intent !== "signup") {
+    if (signedInUserId > 0 && intent !== "signup" && intent !== "add_account") {
       setOAuthTripwireSnapshot(req, {
         trace,
         provider,
@@ -1175,7 +1180,7 @@ export async function handleOAuthCallback(req, res, profile) {
     const sessionDecision = await eligibilityModel.readDecision(sessionKey);
     // A round trip that carried no intent at all is not a sign-up request: as before, it only continues for a session
     // that already passed the birthday screen (it ends as the generic failure otherwise, as it always did).
-    if (!["login", "signup"].includes(intent) && sessionDecision?.state !== "eligible") {
+    if (!["login", "signup", "add_account"].includes(intent) && sessionDecision?.state !== "eligible") {
       throw Object.assign(new Error("OAuth round trip without a sign-in intent"), { code: "eligibility_required" });
     }
     if (sessionDecision?.state === "rejected" || await providerIdentityRejected(provider, providerUserId)) {

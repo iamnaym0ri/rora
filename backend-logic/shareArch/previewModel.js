@@ -40,7 +40,7 @@ import { providerPictureUrl } from "./providerPicture.js";
 
 export const PREVIEW_TYPES = Object.freeze(["post", "verse", "profile", "invite"]);
 /** Bump to re-render every preview (a change in how images are drawn). */
-export const PREVIEW_RENDER_REVISION = "2219k.1";
+export const PREVIEW_RENDER_REVISION = "2219n";
 export const REFUSED = Object.freeze({ refused: true });
 /** Not refused for safety: a kind the render pages do not draw (a built-in Verse's post without a picture keeps its
  *  old card). */

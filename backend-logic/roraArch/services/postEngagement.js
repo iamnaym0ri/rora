@@ -133,7 +133,9 @@ export function buildEngagement(post, counts, { shareable = true } = {}) {
     count: count(c.comment_count),
     enabled: kind === ENGAGEMENT_KINDS.READER ? readerDiscussionEnabled(post) : true,
   };
-  engagement.views = { count: count(c.view_count) };
+  // 2.2.19n S6: viewerViewed (the reader's own counted view) lets the client add +1 at once only for a first view.
+  // Absent when unknown (a signed-out reader, the cached-column fallback, or the v1 read).
+  engagement.views = { count: count(c.view_count), ...(typeof c.viewed_by_me === "boolean" ? { viewerViewed: c.viewed_by_me } : {}) };
   if (kind === ENGAGEMENT_KINDS.READER) engagement.saves = { count: count(c.save_count), byMe: c.saved_by_me === true };
   engagement.shares = shareable ? { count: count(c.share_count) } : null;
   engagement.shareable = shareable === true;
@@ -152,6 +154,31 @@ export function legacyStats(engagement, post = null) {
   };
 }
 
+// 2.2.19n (migration 66): post_engagement_v2 = v1 + viewed_by_me, and comments counted with their visible replies.
+// Until v2 exists (or if it is rolled back) the v1 read is used, exactly as 2.2.19m.
+export const ENGAGEMENT_READS = Object.freeze(["post_engagement_v2", "post_engagement_v1"]);
+let engagementRead = ENGAGEMENT_READS[0];
+let engagementReadCheckedAt = 0;
+const READ_RETRY_MS = 60_000;
+const missingFunction = (error) => error?.code === "PGRST202" || error?.code === "42883"
+  || /could not find the function|function .* does not exist/i.test(String(error?.message || ""));
+async function readBatch(db, viewer, ids) {
+  if (engagementRead !== ENGAGEMENT_READS[0] && Date.now() - engagementReadCheckedAt > READ_RETRY_MS) engagementRead = ENGAGEMENT_READS[0];
+  const { data, error } = await db.rpc(engagementRead, { p_viewer: viewer, p_ids: ids });
+  if (!error) return data;
+  if (engagementRead === ENGAGEMENT_READS[0] && missingFunction(error)) {
+    engagementRead = ENGAGEMENT_READS[1];
+    engagementReadCheckedAt = Date.now();
+    logger.warn({ where: "postEngagement.read" }, "post_engagement_v2 is not available; using v1");
+    const retry = await db.rpc(engagementRead, { p_viewer: viewer, p_ids: ids });
+    if (retry.error) throw retry.error;
+    return retry.data;
+  }
+  throw error;
+}
+/** Test seam: start again from v2. */
+export function resetEngagementRead() { engagementRead = ENGAGEMENT_READS[0]; engagementReadCheckedAt = 0; }
+
 /**
  * Counts for many posts in one or a few reads. Returns Map<string id, row>. A post the reader may not count is absent.
  * Throws nothing: on failure the map is empty and `available` is false (callers fall back to cached columns).
@@ -164,9 +191,12 @@ export async function readEngagementCounts(viewerId, postIds, deps = {}) {
   if (!ids.length) return { rows, available: true };
   try {
     for (let i = 0; i < ids.length; i += BATCH) {
-      const { data, error } = await db.rpc("post_engagement_v1", { p_viewer: viewer, p_ids: ids.slice(i, i + BATCH) });
-      if (error) throw error;
-      for (const row of data || []) rows.set(String(row.post_id), row);
+      const data = await readBatch(db, viewer, ids.slice(i, i + BATCH));
+      for (const row of data || []) {
+        // A signed-out reader has no "by me" of any kind; v2 answers false there, which must not read as "not viewed".
+        if (viewer == null) delete row.viewed_by_me;
+        rows.set(String(row.post_id), row);
+      }
     }
     return { rows, available: true };
   } catch (err) {

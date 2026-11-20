@@ -138,6 +138,23 @@ function sortMessagesDesc(rows = []) {
   });
 }
 
+/** The caller's own seat: its columns, with muted_until once migration 65 exists (never selected for peers). */
+async function ownSeatColumns() {
+  const mute = await columnAvailableOr("main_message_participants", "muted_until", false);
+  return `thread_id, user_id, joined_at, last_read_at, closed_at, role${mute ? ", muted_until" : ""}`;
+}
+
+/** 2.2.19n S4: a seat's muted_until as the client reads it: null (not muted, or passed), "forever", or an ISO time. */
+export function mutedUntilView(value, now = Date.now()) {
+  if (value == null || value === "") return null;
+  const text = String(value).trim().toLowerCase();
+  if (text === "infinity" || text === "forever") return "forever";
+  // PostgreSQL's text form may end in a bare "+00" offset, which Date.parse does not read.
+  const at = Date.parse(String(value).trim().replace(/([+-]\d{2})$/, "$1:00").replace(" ", "T"));
+  if (!Number.isFinite(at) || at <= now) return null;
+  return new Date(at).toISOString();
+}
+
 function shapeThreadSummary({
   thread,
   selfParticipant,
@@ -165,6 +182,8 @@ function shapeThreadSummary({
     // still be absent from one side's rail; `viewerRole` decides which group
     // controls that side is offered.
     closedAt: selfParticipant?.closed_at || selfParticipant?.closedAt || null,
+    // 2.2.19n S4: the viewer's own mute (null | ISO | "forever"); a passed time reads null. Never a peer's.
+    mutedUntil: mutedUntilView(selfParticipant?.muted_until ?? selfParticipant?.mutedUntil),
     viewerRole: selfParticipant?.role || (thread.kind === "group" ? "member" : null),
     participants: (allParticipants || []).map((p) => ({
       userId: Number(p.user_id || p.userId),
@@ -198,7 +217,7 @@ async function listThreadsFromDb(userId) {
   // its unread messages out of the badge.
   const { data: participantRows, error: participantError } = await supabase
     .from("main_message_participants")
-    .select("thread_id, user_id, joined_at, last_read_at, closed_at, role")
+    .select(await ownSeatColumns())
     .eq("user_id", userId)
     .is("closed_at", null);
 
@@ -363,7 +382,7 @@ function shapeThreadMessageRow(m) {
 async function getThreadFromDb(userId, threadId, { limit = 60, before = null, since = null } = {}) {
   const { data: membership, error: memberError } = await supabase
     .from("main_message_participants")
-    .select("thread_id, user_id, joined_at, last_read_at, closed_at, role")
+    .select(await ownSeatColumns())
     .eq("thread_id", threadId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -1193,6 +1212,57 @@ export async function setSeatClosed({ threadId, userId, closedAt }) {
     .maybeSingle();
   if (error) throw error;
   return data || null;
+}
+
+/**
+ * 2.2.19n S4: mute or unmute one participant's seat. `mutedUntil` is an ISO time, "infinity" (until they unmute) or
+ * null (unmute). Only that person's seat changes; nobody is told.
+ */
+export async function setSeatMuted({ threadId, userId, mutedUntil }) {
+  const mode = await detectMode();
+  if (mode === "file") {
+    const state = await loadFileState();
+    const seat = state.participants.find(
+      (row) => String(row.threadId) === String(threadId) && Number(row.userId) === Number(userId)
+    );
+    if (!seat) return null;
+    seat.mutedUntil = mutedUntil;
+    await saveFileState(state);
+    return { thread_id: threadId, user_id: Number(userId), muted_until: mutedUntil };
+  }
+  const { data, error } = await supabase
+    .from("main_message_participants")
+    .update({ muted_until: mutedUntil })
+    .eq("thread_id", threadId)
+    .eq("user_id", userId)
+    .select("thread_id, user_id, muted_until")
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+/**
+ * 2.2.19n S4/S5: unread Main DM MESSAGES that alert: countUnreadThreads' total without the threads this person muted
+ * (migration 65's main_unread_alert_count_v1). Before migration 65 exists, the unmuted total is the same number.
+ */
+export async function countUnreadAlertMessages(userId) {
+  const mode = await detectMode();
+  if (mode === "file") {
+    const now = Date.now();
+    const state = await loadFileState();
+    const muted = new Set(state.participants
+      .filter((row) => Number(row.userId) === Number(userId) && mutedUntilView(row.mutedUntil, now))
+      .map((row) => String(row.threadId)));
+    const threads = await listThreadsFromFile(userId);
+    return threads.reduce((acc, row) => acc + (muted.has(String(row.id)) ? 0 : Number(row.unreadCount || 0)), 0);
+  }
+  const { data, error } = await supabase.rpc("main_unread_alert_count_v1", { p_user_id: Number(userId) });
+  if (error) {
+    const missing = error.code === "PGRST202" || error.code === "42883" || /main_unread_alert_count_v1/.test(String(error.message || ""));
+    if (missing) return countUnreadThreads(userId);
+    throw error;
+  }
+  return unreadCount(data);
 }
 
 /**

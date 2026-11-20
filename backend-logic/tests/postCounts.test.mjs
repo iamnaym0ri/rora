@@ -25,13 +25,16 @@ test('one aggregate only for authorized IDs, stable input order, opaque null for
     { postId:'4', counts:null }, { postId:'2', counts:{ postId:'2',likeCount:2,commentCount:3,shareCount:4,measuredAt:timestamp } }, { postId:'1', counts:null },
   ] });
   // 2.2.19k S1.1: the one engagement read (migration 60).
-  expect(database.rpc).toHaveBeenCalledExactlyOnceWith('post_engagement_v1', { p_viewer:9,p_ids:['2'] });
+  // 2.2.19n (migration 66): the v2 engagement read is asked first.
+  expect(database.rpc).toHaveBeenCalledExactlyOnceWith('post_engagement_v2', { p_viewer:9,p_ids:['2'] });
   expect(visible.mock.calls[0][2]).toMatchObject({ database, accessOnly:true });
 });
 test('2.2.19k: without migration 60 the read falls back to migration 36 and keeps the 2.2.19j shape', async () => {
+  // 2.2.19n: v2 (migration 66) and v1 (migration 60) both missing.
+  database.rpc.mockImplementationOnce(async () => ({ data: null, error: { code: '42883' } }));
   database.rpc.mockImplementationOnce(async () => ({ data: null, error: { code: '42883' } }));
   const out = await service.read(['2'], 9);
-  expect(database.rpc.mock.calls.map(c => c[0])).toEqual(['post_engagement_v1', 'post_counts_for_reader_v1']);
+  expect(database.rpc.mock.calls.map(c => c[0])).toEqual(['post_engagement_v2', 'post_engagement_v1', 'post_counts_for_reader_v1']);
   expect(out.items[0].counts).toEqual({ postId:'2',likeCount:2,commentCount:3,shareCount:4,measuredAt:timestamp });
 });
 test('2.2.19k: migration 60 rows add views, saves, by-me flags and the engagement object', async () => {
@@ -85,4 +88,18 @@ test('HTTP handler validates query/session, disables shared caching, returns saf
   database.rpc.mockRejectedValue(Error('fixture internal failure'));
   const res=response(); await service.get(request(),res);
   expect(res.code).toBe(503); expect(res.body).toEqual({code:'post_counts_unavailable'});
+});
+test('2.2.19n: without migration 66 the v1 read serves (no viewerViewed); with it, viewerViewed rides beside engagement', async () => {
+  const row = (extra = {}) => async (_n, { p_ids }) => ({ data: p_ids.map(post_id => ({ post_id, like_count:'5', liked_by_me:true,
+    comment_count:'1', share_count:'2', view_count:'30', save_count:'0', saved_by_me:false, ...extra })), error: null });
+  database.rpc.mockImplementationOnce(async () => ({ data: null, error: { code: 'PGRST202' } }));
+  database.rpc.mockImplementationOnce(row());
+  const v1 = await service.read(['2'], 9);
+  expect(database.rpc.mock.calls.map(c => c[0])).toEqual(['post_engagement_v2', 'post_engagement_v1']);
+  expect(v1.items[0].counts).not.toHaveProperty('viewerViewed');
+  database.rpc.mockClear();
+  database.rpc.mockImplementationOnce(row({ viewed_by_me: true }));
+  const v2 = await service.read(['2'], 9);
+  expect(v2.items[0].counts).toMatchObject({ viewCount: 30, viewerViewed: true });
+  expect(v2.items[0].counts.engagement.views).toEqual({ count: 30, viewerViewed: true });
 });

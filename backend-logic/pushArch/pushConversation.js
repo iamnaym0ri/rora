@@ -89,6 +89,10 @@ export const badgeCounters = Object.freeze({
   async countUnreadThreads(userId) {
     return (await import("../roraArch/models/messagingModel.js")).countUnreadThreads(userId);
   },
+  // 2.2.19n S4: the badge leaves muted conversations out (the thread list keeps their own unread count).
+  async countUnreadAlertMessages(userId) {
+    return (await import("../roraArch/models/messagingModel.js")).countUnreadAlertMessages(userId);
+  },
   async countUnreadLookInto(userId) {
     return (await import("../roraArch/services/lookIntoService.js")).countUnreadLookInto(userId);
   },
@@ -109,12 +113,13 @@ export const badgeCounters = Object.freeze({
  */
 export async function badgeTotal(userId, counters = badgeCounters) {
   try {
-    const [direct, lookInto, inbox] = await Promise.all([
-      counters.countUnreadThreads(userId),
+    const direct = counters.countUnreadAlertMessages || counters.countUnreadThreads;
+    const [mainDirect, lookInto, inbox] = await Promise.all([
+      direct(userId),
       counters.countUnreadLookInto(userId),
       counters.getUnreadCount(userId),
     ]);
-    const parts = [direct, lookInto, inbox].map(Number);
+    const parts = [mainDirect, lookInto, inbox].map(Number);
     if (!parts.every((n) => Number.isSafeInteger(n) && n >= 0)) return { badge: null };
     return { badge: parts[0] + parts[1] + parts[2], messages: parts[0] + parts[1], inbox: parts[2] };
   } catch (error) {

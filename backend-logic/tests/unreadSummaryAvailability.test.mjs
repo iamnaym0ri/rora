@@ -1,7 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 const f = vi.hoisted(() => ({ direct: 4, lookInto: 7,
-  main: vi.fn(), look: vi.fn(), warns: vi.fn() }));
-vi.mock('../roraArch/models/messagingModel.js', () => ({ countUnreadThreads: f.main }));
+  main: vi.fn(), look: vi.fn(), warns: vi.fn(), alert: vi.fn() }));
+// 2.2.19n S5: the muted-aware Main total beside the two rails (here 1 of the 4: three are in a muted DM).
+vi.mock('../roraArch/models/messagingModel.js', () => ({ countUnreadThreads: f.main, countUnreadAlertMessages: f.alert }));
 vi.mock('../roraArch/services/lookIntoService.js', () => ({ countUnreadLookInto: f.look }));
 vi.mock('../shared/logger.js', () => ({ logger: { warn: f.warns, error() {}, info() {}, debug() {} } }));
 vi.mock('../shared/db.js', () => ({ supabase: {} }));
@@ -16,11 +17,13 @@ beforeEach(() => {
   f.direct=4; f.lookInto=7; vi.clearAllMocks();
   f.main.mockImplementation(async () => { if (f.direct instanceof Error) throw f.direct; return f.direct; });
   f.look.mockImplementation(async () => { if (f.lookInto instanceof Error) throw f.lookInto; return f.lookInto; });
+  f.alert.mockImplementation(async () => 1);
 });
 test('actual handler preserves numeric fields and marks both successful rails fresh', async () => {
   f.direct='4'; const res=await invoke();
   expect(res.statusCode).toBe(200);
-  expect(res.body).toEqual({ direct:4, lookInto:7, total:11, available:{direct:true,lookInto:true}, lookIntoScope:'direct_messages_and_listed_channels', measuredAt:expect.any(String) });
+  // 2.2.19n S5: messageCount = unread messages without muted DMs (1 + 7); direct/lookInto/total unchanged.
+  expect(res.body).toEqual({ direct:4, lookInto:7, total:11, messageCount:8, available:{direct:true,lookInto:true}, lookIntoScope:'direct_messages_and_listed_channels', measuredAt:expect.any(String) });
   expect(Number.isFinite(Date.parse(res.body.measuredAt))).toBe(true);
   expect(res.headers['Cache-Control']).toBe('private, no-store');
   expect(f.main).toHaveBeenCalledExactlyOnceWith(501); expect(f.look).toHaveBeenCalledExactlyOnceWith(501);
@@ -50,4 +53,10 @@ test('independent rail reads overlap rather than waiting sequentially',async()=>
 test('unsafe combined total fails instead of publishing a rounded count',async()=>{
   f.direct=Number.MAX_SAFE_INTEGER; f.lookInto=1;
   const res=await invoke(); expect(res.statusCode).toBe(500); expect(res.body).not.toHaveProperty('total');
+});
+test('2.2.19n S5: a failed muted-aware read falls back to the unmuted total for messageCount, with one warning', async () => {
+  f.alert.mockImplementation(async () => { throw Error('fixture alert read'); });
+  const res = await invoke();
+  expect(res.body).toMatchObject({ direct:4, lookInto:7, total:11, messageCount:11, available:{direct:true,lookInto:true} });
+  expect(f.warns).toHaveBeenCalledTimes(1);
 });

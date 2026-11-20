@@ -14,7 +14,7 @@ import { loadVerseCard } from "../roraArch/services/verseEngagementService.js";
  */
 
 import { ApiError } from "../shared/apiError.js";
-import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
+import { resolveProfilePicture, resolveProfileVisual } from "../roraArch/contracts/profileDefaults.js";
 import * as shareModel from "./shareModel.js";
 import { SHARE_TYPES, isValidShareType, buildSlug } from "./shareTypes.js";
 import { publicSiteOrigin } from "./publicOrigin.js";
@@ -780,12 +780,14 @@ async function buildProfilePayload({ user, profile }) {
       displayName,
       bio: profile?.bio || null,
       profilePicture: resolveProfilePicture(profile?.profile_picture),
-      bannerPicture: profile?.banner_picture || null,
-      backgroundImage: profile?.background_image || null,
+      // 2.2.19n S9: the banner and background are resolved the way the picture is (resolveProfileVisual: the same
+      // media projection, no default), so a stored banner reaches the preview instead of being dropped as unservable.
+      bannerPicture: resolveProfileVisual(profile?.banner_picture),
+      backgroundImage: resolveProfileVisual(profile?.background_image),
     },
     previewImage:
-      profile?.background_image
-      || profile?.banner_picture
+      resolveProfileVisual(profile?.background_image)
+      || resolveProfileVisual(profile?.banner_picture)
       || resolveProfilePicture(profile?.profile_picture),
     counts: {
       contentCount: counts.contentCount,
@@ -853,8 +855,8 @@ function buildTrackerPayload({ subAcc, user, profile, verseRouting, snapshot }) 
     // taste chips and theme. No similar-users / recommended-boards.
     tracker: model,
     previewImage:
-      profile?.background_image
-      || profile?.banner_picture
+      resolveProfileVisual(profile?.background_image)
+      || resolveProfileVisual(profile?.banner_picture)
       || resolveProfilePicture(profile?.profile_picture || subAcc.profiledata?.pfp),
     createdAt: model.updatedAt || null,
     destination,

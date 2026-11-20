@@ -37,8 +37,10 @@ export function makePostCountsService({ database = supabase, visible = visiblePo
     const measuredAt = now().toISOString();
     const counts = new Map();
     if (keys.length) {
-      // 2.2.19k S1.1: the one engagement read (migration 60); migration 36's read while 60 is not applied.
-      let { data, error } = await database.rpc('post_engagement_v1', { p_viewer: Number(userId), p_ids: keys });
+      // 2.2.19k S1.1: the one engagement read; 2.2.19n S6/S7 (migration 66) v2 first (comments with their visible
+      // replies, viewerViewed), then migration 60's v1, then migration 36's read.
+      let { data, error } = await database.rpc('post_engagement_v2', { p_viewer: Number(userId), p_ids: keys });
+      if (error) ({ data, error } = await database.rpc('post_engagement_v1', { p_viewer: Number(userId), p_ids: keys }));
       if (error) ({ data, error } = await database.rpc('post_counts_for_reader_v1', { p_viewer: Number(userId), p_ids: keys }));
       if (error || !Array.isArray(data)) throw unavailable();
       // Only migration 60's rows carry views and saves; migration 36's keep the 2.2.19j shape.
@@ -62,7 +64,8 @@ export function makePostCountsService({ database = supabase, visible = visiblePo
           const verse = verses.get(Number(post.verse_id)) || null;
           const engagement = buildEngagement(post, row, { shareable: verseOffersShare(verse, verse?.key || null) });
           Object.assign(entry, { viewCount: count(row.view_count), saveCount: count(row.save_count),
-            likedByMe: row.liked_by_me === true, savedByMe: row.saved_by_me === true, engagement });
+            likedByMe: row.liked_by_me === true, savedByMe: row.saved_by_me === true,
+            ...(typeof row.viewed_by_me === 'boolean' ? { viewerViewed: row.viewed_by_me } : {}), engagement });
         }
         counts.set(id, entry);
       }

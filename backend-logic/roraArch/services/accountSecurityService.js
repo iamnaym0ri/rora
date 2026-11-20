@@ -598,6 +598,7 @@ export async function verifyTwoFactorLogin(req, res) {
     return res.status(200).json({
       message: "Login Successful", user: sessionUser, successful: true,
       ...(req.oauthLinkedProvider ? { linkedProvider: req.oauthLinkedProvider } : {}),
+      ...(req.accountDeviceLink ? { deviceLink: req.accountDeviceLink } : {}), // 2.2.19n S3
     });
   } catch (error) {
     if (error?.oauthLinkError) return res.status(error.status).json({ message: error.message, code: error.code });

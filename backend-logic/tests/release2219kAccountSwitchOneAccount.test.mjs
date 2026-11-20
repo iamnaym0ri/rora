@@ -87,7 +87,9 @@ describe("the device itself", () => {
       validateSession: async () => ({ ok: true }),
       loadAccounts: async () => new Map([[11, { id: 11, username: "nova", name: "Nova", password: "h", pfp: null, twoFactor: false }]]),
       profilePicture: async () => "https://cdn.example/default.png",
+      rateLimit: async () => ({ allowed: true }),
+      unread: async () => ({ notifications: 0, messages: 0 }),
     });
-    expect(list.res.body).toEqual({ ok: true, cap: 5, accounts: [{ accountKey: store.links[0].id, username: "nova", displayName: "Nova", pfp: "https://cdn.example/default.png", active: true, signInRequired: false }] });
+    expect(list.res.body).toEqual({ ok: true, cap: 5, accounts: [{ accountKey: store.links[0].id, username: "nova", displayName: "Nova", pfp: "https://cdn.example/default.png", active: true, signInRequired: false, unread: { notifications: 0, messages: 0 } }] });
   });
 });

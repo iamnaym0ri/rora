@@ -9,7 +9,7 @@ import { withPostMutationCounts } from "../roraArch/services/postMutationCounts.
 import { isFirstGenerationVerse, hasExistingFirstGenerationAccess } from "./shared/firstGenerationAdmission.js";
 import { summarizeSetup } from "./recipes/setupSummary.js";
 import { LIBRARY_SHELF_KEYS } from "../roraArch/contracts/librarySections.js";
-import { ANONYMOUS_AUTHOR_NAME, loadVerseCard, projectCardEngagement } from "../roraArch/services/verseEngagementService.js";
+import { ANONYMOUS_AUTHOR_NAME, loadVerseCard, projectCardEngagement, verseAccessClass, verseOwnLikeCount } from "../roraArch/services/verseEngagementService.js";
 import { contentEtag } from "../shared/contentEtag.js";
 import { orderVerseCollection } from "../roraArch/contracts/verseCollectionOrder.js";
 import { getSettingsRow as getCollectionSettings } from "../roraArch/models/settingsModel.js";
@@ -49,7 +49,7 @@ const { compileVersePayload, validateCompiledPayload } = templateCompiler;
 import * as verseModel from "./verseModel.js";
 import { inviteTokenColumns } from "../roraArch/contracts/inviteToken.js";
 import { generateShortInviteToken, inviteShortUrl, shortLinksLive, verseShortUrl } from "../shareArch/shortLinks.js";
-import { verseOffersShare } from "../roraArch/services/postEngagement.js";
+import { readEngagementCounts, verseOffersShare } from "../roraArch/services/postEngagement.js";
 import * as accountLifecycleModel from "../roraArch/models/accountLifecycleModel.js";
 import * as seedAssetModel from "./seedAssetModel.js";
 import {
@@ -624,6 +624,16 @@ function anonymousPreviewAuthor(author) {
   return { userId: null, username: name, displayName: name, avatarUrl: author?.profilePicture || null, description: null, anonymous: true };
 }
 
+/** 2.2.19n S10: the recipe that names a Verse: its compiled recipe key; "aesthetic" for Rora's Aesthetic Verse. */
+export function previewRecipeKey(verse, isPredefinedVerse) {
+  const compiled = verse?.compiled_payload?.manifest?.recipe?.key;
+  if (typeof compiled === "string" && compiled.trim()) return compiled.trim().toLowerCase();
+  if (!isPredefinedVerse) return null;
+  const template = String(verse?.template_key || "").trim().toLowerCase();
+  if (!template) return null;
+  return template.startsWith("aesthetic") ? "aesthetic" : template;
+}
+
 async function buildVersePreviewPayload({ verse, userId = null, existingAccess = false }) {
   const isPredefinedVerse = verse?.is_predefined === true || verse?.owner_user_id == null;
   const isDormant = String(verse?.status || "").trim().toLowerCase() === "dormant";
@@ -633,6 +643,8 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
     roomCount,
     likeCount,
     lastActivityAt,
+    postCount,
+    verseLikeCount,
     authorProfile,
   ] = await Promise.all([
     getVerseMetadata(verse?.template_key).catch(() => null),
@@ -643,6 +655,9 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
       return null;
     }),
     verseModel.fetchVerseLastActivityAt(verse.verse_id),
+    // 2.2.19n S10: the info sheet's facts.
+    verseModel.countVersePosts(verse.verse_id, { viewerId: userId }).catch(() => null),
+    verseOwnLikeCount(verse, userId),
     isPredefinedVerse
       ? Promise.resolve(null)
       : verseModel.fetchVerseAuthorProfile(verse?.owner_user_id, { viewerUserId: userId }).catch((err) => {
@@ -753,6 +768,15 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
       is_predefined: !!verse.is_predefined,
       // Track A / A2c — display only, and null unless RORA_FOUNDING_ENABLED.
       founding_at: foundingAtFor(verse),
+      // 2.2.19n S10 (N26): what the info sheet explains in plain sentences. The recipe comes from the compiled
+      // manifest (every user-made Verse's template_key is aesthetic_club, so it never names one).
+      recipe_key: previewRecipeKey(verse, isPredefinedVerse),
+      created_at: verse.created_at || null,
+      member_count: Number.isSafeInteger(Number(memberCount)) ? Number(memberCount) : null,
+      post_count: Number.isSafeInteger(Number(postCount)) && postCount != null ? Number(postCount) : null,
+      last_activity_at: lastActivityAt || null,
+      like_count: verseLikeCount,
+      join_mode: verseAccessClass(verse, previewRecipeKey(verse, isPredefinedVerse)).joinMode,
     },
     showcase: {
       title: showcaseTitle,
@@ -12567,6 +12591,26 @@ function contentFamilyForCandidates(requestedContentFamily) {
  * @returns {Promise<object|null>} the response body, or null if this path
  *   declines the request and the legacy handler should serve it.
  */
+/** 2.2.19n S7.3: Map<post id, { like_count, comment_count, share_count, view_count }> from the engagement read. */
+async function canonicalFeedCounts(viewerId, rows) {
+  const out = new Map();
+  try {
+    const { rows: counts, available } = await readEngagementCounts(viewerId, (rows || []).map((row) => row?.id));
+    if (!available) return out;
+    for (const [id, c] of counts) {
+      out.set(id, {
+        like_count: Number(c.like_count) || 0,
+        comment_count: Number(c.comment_count) || 0,
+        share_count: Number(c.share_count) || 0,
+        view_count: Number(c.view_count) || 0,
+      });
+    }
+  } catch (err) {
+    logger.warn({ err: { code: err?.code }, context: "verseFeed.canonicalCounts" }, "Feed counts kept from the candidate read");
+  }
+  return out;
+}
+
 async function serveFeedFromCandidates({
   ctx, req, obs, traceId, subAcc, manifest,
   effectiveSort, aestheticId, seedId, seedKind, seedPostId, seedTextStr,
@@ -12775,8 +12819,13 @@ async function serveFeedFromCandidates({
       })
     : null;
 
+  // 2.2.19n S7.3 (owner: "they reflect the actual posts stats in its own verse truthfully not two different values"):
+  // the counts come from the one engagement read every other surface uses (likes by people the reader may see,
+  // visible comments with their replies, shares, views), not the candidate query's own tallies.
+  const canonical = await canonicalFeedCounts(userId, page);
   const items = page.map((row) => withFeedV2Aliases({
     ...row,
+    ...(canonical.get(String(row.id)) || {}),
     reasonTags: row.top_aesthetic ? [row.top_aesthetic] : [],
   }));
 

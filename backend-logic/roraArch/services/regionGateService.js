@@ -91,5 +91,6 @@ export async function confirmSignInRegion(req, res, { establish, decide = signIn
   // Rotates the session (fixation protection), which also drops the pending marker.
   const sessionUser = await establish(req, Number(pending.userId));
   if (!sessionUser) return res.status(404).json({ ok: false, code: "account_not_found", message: "Account not found." });
-  return res.status(200).json({ message: "Login Successful", user: sessionUser, successful: true });
+  return res.status(200).json({ message: "Login Successful", user: sessionUser, successful: true,
+    ...(req.accountDeviceLink ? { deviceLink: req.accountDeviceLink } : {}) }); // 2.2.19n S3
 }
