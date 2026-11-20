@@ -9,6 +9,7 @@ import { changeSavedPost } from './savedPostAction.js';
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import VersePostPresentation from './VersePostPresentation.jsx';
 import { buildVerseShareTarget } from './verseShareTarget.js';
+import { shareAvailable } from '../feed/recipeStats.js';
 import ProfileVerseComments from './ProfileVerseComments.jsx';
 import './profileVerseLibrary.css';
 import { profileVerseCommentResource } from './profileVerseCommentResource.js';
@@ -302,6 +303,9 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
   const engagement = useVerseEngagement(verse.verseId, viewer?.id);
   const stats = engagement.item?.stats || verse.stats || {};
   const liked = stats.viewerLiked === true, likeCount = Number(stats.likeCount || 0), shareCount = Number(stats.shareCount || 0), commentCount = Number(stats.commentCount || 0);
+  // Release 2.2.19k (owner: share "ONLY if its a public verse"; contract section 6): only a public Verse's card offers
+  // Share. The server's viewer.canShare can only take it away.
+  const canShare = shareAvailable(verse) && engagement.item?.viewer?.canShare !== false;
   // A library passes one shared open card, so opening a card's comments
   // closes the others the same way their own button would.
   const [ownCommentsOpen, setOwnCommentsOpen] = useState(false);
@@ -373,9 +377,9 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
           <button type="button" onClick={toggleComments} aria-expanded={commentsOpen} aria-label={`${countLabel(commentCount)} comment${Number(commentCount) === 1 ? "" : "s"}`}>
             <MessageCircle size={23} /><span>{countLabel(commentCount)}</span>
           </button>
-          <button type="button" onClick={openShare} aria-label={`Share Verse, ${countLabel(shareCount)} share${Number(shareCount) === 1 ? "" : "s"}`}>
+          {canShare ? <button type="button" onClick={openShare} aria-label={`Share Verse, ${countLabel(shareCount)} share${Number(shareCount) === 1 ? "" : "s"}`}>
             <Share2 size={23} /><span>{countLabel(shareCount)}</span>
-          </button>
+          </button> : null}
         </div>
         <button
           type="button"

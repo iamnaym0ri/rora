@@ -56,7 +56,7 @@ test('other recipes keep heart, comment and share', () => {
   assert.deepEqual(recipeStatOrder(stats), ['like', 'comment', 'share']);
 });
 
-test('no recipe offers share in an invite-only Verse; Showcase and Reader share public Verses only; an unknown Verse keeps the button', () => {
+test('only a public Verse offers share, in every recipe; an unknown Verse keeps the button', () => {
   for (const verse of [{ visibility: 'invite_only' }, { visibility: 'private' }, { privacy: 'invite_only' }, { joinMode: 'invite_only' }, { join_mode: 'invite_only' }, { inviteOnly: true }]) {
     assert.equal(verseAccess(verse), 'invite_only', JSON.stringify(verse));
     for (const recipe of ['showcase_wall', 'reader', 'aesthetic_club']) {
@@ -66,12 +66,19 @@ test('no recipe offers share in an invite-only Verse; Showcase and Reader share 
       assert.ok(!recipeStatOrder(stats).includes('share'));
     }
   }
-  // Showcase and Reader share public Verses only; other recipes lose share only in an invite-only Verse.
-  assert.equal(shareAvailable({ visibility: 'unlisted' }, null, { publicOnly: true }), false);
-  assert.equal(shareAvailable({ joinMode: 'link' }, null, { publicOnly: true }), false);
-  assert.equal(shareAvailable({ visibility: 'unlisted' }), true);
-  for (const recipe of ['showcase_wall', 'reader']) assert.equal(packetRecipeStats(packet(recipe, { verse: { visibility: 'unlisted' } })).shareAvailable, false, recipe);
-  assert.equal(packetRecipeStats(packet('aesthetic_club', { verse: { visibility: 'unlisted' } })).shareAvailable, true);
+  // Owner, 19 Nov (contract section 6): an unlisted (link-only) Verse offers no share either, in any recipe.
+  for (const verse of [{ visibility: 'unlisted' }, { joinMode: 'link' }, { join_mode: 'link' }]) {
+    assert.equal(verseAccess(verse), 'restricted', JSON.stringify(verse));
+    assert.equal(shareAvailable(verse), false, JSON.stringify(verse));
+    for (const recipe of ['showcase_wall', 'reader', 'aesthetic_club']) {
+      assert.equal(packetRecipeStats(packet(recipe, { verse })).shareAvailable, false, `${recipe} ${JSON.stringify(verse)}`);
+    }
+  }
+  // The server's admission mode wins over the stored visibility: a first-generation Verse is invite-only.
+  assert.equal(verseAccess({ visibility: 'public', join_mode: 'invite_only' }), 'invite_only');
+  assert.equal(shareAvailable({ visibility: 'public', join_mode: 'invite_only' }), false);
+  assert.equal(shareAvailable({ visibility: 'public', inviteOnly: true }), false);
+  assert.equal(shareAvailable({ visibility: 'public', join_mode: 'public' }), true);
   assert.equal(shareAvailable({ visibility: 'public' }), true);
   assert.equal(shareAvailable({}), true);
   assert.equal(shareAvailable(null), true);

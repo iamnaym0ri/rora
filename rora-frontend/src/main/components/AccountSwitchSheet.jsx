@@ -146,9 +146,9 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
               </button>
             </li>
           ))}
-          {/* Release 2.2.19k (laptop note 4): "Add account" only while the server keeps several accounts per device
-              (RORA_ACCOUNT_SWITCH on). Off, the accounts route answers 404, a sign-in over a live session is refused,
-              and this sheet never signs anyone out, so there is nothing the row could do. */}
+          {/* Release 2.2.19k (contract sections 6 and 7): the account switch is always on, so "Add account" shows
+              whenever the accounts route answers. Only an API without it (404) or without migration 64 (501) hides
+              the row: there a sign-in over a live session is refused, and this sheet never signs anyone out. */}
           {listing.multiAccount ? <li>
             <button
               type="button"

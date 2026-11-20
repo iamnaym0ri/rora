@@ -78,38 +78,39 @@ function likeAction(packet) {
 }
 
 // 'public', 'invite_only', 'restricted' (unlisted / link only) or null when nothing says. (Older servers.)
+// The server's own answers come first: `inviteOnly` and the admission mode (`joinMode` / `join_mode`) already count a
+// first-generation Verse as invite-only, whatever its stored `visibility` says (Library rows carry both).
 export function verseAccess(verse) {
   const source = plain(verse);
+  if (source.inviteOnly === true) return 'invite_only';
+  const joinMode = String(source.joinMode ?? source.join_mode ?? '').trim().toLowerCase();
+  if (joinMode === 'public') return 'public';
+  if (joinMode === 'invite_only') return 'invite_only';
+  if (joinMode) return 'restricted';
   const visibility = String(source.visibility ?? source.privacy ?? '').trim().toLowerCase();
   if (visibility) {
     if (visibility === 'public') return 'public';
     if (visibility === 'invite_only' || visibility === 'private') return 'invite_only';
     return 'restricted';
   }
-  const joinMode = String(source.joinMode ?? source.join_mode ?? '').trim().toLowerCase();
-  if (joinMode === 'public') return 'public';
-  if (joinMode === 'invite_only') return 'invite_only';
-  if (joinMode) return 'restricted';
-  if (source.inviteOnly === true) return 'invite_only';
   return null;
 }
 
-// Share follows the Verse. Showcase and Reader share only a public Verse's works (`publicOnly`; inside the Verse their
-// server capability already says so), and no recipe offers share in an invite-only Verse (E15). A server capability
-// decides first; a Verse nothing describes keeps today's button.
-export function shareAvailable(verse, capabilities, { publicOnly = false } = {}) {
+// Share follows the Verse (owner, 19 Nov: "share button ( ONLY if its a public verse)"; contract section 6): only a
+// public Verse offers share, in every recipe and for the Verse itself. Unlisted and invite-only Verses offer none
+// (E15). A server capability decides first; a Verse nothing describes keeps today's button.
+export function shareAvailable(verse, capabilities) {
   const canShare = plain(capabilities).canShare;
   if (typeof canShare === 'boolean') return canShare;
   const access = verseAccess(verse);
-  if (access === null || access === 'public') return true;
-  return access === 'invite_only' ? false : !publicOnly;
+  return access === null || access === 'public';
 }
 
 // A packet's share: the engagement says (shareable / shares), else the Verse's visibility (older servers).
 export function packetShareAvailable(packet) {
   const engagement = engagementOf(packet?.payload?.engagement);
   if (engagement) return engagement.shareable !== false && engagement.shares !== null && 'shares' in engagement;
-  return shareAvailable(packet?.verse, packet?.payload?.capabilities, { publicOnly: packetRecipe(packet) !== RECIPE_STANDARD });
+  return shareAvailable(packet?.verse, packet?.payload?.capabilities);
 }
 
 function readerDiscussionEnabled(packet) {
