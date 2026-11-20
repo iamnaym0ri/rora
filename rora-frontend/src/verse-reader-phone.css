@@ -578,8 +578,9 @@
     border: 0; background: transparent; color: var(--rd-tx); font: 600 15px/1 var(--rd-ui); font-variant-numeric: tabular-nums; cursor: pointer;
   }
   .rd-rv-stat.is-view { cursor: default; }
-  .rd-rv-stat > svg { display: block; flex: none; }
-  .rd-rv-stat-value { display: block; line-height: 1; }
+  /* 2.2.19k owner follow-up (20 Nov): larger stat icons (18px to 24px), smaller values (15px to 12px). */
+  .rd-rv-stat > svg { display: block; flex: none; width: 24px; height: 24px; }
+  .rd-rv-stat-value { display: block; line-height: 1; font-size: 12px; }
   .rd-rv-stat:disabled { opacity: .55; }
   .rd-rv-stat:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 8px; }
 }

@@ -7,6 +7,9 @@
 .main-recipe-card-actions > .main-recipe-stat > svg { display: block; flex: none; }
 .main-recipe-stat-value { display: block; line-height: 1; font-variant-numeric: tabular-nums; }
 .main-recipe-card-actions:has(> .main-recipe-stat) { gap: 6px; }
+/* 2.2.19k owner follow-up (20 Nov): "increase icon sizes for stat but keep values smaller", Reader and Showcase.
+   The icons go from 13px to 16px; the numbers keep their small size. */
+.main-recipe-card:is(.is-reader, .is-showcase) .main-recipe-card-actions > .main-recipe-stat > svg { width: 16px; height: 16px; }
 
 /* B1: Showcase's star is gold while it is on. */
 .main-recipe-card-actions > .main-recipe-stat.is-star.is-starred,
