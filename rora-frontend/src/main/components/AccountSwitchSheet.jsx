@@ -4,8 +4,18 @@
 // this device (picture and @username, the current one marked), then "Add account", which leads to Rora's own Log in
 // or Create account. Swipe down or the X closes it; tapping an account switches to it. Every account fact comes from
 // platform/accountSwitch.js, the one seam the server's multi-account design (J5) is wired into.
-import { useEffect, useRef, useState } from "react";
-import { Check, ChevronLeft, ChevronUp, LogIn, Plus, UserPlus } from "lucide-react";
+//
+// Release 2.2.19n (owner, 20 Nov: N7–N14):
+// - N7. The sheet opens at 40% of the screen and grows with its accounts (accountSwitch.css).
+// - N8. Rows have no background or border, a bigger picture, and the @username in Rora Main's username font.
+// - N9. The add row reads "Create or log into existing account" and goes straight to Log in (which also creates).
+// - N12. The title's chevron is about the size of the "e", bolder, centred on the title; a red dot on its right says
+//   another account has unread notifications or messages.
+// - N13/N14. Each other account shows its unread notifications (inbox icon and red count, "+N New Notification(s)"
+//   since the sheet was last closed) and "• N New Messages" under the username, live while the sheet is open.
+//   The rules are platform/accountUnread.js; one read of the device's accounts is shared by the title and the sheet.
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Check, ChevronUp, Mail, Plus } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../useAuth.js";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
@@ -13,18 +23,89 @@ import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import { normalizeAvatarSource } from "../utils/profileDefaults.js";
 import { prefersReducedMotion } from "../../platform/motionPreference.js";
 import { showErrorToast } from "../../platform/ErrorToast.jsx";
+import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
+import useBackgroundRefresh from "../../components/discussion/useBackgroundRefresh.js";
 import {
   listDeviceAccounts,
   singleAccountListing,
   startAddAccount,
   switchAccount,
 } from "../../platform/accountSwitch.js";
+import {
+  accountRowLabel,
+  badgeCount,
+  newMessagesLabel,
+  newNotificationsLabel,
+  newSinceBaseline,
+  openingBaselines,
+  otherAccountsUnread,
+  readSeenCounts,
+  rowUnread,
+  seenAfterClose,
+  writeSeenCounts,
+} from "../../platform/accountUnread.js";
 import "./accountSwitch.css";
 
 const TOAST_ID = "account-switch";
+// Server brief 2219n S1: the list is read on focus and every minute while there are other accounts, and every 10 s
+// while the sheet is open.
+const TITLE_REFRESH_MS = 60_000;
+const SHEET_REFRESH_MS = 10_000;
+const FRESH_ENOUGH_MS = 15_000;
 
-// The width the title's chevron and its gap add, in the title's ems (MainShell's --main-mobile-title-ems).
-export const ACCOUNT_SWITCH_TITLE_EMS = 0.62;
+// The width the title's chevron, its red dot and their gaps add, in the title's ems (MainShell's
+// --main-mobile-title-ems): gap .08 + chevron .74 + gap .08 - .04 + dot .24 (accountSwitch.css). The dot's room is
+// always counted, so the title's size never moves when the dot comes or goes.
+export const ACCOUNT_SWITCH_TITLE_EMS = 1.1;
+
+// ─── One read of this device's accounts, shared by the title's dot and the sheet ────────────────────────────────
+let deviceAccounts = { userId: "", listing: null, at: 0 };
+const deviceAccountsListeners = new Set();
+let deviceAccountsFlight = null;
+
+function publishDeviceAccounts(next) {
+  deviceAccounts = next;
+  for (const listener of deviceAccountsListeners) listener();
+}
+function subscribeDeviceAccounts(listener) {
+  deviceAccountsListeners.add(listener);
+  return () => deviceAccountsListeners.delete(listener);
+}
+const deviceAccountsSnapshot = () => deviceAccounts;
+
+// Another account, or none: nothing of the previous account's list is shown.
+nativeSessionBoundary.onReset(() => {
+  deviceAccountsFlight = null;
+  publishDeviceAccounts({ userId: "", listing: null, at: 0 });
+});
+
+function refreshDeviceAccounts(user, { ifOlderThan = 0 } = {}) {
+  const userId = String(user?.id ?? "");
+  if (!userId) return Promise.resolve(null);
+  if (deviceAccountsFlight?.userId === userId) return deviceAccountsFlight.promise;
+  if (ifOlderThan && deviceAccounts.userId === userId && deviceAccounts.listing && Date.now() - deviceAccounts.at < ifOlderThan) {
+    return Promise.resolve(deviceAccounts.listing);
+  }
+  const generation = nativeSessionBoundary.capture();
+  const promise = listDeviceAccounts({ currentUser: user })
+    .then((listing) => {
+      if (!listing || !nativeSessionBoundary.current(generation)) return null;
+      const previous = deviceAccounts.userId === userId ? deviceAccounts.listing : null;
+      // A read that failed keeps the last good list and its counts rather than blanking the badges.
+      if (listing.loadFailed && previous && !previous.loadFailed) return previous;
+      publishDeviceAccounts({ userId, listing, at: Date.now() });
+      return listing;
+    })
+    .finally(() => { if (deviceAccountsFlight?.promise === promise) deviceAccountsFlight = null; });
+  deviceAccountsFlight = { userId, promise };
+  return promise;
+}
+
+function useDeviceAccounts(user) {
+  const snapshot = useSyncExternalStore(subscribeDeviceAccounts, deviceAccountsSnapshot, deviceAccountsSnapshot);
+  const userId = String(user?.id ?? "");
+  return userId && snapshot.userId === userId ? snapshot.listing : null;
+}
 
 // A short dip and back, so the tap shows before the sheet rises. Nothing moves with Reduce Motion.
 function playTitlePress(node) {
@@ -35,9 +116,24 @@ function playTitlePress(node) {
   );
 }
 
-// No <span> inside: the phone title hides every span in its block (that span is the search placeholder).
+// No <span> inside: the phone title hides every span in its block (that span is the search placeholder). The red dot
+// is an <i>.
 export function AccountSwitchTitle({ text, expanded = false, onOpen }) {
   const buttonRef = useRef(null);
+  const { user } = useAuth();
+  const userRef = useRef(user);
+  userRef.current = user;
+  const listing = useDeviceAccounts(user);
+  const hasOtherAccounts = Boolean(listing?.multiAccount && listing.accounts.some((account) => !account.current));
+  const unread = otherAccountsUnread(listing?.accounts);
+
+  useEffect(() => {
+    void refreshDeviceAccounts(userRef.current, { ifOlderThan: FRESH_ENOUGH_MS });
+  }, [user?.id]);
+  // On focus and every minute while other accounts exist (or the last read failed); the open sheet reads more often.
+  const read = useCallback(() => refreshDeviceAccounts(userRef.current), []);
+  useBackgroundRefresh(read, (hasOtherAccounts || listing?.loadFailed === true) && !expanded, TITLE_REFRESH_MS);
+
   return (
     <button
       ref={buttonRef}
@@ -45,14 +141,15 @@ export function AccountSwitchTitle({ text, expanded = false, onOpen }) {
       className="main-mobile-title-switch"
       aria-haspopup="dialog"
       aria-expanded={expanded}
-      aria-label={`${text}, switch account`}
+      aria-label={`${text}, switch account${unread ? ", another account has something new" : ""}`}
       onClick={() => {
         playTitlePress(buttonRef.current);
         onOpen?.();
       }}
     >
       {text}
-      <ChevronUp className="main-mobile-title-chevron" strokeWidth={2.6} aria-hidden="true" />
+      <ChevronUp className="main-mobile-title-chevron" strokeWidth={3.2} aria-hidden="true" />
+      {unread ? <i className="main-mobile-title-dot" aria-hidden="true" /> : null}
     </button>
   );
 }
@@ -60,27 +157,48 @@ export function AccountSwitchTitle({ text, expanded = false, onOpen }) {
 export default function AccountSwitchSheet({ open = false, onClose }) {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [step, setStep] = useState("accounts");
-  const [listing, setListing] = useState(() => singleAccountListing(user));
+  const userRef = useRef(user);
+  userRef.current = user;
+  const shared = useDeviceAccounts(user);
+  const listing = shared || singleAccountListing(user);
   const [switchingId, setSwitchingId] = useState("");
+
+  // N13: this opening's baselines, and what was last shown (the next opening's baselines once the sheet closes).
+  const seenRef = useRef({});
+  const shownRef = useRef(null);
+  const [baselines, setBaselines] = useState({});
+  const commitSeen = useCallback(() => {
+    if (!shownRef.current) return;
+    writeSeenCounts(seenAfterClose(seenRef.current, shownRef.current));
+    seenRef.current = readSeenCounts();
+  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
-    let live = true;
-    setStep("accounts");
-    setListing(singleAccountListing(user));
-    listDeviceAccounts({ currentUser: user })
-      .then((next) => { if (live && next) setListing(next); })
-      .catch(() => { /* the signed-in account stays listed */ });
-    return () => { live = false; };
-  }, [open, user]);
+    seenRef.current = readSeenCounts();
+    shownRef.current = null;
+    setBaselines({});
+    void refreshDeviceAccounts(userRef.current);
+    return () => {
+      commitSeen();
+      shownRef.current = null;
+    };
+  }, [open, commitSeen]);
 
-  const current = listing.accounts.find((account) => account.current) || null;
-  const atLimit = listing.accounts.length >= listing.limit;
+  // A server list (not the stand-in shown before it answers) sets each account's baseline once per opening.
+  const serverAccounts = open && shared?.multiAccount && !shared.loadFailed ? shared.accounts : null;
+  useEffect(() => {
+    if (!serverAccounts) return;
+    shownRef.current = serverAccounts;
+    setBaselines((current) => openingBaselines(current, serverAccounts, seenRef.current));
+  }, [serverAccounts]);
+
+  const read = useCallback(() => refreshDeviceAccounts(userRef.current), []);
+  useBackgroundRefresh(read, open, SHEET_REFRESH_MS);
 
   const signInAgain = (account) => {
     onClose?.();
-    startAddAccount("login", { navigate, identifier: account.username });
+    startAddAccount("login", { navigate, identifier: account.username, account: user?.id });
   };
 
   // The switch itself runs in AccountSwitchHost (platform/accountSwitch.js): a call in progress is confirmed and left
@@ -96,6 +214,8 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
       return;
     }
     setSwitchingId(account.id);
+    // The document reloads for the switched-to account, so what the sheet showed is kept now.
+    commitSeen();
     try {
       const result = await switchAccount(account.accountKey, { username: account.username, currentUser: user });
       if (result.ok) {
@@ -110,9 +230,10 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
     }
   };
 
-  const add = (mode) => {
+  // N9: straight to Log in, where an account can also be created.
+  const addAccount = () => {
     onClose?.();
-    startAddAccount(mode, { navigate });
+    startAddAccount("login", { navigate, account: user?.id });
   };
 
   return (
@@ -120,24 +241,43 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
       open={open}
       onClose={onClose}
       className="main-account-switch-sheet"
-      title={step === "add" ? "Add account" : "Switch account"}
+      title="Switch account"
       labelledBy="main-account-switch-title"
     >
-      {step === "accounts" ? (
-        <ul className="main-account-switch-list">
-          {listing.accounts.map((account) => (
+      <ul className="main-account-switch-list">
+        {listing.accounts.map((account) => {
+          const unread = rowUnread(account);
+          const baseline = baselines[account.accountKey] ?? unread.notifications;
+          const fresh = unread.notifications ? newSinceBaseline(unread.notifications, baseline) : 0;
+          return (
             <li key={account.id}>
               <button
                 type="button"
                 className={`main-account-switch-row${account.current ? " is-current" : ""}`}
                 aria-current={account.current ? "true" : undefined}
                 aria-busy={switchingId === account.id ? "true" : undefined}
+                aria-label={accountRowLabel(account, { fresh })}
                 disabled={Boolean(switchingId)}
                 onClick={() => { void choose(account); }}
               >
                 <ProtectedImage className="main-account-switch-avatar" src={normalizeAvatarSource(account.pfp)} alt="" />
                 <span className="main-account-switch-copy">
-                  <strong className="main-account-switch-handle">@{account.username}</strong>
+                  <span className="main-account-switch-line">
+                    <strong className="main-account-switch-handle">@{account.username}</strong>
+                    {unread.notifications ? (
+                      <span className="main-account-switch-inbox" aria-hidden="true">
+                        <Mail size={17} strokeWidth={2.1} />
+                        <b className="main-account-switch-count">{badgeCount(unread.notifications)}</b>
+                        {fresh ? <em className="main-account-switch-fresh">{newNotificationsLabel(fresh)}</em> : null}
+                      </span>
+                    ) : null}
+                  </span>
+                  {unread.messages ? (
+                    <small className="main-account-switch-messages" aria-hidden="true">
+                      <i />
+                      {newMessagesLabel(unread.messages)}
+                    </small>
+                  ) : null}
                   {account.signInRequired ? <small className="main-account-switch-hint">Sign in again</small> : null}
                 </span>
                 <span className="main-account-switch-mark" aria-hidden="true">
@@ -145,47 +285,24 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
                 </span>
               </button>
             </li>
-          ))}
-          {/* Release 2.2.19k (contract sections 6 and 7): the account switch is always on, so "Add account" shows
-              whenever the accounts route answers. Only an API without it (404) or without migration 64 (501) hides
-              the row: there a sign-in over a live session is refused, and this sheet never signs anyone out. */}
-          {listing.multiAccount ? <li>
-            <button
-              type="button"
-              className="main-account-switch-row is-add"
-              disabled={atLimit || Boolean(switchingId)}
-              onClick={() => setStep("add")}
-            >
-              <span className="main-account-switch-add-icon" aria-hidden="true"><Plus size={20} /></span>
-              <strong className="main-account-switch-handle">Add account</strong>
-            </button>
-          </li> : null}
-        </ul>
-      ) : (
-        <div className="main-account-switch-add">
-          <button type="button" className="main-account-switch-back" onClick={() => setStep("accounts")}>
-            <ChevronLeft size={16} aria-hidden="true" />
-            Accounts
+          );
+        })}
+        {/* Release 2.2.19k (contract sections 6 and 7): the account switch is always on, so the add row shows whenever
+            the accounts route answers. Only an API without it (404) or without migration 64 (501) hides the row: there
+            a sign-in over a live session is refused, and this sheet never signs anyone out. 2.2.19n: a device at its
+            cap (the server's `full`, which counts accounts that need signing in again as free) has no room for it. */}
+        {listing.multiAccount ? <li>
+          <button
+            type="button"
+            className="main-account-switch-row is-add"
+            disabled={listing.full === true || Boolean(switchingId)}
+            onClick={addAccount}
+          >
+            <span className="main-account-switch-add-icon" aria-hidden="true"><Plus size={22} strokeWidth={2} /></span>
+            <span className="main-account-switch-add-label">Create or log into existing account</span>
           </button>
-          <div className="main-mobile-action-list">
-            <button type="button" className="main-mobile-action-row" onClick={() => add("login")}>
-              <span className="main-mobile-action-icon"><LogIn size={16} /></span>
-              <span>Log in to an existing account</span>
-            </button>
-            <button type="button" className="main-mobile-action-row" onClick={() => add("signup")}>
-              <span className="main-mobile-action-icon"><UserPlus size={16} /></span>
-              <span>Create a new account</span>
-            </button>
-          </div>
-          {/* Said plainly only while the API keeps one account per device (no accounts route yet): finishing either
-              signs this one out. With the route, the current account stays on the device, listed. */}
-          {!listing.multiAccount && current ? (
-            <p className="main-account-switch-note">
-              Signing in or creating an account here signs @{current.username} out on this device.
-            </p>
-          ) : null}
-        </div>
-      )}
+        </li> : null}
+      </ul>
     </MobileBottomSheet>
   );
 }

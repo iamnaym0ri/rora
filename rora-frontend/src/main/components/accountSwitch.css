@@ -19,13 +19,17 @@
   -webkit-user-drag: none;
 }
 
-/* J2. The own profile's phone title is the switcher's button. It keeps the title's type, size and place; the chevron
-   is small and centred on the title. Centring on the line box is centring on the capitals here: Pacifico at
-   line-height 1 has its capitals from .085em to .925em of the 1em box (centre .505em). */
+/* J2. The own profile's phone title is the switcher's button. It keeps the title's type, size and place.
+   2.2.19n (owner, 20 Nov: N12): the chevron is about the size of the title's "e", bolder, and centred on the title.
+   Pacifico at line-height 1 puts the baseline .075em above the box's foot. Its capitals rise .85em from the baseline,
+   so the box's centre (where align-items puts the chevron) is theirs, .425em up; its "e" rises .47em, and the word's
+   ink spans -.31em to .95em (centre .32em). Centred on the box the chevron rode high, beside the capitals; .1em lower
+   it sits on the word's centre. Its drawn width (.74em x 15.2/24 = .47em, round caps included) is the "e"'s. A red
+   dot on its right, on the same centre line, says another account has something new (an <i>: the title hides spans). */
 .main-shell-root.is-phone .main-mobile-title-switch {
   display: inline-flex;
   align-items: center;
-  gap: .16em;
+  gap: .08em;
   max-width: 100%;
   margin: 0;
   padding: 0;
@@ -55,34 +59,52 @@
 }
 .main-shell-root.is-phone .main-mobile-title-chevron {
   flex: 0 0 auto;
-  width: .46em;
-  height: .46em;
-  opacity: .78;
+  width: .74em;
+  height: .74em;
+  opacity: .92;
+  transform: translateY(.1em);
+}
+.main-shell-root.is-phone .main-mobile-title-dot {
+  flex: 0 0 auto;
+  display: block;
+  width: .24em;
+  height: .24em;
+  margin-left: -.04em;
+  border-radius: 50%;
+  background: var(--mobile-accent, #ff4f73);
+  transform: translateY(.1em);
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .main-shell-root.is-phone .main-mobile-title-switch { transition: opacity .16s ease; }
   .main-shell-root.is-phone .main-mobile-title-switch:active { transform: none; }
 }
 
-/* J3/J4. The sheet is Rora's bottom sheet (MobileBottomSheet: handle, swipe down, X, glass and blur). */
+/* J3/J4. The sheet is Rora's bottom sheet (MobileBottomSheet: handle, swipe down, X, glass and blur).
+   2.2.19n (N7): it opens at 40% of the screen's height and grows with its accounts, up to every sheet's shared cap. */
+.main-shell-root.is-phone .main-mobile-sheet.main-account-switch-sheet {
+  min-height: 40vh;
+  min-height: 40dvh;
+}
 .main-shell-root.is-phone .main-account-switch-list {
   display: grid;
-  gap: 8px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* 2.2.19n (N8/N9): a row is its picture and words on the sheet itself, with no box of its own. */
 .main-shell-root.is-phone .main-account-switch-row {
   width: 100%;
-  min-height: 60px;
+  min-height: 68px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin: 0;
-  padding: 8px 14px 8px 8px;
+  padding: 6px 10px 6px 4px;
   border-radius: 16px;
-  border: 1px solid var(--rora-edge-a07);
-  background: var(--rora-ink-a045);
+  border: 0;
+  background: transparent;
   color: var(--rora-type-a95);
   font: inherit;
   text-align: left;
@@ -97,9 +119,9 @@
 }
 .main-shell-root.is-phone .main-account-switch-avatar,
 .main-shell-root.is-phone .main-account-switch-add-icon {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
 }
 .main-shell-root.is-phone .main-account-switch-avatar {
@@ -107,29 +129,108 @@
   object-fit: cover;
   background: #000;
 }
+/* The plus keeps its ring, like the pictures' circle; the row around it has no box. */
 .main-shell-root.is-phone .main-account-switch-add-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  border: 1px solid var(--rora-edge-a14);
-  background: var(--rora-ink-a08);
+  border: 1.5px solid var(--rora-edge-a24);
+  background: transparent;
   color: var(--rora-type-a90);
 }
-/* A long username wraps; it is never cut short. */
+/* A long username wraps; it is never cut short. N8: Rora Main's username type (Montserrat), the @ included. */
 .main-shell-root.is-phone .main-account-switch-handle {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: .95rem;
-  font-weight: 700;
+  font-family: var(--main-font-name, "Montserrat", "Sora", sans-serif);
+  font-size: 1.02rem;
+  font-weight: 500;
   line-height: 1.25;
 }
 .main-shell-root.is-phone .main-account-switch-copy {
   flex: 1 1 auto;
   min-width: 0;
   display: grid;
-  gap: 2px;
+  gap: 3px;
+}
+/* The username, then the inbox and its counts; on a narrow screen the counts move under the name, whole. */
+.main-shell-root.is-phone .main-account-switch-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 3px;
+  min-width: 0;
+}
+/* N13. The inbox icon, its unread notifications in a red circle on its right, and what arrived since the sheet was
+   last closed, in red. */
+.main-shell-root.is-phone .main-account-switch-inbox {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--rora-type-a90);
+  line-height: 1;
+  white-space: nowrap;
+}
+.main-shell-root.is-phone .main-account-switch-inbox svg {
+  flex: 0 0 auto;
+  display: block;
+}
+.main-shell-root.is-phone .main-account-switch-count {
+  min-width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--mobile-accent, #ff4f73);
+  color: #fff;
+  font-size: .64rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.main-shell-root.is-phone .main-account-switch-fresh {
+  margin-left: 2px;
+  color: var(--mobile-accent, #ff4f73);
+  font-size: .76rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.2;
+}
+/* N14. "• 3 New Messages" under the username, white, with a red dot centred on the line. */
+.main-shell-root.is-phone .main-account-switch-messages {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--rora-tonetype-ffffff-a1, #fff);
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.main-shell-root.is-phone .main-account-switch-messages i {
+  flex: 0 0 auto;
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mobile-accent, #ff4f73);
+}
+/* N9. The add row's words, lighter than a username. */
+.main-shell-root.is-phone .main-account-switch-add-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--rora-type-a90);
+  font-size: .95rem;
+  font-weight: 500;
+  line-height: 1.3;
 }
 /* An account whose link on this device needs a fresh sign-in (password or 2FA changed): tapping it opens Log in. */
 .main-shell-root.is-phone .main-account-switch-hint {
@@ -154,25 +255,6 @@
   border-color: transparent;
   background: var(--rora-type-a95);
   color: var(--rora-page-base);
-}
-.main-shell-root.is-phone .main-account-switch-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0 0 10px;
-  padding: 6px 2px;
-  border: 0;
-  background: none;
-  color: var(--rora-type-a62);
-  font: inherit;
-  font-size: .82rem;
-  font-weight: 600;
-}
-.main-shell-root.is-phone .main-account-switch-note {
-  margin: 12px 4px 0;
-  color: var(--rora-type-a62);
-  font-size: .78rem;
-  line-height: 1.45;
 }
 @media (prefers-reduced-motion: reduce) {
   .main-shell-root.is-phone .main-account-switch-row { transition: none; }

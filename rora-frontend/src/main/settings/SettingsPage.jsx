@@ -641,7 +641,10 @@ export default function SettingsPage() {
     if (loggingOut) return;
     setLoggingOut(true);
     try {
-      await logout();
+      // Release 2.2.19n (owner, 20 Nov: N15): with another account on this device, Log out switches to it (Auth opens
+      // it at /app, as a switch does); with none, it is the Log in page.
+      const outcome = await logout({ switchToNext: true });
+      if (outcome?.switched) return;
       navigate("/login", { replace: true });
     } catch (error) {
       console.error("Logout failed:", error);

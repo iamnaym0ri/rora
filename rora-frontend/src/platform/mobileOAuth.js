@@ -28,7 +28,9 @@ const PENDING_KEY = 'rora.oauth.pending.v1';
 const BROWSER_CLOSE_GRACE_MS = 1_500;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const PROVIDERS = ['google', 'discord', 'apple'];
-const INTENTS = ['login', 'signup', 'link'];
+// Release 2.2.19n (N11; server brief 2219n S3): `add_account`, from the add-account Log in, signs an existing account
+// in or continues to create a new one, and links it to this device either way.
+const INTENTS = ['login', 'signup', 'link', 'add_account'];
 let closeTimer = null;
 function storage() { try { return globalThis.localStorage || null; } catch { return null; } }
 function remember(attempt) {
@@ -139,7 +141,7 @@ export const isMobileOAuthCancel = error => error?.mobileOAuthCancelled === true
 // import as the web's connect start does (`profile_import=1`). Sent only for a Discord link; a server without the
 // field ignores it (handoffStore.create reads named fields only) and makes the plain link, as before.
 export async function startMobileOAuth(provider, intent = 'login', next = '/app', options = {}) {
-  if (!['login', 'signup', 'link'].includes(intent)) throw new Error('Unsupported sign-in intent');
+  if (!INTENTS.includes(intent)) throw new Error('Unsupported sign-in intent');
   // Mirrors backend mobileArch/handoffProviders.js. Apple rides the same
   // system-browser round trip as the others: its start route already carries
   // the handoff wrapper, and the button that reaches here only exists when the
@@ -160,6 +162,11 @@ export async function startMobileOAuth(provider, intent = 'login', next = '/app'
     ...(options?.profileImport === true && provider === 'discord' && intent === 'link' ? { profileImport: true } : {}) })); }
   catch (error) {
     const attempt = pending?.state === state ? pending : null;
+    // An API from before `add_account` refuses the word: the add-account Log in then signs in as it did before.
+    if (attempt && intent === 'add_account' && error?.response?.data?.code === 'mobile_intent_unsupported') {
+      pending = null;
+      return startMobileOAuth(provider, 'login', next, options);
+    }
     if (attempt) { pending = null; forget(); settled(attempt, 'failed'); }
     // The server's own refusal (an unscreened signup, a signed-out link) in the web's vocabulary.
     throw Object.assign(new Error('Could not start system sign-in'), { oauthCode: redeemFailureCode(error, intent) });
@@ -265,5 +272,7 @@ export async function finishMobileOAuth(value) {
   if (data.outcome === 'link_proof') {
     return { outcome: 'link', result: data.result, provider: data.provider, already: data.already === true };
   }
-  return { outcome: 'login', userId: data.userId, next: attempt.next };
+  // 2.2.19n (N11): whether the signed-in account was added to this device (`deviceLink`), when the answer says.
+  const deviceLink = ['linked', 'full', 'failed'].includes(data.deviceLink) ? { deviceLink: data.deviceLink } : {};
+  return { outcome: 'login', userId: data.userId, next: attempt.next, ...deviceLink };
 }

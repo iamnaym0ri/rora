@@ -234,6 +234,37 @@ test('a malformed kept attempt is discarded; a return for another attempt leaves
   assert.equal((await fresh2.finishMobileOAuth(back(`code=${'c'.repeat(43)}`))).outcome, 'login');
 });
 
+// ─── Release 2.2.19n (N11; server brief 2219n S3): the add-account Log in ─────────────────────────────────────────
+test('the add-account Log in asks for add_account, and its sign-in says whether this phone took the account', async () => {
+  const back = await begin('google', 'add_account');
+  assert.equal(calls.filter((c) => c.url.endsWith('/attempt')).at(-1).body.intent, 'add_account');
+  assert.equal(JSON.parse(disk.get(KEY)).intent, 'add_account', 'kept across a process death like the others');
+  replies.redeem = () => ({ userId: 52, deviceLink: 'full' });
+  assert.deepEqual(await finishMobileOAuth(back(`code=${'c'.repeat(43)}`)), { outcome: 'login', userId: 52, next: '/app', deviceLink: 'full' });
+  // A new identity continues to profile setup, as a sign-up does.
+  const back2 = await begin('google', 'add_account');
+  replies.redeem = () => ({ outcome: 'signup_continuation', signupToken: 'tok', provider: 'google' });
+  assert.equal((await finishMobileOAuth(back2(`code=${'c'.repeat(43)}`))).outcome, 'signup');
+  // Anything else in deviceLink is not passed on.
+  const back3 = await begin('google', 'add_account');
+  replies.redeem = () => ({ userId: 52, deviceLink: '<x>' });
+  assert.deepEqual(await finishMobileOAuth(back3(`code=${'c'.repeat(43)}`)), { outcome: 'login', userId: 52, next: '/app' });
+});
+
+test('an API from before add_account: the add-account Log in signs in as it did before, with no failure announced', async () => {
+  replies.attempt = (body) => (body.intent === 'add_account'
+    ? httpError(400, { code: 'mobile_intent_unsupported' })
+    : { attempt: ATTEMPT, browserUrl: `https://api.rorasocial.com/rora/main/auth/google/start?intent=login&mobile_attempt=${ATTEMPT}` });
+  await startMobileOAuth('google', 'add_account', '/app');
+  assert.deepEqual(calls.filter((c) => c.url.endsWith('/attempt')).map((c) => c.body.intent), ['add_account', 'login']);
+  assert.equal(browser.opened.length, 1);
+  assert.deepEqual(settledEvents, [], 'the "Redirecting..." button keeps waiting for the real ending');
+  // Any other refusal is still the web's code, announced.
+  replies.attempt = () => httpError(400, { code: 'eligibility_required' });
+  await assert.rejects(startMobileOAuth('google', 'add_account', '/app'), (error) => error.oauthCode === 'eligibility_required');
+  assert.deepEqual(settledEvents.at(-1), { provider: 'google', intent: 'add_account', outcome: 'failed' });
+});
+
 test('the expired sentence never reads "your your provider" (no provider known)', () => {
   const copy = describeOAuthError('oauth_state_mismatch', '');
   assert.doesNotMatch(`${copy.title} ${copy.message}`, /your your/i);

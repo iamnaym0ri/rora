@@ -26,6 +26,7 @@ import { recoveryStore } from './platform/browserRecovery.js';
 import { cancelMobileOAuth, mobileOAuthAccountChanged } from './platform/mobileOAuth.js';
 import { ACCOUNT_STATUS, classifyAuthFailure, resolveAccountState } from './main/contracts/accountState.js';
 import { confirmSignInRegion, signInRegionRequired } from './pages/auth/signInRegion.js';
+import { LOGOUT_SWITCH_BODY, readLogoutOutcome, rememberDeviceLinkNotice } from './platform/accountSwitch.js';
 
 function wait(ms) {
   return new Promise((resolve) => {
@@ -298,6 +299,8 @@ export default function AuthProvider({ children }) {
                 return res.data;
             }
             setTwoFactorPending(false);
+            // 2.2.19n (N11): a sign-in that could not add its account to this device says so once it shows.
+            rememberDeviceLinkNotice(res.data);
             setAuthedUser(res.data.user, source);
             return res.data;
     };
@@ -309,6 +312,7 @@ export default function AuthProvider({ children }) {
         try { res = await axios.post("/rora/main/auth/2fa/verify", { code }, { withCredentials: true }); }
         catch (error) { if (signInRegionRequired(error)) setTwoFactorPending(false); throw error; }
         setTwoFactorPending(false);
+        rememberDeviceLinkNotice(res.data);
         setAuthedUser(res.data.user, source);
         return res.data;
     };
@@ -319,19 +323,42 @@ export default function AuthProvider({ children }) {
             signal, current: () => nativeSessionBoundary.current(generation),
         });
         setTwoFactorPending(false);
+        rememberDeviceLinkNotice(result);
         setAuthedUser(result.user, 'login-region');
         return result;
     };
 
 
     //logout
-    const logout = async () => {
+    // 2.2.19n (owner, 20 Nov: N15): Settings' Log out passes `{ switchToNext: true }`. With another live account on
+    // this device the server signs it in (S2), and it is adopted as a switch adopts one: the app's document reloads
+    // for the new account at /app, and the website starts it at /app. The answer then says `switched`, so the caller
+    // does not go to Log in. Without one (or with an API that ignores the flag), the account is signed out as before.
+    const logout = async (options) => {
+        const switchToNext = options?.switchToNext === true;
         nativeSessionBoundary.reset(null, { reason: "logout" });
         if (isNativeTrial()) await cancelMobileOAuth();
         // Close the prior account's stream before the network request. Even if
         // logout fails, no session-bound subscription remains open in this tab.
         closeRealtime();
-        const result = await axios.post("/rora/main/logout", {}, { withCredentials: true });
+        const result = await axios.post("/rora/main/logout", switchToNext ? { ...LOGOUT_SWITCH_BODY } : {}, { withCredentials: true });
+        const outcome = switchToNext ? readLogoutOutcome(result?.data) : null;
+        if (outcome?.switched) {
+            clearPendingOAuthIntent();
+            let next = outcome.user;
+            if (!next) {
+                try { next = (await axios.get("/rora/main/me", { withCredentials: true }))?.data?.user || null; }
+                catch { next = null; }
+            }
+            if (next?.id != null) {
+                setAuthedUser(next, "account-switch");
+                if (!isNativeTrial()) window.location.replace("/app");
+            } else {
+                // The next account's session is set; the next document reads it through /me.
+                void recoveryStore.flush().finally(() => window.location.replace("/app"));
+            }
+            return { ...result, switched: true, account: outcome.account };
+        }
         setAuthedUser(null);
         clearPendingOAuthIntent();
         return result;

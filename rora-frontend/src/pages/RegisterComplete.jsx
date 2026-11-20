@@ -19,6 +19,7 @@ import SignupGate from './auth/SignupGate.jsx';
 import { signupCountryUnavailable, signupGateFailure } from './auth/signupGates.js';
 import { loadSignupAvailability } from './auth/signupAvailability.js';
 import { nativeSessionBoundary } from '../platform/sessionBoundary.js';
+import { isAddingAccount, rememberDeviceLinkNotice, withAddAccount } from '../platform/accountSwitch.js';
 import AuthAlert from "./auth/AuthAlert.jsx";
 
 const LEGAL_REQUIRED_MESSAGE = "Agree to the Terms of Service and acknowledge the Privacy Policy to create an account.";
@@ -59,7 +60,7 @@ export default function RegisterComplete() {
   const legalSubmissionKey = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { setAuthedUser } = useAuth();
+  const { user, setAuthedUser } = useAuth();
   const [signupGate, setSignupGate] = useState(() => {
     const code = new URLSearchParams(location.search).get('error');
     return ['country_not_available', 'region_requires_adult'].includes(code) ? code : null;
@@ -97,6 +98,11 @@ export default function RegisterComplete() {
   const via = signupParams.via;
   const nextPath = signupParams.next;
   const hasToken = !!token;
+  // Release 2.2.19n (owner, 20 Nov: N10/N11): profile setup reached while adding an account keeps the flow (and its
+  // way back) on its links to Create account and Log in.
+  const addingAccount = isAddingAccount(location, user);
+  const registerPath = withAddAccount(withNextQuery("/register", nextPath), { adding: addingAccount });
+  const loginPath = withAddAccount(withNextQuery("/login", nextPath), { adding: addingAccount });
   const hiddenProviderFlow = (via === "google" && !AUTH_PROVIDER_FLAGS.google)
     || (via === "apple" && !AUTH_PROVIDER_FLAGS.apple);
 
@@ -273,6 +279,8 @@ export default function RegisterComplete() {
 
       const nextUser = response?.data?.user;
       if (!nextUser?.id) throw new Error("Signup did not return a session.");
+      // 2.2.19n (N11): an account this device could not add says so once it shows.
+      rememberDeviceLinkNotice(response.data);
       setAuthedUser({ ...nextUser, ageSignalPending: response.data.ageSignalPending === true }, "oauth");
       retainSignupAgeSignal(response, payload.ageSignal);
       clearRegisterCompleteDraft();
@@ -326,7 +334,7 @@ export default function RegisterComplete() {
     }
   };
 
-  if (signupGate || regionPayload) return <SignupGate code={signupGate || 'region_required'} nextPath={nextPath} busy={submitting}
+  if (signupGate || regionPayload) return <SignupGate code={signupGate || 'region_required'} nextPath={nextPath} loginTo={loginPath} busy={submitting}
     stopped={regionPayload?.stopped} notice={regionPayload?.notice}
     onRegionSubmit={region => completeProfile({ ...regionPayload.body, region }, regionPayload.generation)} />;
 
@@ -340,7 +348,7 @@ export default function RegisterComplete() {
             <p>Setup links only last a short while, and this one is no longer valid.</p>
           </div>
           <p className="auth-entry-alert is-error">Nothing was created. Go back to Create account and sign up again — it only takes a moment.</p>
-          <button type="button" className="auth-entry-submit" onClick={() => navigate(withNextQuery("/register", nextPath), { replace: true })}>
+          <button type="button" className="auth-entry-submit" onClick={() => navigate(registerPath, { replace: true })}>
             Back to Register
           </button>
         </div>
@@ -360,7 +368,7 @@ export default function RegisterComplete() {
           <p className="auth-entry-alert is-neutral">
             Please continue with email signup or Discord signup.
           </p>
-          <button type="button" className="auth-entry-submit" onClick={() => navigate(withNextQuery("/register", nextPath), { replace: true })}>
+          <button type="button" className="auth-entry-submit" onClick={() => navigate(registerPath, { replace: true })}>
             Back to Register
           </button>
         </div>
@@ -379,7 +387,7 @@ export default function RegisterComplete() {
         </div>
 
         {errors.form && errors.form !== LEGAL_REQUIRED_MESSAGE ? <AuthAlert as="p" variant="is-error" onDismiss={() => setErrors((previous) => ({ ...previous, form: "" }))}>{errors.form}</AuthAlert> : null}
-        {setupExpired ? <Link className="auth-entry-secondary-btn" to={withNextQuery("/register", nextPath)}>Start signup again</Link> : null}
+        {setupExpired ? <Link className="auth-entry-secondary-btn" to={registerPath}>Start signup again</Link> : null}
 
         {/* Until the server says whether it still needs a birthday, hold the form: the birthday fields would otherwise
             show and then vanish when the provider supplied one (the page would jump). */}
@@ -496,7 +504,7 @@ export default function RegisterComplete() {
         </form>}
 
         <p className="auth-entry-footer-copy">
-          Changed your mind? <Link to={withNextQuery("/login", nextPath)}>Log in</Link>
+          Changed your mind? <Link to={loginPath}>Log in</Link>
         </p>
       </div>
     </SignupLayout>

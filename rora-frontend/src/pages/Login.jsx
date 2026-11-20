@@ -21,7 +21,7 @@ import { signInRegionRequired } from './auth/signInRegion.js';
 import AuthAlert from "./auth/AuthAlert.jsx";
 import ErrorToast from "../platform/ErrorToast.jsx";
 import { withoutErrorQuery } from "./auth/authErrorQuery.js";
-import { addAccountIdentifier } from "../platform/accountSwitch.js";
+import { addAccountIdentifier, isAddingAccount, withAddAccount } from "../platform/accountSwitch.js";
 
 /**
  * OAuth debug findings snapshot (2026-03-11):
@@ -192,10 +192,26 @@ export default function Login() {
     return normalizeNextPath(params.get("next"), "");
   }, [location.search]);
   const nextPath = useMemo(() => resolvePostAuthPath(requestedNextPath), [requestedNextPath]);
+  // Release 2.2.19n (owner, 20 Nov: N10/N11): opened to add an account, every link to Create account, profile setup
+  // or back here keeps the flow (and its way back), and a provider button adds the account (`add_account`: signs an
+  // existing account in, or goes on to create one).
+  const addingAccount = isAddingAccount(location, user);
+  const flowPath = (path) => withAddAccount(withNextQuery(path, nextPath), {
+    adding: addingAccount,
+    identifier: addAccountIdentifier(location.search),
+  });
+  // 2.2.19n (N11): the account already signed in when the state step began (adding an account keeps it signed in)
+  // is not the sign-in being confirmed: only another account resumes from here.
+  const signedInAccount = useRef("");
+  signedInAccount.current = String(user?.id ?? "");
+  const regionStartAccount = useRef("");
+  useEffect(() => {
+    regionStartAccount.current = regionStep === 'region_required' ? signedInAccount.current : "";
+  }, [regionStep]);
   useEffect(() => {
     // Auth can temporarily unmount this screen while checking legal consent
     // after the confirmed session. Resume navigation from that auth state.
-    if (regionStep === 'region_required' && user?.id) navigate(nextPath || '/app', { replace: true });
+    if (regionStep === 'region_required' && user?.id && String(user.id) !== regionStartAccount.current) navigate(nextPath || '/app', { replace: true });
   }, [regionStep, user?.id, nextPath, navigate]);
   const oauthDiagnostics = useMemo(() => ({
     backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
@@ -263,7 +279,7 @@ export default function Login() {
     const pending = getPendingOAuthIntent();
     if (!hasOAuthPayload(parsed)) {
       // Only show pending_unknown when there's an unexpired pending marker
-      if (pending?.intent === "login" && !sessionNotice) {
+      if ((pending?.intent === "login" || pending?.intent === "add_account") && !sessionNotice) {
         // The diagnostic detail belongs in the console, not on an auth screen.
         setOauthNotice((current) => current || describeOAuthError("pending_unknown", pending?.provider || ""));
       }
@@ -370,7 +386,7 @@ export default function Login() {
     try {
       const availability = await resolveSignupAvailability();
       if (availability.available === false && availability.code === 'country_not_available') {
-        navigate(withNextQuery('/register?error=country_not_available', nextPath));
+        navigate(flowPath('/register?error=country_not_available'));
         return;
       }
       if (availability.mode === "waitlist_only") {
@@ -383,7 +399,7 @@ export default function Login() {
         return;
       }
 
-      navigate(withNextQuery("/register", nextPath));
+      navigate(flowPath("/register"));
     } finally {
       setSignupGateChecking(false);
     }
@@ -391,7 +407,9 @@ export default function Login() {
 
   const startOAuth = async (provider, intent = "login") => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
-    const cleanIntent = String(intent || "").trim().toLowerCase();
+    const askedIntent = String(intent || "").trim().toLowerCase();
+    // N11: from the add-account Log in, "Continue with …" adds the account (server brief 2219n S3).
+    const cleanIntent = addingAccount && askedIntent === "login" ? "add_account" : askedIntent;
     if (!cleanProvider) return;
 
     if (isNativeTrial()) {
@@ -437,7 +455,7 @@ export default function Login() {
   const beginRegionSignIn = () => {
     setPassword(''); setTwoFactorCode(''); setTwoFactorPending(false); setOauthNotice(null);
     setRegionNotice(''); setRegionStep('region_required');
-    navigate(withNextQuery('/login?error=region_required', nextPath), { replace: true });
+    navigate(flowPath('/login?error=region_required'), { replace: true });
   };
   const returnToSignIn = (event, notice = '') => {
     event?.preventDefault();
@@ -445,7 +463,7 @@ export default function Login() {
     setRegionStep(''); setRegionNotice(''); setSubmitting(false); setPassword(''); setTwoFactorCode('');
     setTwoFactorPending(false); setOauthNotice(null); setOauthLink(null);
     setErrors({ identifier: '', password: '', form: notice });
-    navigate(withNextQuery('/login', nextPath), { replace: true });
+    navigate(flowPath('/login'), { replace: true });
   };
   const handleRegionSubmit = async region => {
     if (regionFlight.current || submitting) return;
@@ -589,7 +607,7 @@ export default function Login() {
     }
   };
 
-  if (regionStep) return <SignupGate code={regionStep} nextPath={nextPath} busy={submitting}
+  if (regionStep) return <SignupGate code={regionStep} nextPath={nextPath} loginTo={flowPath('/login')} busy={submitting}
     notice={regionNotice} onRegionSubmit={handleRegionSubmit} onReturn={returnToSignIn} />;
 
   // 2.2.19h (owner: errors are 5-second toasts): a sign-in failure is a toast; a ban or suspension notice stays in place.
@@ -693,7 +711,7 @@ export default function Login() {
               </button>
             ) : null}
             {oauthNotice?.action === "waitlist" ? (
-              <Link className="auth-entry-secondary-btn" to="/register">
+              <Link className="auth-entry-secondary-btn" to={addingAccount ? flowPath("/register") : "/register"}>
                 Join the waitlist
               </Link>
             ) : null}
@@ -701,7 +719,7 @@ export default function Login() {
               <button
                 type="button"
                 className="auth-entry-secondary-btn"
-                onClick={() => navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(oauthNotice?.token)}&via=${encodeURIComponent(oauthNotice?.via)}`, nextPath))}
+                onClick={() => navigate(flowPath(`/register/complete?token=${encodeURIComponent(oauthNotice?.token)}&via=${encodeURIComponent(oauthNotice?.via)}`))}
               >
                 Continue signup
               </button>
@@ -872,7 +890,7 @@ export default function Login() {
         {!oauthLink && !twoFactorPending ? <p className="auth-entry-footer-copy">
           New to Rora?{" "}
           <Link
-            to={withNextQuery("/register", nextPath)}
+            to={flowPath("/register")}
             onClick={async (event) => {
               event.preventDefault();
               await beginSignupFlow();

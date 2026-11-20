@@ -5,7 +5,8 @@ import InfoLink from '../legal/InfoLink.jsx';
 import { withNextQuery } from '../../main/utils/authNext.js';
 import { COUNTRY_UNAVAILABLE, REGION_REQUIRES_ADULT, US_REGIONS } from './signupGates.js';
 
-export default function SignupGate({ code, nextPath, busy = false, stopped = false, notice = '', onRegionSubmit, onReturn }) {
+// `loginTo` (release 2.2.19n, N10): the Log in link a screen builds itself, so an add-account flow keeps its way back.
+export default function SignupGate({ code, nextPath, loginTo = '', busy = false, stopped = false, notice = '', onRegionSubmit, onReturn }) {
   const heading = useRef(null);
   const [region, setRegion] = useState('');
   const [error, setError] = useState('');
@@ -35,6 +36,6 @@ export default function SignupGate({ code, nextPath, busy = false, stopped = fal
       {notice && <p className="auth-entry-field-error" role="alert">{notice}</p>}
       <button type="submit" className="auth-entry-submit" disabled={busy || stopped}>{busy ? 'Checking…' : 'Continue'}</button>
     </form> : <p><InfoLink to="/contact#privacy-requests">Contact support</InfoLink> if you need help with this account check.</p>}
-    <p className="auth-entry-footer-copy"><Link to={withNextQuery('/login', nextPath)} onClick={onReturn}>Go to sign in</Link></p>
+    <p className="auth-entry-footer-copy"><Link to={loginTo || withNextQuery('/login', nextPath)} onClick={onReturn}>Go to sign in</Link></p>
   </div></SignupLayout>;
 }

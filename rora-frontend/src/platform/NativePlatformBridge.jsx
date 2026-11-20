@@ -36,7 +36,7 @@ import { cancelMobileOAuth, finishMobileOAuth, mobileOAuthBrowserClosed, noteMob
 import { signInOutcomeAction } from './oauthOutcome.js';
 import { currentAttachment, recheckNotificationBinding, syncPush } from './pushController.js';
 import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from './pushTap.js';
-import { addAccountPath, forgetSwitchTap, isOtherAccount, rememberSwitchTap, switchAccount, takeSwitchTap } from './accountSwitch.js';
+import { forgetSwitchTap, isOtherAccount, rememberDeviceLinkNotice, rememberSwitchTap, startAddAccount, switchAccount, takeSwitchTap } from './accountSwitch.js';
 import { showErrorToast } from './ErrorToast.jsx';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { dismissNativeTop, escapeTopModal } from './backStack.js';
@@ -205,6 +205,8 @@ export default function NativePlatformBridge() {
             );
             return;
           }
+          // 2.2.19n (N11): a sign-in that could not add its account to this phone says so once it shows.
+          rememberDeviceLinkNotice(result);
           const user = await current.current.auth.refreshUser();
           if (!user || Number(user.id) !== Number(result.userId)) {
             current.current.navigate(signInOutcomeAction({ outcome: 'failed', code: 'oauth_failed', intent: 'login', from: '/login' }).navigate, { replace: true });
@@ -297,7 +299,7 @@ export default function NativePlatformBridge() {
       if (result.ok) return 'same_account';
       if (result.reason === 'cancelled' || stopped) return 'cancelled';
       showErrorToast(result.userMessage, 'account-switch');
-      if (result.signInRequired) current.current.navigate(addAccountPath('login', { identifier: account.username }));
+      if (result.signInRequired) startAddAccount('login', { navigate: current.current.navigate, identifier: account.username, account: auth.user?.id });
       return 'switch_failed';
     }
     async function replaySwitchTap() {

@@ -29,6 +29,7 @@ import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
 import SignupGate from './auth/SignupGate.jsx';
 import { signupCountryUnavailable, signupGateFailure } from './auth/signupGates.js';
 import { nativeSessionBoundary } from '../platform/sessionBoundary.js';
+import { isAddingAccount, rememberDeviceLinkNotice, withAddAccount } from '../platform/accountSwitch.js';
 import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
 import {
   WAITLIST_URL_FALLBACK,
@@ -145,7 +146,7 @@ export default function Register() {
   const location = useLocation();
   const legalSubmissionKey = useRef(null);
   const navigate = useNavigate();
-  const { setAuthedUser } = useAuth();
+  const { user, setAuthedUser } = useAuth();
   const [signupGate, setSignupGate] = useState(() => {
     const code = new URLSearchParams(location.search).get('error');
     return ['country_not_available', 'region_requires_adult'].includes(code) ? code : null;
@@ -158,6 +159,10 @@ export default function Register() {
     const params = new URLSearchParams(location.search || "");
     return normalizeNextPath(params.get("next"), "");
   }, [location.search]);
+  // Release 2.2.19n (owner, 20 Nov: N10/N11): opened to add an account, Log in and profile setup keep the flow (and
+  // its way back); the account made here is added to this device by the server and becomes the one signed in.
+  const addingAccount = isAddingAccount(location, user);
+  const loginPath = withAddAccount(withNextQuery("/login", nextPath), { adding: addingAccount });
 
   const [initialDraft] = useState(readRegisterDraft);
   const [step, setStep] = useState(1);
@@ -382,7 +387,7 @@ export default function Register() {
     // stripped below), where "Sign up with <provider>" now goes straight to profile setup.
     if (['country_not_available', 'region_requires_adult'].includes(parsed.error)) setSignupGate(parsed.error);
     else if (parsed.token && parsed.via) {
-      navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(parsed.token)}&via=${encodeURIComponent(parsed.via)}`, nextPath), {
+      navigate(withAddAccount(withNextQuery(`/register/complete?token=${encodeURIComponent(parsed.token)}&via=${encodeURIComponent(parsed.via)}`, nextPath), { adding: addingAccount }), {
         replace: true,
       });
       return;
@@ -402,7 +407,7 @@ export default function Register() {
         { replace: true }
       );
     }
-  }, [location.pathname, location.search, navigate, nextPath, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin]);
+  }, [addingAccount, location.pathname, location.search, navigate, nextPath, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin]);
 
   useEffect(() => {
     if (!oauthNotice?.message) return;
@@ -759,6 +764,8 @@ export default function Register() {
 
         const nextUser = response?.data?.user;
         if (!nextUser?.id) throw new Error("Signup did not return a session.");
+        // 2.2.19n (N11): an account this device could not add says so once it shows.
+        rememberDeviceLinkNotice(response.data);
         setAuthedUser({ ...nextUser, ageSignalPending: response.data.ageSignalPending === true }, "signup");
         retainSignupAgeSignal(response, payload.ageSignal);
         clearRegisterDraft();
@@ -820,7 +827,7 @@ export default function Register() {
     }).finally(() => { completionBusy.current = false; });
   };
 
-  if (signupGate || regionPayload) return <SignupGate code={signupGate || 'region_required'} nextPath={nextPath} busy={busy.complete}
+  if (signupGate || regionPayload) return <SignupGate code={signupGate || 'region_required'} nextPath={nextPath} loginTo={loginPath} busy={busy.complete}
     stopped={regionPayload?.stopped} notice={regionPayload?.notice}
     onRegionSubmit={region => completeProfile({ ...regionPayload.body, region }, regionPayload.generation)} />;
 
@@ -843,7 +850,7 @@ export default function Register() {
                 key={`suggested-${provider}`}
                 type="button"
                 className="auth-entry-secondary-btn"
-                onClick={() => navigate(withNextQuery("/login", nextPath))}
+                onClick={() => navigate(loginPath)}
               >
                 {`Sign in with ${providerLabel(provider)}`}
               </button>
@@ -871,7 +878,7 @@ export default function Register() {
                 Join the waitlist
               </a>
             ) : null}
-            <button type="button" className="auth-entry-secondary-btn" onClick={() => navigate(withNextQuery("/login", nextPath))}>
+            <button type="button" className="auth-entry-secondary-btn" onClick={() => navigate(loginPath)}>
               Go to sign in
             </button>
           </div>
@@ -1152,14 +1159,14 @@ export default function Register() {
         ) : null}
 
         <p className="auth-entry-footer-copy">
-          Already have an account? <Link to={withNextQuery("/login", nextPath)}>Log in</Link>
+          Already have an account? <Link to={loginPath}>Log in</Link>
         </p>
       </div>
 
       {signupMode === "waitlist_only" ? (
         <SignupClosedOverlay
           waitlistUrl={waitlistUrl}
-          secondaryTo={withNextQuery("/login", nextPath)}
+          secondaryTo={loginPath}
         />
       ) : null}
     </SignupLayout>

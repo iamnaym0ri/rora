@@ -139,6 +139,8 @@ test("Add account opens Log in or Create account without signing anyone out", ()
   assert.equal(addAccountIdentifier("?identifier=rhea"), "", "only when adding an account");
   assert.equal(isAddAccountLocation({ pathname: "/login", search: "?account=add" }), true);
   assert.equal(isAddAccountLocation({ pathname: "/register/", search: "?account=add" }), true);
+  // Release 2.2.19n (N10): profile setup is part of the flow too, so it keeps the way back.
+  assert.equal(isAddAccountLocation({ pathname: "/register/complete", search: "?token=t&via=google&account=add" }), true);
   assert.equal(isAddAccountLocation({ pathname: "/login", search: "" }), false);
   assert.equal(isAddAccountLocation({ pathname: "/main/feed", search: "?account=add" }), false);
 });

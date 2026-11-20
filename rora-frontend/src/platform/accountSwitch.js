@@ -15,6 +15,13 @@
 // Switching runs through the registered host (AccountSwitchHost, inside the call provider): a call in progress is
 // confirmed with the person and left first, then the switched-to account is adopted, which closes realtime and reloads
 // the account's scope (the native document reloads on an account change; the website reloads here).
+//
+// Release 2.2.19n (owner, 20 Nov: N9–N15; server brief 2219n S1–S3), read here and nowhere else:
+//   the list's `unread: { notifications, messages }` per account and its `full` flag; `deviceLink: 'linked' | 'full'
+//   | 'failed'` on sign-in and sign-up answers; `POST /rora/main/logout { switchToNext: true }` →
+//   `{ ok, switched: true, account: { accountKey, username } }` or `{ ok, switched: false }`. A field the server does
+//   not send shows nothing.
+import { isInfoPath } from "../pages/legal/infoNavigation.js";
 
 export const ACCOUNTS_PATH = "/rora/main/auth/accounts";
 export const DEVICE_ACCOUNT_LIMIT = 5;
@@ -53,7 +60,23 @@ export function deviceAccountFromUser(user, { current = true } = {}) {
 /** What the sheet shows before the server answers, and while the device can hold only one account. */
 export function singleAccountListing(currentUser, { multiAccount = false } = {}) {
   const current = deviceAccountFromUser(currentUser);
-  return { accounts: current ? [current] : [], multiAccount, limit: DEVICE_ACCOUNT_LIMIT };
+  return { accounts: current ? [current] : [], multiAccount, limit: DEVICE_ACCOUNT_LIMIT, full: false };
+}
+
+function unreadCount(value) {
+  const count = Math.floor(Number(value));
+  return Number.isFinite(count) && count > 0 ? count : 0;
+}
+
+/**
+ * An account's unread counts as the list carries them (S1: `unread: { notifications, messages }`): `notifications`
+ * is its unread inbox activity without DMs, `messages` its unread messages. null when the server sent none.
+ */
+export function readAccountUnread(row) {
+  const unread = row?.unread;
+  if (!unread || typeof unread !== "object") return null;
+  if (unread.notifications == null && unread.messages == null) return null;
+  return { notifications: unreadCount(unread.notifications), messages: unreadCount(unread.messages) };
 }
 
 /** The server's list as the sheet reads it. The signed-in account is always listed, and marked current. */
@@ -71,6 +94,7 @@ export function readAccountsListing(data, currentUser = null) {
         pfp: String(row.pfp || "").trim(),
         current: row.active === true,
         signInRequired: row.signInRequired === true,
+        unread: readAccountUnread(row),
       };
     })
     .filter(Boolean);
@@ -79,7 +103,10 @@ export function readAccountsListing(data, currentUser = null) {
     if (self) accounts.unshift(self);
   }
   const cap = Number(data?.cap);
-  return { accounts, multiAccount: true, limit: Number.isFinite(cap) && cap > 0 ? cap : DEVICE_ACCOUNT_LIMIT };
+  const limit = Number.isFinite(cap) && cap > 0 ? cap : DEVICE_ACCOUNT_LIMIT;
+  // The server's `full` counts live links only: an account that needs signing in again does not hold a place.
+  const live = accounts.filter((account) => !account.signInRequired).length;
+  return { accounts, multiAccount: true, limit, full: data?.full === true || live >= limit };
 }
 
 /**
@@ -173,13 +200,74 @@ export function addAccountPath(mode, { identifier = "" } = {}) {
   return mode !== "signup" && who ? `${path}&identifier=${encodeURIComponent(who)}` : path;
 }
 
+// ─── Adding an account (N9–N11) ─────────────────────────────────────────────────────────────────────────────────
+// The flow runs over Log in, Create account and profile setup. Every link between them keeps `account=add`, and this
+// tab remembers where the flow began (sessionStorage, for the account that began it), so the back control returns
+// there in one step and stays even where a provider round trip or an old link dropped the query.
+
+export const ADD_ACCOUNT_FLOW_KEY = "rora.account-add.v1";
+const ADD_ACCOUNT_FLOW_TTL = 60 * 60_000;
+const ADD_ACCOUNT_SCREENS = /^\/(?:login|register|register\/complete)\/?$/i;
+// Pages the flow passes through without ending: Forgot password and the legal pages its links open (they return).
+const ADD_ACCOUNT_DETOURS = /^\/(?:forgot-password|appeal)\/?$/i;
+const sessionStore = () => globalThis.sessionStorage;
+
+/** Log in, Create account or profile setup: the screens that show the way back while adding an account. */
+export function isAddAccountScreen(pathname) {
+  return ADD_ACCOUNT_SCREENS.test(String(pathname || ""));
+}
+
+/** Reaching any page but those screens and their detours ends the flow (signed in to the new account, or left). */
+export function endsAddAccountFlow(pathname) {
+  const path = String(pathname || "");
+  return !isAddAccountScreen(path) && !ADD_ACCOUNT_DETOURS.test(path) && !isInfoPath(path);
+}
+
+function flowOrigin(value) {
+  const path = String(value || "").trim();
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\") || path.length > 512) return "";
+  return endsAddAccountFlow(path.split(/[?#]/)[0]) ? path : "";
+}
+
+function currentClientPath() {
+  const where = globalThis.location;
+  return where ? `${where.pathname || ""}${where.search || ""}${where.hash || ""}` : "";
+}
+
+/** Remembers, for this tab, where the signed-in `account` began adding an account. Without an account, forgets. */
+export function rememberAddAccountFlow({ origin = "", account = "" } = {}, { storage = sessionStore, now = Date.now } = {}) {
+  const who = String(account ?? "").trim();
+  try {
+    if (!who) { storage()?.removeItem(ADD_ACCOUNT_FLOW_KEY); return; }
+    storage()?.setItem(ADD_ACCOUNT_FLOW_KEY, JSON.stringify({ v: 1, origin: flowOrigin(origin), account: who, at: now() }));
+  } catch { /* the query still carries the flow; the way back falls back to the profile */ }
+}
+
+/** The flow this tab began for `user` (`{ origin }`, origin "" when unknown), or null. */
+export function readAddAccountFlow(user, { storage = sessionStore, now = Date.now } = {}) {
+  const who = String(user?.id ?? "").trim();
+  if (!who) return null;
+  let row = null;
+  try { row = JSON.parse(storage()?.getItem(ADD_ACCOUNT_FLOW_KEY) || "null"); } catch { return null; }
+  if (row?.v !== 1 || String(row.account) !== who) return null;
+  const at = Number(row.at);
+  if (!Number.isFinite(at) || at > now() || now() - at > ADD_ACCOUNT_FLOW_TTL) return null;
+  return { origin: flowOrigin(row.origin) };
+}
+
+export function forgetAddAccountFlow({ storage = sessionStore } = {}) {
+  try { storage()?.removeItem(ADD_ACCOUNT_FLOW_KEY); } catch { /* nothing kept */ }
+}
+
 /**
  * Opens Rora's own Log in (`login`) or Create account (`signup`) screen without signing anyone out. `identifier`
- * starts Log in at that account (an account whose link on this device needs a fresh sign-in).
+ * starts Log in at that account (an account whose link on this device needs a fresh sign-in). `account` (the signed-in
+ * user's id) has this tab remember where the flow began (`origin`, by default the current page) for the way back.
  */
-export function startAddAccount(mode, { navigate = null, identifier = "" } = {}) {
+export function startAddAccount(mode, { navigate = null, identifier = "", account = "", origin, storage, now } = {}) {
   const resolved = ADD_ACCOUNT_MODES.includes(mode) ? mode : "login";
   const path = addAccountPath(resolved, { identifier });
+  rememberAddAccountFlow({ origin: origin ?? currentClientPath(), account }, { storage, now });
   navigate?.(path);
   return { mode: resolved, path };
 }
@@ -191,11 +279,93 @@ export function addAccountIdentifier(search) {
   return handleOf(params.get("identifier")).slice(0, 64);
 }
 
-/** True on Log in / Create account opened to add an account (`?account=add`). */
+/** True on Log in / Create account / profile setup opened to add an account (`?account=add`). */
 export function isAddAccountLocation(location) {
-  const path = String(location?.pathname || "");
-  if (!/^\/(?:login|register)\/?$/i.test(path)) return false;
+  if (!isAddAccountScreen(location?.pathname)) return false;
   return new URLSearchParams(location?.search || "").get("account") === "add";
+}
+
+/**
+ * Whether these screens are adding an account to the signed-in `user`: the query says so, or this tab began the flow
+ * for that account (a provider round trip or a sign-in gate's own link can drop the query).
+ */
+export function isAddingAccount(location, user, options) {
+  if (!user?.id || !isAddAccountScreen(location?.pathname)) return false;
+  return isAddAccountLocation(location) || Boolean(readAddAccountFlow(user, options));
+}
+
+/**
+ * A link between Log in, Create account and profile setup that keeps the add-account flow: `account=add`, and on
+ * Log in the account being signed in again (`identifier`). `path` keeps its own query (`next`, `error`, `token`…).
+ * Any other path, or no flow, is returned as it is.
+ */
+export function withAddAccount(path, { adding = false, identifier = "" } = {}) {
+  const raw = String(path ?? "");
+  if (!adding || !raw.startsWith("/") || raw.startsWith("//")) return raw;
+  let url;
+  try { url = new URL(raw, "https://rora.invalid"); } catch { return raw; }
+  if (!isAddAccountScreen(url.pathname)) return raw;
+  url.searchParams.set("account", "add");
+  const who = handleOf(identifier).slice(0, 64);
+  if (who && /^\/login\/?$/i.test(url.pathname)) url.searchParams.set("identifier", who);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+// ─── What a sign-in or sign-up answer says about this device (N11; S3 `deviceLink`) ──────────────────────────────
+// A sign-in that could not add its account to the device still signs in, so the sentence is said once the signed-in
+// account shows: the phone app's document reloads for a new account, so it waits in this tab for two minutes.
+
+export const DEVICE_LINK_NOTICE_KEY = "rora.account-add.notice.v1";
+const DEVICE_LINK_NOTICE_TTL = 2 * 60_000;
+const DEVICE_LINK_STOPS = Object.freeze(["full", "failed"]);
+
+/** The sentence for an answer's `deviceLink` ("" when it linked, or said nothing). */
+export function deviceLinkMessage(answer, { native = true } = {}) {
+  const link = String(answer?.deviceLink || "");
+  const where = native ? "phone" : "device";
+  if (link === "full") return `This ${where} already has ${DEVICE_ACCOUNT_LIMIT} accounts`;
+  if (link === "failed") return `Couldn't add this account to this ${where}`;
+  return "";
+}
+
+/** Keeps an answer's device-link stop for the next look at the signed-in account. Answers whether there was one. */
+export function rememberDeviceLinkNotice(answer, { storage = sessionStore, now = Date.now } = {}) {
+  const link = String(answer?.deviceLink || "");
+  if (!DEVICE_LINK_STOPS.includes(link)) return false;
+  try {
+    storage()?.setItem(DEVICE_LINK_NOTICE_KEY, JSON.stringify({ v: 1, link, until: now() + DEVICE_LINK_NOTICE_TTL }));
+  } catch { /* the sign-in stands; only the sentence is lost */ }
+  return true;
+}
+
+/** The kept sentence, once (it is removed when read), while fresh. */
+export function takeDeviceLinkNotice({ storage = sessionStore, now = Date.now, native = true } = {}) {
+  let row = null;
+  try {
+    const raw = storage()?.getItem(DEVICE_LINK_NOTICE_KEY);
+    if (!raw) return "";
+    storage()?.removeItem(DEVICE_LINK_NOTICE_KEY);
+    row = JSON.parse(raw);
+  } catch { return ""; }
+  if (row?.v !== 1 || !Number.isFinite(row.until) || row.until <= now() || row.until > now() + DEVICE_LINK_NOTICE_TTL) return "";
+  return DEVICE_LINK_STOPS.includes(row.link) ? deviceLinkMessage({ deviceLink: row.link }, { native }) : "";
+}
+
+// ─── Log out with another account on the device (N15; S2) ────────────────────────────────────────────────────────
+
+export const LOGOUT_SWITCH_BODY = Object.freeze({ switchToNext: true });
+
+/**
+ * What `POST /rora/main/logout { switchToNext: true }` did: `{ switched: true, account, user }` when the server
+ * signed this device in to its next account (`user` only if the answer carried one), else `{ switched: false }` (no
+ * other live account, or an API that ignores the flag).
+ */
+export function readLogoutOutcome(data) {
+  if (data?.switched !== true) return { switched: false, account: null, user: null };
+  const accountKey = String(data?.account?.accountKey ?? "").trim();
+  const username = handleOf(data?.account?.username);
+  const user = data?.user && typeof data.user === "object" && data.user.id != null ? data.user : null;
+  return { switched: true, account: accountKey || username ? { accountKey, username } : null, user };
 }
 
 /** Signs one account out of this device. `request` is the app's axios instance. */

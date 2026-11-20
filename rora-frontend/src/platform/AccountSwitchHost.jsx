@@ -8,6 +8,9 @@
 //   look, so it is styled on every route).
 // - Log in / Create account opened to add an account (`?account=add`) keeps a way back to the signed-in account:
 //   nothing is signed out until a new sign-in succeeds, and an iPhone has no Back key.
+// - Release 2.2.19n (N10): the way back stays on every screen of the flow (Log in, Create account, profile setup, after
+//   any number of hops between them) and returns, in one step, to where the flow began. Leaving those screens ends
+//   the flow. (N11) A sign-in that could not add its account to this device says so once that account shows.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
@@ -17,7 +20,15 @@ import { useCall } from "../main/messages/CallContext.js";
 import useMobileViewport from "../main/mobile/useMobileViewport.js";
 import { MobileBottomSheet } from "../main/mobile/MobileOverlayPrimitives.jsx";
 import { isNativeTrial } from "./native.js";
-import { isAddAccountLocation, registerAccountSwitchHost } from "./accountSwitch.js";
+import { failRora } from "./confirmRora.js";
+import {
+  endsAddAccountFlow,
+  forgetAddAccountFlow,
+  isAddingAccount,
+  readAddAccountFlow,
+  registerAccountSwitchHost,
+  takeDeviceLinkNotice,
+} from "./accountSwitch.js";
 import "../main/moderation/moderation.css";
 import "./accountSwitchHost.css";
 
@@ -102,11 +113,25 @@ export default function AccountSwitchHost() {
   // An unanswered question never outlives the host.
   useEffect(() => () => { answerRef.current?.(false); answerRef.current = null; }, []);
 
-  const addingAccount = Boolean(user?.id) && isAddAccountLocation(location);
+  const addingAccount = isAddingAccount(location, user);
+  // Signed in to the new account (the app opens at /app) or gone elsewhere: the flow this tab remembered is over.
+  useEffect(() => {
+    if (endsAddAccountFlow(location.pathname)) forgetAddAccountFlow();
+  }, [location.pathname]);
+  // Back to where the flow began, in one step, however many sign-in screens came between.
   const goBack = () => {
-    if (Number.isFinite(window.history.state?.idx) && window.history.state.idx > 0) navigate(-1);
-    else navigate("/profile", { replace: true });
+    const origin = readAddAccountFlow(user)?.origin;
+    forgetAddAccountFlow();
+    navigate(origin || "/profile", { replace: true });
   };
+
+  // N11: "This phone already has 5 accounts" (or "Couldn't add this account to this phone"), once the account the
+  // sign-in reached is the one showing. It waits across the native document's reload for a new account.
+  useEffect(() => {
+    if (!user?.id) return;
+    const message = takeDeviceLinkNotice({ native: isNativeTrial() });
+    if (message) failRora(message);
+  }, [user]);
 
   return (
     <>
