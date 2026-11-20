@@ -47,7 +47,7 @@ export function VersePostStats({ stats = {}, onPreview, verseName = "" }) {
 
 // The profile post and shared Verse presentations render this exact hero/body.
 export default function VersePostPresentation({ verse, owner = {}, packet, publication = verse.publication || {}, timeline,
-  onManage, commentPreview, onComments, onAuthor, shared = false, pinned = false, children }) {
+  onManage, commentPreview, onComments, onAuthor, shared = false, pinned = false, heroLayer = null, children }) {
   const title = <NativeVerseTitle as="h3" packet={packet || verseDisplayPacket(verse)}>{verseDisplayName(verse)}</NativeVerseTitle>;
   const platform = owner.kind === 'rora' || verse.isRoraVerse === true || verse.is_predefined === true || verse.isPredefined === true;
   // Release 2.2.18 (owner item 3): a shared Verse shows its owner as the profile post does (picture, else initial).
@@ -55,7 +55,7 @@ export default function VersePostPresentation({ verse, owner = {}, packet, publi
   const anonymous = shared && verse.anonymous === true;
   const heroStyle = { '--profile-verse-accent': verse.accentColor || '#9ea6b6', '--profile-verse-palette': verse.heroPalette || 'slate' };
   return (
-    <article className="main-profile-verse-card" data-profile-verse-id={verse.verseId} style={heroStyle}>
+    <article className={`main-profile-verse-card${heroLayer ? " has-hero-layer" : ""}`} data-profile-verse-id={verse.verseId} style={heroStyle}>
       <div className="main-profile-verse-hero">
         {verse.heroImageUrl || verse.backgroundImageUrl ? (
           <ProtectedImage
@@ -67,6 +67,8 @@ export default function VersePostPresentation({ verse, owner = {}, packet, publi
         ) : (
           <div className="main-profile-verse-hero-fallback" aria-hidden="true" />
         )}
+        {/* 2.2.19n (N22): the profile card's double-tap like layer, over the picture and under the header. */}
+        {heroLayer}
         <header className="main-profile-verse-owner">
           {platform ? <span className="main-rora-star"><img src={roraStar} alt="" /></span> : avatar(owner) ? <ProtectedImage src={avatar(owner)} alt="" /> : <span className={anonymous ? "main-verse-anonymous-avatar" : undefined}>{anonymous ? null : ownerName(owner).charAt(0).toUpperCase()}</span> }
           <div>

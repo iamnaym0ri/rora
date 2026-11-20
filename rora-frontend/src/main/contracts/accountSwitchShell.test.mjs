@@ -20,15 +20,12 @@ test("on a phone the island's Profile button is the signed-in account's picture,
   assert.match(read("../utils/profileDefaults.js"), /"\/brand\/default-avatar\.png"/);
 });
 
-test("the picture is exactly the icon's drawn circle, not the Verse Hub button's size", () => {
-  // The icon it replaces: a 20px box on a phone, drawn with a 2.15 stroke (main.css).
-  assert.match(mainCss, /\.main-dock-btn svg \{ width: 22px; height: 22px; stroke-width: 2\.15; \}/);
-  assert.match(mainCss, /\.main-shell-root\.is-phone \.main-dock-btn svg \{\s*width: 20px;\s*height: 20px;\s*\}/);
-  assert.match(css, /\.main-shell-root\.is-phone \.main-dock-btn \.main-dock-pfp \{\s*--main-dock-pfp-box: 20px;/);
-  assert.match(css, /width: calc\(var\(--main-dock-pfp-box\) \* 22\.15 \/ 24\);/);
-  assert.match(css, /height: calc\(var\(--main-dock-pfp-box\) \* 22\.15 \/ 24\);/);
-  const circle = (box) => (box * 22.15) / 24;
-  assert.ok(circle(20) < 20 && circle(20) > 18, "on a phone the picture is 18.46px, inside the 20px icon box");
+test("the picture fills the whole Profile button (2.2.19n N5), not the old icon's circle", () => {
+  // The 42px phone dock button (main.css); the picture covers it, clipped round, inside the button's border.
+  assert.match(mainCss, /\.main-shell-root\.is-phone \.main-dock-btn \{\s*width: 42px;\s*height: 42px;/);
+  assert.match(css, /\.main-shell-root\.is-phone \.main-dock-btn \.main-dock-pfp \{[^}]*width: 100%;\s*height: 100%;\s*border-radius: 50%;/);
+  assert.match(css, /\.main-shell-root\.is-phone \.main-dock-btn:has\(> \.main-dock-pfp\) \{\s*overflow: hidden;/);
+  assert.doesNotMatch(css, /--main-dock-pfp-box/, "no longer sized to the icon box");
 });
 
 test("only your own profile's phone title opens the switcher, with an up chevron", () => {

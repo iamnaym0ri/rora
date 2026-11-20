@@ -8,6 +8,8 @@ import JoinedPostChrome from '../feed/JoinedPostChrome.jsx';
 import { changeSavedPost } from './savedPostAction.js';
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import VersePostPresentation from './VersePostPresentation.jsx';
+import DoubleTapLikeLayer from '../engagement/DoubleTapLikeLayer.jsx';
+import '../engagement/verseEngagement.css';
 import { buildVerseShareTarget } from './verseShareTarget.js';
 import { shareAvailable } from '../feed/recipeStats.js';
 import ProfileVerseComments from './ProfileVerseComments.jsx';
@@ -356,6 +358,13 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
     try { await engagement.like(); } catch (error) { toast.error(error.message); }
   };
 
+  // Release 2.2.19n (owner, 20 Nov: N22): a double tap on the card's picture likes, and on a liked Verse unlikes, through
+  // the same store as the heart, which moves at once and pops on a like.
+  const likeFromDoubleTap = (want) => {
+    if (requireAccount()) return;
+    void Promise.resolve(engagement.like({ want })).catch(error => toast.error(error.message));
+  };
+
   const openShare = () => {
     if (requireAccount()) return;
     onShareTarget(buildVerseShareTarget({ ...verse, stats: { ...verse.stats, likeCount, shareCount, commentCount } }, owner, {
@@ -367,12 +376,13 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
   const activeOverlayComment = overlayComments[cycleIndex % Math.max(overlayComments.length, 1)] || null;
   return (
     <VersePostPresentation {...{ verse, owner, packet, publication, timeline, pinned }}
-      onManage={canManage ? () => setManageOpen(true) : undefined} commentPreview={activeOverlayComment} onComments={toggleComments}>
+      onManage={canManage ? () => setManageOpen(true) : undefined} commentPreview={activeOverlayComment} onComments={toggleComments}
+      heroLayer={<DoubleTapLikeLayer liked={liked} enabled={!viewer?.id || Boolean(engagement.item)} onToggle={likeFromDoubleTap} />}>
       {/* Each count shows only a number; the names say what it counts. */}
       <div className="main-profile-verse-actions" ref={engagement.activityRef}>
         <div>
           <button type="button" className={liked ? "is-liked" : ""} onClick={toggleLike} aria-label={`${liked ? "Unlike" : "Like"} Verse, ${countLabel(likeCount)} like${Number(likeCount) === 1 ? "" : "s"}`}>
-            <Heart size={23} fill={liked ? "currentColor" : "none"} /><span>{countLabel(likeCount)}</span>
+            <Heart key={engagement.pop || 0} className={`main-verse-like-heart${engagement.pop ? " is-popping" : ""}`} size={23} fill={liked ? "currentColor" : "none"} /><span>{countLabel(likeCount)}</span>
           </button>
           <button type="button" onClick={toggleComments} aria-expanded={commentsOpen} aria-label={`${countLabel(commentCount)} comment${Number(commentCount) === 1 ? "" : "s"}`}>
             <MessageCircle size={23} /><span>{countLabel(commentCount)}</span>

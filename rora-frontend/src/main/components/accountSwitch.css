@@ -1,16 +1,19 @@
 /* Release 2.2.19k (owner, 19 Nov: J1–J4): the account switch. */
 
-/* J1. On a phone the navigation island's Profile button shows the signed-in account's picture where its icon was, at
-   the icon's size: the picture covers exactly the circle the icon drew (lucide circle-user-round: radius 10 plus half
-   its 2.15 stroke, in a 24 box) inside the icon's 20px box, so 18.46px. It is not enlarged to the Verse Hub button's
-   size. No picture, or one that cannot load, is Rora's black default avatar (ProtectedImage's pfp fallback), and the
-   circle is black while the picture arrives. Tablets and desktop keep the icon (phone UI freeze rule). */
+/* J1. On a phone the navigation island's Profile button shows the signed-in account's picture where its icon was.
+   2.2.19n (owner, 20 Nov: N5, "make the pfp on the profile button occupy that whole button"): the picture fills the
+   whole round button (42px, inside its 1px border); the active state's pink ring now circles the picture. No picture,
+   or one that cannot load, is Rora's black default avatar (ProtectedImage's pfp fallback), and the circle is black
+   while the picture arrives. Tablets and desktop keep the icon (phone UI freeze rule). */
+.main-shell-root.is-phone .main-dock-btn:has(> .main-dock-pfp) {
+  overflow: hidden;
+}
+
 .main-shell-root.is-phone .main-dock-btn .main-dock-pfp {
-  --main-dock-pfp-box: 20px;
   flex: 0 0 auto;
   display: block;
-  width: calc(var(--main-dock-pfp-box) * 22.15 / 24);
-  height: calc(var(--main-dock-pfp-box) * 22.15 / 24);
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
   background: #000;

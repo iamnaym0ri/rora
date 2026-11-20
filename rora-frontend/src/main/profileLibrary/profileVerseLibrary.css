@@ -40,3 +40,18 @@
   margin-top: .015em;
   filter: drop-shadow(0 2px 8px #000);
 }
+
+/* Release 2.2.19n (owner, 20 Nov: N22): a double tap on a profile Verse card's picture likes or unlikes it. The layer
+   lies over the picture (and under its gradient, which lets taps through) and under the title, comment preview and
+   owner header; the title's text lets taps through so the whole picture answers. `touch-action: manipulation` keeps
+   iOS's double-tap zoom off it. */
+.main-profile-verse-hero > .main-double-tap-like-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.main-profile-verse-card.has-hero-layer .main-profile-verse-title-overlay {
+  pointer-events: none;
+}
