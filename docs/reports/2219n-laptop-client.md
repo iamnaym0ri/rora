@@ -1,7 +1,7 @@
 # 2.2.19n: the laptop's app work (20 Nov 2026)
 
 **What this is:** the app side of the owner's 20 Nov list (N1–N26, saved in `rora-coordinator/sweep/owner-message-2026-11-20.md`).
-- **Branch:** `laptop/2219n-client` = **`bbd20e247`**, on `main` `e5da78c2`, pushed with `[skip ci]`.
+- **Branch:** `laptop/2219n-client` = **`04c6ea58c`**, on `main` `e5da78c2`, pushed with `[skip ci]`.
 - **Helpers:** two helper sessions wrote parts of it:
   - **H1:** the DM menu, N6 and N16–N21; their report is `docs/reports/2219n-laptop-h1-client.md`;
   - **H2:** the account switch, N7–N15.
@@ -52,6 +52,17 @@
    - **Fix:** it now takes the +1 back.
    - **Also:** a null `viewCount` or `shareCount` in an answer is read as "no answer", not 0.
 4. **An outside share the server reports as not counted** (`tracked: false`, which will be the 10-minute dedupe) takes back its +1.
+
+## After the server's contract (section 1, `f9f0fdc1c`, reviewed 17:10Z)
+- **Field names:** every name in S1–S10 matches the client, so no rename was needed.
+- **One fix (`04c6ea58c`):**
+  - A mute 404 with `thread_not_found` (the caller is not in the conversation) now says "This conversation isn't available anymore", not "Mute isn't available yet".
+  - Other mute failures show the server's `userMessage` first.
+- **Checks on `04c6ea58c`:**
+  - `npm run test:mobile`: 860 tests, 856 pass, 0 fail, 4 skipped;
+  - ESLint on the changed files: 0 errors;
+  - `vite build`: OK;
+  - bindings: "357 bound files checked, 0 problem(s)".
 
 ## Checks on `bbd20e247`
 - **Unit tests:** `npm run test:mobile` 859 tests: 855 pass, 0 fail, 4 skipped. New suites:
