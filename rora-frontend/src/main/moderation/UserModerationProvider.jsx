@@ -2,6 +2,7 @@ import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { UserModerationContext } from "./userModerationContext.js";
 import BlockUserModal from "./BlockUserModal.jsx";
+import BlockConfirmDialog from "./BlockConfirmDialog.jsx";
 import ReportUserModal from "./ReportUserModal.jsx";
 import { REPORT_SUBJECT_TYPES } from "./reportCatalog.js";
 import ParentTimeRuntime from '../../platform/ParentTimeRuntime.jsx';
@@ -39,7 +40,9 @@ export default function UserModerationProvider({ children }) {
     setReportSubject(null); setBlockTarget(null);
   }), []);
 
-  const openBlock = useCallback((target) => {
+  // `{ confirm: true }` (release 2.2.19n, N18): the conversation menu's straight Block confirmation, centred, instead
+  // of the Block or restrict choice. `relation` is only its first guess; the dialog reads the real one.
+  const openBlock = useCallback((target, options = {}) => {
     const id = Number(target?.id ?? target?.userId);
     if (!Number.isFinite(id) || id <= 0) return Promise.resolve(null);
     settle(blockResolver, null); // a second open supersedes the first
@@ -49,6 +52,9 @@ export default function UserModerationProvider({ children }) {
       id,
       username: target?.username || null,
       name: target?.name || target?.displayName || null,
+      confirm: options?.confirm === true,
+      relation: options?.relation ?? null,
+      requestKey: ++requestSequence.current,
     });
     return new Promise((resolve) => { blockResolver.current = resolve; });
   }, []);
@@ -81,7 +87,17 @@ export default function UserModerationProvider({ children }) {
     <UserModerationContext.Provider value={value}>
       <ParentTimeRuntime safetyOpen={Boolean(blockTarget || reportSubject)} />
       {children}
-      {blockTarget ? (
+      {blockTarget?.confirm ? (
+        <BlockConfirmDialog
+          key={blockTarget.requestKey}
+          target={blockTarget}
+          onResolved={(result) => settle(blockResolver, result)}
+          onClose={() => {
+            settle(blockResolver, null);
+            setBlockTarget(null);
+          }}
+        />
+      ) : blockTarget ? (
         <BlockUserModal
           target={blockTarget}
           onResolved={(result) => settle(blockResolver, result)}

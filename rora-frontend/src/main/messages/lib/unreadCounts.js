@@ -1,5 +1,15 @@
 export const unreadNumber = value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
-export const EMPTY_UNREAD = Object.freeze({ direct: null, lookInto: null, total: null, totalFresh: false });
+export const EMPTY_UNREAD = Object.freeze({ direct: null, lookInto: null, total: null, totalFresh: false, messageCount: null });
+
+// Release 2.2.19n (owner, 20 Nov: N6): `messageCount` is unread MESSAGES (not conversations) across DMs and Look Into,
+// closed and muted conversations left out (server brief S5). A summary without it (an older API) gives null, so the
+// Messages button falls back to the conversation total; one measured with a rail down keeps the last good count.
+function mergeMessageCount(previous, data, measured) {
+  if (!Object.hasOwn(data || {}, 'messageCount')) return null;
+  const allRails = !data.available || (data.available.direct === true && data.available.lookInto === true);
+  const count = measured && allRails ? unreadNumber(data.messageCount) : null;
+  return count ?? previous.messageCount ?? null;
+}
 
 // Failed rails contain a compatibility zero. It is not a new measurement.
 export function mergeUnread(previous, data) {
@@ -9,7 +19,7 @@ export function mergeUnread(previous, data) {
   const sum = direct != null && lookInto != null ? unreadNumber(direct + lookInto) : null;
   const totalFresh = sum != null && (!Object.hasOwn(data || {}, 'total') || data.total === sum);
   return { direct: direct ?? previous.direct, lookInto: lookInto ?? previous.lookInto,
-    total: totalFresh ? sum : previous.total, totalFresh };
+    total: totalFresh ? sum : previous.total, totalFresh, messageCount: mergeMessageCount(previous, data, measured) };
 }
 
 export function lookIntoUnread(row) {

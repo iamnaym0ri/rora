@@ -1,0 +1,317 @@
+/*
+ * Release 2.2.19n (owner, 20 Nov: N17–N21): the conversation's centred confirmations (Close DM, Block, Unblock,
+ * Mute). Portalled to <body>, outside Main's and the Verse runtime's cascades, so every rule here stands on its own.
+ * Pure black like the centred report form beside it (moderation.css), on phones as on wider screens.
+ *
+ * Stacking: above the whole app (the Main shell is its own stacking context), and below Rora's toast pill (12000)
+ * and the app's notices, so a failure raised while the dialog stays open is seen over it.
+ */
+
+.rora-action-dialog-layer,
+.rora-action-dialog-layer * {
+  box-sizing: border-box;
+}
+
+.rora-action-dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9700;
+  display: grid;
+  place-items: center;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(0, 0, 0, .64);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  font-family: var(--main-font-read, system-ui, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+  animation: rora-action-dialog-fade .18s ease both;
+}
+
+.rora-action-dialog-layer.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease;
+}
+
+.rora-action-dialog {
+  position: relative;
+  width: min(340px, 100%);
+  max-height: min(calc(100dvh - 32px), 720px);
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 22px 18px 18px;
+  border: 1px solid rgba(255, 255, 255, .11);
+  border-radius: 24px;
+  background: #0b0b0d;
+  color: #fff;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .7);
+  overflow: hidden;
+  outline: none;
+  animation: rora-action-dialog-rise .24s cubic-bezier(.32, .72, 0, 1) both;
+}
+
+.rora-action-dialog-layer.is-closing .rora-action-dialog {
+  transform: scale(.97);
+  transition: transform .16s ease;
+}
+
+/* `index.css` gives every button padding and a border; each control here states its own box. */
+.rora-action-dialog .rora-action-dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  color: rgba(255, 255, 255, .8);
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease;
+}
+
+.rora-action-dialog .rora-action-dialog-close > svg { flex: 0 0 auto; }
+.rora-action-dialog .rora-action-dialog-close:hover:not(:disabled),
+.rora-action-dialog .rora-action-dialog-close:active:not(:disabled) {
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+}
+.rora-action-dialog .rora-action-dialog-close:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, .85);
+  outline-offset: 2px;
+}
+.rora-action-dialog .rora-action-dialog-close:disabled { opacity: .4; cursor: default; }
+
+.rora-action-dialog-head {
+  flex: 0 0 auto;
+  padding: 2px 34px 14px;
+  text-align: center;
+}
+
+.rora-action-dialog-title {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  font: inherit;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+
+.rora-action-dialog-action {
+  font-family: var(--main-font-read, system-ui, sans-serif);
+  font-size: 1.06rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+}
+
+/* The person, in Main's name face (display names and @usernames share it). */
+.rora-action-dialog-handle {
+  font-family: var(--main-font-name, sans-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.rora-action-dialog-lede {
+  margin: 10px 0 0;
+  font-size: .86rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, .66);
+}
+
+.rora-action-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 0 -4px;
+  padding: 0 4px 2px;
+}
+
+.rora-action-dialog-section {
+  margin: 0;
+  font-size: .74rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: rgba(255, 255, 255, .5);
+}
+
+/* Block's three short groups: what happens, what they see, what you see. */
+.rora-action-dialog-group {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.rora-action-dialog-group + .rora-action-dialog-group {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+}
+
+.rora-action-dialog-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.rora-action-dialog-points li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.rora-action-dialog-point-icon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  color: rgba(255, 255, 255, .92);
+}
+
+.rora-action-dialog-point-icon > svg { flex: 0 0 auto; }
+
+.rora-action-dialog-point-text {
+  min-width: 0;
+  font-size: .85rem;
+  font-weight: 400;
+  line-height: 1.38;
+  color: rgba(255, 255, 255, .86);
+}
+
+.rora-action-dialog-foot {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 8px;
+  padding-top: 18px;
+}
+
+.rora-action-dialog .rora-action-dialog-primary {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: #000;
+  font-family: var(--main-font-read, system-ui, sans-serif);
+  font-size: .94rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .14s ease, transform .14s ease, opacity .14s ease;
+}
+
+.rora-action-dialog .rora-action-dialog-primary.is-danger {
+  background: rgb(214, 62, 76);
+  color: #fff;
+}
+
+.rora-action-dialog .rora-action-dialog-primary:hover:not(:disabled) { background: rgba(255, 255, 255, .88); }
+.rora-action-dialog .rora-action-dialog-primary.is-danger:hover:not(:disabled) { background: rgb(228, 72, 86); }
+.rora-action-dialog .rora-action-dialog-primary:active:not(:disabled) { transform: scale(.985); }
+.rora-action-dialog .rora-action-dialog-primary:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, .9);
+  outline-offset: 2px;
+}
+.rora-action-dialog .rora-action-dialog-primary:disabled { opacity: .6; cursor: default; }
+
+/* Mute: one tap on a length mutes for it. */
+.rora-action-dialog-options {
+  display: grid;
+  gap: 6px;
+}
+
+.rora-action-dialog .rora-action-dialog-option {
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .045);
+  color: #fff;
+  font-family: var(--main-font-read, system-ui, sans-serif);
+  font-size: .92rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .14s ease, transform .14s ease, opacity .14s ease;
+}
+
+.rora-action-dialog .rora-action-dialog-option > svg { flex: 0 0 auto; color: rgba(255, 255, 255, .78); }
+.rora-action-dialog .rora-action-dialog-option > span { flex: 1 1 auto; min-width: 0; }
+.rora-action-dialog .rora-action-dialog-option:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+.rora-action-dialog .rora-action-dialog-option:active:not(:disabled) { transform: scale(.985); }
+.rora-action-dialog .rora-action-dialog-option:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, .85);
+  outline-offset: 1px;
+}
+.rora-action-dialog .rora-action-dialog-option:disabled { opacity: .5; cursor: default; }
+.rora-action-dialog .rora-action-dialog-option.is-busy { opacity: 1; background: rgba(255, 255, 255, .1); }
+
+.rora-action-dialog-spinner {
+  animation: rora-action-dialog-spin .9s linear infinite;
+}
+
+@keyframes rora-action-dialog-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rora-action-dialog-rise {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rora-action-dialog-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rora-action-dialog-layer,
+  .rora-action-dialog {
+    animation: rora-action-dialog-fade .16s ease both;
+  }
+  .rora-action-dialog-layer.is-closing .rora-action-dialog { transform: none; transition: none; }
+  .rora-action-dialog .rora-action-dialog-primary,
+  .rora-action-dialog .rora-action-dialog-option { transition: none; }
+  .rora-action-dialog .rora-action-dialog-primary:active:not(:disabled),
+  .rora-action-dialog .rora-action-dialog-option:active:not(:disabled) { transform: none; }
+}
+
+:root[data-verse-reduce-motion="true"] .rora-action-dialog-layer,
+:root[data-verse-reduce-motion="true"] .rora-action-dialog {
+  animation: rora-action-dialog-fade .16s ease both;
+}

@@ -70,6 +70,7 @@ import useKeyboardInset from "./mobile/useKeyboardInset.js";
 import useMobileViewport from "./mobile/useMobileViewport.js";
 import { animateSwipeBack, useSwipeBack } from "./mobile/swipeGestures.js";
 import useMessagesUnread from "./messages/useMessagesUnread.js";
+import { messagesBadgeCount } from "./messages/lib/conversationActions.js";
 import { MobileActionSheet, MobileBottomSheet, MobileOverlayStack } from "./mobile/MobileOverlayPrimitives.jsx";
 import TutorialHost, { MAIN_SEARCH_FOCUS_EVENT } from "./tutorial/TutorialHost.jsx";
 import { announceFirstStepProgress } from "./tutorial/tutorialEvents.js";
@@ -759,7 +760,10 @@ function MainShellInner({ customStageContent = null }) {
 
   // DM + Look Into unread, for the Messages dock badge. Separate from the
   // inbox count on purpose: messages are a conversation, not a notification.
-  const { total: messagesUnreadCount, totalFresh: messagesUnreadFresh } = useMessagesUnread({ enabled: !!user, userId: user?.id });
+  // Release 2.2.19n (N6): unread messages from everyone when the server counts them, else unread conversations.
+  const messagesUnread = useMessagesUnread({ enabled: !!user, userId: user?.id });
+  const messagesUnreadCount = messagesBadgeCount(messagesUnread);
+  const messagesUnreadFresh = messagesUnread.totalFresh;
 
   const shellMeta = useMemo(
     () => SECTION_SHELL_META[activeSection] || SECTION_SHELL_META.feed,
@@ -3200,7 +3204,7 @@ function MainShellInner({ customStageContent = null }) {
                 <item.Icon size={22} />
               )}
               {item.key === "messages" && messagesUnreadCount > 0 ? (
-                <UnreadBadge className="main-dock-badge" count={messagesUnreadCount} label={messagesUnreadFresh ? 'unread messages' : 'last known unread messages'} />
+                <UnreadBadge className="main-dock-badge" count={messagesUnreadCount} overflow="+99" label={messagesUnreadFresh ? 'unread messages' : 'last known unread messages'} />
               ) : null}
             </button>
           ))}

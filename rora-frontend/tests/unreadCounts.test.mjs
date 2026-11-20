@@ -8,12 +8,12 @@ const later = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => { let resolve; return { promise: new Promise(r => { resolve = r; }), resolve: v => resolve(v) }; };
 for (const value of [null, undefined, '3', -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1]) test(`invalid unread ${value} stays unknown`, () => assert.equal(unreadNumber(value), null));
 test('full known scope and real zero replace all counters', () => {
-  assert.deepEqual(known, { direct: 2, lookInto: 14, total: 16, totalFresh: true });
-  assert.deepEqual(mergeUnread(known, full(0, 0)), { direct: 0, lookInto: 0, total: 0, totalFresh: true });
+  assert.deepEqual(known, { direct: 2, lookInto: 14, total: 16, totalFresh: true, messageCount: null });
+  assert.deepEqual(mergeUnread(known, full(0, 0)), { direct: 0, lookInto: 0, total: 0, totalFresh: true, messageCount: null });
 });
 test('failed rails retain last measurements; total never mixes query ages as fresh', () => {
   const one = mergeUnread(known, { ...full(3, 0), available: { direct: true, lookInto: false } });
-  assert.deepEqual(one, { direct: 3, lookInto: 14, total: 16, totalFresh: false });
+  assert.deepEqual(one, { direct: 3, lookInto: 14, total: 16, totalFresh: false, messageCount: null });
   assert.deepEqual(mergeUnread(one, { ...full(0, 0), available: { direct: false, lookInto: false } }), one);
 });
 test('malformed totals, unsafe sums and dates cannot replace a measured total', () => {
@@ -22,7 +22,7 @@ test('malformed totals, unsafe sums and dates cannot replace a measured total', 
   }
 });
 test('legacy numeric response is compatible, unavailable zero is never coerced', () => {
-  assert.deepEqual(mergeUnread(EMPTY_UNREAD, { direct: 2, lookInto: 3, total: 5 }), { direct: 2, lookInto: 3, total: 5, totalFresh: true });
+  assert.deepEqual(mergeUnread(EMPTY_UNREAD, { direct: 2, lookInto: 3, total: 5 }), { direct: 2, lookInto: 3, total: 5, totalFresh: true, messageCount: null });
   assert.equal(mergeUnread(known, { direct: '0', lookInto: null }).total, 16);
 });
 test('only listed known DM/Hub rows contribute; work placeholders never do', () => {
