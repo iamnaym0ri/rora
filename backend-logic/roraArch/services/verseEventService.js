@@ -181,6 +181,15 @@ export async function recordEvent(userId, params = {}) {
   }
 
   const hints = readInstanceHints(params, context);
+  // Release 2.2.19m (iMac 2.2.19l report 5): a Joined-feed card's Enter names a user-made Verse by its id but does not
+  // say whether it is predefined (its packet carries no `isPredefined`). Without that hint the event took the
+  // predefined path and answered 400 "Unknown verse", so those entries were never recorded. When the hint is missing
+  // and an id is given, the Verse's own row decides. An id alone never means user-made: the Aesthetic Verse has one.
+  let hintedRow = null;
+  if (hints.isPredefined == null && hints.verseId != null) {
+    hintedRow = await resolveVerseRowSafe({ verseId: hints.verseId });
+    if (typeof hintedRow?.is_predefined === "boolean") hints.isPredefined = hintedRow.is_predefined;
+  }
   const isSelfVerse = looksLikeSelfVerseEvent({
     verseKey: cleanKey,
     templateKey: hints.templateKey,
@@ -197,7 +206,7 @@ export async function recordEvent(userId, params = {}) {
   let verseVisibility = null;
 
   if (isSelfVerse) {
-    const verseRow = await resolveVerseRowSafe({ verseId: hints.verseId, slug: hints.slug });
+    const verseRow = hintedRow || await resolveVerseRowSafe({ verseId: hints.verseId, slug: hints.slug });
     eventContext = buildEventInstanceContext({
       verse: verseRow || {
         verse_id: hints.verseId,
