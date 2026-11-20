@@ -584,7 +584,7 @@ test.describe("mobile-verses-phase4", () => {
 
     await page.locator(".main-verses-mobile-card-media").first().click();
     await expect(page.locator(".main-mobile-sheet")).toBeVisible();
-    await expect(page.locator(".main-verses-mobile-detail-sheet")).toBeVisible();
+    await expect(page.locator(".main-verse-detail-sheet")).toBeVisible();
 
     await expect.poll(() => page.locator(".main-mobile-sheet").evaluate((node) => (
       Math.abs(node.getBoundingClientRect().bottom - window.innerHeight)
@@ -621,8 +621,9 @@ test.describe("mobile-verses-phase4", () => {
     expect(sheetMetrics.scrimBackground).toBe("rgba(0, 0, 0, 0.7)");
     expect(sheetMetrics.portaledToShell).toBe(true);
 
-    await page.getByRole("button", { name: "Close", exact: true }).click();
-    await expect(page.locator(".main-verses-mobile-detail-sheet")).toHaveCount(0);
+    // 2.2.19l (owner, 20 Nov): the overlay has no X; a tap outside it closes it.
+    await page.locator(".main-mobile-scrim").click({ position: { x: 20, y: 20 } });
+    await expect(page.locator(".main-verse-detail-sheet")).toHaveCount(0);
   });
 
   test("verse action sheet opens and closes", async ({ page }) => {

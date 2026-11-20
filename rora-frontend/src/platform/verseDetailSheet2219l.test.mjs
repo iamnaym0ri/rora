@@ -12,11 +12,14 @@ const stubs = {
   VERSE_DETAIL_TITLE_ID: 'main-verses-mobile-detail-title',
   VerseDescription: ({ as: Tag = 'p', className }) => h(Tag, { className }, 'About this Verse'),
   VerseDetailLike: ({ verseId, likedWithoutId }) => h('button', { className: 'like-stub', 'data-verse-id': verseId, 'data-liked': String(likedWithoutId) }),
+  VerseDetailLikeArea: ({ verseId }) => h('span', { className: 'like-area-stub', 'data-verse-id': verseId }),
   VerseFavouriteIcon: ({ active }) => h('svg', { 'data-active': String(active) }),
   NativeVerseTitle: ({ as: Tag = 'span', packet: _packet, children, ...rest }) => h(Tag, rest, children),
   verseDisplayPacket: raw => raw,
 };
 const Content = sourceFunction('main/verses/VerseDetailSheetContent.jsx', 'VerseDetailSheetContent', stubs);
+// The real shared hook of the heart and the double-tap layer, over an injected engagement model.
+const overlayLike = model => sourceFunction('main/engagement/VerseDetailLike.jsx', 'useOverlayLike', { useVerseEngagement: () => model });
 const Backdrop = ({ className, image, children }) => h('div', { className, 'data-image': image || '' }, children);
 
 function hubActions(descriptor, calls) {
@@ -58,7 +61,8 @@ const browse = { kind: 'browse', verseKey: 'art-my', verseId: 330, title: 'Art.m
 test('joined: Enter, Preview, the like, the favourite, in one row on the picture', () => {
   const { html } = render(joined);
   assert.deepEqual(controls(html), ['Enter', 'Preview', 'like-stub', 'main-verses-mobile-favourite']);
-  assert.match(html, /^<div class="main-verse-detail-media" data-image="\/hero.jpg">/);
+  assert.match(html, /^<div class="main-verse-detail-media" data-image="\/hero.jpg"><span class="like-area-stub" data-verse-id="1"><\/span><div class="main-verse-detail-controls">/,
+    'the double-tap layer covers the picture under the controls');
   assert.match(html, /<h2 id="main-verses-mobile-detail-title" class="main-verse-detail-title">Aesthetic Verse<\/h2><p class="main-verse-detail-desc">/);
   assert.doesNotMatch(html, />(Like|Unlike|Favourite|Remove favourite)</, 'no text Like or Favourite buttons are left');
 });
@@ -105,7 +109,7 @@ test('the overlay heart: count on the right, the store state, never pressed befo
   const toggles = [];
   const Like = (model, props) => sourceFunction('main/engagement/VerseDetailLike.jsx', 'VerseDetailLike', {
     React,
-    useVerseEngagement: () => model,
+    useOverlayLike: overlayLike(model),
     VerseLikeIcon: ({ active }) => h('svg', { 'data-active': String(active) }),
     compactCount: value => (value >= 1000 ? `${(value / 1000).toFixed(1)}K` : String(value)),
   })(props);
@@ -116,6 +120,31 @@ test('the overlay heart: count on the right, the store state, never pressed befo
   assert.deepEqual(toggles, [false, true], 'each tap asks for the other state');
   assert.match(renderToStaticMarkup(Like({}, { verseId: 9 })), /disabled="" aria-pressed="false" aria-label="Like Verse"/);
   assert.match(renderToStaticMarkup(Like({}, { verseId: null, likedWithoutId: true })), /^<button type="button" class="main-verse-detail-like is-on" aria-pressed="true" aria-label="Unlike Verse"><svg/);
+});
+
+test('a double tap on the picture likes, and on a liked Verse unlikes; it waits for the counts and canLike', () => {
+  const area = (model, props) => {
+    let options;
+    const element = sourceFunction('main/engagement/VerseDetailLike.jsx', 'VerseDetailLikeArea', {
+      React,
+      useOverlayLike: overlayLike(model),
+      useRef: value => ({ current: value }),
+      useDoubleTapAction: given => { options = given; return { onDoubleClick: () => given.onDoubleTap() }; },
+    })(props);
+    return { element, options };
+  };
+  const toggles = [];
+  const ready = liked => ({ item: { stats: { viewerLiked: liked, likeCount: 2 }, viewer: { canLike: true } } });
+  const unliked = area(ready(false), { verseId: 4, onToggle: want => toggles.push(want) });
+  assert.equal(unliked.options.enabled, true);
+  assert.equal(unliked.options.maxDelay, 240);
+  assert.equal(unliked.options.onSingleTap, undefined, 'a single tap on the picture does nothing');
+  unliked.element.props.onDoubleClick();
+  area(ready(true), { verseId: 4, onToggle: want => toggles.push(want) }).element.props.onDoubleClick();
+  assert.deepEqual(toggles, [true, false], 'like, then unlike: both ways, unlike a card\'s double tap');
+  assert.equal(area({}, { verseId: 4 }).options.enabled, false, 'not before the counts are in');
+  assert.equal(area({ item: { stats: {}, viewer: { canLike: false } } }, { verseId: 4 }).options.enabled, false);
+  assert.equal(renderToStaticMarkup(unliked.element), '<span class="main-verse-detail-like-area" aria-hidden="true"></span>');
 });
 
 test('toggleLike takes the overlay heart\'s direction instead of the Hub row', async () => {

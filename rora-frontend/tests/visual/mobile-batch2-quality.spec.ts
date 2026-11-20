@@ -182,7 +182,7 @@ test.describe("mobile-batch2-quality", () => {
     expect(animation).toBe("main-feed-like-burst");
   });
 
-  test("verse preview sheet reuses the regular card chrome", async ({ page }) => {
+  test("the Verse overlay is the picture, with its controls and title on it", async ({ page }) => {
     // Match the shape used by mobile-verses-phase4.spec.ts so the hub
     // actually renders cards. The shared catch-all returns empty arrays
     // which gives a no-content state.
@@ -220,18 +220,27 @@ test.describe("mobile-batch2-quality", () => {
     const card = page.locator(".main-verses-mobile-card").first();
     await expect(card).toBeVisible();
 
-    // Tap the media to open the preview sheet.
+    // Tap the media to open the Verse overlay.
     await card.locator(".main-verses-mobile-card-media").click();
 
-    const sheet = page.locator(".main-verses-mobile-detail-sheet");
+    // Release 2.2.19l (owner, 20 Nov): the overlay is the Verse's picture from under the handle to the bottom of the
+    // screen. No header and no X; the controls sit on the picture; the title, on the picture, names the sheet.
+    const sheet = page.locator(".main-mobile-sheet.main-verse-detail-sheet");
     await expect(sheet).toBeVisible();
-
-    // The detail sheet must reuse the card surface class so it inherits the
-    // border + bg + radius from the regular card.
-    await expect(sheet).toHaveClass(/main-verses-mobile-card/);
-    // And the title/copy block from the card system must be present.
-    await expect(sheet.locator(".main-verses-mobile-card-copy")).toBeVisible();
-    await expect(sheet.locator(".main-verses-mobile-card-body")).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Close", exact: true })).toHaveCount(0);
+    await expect(sheet.locator(".main-mobile-sheet-header")).toBeHidden();
+    const media = sheet.locator(".main-verse-detail-media");
+    await expect.poll(() => media.evaluate((node) => Math.abs(node.getBoundingClientRect().bottom - window.innerHeight))).toBeLessThanOrEqual(1);
+    const controls = sheet.locator(".main-verse-detail-controls > button");
+    await expect(controls).toHaveCount(4);
+    await expect(controls.nth(0)).toHaveText("Enter");
+    await expect(controls.nth(1)).toHaveText("Preview");
+    await expect(controls.nth(2)).toHaveClass(/main-verse-detail-like/);
+    await expect(controls.nth(3)).toHaveClass(/main-verses-mobile-favourite/);
+    const title = sheet.locator(".main-verse-detail-copy h2.main-verse-detail-title");
+    await expect(title).toBeVisible();
+    await expect(sheet).toHaveAttribute("aria-labelledby", (await title.getAttribute("id")) || "missing");
+    await expect(sheet.locator(".main-verse-detail-copy .main-verse-detail-desc")).toBeVisible();
   });
 
   test("settings cards expose the Discord-style head structure", async ({ page }) => {

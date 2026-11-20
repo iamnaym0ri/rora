@@ -2,12 +2,20 @@
    The picture runs from just under the sheet's handle to the very bottom of the screen, with slightly smaller top
    corners: no header, no title row and no X (the owner removed it; the sheet closes by a swipe down, a tap outside
    it, or Back). Its controls sit on its top right in one row, centred on one line: Enter and Preview in Rora's glass
-   (the profile's blur), then the heart and its count, then the favourite star. The title, larger, sits on the
-   picture above the description. */
+   (the profile's blur), then the heart and its count, then the favourite star. A double tap on the picture likes or
+   unlikes. The title, larger, sits on the picture above the description. The owner asked for a shorter overlay:
+   68% of the screen (it was 74%). */
 
 .main-shell-root.is-phone .main-mobile-sheet.main-verse-detail-sheet {
-  height: min(74dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
+  height: min(68dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
   padding-bottom: 0;
+}
+
+/* The double-tap layer covers the whole picture, under the controls; the title and description let taps through. */
+.main-shell-root.is-phone .main-verse-detail-like-area {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
 
 .main-shell-root.is-phone .main-verse-detail-sheet .main-mobile-sheet-header {
@@ -140,9 +148,15 @@
 
 .main-shell-root.is-phone .main-verse-detail-copy {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  pointer-events: none;
+}
+
+.main-shell-root.is-phone .main-verse-detail-copy button {
+  pointer-events: auto;
 }
 
 .main-shell-root.is-phone .main-verse-detail-title {

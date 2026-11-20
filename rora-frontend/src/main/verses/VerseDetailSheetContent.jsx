@@ -1,5 +1,5 @@
 import VerseDescription from '../engagement/VerseDescription.jsx';
-import VerseDetailLike from '../engagement/VerseDetailLike.jsx';
+import VerseDetailLike, { VerseDetailLikeArea } from '../engagement/VerseDetailLike.jsx';
 import VerseFavouriteIcon from '../components/VerseFavouriteIcon.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { verseDisplayPacket } from '../utils/verseDisplay.js';
@@ -8,10 +8,11 @@ import './verseDetailSheet.css';
 export const VERSE_DETAIL_TITLE_ID = 'main-verses-mobile-detail-title';
 
 // Release 2.2.19l (owner, 20 Nov): the overlay a Verse card's tap opens is the Verse's picture, from under a thin
-// header to the very bottom of the screen. Its controls sit on the picture's top right in one row: Enter (joined),
-// Preview, the like count and heart, the favourite star (joined). The title, larger, sits on the picture above the
-// description. `actions` are the Hub's own (buildVerseActions), so each button does exactly what it did before;
-// `Backdrop` draws the picture as the cards do (VerseHeroBackdrop: protected media, plain black without a picture).
+// handle to the very bottom of the screen (no header, no X). Its controls sit on the picture's top right in one
+// row: Enter (joined), Preview, the heart and its count, the favourite star (joined). A double tap on the picture
+// likes or unlikes. The title, larger, sits on the picture above the description. `actions` are the Hub's own
+// (buildVerseActions), so each button does exactly what it did before; `Backdrop` draws the picture as the cards do
+// (VerseHeroBackdrop: protected media, plain black without a picture).
 export default function VerseDetailSheetContent({ descriptor, actions = [], Backdrop, verseId, liked = false, onLike, onClose }) {
   const byKey = Object.fromEntries(actions.map(action => [action.key, action]));
   const pill = (action) => action ? (
@@ -33,6 +34,7 @@ export default function VerseDetailSheetContent({ descriptor, actions = [], Back
   const dismiss = byKey.dismiss;
   return (
     <Backdrop className="main-verse-detail-media" image={descriptor.heroImage}>
+      <VerseDetailLikeArea verseId={verseId} likedWithoutId={liked} onToggle={onLike} />
       <div className="main-verse-detail-controls">
         {pill(byKey.open)}
         {pill(byKey.preview)}
