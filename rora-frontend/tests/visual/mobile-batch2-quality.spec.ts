@@ -231,6 +231,16 @@ test.describe("mobile-batch2-quality", () => {
     await expect(sheet.locator(".main-mobile-sheet-header")).toBeHidden();
     const media = sheet.locator(".main-verse-detail-media");
     await expect.poll(() => media.evaluate((node) => Math.abs(node.getBoundingClientRect().bottom - window.innerHeight))).toBeLessThanOrEqual(1);
+    // iMac 2.2.19l report 4.3: nothing in the shell reaches past its bottom (the support live region kept its sr-only
+    // -1px margin), so the shell cannot be scrolled 1px and the picture always ends on the screen's last pixel row.
+    const shellScroll = await page.locator(".main-shell-root").evaluate((root) => {
+      root.scrollTop = 8;
+      const reached = root.scrollTop;
+      root.scrollTop = 0;
+      return { reached, spare: root.scrollHeight - root.clientHeight };
+    });
+    expect(shellScroll).toEqual({ reached: 0, spare: 0 });
+    expect(await media.evaluate((node) => node.getBoundingClientRect().bottom)).toBe(await page.evaluate(() => window.innerHeight));
     const controls = sheet.locator(".main-verse-detail-controls > button");
     await expect(controls).toHaveCount(4);
     await expect(controls.nth(0)).toHaveText("Enter");

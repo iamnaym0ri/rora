@@ -9,12 +9,15 @@
    theme already defines and works in both themes.
    ───────────────────────────────────────────────────────────────────────── */
 
-/* Screen-reader-only text. One utility for the whole app. */
+/* Screen-reader-only text. One utility for the whole app.
+   Its -1px margin must hold everywhere: in the shell, `.main-shell-root p { margin: 0 }` won, so the support live
+   region (a <p>) reached 1px past the shell's bottom and the shell could be scrolled 1px, leaving a 1px strip under
+   full-height overlays (iMac 2.2.19l report 4.3). */
 .rora-sr-only {
   position: absolute !important;
   width: 1px;
   height: 1px;
-  margin: -1px;
+  margin: -1px !important;
   padding: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
