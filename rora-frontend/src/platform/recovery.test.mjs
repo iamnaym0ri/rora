@@ -78,8 +78,33 @@ test('draft reload, bounded eviction, quota/corruption/future format, expiry and
   store.clear(); const boundary = createSessionBoundary(); attachRecoveryBoundary(store, boundary);
   store.put(1, 'draft', draft); boundary.reset(1); assert.deepEqual(store.get(1, 'draft'), draft);
   boundary.reset(1); assert.deepEqual(store.get(1, 'draft'), draft, 'restriction reset keeps recoverable work');
-  boundary.reset(2); assert.equal(store.get(1, 'draft'), null);
-  store.put(2, 'draft', draft); boundary.reset(null); assert.equal(store.get(2, 'draft'), null);
+  // 2.2.19n addendum (owner: "keep drafts per account"): a switch keeps the account left's work for its return; the
+  // account shown reads only its own. Signing out (no account next) erases that account's work only.
+  boundary.reset(2); assert.deepEqual(store.get(1, 'draft'), draft, 'the account switched away from keeps its draft');
+  assert.equal(store.get(2, 'draft'), null, 'and the account switched to never sees it');
+  store.put(2, 'draft', { text: 'second account' });
+  boundary.reset(null, { reason: 'logout' });
+  assert.equal(store.get(2, 'draft'), null, 'logging out erases that account’s work');
+  assert.deepEqual(store.get(1, 'draft'), draft, 'and only that account’s');
+  boundary.reset(1, { reason: 'session_start' });
+  assert.deepEqual(store.get(1, 'draft'), draft, 'a launch keeps every account’s work');
+});
+
+test('2.2.19n addendum: switching accounts back and forth keeps each account’s drafts apart', () => {
+  const storage = memory(), store = createRecoveryStore({ storage }), boundary = createSessionBoundary();
+  attachRecoveryBoundary(store, boundary);
+  boundary.reset(28, { reason: 'session_start' });
+  store.put(28, 'draft:comment:5242', { text: 'from 28' });
+  boundary.reset(30, { reason: 'account_change' });
+  store.put(30, 'draft:comment:5242', { text: 'from 30' });
+  assert.deepEqual(store.get(30, 'draft:comment:5242'), { text: 'from 30' });
+  assert.deepEqual(store.entries(30, 'draft:').map((row) => row.key), ['draft:comment:5242']);
+  boundary.reset(28, { reason: 'account_change' });
+  assert.deepEqual(store.get(28, 'draft:comment:5242'), { text: 'from 28' });
+  // A session that ended (401, idle expiry) erases the account it ended for, as before, and leaves the other.
+  boundary.reset(null, { reason: 'session_ended' });
+  assert.equal(store.get(28, 'draft:comment:5242'), null);
+  assert.deepEqual(store.get(30, 'draft:comment:5242'), { text: 'from 30' });
 });
 
 test('real journal survives committed/lost response; retry after restart resolves without another POST', async () => {
@@ -105,7 +130,15 @@ test('cancel, current account, durable-before-dispatch, explicit retry and attem
   const before = posts; now += ACTION_MAX_AGE + 1; await assert.rejects(actions.run(1, 'post')); assert.equal(posts, before);
   now -= ACTION_MAX_AGE + 1; const pending = deferred(); http.post = async () => { posts++; return pending.promise; };
   const late = actions.run(1, 'other', { snapshot: {}, kind: 'main_message', endpoint: '/send' });
-  await Promise.resolve(); boundary.reset(2); pending.resolve({ data: {} }); await assert.rejects(late); assert.equal(store.get(1, 'action:other'), null);
+  const postsAtSwitch = posts;
+  await Promise.resolve(); boundary.reset(2); pending.resolve({ data: {} }); await assert.rejects(late);
+  // 2.2.19n addendum: the switch keeps account 1's cut-off send for account 1 (never account 2's to see), under its
+  // own submission ID, so checking or retrying it later can never post it twice; the switch itself sends nothing.
+  assert.equal(store.get(2, 'action:other'), null);
+  const kept = store.get(1, 'action:other');
+  assert.equal(kept?.state, 'pending');
+  assert.equal(typeof kept?.id, 'string');
+  assert.equal(posts, postsAtSwitch);
   const quota = createReliableActions({ store: { get: () => null, put: () => false }, boundary, http });
   await assert.rejects(quota.run(2, 'post', { snapshot: {}, kind: 'main_post', endpoint: '/create' }), /cannot save/);
 });

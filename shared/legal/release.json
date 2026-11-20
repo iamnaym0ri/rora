@@ -265,7 +265,7 @@
     "rora-admin-portal/src/screens/AudienceScreen.jsx": "08224a9761ae2bd2b36c97acb451a0c6491119bf48fa3592404e947227c7316a",
     "rora-admin-portal/src/screens/UserDetailScreen.jsx": "49b543325f56020bd264f20affe9ee63ee7790847038d39b2210955e8ff8b322",
     "rora-admin-portal/src/screens/UsersScreen.jsx": "69ec26c09fbd88c3b701b47dd19a1d43ca74df311c1c5472bfb138086c909480",
-    "rora-frontend/src/Auth.jsx": "642a1e72d0ac17005f9b0ecad3f99ac2eeda1349c13ba860a9679d3ccdb7722b",
+    "rora-frontend/src/Auth.jsx": "b29786c7cdf899ef499be8b71183bec186dd365fd45e95139419ddd2c3f92b9f",
     "rora-frontend/src/api/mediaDeliveryProgress.js": "05ec7ed7a90e7c67d4f5d8f92981bff319aaee2e7047b54b3db308e6cf14efbb",
     "rora-frontend/src/api/verseHubInvalidation.js": "19216b856d11a5bdfe05cae617f053b3bf551780bd052114ded83e27edde5713",
     "rora-frontend/src/axios.jsx": "996f569850b9f40398ff3353fbe5a29dcfa39d3d097637bdce1af86f38d5d20a",

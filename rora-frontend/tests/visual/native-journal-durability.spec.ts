@@ -102,7 +102,10 @@ test('an aborted native write refuses dispatch and retains the composer draft', 
   expect(result).toEqual({ code: 'operation_storage_unavailable', posts: 0, text: 'synthetic caption', flushed: false });
 });
 
-test('account reset during a pending checkpoint cannot dispatch or resurrect previous work', async ({ page }) => {
+// 2.2.19n addendum (owner, 20 Nov: "keep drafts per account"): a switch never sends the account left's work and never
+// shows it to the account switched to; it is kept, unsent, for its own account (checked or retried there later under
+// the same submission ID).
+test('account reset during a pending checkpoint cannot dispatch it or show it to the next account; it stays its own account\'s', async ({ page }) => {
   await openProbe(page); await initialize(page);
   const result = await page.evaluate(async () => {
     const w = window as any, { store, actions, boundary } = w.journal;
@@ -110,16 +113,18 @@ test('account reset during a pending checkpoint cannot dispatch or resurrect pre
     boundary.reset(2); store.put(2, 'draft:new', { text: 'second synthetic account' });
     let code; try { await sending; } catch (error) { code = (error as any).code; }
     await store.flush();
-    return { code, posts: w.posts, old: store.get(1, 'action:thread'), next: store.get(2, 'draft:new') };
+    const old = store.get(1, 'action:thread');
+    return { code, posts: w.posts, old: old && { state: old.state, id: typeof old.id }, crossed: store.get(2, 'action:thread'), next: store.get(2, 'draft:new') };
   });
-  expect(result).toEqual({ code: 'account_changed', posts: 0, old: null, next: { text: 'second synthetic account' } });
+  expect(result).toEqual({ code: 'account_changed', posts: 0, old: { state: 'pending', id: 'string' }, crossed: null, next: { text: 'second synthetic account' } });
   await openProbe(page);
   expect(await page.evaluate(async () => {
     const m = (window as any).journalModules;
     const storage = m.createDurableRecoveryStorage({ storage: localStorage, indexedDB }); await storage.ready;
     const store = m.createRecoveryStore({ storage });
-    return { old: store.get(1, 'action:thread'), next: store.get(2, 'draft:new') };
-  })).toEqual({ old: null, next: { text: 'second synthetic account' } });
+    const old = store.get(1, 'action:thread');
+    return { old: old && old.state, crossed: store.get(2, 'action:thread'), next: store.get(2, 'draft:new') };
+  })).toEqual({ old: 'pending', crossed: null, next: { text: 'second synthetic account' } });
 });
 
 test('an acknowledged empty journal prevents stale legacy data from resurrecting', async ({ page }) => {
