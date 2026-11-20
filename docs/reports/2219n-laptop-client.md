@@ -1,0 +1,88 @@
+# 2.2.19n: the laptop's app work (20 Nov 2026)
+
+**What this is:** the app side of the owner's 20 Nov list (N1–N26, saved in `rora-coordinator/sweep/owner-message-2026-11-20.md`).
+- **Branch:** `laptop/2219n-client` = **`bbd20e247`**, on `main` `e5da78c2`, pushed with `[skip ci]`.
+- **Helpers:** two helper sessions wrote parts of it:
+  - **H1:** the DM menu, N6 and N16–N21; their report is `docs/reports/2219n-laptop-h1-client.md`;
+  - **H2:** the account switch, N7–N15.
+- **Server side:** `rora-coordinator/sweep/brief-server-2219n.md` (S1–S10) and `brief-server-2219n-addendum-1.md`.
+
+## Status per item
+**Key:**
+- **Done:** done in the app and checked.
+- **Done, needs S-x:** done in the app, but it only works fully once the server ships that brief item.
+- **Server:** nothing for the app to do.
+- **Owner:** needs a second account or a sign-in, so only the owner's walkthrough can show it.
+
+| Item | What | Status | Checked how |
+|---|---|---|---|
+| N1 | Verse overlay double tap on the iPhone | Done (iOS fix: `touch-action: manipulation` on the picture and like area) | A16: style computed as `manipulation`; Android double tap unchanged. **The iPhone check is the iMac's.** |
+| N2 | Reader views count on open and on any interaction, at once | Done. The instant +1 needs S6's `viewerViewed` | A16, live API: Joined feed › a Reader work: 0 → 1 at once; `POST /verses/posts/5241/view` answered 200 |
+| N3 | One set of numbers per post (feed ↔ Verse); Copy link counts | Done, needs S7 for the exact `shareCount` | Unit tests. The live route already counts a `verse-post` share. A share was not tapped on the A16 (it can't be undone); it's on the iMac's list |
+| N4 | Joined cards missing their heroes | Server (S8: `getJoinedMemberships` leaves out the hero fields) | Root cause read in the server code |
+| N5 | Dock picture fills its button | Done | A16: picture 41×41 in a 42×42 button |
+| N6 | Messages badge on the dock, "+99" | Done, needs S5 (`messageCount`) | A16: hidden at 0 unread. "+99" and the count are unit-tested |
+| N7 | Account sheet at 40% height | Done | A16: 333 of 832 px = 40% |
+| N8 | Transparent rows, bigger picture, Montserrat @username | Done | A16: screenshot; handle font `Montserrat` |
+| N9 | "Create or log into existing account" goes straight to Log in | Done | A16: tap › `/login?account=add` |
+| N10 | The back arrow stays through the auth pages | Done | A16: Log in › Create an account › Log in all keep the arrow; the arrow returns to `/profile/rora` |
+| N11 | A new account is added to the switcher | Done, needs S3 (`intent=add_account`, `deviceLink`) | Unit tests. **Owner** |
+| N12 | Title chevron bigger, bolder, aligned, with a red dot | Done | A16: screenshot. The red dot needs a second account with unread (**Owner**) |
+| N13–N14 | Per-account "+N New Notification(s)" and "• N New Messages" | Done, needs S1 | Unit tests. **Owner** |
+| N15 | Logout switches to another account | Done, needs S2 | Unit tests. **Owner** |
+| N16 | DM header ⋮ menu: Close DM, Block, Mute, Report | Done | A16: the menu sits under ⋮; Block and Report are red |
+| N17 | Close DM confirmation, centred | Done | A16: opened and closed without confirming |
+| N18 | Block confirmation, centred | Done | A16: opened and closed without confirming |
+| N19 | Mute durations, muted icon | Done, needs S4 | A16: picker opened and closed. Mute itself needs S4 (until then: "Mute isn't available yet") |
+| N20 | Report, centred | Done (existing form) | A16: opened and closed without sending |
+| N21 | Toasts for each action | Done | Unit tests (texts) |
+| N22 | Profile double tap: like and unlike | Done | A16, real touch via DevTools: like 0 → 1 with the heart pop, then a second double tap 1 → 0 (restored) |
+| N23 | Verse link preview: hero, name bottom left | Done (render page). The logo is S9 | `link-preview-render.spec.ts` 31/31 |
+| N24 | Profile link preview centred on its banner | Done (render page). The logo is S9 | same spec |
+| N25 | Logo with no black box on every preview | Server (S9, `logoBadge`) | n/a |
+| N26 | Verse info sheet in plain sentences, one template per recipe | Done, needs S10 (`recipe_key` names the recipe) | A16: Cipher's sheet, after two fixes (below) |
+
+## Fixed after the A16 run (commits `911bb11cf`, `bbd20e247`)
+1. **The info sheet called every user-made Verse "An Aesthetic Verse".**
+   - **Cause:** the guide fell back to `template_key`, and every user-made Verse is built on `aesthetic_club`.
+   - **Fix:** only the payload's `recipe_key` (S10), or the built-in Aesthetic Verse, names a recipe. Otherwise the sheet says "A Verse".
+2. **The sheet showed the owner's setup rows as facts** ("Ready Launch state", "Command Panel Owner setup").
+   - **Fix:** only rows whose value is a number are shown.
+3. **A failed view call left its early +1 on screen.**
+   - **Fix:** it now takes the +1 back.
+   - **Also:** a null `viewCount` or `shareCount` in an answer is read as "no answer", not 0.
+4. **An outside share the server reports as not counted** (`tracked: false`, which will be the 10-minute dedupe) takes back its +1.
+
+## Checks on `bbd20e247`
+- **Unit tests:** `npm run test:mobile` 859 tests: 855 pass, 0 fail, 4 skipped. New suites:
+  - `postStatsLink2219n` (5);
+  - `versePreviewGuide2219n` (4);
+  - `doubleTapLikeLayer2219n` (2);
+  - `accountSwitch2219n`;
+  - `conversationActions2219n`.
+- **Playwright:**
+  - `tests/visual/link-preview-render.spec.ts`: 31/31.
+  - `mobile-messages-phase3.spec.ts`: 16 of 20. The 4 failures already failed on the base commit (H1's report lists them).
+- **Lint, build and bindings:**
+  - ESLint on every changed file: 0 errors.
+  - `vite build`: OK.
+  - `shared/legal/release.json`: re-recorded; "357 bound files checked, 0 problem(s)". No legal wording changed.
+- **Pre-existing failures, unchanged** (they fail on the base commit too): `pexelsAsPosts228` ("canEngage is not defined") and `sweep226Incorporation` S10.
+
+## The A16 (test builds, then put back)
+- **Test builds:** each was a test build of this branch (`-SkipFreezeCheck`), installed in place.
+- **What was tapped:** every overlay was opened and closed without confirming.
+- **The only writes:**
+  - the N22 like, then unlike (net 0);
+  - two Reader views (each person counts once per work).
+- **Afterwards:**
+  - The 2.2.19m release build was rebuilt from `release/2.2.19m` with `main`'s freeze record (freeze check PASS).
+  - It is byte-identical to the original (SHA-256 `E1F2CEC5…`) and was installed in place.
+  - The phone was left on `/profile/rora` with nothing open and drafts at 7/0/1, as found.
+
+## Open
+- **Server:** S1–S10 (brief and addendum). Several app items finish only with those fields, as marked above.
+- **iMac:** the thorough iPhone checklist is `rora-coordinator/sweep/brief-imac-2219n-release.md`. It is for after the server's release.
+- **Owner walkthrough:**
+  - the second-account items (N11–N15);
+  - a message badge with real unread messages (N6).
