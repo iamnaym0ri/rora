@@ -1,0 +1,159 @@
+/*
+ * Release 2.2.19n (owner, 20 Nov: N16): the conversation's ⋮ menu on a phone. A small, fixed, pure-black menu
+ * beside its button; it is portalled to <body>, so these rules do not lean on the Main shell's cascade.
+ * The button itself keeps the header's round control (.main-messages-mobile-detail-btn in main.css).
+ */
+
+.main-chat-menu-trigger > svg { flex: 0 0 auto; }
+
+/* While its menu is open the ⋮ stays pressed. */
+.main-shell-root.is-phone .main-chat-head .main-chat-menu-trigger.is-open {
+  background: var(--rora-ink-a08);
+}
+
+.main-chat-menu-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.main-chat-menu,
+.main-chat-menu * {
+  box-sizing: border-box;
+}
+
+.main-chat-menu {
+  position: fixed;
+  min-width: 212px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  border: 1px solid rgba(255, 255, 255, .11);
+  border-radius: 16px;
+  background: #0b0b0d;
+  color: #fff;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .62);
+  font-family: var(--main-font-read, system-ui, sans-serif);
+  transform-origin: top right;
+  animation: main-chat-menu-in .16s cubic-bezier(.32, .72, 0, 1) both;
+}
+
+/* `index.css` gives every button padding and a border; the items state their own box. */
+.main-chat-menu .main-chat-menu-item {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: .94rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .12s ease;
+}
+
+.main-chat-menu .main-chat-menu-item > svg {
+  flex: 0 0 auto;
+  color: rgba(255, 255, 255, .86);
+}
+
+.main-chat-menu .main-chat-menu-item.is-danger,
+.main-chat-menu .main-chat-menu-item.is-danger > svg {
+  color: #ff6b7b;
+}
+
+.main-chat-menu .main-chat-menu-item:hover:not(:disabled),
+.main-chat-menu .main-chat-menu-item:active:not(:disabled) {
+  background: rgba(255, 255, 255, .08);
+}
+
+.main-chat-menu .main-chat-menu-item:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, .85);
+  outline-offset: -2px;
+}
+
+.main-chat-menu .main-chat-menu-item:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.main-chat-menu-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.main-chat-menu-label {
+  overflow-wrap: anywhere;
+}
+
+.main-chat-menu-detail {
+  font-size: .74rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, .56);
+}
+
+@keyframes main-chat-menu-in {
+  from { opacity: 0; transform: scale(.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-chat-menu { animation: main-chat-menu-fade .12s ease both; }
+}
+
+:root[data-verse-reduce-motion="true"] .main-chat-menu { animation: main-chat-menu-fade .12s ease both; }
+
+@keyframes main-chat-menu-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* N19: a muted conversation's row shows a crossed-out bell right after the name (ThreadList.jsx). */
+.main-thread-row-top .main-thread-muted {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-right: auto;
+  overflow: visible;
+  color: var(--rora-type-a58, #8f8f8f);
+  font-size: 0;
+  line-height: 1;
+}
+
+.main-thread-row-top .main-thread-muted > svg { flex: 0 0 auto; }
+
+/* In a group the member count follows the icon and keeps the free space itself. */
+.main-thread-row-top .main-thread-muted.is-before-count { margin-right: 0; }
+
+/* N18: a DM the viewer blocked (or that blocked them) shows why instead of a composer. */
+.main-chat-compose.main-chat-blocked-notice {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 14px 16px calc(14px + var(--mobile-safe-bottom, 0px));
+  color: var(--rora-type-a66, rgba(255, 255, 255, .66));
+  font-size: .84rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.main-chat-compose.main-chat-blocked-notice > svg {
+  flex: 0 0 auto;
+  opacity: .8;
+}

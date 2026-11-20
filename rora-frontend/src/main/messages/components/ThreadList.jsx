@@ -1,11 +1,13 @@
 import { unreadNumber } from '../lib/unreadCounts.js';
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { DEFAULT_PFP_URL } from "../../utils/profileDefaults.js";
-import { Plus, ShieldOff, Users } from "lucide-react";
+import { BellOff, Plus, ShieldOff, Users } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import { isImageMime, isImageUrl, messageMedia, threadAvatar, userLabel } from "../lib/messageNormalize.js";
 import LoadingState from "../../../components/LoadingState.jsx";
 import useMessageListPosition from "../hooks/useMessageListPosition.js";
+import { isThreadMuted } from "../lib/conversationActions.js";
+import "./conversationActions.css";
 
 function threadPreviewText(thread = {}) {
   const unreadCount = unreadNumber(thread?.unreadCount) ?? 0;
@@ -112,6 +114,10 @@ export default function ThreadList({
             const avatar = threadAvatar(thread);
             const name = thread.title || userLabel(thread.counterpart);
             const selected = String(selectedThreadId) === String(thread.id);
+            const memberCount = groupMemberCount(thread);
+            // Release 2.2.19n (owner, 20 Nov: N19): a muted conversation keeps its row and its "N new messages", with a
+            // crossed-out bell right after the name to say its alerts are off.
+            const muted = isThreadMuted(thread);
             return (
               <div
                 key={thread.id}
@@ -148,9 +154,14 @@ export default function ThreadList({
                       ) : (
                         <span>{name}</span>
                       )}
-                      {groupMemberCount(thread) ? (
-                        <small className="main-thread-member-count" aria-label={`${groupMemberCount(thread)} members`}>
-                          <Users size={11} aria-hidden="true" />{groupMemberCount(thread)}
+                      {muted ? (
+                        <span className={`main-thread-muted${memberCount ? " is-before-count" : ""}`} role="img" aria-label="Muted" title="Muted">
+                          <BellOff size={14} strokeWidth={2.1} aria-hidden="true" />
+                        </span>
+                      ) : null}
+                      {memberCount ? (
+                        <small className="main-thread-member-count" aria-label={`${memberCount} members`}>
+                          <Users size={11} aria-hidden="true" />{memberCount}
                         </small>
                       ) : null}
                       {thread.restricted ? (

@@ -30,3 +30,31 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* Release 2.2.19n (owner, 20 Nov: N6): on a phone the section nav's Messages button shows its count like the inbox
+   button: a 17px red circle at the top right, on the active button's round edge, with a dark ring where it meets the
+   icon. It is centred on the icon's top-right corner, so a wide "+99" spreads both ways instead of covering the icon.
+   The phone dock hides every span in its buttons (main.css `.main-dock-btn span`), so the badge is named. */
+.main-shell-root.is-phone .main-dock-btn > .main-unread-count.main-dock-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 2px;
+  right: auto;
+  left: calc(50% + 13px);
+  transform: translateX(-50%);
+  min-width: 17px;
+  height: 17px;
+  min-height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--mobile-accent, #ff4f73);
+  color: #fff;
+  font-size: .56rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px rgba(4, 4, 6, .9);
+  pointer-events: none;
+}

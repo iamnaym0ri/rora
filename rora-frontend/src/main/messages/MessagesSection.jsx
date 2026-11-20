@@ -23,7 +23,12 @@ import { mainMessageHeldTarget, mainMessageHeldReceipt, mainMessageHeldItems } f
 import { lookIntoHeldScope, lookIntoHeldReceipt, lookIntoHeldItems, lookIntoScreeningOutcome } from './lib/heldLookIntoMessage.js';
 import { showTextScreeningNotice } from '../../platform/textScreeningNotice.jsx';
 import HeldMessages from './components/HeldMessages.jsx';
-import { confirmRora } from '../../platform/confirmRora.js';
+import { confirmRora, failRora } from '../../platform/confirmRora.js';
+import { CloseDmDialog, ConversationOptionsMenu, MuteDialog } from './components/ConversationActions.jsx';
+import {
+  blockedComposerNotice, blockRelationFrom, closeDmToast, conversationHandle, conversationMenuItems, mutedUntilText,
+  muteToast, muteUnavailable, readMutedUntil, requestMute, requestUnmute, unmuteToast,
+} from './lib/conversationActions.js';
 import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
 import { NATIVE_STAGED_ENDPOINT, nativeAttachmentRefusal } from './lib/nativeAttachmentActions.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
@@ -41,7 +46,7 @@ import MediaRemoval from './components/MediaRemoval.jsx';
 import { useDismissLayer } from '../../platform/useDismissLayer.js';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Ban, ChevronDown, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";
+import { ArrowUpRight, Ban, ChevronDown, ChevronLeft, ChevronRight, FileText, Phone, PhoneOff, Settings, Settings2, Video } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
@@ -118,7 +123,6 @@ import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from "../utils/deepLinkReturn.js";
-import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";
 import { conversationMemory } from "./lib/conversationMemory.js";
 import { readReadingAnchor } from "./lib/readingAnchor.js";
@@ -537,7 +541,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     fromBottom: Number(location.state?.messageThreadReturn?.scrollFromBottom) || 0,
     anchor: location.state?.messageThreadReturn?.scrollAnchor || null,
   } : null);
-  const phoneNestedSheetTimerRef = useRef(null);
   const chatBodyRef = useRef(null);
   // Closing a phone conversation reveals its list, not a new conversation.
   // Reuse the existing anchor restore when the same chat is opened again.
@@ -712,11 +715,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [groupManageOpen, setGroupManageOpen] = useState(false);
   const [closeDmConfirmOpen, setCloseDmConfirmOpen] = useState(false);
   const [conversationActionBusy, setConversationActionBusy] = useState(false);
+  // Release 2.2.19n (owner, 20 Nov: N16–N21): the phone ⋮'s centred dialogs (Close DM, Mute). Each keeps who it is
+  // about while it fades out, after a closed conversation has already left the screen.
+  const [conversationDialog, setConversationDialog] = useState(null);
+  const [muteBusyDuration, setMuteBusyDuration] = useState(null);
+  // The open DM's block relation (GET /settings/blocks/relation/:id): read when the DM opens and after a block, so
+  // the composer can say why nothing can be sent instead of failing each send.
+  const [dmRelation, setDmRelation] = useState(null);
+  const [dmRelationReads, setDmRelationReads] = useState(0);
 
-  // Phase 3 phone stack: thread list <-> active thread, plus details sheet.
-  // Only consulted while the shell is in phone mode (<600px).
+  // Phase 3 phone stack: thread list <-> active thread. Only consulted while the shell is in phone mode (<600px).
   const [phoneThreadOpen, setPhoneThreadOpen] = useState(() => lookIntoReturnMemory ? location.state?.messageThreadReturn?.phoneThreadOpen === true : threadIdFromUrl() !== null);
-  const [phoneDetailsOpen, setPhoneDetailsOpen] = useState(false);
 
   const openImageAttachmentViewer = useCallback((item = {}) => {
     const url = String(item?.url || "").trim();
@@ -764,21 +773,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (positions.size > 24) positions.delete(positions.keys().next().value);
     }
     setPhoneThreadOpen(false);
-    setPhoneDetailsOpen(false);
   }, [activeMode, selectedThreadId, lookIntoThread]);
-
-  const openPhoneNestedSheet = useCallback((openNext) => {
-    setPhoneDetailsOpen(false);
-    if (phoneNestedSheetTimerRef.current) window.clearTimeout(phoneNestedSheetTimerRef.current);
-    phoneNestedSheetTimerRef.current = window.setTimeout(() => {
-      phoneNestedSheetTimerRef.current = null;
-      openNext?.();
-    }, 210);
-  }, []);
-
-  useEffect(() => () => {
-    if (phoneNestedSheetTimerRef.current) window.clearTimeout(phoneNestedSheetTimerRef.current);
-  }, []);
 
   // The conversation as it is now (which one, every loaded page by memory, and
   // the message being read), written into this Messages history entry before
@@ -2115,6 +2110,23 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const selectedMainThreadUserId = selectedThread?.kind !== "group"
     ? firstNumberId(selectedThread?.counterpart?.id, selectedThread?.counterpart?.userId)
     : null;
+  // Release 2.2.19n (owner, 20 Nov: N16–N21): who the ⋮'s actions name ("@username"; a group by its name), and the
+  // open DM's block relation, read on opening and after each block.
+  const selectedConversationWho = selectedThread?.kind === "group"
+    ? (selectedMainThreadName || "this group")
+    : conversationHandle({ username: selectedThread?.counterpart?.username, name: selectedMainThreadName });
+  useEffect(() => {
+    const userId = activeMode === "main" ? selectedMainThreadUserId : null;
+    if (!userId) return undefined;
+    let cancelled = false;
+    axios.get(`/rora/main/settings/blocks/relation/${encodeURIComponent(userId)}`)
+      .then((res) => { if (!cancelled) setDmRelation(blockRelationFrom(userId, res.data)); })
+      .catch(() => { /* unknown: the composer stays, and the server still refuses a blocked send */ });
+    return () => { cancelled = true; };
+  }, [activeMode, selectedMainThreadUserId, dmRelationReads]);
+  const openDmRelation = activeMode === "main" && selectedMainThreadUserId != null
+    && dmRelation?.userId === String(selectedMainThreadUserId) ? dmRelation : null;
+  const composerBlockNotice = activeMode === "main" ? blockedComposerNotice(openDmRelation, selectedConversationWho) : "";
   const selfHandle = user?.username ? `@${user.username}` : "";
   const selectedParticipantProfiles = useMemo(() => new Map(
     (selectedThread?.participantProfiles || []).map((profile) => [String(profile?.id), profile])
@@ -2449,21 +2461,22 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // Closing is per-side. If the counterpart had already closed theirs, the
   // server reports `purged` and the conversation is gone for good — say so,
   // because that outcome is not reversible and the user chose only "close".
-  const closeSelectedDm = useCallback(async () => {
+  const closeSelectedDm = useCallback(async (who = "") => {
     const threadId = selectedThreadIdRef.current;
     if (!threadId) return;
     setConversationActionBusy(true);
     try {
       const res = await axios.post(`/rora/main/messages/threads/${threadId}/close`);
       setCloseDmConfirmOpen(false);
+      setConversationDialog((dialog) => (dialog ? { ...dialog, open: false } : dialog));
       setSelectedThreadId(null);
       setPhoneThreadOpen(false);
+      // Release 2.2.19n (owner, 20 Nov: N21): the Rora toast says what was done as soon as the server agrees.
+      const done = closeDmToast(who || "this person");
+      confirmRora(res.data?.purged ? `${done}. It's deleted for both of you.` : done);
       await refreshThreads();
-      toast.success(res.data?.purged
-        ? "Conversation closed and permanently deleted."
-        : "Conversation closed.");
     } catch (error) {
-      toast.error(error?.response?.data?.message || "Could not close this conversation.");
+      failRora(error?.response?.data?.message || "Couldn't close this DM. Try again.");
     } finally {
       setConversationActionBusy(false);
     }
@@ -2480,12 +2493,72 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       name: selectedMainThreadName,
     });
     if (!result) return;
+    setDmRelationReads((reads) => reads + 1);
     await refreshThreads();
     if (result.action === "block") {
       setSelectedThreadId(null);
       setPhoneThreadOpen(false);
     }
   }, [openBlock, refreshThreads, selectedMainThreadName, selectedMainThreadUserId, selectedThread?.counterpart?.username]);
+
+  // Release 2.2.19n (owner, 20 Nov: N18): Block from the phone's ⋮ is the centred confirmation (the moderation
+  // provider owns it, so a parent's time limit still leaves it usable). The DM stays open with its history, and the
+  // composer gives way to a notice; the dialog shows the toast itself.
+  const handlePhoneBlock = useCallback(async () => {
+    if (!selectedMainThreadUserId) return;
+    const userId = String(selectedMainThreadUserId);
+    const result = await openBlock({
+      id: selectedMainThreadUserId,
+      username: selectedThread?.counterpart?.username,
+      name: selectedMainThreadName,
+    }, { confirm: true, relation: dmRelation?.userId === userId && dmRelation.blocked ? "block" : null });
+    if (!result) return;
+    setDmRelation((current) => ({
+      userId,
+      blocked: result.action === "block",
+      blockedByTarget: current?.userId === userId ? current.blockedByTarget : false,
+    }));
+    setDmRelationReads((reads) => reads + 1);
+    void refreshThreads({ silent: true });
+  }, [dmRelation, openBlock, refreshThreads, selectedMainThreadName, selectedMainThreadUserId, selectedThread?.counterpart?.username]);
+
+  // Release 2.2.19n (owner, 20 Nov: N19): mute is per person, per conversation, on the server
+  // (POST/DELETE /rora/main/messages/threads/:id/mute). The row and the menu change only once it agrees.
+  const applyThreadMute = useCallback((threadId, mutedUntil) => {
+    setThreads((rows) => rows.map((row) => (String(row.id) === String(threadId) ? { ...row, mutedUntil } : row)));
+  }, []);
+
+  const muteConversation = useCallback(async (duration) => {
+    const dialog = conversationDialog;
+    if (!dialog?.threadId || muteBusyDuration) return;
+    setMuteBusyDuration(duration);
+    try {
+      const mutedUntil = await requestMute(axios, dialog.threadId, duration);
+      applyThreadMute(dialog.threadId, mutedUntil);
+      setConversationDialog((current) => (current ? { ...current, open: false } : current));
+      confirmRora(muteToast(dialog.who, duration));
+    } catch (error) {
+      if (muteUnavailable(error)) {
+        setConversationDialog((current) => (current ? { ...current, open: false } : current));
+        failRora("Mute isn't available yet");
+      } else {
+        failRora(error?.response?.data?.message || "Couldn't mute. Try again.");
+      }
+    } finally {
+      setMuteBusyDuration(null);
+    }
+  }, [applyThreadMute, muteBusyDuration, conversationDialog]);
+
+  const unmuteConversation = useCallback(async (threadId, who) => {
+    if (!threadId) return;
+    try {
+      await requestUnmute(axios, threadId);
+      applyThreadMute(threadId, null);
+      confirmRora(unmuteToast(who));
+    } catch (error) {
+      failRora(muteUnavailable(error) ? "Mute isn't available yet" : (error?.response?.data?.message || "Couldn't unmute. Try again."));
+    }
+  }, [applyThreadMute]);
 
   const handleReportCounterpart = useCallback(async () => {
     if (!selectedMainThreadUserId) return;
@@ -4395,6 +4468,46 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     && String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId) && senderMediaView(message).removed);
   const activeReplyContext = replyRemoved ? { ...savedReplyContext, snippet: MEDIA_REMOVED_MESSAGE } : savedReplyContext;
   const showComposer = activeMode === "main" ? !!selectedThreadId : !!lookIntoThread?.threadId;
+  // Release 2.2.19n (owner, 20 Nov: N16): the phone's ⋮ menu. A DM: Close DM, Block (Unblock while blocked), Mute
+  // (Unmute while muted) and Report. A group: its details and Mute. A Look Into chat: Enter Verse; it has no mute of
+  // its own on the server yet (the mute route is the Main threads'), so none is offered there.
+  const phoneConversationMenuItems = !isPhone || !showComposer ? []
+    : activeMode === "lookInto"
+      ? conversationMenuItems({
+        kind: "lookInto",
+        canMute: false,
+        enterVerse: composerCanEnterVerse ? "available" : lookIntoVerseComingSoon ? "coming_soon" : null,
+      })
+      : selectedThread
+        ? conversationMenuItems({
+          kind: selectedThread.kind === "group" ? "group" : "dm",
+          blocked: Boolean(openDmRelation?.blocked),
+          mutedUntil: readMutedUntil(selectedThread),
+          canBlock: selectedMainThreadUserId != null,
+          canReport: selectedMainThreadUserId != null,
+        })
+        : [];
+  // The wider screens' ⋮ (ConversationMenu) offers the same Mute and Unmute, so a mute set on the phone can be lifted
+  // anywhere; "" while the open conversation is not muted.
+  const selectedThreadMuteDetail = activeMode === "main" ? mutedUntilText(readMutedUntil(selectedThread)) : "";
+  // One path for both menus. The dialogs are the same centred ones on every screen size.
+  const chooseConversationAction = (key) => {
+    const threadId = selectedThreadIdRef.current;
+    if (key === "enter-verse") enterVerseMessaging();
+    else if (key === "group-details") setGroupManageOpen(true);
+    else if (key === "close-dm") {
+      setConversationDialog({ type: "close", open: true, threadId, who: selectedConversationWho });
+    } else if (key === "block" || key === "unblock") void handlePhoneBlock();
+    else if (key === "mute") {
+      setConversationDialog({
+        type: "mute", open: true, threadId, who: selectedConversationWho, group: selectedThread?.kind === "group",
+      });
+    } else if (key === "unmute") void unmuteConversation(threadId, selectedConversationWho);
+    else if (key === "report") void handleReportCounterpart();
+  };
+  const closeConversationDialog = () => {
+    setConversationDialog((dialog) => (dialog ? { ...dialog, open: false } : dialog));
+  };
   const composerPlaceholder = activeMode === "lookInto" && activeLookIntoNative
     ? (lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
       ? `Message #${lookIntoThread?.title || "channel"}`
@@ -4827,16 +4940,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     )}
                   </div>
                   <div className={`main-chat-head-right${activeMode === "lookInto" ? " is-look-into-only" : ""}`}>
-                    {isPhone ? (
-                      <button
-                        type="button"
-                        className="main-messages-mobile-detail-btn"
-                        onClick={() => setPhoneDetailsOpen(true)}
-                        aria-label="Conversation details"
-                      >
-                        <Info size={16} />
-                      </button>
-                    ) : null}
                     {activeMode === "lookInto" && (composerCanEnterVerse || lookIntoVerseComingSoon) ? (
                       <button
                         type="button"
@@ -4862,6 +4965,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                               onLeaveGroup={() => setGroupManageOpen(true)}
                               onBlock={() => void handleBlockCounterpart()}
                               onReport={() => void handleReportCounterpart()}
+                              mutedDetail={selectedThreadMuteDetail}
+                              onMute={() => chooseConversationAction("mute")}
+                              onUnmute={() => chooseConversationAction("unmute")}
                             />
                           ) : null}
                           <div className="main-vc-call-pill">
@@ -4900,6 +5006,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           ) : null}
                         </div>
                       </div>
+                    ) : null}
+                    {/* Release 2.2.19n (owner, 20 Nov: N16): the ⋮ sits furthest right and opens a small menu
+                        beside itself (the half sheet it replaced is gone). */}
+                    {isPhone && phoneConversationMenuItems.length > 0 ? (
+                      <ConversationOptionsMenu
+                        items={phoneConversationMenuItems}
+                        onSelect={chooseConversationAction}
+                        triggerClassName="main-messages-mobile-detail-btn"
+                      />
                     ) : null}
                   </div>
                 </header>
@@ -5503,7 +5618,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   <ChatJump main awayFromBottom={awayFromBottom} newMessageCount={newMessageCount} jumpToBottom={jumpToBottom} />
                 ) : null}
 
-                {activeWorkDiscussion ? <div className="main-look-work-compose" ref={setWorkComposerTarget} /> : <MessageComposer
+                {/* Release 2.2.19n (N18): a blocked DM says so where the composer was; every send there would be
+                    refused (403 blocked_user) and end as "Not sent". */}
+                {activeWorkDiscussion ? <div className="main-look-work-compose" ref={setWorkComposerTarget} /> : composerBlockNotice ? (
+                  <footer className="main-chat-compose main-chat-blocked-notice" role="status">
+                    <Ban size={15} aria-hidden="true" />
+                    <span>{composerBlockNotice}</span>
+                  </footer>
+                ) : <MessageComposer
                   activeMode={activeMode}
                   composerCanReply={composerCanReply}
                   composerCanSendMedia={composerCanSendMedia}
@@ -5736,132 +5858,32 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         onChanged={() => void refreshThreads({ silent: true })}
       />
 
+      {/* Wider screens keep their Close DM confirmation; the phone's ⋮ opens the centred dialog below. */}
       <CloseDmConfirm
-        open={closeDmConfirmOpen}
-        mobileMode={isPhone}
+        open={closeDmConfirmOpen && !isPhone}
         displayName={selectedMainThreadName}
         busy={conversationActionBusy}
         onCancel={() => setCloseDmConfirmOpen(false)}
-        onConfirm={() => void closeSelectedDm()}
+        onConfirm={() => void closeSelectedDm(selectedConversationWho)}
       />
 
-      {isPhone ? (
-        <MobileBottomSheet
-          open={phoneDetailsOpen && showComposer}
-          className="main-messages-conversation-sheet"
-          title="Conversation"
-          kicker="Details"
-          onClose={() => setPhoneDetailsOpen(false)}
-          labelledBy="main-messages-mobile-detail-title"
-        >
-          <div className="main-messages-mobile-detail-sheet">
-            <div className="main-thread-detail-card">
-              <p className="main-thread-detail-title">Conversation</p>
-              <h4
-                className={activeMode === "lookInto" ? activeLookIntoFontClass : ""}
-                style={activeMode === "lookInto" ? activeLookIntoFontStyle : undefined}
-              >
-                {panelConversationTitle}
-              </h4>
-              <small>{panelConversationMeta}</small>
-            </div>
-
-            <div className="main-thread-detail-card">
-              <p className="main-thread-detail-title">Messaging Status</p>
-              <div className="main-thread-detail-stat">
-                <span>Replies</span>
-                <strong className={composerCanReply ? "is-good" : "is-muted"}>
-                  {composerCanReply ? "Enabled" : "Blocked"}
-                </strong>
-              </div>
-              <div className="main-thread-detail-stat">
-                <span>Media Uploads</span>
-                <strong className={composerCanSendMedia ? "is-good" : "is-muted"}>
-                  {composerCanSendMedia ? "Enabled" : "Blocked"}
-                </strong>
-              </div>
-              <div className="main-thread-detail-stat">
-                <span>Realtime</span>
-                <strong className={panelRealtimeTone}>{panelRealtimeStatus}</strong>
-              </div>
-            </div>
-
-            {!activeLookIntoNative ? (
-              <div className="main-thread-detail-card">
-                <p className="main-thread-detail-title">Call State</p>
-                <div className="main-thread-detail-stat">
-                  <span>Status</span>
-                  <strong>{panelCallStatus}</strong>
-                </div>
-                <div className="main-thread-detail-stat">
-                  <span>Participants</span>
-                  <strong>{panelParticipants}</strong>
-                </div>
-                <div className="main-thread-detail-stat">
-                  <span>Room</span>
-                  <strong className="is-muted">{panelRoomName}</strong>
-                </div>
-              </div>
-            ) : null}
-
-            {activeMode === "lookInto" && (composerCanEnterVerse || lookIntoVerseComingSoon) ? (
-              <button
-                type="button"
-                className="main-inline-btn main-messages-mobile-detail-enter"
-                onClick={() => {
-                  setPhoneDetailsOpen(false);
-                  enterVerseMessaging();
-                }}
-              >
-                {lookIntoVerseComingSoon ? "Coming soon" : <>Enter Verse <ArrowUpRight size={14} /></>}
-              </button>
-            ) : null}
-
-            {/* The phone has no room for the header ellipsis, so this sheet IS
-                the conversation menu on a phone. Same four decisions, same
-                handlers — not a reduced set, because "block" and "report" are
-                exactly the things a phone user is most likely to need. */}
-            {activeMode === "main" && selectedThread ? (
-              <div className="main-group-actions main-messages-mobile-detail-actions">
-                {selectedThread.kind === "group" ? (
-                  <button
-                    type="button"
-                    className="main-group-action"
-                    onClick={() => openPhoneNestedSheet(() => setGroupManageOpen(true))}
-                  >
-                    <Users size={14} aria-hidden="true" /> Group details
-                  </button>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      className="main-group-action"
-                      disabled={conversationActionBusy}
-                      onClick={() => openPhoneNestedSheet(() => setCloseDmConfirmOpen(true))}
-                    >
-                      <MessageSquareOff size={14} aria-hidden="true" /> Close DM with {selectedMainThreadName}
-                    </button>
-                    <button
-                      type="button"
-                      className="main-group-action"
-                      onClick={() => openPhoneNestedSheet(() => void handleBlockCounterpart())}
-                    >
-                      <Ban size={14} aria-hidden="true" /> Block {selectedMainThreadName}
-                    </button>
-                    <button
-                      type="button"
-                      className="main-group-action is-danger"
-                      onClick={() => openPhoneNestedSheet(() => void handleReportCounterpart())}
-                    >
-                      <Flag size={14} aria-hidden="true" /> Report this user
-                    </button>
-                  </>
-                )}
-              </div>
-            ) : null}
-          </div>
-        </MobileBottomSheet>
-      ) : null}
+      {/* Release 2.2.19n (owner, 20 Nov: N17, N19): the ⋮'s centred dialogs. Block and Report are the moderation
+          provider's (BlockConfirmDialog, ReportUserModal), already centred. */}
+      <CloseDmDialog
+        open={conversationDialog?.type === "close" && conversationDialog.open}
+        who={conversationDialog?.type === "close" ? conversationDialog.who : ""}
+        busy={conversationActionBusy}
+        onClose={closeConversationDialog}
+        onConfirm={() => void closeSelectedDm(conversationDialog?.who)}
+      />
+      <MuteDialog
+        open={conversationDialog?.type === "mute" && conversationDialog.open}
+        who={conversationDialog?.type === "mute" ? conversationDialog.who : ""}
+        group={conversationDialog?.type === "mute" && conversationDialog.group === true}
+        busyDuration={muteBusyDuration}
+        onClose={closeConversationDialog}
+        onMute={(duration) => void muteConversation(duration)}
+      />
     </section>
   );
 }

@@ -44,6 +44,45 @@ async function expectTriggerRevealed(trigger) {
   await expect(trigger).toHaveCSS("pointer-events", "auto");
 }
 
+// Release 2.2.19n (owner, 20 Nov: N17–N20): the conversation's dialogs sit in
+// the middle of a phone, not at its bottom. Polled: they settle after a zoom-in.
+async function expectCentredDialog(dialog, viewport) {
+  const read = async () => {
+    const box = await dialog.boundingBox();
+    return box ? {
+      dx: Math.round(Math.abs(box.x + box.width / 2 - viewport.width / 2)),
+      dy: Math.round(Math.abs(box.y + box.height / 2 - viewport.height / 2)),
+      top: box.y,
+      bottom: box.y + box.height,
+    } : null;
+  };
+  await expect.poll(async () => (await read())?.dx).toBeLessThanOrEqual(1);
+  await expect.poll(async () => (await read())?.dy).toBeLessThanOrEqual(2);
+  const settled = await read();
+  expect(settled.top).toBeGreaterThan(8);
+  expect(settled.bottom).toBeLessThan(viewport.height - 8);
+}
+
+// Rora's toast pill. A phone-width website draws it twice, one exactly over the
+// other (the website's toaster and the app's notice host both render it), so
+// the pill is read by its words.
+async function expectToast(page, text) {
+  const pill = page.locator(".rora-confirmation-pill").filter({ hasText: text }).first();
+  await expect(pill).toBeVisible();
+  await expect(pill).toHaveText(text);
+}
+
+// A sheet's handle follows pointer events (useSheetHandle.js): drag it for real.
+async function dragHandle(page, handle, dy) {
+  const box = await handle.boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + dy, { steps: 8 });
+  await page.mouse.up();
+}
+
 async function preparePhoneMessages(page, viewport, { withMessages = true } = {}) {
   await page.setViewportSize(viewport);
   await mockAuthenticatedApi(page, {
@@ -137,10 +176,12 @@ test.describe("mobile-messages-phase3", () => {
       await expect(firstRow).toBeVisible();
       await expect(page.getByText("2 new messages")).toBeVisible();
       await expectNoHorizontalOverflow(page);
-      const threadCount = await page.locator(".main-thread-list .main-thread-row").count();
-      const directMessagesTab = page.getByRole("button", { name: `Direct messages, ${threadCount} open` });
+      // The tab shows new messages in red, not the number of rows (owner, 7 Nov:
+      // d89bcb63f); with no unread summary there is no count.
+      const directMessagesTab = page.locator(".main-message-rail-tabs").getByRole("button", { name: /^Direct messages/ });
       await expect(directMessagesTab).toBeVisible();
-      await expect(directMessagesTab.locator(".main-message-rail-count")).toHaveText(String(threadCount));
+      await expect(directMessagesTab).toHaveAttribute("aria-pressed", "true");
+      await expect(directMessagesTab.locator(".main-message-rail-count")).toHaveCount(0);
 
       const surfaceGeometry = await page.locator(".main-messages-section").evaluate((node) => {
         const box = node.getBoundingClientRect();
@@ -167,7 +208,8 @@ test.describe("mobile-messages-phase3", () => {
       expect(surfaceGeometry.railWidth).toBeGreaterThan(viewport.width * 0.9);
       expect(surfaceGeometry.railRadius).toBe("999px");
       expect(surfaceGeometry.railButtonRadius).toBe("999px");
-      expect(surfaceGeometry.avatarWidth).toBe(46);
+      // Owner UI round 1 (cf1939eb6): the phone's DM rows carry a 56px picture.
+      expect(surfaceGeometry.avatarWidth).toBe(56);
 
       // The thread list is the internal vertical scroll surface.
       const listMetrics = await page.locator(".main-thread-list").evaluate((node) => {
@@ -226,13 +268,13 @@ test.describe("mobile-messages-phase3", () => {
     await expect(page.locator(".main-mobile-dock")).toBeVisible();
   });
 
-  test("reply preview, gif sheet, and details sheet are phone-safe", async ({ page }) => {
+  test("reply preview and gif sheet are phone-safe", async ({ page }) => {
     await preparePhoneMessages(page, { width: 390, height: 844 });
     await page.locator(".main-thread-list .main-thread-row").first().click();
     await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
 
-    // Phone conversation actions live in the info sheet, not a duplicate
-    // header ellipsis. Per-message ellipses are revealed only by selection.
+    // The wider screens' header menu is not on a phone: the phone has its own
+    // ⋮ (2.2.19n, its own test below). Per-message ellipses are revealed only by selection.
     await expect(page.locator(".main-conversation-menu-trigger")).toHaveCount(0);
     const firstMessage = page.locator(".main-chat-row").first();
     const firstMessageMenu = firstMessage.locator(".rora-msg-actions-trigger");
@@ -269,7 +311,8 @@ test.describe("mobile-messages-phase3", () => {
         paneAnimation: getComputedStyle(node.closest(".main-messages-center")).animationName,
       };
     });
-    expect(selectedUi.avatarWidth).toBe(38);
+    // The app's larger photo (main.css html[data-rora-app] … .main-chat-row-avatar: 44px).
+    expect(selectedUi.avatarWidth).toBe(44);
     expect(selectedUi.triggerBackground).toBe("rgba(0, 0, 0, 0.08)");
     expect(selectedUi.triggerBackdrop).toContain("blur(12px)");
     expect(selectedUi.paneAnimation).toBe("main-messages-phone-thread-in");
@@ -335,8 +378,10 @@ test.describe("mobile-messages-phase3", () => {
     expect(Math.abs(bodyLefts[0] - bodyLefts[1])).toBeLessThanOrEqual(1);
     await expect(page.locator(".main-chat-date-separator")).toHaveCount(2);
 
-    // Reply preview appears above the composer and can be cancelled.
-    await page.locator(".main-chat-row .main-chat-row-reply").first().click();
+    // Reply preview appears above the composer and can be cancelled. Reply is
+    // the first item of the selected message's menu.
+    await mediaMessageMenu.click();
+    await mediaMessagePopover.getByRole("menuitem", { name: "Reply" }).click();
     const replybar = page.locator(".main-chat-replybar");
     await expect(replybar).toBeVisible();
     const replyMetrics = await replybar.evaluate((node) => ({
@@ -358,44 +403,299 @@ test.describe("mobile-messages-phase3", () => {
     expect(gifMetrics.width).toBeLessThanOrEqual(gifMetrics.viewportWidth + 1);
     await page.getByRole("button", { name: "Close GIF picker" }).click();
     await expect(gifModal).toHaveCount(0);
+  });
 
-    // Details sheet opens and closes.
-    await page.locator(".main-messages-mobile-detail-btn").click();
-    const detailSheet = page.locator(".main-messages-conversation-sheet");
-    await expect(detailSheet).toBeVisible();
-    await expect(page.locator(".main-messages-mobile-detail-sheet")).toBeVisible();
-    await expect(detailSheet.locator(".main-mobile-sheet-handle")).toBeVisible();
-    const detailWidth = await detailSheet.evaluate((node) => node.getBoundingClientRect().width);
-    expect(detailWidth).toBeGreaterThanOrEqual(389);
-    const closeDmAction = detailSheet.getByRole("button", { name: /Close DM with/i });
-    const closeDmStyle = await closeDmAction.evaluate((node) => {
-      const style = getComputedStyle(node);
-      return { border: style.borderTopColor, background: style.backgroundColor };
+  test("the conversation ⋮ opens a small menu beside itself, and its dialogs sit in the centre", async ({ page }) => {
+    await preparePhoneMessages(page, { width: 390, height: 844 });
+    await page.locator(".main-thread-list .main-thread-row").first().click();
+    await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+
+    // Release 2.2.19n (owner, 20 Nov: N16): the ⋮ is the header's last control,
+    // furthest right, and opens a small menu beside itself (no half sheet).
+    await expect(page.locator(".main-messages-conversation-sheet")).toHaveCount(0);
+    const menuButton = page.locator(".main-chat-head").getByRole("button", { name: "Conversation options" });
+    await expect(menuButton).toBeVisible();
+    const headerControls = await page.locator(".main-chat-head").evaluate((node) => {
+      const buttons = [...node.querySelectorAll(".main-chat-head-right button")].filter((button) => button.getClientRects().length);
+      const trigger = node.querySelector(".main-chat-menu-trigger");
+      const pill = node.querySelector(".main-vc-call-pill");
+      return {
+        lastIsMenu: buttons[buttons.length - 1] === trigger,
+        triggerLeft: trigger.getBoundingClientRect().left,
+        triggerRight: trigger.getBoundingClientRect().right,
+        triggerHeight: trigger.getBoundingClientRect().height,
+        pillRight: pill.getBoundingClientRect().right,
+        pillHeight: pill.getBoundingClientRect().height,
+        headRight: node.getBoundingClientRect().right,
+      };
     });
-    expect(closeDmStyle.border).not.toBe("rgba(0, 0, 0, 0)");
-    expect(closeDmStyle.background).not.toBe("rgba(0, 0, 0, 0)");
-    await closeDmAction.click();
-    const closeDmSheet = page.locator(".main-close-dm-sheet");
-    await expect(closeDmSheet).toBeVisible();
-    await expect(closeDmSheet.locator(".main-mobile-sheet-handle")).toBeVisible();
-    await closeDmSheet.getByRole("button", { name: "Close", exact: true }).click();
-    await expect(closeDmSheet).toHaveCount(0);
+    expect(headerControls.lastIsMenu).toBe(true);
+    expect(headerControls.triggerLeft).toBeGreaterThan(headerControls.pillRight);
+    expect(headerControls.triggerRight).toBeLessThanOrEqual(headerControls.headRight);
+    expect(Math.abs(headerControls.triggerHeight - headerControls.pillHeight)).toBeLessThanOrEqual(1);
 
-    await page.locator(".main-messages-mobile-detail-btn").click();
-    await page.locator(".main-messages-conversation-sheet").getByRole("button", { name: /^Block / }).click();
-    const blockSheet = page.locator(".main-moderation-action-sheet").first();
-    await expect(blockSheet).toBeVisible();
-    await expect(blockSheet.locator(".main-mobile-sheet-handle")).toBeVisible();
-    await blockSheet.getByRole("button", { name: "Close", exact: true }).click();
-    await expect(blockSheet).toHaveCount(0);
+    await menuButton.click();
+    const menu = page.getByRole("menu", { name: "Conversation options" });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole("menuitem")).toHaveText(["Close DM", "Block", "Mute", "Report"]);
+    await expect(menu.locator("svg")).toHaveCount(4);
+    const menuGeometry = await menu.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      const trigger = document.querySelector(".main-chat-menu-trigger").getBoundingClientRect();
+      return {
+        top: rect.top, right: rect.right, left: rect.left, triggerBottom: trigger.bottom, triggerRight: trigger.right,
+        position: getComputedStyle(node).position, background: getComputedStyle(node).backgroundColor,
+      };
+    });
+    expect(menuGeometry.position).toBe("fixed");
+    expect(menuGeometry.background).toBe("rgb(11, 11, 13)");
+    expect(Math.abs(menuGeometry.top - (menuGeometry.triggerBottom + 8))).toBeLessThanOrEqual(1);
+    expect(Math.abs(menuGeometry.right - menuGeometry.triggerRight)).toBeLessThanOrEqual(1);
+    expect(menuGeometry.left).toBeGreaterThanOrEqual(8);
+    await page.screenshot({ path: test.info().outputPath("menu-open.png") });
+    // A scroll in the chat (an arriving message) leaves it open.
+    await page.locator(".main-chat-body, .main-messages-center").first().evaluate((node) => node.dispatchEvent(new Event("scroll")));
+    await expect(menu).toBeVisible();
+    // A tap elsewhere closes it and reaches nothing underneath.
+    await page.mouse.click(60, 600);
+    await expect(menu).toHaveCount(0);
+    await expect(page.locator(".main-chat-row.is-selected")).toHaveCount(0);
+    await menuButton.click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(menuButton).toBeFocused();
 
-    await page.locator(".main-messages-mobile-detail-btn").click();
-    await page.locator(".main-messages-conversation-sheet").getByRole("button", { name: "Report this user" }).click();
-    const reportSheet = page.locator(".main-moderation-action-sheet.is-report");
-    await expect(reportSheet).toBeVisible();
-    await expect(reportSheet.locator(".main-mobile-sheet-handle")).toBeVisible();
-    await reportSheet.getByRole("button", { name: "Close", exact: true }).click();
-    await expect(reportSheet).toHaveCount(0);
+    // N17: Close DM opens a centred confirmation: "Close DMs With" / "@username".
+    await menuButton.click();
+    await menu.getByRole("menuitem", { name: "Close DM" }).click();
+    await expect(menu).toHaveCount(0);
+    const closeDialog = page.getByRole("alertdialog", { name: "Close DMs With @leahspikes" });
+    await expect(closeDialog).toBeVisible();
+    await expectCentredDialog(closeDialog, { width: 390, height: 844 });
+    await page.screenshot({ path: test.info().outputPath("close-dm-dialog.png") });
+    await expect(closeDialog.locator(".rora-action-dialog-action")).toHaveText("Close DMs With");
+    await expect(closeDialog.locator(".rora-action-dialog-handle")).toHaveText("@leahspikes");
+    await expect(closeDialog.locator(".rora-action-dialog-points li")).toHaveCount(4);
+    await expect(closeDialog.getByRole("button", { name: "Close DM", exact: true })).toBeVisible();
+    await closeDialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(closeDialog).toHaveCount(0);
+    await expect(menuButton).toBeFocused();
+    // A tap outside the card closes it too.
+    await menuButton.click();
+    await menu.getByRole("menuitem", { name: "Close DM" }).click();
+    await expect(closeDialog).toBeVisible();
+    await page.mouse.click(20, 20);
+    await expect(closeDialog).toHaveCount(0);
+
+    // N18: Block, the same layout, with what happens on both sides.
+    await menuButton.click();
+    await menu.getByRole("menuitem", { name: "Block" }).click();
+    const blockDialog = page.getByRole("alertdialog", { name: "Block @leahspikes" });
+    await expect(blockDialog).toBeVisible();
+    await expectCentredDialog(blockDialog, { width: 390, height: 844 });
+    await page.screenshot({ path: test.info().outputPath("block-dialog.png") });
+    await expect(blockDialog.locator(".rora-action-dialog-section")).toHaveText(["What happens", "What they'll see", "What you'll see"]);
+    await expect(blockDialog.getByRole("button", { name: "Block", exact: true })).toBeVisible();
+    await blockDialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(blockDialog).toHaveCount(0);
+
+    // N20: Report opens the existing report form, centred.
+    await menuButton.click();
+    await menu.getByRole("menuitem", { name: "Report" }).click();
+    const report = page.getByRole("dialog", { name: "Report" });
+    await expect(report).toBeVisible();
+    await expectCentredDialog(report, { width: 390, height: 844 });
+    await page.screenshot({ path: test.info().outputPath("report-dialog.png") });
+    await report.getByRole("button", { name: "Close report" }).click();
+    await expect(report).toHaveCount(0);
+  });
+
+  test("the conversation menu's Block, Mute and Close DM really act, then say so", async ({ page }) => {
+    await preparePhoneMessages(page, { width: 390, height: 844 });
+    let blocked = false;
+    const requests: Array<{ method: string; path: string; body: unknown }> = [];
+    const record = (route) => {
+      const request = route.request();
+      requests.push({ method: request.method(), path: new URL(request.url()).pathname, body: request.postDataJSON?.() ?? null });
+    };
+    await page.route("**/rora/main/settings/blocks/relation/2002", (route) => route.fulfill({
+      json: { relation: blocked ? "block" : null, blocked, restricted: false, blockedByTarget: false },
+    }));
+    await page.route("**/rora/main/settings/blocks", async (route) => {
+      record(route);
+      blocked = true;
+      await route.fulfill({ json: { message: "User blocked", kind: "block", blockedUserId: 2002 } });
+    });
+    await page.route("**/rora/main/settings/blocks/2002?kind=block", async (route) => {
+      record(route);
+      blocked = false;
+      await route.fulfill({ json: { message: "User unblocked", unblockedUserId: 2002 } });
+    });
+    const mutedUntil = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
+    await page.route("**/rora/main/messages/threads/thread-main-1/mute", async (route) => {
+      record(route);
+      await route.fulfill({ json: route.request().method() === "DELETE" ? { ok: true, mutedUntil: null } : { ok: true, mutedUntil } });
+    });
+    await page.route("**/rora/main/messages/threads/thread-main-1/close", async (route) => {
+      record(route);
+      await route.fulfill({ json: { ok: true, purged: false } });
+    });
+
+    await page.locator(".main-thread-list .main-thread-row").first().click();
+    await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+    await expect(page.locator(".main-chat-compose-textarea")).toBeVisible();
+    const menuButton = page.locator(".main-chat-head").getByRole("button", { name: "Conversation options" });
+    const menu = page.getByRole("menu", { name: "Conversation options" });
+
+    // Block: the request goes out, the dialog closes, the toast says so, and
+    // the composer gives way to a notice. The DM stays open with its history.
+    await menuButton.click();
+    await menu.getByRole("menuitem", { name: "Block" }).click();
+    const blockDialog = page.getByRole("alertdialog", { name: "Block @leahspikes" });
+    await blockDialog.getByRole("button", { name: "Block", exact: true }).click();
+    await expect(blockDialog).toHaveCount(0);
+    expect(requests.find((entry) => entry.path.endsWith("/settings/blocks"))).toMatchObject({ method: "POST", body: { targetUserId: 2002, kind: "block" } });
+    await expectToast(page, "You blocked @leahspikes");
+    await expect(page.locator(".main-chat-blocked-notice")).toHaveText("You blocked @leahspikes. Unblock in Settings to message.");
+    await expect(page.locator(".main-chat-compose-textarea")).toHaveCount(0);
+    await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+    await expect(page.locator(".main-chat-row").first()).toBeVisible();
+
+    // While blocked the menu offers Unblock, which undoes it.
+    await menuButton.click();
+    await expect(menu.getByRole("menuitem")).toHaveText(["Close DM", "Unblock", "Mute", "Report"]);
+    await menu.getByRole("menuitem", { name: "Unblock" }).click();
+    const unblockDialog = page.getByRole("alertdialog", { name: "Unblock @leahspikes" });
+    await unblockDialog.getByRole("button", { name: "Unblock", exact: true }).click();
+    await expect(unblockDialog).toHaveCount(0);
+    expect(requests.some((entry) => entry.method === "DELETE" && entry.path.endsWith("/settings/blocks/2002"))).toBe(true);
+    await expectToast(page, "You unblocked @leahspikes");
+    await expect(page.locator(".main-chat-compose-textarea")).toBeVisible();
+
+    // Mute: five lengths and "Until I unmute"; one tap mutes for that long.
+    await menuButton.click();
+    await menu.getByRole("menuitem", { name: "Mute" }).click();
+    const muteDialog = page.getByRole("dialog", { name: "Mute @leahspikes" });
+    await expect(muteDialog).toBeVisible();
+    await expectCentredDialog(muteDialog, { width: 390, height: 844 });
+    await page.screenshot({ path: test.info().outputPath("mute-dialog.png") });
+    await expect(muteDialog.locator("[data-mute-duration]")).toHaveText(["15 minutes", "1 hour", "8 hours", "24 hours", "7 days", "Until I unmute"]);
+    await muteDialog.getByRole("button", { name: "Mute @leahspikes for 8 hours" }).click();
+    await expect(muteDialog).toHaveCount(0);
+    expect(requests.find((entry) => entry.path.endsWith("/mute"))).toMatchObject({ method: "POST", body: { duration: "8h" } });
+    await expectToast(page, "You muted @leahspikes for 8 hours");
+    await menuButton.click();
+    await expect(menu.getByRole("menuitem")).toHaveText(["Close DM", "Block", /^Unmute\s*Muted until /, "Report"]);
+    await menu.getByRole("menuitem", { name: /^Unmute/ }).click();
+    await expectToast(page, "You unmuted @leahspikes");
+    expect(requests.some((entry) => entry.method === "DELETE" && entry.path.endsWith("/mute"))).toBe(true);
+
+    // Close DM: the server closes it, the phone returns to the list, the toast says so.
+    await menuButton.click();
+    await menu.getByRole("menuitem", { name: "Close DM" }).click();
+    await page.getByRole("alertdialog", { name: "Close DMs With @leahspikes" }).getByRole("button", { name: "Close DM", exact: true }).click();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    expect(requests.some((entry) => entry.method === "POST" && entry.path.endsWith("/threads/thread-main-1/close"))).toBe(true);
+    await expectToast(page, "You closed your DMs with @leahspikes");
+    await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "list");
+  });
+
+  test("a mute the server cannot take yet says so and changes nothing", async ({ page }) => {
+    await preparePhoneMessages(page, { width: 390, height: 844 });
+    await page.route("**/rora/main/messages/threads/thread-main-1/mute", (route) => route.fulfill({ status: 404, json: { message: "Not found" } }));
+    await page.locator(".main-thread-list .main-thread-row").first().click();
+    const menuButton = page.locator(".main-chat-head").getByRole("button", { name: "Conversation options" });
+    const menu = page.getByRole("menu", { name: "Conversation options" });
+    await menuButton.click();
+    await menu.getByRole("menuitem", { name: "Mute" }).click();
+    await page.getByRole("dialog", { name: "Mute @leahspikes" }).getByRole("button", { name: "Mute @leahspikes until you unmute" }).click();
+    await expect(page.getByRole("dialog", { name: "Mute @leahspikes" })).toHaveCount(0);
+    await expectToast(page, "Mute isn't available yet");
+    await menuButton.click();
+    await expect(menu.getByRole("menuitem", { name: "Mute" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.locator(".main-messages-mobile-back").click();
+    await expect(page.locator(".main-thread-list [aria-label='Muted']")).toHaveCount(0);
+  });
+
+  test("a muted conversation shows a muted bell right after the name", async ({ page }) => {
+    await preparePhoneMessages(page, { width: 390, height: 844 });
+    await page.route("**/rora/main/messages/threads", (route) => route.fulfill({
+      json: {
+        threads: [
+          { id: "muted-dm", kind: "dm", counterpart: { id: 2002, username: "leahspikes", name: "leah spikes" }, mutedUntil: "forever", unreadCount: 3,
+            lastMessage: { id: "muted-dm-1", senderId: 2002, body: "hey", createdAt: "2026-03-10T08:27:00.000Z" }, updatedAt: "2026-03-10T08:27:00.000Z" },
+          { id: "ended-dm", kind: "dm", counterpart: { id: 2001, username: "mangaorbit", name: "manga orbit" }, mutedUntil: "2020-01-01T00:00:00.000Z", unreadCount: 0,
+            lastMessage: { id: "ended-dm-1", senderId: 2001, body: "yo", createdAt: "2026-03-09T08:27:00.000Z" }, updatedAt: "2026-03-09T08:27:00.000Z" },
+        ],
+      },
+    }));
+    await page.goto("/main/messages");
+    await waitForAppReady(page, ".main-messages-section.is-phone-messages");
+    const rows = page.locator(".main-thread-list .main-thread-row");
+    await expect(rows).toHaveCount(2);
+    const muted = rows.nth(0).getByRole("img", { name: "Muted" });
+    await expect(muted).toBeVisible();
+    await expect(rows.nth(1).getByRole("img", { name: "Muted" })).toHaveCount(0);
+    await expect(rows.nth(0).getByText("3 new messages")).toBeVisible();
+    const geometry = await rows.nth(0).evaluate((row) => {
+      const name = row.querySelector(".main-thread-profile-link").getBoundingClientRect();
+      const icon = row.querySelector(".main-thread-muted").getBoundingClientRect();
+      return { gap: icon.left - name.right, nameMiddle: name.top + name.height / 2, iconMiddle: icon.top + icon.height / 2, iconWidth: icon.width };
+    });
+    expect(geometry.gap).toBeGreaterThanOrEqual(4);
+    expect(geometry.gap).toBeLessThanOrEqual(10);
+    expect(Math.abs(geometry.nameMiddle - geometry.iconMiddle)).toBeLessThanOrEqual(2);
+    expect(geometry.iconWidth).toBeGreaterThanOrEqual(12);
+    await page.screenshot({ path: test.info().outputPath("muted-row.png") });
+  });
+
+  test("the Messages button counts unread messages, red at its top right, +99 beyond 99", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockAuthenticatedApi(page, { useDefaultTabletMessages: true, usePinnedWorkbenchFixture: true });
+    let summary: Record<string, unknown> = { direct: 2, lookInto: 1, total: 3, messageCount: 150, available: { direct: true, lookInto: true }, measuredAt: new Date().toISOString() };
+    await page.route("**/rora/main/messages/unread-summary", (route) => route.fulfill({ json: summary }));
+    await page.goto("/main/feed");
+    await waitForAppReady(page, ".main-shell-root");
+    const button = page.locator(".main-mobile-dock .main-dock-btn[data-tutorial-anchor='nav-messages']");
+    const badge = button.locator(".main-dock-badge");
+    await expect(badge).toBeVisible();
+    await expect(badge).toHaveText("+99");
+    await expect(button).toHaveAttribute("aria-label", "Messages, 150 unread");
+    const readLook = () => badge.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      const icon = node.parentElement.querySelector("svg").getBoundingClientRect();
+      const host = node.parentElement.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return {
+        height: rect.height, background: style.backgroundColor, color: style.color, display: style.display,
+        // Centred on the icon's top-right corner; a wide "+99" spreads both ways.
+        fromCornerX: rect.left + rect.width / 2 - icon.right, fromCornerY: rect.top + rect.height / 2 - icon.top,
+        top: rect.top - host.top,
+      };
+    });
+    const look = await readLook();
+    expect(look.display).not.toBe("none");
+    expect(look.height).toBe(17);
+    expect(look.background).toBe("rgb(255, 79, 115)");
+    expect(look.color).toBe("rgb(255, 255, 255)");
+    expect(look.fromCornerX).toBeGreaterThanOrEqual(0);
+    expect(look.fromCornerX).toBeLessThanOrEqual(6);
+    expect(Math.abs(look.fromCornerY)).toBeLessThanOrEqual(3);
+    expect(look.top).toBeGreaterThanOrEqual(0);
+    await page.screenshot({ path: test.info().outputPath("dock-badge.png"), clip: { x: 0, y: 760, width: 390, height: 84 } });
+
+    // Below 100 it shows the number; without the server's message count, the conversation count.
+    summary = { ...summary, messageCount: 7 };
+    await page.evaluate(() => window.dispatchEvent(new Event("rora:messages-read")));
+    await expect(badge).toHaveText("7");
+    summary = { direct: 2, lookInto: 1, total: 3, available: { direct: true, lookInto: true }, measuredAt: new Date().toISOString() };
+    await page.evaluate(() => window.dispatchEvent(new Event("rora:messages-read")));
+    await expect(badge).toHaveText("3");
+    summary = { ...summary, direct: 0, lookInto: 0, total: 0, messageCount: 0 };
+    await page.evaluate(() => window.dispatchEvent(new Event("rora:messages-read")));
+    await expect(badge).toHaveCount(0);
   });
 
   test("look into waits for a reply target before opening the thread", async ({ page }, testInfo) => {
@@ -475,10 +775,15 @@ test.describe("mobile-messages-phase3", () => {
       }
       await expectNoHorizontalOverflow(page);
     }
-    await header.getByRole("button", { name: "Conversation details" }).click();
-    const details = page.locator(".main-messages-conversation-sheet");
-    await expect(details).toBeVisible();
-    await details.getByRole("button", { name: "Close", exact: true }).click();
+    // 2.2.19n (N16): the ⋮ comes last, after Enter Verse, and its menu offers
+    // Enter Verse (a Look Into chat has no server mute yet).
+    const lookActions = await header.evaluate((el) => [...el.querySelectorAll(".main-chat-head-right button")].map((button) => button.getAttribute("aria-label") || button.textContent.trim()));
+    expect(lookActions).toEqual(["Enter Verse", "Conversation options"]);
+    await header.getByRole("button", { name: "Conversation options" }).click();
+    const lookMenu = page.getByRole("menu", { name: "Conversation options" });
+    await expect(lookMenu.getByRole("menuitem")).toHaveText(["Enter Verse"]);
+    await page.keyboard.press("Escape");
+    await expect(lookMenu).toHaveCount(0);
     await header.getByRole("button", { name: /Enter Verse/ }).click();
     await expect(page).toHaveURL(/\/verse\/aesthetics.*threadId=look-aesthetic-1/);
   });
@@ -493,20 +798,15 @@ test.describe("mobile-messages-phase3", () => {
       await expect(sheet.getByRole("heading", { name: "New group" })).toBeVisible();
       await expect(sheet.getByPlaceholder("Name this group")).not.toBeFocused();
       const readHeight = () => sheet.evaluate((node) => node.getBoundingClientRect().height);
-      await expect.poll(readHeight).toBeCloseTo(Math.min(viewport.height * .56, 470), 0);
+      // 60% of the layout height (owner, 7 Nov: d89bcb63f).
+      await expect.poll(readHeight).toBeCloseTo(viewport.height * .6, 0);
       const halfHeight = await readHeight();
       await page.screenshot({ path: testInfo.outputPath("create-group-half.png") });
-      const swipe = async (dy: number) => {
-        const handle = sheet.locator(".main-mobile-sheet-handle");
-        const touch = (clientY: number) => [{ identifier: 1, clientX: 180, clientY }];
-        await handle.dispatchEvent("touchstart", { touches: touch(400) });
-        await page.waitForTimeout(180);
-        await handle.dispatchEvent("touchmove", { touches: touch(400 + dy) });
-        await handle.dispatchEvent("touchend", { touches: [], changedTouches: touch(400 + dy) });
-      };
+      // The handle follows pointer events (useSheetHandle), so a real drag.
+      const swipe = (dy: number) => dragHandle(page, sheet.locator(".main-mobile-sheet-handle"), dy);
       await swipe(-80);
       await expect(sheet).toHaveAttribute("data-sheet-expanded", "true");
-      await expect.poll(readHeight).toBeGreaterThan(viewport.height * .9);
+      await expect.poll(readHeight).toBeGreaterThanOrEqual(viewport.height * .9 - 0.5);
       expect(await readHeight()).toBeGreaterThan(halfHeight);
       const body = sheet.locator(".rora-mod-body");
       const footer = sheet.locator(".rora-mod-foot");
@@ -520,6 +820,9 @@ test.describe("mobile-messages-phase3", () => {
       expect(bounds.buttonTopDelta).toBeLessThanOrEqual(1);
       await expectNoHorizontalOverflow(page);
       await page.screenshot({ path: testInfo.outputPath("create-group-expanded.png") });
+      // Down from full size returns to half; down again closes.
+      await swipe(80);
+      await expect(sheet).toHaveAttribute("data-sheet-expanded", "false");
       await swipe(80);
       await expect(sheet).toHaveCount(0);
       await trigger.click();
@@ -602,14 +905,12 @@ test.describe("mobile-messages-phase3", () => {
     await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
     await expect(page.locator(".main-conversation-menu-trigger")).toHaveCount(0);
 
-    await page.locator(".main-messages-mobile-detail-btn").click();
-    const detailSheet = page.locator(".main-messages-conversation-sheet");
-    await expect(detailSheet).toBeVisible();
-    const groupButton = detailSheet.getByRole("button", { name: "Group details" });
-    await expect(groupButton).toBeVisible();
-    const groupButtonBackground = await groupButton.evaluate((node) => getComputedStyle(node).backgroundColor);
-    expect(groupButtonBackground).not.toBe("rgba(0, 0, 0, 0)");
-    await groupButton.click();
+    // 2.2.19n (N16): a group's ⋮ offers its details and Mute.
+    await page.locator(".main-chat-head").getByRole("button", { name: "Conversation options" }).click();
+    const groupMenu = page.getByRole("menu", { name: "Conversation options" });
+    await expect(groupMenu.getByRole("menuitem")).toHaveText(["Group details", "Mute"]);
+    await groupMenu.getByRole("menuitem", { name: "Group details" }).click();
+    await expect(groupMenu).toHaveCount(0);
 
     const groupSheet = page.locator(".main-group-action-sheet");
     await expect(groupSheet).toBeVisible();
@@ -621,10 +922,7 @@ test.describe("mobile-messages-phase3", () => {
     await expect(groupSheet).toHaveClass(/is-view-edit/);
     await expect(groupSheet.getByRole("heading", { name: "Edit group" })).toBeVisible();
 
-    const handle = groupSheet.locator(".main-mobile-sheet-handle");
-    await handle.dispatchEvent("touchstart", { touches: [{ identifier: 1, clientX: 195, clientY: 260 }] });
-    await handle.dispatchEvent("touchmove", { touches: [{ identifier: 1, clientX: 195, clientY: 410 }] });
-    await handle.dispatchEvent("touchend", { changedTouches: [{ identifier: 1, clientX: 195, clientY: 410 }] });
+    await dragHandle(page, groupSheet.locator(".main-mobile-sheet-handle"), 150);
     await expect(groupSheet).toHaveCount(0);
   });
 

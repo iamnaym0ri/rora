@@ -2,7 +2,7 @@ import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { readLayoutViewport, toLayoutRect } from "../../../displayScale/displayScale.js";
-import { Ban, EllipsisVertical, Flag, Info, LogOut, MessageSquareOff, Users } from "lucide-react";
+import { Ban, Bell, BellOff, EllipsisVertical, Flag, Info, LogOut, MessageSquareOff, Users } from "lucide-react";
 import { MobileBottomSheet } from "../../mobile/MobileOverlayPrimitives.jsx";
 
 /**
@@ -15,6 +15,9 @@ import { MobileBottomSheet } from "../../mobile/MobileOverlayPrimitives.jsx";
  * LEFT (the seat is surrendered and, for an owner, succession has to be
  * settled). Collapsing them into one "remove this conversation" verb would
  * hide the fact that one of them can hand a group to somebody else.
+ *
+ * Release 2.2.19n (N19): both also offer Mute, or Unmute with when it ends ("Muted until …" in `mutedDetail`), so a
+ * mute set on the phone can be lifted here too. The phone has its own ⋮ (ConversationActions.jsx).
  */
 export default function ConversationMenu({
   kind = "dm",
@@ -24,6 +27,9 @@ export default function ConversationMenu({
   onLeaveGroup,
   onBlock,
   onReport,
+  mutedDetail = "",
+  onMute,
+  onUnmute,
   disabled = false,
 }) {
   const triggerRef = useRef(null);
@@ -83,6 +89,15 @@ export default function ConversationMenu({
 
   const isGroup = kind === "group";
   const shortName = String(displayName || "").trim() || "this person";
+  const muteItem = !onMute && !onUnmute ? null : mutedDetail ? (
+    <button type="button" role="menuitem" title={mutedDetail} onClick={() => runAndClose(onUnmute)}>
+      <Bell size={14} aria-hidden="true" /> Unmute
+    </button>
+  ) : (
+    <button type="button" role="menuitem" onClick={() => runAndClose(onMute)}>
+      <BellOff size={14} aria-hidden="true" /> Mute
+    </button>
+  );
 
   const popover = open ? (
     <div
@@ -97,6 +112,7 @@ export default function ConversationMenu({
           <button type="button" role="menuitem" onClick={() => runAndClose(onOpenGroup)}>
             <Users size={14} aria-hidden="true" /> Group details
           </button>
+          {muteItem}
           <button type="button" role="menuitem" className="is-danger" disabled={disabled} onClick={() => runAndClose(onLeaveGroup)}>
             <LogOut size={14} aria-hidden="true" /> Leave group
           </button>
@@ -109,6 +125,7 @@ export default function ConversationMenu({
           <button type="button" role="menuitem" onClick={() => runAndClose(onBlock)}>
             <Ban size={14} aria-hidden="true" /> Block {shortName}
           </button>
+          {muteItem}
           <button type="button" role="menuitem" className="is-danger" onClick={() => runAndClose(onReport)}>
             <Flag size={14} aria-hidden="true" /> Report this user
           </button>

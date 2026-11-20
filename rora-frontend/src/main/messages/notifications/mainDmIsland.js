@@ -1,4 +1,5 @@
 import { verseDisplayName } from '../../utils/verseDisplay.js';
+import { isThreadMuted } from '../lib/conversationActions.js';
 const key = value => String(value ?? '').trim();
 const text = value => [...String(value || '')].map(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 ? ' ' : c).join('').trim();
 const WORK_RECIPES = new Set(['reader', 'showcase_wall']);
@@ -40,10 +41,11 @@ export function mainDmPreview(message) {
   return types.length || body === '[attachment]' ? 'Sent a file' : 'Sent a message';
 }
 
-export function mainDmNotice(thread, accountId) {
+// Release 2.2.19n (owner, 20 Nov: N19): a conversation the reader muted never rings here either, until its mute ends.
+export function mainDmNotice(thread, accountId, now = Date.now()) {
   const message = thread?.lastMessage;
   if (!['dm', 'group'].includes(thread?.kind) || thread?.verseId || thread?.verseKey
-    || thread?.restricted || thread?.closedAt || !(Number(thread?.unreadCount) > 0)
+    || thread?.restricted || thread?.closedAt || isThreadMuted(thread, now) || !(Number(thread?.unreadCount) > 0)
     || !message?.id || !thread?.id || !message?.senderId || key(message.senderId) === key(accountId)
     || message.pending || message.failed || (message._moderation && message._moderation.viewerVisibility !== 'full') || message.visibleAt === null) return null;
   const sender = (thread.participantProfiles || []).find(x => key(x.id) === key(message.senderId))
@@ -102,7 +104,8 @@ export function createMainDmIslandController({ accountId, boundary, load, checkS
         const snapshot = await load(job.controller.signal);
         if (!valid()) return;
         if (!Array.isArray(snapshot?.threads)) throw Error('Invalid thread snapshot');
-        const notices = snapshot.threads.map(row => mainDmNotice(row, accountId)).filter(Boolean);
+        const readAt = now();
+        const notices = snapshot.threads.map(row => mainDmNotice(row, accountId, readAt)).filter(Boolean);
         const byThread = new Map(notices.map(x => [x.threadId, x]));
         // What is already showing stays only while it is still unread, unchanged
         // and not the open conversation; an edit or removal takes it away.
