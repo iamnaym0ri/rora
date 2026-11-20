@@ -1,0 +1,93 @@
+/* Release 2.2.19n (owner, 20 Nov: N26): the Verse preview's info overlay below the author row, in plain sentences with
+   icons. Dark, quiet, and consistent with the info card it sits in. */
+.main-verse-guide {
+  display: grid;
+  gap: 16px;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, .9);
+}
+
+.main-verse-guide-kind {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.main-verse-guide-badge {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 79, 115, .14);
+  color: #ff7b96;
+}
+
+.main-verse-guide-kind h4 {
+  margin: 1px 0 4px;
+  font-size: .98rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.main-verse-guide-kind p {
+  margin: 0;
+  font-size: .86rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, .72);
+}
+
+.main-verse-guide-join {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .05);
+  font-size: .86rem;
+  line-height: 1.4;
+  color: #fff;
+}
+
+.main-verse-guide-join svg {
+  flex: none;
+  color: #ff7b96;
+}
+
+.main-verse-guide-section h5 {
+  margin: 0 0 8px;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .45);
+}
+
+.main-verse-guide-section ul {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.main-verse-guide-section li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: .88rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, .86);
+}
+
+.main-verse-guide-section li svg {
+  flex: none;
+  color: rgba(255, 255, 255, .62);
+}

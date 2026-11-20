@@ -24,6 +24,9 @@ import { BookOpen, ChevronLeft, ChevronRight, Settings, Settings2, X } from "luc
 import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import ProtectedImage from "../components/media/ProtectedImage.jsx";
+import VersePreviewGuide from "./VersePreviewGuide.jsx";
+import { buildVersePreviewGuide } from "./versePreviewGuide.js";
+import { verseKindLabel } from "../commands/providers/recipeLabels.js";
 import { useProtectedMedia } from "../platform/useProtectedMedia.js";
 import { resolveMediaUrl } from "../blocks/features/showcase/showcaseMedia.js";
 import { MainContext } from "../main/MainContext.jsx";
@@ -62,12 +65,6 @@ function PhoneOverlayPortal({ enabled, children }) {
   return mountNode ? createPortal(children, mountNode) : children;
 }
 
-function formatCount(value) {
-  const next = Number(value || 0);
-  if (!Number.isFinite(next) || next <= 0) return "0";
-  return new Intl.NumberFormat().format(next);
-}
-
 function PreviewCreatorAvatar({ author }) {
   const [decodeFailed, setDecodeFailed] = useState(false);
   if (author.kind === 'rora' || author.displayName === 'Rora' && author.userId == null && !author.anonymous) return <img src={roraStar} className="main-verse-preview-authorAvatar" alt="Rora" />;
@@ -93,18 +90,6 @@ function PreviewCreatorAvatar({ author }) {
   );
 }
 
-function formatActivity(value) {
-  if (!value) return "No recent activity yet.";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Recent activity unavailable.";
-  return date.toLocaleString([], {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
 function formatProductLabel(value) {
   return String(value || "unknown").replaceAll("_", " ");
 }
@@ -120,17 +105,6 @@ function summarizePolicy(policy) {
     .join("; ");
 }
 
-function resolvePreviewStats(payload) {
-  if (payload?.access === "catalog") return [];
-  const stats = Array.isArray(payload?.showcase?.stats) ? payload.showcase.stats : [];
-  if (stats.length > 0) return stats;
-  return [
-    { id: "members", label: "Members", value: formatCount(payload?.stats?.memberCount) },
-    { id: "rooms", label: "Rooms", value: formatCount(payload?.stats?.roomCount) },
-    { id: "likes", label: "Public likes", value: formatCount(payload?.stats?.likeCount) },
-    { id: "activity", label: "Activity", value: formatActivity(payload?.stats?.lastActivityAt) },
-  ];
-}
 
 export default function VersePreviewPage({ embeddedShell = false }) {
   const navigate = useNavigate();
@@ -310,10 +284,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const backgroundMedia = useProtectedMedia(backgroundImageUrl ? resolveMediaUrl(backgroundImageUrl) : "");
   const heroDrawUrl = heroImageUrl && heroMedia.state === "ready" ? heroMedia.url : "";
   const backgroundDrawUrl = backgroundImageUrl && backgroundMedia.state === "ready" ? backgroundMedia.url : "";
-  const previewStats = useMemo(() => resolvePreviewStats(preview), [preview]);
   const previewDefaultSurface = String(preview?.product?.defaultSurface || "feed").trim() || "feed";
-  const previewArchetype = String(preview?.product?.archetype || "").trim();
-  const previewStyleProfile = String(preview?.product?.styleProfile || "").trim();
   const previewProduct = preview?.product || {};
   const previewCapabilities = useMemo(() => (
     Object.entries(previewProduct.capabilities || {})
@@ -355,6 +326,13 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     : ctaKind === 'requestable' ? 'Request to join' : 'Join';
   const ctaCaption = isDormant ? 'This Verse is dormant.' : '';
   const ctaDisabled = joining || join.busy || isDormant;
+  // Release 2.2.19n (owner, 20 Nov: N26): below the author row, the info overlay explains the Verse in plain sentences
+  // with icons, a template per recipe (versePreviewGuide.js), instead of raw manifest data.
+  const previewGuide = useMemo(() => (preview ? buildVersePreviewGuide({
+    preview, verseKey,
+    kindLabel: verseKindLabel(preview?.verse?.recipe_key || preview?.product?.recipeKey, preview?.verse?.template_key),
+    joinState, ctaKind, comingSoon, isDormant, catalogPreview,
+  }) : null), [preview, verseKey, joinState, ctaKind, comingSoon, isDormant, catalogPreview]);
 
   // Release 2.2.19c (owner): a preview opened from a DM's shared post keeps that post (SharedFeedPost's Enter). Joining
   // and entering, or entering, this Verse from here lands on the post, and the Verse's Back returns to the conversation.
@@ -506,40 +484,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
       </div>
       <p className="main-myverses-showcaseDescription">{previewDescription}</p>
       {previewAuthorBlock}
-      {!catalogPreview && (previewArchetype || previewStyleProfile) ? (
-        <div className="main-myverses-showcaseStatsBlock">
-          <span className="main-myverses-showcaseSubLabel">Product posture</span>
-          <div className="main-myverses-showcaseStats">
-            {previewArchetype ? (
-              <p>
-                <span>Archetype</span>
-                <strong>{previewArchetype.replaceAll("_", " ")}</strong>
-              </p>
-            ) : null}
-            {previewStyleProfile ? (
-              <p>
-                <span>Style</span>
-                <strong>{previewStyleProfile.replaceAll("_", " ")}</strong>
-              </p>
-            ) : null}
-            <p>
-              <span>Home</span>
-              <strong>{previewDefaultSurface}</strong>
-            </p>
-          </div>
-        </div>
-      ) : null}
-      {previewStats.length > 0 ? <div className="main-myverses-showcaseStatsBlock">
-        <span className="main-myverses-showcaseSubLabel">Stats</span>
-        <div className="main-myverses-showcaseStats">
-          {previewStats.map((row) => (
-            <p key={`${row.id}-${row.label}`}>
-              <span>{row.label}</span>
-              <strong>{row.value}</strong>
-            </p>
-          ))}
-        </div>
-      </div> : null}
+      <VersePreviewGuide guide={previewGuide} />
     </article>
   );
 
@@ -601,12 +546,11 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
   // Everything the overlay shows, in one place, so the phone sheet and the
   // tablet overlay cannot drift apart.
+  // 2.2.19n (N26): the overlay (phone sheet, tablet overlay, standalone drawer) is the friendly details card only; the
+  // raw structure cards stay on the desktop rail's second page.
   const previewDetailsBody = (
     <>
       {previewInfoCard}
-      {!catalogPreview && <div className="main-verse-preview-productGrid is-in-sheet">
-        {previewProductCards}
-      </div>}
     </>
   );
 
