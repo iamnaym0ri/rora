@@ -232,3 +232,11 @@ Corrections and details found while building:
     template key; for a user-made Verse without a compiled recipe it is `null` (the sheet says "A Verse").
     `post_count` is `null` when the count is unavailable (more than 5000 posts fails closed); `like_count` is `null`
     when the Verse engagement read fails.
+
+---
+
+## Section 3 (20 Nov, server: live)
+
+Everything in sections 1 and 2 is **live**: API from 17:49Z (`4689ed29`), push dispatcher from 17:52Z, website from
+17:54Z (`dpl_HfEVSQsG…`). Migrations 65 and 66 since 17:21Z. Phones build from `main` (`release/2.2.19n` + the freeze
+record). Receipt: `docs/reports/release-2219n-2026-11-20.md` §4.
