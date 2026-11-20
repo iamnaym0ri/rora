@@ -12,6 +12,7 @@ import ProcessingState from "../../../components/ProcessingState.jsx";
 import { isWorkProcessing } from "../../../platform/verseRefresh.js";
 import useWorkStats from "../../../main/feed/useWorkStats.js";
 import { workEngagement, workRecipeStats } from "../../../main/feed/recipeStats.js";
+import { applyPostStatsPatch } from "../../../main/feed/postStatsLink.js";
 import { compactCount, countPhrase } from "../../../main/utils/compactCount.js";
 // SHOWCASE — Work detail: a gallery INSPECTION surface.
 //
@@ -144,7 +145,9 @@ export default function ShowcaseWorkView({
   const orientation = workImageOrientation(work.image);
   const isPublic = String(work.visibility || "public") === "public";
   const measured = workRecipeStats("showcase_wall", work, counts.packet);
-  const stats = counts.star ? { ...measured, reacted: counts.star.reacted, reactionCount: counts.star.count } : measured;
+  // 2.2.19n (N3): a star given in the Joined feed, an outside share or a view published elsewhere moves the work too.
+  const stats = applyPostStatsPatch(counts.star ? { ...measured, reacted: counts.star.reacted, reactionCount: counts.star.count } : measured,
+    counts.linked);
   const canStar = !publicShowcaseSlug && Boolean(stats.reactionEndpoint);
   const canShare = canShareRecipeWork(work) && Boolean(onShare);
   const star = () => {

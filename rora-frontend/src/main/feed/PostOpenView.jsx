@@ -30,7 +30,7 @@ export function postOpenState(packet, startIndex = 0) {
 // Enter along the foot. The joined feed and DMs keep the view as it was.
 export default function PostOpenView({ state, packet = state.packet, onClose, onToggleLike: togglePacketLike,
   onComment: openComments, onSave: toggleSave, onShare: openShareModal, onEnterVerse: enterVerseFromPacket, onMention: openMentionProfile,
-  savedLayout = false }) {
+  savedLayout = false, shareIncrement = 0 }) {
   const postOverlayState = postOpenState(packet, state.startIndex);
   const removed = postMediaView(packet).removed;
   const savedOpen = savedLayout && !removed && !['reader', 'showcase_wall'].includes(postOverlayState.recipeKey);
@@ -176,7 +176,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
               </div>
             ) : postOverlayState.recipeKey === "reader" ? (
               <div className="main-feed-reader-overlay-footer">
-                <RecipeActions packet={packet}
+                <RecipeActions packet={packet} shareIncrement={shareIncrement}
                   onToggleLike={togglePacketLike}
                   onComment={openComments} onSave={toggleSave} onShare={openShareModal} onEnterVerse={enterVerseFromPacket} hideEnter compact />
                 <button type="button" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
@@ -190,7 +190,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
             )}
             {savedOpen ? (
               <div className="main-feed-reader-overlay-footer">
-                <RecipeActions packet={packet}
+                <RecipeActions packet={packet} shareIncrement={shareIncrement}
                   onToggleLike={togglePacketLike}
                   onComment={openComments} onSave={toggleSave} onShare={openShareModal} onEnterVerse={enterVerseFromPacket} hideEnter compact />
                 <button type="button" className="main-saved-open-enter" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>

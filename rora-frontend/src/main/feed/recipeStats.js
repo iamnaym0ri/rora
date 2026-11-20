@@ -67,6 +67,13 @@ function firstFlag(...values) {
 }
 
 // The contract's engagement object (S1.1), or null when the server sent none (an older server).
+// Release 2.2.19n (owner, 20 Nov: N2): whether this viewer has already been counted as a view of the post (server
+// S6 sends `views.viewerViewed`). Null when the server does not say; the view call then settles the count.
+export function viewerViewed(engagementLike) {
+  const views = plain(engagementOf(engagementLike)?.views);
+  return typeof views.viewerViewed === 'boolean' ? views.viewerViewed : null;
+}
+
 export function engagementOf(value) {
   const engagement = plain(value);
   return engagement.v === 1 || typeof engagement.kind === 'string' ? engagement : null;
@@ -212,7 +219,9 @@ export function workRecipeStats(recipeKey, work, packet = null) {
       ?? fromPacket?.reactionCount ?? firstCount(own.starCount, own.likeCount, own.like_count) ?? 0,
     reactionEndpoint: fromPacket?.reactionEndpoint
       ?? (/^[1-9]\d*$/.test(String(work?.id ?? '')) ? `/rora/main/feed/posts/${work.id}/like` : null),
-    commentCount: ownComments ?? firstCount(plain(engagement?.comments).count) ?? fromPacket?.commentCount
+    // 2.2.19n (owner, 20 Nov: N3, "not two different values"): the post's own engagement count first, the number the
+    // Joined feed shows. The Reader discussion total (every row, replies included, unfiltered) only stands in for it.
+    commentCount: firstCount(plain(engagement?.comments).count) ?? ownComments ?? fromPacket?.commentCount
       ?? firstCount(own.commentCount, own.comment_count) ?? 0,
     shareCount: firstCount(shares?.count) ?? fromPacket?.shareCount ?? firstCount(own.shareCount, own.share_count) ?? 0,
     saved,

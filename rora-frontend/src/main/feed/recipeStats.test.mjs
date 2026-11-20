@@ -193,8 +193,11 @@ test('a runtime work\'s own engagement (and its kept raw row) is read before any
   const readerWork = { id: '9', saved: true, discussion: { enabled: true, total: 5 }, rawPost: { engagement: { v: 1, kind: 'reader',
     comments: { count: 4, enabled: true }, views: { count: 30 }, saves: { count: 6, byMe: false }, shares: { count: 1 }, shareable: true } } };
   const reader = workRecipeStats('reader', readerWork);
-  // The native discussion's own total, the saved state the work has now (saved since the count: one more).
-  assert.deepEqual([reader.commentCount, reader.viewCount, reader.saved, reader.saveCount, reader.shareCount], [5, 30, true, 7, 1]);
+  // 2.2.19n (owner: N3, one number everywhere): the post's own engagement count, the one the Joined feed shows, comes
+  // before the native discussion's total; the saved state the work has now (saved since the count: one more).
+  assert.deepEqual([reader.commentCount, reader.viewCount, reader.saved, reader.saveCount, reader.shareCount], [4, 30, true, 7, 1]);
+  const withoutEngagementCount = workRecipeStats('reader', { ...readerWork, rawPost: { engagement: { v: 1, kind: 'reader', views: { count: 30 } } } });
+  assert.equal(withoutEngagementCount.commentCount, 5, 'the discussion total still stands in when the engagement has no count');
   assert.equal(workEngagement({ id: '1' }), null);
 });
 

@@ -33,7 +33,8 @@ import { EditedMark } from "../../../components/discussion/CommentTime.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { holdBackgroundInertAll } from "../../../utils/backgroundInert.js";
 import useWorkStats from "../../../main/feed/useWorkStats.js";
-import { workEngagement, workRecipeStats } from "../../../main/feed/recipeStats.js";
+import { viewerViewed, workEngagement, workRecipeStats } from "../../../main/feed/recipeStats.js";
+import { applyPostStatsPatch } from "../../../main/feed/postStatsLink.js";
 import { compactCount, countPhrase } from "../../../main/utils/compactCount.js";
 import { isWorkProcessing } from "../../../platform/verseRefresh.js";
 
@@ -183,7 +184,9 @@ export default function ReaderView({
     changeFocusRef.current(true);
   }, [focusRequest, focusTrigger]);
   // Release 2.2.19k (owner, C6): the work's own counts on a phone (views, discussion, shares, saves).
-  const counts = useWorkStats({ workId: work?.id, enabled: phoneReading && Boolean(work?.id), read: !workEngagement(work) });
+  // 2.2.19n (owner, 20 Nov: N2): opening a work counts as a view, at once, wherever it is read.
+  const counts = useWorkStats({ workId: work?.id, enabled: phoneReading && Boolean(work?.id), read: !workEngagement(work),
+    view: work?.id ? { count: workRecipeStats("reader", work, null).viewCount, viewerViewed: viewerViewed(workEngagement(work)) } : null });
   // Paging bookkeeping that must NOT re-run effects: the settle timer and the
   // page the reader is currently resting on.
   const settleRef = useRef(0);
@@ -480,7 +483,8 @@ export default function ReaderView({
   // Release 2.2.19k (owner, C3/C5/C6): the controls are the work's stats now, each with its number: views first, then
   // the discussion (only while it is on), Share (public Verses only) and Save. Focus moved up into the Verse header
   // and Ink/Paper into the work's ⋯ there.
-  const stats = workRecipeStats("reader", work, counts.packet);
+  // 2.2.19n (N3): what other surfaces published for this work since it opened (a view, a star, a share) moves it too.
+  const stats = applyPostStatsPatch(workRecipeStats("reader", work, counts.packet), counts.linked);
   const statValue = count => <span className="rd-rv-stat-value" aria-hidden="true">{compactCount(count)}</span>;
   const phoneTitleRow = (
     <div className="rd-rv-titlerow" data-focus={focusMode ? "true" : undefined}>

@@ -5,6 +5,8 @@ import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { failRora } from '../../platform/confirmRora.js';
 import { acknowledgedLikeCount } from './postCounts.js';
 import { engagementStar } from './recipeStats.js';
+import { publishPostStats, useLinkedPostStats } from './postStatsLink.js';
+import { recordPostView } from './postViews.js';
 
 const WORK_ID = /^[1-9]\d{0,18}$/;
 
@@ -14,7 +16,11 @@ const WORK_ID = /^[1-9]\d{0,18}$/;
 // the Joined feed's star uses, so a star given in the Verse and one given in the feed are the same star.
 // `enabled` is false where nobody is signed in (a public wall): there is nothing to read or star there.
 // `read` is false once the work carries its own engagement (contract S1.1): the packet read is then skipped.
-export default function useWorkStats({ workId, enabled = true, read = true }) {
+// Release 2.2.19n (owner, 20 Nov: N2, N3): `view` ({ count, viewerViewed }) counts the work as seen when it opens (the
+// Reader; a Showcase work counts its own view through its runtime), and `linked` is what other surfaces published for
+// this work since it opened (postStatsLink): a star in the Joined feed, an outside share, a view, a comment. The work's
+// own star is published too, so the feed card shows the same star at once.
+export default function useWorkStats({ workId, enabled = true, read = true, view = null }) {
   const auth = useContext(AuthContext);
   const accountId = auth?.user?.id ?? null;
   const id = String(workId ?? '');
@@ -26,6 +32,17 @@ export default function useWorkStats({ workId, enabled = true, read = true }) {
   const [star, setStar] = useState(null);
   const [pending, setPending] = useState(false);
   const flight = useRef(false);
+  const linked = useLinkedPostStats(accountId == null ? null : String(accountId), id);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const wantsView = view !== null;
+
+  useEffect(() => {
+    const seen = viewRef.current;
+    if (!wantsView || !seen || !accountId || !WORK_ID.test(id)) return;
+    // Once per opened work; a later count is the view call's own answer.
+    void recordPostView({ accountId: String(accountId), postId: id, viewCount: Number(seen.count) || 0, viewerViewed: seen.viewerViewed });
+  }, [accountId, id, wantsView]);
 
   useEffect(() => {
     if (!reading) return undefined;
@@ -50,7 +67,14 @@ export default function useWorkStats({ workId, enabled = true, read = true }) {
     setPending(true);
     const owns = recoveryOwner(accountId);
     const before = { key, reacted: stats.reacted === true, count: Math.max(0, Number(stats.reactionCount) || 0) };
-    setStar({ key, reacted: !before.reacted, count: Math.max(0, before.count + (before.reacted ? -1 : 1)) });
+    // 2.2.19n (N3): every state the star takes is published, so the Joined feed's card shows the same star at once.
+    const shown = (state) => {
+      setStar(state);
+      publishPostStats(String(accountId), id, { reacted: state.reacted, reactionCount: state.count }, { source: 'work' });
+    };
+    shown({ key, reacted: !before.reacted, count: Math.max(0, before.count + (before.reacted ? -1 : 1)) });
+    void recordPostView({ accountId: String(accountId), postId: id, viewCount: Number(viewRef.current?.count) || 0,
+      viewerViewed: viewRef.current?.viewerViewed ?? null });
     try {
       const { data } = await axios.post(endpoint);
       if (!owns()) return;
@@ -58,17 +82,17 @@ export default function useWorkStats({ workId, enabled = true, read = true }) {
       // The answer carries the work's fresh engagement (S1.1); older servers answer with liked and a count.
       const fresh = engagementStar(data);
       const shape = { payload: { actions: [{ key: 'like', endpoint }] } };
-      setStar(fresh ? { key, ...fresh } : { key, reacted: data.liked, count: acknowledgedLikeCount(data, shape, Math.max(0, before.count + (data.liked === before.reacted ? 0 : data.liked ? 1 : -1))) });
+      shown(fresh ? { key, ...fresh } : { key, reacted: data.liked, count: acknowledgedLikeCount(data, shape, Math.max(0, before.count + (data.liked === before.reacted ? 0 : data.liked ? 1 : -1))) });
     } catch (error) {
       if (!owns()) return;
-      setStar(before);
+      shown(before);
       failRora(error?.response?.data?.code === 'VERSE_MEMBERSHIP_REQUIRED'
         ? 'Join this Verse to star its works.' : 'Could not update the star. Try again.');
     } finally {
       flight.current = false;
       if (owns()) setPending(false);
     }
-  }, [accountId, key, valid]);
+  }, [accountId, id, key, valid]);
 
   return {
     packet: packetRead?.key === key ? packetRead.packet : null,
@@ -77,5 +101,6 @@ export default function useWorkStats({ workId, enabled = true, read = true }) {
     ready: !reading || settled === key,
     pending,
     toggleStar,
+    linked,
   };
 }

@@ -1,5 +1,8 @@
 import { acknowledgedLikeCount, hasPostCounts, validatedPostCounts, packetCountPostId, prepareCountUpdates, applyCountUpdates, countUpdateCurrent } from '../feed/postCounts.js';
 import useVisiblePostCounts from '../feed/useVisiblePostCounts.js';
+import { applyPostStatsPatchToPacket, publishPostStats, subscribePostStats } from '../feed/postStatsLink.js';
+import { recordPostView } from '../feed/postViews.js';
+import { packetRecipeStats as feedPacketStats, viewerViewed as feedViewerViewed } from '../feed/recipeStats.js';
 import PostOpenView, { postOpenState } from '../feed/PostOpenView.jsx';
 import { isAutomaticPostHold } from '../contracts/postAdmission.js';
 import JoinedFeedPost from '../feed/JoinedFeedPost.jsx';
@@ -369,6 +372,8 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [_shareTargetsError, setShareTargetsError] = useState("");
   const [_sharingFriendId, setSharingFriendId] = useState(null);
   const [shareIncrementsByPacketId, setShareIncrementsByPacketId] = useState({});
+  const shareIncrementsRef = useRef(shareIncrementsByPacketId);
+  shareIncrementsRef.current = shareIncrementsByPacketId;
   const [appealModalState, setAppealModalState] = useState({ open: false, appealMeta: null });
   const [appealDraft, setAppealDraft] = useState("");
   const [appealSubmitting, setAppealSubmitting] = useState(false);
@@ -398,7 +403,26 @@ export default function FeedSection({ versePriorityContext = null }) {
       return false;
     }
   }, [advancePacket, user?.id]);
-  const openComments = useCallback(packet => setCommentsSelection({ packet, open: true }), []);
+  // Release 2.2.19n (owner, 20 Nov: N2, N3). A post is the same post on every surface: opening a work or touching it
+  // (star or like, comment, share, save) counts as a view, at once (postViews.js); what the feed changes is published
+  // for the other surfaces, and what they change (a star in the Verse, an outside share) moves the feed's copy.
+  const feedPostId = useCallback(packet => packetCountPostId(packet)
+    || (/^[1-9]\d*$/.test(String(packet?.content?.contentId ?? "")) ? String(packet.content.contentId) : null), []);
+  const viewPacket = useCallback(packet => {
+    const postId = feedPostId(packet);
+    if (!postId || !user?.id) return;
+    void recordPostView({ accountId: String(user.id), postId, viewCount: feedPacketStats(packet).viewCount,
+      viewerViewed: feedViewerViewed(packet?.payload?.engagement) });
+  }, [feedPostId, user?.id]);
+  const publishFeedStats = useCallback((packet, patch) => {
+    const postId = feedPostId(packet);
+    if (postId && user?.id) publishPostStats(String(user.id), postId, patch, { source: "feed" });
+  }, [feedPostId, user?.id]);
+  useEffect(() => subscribePostStats(event => {
+    if (event.source === "feed" || !user?.id || event.key !== `${user.id}:${event.postId}`) return;
+    setPackets(previous => previous.map(row => (feedPostId(row) === event.postId ? applyPostStatsPatchToPacket(row, event.patch) : row)));
+  }), [feedPostId, user?.id]);
+  const openComments = useCallback(packet => { viewPacket(packet); setCommentsSelection({ packet, open: true }); }, [viewPacket]);
   const changeCommentCount = useCallback((packet, delta, acknowledgment) => {
     advancePacket(packet, "comments");
     if (hasPostCounts(acknowledgment)) {
@@ -406,13 +430,15 @@ export default function FeedSection({ versePriorityContext = null }) {
       if (counts) setPackets(previous => previous.map(row => row.packetId === packet.packetId ? {
         ...row, payload: { ...row.payload, stats: { ...row.payload?.stats, commentCount: counts.commentCount } },
       } : row));
+      if (counts) publishFeedStats(packet, { commentCount: counts.commentCount });
       return; // The write succeeded even if its count read was unavailable.
     }
     if (delta) setPackets(previous => previous.map(row => row.packetId === packet.packetId ? {
       ...row, payload: { ...row.payload, stats: { ...row.payload?.stats, commentCount: Math.max(0, Number(row.payload?.stats?.commentCount || 0) + delta) } },
     } : row));
+    if (delta) publishFeedStats(packet, { commentCount: Math.max(0, Number(packet?.payload?.stats?.commentCount || 0) + delta) });
     void reconcilePacket(packet, "comments");
-  }, [advancePacket, reconcilePacket]);
+  }, [advancePacket, publishFeedStats, reconcilePacket]);
   const [postOverlayState, setPostOverlayState] = useState(null);
 
   const tabletActionPillRef = useRef(null);
@@ -751,7 +777,8 @@ export default function FeedSection({ versePriorityContext = null }) {
     setPackets((prev) => prev.map((p) => (
       p.packetId === packet.packetId ? patchPacketLiked(p, liked, likeCount) : p
     )));
-  }, []);
+    publishFeedStats(packet, { reactionCount: Math.max(0, Number(likeCount) || 0), reacted: liked === true });
+  }, [publishFeedStats]);
 
   const packetActionsRef = useRef(packetActionFlights);
   const togglePacketLike = useCallback(async (packet) => {
@@ -763,6 +790,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     // Release 2.2.19k (owner, B1): a Showcase work is starred, so its messages say star; every other post keeps like.
     const noun = String(packet?.payload?.extra?.feedPresentation?.recipeKey || packet?.verse?.recipeKey || "").toLowerCase() === "showcase_wall" ? "star" : "like";
     packetActionsRef.current.add(key);
+    viewPacket(packet);
     if (packet?.meta?.likeUncertain) {
       const confirmed = await reconcilePacket(packet, "like");
       packetActionsRef.current.delete(key);
@@ -798,7 +826,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       }
       toast.error(error?.response?.data?.code === "VERSE_MEMBERSHIP_REQUIRED" ? "Join this verse first to interact with its content." : noun === "star" ? "Could not update the star." : "Could not update like state.");
     } finally { packetActionsRef.current.delete(key); }
-  }, [advancePacket, handleLikeChanged, reconcilePacket, user?.id]);
+  }, [advancePacket, handleLikeChanged, reconcilePacket, user?.id, viewPacket]);
 
   const toggleSave = useCallback(async (packet) => {
     const key = `${nativeSessionBoundary.capture()}:save:${packet.packetId}`;
@@ -813,15 +841,20 @@ export default function FeedSection({ versePriorityContext = null }) {
       return;
     }
     advancePacket(packet, "save");
+    viewPacket(packet);
     // 2.2.17 item 3 (owner): the bookmark changes at once, like the heart, and
     // returns to its last confirmed state if the server refuses or fails.
     const savedBefore = packet?.meta?.isSaved === true;
-    const restoreSaved = (uncertain = false) => setPackets(previous => previous.map(row => {
-      if (row.packetId !== packet.packetId) return row;
-      const restored = patchPacketSaved(row, savedBefore);
-      return uncertain ? { ...restored, meta: { ...restored.meta, saveUncertain: true } } : restored;
-    }));
+    const restoreSaved = (uncertain = false) => {
+      setPackets(previous => previous.map(row => {
+        if (row.packetId !== packet.packetId) return row;
+        const restored = patchPacketSaved(row, savedBefore);
+        return uncertain ? { ...restored, meta: { ...restored.meta, saveUncertain: true } } : restored;
+      }));
+      publishFeedStats(packet, { saved: savedBefore });
+    };
     setPackets((prev) => prev.map((p) => p.packetId === packet.packetId ? patchPacketSaved(p, !savedBefore) : p));
+    publishFeedStats(packet, { saved: !savedBefore });
     try {
       const identity = getPacketVerseIdentity(packet);
       const recipe = getPacketFeedPresentation(packet).recipeKey;
@@ -833,6 +866,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       advancePacket(packet, "save");
       const saved = res.data.saved;
       setPackets((prev) => prev.map((p) => p.packetId === packet.packetId ? patchPacketSaved(p, saved) : p));
+      publishFeedStats(packet, { saved });
       confirmRora(saved ? "Saved" : "Removed from saved");
     } catch (error) {
       if (!current()) return;
@@ -847,7 +881,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         failRora("Could not update save state.");
       }
     } finally { packetActionsRef.current.delete(key); }
-  }, [advancePacket, reconcilePacket, user?.id]);
+  }, [advancePacket, publishFeedStats, reconcilePacket, user?.id, viewPacket]);
 
   const startClosingAnimation = useCallback((friendId) => {
     if (!friendId) return;
@@ -1159,13 +1193,16 @@ export default function FeedSection({ versePriorityContext = null }) {
       },
       onInternalShareSuccess: () => {
         advancePacket(packet, "shares");
+        // 2.2.19n (N3): the other surfaces showing this post move with the feed's count.
+        const nextIncrement = Number(shareIncrementsRef.current[packetId] || 0) + 1;
+        publishFeedStats(packet, { shareCount: Math.max(0, Number(packet?.payload?.stats?.shareCount || 0)) + nextIncrement });
         setShareIncrementsByPacketId((prev) => ({
           ...prev,
           [packetId]: Number(prev[packetId] || 0) + 1,
         }));
       },
     };
-  }, [advancePacket, metaMap]);
+  }, [advancePacket, metaMap, publishFeedStats]);
 
   const openShareModal = useCallback((packet) => {
     if (!packet) return;
@@ -1174,8 +1211,9 @@ export default function FeedSection({ versePriorityContext = null }) {
       toast.error("Missing packet details for share.");
       return;
     }
+    viewPacket(packet);
     setShareModalState({ open: true, packet, target });
-  }, [buildFeedShareTarget]);
+  }, [buildFeedShareTarget, viewPacket]);
 
   const closeShareModal = useCallback(() => {
     setShareModalState({ open: false, packet: null, target: null });
@@ -1191,8 +1229,10 @@ export default function FeedSection({ versePriorityContext = null }) {
   const openPostOverlay = useCallback((packet, startIndex = 0) => {
     const state = postOpenState(packet, startIndex);
     if (!state.mediaItems.length && state.recipeKey !== 'reader') return;
+    // 2.2.19n (owner: N2): opening a work is the surest sign it was seen; the view shows at once.
+    viewPacket(packet);
     setPostOverlayState(state);
-  }, []);
+  }, [viewPacket]);
 
   const _sharePacketToFriend = useCallback(async (friendId) => {
     const packet = shareModalState.packet;
@@ -1809,7 +1849,8 @@ export default function FeedSection({ versePriorityContext = null }) {
       {postOverlayState ? <PostOpenView state={postOverlayState}
         packet={packets.find(packet => packet.packetId === postOverlayState.packet.packetId) || postOverlayState.packet}
         onClose={() => setPostOverlayState(null)} onToggleLike={togglePacketLike} onComment={openComments}
-        onSave={toggleSave} onShare={openShareModal} onEnterVerse={enterVerseFromPacket} onMention={openMentionProfile} /> : null}
+        onSave={toggleSave} onShare={openShareModal} onEnterVerse={enterVerseFromPacket} onMention={openMentionProfile}
+        shareIncrement={shareIncrementsByPacketId[String(postOverlayState.packet.packetId)] || 0} /> : null}
 
       <MainSurfaceModal
         open={appealModalState.open}

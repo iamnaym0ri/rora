@@ -1,7 +1,8 @@
 import { profileShareBackdrop } from './sharePresentation.js';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { verseDisplayPacket } from '../utils/verseDisplay.js';
-import { recordExternalVerseTap } from '../engagement/externalTap.js';
+import { recordExternalPostTap, recordExternalVerseTap } from '../engagement/externalTap.js';
+import { publishPostStats } from '../feed/postStatsLink.js';
 import { refreshVerseEngagement } from '../engagement/useVerseEngagement.js';
 import SharedVerseCard from './SharedVerseCard.jsx';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
@@ -381,6 +382,27 @@ function ShareSheetContent({
   const isForwardShare = internalShare?.mode === "message-forward";
   const isInternalOnly = target?.internalOnly === true || isForwardShare;
   const isProfileShare = String(target?.type || "").trim().toLowerCase() === "profile";
+  // 2.2.19n (owner, 20 Nov: N3): a post share (the feed's "verse_post", the in-Verse "post"; Main has no posts of its
+  // own) counts on the post: outside shares through the share route, inside ones through the send. The count moves at
+  // once everywhere the post is shown (postStatsLink) and settles on the server's number when it answers one.
+  const postShareId = !isVerseShare && !isProfileShare && !isForwardShare && internalShare && !internalShare.mode
+    && /^[1-9]\d*$/.test(String(internalShare.contentId ?? ''))
+    && (isVersePostShare || ['post', 'verse-post'].includes(String(internalShare.contentType || target?.type || '').replace(/_/g, '-')))
+    ? String(internalShare.contentId) : null;
+  const knownShareCount = () => {
+    const value = Number(target?.preview?.counts?.shareCount ?? previewPacket?.payload?.stats?.shareCount);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  };
+  const publishPostShare = (answer) => {
+    const account = nativeSessionBoundary.account();
+    const fresh = Number(answer?.shareCount);
+    if (Number.isFinite(fresh) && fresh >= 0) {
+      publishPostStats(account, postShareId, { shareCount: fresh, exact: true }, { source: 'share-sheet' });
+      return;
+    }
+    const base = knownShareCount();
+    if (base !== null) publishPostStats(account, postShareId, { shareCount: base + 1 }, { source: 'share-sheet' });
+  };
 
   useEffect(() => {
     setVerseCard(null); setVerseCardError(false);
@@ -650,6 +672,9 @@ function ShareSheetContent({
         if (!current()) return;
         if (delivery?.data?.shared !== true) throw new Error("Delivery was not confirmed.");
         confirmRora(sentText);
+        // 2.2.19n (N3): a share sent inside Rora moves the post's share count everywhere it is shown. A target that
+        // counts its own (the Joined feed) publishes for the others itself.
+        if (postShareId && !target?.onInternalShareSuccess) publishPostShare(delivery?.data);
       }
       if (!current()) return;
       target?.onInternalShareSuccess?.(isThread ? { threadId: destinationId } : { friendId: destinationId });
@@ -738,6 +763,19 @@ function ShareSheetContent({
         const owns = recoveryOwner(nativeSessionBoundary.account());
         await recordExternalVerseTap(axios, internalShare.contentId, action);
         if (owns()) { refreshVerseEngagement(internalShare.contentId); target?.onExternalShareSuccess?.(); }
+      } : postShareId ? async action => {
+        // 2.2.19n (N3): Copy link, Share to and every app count as a share of the post, at once.
+        const account = nativeSessionBoundary.account();
+        const owns = recoveryOwner(account);
+        const base = knownShareCount();
+        if (base !== null) publishPostStats(account, postShareId, { shareCount: base + 1 }, { source: 'share-sheet' });
+        try {
+          const response = await recordExternalPostTap(axios, postShareId, action);
+          if (owns()) { publishPostShare(response?.data); target?.onExternalShareSuccess?.(response?.data); }
+        } catch (error) {
+          if (owns() && base !== null) publishPostStats(account, postShareId, { shareCount: base, exact: true }, { source: 'share-sheet' });
+          throw error;
+        }
       } : undefined} />
       {completionMessage ? (
         <p className="main-share-sheet-completion" role="status">

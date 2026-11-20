@@ -1,6 +1,10 @@
 // Activate only with the reviewed combined release and its counts migration.
 export const POST_COUNTS_RELEASE = Object.freeze({ enabled: true, contract: 'walkthrough-2026-11-04.17' });
 export const COUNT_ACTIONS = Object.freeze({ likeCount: 'like', commentCount: 'comments', shareCount: 'shares' });
+// Release 2.2.19n (owner, 20 Nov: N3): the refresh also brings views and saves when the server sends them (it did,
+// and they stayed frozen until the feed reloaded). They are optional: a row without them still updates the rest.
+export const OPTIONAL_COUNT_ACTIONS = Object.freeze({ viewCount: 'view', saveCount: 'save' });
+const ALL_COUNT_ACTIONS = Object.freeze({ ...COUNT_ACTIONS, ...OPTIONAL_COUNT_ACTIONS });
 export const validPostCount = value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const postId = value => typeof value === 'string' && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? value : null;
 
@@ -50,7 +54,8 @@ export function prepareCountUpdates(packets, items, versions, snapshot) {
     const counts = validatedPostCounts(rows.get(id), id);
     if (!counts) continue;
     const fields = {};
-    for (const [field, action] of Object.entries(COUNT_ACTIONS)) {
+    for (const [field, action] of Object.entries(ALL_COUNT_ACTIONS)) {
+      if (!validPostCount(counts[field])) continue; // only an optional count can be absent here
       const key = `count:${field}`;
       if (versions.changed(packet, action, snapshot) || versions.changed(packet, key, snapshot)) continue;
       fields[field] = { value: counts[field], version: versions.advance(packet, key) };
@@ -61,7 +66,7 @@ export function prepareCountUpdates(packets, items, versions, snapshot) {
 }
 
 export function countUpdateCurrent(packet, field, update, versions, snapshot) {
-  return update && versions.current(packet, `count:${field}`, update.version) && !versions.changed(packet, COUNT_ACTIONS[field], snapshot);
+  return update && versions.current(packet, `count:${field}`, update.version) && !versions.changed(packet, ALL_COUNT_ACTIONS[field], snapshot);
 }
 
 export function applyCountUpdates(packet, updates, versions, snapshot) {
