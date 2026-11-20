@@ -1,0 +1,4 @@
+SharePolicyFixtures: 43 checks passed
+53b2d2e359c2976034756dad8b09a07ec45a8caac053067eac03eb5286e85d29  App/RoraSharePolicy.swift
+7d78f3600cd96a7a6ee8ba7035d93531e83fc342a5e0d1beedb8cd7b8e750918  Tests/SharePolicyFixtures/main.swift
+swift-driver version: 1.127.15 Apple Swift version 6.2.4 (swiftlang-6.2.4.1.4 clang-1700.6.4.2)
