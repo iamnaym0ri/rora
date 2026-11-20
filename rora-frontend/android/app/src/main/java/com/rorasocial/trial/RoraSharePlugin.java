@@ -16,6 +16,10 @@ import java.nio.charset.StandardCharsets;
 /** Fixed destinations only; a remote document cannot invoke app handoff. */
 @CapacitorPlugin(name = "RoraShare")
 public class RoraSharePlugin extends Plugin {
+    // Rora's own link hosts; release 2.2.19k adds the short-link hosts. Keep in step with sharePolicy.js
+    // (SHARE_URL_HOSTS) and RoraSharePolicy.swift.
+    private static final java.util.Set<String> HOSTS = new java.util.HashSet<>(java.util.Arrays.asList(
+        "rorasocial.com", "app.rorasocial.com", "post.rorasocial.com", "invite.rorasocial.com", "profile.rorasocial.com"));
     private String link(PluginCall call) {
         Uri document = Uri.parse(bridge.getWebView().getUrl() == null ? "" : bridge.getWebView().getUrl());
         if (!"https".equals(document.getScheme()) || !"localhost".equals(document.getHost()) || document.getPort() != -1) {
@@ -25,7 +29,7 @@ public class RoraSharePlugin extends Plugin {
         try {
             URI uri = new URI(value);
             if (value.getBytes(StandardCharsets.UTF_8).length > 2048 || !"https".equals(uri.getScheme())
-                || !("rorasocial.com".equals(uri.getHost()) || "app.rorasocial.com".equals(uri.getHost()))
+                || !HOSTS.contains(uri.getHost())
                 || uri.getPort() != -1 || uri.getUserInfo() != null || uri.getFragment() != null) throw new Exception();
             return value;
         } catch (Exception error) { call.reject("Invalid Rora link", "INVALID_LINK"); return null; }

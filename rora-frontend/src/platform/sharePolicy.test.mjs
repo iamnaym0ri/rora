@@ -10,6 +10,12 @@ test('share URL refuses credentials, fragments, foreign origins and oversized in
   assert.ok(trustedShareUrl('https://app.rorasocial.com/s/profile/example'));
   for (const url of ['http://rorasocial.com/', 'https://rorasocial.com.evil.test/', 'https://a@rorasocial.com/', `${link}#x`, `${link} x`, `${link}\\x`, `${link}${'a'.repeat(2049)}`]) assert.equal(trustedShareUrl(url), null);
 });
+test('the 2.2.19k short links are Rora links; look-alike and other subdomains are not', () => {
+  for (const url of ['https://post.rorasocial.com/123', 'https://invite.rorasocial.com/aesthetics',
+    'https://invite.rorasocial.com/aB3dE5gH9k/aesthetics', 'https://profile.rorasocial.com/someone']) assert.equal(trustedShareUrl(url), url);
+  for (const url of ['https://post.rorasocial.com.evil.test/1', 'https://x.post.rorasocial.com/1', 'https://api.rorasocial.com/',
+    'http://post.rorasocial.com/1', 'https://invite.rorasocial.com:8443/a', 'https://profile.rorasocial.com/a#b']) assert.equal(trustedShareUrl(url), null);
+});
 test('every social target copies, toasts and paints before opening on both phones', async () => {
   for (const platform of ['ios', 'android']) for (const target of ['instagram', 'tiktok', 'discord', 'x']) {
     const log = [], native = { copyLink: async () => log.push('copy'), openApp: async () => log.push('open') };

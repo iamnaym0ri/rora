@@ -10,7 +10,13 @@ let post = URL(string: "https://app.rorasocial.com/s/verse-post/303/3452")!
 let profile = "https://rorasocial.com/s/profile/someone"
 check(RoraSharePolicy.link(post.absoluteString) == post, "post URL passes unchanged")
 check(RoraSharePolicy.link(profile)?.absoluteString == profile, "profile host passes unchanged")
+// Release 2.2.19k short links.
+for short in ["https://post.rorasocial.com/123", "https://invite.rorasocial.com/aesthetics",
+              "https://invite.rorasocial.com/aB3dE5gH9k/aesthetics", "https://profile.rorasocial.com/someone"] {
+    check(RoraSharePolicy.link(short)?.absoluteString == short, "short link passes unchanged")
+}
 for value in [nil, "", "http://rorasocial.com/s/post/1", "https://rorasocial.com.evil.test/",
+              "https://post.rorasocial.com.evil.test/1", "https://x.post.rorasocial.com/1",
               "https://api.rorasocial.com/", "https://127.0.0.1/", "https://rorasocial.com:8443/",
               "https://name:password@rorasocial.com/", "file:///private/secret", "javascript:alert(1)",
               "https://rorasocial.com/#secret", "https://rorasocial.com/white space",

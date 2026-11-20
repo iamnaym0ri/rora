@@ -1,9 +1,12 @@
 import Foundation
 
 /// Outbound links only. The product router and server still own destination
-/// resolution and membership. Keep these hosts aligned with App.entitlements.
+/// resolution and membership. Keep these hosts aligned with App.entitlements,
+/// sharePolicy.js (SHARE_URL_HOSTS) and RoraSharePlugin.java. Release 2.2.19k
+/// adds the short-link hosts, which the app and the server now hand out.
 enum RoraSharePolicy {
-    static let hosts: Set<String> = ["app.rorasocial.com", "rorasocial.com"]
+    static let hosts: Set<String> = ["app.rorasocial.com", "rorasocial.com",
+                                     "post.rorasocial.com", "invite.rorasocial.com", "profile.rorasocial.com"]
 
     static func link(_ value: String?) -> URL? {
         guard let value, !value.isEmpty, value.utf8.count <= 2048,
