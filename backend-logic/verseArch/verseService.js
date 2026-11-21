@@ -21208,6 +21208,8 @@ export async function acceptVerseInvite(req, res) {
           role: existingMembership.role || "member",
           joined_at: existingMembership.joined_at || new Date().toISOString(),
         },
+        // REFINEMENT List 01 S5: the caller was a member before this request (additive; the join toast reads it).
+        alreadyMember: true,
         traceId,
       });
     }
@@ -21295,6 +21297,8 @@ export async function acceptVerseInvite(req, res) {
       },
       subAcc: subaccount,
       membership: { role: "member", joined_at: new Date().toISOString() },
+      // REFINEMENT List 01 S5: this request created the membership.
+      alreadyMember: false,
       traceId,
     });
   } catch (err) {

@@ -283,3 +283,22 @@ the shared staging and the hub proof (`list01ProviderGifClearance.test.mjs`).
   are shown directly from GIPHY's servers, and Rora doesn't store them; when one is shown, or while you browse the
   picker, GIPHY receives your device's IP address and standard request details, under GIPHY's own privacy policy.
   Channel Hub keeps the known-material check for messages whose attachments are all picker GIFs …".
+
+## S5 (coordinator #2433): invite join says `alreadyMember`. DONE
+
+**Change:** `POST /verses/join/:token` (`verseService.acceptVerseInvite`) now answers `alreadyMember: true` on the
+already-member branch and `false` on the branch that creates the membership.
+- It is additive: every other field is unchanged.
+- The already-member branch still uses no invite and writes no audit row.
+
+**Binding:** `release.json` re-recorded for `verseService.js`. `assertLegalArtifactIntegrity({verifySources:true})`
+PASS, 357 bound.
+
+**Tests:** `tests/list01InviteJoinAlreadyMember.test.mjs` 2/2, through the real handler over in-memory Verse, invite
+and membership.
+- A new member gets `false`.
+- The same member's second call gets `true`.
+- The invite is used once and the audit runs once.
+- Both answers have the same keys apart from `alreadyMember`.
+
+`tests/verseB6S2InviteLogPrivacy.test.mjs` still passes, 5/5.
