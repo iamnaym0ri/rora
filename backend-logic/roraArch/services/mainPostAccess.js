@@ -9,7 +9,6 @@ import { AGE_STATUS_COLUMNS } from '../contracts/ageRepresentation.js';
 import { classifyContent, mayAccess, viewerEligibility } from '../contracts/contentEligibility.js';
 import { NUMERIC_VERSE_LABEL, authorPrivacyAllows, canonicalVerseType, decideVersePost, resolvePostVerse, verseParticipation, viewerSeatPersona } from '../contracts/versePostReadRule.js';
 import { outreachDraftGuard } from '../../verseArch/outreach/outreachDraftGuardInstance.js';
-import { effectiveBuilderSurface } from '../../verseArch/shared/verseOwnerSurface.js';
 import { getVerseMetadataBatch } from '../contracts/verseMetadataRegistry.js';
 import { canViewAtVisibility, getEffectiveProfileVisibilityMany } from '../contracts/profileVisibility.js';
 import { resolveProfilePicture } from '../contracts/profileDefaults.js';
@@ -17,7 +16,8 @@ import { getBidirectionalBlockedIds } from '../models/blockModel.js';
 import { filterPosts } from '../../moderationArch/moderationHooks.js';
 import { containedVerseIds } from '../../verseSupportArch/verseContainmentGate.js';
 import { ACCESS_CLASS, blockStatesFor } from '../../verseSupportArch/verseAccessRegistry.js';
-import { verseAccessClass } from './verseEngagementService.js';
+import { cardIdentity, isRoraVerse, verseAccessClass } from './verseEngagementService.js';
+import { resolveVerseHeroImages } from '../../verseArch/shared/verseHeroImage.js';
 import { refreshSharedVerseMessages } from './verseShareCard.js';
 
 // `verses.verse_id` is an int4: a longer numeric label names no Verse, and
@@ -318,7 +318,8 @@ export const SHARED_POST_ACCESS = Object.freeze({
   MEMBER: 'member', JOINABLE: 'joinable', LOCKED: 'locked', UNAVAILABLE: 'unavailable',
 });
 const SHARED_POST_COLUMNS = 'id, user_id, verse_id, verse_type, verse_subaccount_id, visibility, metadata, post_type';
-const SHARE_VERSE_COLUMNS = 'verse_id, slug, template_key, visibility, status, is_predefined, compiled_payload, builder_config';
+// owner_user_id: isRoraVerse (List 01 S3 identity); it never leaves the server.
+const SHARE_VERSE_COLUMNS = 'verse_id, owner_user_id, slug, template_key, visibility, status, is_predefined, compiled_payload, builder_config';
 
 async function shareVerseIdentity(verseRows, database) {
   const predefinedKeys = [...new Set(verseRows.filter((verse) => verse.is_predefined === true)
@@ -333,11 +334,18 @@ async function shareVerseIdentity(verseRows, database) {
   }
   const identity = new Map();
   for (const verse of verseRows) {
-    const surface = effectiveBuilderSurface(verse);
     const slug = verse.slug || null;
     const predefined = metadata.get(canonicalVerseType(verse.template_key)) || null;
     const recipeKey = verse.compiled_payload?.manifest?.recipe?.key || null;
     const { joinMode } = verseAccessClass(verse, recipeKey);
+    // REFINEMENT List 01 S3: a public Verse anyone may join shows its picture; an invite-only, unlisted or
+    // private one shows none. The picture is the one every Verse card resolves (resolveVerseHeroImages: the
+    // owner's showcase, the compiled hero, an image hero as the Aesthetic recipe keeps it, then Rora's own art
+    // for Rora's Verses), which is also the one the media authority admits (verseListingVisuals).
+    const listed = verse.visibility === 'public' && joinMode === 'public';
+    // The title font NativeVerseTitle needs (fontClass for Rora's Verses, nativeFontFamily otherwise), as the
+    // complete card identity so the client reads nothing more; a description only where the Verse is listed.
+    const card = cardIdentity({ verse, isRora: isRoraVerse(verse), isOwner: false, activeMember: false }, metadata);
     identity.set(String(verse.verse_id), {
       verse: {
         verseId: Number(verse.verse_id),
@@ -347,7 +355,8 @@ async function shareVerseIdentity(verseRows, database) {
         recipeKey,
         isPredefined: verse.is_predefined === true,
         // The owner's own image reaches non-members of a public Verse only.
-        heroImageUrl: verse.visibility === 'public' ? surface?.showcase?.heroImageUrl || null : null,
+        heroImageUrl: listed ? resolveVerseHeroImages(verse, verse.is_predefined === true ? predefined : null).heroImageUrl || null : null,
+        identity: listed ? card : { ...card, description: null, descriptionState: 'withheld' },
       },
       // POST /rora/main/verses/join takes exactly these two fields.
       join: { verseType: verse.template_key || null, verseId: Number(verse.verse_id) },
