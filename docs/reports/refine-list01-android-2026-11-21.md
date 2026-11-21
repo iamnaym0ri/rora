@@ -214,3 +214,20 @@ All three were installed in place on the A16.
   - Nothing else in node_modules changed.
 - **An empty draft row** for thread 215 (no text, no reply) was written by the reply/cancel test. It is harmless and invisible; imac reports the same composer behaviour.
 - **Look Into** (Verse DMs) is out of scope for items 2–4: memory cache, entry animation and the media swap are Main DMs only. Item 7's names apply to both.
+
+## Correction (#2441), commit bc912cdf7
+
+- **Typing 404s** (`lib/typingSignals.js` `createTypingSendGate`, used by `hooks/useThreadTyping.js`):
+  - a 404 with no code is a server without the route, and sending stops for the app session;
+  - a 404 `thread_not_found` (a thread left or deleted) stops pings for that thread only;
+  - other failures change nothing;
+  - the per-thread stops reset at the session boundary.
+- **Empty drafts:** the DM composer now passes `isEmpty: isEmptyMessageDraft` to `useDurableDraft`, as Look Into already did.
+  - A reply started and cancelled, with no text and no files, saves nothing.
+  - An empty saved row is deleted when its conversation opens.
+  - `isEmptyMessageDraft` no longer counts a caret position as content.
+  - This was older than list 01: Main never used the empty rule.
+- **The A16 journal**, edited with no taps or installs. It was a compare-and-swap of IndexedDB `rora.recovery.durable.v1` (the journal's truth on the phone) and localStorage, applied only if both copies matched and both rows were empty.
+  - Removed the two empty rows my reply/cancel tests had left for account 28: thread 215 and also group 209.
+  - The journal is back to what it held at the start of list 01: account 54's pre-existing empty row and the owner's 214 draft (unchanged).
+- **Tests:** `node --test src/main/contracts/list01DmScreen.test.mjs tests/contracts/release223Client.test.mjs src/main/contracts/sendPresentation225.test.mjs` gives 25/25. New cases cover the two 404 meanings and the draft rule (through the real `useDurableDraft` source). eslint clean. No build: only the hook and draft code changed.
