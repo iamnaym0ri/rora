@@ -100,6 +100,7 @@ check("§1.1 every semantic topic round-trips through build and parse", () => {
     [TOPIC.VERSE_PRESENCE, ["214", "chan-7"]],
     [TOPIC.POSTS_PUBLICATION, []],
     [TOPIC.VERSE_FEED, ["214"]],
+    [TOPIC.MESSAGES_TYPING, ["1042"]],   // List 01 S2
   ];
   for (const [flow, params] of cases) {
     const built = buildTopic(flow, ...params);
@@ -603,6 +604,7 @@ check("§5.8 the emitters are fire-and-forget at every call site", () => {
     ["backend-logic/verseArch/channelHub/send/reliableSendService.js", "emitVerseChatChanged"],
     ["backend-logic/roraArch/services/postPublicationEvents.js", "emitPostPublicationChanged"],
     ["backend-logic/roraArch/services/postPublicationEvents.js", "emitVerseFeedChanged"],
+    ["backend-logic/roraArch/services/messageTypingService.js", "emitMainThreadTyping"],   // List 01 S2
   ]) {
     const src = code(file);
     assert.ok(src.includes(fn), `${file} does not emit`);

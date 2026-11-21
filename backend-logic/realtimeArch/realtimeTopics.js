@@ -5,7 +5,8 @@
 // re-derives nothing.
 //
 //   messages.thread      → main_message_participants, via the messaging model's
-//                          own `getThreadForUser` (null ⇒ not a participant)
+//   messages.typing        own `getThreadForUser` (null ⇒ not a participant);
+//                          typing (List 01 S2) is authorized exactly as the thread
 //   lookinto.thread      → dm_members ∩ the caller's own active subaccounts
 //   verse.chat/presence  → resolveChannelHubChatAuthority (read / presence)
 //   verse.config         → getInvalidationCapability (owner + capability + flag)
@@ -222,6 +223,7 @@ const AUTHORIZERS = Object.freeze({
   [TOPIC.MESSAGES_UNREAD]: (userId) => authorizeSelf(userId),
   [TOPIC.PROFILE_ACTIVITY]: (userId) => authorizeSelf(userId),
   [TOPIC.MESSAGES_THREAD]: authorizeMessagesThread,
+  [TOPIC.MESSAGES_TYPING]: authorizeMessagesThread,
   [TOPIC.LOOKINTO_THREAD]: authorizeLookIntoThread,
   [TOPIC.VERSE_CONFIG]: authorizeVerseConfig,
   [TOPIC.VERSE_CHAT]: (userId, params) => authorizeVerseChatScope(userId, params, "read"),

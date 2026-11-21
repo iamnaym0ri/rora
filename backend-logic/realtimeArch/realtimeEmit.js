@@ -30,6 +30,7 @@ import {
   POST_PUBLICATION_STATE,
   POST_SURFACE,
   TOPIC,
+  TYPING_EXPIRES_IN_MS,
   buildTopic,
   realtimeEnabled,
 } from "./realtimeContract.js";
@@ -151,6 +152,34 @@ export function emitMainThreadChanged({ threadId }) {
   if (!threadId) return 0;
   const topic = buildTopic(TOPIC.MESSAGES_THREAD, threadId);
   return topic ? safeEmit({ topic, event: EVENT.MESSAGES_THREAD_CHANGED }) : 0;
+}
+
+/**
+ * REFINEMENT List 01 S2: a participant of a Main thread started or stopped typing.
+ *
+ * Ephemeral and stored nowhere. Its own topic (`messages.typing:<id>`), never
+ * `messages.thread:<id>`, whose unknown events installed builds treat as a
+ * doorbell. Delivered per recipient (`audienceUserId`), so the caller decides
+ * exactly who may see it (participants other than the sender, no block either
+ * way); a subscriber who is not in `recipientUserIds` receives nothing.
+ */
+export function emitMainThreadTyping({ threadId, userId, displayName = null, typing, recipientUserIds = [] }) {
+  if (!threadId || !userId || typeof typing !== "boolean") return 0;
+  const topic = buildTopic(TOPIC.MESSAGES_TYPING, threadId);
+  if (!topic) return 0;
+  const data = {
+    threadId: String(threadId),
+    userId: String(userId),
+    displayName: typeof displayName === "string" && displayName.trim() ? displayName.trim() : null,
+    typing,
+    expiresInMs: TYPING_EXPIRES_IN_MS,
+  };
+  let delivered = 0;
+  for (const recipient of new Set((recipientUserIds || []).map(Number))) {
+    if (!Number.isSafeInteger(recipient) || recipient <= 0 || recipient === Number(userId)) continue;
+    delivered += safeEmit({ topic, event: EVENT.MESSAGES_TYPING, data, audienceUserId: recipient });
+  }
+  return delivered;
 }
 
 /**

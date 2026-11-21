@@ -68,6 +68,8 @@ export const EVENT = Object.freeze({
   // 2.2.19k (client contract S5, owner brief H2): a post's screening finished.
   POSTS_PUBLICATION_CHANGED: "posts.publication.changed",
   VERSE_FEED_CHANGED: "verse.feed.changed",
+  // REFINEMENT List 01 S2: someone in a Main thread started or stopped typing (see below).
+  MESSAGES_TYPING: "messages.typing",
 });
 
 // ─── Payload discipline ──────────────────────────────────────────────────────
@@ -99,6 +101,20 @@ export const PAYLOAD_KIND = Object.freeze({ DOORBELL: "doorbell", CONTENT: "cont
 // read decides it (moderation readFilter): a reader that refetches sees exactly
 // that. Both are emitted by the API's drainer of the database outbox that
 // migration 63 fills in the same transaction as every moderation decision.
+// ─── REFINEMENT List 01 S2: typing (ephemeral, never stored) ─────────────────
+// `POST /rora/main/messages/threads/:threadId/typing` { typing } publishes
+//   messages.typing  on `messages.typing:<threadId>`, to each other participant
+//   (audienceUserId), never to a pair where either side blocked the other:
+//   { threadId, userId, displayName, typing, expiresInMs: 6000 }
+// Ids are strings; displayName is the sender's Main name as DMs show it, or null
+// (never a username or email). A client shows "typing" until `typing: false`,
+// the next ping, or expiresInMs passes, whichever comes first. A dropped frame
+// costs nothing: the indicator expires on its own.
+// Its own topic on purpose: installed store builds treat every unknown event on
+// `messages.thread:<id>` as a doorbell and refetch the thread, so typing must
+// never reach that topic. Subscribing needs the same authority as that topic.
+export const TYPING_EXPIRES_IN_MS = 6000;
+
 export const POST_PUBLICATION_STATE = Object.freeze({
   PUBLISHED: "published",
   HELD: "held",
@@ -128,6 +144,7 @@ export const TOPIC = Object.freeze({
   VERSE_PRESENCE: "verse.presence",
   POSTS_PUBLICATION: "posts.publication",   // 2.2.19k: self-scoped, the poster's own posts
   VERSE_FEED: "verse.feed",                 // 2.2.19k: <verseId>, the Verse's members
+  MESSAGES_TYPING: "messages.typing",       // List 01 S2: <threadId>, the Main thread's participants
 });
 
 const TOPIC_SHAPES = Object.freeze({
@@ -141,6 +158,7 @@ const TOPIC_SHAPES = Object.freeze({
   [TOPIC.VERSE_PRESENCE]: 2,    // <verseId>:<scopeKey>
   [TOPIC.POSTS_PUBLICATION]: 0,
   [TOPIC.VERSE_FEED]: 1,        // <verseId>
+  [TOPIC.MESSAGES_TYPING]: 1,   // <threadId>
 });
 
 const PARAM_RE = /^[A-Za-z0-9_.:-]{1,128}$/;

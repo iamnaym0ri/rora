@@ -56,6 +56,7 @@ import * as social from "./services/socialService.js";
 import * as feed from "./services/feedService.js";
 import { listProfileMainPosts } from "./services/profileMainPostsService.js";
 import * as messaging from "./services/messagingService.js";
+import { postThreadTyping } from "./services/messageTypingService.js";
 import * as settings from "./services/settingsService.js";
 import * as accountSecurity from "./services/accountSecurityService.js";
 import * as accountDeletion from "./services/accountDeletionService.js";
@@ -1543,6 +1544,9 @@ router.delete("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 3
 // incoming message.
 router.post("/messages/threads/:threadId/read", requireAuth, rateLimit("message-read", 60, 120), messaging.markThreadRead);
 router.post("/messages/read", requireAuth, rateLimit("message-read", 60, 120), messaging.markThreadRead);
+// REFINEMENT List 01 S2: typing pings. Ephemeral (no write); the 2 s per-thread limit lives in the
+// service and drops extra pings with a 204, so this route never answers 429 for the client to toast.
+router.post("/messages/threads/:threadId/typing", requireAuth, postThreadTyping);
 
 // Per-side closure. Closing hides the thread from the caller's rail only; the
 // thread is destroyed outright once every seat on it is closed.
