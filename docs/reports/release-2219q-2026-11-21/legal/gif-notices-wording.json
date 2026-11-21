@@ -1,0 +1,19 @@
+{
+  "approval": "Coordinator #2436 (21 Nov 2026): revise the interim notice provider-gifs-privacy (P1 verbatim, then the Channel Hub sentence) and correct every in-force or upcoming text; notices, not new versions: no document id, hash, acceptance or date change. provider-gifs-terms carries the same statements for the upcoming Terms.",
+  "title": "GIFs from the built-in GIPHY picker",
+  "sourceSuffix": "; REFINEMENT List 01 S6 (21 Nov 2026): revised for GIPHY-direct GIFs in direct messages (owner decision #2427/#2430, coordinator #2436)",
+  "notices": {
+    "provider-gifs-privacy": [
+      "GIFs you send in direct messages from the built-in GIPHY picker are shown directly from GIPHY's servers, and Rora doesn't store them; when one is shown, or while you browse the picker, GIPHY receives your device's IP address and standard request details, under GIPHY's own privacy policy.",
+      "In Channel Hub, GIFs selected from the built-in GIPHY picker still need clearance from the known child sexual abuse material check using Arachnid Shield before Rora stores them. When all of a Channel Hub message's attachments are verified picker GIFs, this is the only automated image-content check: they are not sent to Google Cloud Vision for nudity screening and do not wait for routine human media review. If a Channel Hub message also contains an ordinary uploaded attachment, all its media follow the ordinary screening process instead.",
+      "GIF files you upload yourself and other uploaded media follow the usual checks. Text sent with a GIF still goes through the text checks. How picker GIFs are shown and checked does not change Rora's rules against nudity and sexual content, or the reporting, restriction and removal processes.",
+      "This section qualifies the statements about nudity checks in the safety notices above and in the updated Privacy Policy taking effect on 2 December 2026. Where they say images and videos are checked, GIFs shown from GIPHY in direct messages are not checked by Rora, and in Channel Hub the picker-GIF exception described here applies. The known-material check still applies to the picker GIFs Rora stores."
+    ],
+    "provider-gifs-terms": [
+      "GIFs you send in direct messages from the built-in GIPHY picker are shown directly from GIPHY's servers, and Rora doesn't store them; when one is shown, or while you browse the picker, GIPHY receives your device's IP address and standard request details, under GIPHY's own privacy policy.",
+      "In Channel Hub, GIFs selected from the built-in GIPHY picker still need clearance from the known child sexual abuse material check using Arachnid Shield before Rora stores them. When all of a Channel Hub message's attachments are verified picker GIFs, this is the only automated image-content check: they are not sent to Google Cloud Vision for nudity screening and do not wait for routine human media review. If a Channel Hub message also contains an ordinary uploaded attachment, all its media follow the ordinary screening process instead.",
+      "GIF files you upload yourself and other uploaded media follow the usual checks. Text sent with a GIF still goes through the text checks. How picker GIFs are shown and checked does not change Rora's rules against nudity and sexual content, or the reporting, restriction and removal processes.",
+      "This section qualifies the statements about nudity checks in these updated Terms of Service taking effect on 2 December 2026. Where they say images and videos are checked before others can see them, GIFs shown from GIPHY in direct messages are not checked by Rora, and in Channel Hub the picker-GIF exception described here applies. The known-material check still applies to the picker GIFs Rora stores, and the rules on prohibited content apply to every GIF."
+    ]
+  }
+}

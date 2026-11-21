@@ -1,0 +1,21 @@
+{
+  "base": "privacy:2026-11-19.r16:852be77135ca3afa",
+  "version": "2026-11-21.r17",
+  "effectiveDate": "2026-12-02",
+  "approval": "Coordinator #2436 (21 Nov 2026), carrying out the owner's GIPHY-direct decision (#2427/#2430: picker GIFs in direct messages load straight from GIPHY; the owner accepted the privacy line) under the owner's standing rule that every text in force or upcoming matches the features. Privacy Policy r17 = r16 with exactly the two sentences that said GIPHY doesn't receive your IP address corrected (the coordinator's wording, verbatim) and one changelog line. No new acceptance, no email, no in-app banner, and the 2 December 2026 date stays (as r10-r16).",
+  "changes": [
+    {
+      "section": "p4",
+      "index": 4,
+      "sentenceBefore": "GIF search runs through Rora's server: we send GIPHY your search words and fetch the GIFs ourselves, so GIPHY doesn't receive your IP address.",
+      "sentenceAfter": "GIF search runs through Rora's server, which sends GIPHY your search words. The GIFs you browse in the picker and GIFs sent in direct messages load straight from GIPHY's servers, so GIPHY receives your device's IP address and standard request details, under its own privacy policy."
+    },
+    {
+      "section": "p8",
+      "index": 11,
+      "sentenceBefore": "• GIPHY provides GIF search, under its API terms. Rora's server sends GIPHY your search words and fetches the GIFs itself, so GIPHY doesn't receive your IP address.",
+      "sentenceAfter": "• GIPHY provides GIF search and the GIFs themselves, under its API terms; GIFs in the picker and in direct messages load from GIPHY's servers."
+    }
+  ],
+  "changelog": "21 November 2026: one change to the version of 19 November 2026, with the same 2 December 2026 effective date. GIFs from the built-in GIPHY picker in direct messages, and the GIFs you browse in the picker, now load straight from GIPHY's servers, so GIPHY receives your device's IP address and standard request details. This version corrects the two sentences that said otherwise (see \"Information from other people and services\" and \"Service providers and other recipients\"). Nothing else changed."
+}

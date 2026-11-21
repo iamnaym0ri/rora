@@ -115,19 +115,22 @@ describe("legal r16: r15 plus only the directed account-switch sentences", () =>
     expect(read("backend-logic/scripts/runPushDispatcher.mjs")).toMatch(/account_device_prune_v1|pruneAccountDevices/);
   });
 
-  test("the release selects r11 terms and r16 privacy (not activated); the catalog announces them as upcoming", () => {
-    expect(release.intendedSelection).toEqual({ terms: T11, privacy: R16 });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R16].sha256 });
+  test("the release selects r11 terms and the successor of r16 (not activated); the catalog announces them as upcoming", () => {
+    // Release 2.2.19q (List 01 S6): restated to the successor pair (r11 terms + r17 privacy; legalR17Correction.test.mjs).
+    const R17 = "privacy:2026-11-21.r17:1f7635730ad0538c";
+    expect(release.intendedSelection).toEqual({ terms: T11, privacy: R17 });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R17].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
-    expect(catalog.upcoming).toEqual({ terms: T11, privacy: R16 });
+    expect(catalog.upcoming).toEqual({ terms: T11, privacy: R17 });
   });
 
   test("the notices that cover r15 also cover r16; the Terms notice and the current-only notices are unchanged; PhotoDNA covers r16", () => {
     for (const key of ["backups-interim", "provider-gifs-privacy", "cloudflare-edge-check"]) {
       const list = catalog.interimNotices[key].appliesTo;
       expect(list.indexOf(R16)).toBe(list.indexOf(R15.id) + 1);
-      expect(list.at(-1)).toBe(R16);
+      // Release 2.2.19q: r17 follows r16 (legalR17Correction.test.mjs).
+      expect(list.at(-1)).toBe("privacy:2026-11-21.r17:1f7635730ad0538c");
     }
     expect(catalog.interimNotices["provider-gifs-terms"].appliesTo.at(-1)).toBe(T11);
     for (const key of ["safety-checks-interim", "release-2-interim", "deletion-interim"]) {

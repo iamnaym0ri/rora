@@ -155,7 +155,8 @@ describe("legal r15: r14 plus only the directed AI-setup provider passages (Anth
 
   test("the release selects r11 terms and the successor of r15 (not activated); the catalog announces them as upcoming", () => {
     // Release 2.2.19k: restated to the successor pair (r11 terms + r16 privacy; legalR16Correction.test.mjs).
-    const R16 = "privacy:2026-11-19.r16:852be77135ca3afa";
+    // Release 2.2.19q (List 01 S6): restated to the successor pair (r11 terms + r17 privacy; legalR17Correction.test.mjs).
+    const R16 = "privacy:2026-11-21.r17:1f7635730ad0538c";
     expect(release.intendedSelection).toEqual({ terms: T11, privacy: R16 });
     expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R16].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
@@ -168,7 +169,8 @@ describe("legal r15: r14 plus only the directed AI-setup provider passages (Anth
       const list = catalog.interimNotices[key].appliesTo;
       expect(list.indexOf(R15)).toBe(list.indexOf(R14.id) + 1);
       // Release 2.2.19k: r16 follows r15 (legalR16Correction.test.mjs).
-      expect(list.at(-1)).toBe("privacy:2026-11-19.r16:852be77135ca3afa");
+      // Release 2.2.19q: r17 follows r16 (legalR17Correction.test.mjs).
+      expect(list.at(-1)).toBe("privacy:2026-11-21.r17:1f7635730ad0538c");
     }
     expect(catalog.interimNotices["provider-gifs-terms"].appliesTo.at(-1)).toBe(T11);
     for (const key of ["safety-checks-interim", "release-2-interim", "deletion-interim"]) {

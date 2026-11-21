@@ -1,10 +1,10 @@
 {
   "intendedSelection": {
     "terms": "terms:2026-11-14.r11:b2559880b4ee2b0c",
-    "privacy": "privacy:2026-11-19.r16:852be77135ca3afa"
+    "privacy": "privacy:2026-11-21.r17:1f7635730ad0538c"
   },
   "documentHashes": {
-    "privacy": "852be77135ca3afa6bb444613f61e2c66a97c165e568d828d1fae2261b8f5df4",
+    "privacy": "1f7635730ad0538ce22daad13f4424f4851d291f8e07b447812dd2f5d1a5ca4d",
     "terms": "b2559880b4ee2b0cb2b61dcde7c056a51b571f0420f3f6be682164cc6389efc5"
   },
   "effectiveDate": "2026-12-02",

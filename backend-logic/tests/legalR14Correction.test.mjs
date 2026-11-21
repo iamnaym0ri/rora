@@ -140,7 +140,8 @@ describe("legal r14 / terms r11: the bases plus only the owner-directed learning
     // Release 2.2.19g: restated to the successor pair (r11 terms + r15 privacy; legalR15Correction.test.mjs). r15 is
     // r14 with AI-assisted Verse setup moved to Anthropic; r14's own bytes stay pinned above.
     // Release 2.2.19k: restated again, to r11 terms + r16 privacy (legalR16Correction.test.mjs).
-    const R16 = "privacy:2026-11-19.r16:852be77135ca3afa";
+    // Release 2.2.19q (List 01 S6): restated to the successor pair (r11 terms + r17 privacy; legalR17Correction.test.mjs).
+    const R16 = "privacy:2026-11-21.r17:1f7635730ad0538c";
     expect(release.intendedSelection).toEqual({ terms: T11, privacy: R16 });
     expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R16].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");

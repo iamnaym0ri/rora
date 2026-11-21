@@ -25,8 +25,9 @@ test("the notice is exactly the licence-bound sentence, shaped like the catalog'
   expect(Object.keys(n).sort()).toEqual(Object.keys(catalog.interimNotices["cloudflare-edge-check"]).sort());
   // The current policy (in force until 2 December), r11, r12 (release 2.2.16), r13 (release 2.2.17a), r14 (release
   // 2.2.19), r15 (release 2.2.19g) and (release 2.2.19k) r16, the policy in force from then: the served notice row names
-  // r15 until the owner's step L16 repoints it to r16. None names Microsoft.
-  expect(n.appliesTo).toEqual([catalog.current.privacy, "privacy:2026-11-10.r11:d28d9ff3fd6170fe", "privacy:2026-11-12.r12:f93cf4653bf70133", "privacy:2026-11-13.r13:8ab24fac9a24518a", "privacy:2026-11-14.r14:6ce9a23332a3b49e", "privacy:2026-11-16.r15:4bb7f029bb1569cf", catalog.upcoming.privacy]);
+  // r15 until the owner's step L16 repoints it to r16. Release 2.2.19q (List 01 S6): r17 follows r16 the same way (step
+  // L17). None names Microsoft.
+  expect(n.appliesTo).toEqual([catalog.current.privacy, "privacy:2026-11-10.r11:d28d9ff3fd6170fe", "privacy:2026-11-12.r12:f93cf4653bf70133", "privacy:2026-11-13.r13:8ab24fac9a24518a", "privacy:2026-11-14.r14:6ce9a23332a3b49e", "privacy:2026-11-16.r15:4bb7f029bb1569cf", "privacy:2026-11-19.r16:852be77135ca3afa", catalog.upcoming.privacy]);
   for (const id of n.appliesTo) expect(catalog.documents[id]?.kind).toBe("privacy");
   // Nothing in a document or a bundled notice names Microsoft or PhotoDNA (the frozen builds stay as they are).
   expect(JSON.stringify(catalog)).not.toMatch(/PhotoDNA|Microsoft/);
