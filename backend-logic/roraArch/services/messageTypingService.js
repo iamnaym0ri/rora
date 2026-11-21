@@ -4,14 +4,19 @@
 //
 // Ephemeral: nothing is written. A ping from a current participant publishes
 // `messages.typing` on `messages.typing:<threadId>` to each other participant
-// with no block either way (realtimeContract.js). Answers:
+// with no block or restriction either way (realtimeContract.js). Answers:
 //   400 a thread id that is not a positive integer, or a body without a boolean `typing`;
 //   404 the caller is not a participant (or the thread does not exist: the same answer);
 //   204 everything else, including a ping over the limit (dropped) and a failure to
 //       publish: typing is best-effort, so the client never has an error to show.
-// Limit (the repo's keyed limiter): one accepted start ping and one accepted stop ping
-// per user per thread per 2 s. Start and stop count apart, so a stop right after a
-// start still reaches the other side instead of leaving "typing" up until it expires.
+// Limits (the repo's keyed limiter), both before any database read:
+//   per thread: one accepted start ping and one accepted stop ping per user per thread
+//     per 2 s. Start and stop count apart, so a stop right after a start still reaches
+//     the other side instead of leaving "typing" up until it expires;
+//   per user (List 01 correction): 30 accepted pings per 10 s across all threads, so
+//     one account cannot cost a seat read for every thread id it names.
+// Blocks and restrictions (List 01 correction): no frame either way between a blocked
+// or a restricted pair. Restrict keeps a thread quiet; a live typing signal breaks that.
 import { logger } from "../../shared/logger.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import * as messagingModel from "../models/messagingModel.js";
@@ -20,6 +25,8 @@ import * as verseHubModel from "../models/verseHubModel.js";
 import { emitMainThreadTyping } from "../../realtimeArch/realtimeEmit.js";
 
 export const TYPING_PING_WINDOW_SECONDS = 2;
+export const TYPING_USER_WINDOW_SECONDS = 10;
+export const TYPING_USER_LIMIT = 30;
 const THREAD_ID = /^[1-9][0-9]{0,15}$/;
 
 export async function postThreadTyping(req, res) {
@@ -41,6 +48,12 @@ export async function postThreadTyping(req, res) {
       limit: 1,
     });
     if (!limit?.allowed) return res.status(204).end();
+    const perUser = await rateLimitKeyed({
+      key: `msg-typing-user:${userId}`,
+      windowSec: TYPING_USER_WINDOW_SECONDS,
+      limit: TYPING_USER_LIMIT,
+    });
+    if (!perUser?.allowed) return res.status(204).end();
 
     const seats = await messagingModel.listSeats(threadId);
     if (!seats.some((seat) => Number(seat.user_id) === userId)) {
@@ -49,9 +62,15 @@ export async function postThreadTyping(req, res) {
     const others = seats.map((seat) => Number(seat.user_id)).filter((id) => id !== userId);
     if (!others.length) return res.status(204).end();
 
-    // Either direction: someone who blocked the sender, or whom the sender blocked, sees nothing.
-    const blocked = new Set((await blockModel.getBidirectionalBlockedIds(userId)).map(Number));
-    const recipientUserIds = others.filter((id) => !blocked.has(id));
+    // Either direction, for a block and for a restriction: someone who blocked or restricted
+    // the sender, or whom the sender blocked or restricted, sees nothing.
+    const [blocked, restricted, restrictors] = await Promise.all([
+      blockModel.getBidirectionalBlockedIds(userId),
+      blockModel.getRestrictedUserIds(userId),
+      blockModel.filterRestrictorsOf(userId, others),
+    ]);
+    const silent = new Set([...blocked, ...restricted, ...restrictors].map(Number));
+    const recipientUserIds = others.filter((id) => !silent.has(id));
     if (!recipientUserIds.length) return res.status(204).end();
 
     // The name DMs show (enrichThreadsWithUsers: `name`), never the username or email.

@@ -104,7 +104,7 @@ export const PAYLOAD_KIND = Object.freeze({ DOORBELL: "doorbell", CONTENT: "cont
 // ─── REFINEMENT List 01 S2: typing (ephemeral, never stored) ─────────────────
 // `POST /rora/main/messages/threads/:threadId/typing` { typing } publishes
 //   messages.typing  on `messages.typing:<threadId>`, to each other participant
-//   (audienceUserId), never to a pair where either side blocked the other:
+//   (audienceUserId), never to a pair where either side blocked or restricted the other:
 //   { threadId, userId, displayName, typing, expiresInMs: 6000 }
 // Ids are strings; displayName is the sender's Main name as DMs show it, or null
 // (never a username or email). A client shows "typing" until `typing: false`,

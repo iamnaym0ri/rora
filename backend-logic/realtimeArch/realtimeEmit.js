@@ -160,7 +160,7 @@ export function emitMainThreadChanged({ threadId }) {
  * Ephemeral and stored nowhere. Its own topic (`messages.typing:<id>`), never
  * `messages.thread:<id>`, whose unknown events installed builds treat as a
  * doorbell. Delivered per recipient (`audienceUserId`), so the caller decides
- * exactly who may see it (participants other than the sender, no block either
+ * exactly who may see it (participants other than the sender, no block or restriction either
  * way); a subscriber who is not in `recipientUserIds` receives nothing.
  */
 export function emitMainThreadTyping({ threadId, userId, displayName = null, typing, recipientUserIds = [] }) {

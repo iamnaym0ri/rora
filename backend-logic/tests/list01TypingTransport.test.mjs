@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   seats: new Map(),        // threadId -> [userId]
   blocked: new Map(),      // userId -> [ids blocked either way]
+  restricts: [],           // [restrictorId, restrictedId] (user_blocks kind 'restrict')
+  seatReads: 0,
   names: new Map(),        // userId -> rora.name
   emits: [],
   seatError: null,
@@ -16,13 +18,19 @@ const h = vi.hoisted(() => ({
 vi.mock("../shared/logger.js", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() } }));
 vi.mock("../roraArch/models/messagingModel.js", () => ({
   listSeats: async (threadId) => {
+    h.seatReads += 1;
     if (h.seatError) throw h.seatError;
     return (h.seats.get(Number(threadId)) || []).map((id) => ({ thread_id: Number(threadId), user_id: id, role: "member" }));
   },
   // The realtime authorizer's domain predicate for messages.thread AND messages.typing.
   getThreadForUser: async (userId, threadId) => ((h.seats.get(Number(threadId)) || []).includes(Number(userId)) ? { thread: { id: threadId }, messages: [] } : null),
 }));
-vi.mock("../roraArch/models/blockModel.js", () => ({ getBidirectionalBlockedIds: async (userId) => h.blocked.get(Number(userId)) || [] }));
+vi.mock("../roraArch/models/blockModel.js", () => ({
+  getBidirectionalBlockedIds: async (userId) => h.blocked.get(Number(userId)) || [],
+  // The real helpers' meaning: whom userId restricted; which candidates restricted userId.
+  getRestrictedUserIds: async (userId) => h.restricts.filter(([by]) => by === Number(userId)).map(([, who]) => who),
+  filterRestrictorsOf: async (userId, ids) => ids.map(Number).filter((id) => h.restricts.some(([by, who]) => by === id && who === Number(userId))),
+}));
 vi.mock("../roraArch/models/verseHubModel.js", () => ({
   getUsersByIds: async (ids) => ids.map((id) => ({ id, username: `fixture_user_${id}`, name: h.names.get(Number(id)) ?? null, pfp: null })),
 }));
@@ -58,7 +66,7 @@ async function subscriber(userId, list) {
   return { written, verdict, events: () => written.filter(([f]) => f === FRAME.EVENT).map(([, d]) => d) };
 }
 
-beforeEach(() => { h.emits = []; h.blocked = new Map(); h.names = new Map([[28, "Fixture Name"]]); h.seatError = null; hub.__test.reset(); });
+beforeEach(() => { h.emits = []; h.blocked = new Map(); h.restricts = []; h.seatReads = 0; h.names = new Map([[28, "Fixture Name"]]); h.seatError = null; hub.__test.reset(); });
 afterEach(() => { vi.useRealTimers(); hub.__test.reset(); });
 
 describe("contract", () => {
@@ -128,6 +136,43 @@ describe("POST /messages/threads/:threadId/typing", () => {
     expect((await ping(28, id)).statusCode).toBe(204);
     expect(h.emits).toHaveLength(0);
     expect(other.events()).toEqual([]);
+  });
+
+  it.each([["the sender restricted the other", [28, 30]], ["the other restricted the sender", [30, 28]]])("a restricted pair gets no event (%s)", async (_label, pair) => {
+    const id = thread([28, 30]);
+    h.restricts = [pair];
+    const other = await subscriber(30, [`messages.typing:${id}`]);
+    expect((await ping(28, id)).statusCode).toBe(204);
+    expect(h.emits).toHaveLength(0);
+    expect(other.events()).toEqual([]);
+  });
+
+  it("a group: a member in a restriction with the sender (either way) is left out; the others still get it", async () => {
+    const id = thread([28, 30, 32, 33]);
+    h.restricts = [[28, 32], [33, 28]];
+    expect((await ping(28, id)).statusCode).toBe(204);
+    expect(h.emits.map((e) => e.audienceUserId)).toEqual([30]);
+  });
+
+  it("per-user cap: 30 accepted pings per 10 s across threads, before any seat read; the 31st is a quiet 204", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-22T03:00:00.000Z"));
+    const sender = 35;
+    const ids = Array.from({ length: 32 }, () => thread([sender, 30]));
+    for (const id of ids.slice(0, 30)) expect((await ping(sender, id)).statusCode).toBe(204);
+    expect(h.emits).toHaveLength(30);
+    expect(h.seatReads).toBe(30);
+    const capped = await ping(sender, ids[30]);
+    expect(capped.statusCode).toBe(204);
+    expect(capped.body).toBeUndefined();
+    expect(h.emits).toHaveLength(30);
+    expect(h.seatReads).toBe(30);
+    // Another account is not affected by this one's cap.
+    expect((await ping(30, ids[31])).statusCode).toBe(204);
+    expect(h.emits).toHaveLength(31);
+    vi.setSystemTime(new Date("2026-11-22T03:00:10.100Z"));
+    expect((await ping(sender, ids[31])).statusCode).toBe(204);
+    expect(h.emits).toHaveLength(32);
   });
 
   it("a group: each other participant once, minus a blocked one; never the sender", async () => {
