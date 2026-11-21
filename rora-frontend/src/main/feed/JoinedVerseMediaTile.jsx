@@ -601,7 +601,7 @@ export default function JoinedVerseMediaTile({
         <div className="main-media-carousel">
           <div
             ref={carouselViewportRef}
-            className="main-media-carousel-viewport"
+            className={`main-media-carousel-viewport${enableDoubleTapLike ? " is-double-tap" : ""}`}
             style={carouselBaselineHeight ? { height: carouselBaselineHeight } : undefined}
             onScroll={onCarouselScroll}
             {...mediaInteractionHandlers}
@@ -647,7 +647,8 @@ export default function JoinedVerseMediaTile({
     }
 
     return (
-      <div className="main-media-single" {...mediaInteractionHandlers}>
+      // 2.2.19p (iMac): `is-double-tap` lets main.css stop iOS's image menu on a hold, as on a Showcase picture.
+      <div className={`main-media-single${enableDoubleTapLike ? " is-double-tap" : ""}`} {...mediaInteractionHandlers}>
         <MediaCell packet={packet} eager={staticPreview} item={mediaItems[0]} alt={packet?.payload?.text || "Verse media"} maxHeightClass="is-single" />
       </div>
     );

@@ -6320,6 +6320,21 @@ body.main-shell-viewport-lock {
   }
 }
 
+/* Release 2.2.19p (iMac): the Joined feed's double-tappable Main and Aesthetic pictures (JoinedVerseMediaTile), as the
+   Showcase picture above: on the iPhone a 1 s hold opened iOS's image menu (Share, Save to Photos, Copy, Copy Subject,
+   Look Up) over the feed and cancelled the touch. The picture selects nothing and has no callout; a hold then ends as
+   a tap does. Only iOS WebKit knows -webkit-touch-callout, so nothing changes elsewhere. */
+@supports (-webkit-touch-callout: none) {
+  .main-media-single.is-double-tap,
+  .main-media-single.is-double-tap img,
+  .main-media-carousel-viewport.is-double-tap,
+  .main-media-carousel-viewport.is-double-tap img {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
 .main-recipe-media.is-empty {
   min-height: 180px;
   display: grid;
