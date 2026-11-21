@@ -302,3 +302,64 @@ and membership.
 - Both answers have the same keys apart from `alreadyMember`.
 
 `tests/verseB6S2InviteLogPrivacy.test.mjs` still passes, 5/5.
+
+## S6 (coordinator #2436): legal texts match GIPHY-direct. DONE (r17 built; step L17 generated and proven, NOT applied)
+
+Commit `b57b2e196`. Files are in `docs/reports/release-2219q-2026-11-21/legal/`: `r17-wording.json`, `gif-notices-wording.json`, `build-r17.mjs`, `legal-r17-notice.gen.mjs`, `legal-r17-notice.sql` and `legal-r17-notice.rollback.sql`.
+
+**How (the R-pattern, as r10-r16):**
+
+- Privacy Policy r17 = `privacy:2026-11-21.r17:1f7635730ad0538c`. It is r16 with exactly the two GIPHY sentences corrected and one changelog line appended.
+- It keeps the same 2 December 2026 effective date, with no new acceptance, no email and no in-app banner.
+- The Terms stay r11. `catalog.upcoming` and `release.json` select r11 + r17.
+- Every notice that covered r16, and the PhotoDNA notice, now also lists r17.
+- The interim notices `provider-gifs-privacy` and `provider-gifs-terms` are revised as notices: no document id, hash, acceptance or date change, only their sha256 is recomputed.
+- The old revisions r9-r16 stay byte-for-byte; they are history and are not served as in force or upcoming.
+
+**Changed sentences (verbatim):**
+
+- r17 `p4[4]`:
+  - before: "GIF search runs through Rora's server: we send GIPHY your search words and fetch the GIFs ourselves, so GIPHY doesn't receive your IP address."
+  - after: "GIF search runs through Rora's server, which sends GIPHY your search words. The GIFs you browse in the picker and GIFs sent in direct messages load straight from GIPHY's servers, so GIPHY receives your device's IP address and standard request details, under its own privacy policy."
+- r17 `p8[11]`:
+  - before: "• GIPHY provides GIF search, under its API terms. Rora's server sends GIPHY your search words and fetches the GIFs itself, so GIPHY doesn't receive your IP address."
+  - after: "• GIPHY provides GIF search and the GIFs themselves, under its API terms; GIFs in the picker and in direct messages load from GIPHY's servers."
+- r17 changelog: "21 November 2026: one change to the version of 19 November 2026, with the same 2 December 2026 effective date. GIFs from the built-in GIPHY picker in direct messages, and the GIFs you browse in the picker, now load straight from GIPHY's servers, so GIPHY receives your device's IP address and standard request details. This version corrects the two sentences that said otherwise (see "Information from other people and services" and "Service providers and other recipients"). Nothing else changed."
+- Both notices' title: "GIFs from the built-in GIPHY picker" (it was "Safety checks for GIFs from the built-in picker").
+- `provider-gifs-privacy` paragraphs:
+  1. "GIFs you send in direct messages from the built-in GIPHY picker are shown directly from GIPHY's servers, and Rora doesn't store them; when one is shown, or while you browse the picker, GIPHY receives your device's IP address and standard request details, under GIPHY's own privacy policy."
+  2. "In Channel Hub, GIFs selected from the built-in GIPHY picker still need clearance from the known child sexual abuse material check using Arachnid Shield before Rora stores them. When all of a Channel Hub message's attachments are verified picker GIFs, this is the only automated image-content check: they are not sent to Google Cloud Vision for nudity screening and do not wait for routine human media review. If a Channel Hub message also contains an ordinary uploaded attachment, all its media follow the ordinary screening process instead."
+  3. "GIF files you upload yourself and other uploaded media follow the usual checks. Text sent with a GIF still goes through the text checks. How picker GIFs are shown and checked does not change Rora's rules against nudity and sexual content, or the reporting, restriction and removal processes."
+  4. "This section qualifies the statements about nudity checks in the safety notices above and in the updated Privacy Policy taking effect on 2 December 2026. Where they say images and videos are checked, GIFs shown from GIPHY in direct messages are not checked by Rora, and in Channel Hub the picker-GIF exception described here applies. The known-material check still applies to the picker GIFs Rora stores."
+- `provider-gifs-terms` paragraphs:
+  1. "GIFs you send in direct messages from the built-in GIPHY picker are shown directly from GIPHY's servers, and Rora doesn't store them; when one is shown, or while you browse the picker, GIPHY receives your device's IP address and standard request details, under GIPHY's own privacy policy."
+  2. "In Channel Hub, GIFs selected from the built-in GIPHY picker still need clearance from the known child sexual abuse material check using Arachnid Shield before Rora stores them. When all of a Channel Hub message's attachments are verified picker GIFs, this is the only automated image-content check: they are not sent to Google Cloud Vision for nudity screening and do not wait for routine human media review. If a Channel Hub message also contains an ordinary uploaded attachment, all its media follow the ordinary screening process instead."
+  3. "GIF files you upload yourself and other uploaded media follow the usual checks. Text sent with a GIF still goes through the text checks. How picker GIFs are shown and checked does not change Rora's rules against nudity and sexual content, or the reporting, restriction and removal processes."
+  4. "This section qualifies the statements about nudity checks in these updated Terms of Service taking effect on 2 December 2026. Where they say images and videos are checked before others can see them, GIFs shown from GIPHY in direct messages are not checked by Rora, and in Channel Hub the picker-GIF exception described here applies. The known-material check still applies to the picker GIFs Rora stores, and the rules on prohibited content apply to every GIF."
+
+**Proofs:**
+
+- `assertLegalArtifactIntegrity({verifySources:true})` PASS: 357 bound, `activationAllowed` false, selection r11 + r17.
+- `tests/legalR17Correction.test.mjs` 9/9. It checks:
+  - r16 bytes unchanged and r17 intact;
+  - only the directed sentences and one changelog line differ;
+  - the claims hold in the code (server-side search, the picker `<img>` loading from GIPHY, the DM references, Hub clearance);
+  - selection, notice lists and PhotoDNA;
+  - the notices' text and hashes;
+  - a grep over every text in force or upcoming, including `UpcomingPolicy.jsx`.
+- The R10-R16 tests, `legalInterimNotices`, `photoDnaNotice` and `legalRelease` pass: vitest 11 files, 82/82. `legalArtifactGuard` (node:test) 2/2.
+- `tests/legalR17NoticeStep.pgproof.mjs` on a disposable PostgreSQL 17, 6/6, using the repo's legal tables and the live L16 state:
+  - repoints privacy only;
+  - a second run and a drifted record are refused;
+  - rollback, then a re-apply;
+  - `legal_documents` stays append-only.
+- Acceptance grep: no text in force or upcoming says GIPHY doesn't receive the IP address, or that DM picker GIFs are stored or checked. The only "before Rora stores them" left is the Channel Hub sentence, which is true.
+
+**Release 2.2.19q legal steps:**
+
+1. Rehearse `legal-r17-notice.sql` on production in a rolled-back transaction.
+2. After the API and website deploys, apply step L17: it repoints the served record r16 to r17, with the same events and date.
+3. Until L17 runs, the API serves r16 as upcoming from the record, as with L16.
+4. `catalog.json` is in the phone bundle, so the release's freeze record covers it.
+
+**Pre-existing, not changed:** `rora-frontend/src/pages/legal/UpcomingPolicy.test.mjs:57` pins the upcoming privacy to r13. It has been stale since r14 and also fails on `origin/main`. It is a frontend test file, outside this item.
