@@ -142,3 +142,48 @@ next API release (`prod-pin`).
 - **Railway: WORKS.** `railway whoami` refreshed the CLI login. The read-only `RAIL_TOKEN=cli node
   infra/release/rel.mjs rail` then answered: API `131704aa` SUCCESS on `4689ed29` (prod-pin), one automatic
   trigger, push dispatcher `6fe4165d` on `4689ed29`. This supersedes the "Ops note" above.
+
+## S4 (coordinator #2427, GIPHY-direct picker GIFs): STOPPED, owner decision needed (no code written)
+
+**Main DMs: a shape works on 2.2.14 and main.**
+- The client reads the response's top-level `attachments` (`messageNormalize.js` `toMainMessage`/`messageMedia`,
+  identical at `release/2.2.14` and main).
+- An item `{type:'gif', provider:'giphy', providerId, url:<media*.giphy.com>, previewUrl, width, height}` is
+  `isGifAttachment` and renders through `ProtectedImage`. `useProtectedMedia` gates only API-origin URLs, so this is
+  a plain `<img>` on web and app.
+- `vercel.json` `img-src 'self' https: data: blob:` at both refs, and the app bundle has no CSP meta.
+
+**But the database holds it.**
+- `media_safety_message_items_v1` (MEDIA_SAFETY 04) reads `main_messages.attachments` and `meta.attachments`. For
+  `dm_messages` and `verse_chat_messages` it reads `attachments` and `media_url`/`media_storage_object_key`.
+- In `media_safety_build_admission_v1`, any item that is not a registered Rora object counts as unresolved, which
+  sets `state awaiting_review`, `hold_reason external_media_unverified` and `visible_at` NULL. That is a human-review
+  hold, not an instant send.
+
+**Look Into: `dm_messages` has no free column.**
+- Its columns are id, thread_id, sender_subaccount_id, content, content_enc, media_url, media_type,
+  media_storage_provider/bucket/object_key, attachments, reply_to_message_id, created_at, edited_at, visible_at and
+  media_admission. Every media column among them feeds the trigger.
+- A GIPHY reference therefore needs a migration.
+
+**Channel Hub: no shape works on installed builds.**
+- 2.2.14 and main render hub attachments only through Rora's byte route by `attachmentId`
+  (`SwitchboardMessageList.jsx` `attachmentContentUrl`; `useAttachmentAccess.js` `fetch(…, {credentials:'include'})`
+  into a blob).
+- A redirect to GIPHY cannot load: a credentialed cross-origin fetch needs GIPHY to echo Rora's origin with
+  `Access-Control-Allow-Credentials`.
+- So an old hub client shows a GIPHY-direct GIF only if Rora fetches and serves the bytes.
+
+**Options put to the owner:**
+- **Main, M1 (no migration):** keep the reference outside `attachments` in a server-only meta field. Client-supplied
+  values are stripped. The API returns it in `attachments`, after the moderation projection so a removed message
+  stays removed.
+- **Main and Look Into, M2 (one function migration):** change `media_safety_message_items_v1` to skip a strict
+  GIPHY-reference item. This changes the media-safety gate.
+- **Look Into, L1:** additive nullable `dm_messages.provider_gif jsonb`, returned in `attachments`. Or use M2.
+- **Hub, H1:** keep today's re-host and scan (works since S1). The privacy line is then scoped to DMs.
+- **Hub, H2:** proxy without storing. Rora then fetches on every view.
+- **Hub, H3:** new clients only. This breaks installed builds.
+
+**Recommended:** M1 + L1 + H1, with the policy line scoped to direct messages. Legal text is held until the
+decision.
