@@ -409,6 +409,7 @@ import { refuseIfContained } from "../verseSupportArch/verseContainmentGate.js";
 import { VERSE_POST_OUTCOME_ACTION_TYPES, recordVersePostOutcome } from "./services/versePostOutcomeLog.js";
 import { ACCESS_CLASS, blockStatesFor } from "../verseSupportArch/verseAccessRegistry.js";
 import { isCanonicalSettingPath, settingPathParts } from "./shared/settingsPath.js";
+import { providerGifReference, withProviderGifAttachment } from "../roraArch/contracts/providerGifReference.js";
 
 const resolveChannelHubChatAuthority = createChannelHubChatAuthority({ model: verseModel });
 
@@ -5220,6 +5221,13 @@ export function projectVerseMessageForResponse(message) {
       attachments: projectMediaCollectionForResponse(projected.attachments),
     };
   }
+  // REFINEMENT List 01 S4 (L1): a Look Into picker GIF (dm_messages.provider_gif) is a GIPHY reference,
+  // shown as one more attachment; the column itself never reaches a client.
+  if (Object.prototype.hasOwnProperty.call(projected, "provider_gif")) {
+    const { provider_gif: providerGif, ...rest } = projected;
+    const withGif = withProviderGifAttachment(Array.isArray(rest.attachments) ? rest.attachments : [], providerGif);
+    projected = withGif.length ? { ...rest, attachments: withGif } : rest;
+  }
   return projectMediaDeep(projected);
 }
 
@@ -9831,6 +9839,11 @@ async function mutateDmMessage(req, res, operation) {
     if (!isMember) return res.status(403).json({ error: "Not a member of this thread" });
     if (!existing || String(existing.sender_subaccount_id) !== String(subAcc.id)) {
       return res.status(404).json({ error: "Message not found", code: "MESSAGE_NOT_FOUND" });
+    }
+    // REFINEMENT List 01 S4 (L1): a picker GIF message is deleted, never edited, as before. The database's
+    // rule reads attachments and media_url; the GIPHY reference (provider_gif) is checked here.
+    if (operation === "edit" && providerGifReference(existing.provider_gif)) {
+      return sendMessageMutationOutcome(res, { outcome: "not_text" });
     }
 
     const semantic = await verseModel.mutateOwnedDmMessage({

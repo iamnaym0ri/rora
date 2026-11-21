@@ -39,7 +39,8 @@ import {
 } from "../../verseArch/verseModel.js";
 import { resolveLookIntoActor, assertLookIntoDmSendAllowed, authorizeLookIntoMessageTarget } from "./lookIntoMessageAccess.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
-import { parseAndValidateGif } from "./gifProxyService.js";
+import { parseAndValidateGif, resolvePickerGifReference } from "./gifProxyService.js";
+import { withProviderGifAttachment } from "../contracts/providerGifReference.js";
 import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
@@ -57,7 +58,6 @@ import {
   withOwnerAdmission,
 } from "../../shared/mediaAdmission.js";
 import { classifyCommitError, classifyPrecommitError, isTypedMediaError, mediaErrorResponse, mediaError, toTypedMediaError } from "../../shared/mediaErrors.js";
-import { fetchVerifiedProviderGif } from "../../shared/externalMediaImport.js";
 import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
 import { withOptionalColumn } from "../../shared/schemaCapabilities.js";
 import { afterDeliveryCursor, deliveredAtOf, deliveredBetween, orderByDelivery } from "../contracts/deliveryOrder.js";
@@ -124,7 +124,9 @@ export function projectLookIntoMessageForResponse(msg) {
     senderDisplayName: pd.displayName || pd.username || "Unknown",
     senderPfp: projectMediaUrl(pd.profilePicture || pd.pfp || null),
     text: msg.content || null,
-    attachments: (attachments || []).map((attachment) => projectLookIntoAttachment(attachment, msg)),
+    // REFINEMENT List 01 S4 (L1): a picker GIF is the server-resolved GIPHY reference in `provider_gif`,
+    // appended after the projection so it never inherits the row's storage key.
+    attachments: withProviderGifAttachment((attachments || []).map((attachment) => projectLookIntoAttachment(attachment, msg)), msg.provider_gif),
     replyToMessageId: msg.reply_to_message_id || null,
     createdAt: msg.created_at,
     // Additive (media safety §3.2): when recipients could first see it; null while held.
@@ -597,7 +599,7 @@ export async function getLookIntoThread(req, res) {
         .select(`
           id, thread_id, sender_subaccount_id, content, content_enc, media_url, media_type,
           media_storage_provider, media_storage_bucket, media_storage_object_key,
-          attachments, reply_to_message_id, created_at,${delivery ? " visible_at, media_admission," : ""}
+          attachments, provider_gif, reply_to_message_id, created_at,${delivery ? " visible_at, media_admission," : ""}
           sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey (id, profiledata)
         `)
         .eq("thread_id", threadId);
@@ -739,8 +741,12 @@ export async function sendLookIntoMessage(req, res) {
     if (!messageText && files.length === 0 && !gifAttachment) {
       return res.status(400).json({ error: "text or attachments required" });
     }
-    if (files.length > 0 || gifAttachment) {
-      return await sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verseId, messageText, files, gifAttachment, replyToMessageId });
+    // REFINEMENT List 01 S4 (L1): a picker GIF is a GIPHY reference resolved here by id (never the client's
+    // URL), stored in `provider_gif` and shown straight from GIPHY. It is not media Rora admits, so a GIF
+    // without uploads is delivered at once; uploads keep the held path.
+    const providerGif = gifAttachment ? await resolvePickerGifReference(gifAttachment) : null;
+    if (files.length > 0) {
+      return await sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verseId, messageText, files, providerGif, replyToMessageId });
     }
 
     const attachments = [];
@@ -760,6 +766,7 @@ export async function sendLookIntoMessage(req, res) {
         : null,
       mediaStorageObjectKey: primaryAttachment?._storageObjectKey || null,
       replyToMessageId: replyToMessageId || null,
+      providerGif,
     });
     phase = "committed";
 
@@ -839,7 +846,7 @@ export async function sendLookIntoMessage(req, res) {
         senderDisplayName: sa.profiledata?.displayName || sa.profiledata?.username || "Unknown",
         senderPfp: projectMediaUrl(sa.profiledata?.profilePicture || sa.profiledata?.pfp || null),
         text: messageText,
-        attachments: [],
+        attachments: withProviderGifAttachment([], message.provider_gif ?? providerGif),
         replyToMessageId: replyToMessageId || null,
         createdAt: message.created_at,
         visibleAt: deliveredAtOf(message, "dm_messages"),
@@ -880,7 +887,7 @@ function lookIntoAttachmentFor(file, uploaded, extra = null) {
 }
 
 /** One insert: the row, its attachments and its admission, held by the database. */
-async function insertHeldDmMessage({ threadId, senderSubAccId, content, attachments, replyToMessageId, mediaAdmission }) {
+async function insertHeldDmMessage({ threadId, senderSubAccId, content, attachments, replyToMessageId, mediaAdmission, providerGif = null }) {
   const id = randomUUID();
   const primary = attachments[0] || null;
   const { data, error } = await supabase
@@ -896,6 +903,8 @@ async function insertHeldDmMessage({ threadId, senderSubAccId, content, attachme
       media_storage_bucket: primary?._storageObjectKey ? (process.env.SUPABASE_MEDIA_BUCKET || "rora-media") : null,
       media_storage_object_key: primary?._storageObjectKey || null,
       attachments: attachments.map(({ _storageObjectKey, ...attachment }) => attachment),
+      // REFINEMENT List 01 S4 (L1): the GIPHY reference, outside the admitted media.
+      ...(providerGif ? { provider_gif: providerGif } : {}),
       reply_to_message_id: replyToMessageId ?? null,
       media_admission: mediaAdmission,
     })
@@ -911,7 +920,7 @@ async function releasedLookIntoMessageView({ ownerId, sa, threadId, verseKey, ve
   const target = await authorizeLookIntoMessageTarget({ userId: ownerId, verseKey, verseId, threadId });
   if (Number(target.subaccountId) !== Number(sa.id)) throw mediaError("outcome_unknown");
   const { data: current, error } = await supabase.from("dm_messages")
-    .select("id,thread_id,sender_subaccount_id,content,content_enc,media_url,media_type,media_storage_provider,media_storage_bucket,media_storage_object_key,attachments,reply_to_message_id,created_at,visible_at,media_admission,sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey(id,profiledata)")
+    .select("id,thread_id,sender_subaccount_id,content,content_enc,media_url,media_type,media_storage_provider,media_storage_bucket,media_storage_object_key,attachments,provider_gif,reply_to_message_id,created_at,visible_at,media_admission,sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey(id,profiledata)")
     .eq("id", message.id).eq("thread_id", threadId).eq("sender_subaccount_id", sa.id).maybeSingle();
   if (error || !current || String(current.id) !== String(message.id) || String(current.thread_id) !== String(threadId)
     || Number(current.sender_subaccount_id) !== Number(sa.id)
@@ -923,7 +932,7 @@ async function releasedLookIntoMessageView({ ownerId, sa, threadId, verseKey, ve
   return view;
 }
 
-async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verseId, messageText, files, gifAttachment, replyToMessageId }) {
+async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verseId, messageText, files, providerGif = null, replyToMessageId }) {
   const ownerId = Number(req.user?.id || req.session?.user?.id);
   let phase = "prepare";
   const objects = [];
@@ -936,20 +945,11 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verse
       attachments.push(lookIntoAttachmentFor(file, uploaded));
       objects.push(admissionObjectFromUpload(uploaded));
     }
-    if (gifAttachment) {
-      const fetched = await fetchVerifiedProviderGif({ url: gifAttachment.url, provider: gifAttachment.provider, providerId: gifAttachment.providerId });
-      const uploaded = await uploadToBucket({ file: fetched, folder, ownerId });
-      attachments.push(lookIntoAttachmentFor(fetched, uploaded, {
-        type: "gif", provider: gifAttachment.provider, providerId: gifAttachment.providerId,
-        width: gifAttachment.width ?? null, height: gifAttachment.height ?? null,
-      }));
-      objects.push(admissionObjectFromUpload(uploaded));
-    }
     const mediaAdmission = buildMediaAdmission({ objects, mode });
 
     phase = "commit";
     const message = await insertHeldDmMessage({
-      threadId, senderSubAccId: sa.id, content: messageText, attachments, replyToMessageId, mediaAdmission,
+      threadId, senderSubAccId: sa.id, content: messageText, attachments, replyToMessageId, mediaAdmission, providerGif,
     });
     phase = "committed";
     const admission = await latestAdmission(ADMISSION_SUBJECTS.VERSE_DM_MESSAGE, message.id);
@@ -990,7 +990,7 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verse
       senderDisplayName: sa.profiledata?.displayName || sa.profiledata?.username || "Unknown",
       senderPfp: projectMediaUrl(sa.profiledata?.profilePicture || sa.profiledata?.pfp || null),
       text: messageText,
-      attachments: attachments.map((attachment) => {
+      attachments: withProviderGifAttachment(attachments.map((attachment) => {
         const projected = projectLookIntoAttachment(attachment, {
           media_storage_provider: attachment._storageObjectKey ? "supabase" : null,
           media_storage_bucket: attachment._storageObjectKey ? (process.env.SUPABASE_MEDIA_BUCKET || "rora-media") : null,
@@ -998,7 +998,7 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verse
         });
         const { _storageObjectKey, ...publicAttachment } = projected;
         return publicAttachment;
-      }),
+      }), message.provider_gif ?? providerGif),
       replyToMessageId: replyToMessageId || null,
       createdAt: message.created_at,
       visibleAt: message.visible_at ?? null,

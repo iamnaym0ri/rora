@@ -3,21 +3,18 @@ import { randomUUID } from 'node:crypto';
 import { supabaseAdmin } from '../../shared/supabaseAdmin.js';
 import { logger } from '../../shared/logger.js';
 import { assertMediaAdmissionReady, buildMediaAdmission, admissionObjectFromUpload } from '../../shared/mediaAdmission.js';
-import { stageMediaUpload } from '../../shared/stagedMediaUpload.js';
-import { fetchVerifiedProviderGif } from '../../shared/externalMediaImport.js';
 import { mediaError, sendMediaError, toTypedMediaError } from '../../shared/mediaErrors.js';
 import { roraApiUrl } from '../../mediaArch/mediaReference.js';
 import { messageColumns } from '../contracts/protectedConversations.js';
 import { createLookIntoOperation, checkLookIntoOperationReceipt, stagedLookIntoMessageBodySchema } from '../reliability/lookIntoOperationIdentity.js';
 import { authorizeLookIntoMessageTarget, lookIntoAccessError } from './lookIntoMessageAccess.js';
 import { lookIntoStageBinding, readLookIntoStage, inspectLookIntoStage } from './lookIntoMessageAttachments.js';
-import { parseAndValidateGif } from './gifProxyService.js';
+import { parseAndValidateGif, resolvePickerGifReference } from './gifProxyService.js';
 import { requestMediaWorkerDispatch } from '../../shared/mediaWorkerDispatch.js';
 import { noteMediaAdmissionPending, wakeMediaReleaseDrainer } from './mediaReleaseDrainer.js';
 
 const TABLE = 'verse_dm_operation_receipts';
 const RECEIPT_COLUMNS = 'user_id,operation_id,request_hash,verse_key,verse_id,thread_id,sender_subaccount_id,result_id,created_at,expired_at';
-const BUCKET = process.env.SUPABASE_MEDIA_BUCKET || 'rora-media';
 const fail = (status, code) => lookIntoAccessError(status, code);
 const unavailable = () => fail(503, 'operation_receipt_unavailable');
 const expectation = row => Object.fromEntries(['id','request_key','object_id','bucket','object_key','owner_user_id','authority','intended_audience','intended_use','sha256','size_bytes','mime_type'].map(key => [key, row[key]]));
@@ -30,14 +27,30 @@ async function receipt(operation, db) {
 }
 
 export function createStagedLookIntoMessageService({ db = supabaseAdmin, authorize = authorizeLookIntoMessageTarget,
-  readStage = readLookIntoStage, ready = assertMediaAdmissionReady, fetchGif = fetchVerifiedProviderGif,
-  stageGif = stageMediaUpload, dispatch = requestMediaWorkerDispatch, pending = noteMediaAdmissionPending, wake = wakeMediaReleaseDrainer, moderate = moderateVerseDm } = {}) {
+  readStage = readLookIntoStage, ready = assertMediaAdmissionReady, resolveGif = resolvePickerGifReference, dispatch = requestMediaWorkerDispatch, pending = noteMediaAdmissionPending, wake = wakeMediaReleaseDrainer, moderate = moderateVerseDm } = {}) {
   async function operationFor(req) {
     const parsed = stagedLookIntoMessageBodySchema.safeParse(req.body);
     if (!parsed.success) throw fail(400, 'invalid_staged_message');
     const userId = Number(req.user?.id), body = parsed.data;
     const target = await authorize({ userId, verseKey: body.verseKey, verseId: body.verseId, threadId: body.threadId });
     return createLookIntoOperation({ userId, operationId: req.params.operationId, target, body });
+  }
+  // REFINEMENT List 01 S4 (L1): a picker GIF on a staged send is the server-resolved GIPHY reference, never a
+  // stage. commit_staged_verse_dm_v1 inserts a fixed column list, so the reference is attached to the committed
+  // row right after (an UPDATE the admission triggers ignore: provider_gif is not admitted media), only while the
+  // row has none: a replay of the same operation converges. The uploads' hold keeps the row private meanwhile.
+  async function attachProviderGif(operation, messageId) {
+    if (!operation.body.gif || !messageId) return;
+    try {
+      const { gif, error } = parseAndValidateGif(operation.body.gif);
+      if (error) return;
+      const reference = await resolveGif({ provider: gif.provider, providerId: gif.providerId });
+      const { error: updateError } = await db.from('dm_messages').update({ provider_gif: reference })
+        .eq('id', messageId).eq('sender_subaccount_id', operation.target.subaccountId).is('provider_gif', null);
+      if (updateError) throw updateError;
+    } catch {
+      logger.warn({ context: 'lookInto.staged.providerGif' }, 'Picker GIF not attached; a replay retries it');
+    }
   }
   async function outcome(operation, row) {
     const result = checkLookIntoOperationReceipt(operation, row);
@@ -59,7 +72,10 @@ export function createStagedLookIntoMessageService({ db = supabaseAdmin, authori
     try {
       const operation = await operationFor(req);
       const previous = await outcome(operation, await receipt(operation, db));
-      if (previous) return res.json({ success: true, operation: previous, replayed: true });
+      if (previous) {
+        await attachProviderGif(operation, previous.resultId);
+        return res.json({ success: true, operation: previous, replayed: true });
+      }
       const mode = await ready({ surface: 'look_into' });
       const objects = [], attachments = [], stages = [];
       const append = (row, name, mediaClass, extra = {}) => {
@@ -79,16 +95,8 @@ export function createStagedLookIntoMessageService({ db = supabaseAdmin, authori
       if (operation.body.gif) {
         const { gif, error } = parseAndValidateGif(operation.body.gif);
         if (error) throw fail(400, error.code);
-        const target = lookIntoStageBinding({ ...operation.target, userId: operation.userId }, operation.id, 0);
-        // Provider imports retain the existing independent 12 MiB limit. A
-        // committed receipt has already returned above, before any fetch.
-        const file = await fetchGif({ url: gif.url, provider: gif.provider, providerId: gif.providerId });
-        const uploaded = await stageGif({ file, bucket: BUCKET, folder: target.folder, ownerId: operation.userId, requestKey: 'gif' });
-        const { data, error: readError } = await db.from('media_upload_stages').select('*')
-          .eq('owner_user_id', operation.userId).eq('object_id', uploaded.mediaId).eq('intended_use', target.folder).maybeSingle();
-        if (readError || !data || data.status !== 'stored' || !(Date.parse(data.expires_at) > Date.now())) throw mediaError('media_upload_transient');
-        append(data, file.originalname, uploaded.mediaClass,
-          { type: 'gif', provider: gif.provider, providerId: gif.providerId, width: gif.width ?? null, height: gif.height ?? null });
+        // Resolved before the commit: an unknown or over-rated id is the transient error and nothing is written.
+        await resolveGif({ provider: gif.provider, providerId: gif.providerId });
       }
       // Recheck after provider work. The RPC repeats the database authorities.
       const current = await authorize({ userId: operation.userId, ...operation.target });
@@ -104,6 +112,7 @@ export function createStagedLookIntoMessageService({ db = supabaseAdmin, authori
       if (error) throw error;
       const result = await outcome(operation, data);
       if (!result) throw unavailable();
+      await attachProviderGif(operation, result.resultId);
       if (result.resultId === id) {
         void moderate({ ...message, thread_id: operation.target.threadId, sender_subaccount_id: operation.target.subaccountId,
           content: operation.body.text?.trim() || null }, operation.target.verseKey)

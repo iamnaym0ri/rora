@@ -5,6 +5,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => {
+  // REFINEMENT List 01 S4: the GIPHY key is read when the proxy module loads; its value is never used here.
+  process.env.GIPHY_API_KEY ||= "fixture-only";
   const state = {};
   state.reset = () => {
     Object.assign(state, {
@@ -18,20 +20,37 @@ const h = vi.hoisted(() => {
       shareView: (rows) => rows,
       stagedResolutions: [], stagedError: null,
       dmBlockReadError: null, providerReads: [], providerError: null, providerFetches: [],
+      // List 01 S4: GIPHY's by-id answer (the real resolver runs on it) and the Look Into text inserts.
+      giphyItem: { id: 'fixture225', rating: 'g', images: {
+        original: { url: 'https://media2.giphy.com/media/fixture225/giphy.gif', width: '480', height: '270' },
+        fixed_width_downsampled: { url: 'https://media2.giphy.com/media/fixture225/200w_d.gif' } } },
+      giphyError: null, dmTextInserts: [], knownContentCalls: 0,
     });
   };
   state.reset();
   return state;
 });
 
-vi.mock('../roraArch/services/gifProxyService.js', async importOriginal => ({
-  ...(await importOriginal()),
-  resolveConfiguredGif: async descriptor => {
-    h.providerReads.push(descriptor);
-    if (h.providerError) throw h.providerError;
-    return { id: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' };
-  },
-}));
+vi.mock('../roraArch/services/gifProxyService.js', async importOriginal => {
+  const real = await importOriginal();
+  return {
+    ...real,
+    resolveConfiguredGif: async descriptor => {
+      h.providerReads.push(descriptor);
+      if (h.providerError) throw h.providerError;
+      return { id: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' };
+    },
+    // List 01 S4: the REAL resolver (rating, CDN allowlist, id match) over a fake GIPHY by-id answer.
+    resolvePickerGifReference: async descriptor => {
+      h.providerReads.push({ provider: descriptor.provider, providerId: descriptor.providerId });
+      if (h.providerError) throw h.providerError;
+      return real.resolvePickerGifReference(descriptor, { client: { get: async () => {
+        if (h.giphyError) throw h.giphyError;
+        return { data: { data: h.giphyItem } };
+      } } });
+    },
+  };
+});
 vi.mock('../shared/publicAssetFetch.js', async importOriginal => ({
   ...(await importOriginal()),
   fetchPublicAsset: async url => {
@@ -62,7 +81,7 @@ vi.mock("../shared/db.js", () => {
 });
 vi.mock("../verseArch/verseModel.js", () => ({
   isSubAccMemberOfThread: async () => true,
-  insertDmMessage: async () => { h.effects.push("insertDmMessage"); if (h.dmInsertError) throw h.dmInsertError; return { id: "dm-text", created_at: "c", visible_at: "c" }; },
+  insertDmMessage: async (args) => { h.effects.push("insertDmMessage"); h.dmTextInserts.push(args); if (h.dmInsertError) throw h.dmInsertError; return { id: "dm-text", created_at: "c", visible_at: "c" }; },
   touchDmThread: async () => { h.effects.push("touchDmThread"); if (h.touchError) throw h.touchError; },
   getDmThreadMemberSubAccIds: async () => [500, 501],
   upsertDmMessageActivity: async (args) => { h.effects.push("activity"); h.activities.push(args); },
@@ -397,26 +416,68 @@ describe("POST /messages/send", () => {
     expect(h.uploads).toHaveLength(0);
   });
 
-  it("an external GIF URL is refused after the receipt check (external_media_unverified, definite)", async () => {
+  // REFINEMENT List 01 S4 (M1): a picker GIF is the server-resolved GIPHY reference in meta.providerGif.
+  const giphyRef = { provider: 'giphy', providerId: 'fixture225', url: 'https://media2.giphy.com/media/fixture225/giphy.gif',
+    previewUrl: 'https://media2.giphy.com/media/fixture225/200w_d.gif', width: 480, height: 270 };
+  it("S4: a crafted GIF url is never stored; the id is resolved and only GIPHY's own URL is kept", async () => {
     const r = res();
-    await messaging.sendMessage(req({ body: { threadId: 2, gif: JSON.stringify({ url: "https://evil.example/x.gif", provider: "giphy", providerId: "x" }) } }), r);
-    expect(r.statusCode).toBe(400);
-    expect(r.body).toMatchObject({ code: "external_media_unverified", definite: true, operation: { state: "not_committed" } });
-    expect(h.inserted).toHaveLength(0);
+    await messaging.sendMessage(req({ body: { threadId: 2, gif: JSON.stringify({ url: "https://evil.example/x.gif", provider: "giphy", providerId: "fixture225",
+      previewUrl: "https://evil.example/p.gif" }) } }), r);
+    expect(r.statusCode).toBe(201);
+    expect(h.inserted).toHaveLength(1);
+    expect(h.inserted[0].meta.providerGif).toEqual(giphyRef);
+    expect(JSON.stringify(h.inserted)).not.toContain("evil.example");
   });
 
-  it.each([false, true])('W-10 Main accepts verified GIF plus text (multipart GIF=%s), preserving both', async multipart => {
-    const gif = { provider: 'giphy', providerId: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' };
+  it.each([false, true])('S4 Main: GIF plus text (multipart GIF=%s) is delivered at once: no known-content call, no storage write, GIPHY reference stored', async multipart => {
+    const { __setKnownContentStageForTests } = await import('../mediaArch/knownContent/admissionStage.js');
+    __setKnownContentStageForTests({ admit: async () => { h.knownContentCalls += 1; return { scanned: true, providers: ['x'] }; } });
+    try {
+      const gif = { provider: 'giphy', providerId: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' };
+      const r = res();
+      await messaging.sendMessage(req({ body: { threadId: 2, text: '[sweep-test] fixture text', gif: multipart ? JSON.stringify(gif) : gif } }), r);
+      expect(r.statusCode).toBe(201);
+      expect(h.providerReads).toEqual([{ provider: 'giphy', providerId: 'fixture225' }]);
+      expect([h.knownContentCalls, h.uploads.length, h.providerFetches.length]).toEqual([0, 0, 0]);
+      expect(h.inserted).toHaveLength(1);
+      expect(h.inserted[0].body).toBe('[sweep-test] fixture text');
+      expect(h.inserted[0].meta.providerGif).toEqual(giphyRef);
+      expect(h.inserted[0].meta.attachments).toBeUndefined();
+      expect(h.inserted[0].meta.mediaAdmission).toBeUndefined();
+      expect(h.inserted[0].held).toBe(false);
+      // The reader gets it as one more attachment (what installed builds render); the field itself stays on the server.
+      expect(r.body.payload.attachments).toEqual([{ type: 'gif', name: 'GIF', ...giphyRef }]);
+      expect(r.body.payload.meta).not.toHaveProperty('providerGif');
+      expect(h.effects).toContain('recipients');
+    } finally { __setKnownContentStageForTests(null); }
+  });
+
+  // Each case its own id: a successful by-id answer is cached (allowed), a refused one never is.
+  it.each([['an unknown id', 'unknown1', () => { h.giphyError = Object.assign(Error('404'), { response: { status: 404 } }); }],
+    ['an id GIPHY answers for another GIF', 'mismatch1', () => { h.giphyItem = { ...h.giphyItem, id: 'other' }; }],
+    ['an over-rated id (pg-13)', 'rated13', () => { h.giphyItem = { ...h.giphyItem, id: 'rated13', rating: 'pg-13' }; }],
+    ['an over-rated id (r)', 'ratedr', () => { h.giphyItem = { ...h.giphyItem, id: 'ratedr', rating: 'r' }; }],
+    ['an unrated answer', 'unrated', () => { h.giphyItem = { ...h.giphyItem, id: 'unrated', rating: '' }; }],
+    ['a non-GIPHY URL in GIPHY\'s answer', 'offcdn', () => { h.giphyItem = { ...h.giphyItem, id: 'offcdn', images: { original: { url: 'https://evil.example/x.gif' } } }; }],
+  ])('S4 Main: %s is the transient send error and writes nothing', async (_label, providerId, arrange) => {
+    arrange();
     const r = res();
-    await messaging.sendMessage(req({ body: { threadId: 2, text: '[sweep-test] fixture text', gif: multipart ? JSON.stringify(gif) : gif } }), r);
-    expect(r.statusCode).toBe(201);
-    expect(h.providerReads).toEqual([{ provider: 'giphy', providerId: 'fixture225' }]);
-    expect(h.inserted).toHaveLength(1);
-    expect(h.inserted[0].body).toBe('[sweep-test] fixture text');
-    expect(h.inserted[0].meta.attachments[0]).toMatchObject({ type: 'gif', providerId: 'fixture225' });
-    // Checkpoint only: the later W-10 admission change must replace this hold.
-    expect(h.inserted[0].held).toBe(true);
-    expect(h.inserted[0].meta.mediaAdmission.requiredCapabilities).toContain('suitability.image');
+    await messaging.sendMessage(req({ body: { threadId: 2, gif: { provider: 'giphy', providerId, url: `https://media.giphy.com/media/${providerId}/giphy.gif` } } }), r);
+    expect([r.statusCode, r.body.code]).toEqual([503, 'media_upload_transient']);
+    expect(h.inserted).toHaveLength(0);
+    expect(h.uploads).toHaveLength(0);
+  });
+
+  it('S4 Main: a client-supplied meta.providerGif is stripped, with or without a GIF', async () => {
+    const planted = { provider: 'giphy', providerId: 'planted', url: 'https://evil.example/grabber.gif' };
+    const a = res(); await messaging.sendMessage(req({ body: { threadId: 2, text: 'fixture', meta: JSON.stringify({ providerGif: planted }) } }), a);
+    expect(a.statusCode).toBe(201);
+    expect(h.inserted[0].meta).not.toHaveProperty('providerGif');
+    const b = res(); await messaging.sendMessage(req({ key: '779e7900-0000-4000-8000-000000000002', body: { threadId: 2, meta: { providerGif: planted },
+      gif: { provider: 'giphy', providerId: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' } } }), b);
+    expect(b.statusCode).toBe(201);
+    expect(h.inserted[1].meta.providerGif).toEqual(giphyRef);
+    expect(JSON.stringify(h.inserted)).not.toContain('evil.example');
   });
 
   it('W-10 provider outage writes nothing; a committed replay does not call the provider', async () => {
@@ -625,16 +686,43 @@ describe("GET /actions/:kind/:op and POST …/cancel", () => {
 
 describe("POST /messages/look-into/send", () => {
   const lookIntoReq = (extra = {}) => req({ key: null, body: { verseKey: "aesthetic_club", verseId: 9, threadId: "t-1", text: "hi", ...extra.body }, files: extra.files || [] });
-  it('W-10 Look Into carries provider ID to verification and retains text plus GIF', async () => {
+  // REFINEMENT List 01 S4 (L1): a Look Into picker GIF is the GIPHY reference in dm_messages.provider_gif.
+  const giphyRef = { provider: 'giphy', providerId: 'fixture225', url: 'https://media2.giphy.com/media/fixture225/giphy.gif',
+    previewUrl: 'https://media2.giphy.com/media/fixture225/200w_d.gif', width: 480, height: 270 };
+  it('S4 Look Into: text plus GIF is delivered at once with the resolved reference (a crafted url is never stored)', async () => {
     const lookInto = await import('../roraArch/services/lookIntoService.js');
-    const gif = { provider: 'giphy', providerId: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' };
+    const gif = { provider: 'giphy', providerId: 'fixture225', url: 'https://evil.example/grabber.gif' };
     const r = res(); await lookInto.sendLookIntoMessage(lookIntoReq({ body: { gif: JSON.stringify(gif) } }), r);
     expect(r.statusCode).toBe(200);
     expect(h.providerReads).toEqual([{ provider: 'giphy', providerId: 'fixture225' }]);
+    expect([h.uploads.length, h.providerFetches.length]).toEqual([0, 0]);
+    expect(h.dbInserts.filter(([table]) => table === 'dm_messages')).toHaveLength(0);
+    expect(h.dmTextInserts).toHaveLength(1);
+    expect(h.dmTextInserts[0]).toMatchObject({ content: 'hi', providerGif: giphyRef, mediaUrl: null });
+    expect(h.dmTextInserts[0].mediaAdmission ?? null).toBeNull();
+    expect(r.body.message.attachments).toEqual([{ type: 'gif', name: 'GIF', ...giphyRef }]);
+    expect(JSON.stringify([h.dmTextInserts, r.body])).not.toContain('evil.example');
+    expect(h.effects).toContain('touchDmThread');
+  });
+  it.each([['an unknown id', 'lookunknown', () => { h.giphyError = Object.assign(Error('404'), { response: { status: 404 } }); }],
+    ['an over-rated id', 'lookrated', () => { h.giphyItem = { ...h.giphyItem, id: 'lookrated', rating: 'r' }; }]])('S4 Look Into: %s is the transient send error and writes nothing', async (_label, providerId, arrange) => {
+    arrange();
+    const lookInto = await import('../roraArch/services/lookIntoService.js');
+    const r = res(); await lookInto.sendLookIntoMessage(lookIntoReq({ body: { gif: JSON.stringify({ provider: 'giphy', providerId, url: `https://media.giphy.com/media/${providerId}/giphy.gif` }) } }), r);
+    expect([r.statusCode, r.body.code]).toEqual([503, 'media_upload_transient']);
+    expect(h.dmTextInserts).toHaveLength(0);
+    expect(h.dbInserts.filter(([table]) => table === 'dm_messages')).toHaveLength(0);
+  });
+  it('S4 Look Into: uploads plus a GIF keep the held path for the uploads; the GIF rides as provider_gif', async () => {
+    const lookInto = await import('../roraArch/services/lookIntoService.js');
+    const r = res(); await lookInto.sendLookIntoMessage(lookIntoReq({ files: [png], body: { gif: JSON.stringify({ provider: 'giphy', providerId: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' }) } }), r);
+    expect(r.statusCode).toBe(200);
     const [, row] = h.dbInserts.find(([table]) => table === 'dm_messages');
-    expect(row.content).toBe('hi');
-    expect(row.attachments[0]).toMatchObject({ type: 'gif', providerId: 'fixture225' });
-    expect(row.media_admission.requiredCapabilities).toContain('suitability.image');
+    expect(row.provider_gif).toEqual(giphyRef);
+    expect(row.attachments).toHaveLength(1);
+    expect(row.attachments[0]).not.toMatchObject({ type: 'gif' });
+    expect(h.uploads).toHaveLength(1);
+    expect(r.body.message.attachments.at(-1)).toEqual({ type: 'gif', name: 'GIF', ...giphyRef });
   });
   it.each(['42703', 'PGRST000'])('Look Into refuses unreadable block membership (%s) before sending', async code => {
     h.dmBlockReadError = { code, message: 'isolated member lookup failed' };
@@ -740,16 +828,17 @@ describe('W-10 fresh released message responses', () => {
       media_admission: { ...inserted().media_admission, admissionId: 'admission-fixture' },
       sender: { id: 500, profiledata: { displayName: 'Ana' } } });
   }
-  async function send(surface, multipart = false) {
+  // List 01 S4: a picker GIF is no longer admitted media, so an upload drives the admission release here.
+  async function send(surface) {
     const r = res();
-    if (surface === 'main') await messaging.sendMessage(req({ body: { threadId: 2, text: 'original text', gif: multipart ? JSON.stringify(gif) : gif } }), r);
+    if (surface === 'main') await messaging.sendMessage(req({ body: { threadId: 2, text: 'original text' }, files: [png] }), r);
     else if (surface === 'forward') {
       h.filterSource = { id: 502, threadId: 2, senderId: 30, body: 'source text', meta: {}, visibleAt: at, _moderation: { viewerVisibility: 'full' },
         attachments: [{ type: 'image/gif', name: 'a.gif', storageProvider: 'supabase', storageBucket: 'rora-media', storageObjectKey: 'main/messages/2/30/a.gif', url: '/media/owned/x' }] };
       await messaging.forwardMessage(req({ key: null, body: { sourceThreadId: 2, messageId: 502, targetUserId: 30 } }), r);
     } else {
       const lookInto = await import('../roraArch/services/lookIntoService.js');
-      await lookInto.sendLookIntoMessage(req({ key: null, body: { verseKey: 'aesthetic_club', verseId: 9, threadId: 't-1', text: 'original text', gif: JSON.stringify(gif) } }), r);
+      await lookInto.sendLookIntoMessage(req({ key: null, body: { verseKey: 'aesthetic_club', verseId: 9, threadId: 't-1', text: 'original text' }, files: [png] }), r);
     }
     return r;
   }

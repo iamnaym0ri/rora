@@ -908,6 +908,7 @@ export async function getDmMessages({ threadId, limit = 50, before }) {
       media_storage_bucket,
       media_storage_object_key,
       attachments,
+      provider_gif,
       reply_to_message_id,
       created_at,
       edited_at,
@@ -945,6 +946,8 @@ export async function insertDmMessage({
   // materialises the hold in this insert's transaction and no recipient
   // effect may follow until release.
   mediaAdmission = null,
+  // REFINEMENT List 01 S4 (L1): a server-resolved GIPHY reference (lookIntoService). Not admitted media.
+  providerGif = null,
 }) {
   // The envelope is bound to the row id, so the id is chosen here rather
   // than by the database default.
@@ -966,6 +969,7 @@ export async function insertDmMessage({
       // always did.
       ...(Array.isArray(attachments) && attachments.length ? { attachments } : {}),
       ...(mediaAdmission ? { media_admission: mediaAdmission } : {}),
+      ...(providerGif ? { provider_gif: providerGif } : {}),
     })
     .select("*")
     .single();
@@ -982,7 +986,7 @@ export async function insertDmMessage({
 export async function getDmMessageForMutation({ messageId, threadId }) {
   const { data, error } = await supabase
     .from("dm_messages")
-    .select("id, thread_id, sender_subaccount_id, content, content_enc, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, attachments, reply_to_message_id, created_at, edited_at")
+    .select("id, thread_id, sender_subaccount_id, content, content_enc, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, attachments, provider_gif, reply_to_message_id, created_at, edited_at")
     .eq("id", String(messageId))
     .eq("thread_id", String(threadId))
     .maybeSingle();

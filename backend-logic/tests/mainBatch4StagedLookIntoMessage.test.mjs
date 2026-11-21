@@ -10,7 +10,7 @@ vi.mock('../roraArch/services/lookIntoMessageAccess.js',()=>({authorizeLookIntoM
 vi.mock('../moderationArch/moderationHooks.js',()=>({moderateVerseDm:vi.fn()}));
 vi.mock('../shared/mediaWorkerDispatch.js',()=>({requestMediaWorkerDispatch:vi.fn()}));
 vi.mock('../roraArch/services/mediaReleaseDrainer.js',()=>({noteMediaAdmissionPending:vi.fn(),wakeMediaReleaseDrainer:vi.fn()}));
-vi.mock('../roraArch/services/gifProxyService.js',()=>({parseAndValidateGif:value=>({gif:value})}));
+vi.mock('../roraArch/services/gifProxyService.js',()=>({parseAndValidateGif:value=>({gif:value}),resolvePickerGifReference:()=>{throw Error('inject resolveGif');}}));
 import { createStagedLookIntoMessageService } from '../roraArch/services/stagedLookIntoMessage.js';
 // PS-SAFE-API-011: the send line carries the real pre-commit text gate; its receipt probe reads this test's own receipt double.
 import { screenTextBeforeWrite, lookIntoOperationReceipt } from '../middlewares/textScreeningGate.js';
@@ -22,7 +22,7 @@ const user=70001,thread=randomUUID(),op=randomUUID();
 const target={userId:user,verseKey:'aesthetic_club',verseId:90001,subaccountId:80001,threadId:thread};
 const source={name:'Original café clip.mp4',type:'video/mp4',size:50000000,sha256:'a'.repeat(64)};
 const original=()=>({verseKey:target.verseKey,verseId:target.verseId,threadId:thread,text:' Private draft ',stagedAttachments:[{slot:0,source:{...source}}]});
-let state,svc,db,authorize,readStage,fetchGif,moderate,dispatch,pending,wake;
+let state,svc,db,authorize,readStage,resolveGif,moderate,dispatch,pending,wake;
 beforeEach(()=>{
  vi.stubEnv('RORA_VERIFIER_KEY_ACTIVE','b4test');vi.stubEnv('RORA_VERIFIER_KEY_B4TEST',Buffer.alloc(32,5).toString('base64'));
  vi.stubEnv('RORA_DATA_KEY_ACTIVE','b4test');vi.stubEnv('RORA_DATA_KEY_B4TEST',Buffer.alloc(32,6).toString('base64'));
@@ -45,8 +45,8 @@ beforeEach(()=>{
    object_key:`${binding.folder}/source.mp4`,authority:'owned',intended_audience:'owner',intended_use:`look-into-attachment-v1:${prefix}:video`,
    mime_type:'video/mp4',sha256:'b'.repeat(64),size_bytes:50000000,status:state.stageStatus||'stored',expires_at:new Date(Date.now()+3600000).toISOString()};
  });
- fetchGif=vi.fn(()=>{throw Error('unexpected provider fetch');});moderate=vi.fn(async()=>{});dispatch=vi.fn();pending=vi.fn();wake=vi.fn();
- svc=createStagedLookIntoMessageService({db,authorize,readStage,fetchGif,ready:async()=> 'enforce',moderate,dispatch,pending,wake});
+ resolveGif=vi.fn(()=>{throw Error('unexpected provider resolution');});moderate=vi.fn(async()=>{});dispatch=vi.fn();pending=vi.fn();wake=vi.fn();
+ svc=createStagedLookIntoMessageService({db,authorize,readStage,resolveGif,ready:async()=> 'enforce',moderate,dispatch,pending,wake});
 });
 function app(){const router=express();router.use(express.json());const auth=(req,res,next)=>{if(req.get('x-auth')==='no')return res.sendStatus(401);req.user={id:user};next();};
  const lines=readFileSync(new URL('../roraArch/mainController.js',import.meta.url),'utf8').split('\n').filter(x=>x.startsWith("router.post('/messages/look-into/operations/"));expect(lines).toHaveLength(2);
@@ -63,11 +63,11 @@ test('registered authenticated route seals one canonical message and returns a r
 });
 test('lost commit response is unknown; safe status resolves it without any new stage or commit',async()=>{
  state.uncertain=true;expect((await run()).body.code).toBe('outcome_unknown');const status=await run('status');
- expect(status.status).toBe(200);expect(status.body.state).toBe('committed');expect(state.commits).toBe(1);expect(state.stageReads).toBe(1);expect(fetchGif).not.toHaveBeenCalled();
+ expect(status.status).toBe(200);expect(status.body.state).toBe('committed');expect(state.commits).toBe(1);expect(state.stageReads).toBe(1);expect(resolveGif).not.toHaveBeenCalled();
 });
 test('replay resolves receipt before expired files/provider/permissions work and preserves operation result',async()=>{
  const initial=await run();state.stageStatus='cleaned';const r=await run();expect(r.body.operation).toEqual(initial.body.operation);expect(r.body.replayed).toBe(true);
- expect(state.commits).toBe(1);expect(state.stageReads).toBe(1);expect(fetchGif).not.toHaveBeenCalled();expect(moderate).toHaveBeenCalledTimes(1);
+ expect(state.commits).toBe(1);expect(state.stageReads).toBe(1);expect(resolveGif).not.toHaveBeenCalled();expect(moderate).toHaveBeenCalledTimes(1);
 });
 test.each(['text','name','sha256','size'])('changed %s conflicts without touching committed files',async key=>{
  await run();const body=original();if(key==='text')body.text+=' changed';else body.stagedAttachments[0].source[key]=key==='size'?45:key==='sha256'?'c'.repeat(64):'changed.mp4';
@@ -105,18 +105,29 @@ test('B5 C5-11.6: five selected files keep their chosen order in one canonical h
  expect(state.args.p_message.attachments).toHaveLength(5);expect(state.args.p_stages).toHaveLength(5);
  expect(state.args.p_message.media_admission.objects.reduce((sum,o)=>sum+o.bytes,0)).toBe(250000000);
 });
-test('optional provider GIF remains privately staged and committed once alongside selected file',async()=>{
- const body=original();body.gif={provider:'tenor',providerId:'fixture',url:'https://media.tenor.com/fixture.gif'};
- const stageId=randomUUID(),object=randomUUID(),binding=lookIntoStageBinding(target,op,0);
- const row={id:stageId,object_id:object,owner_user_id:user,bucket:'rora-media',object_key:`${binding.folder}/gif.gif`,
- authority:'owned',intended_audience:'owner',intended_use:binding.folder,sha256:'c'.repeat(64),size_bytes:99,mime_type:'image/gif',status:'stored',expires_at:new Date(Date.now()+3600000).toISOString()};
- const originalFrom=db.from;db.from=table=>{if(table!=='media_upload_stages')return originalFrom(table);const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:row})};return q;};
- fetchGif.mockResolvedValue({buffer:Buffer.alloc(99),mimetype:'image/gif',originalname:'provider.gif'});
- const stageGif=vi.fn(async()=>({mediaId:object,mediaClass:'animated_image'}));
- svc=createStagedLookIntoMessageService({db,authorize,readStage,fetchGif,stageGif,ready:async()=> 'enforce',moderate,dispatch,pending,wake});
- expect((await run('send',body)).status).toBe(200);expect(state.args.p_message.attachments[1].type).toBe('gif');
- expect(state.args.p_message.media_admission.objects[1].class).toBe('animated_image');expect(stageGif).toHaveBeenCalledOnce();
- expect((await run('send',body)).body.replayed).toBe(true);expect(fetchGif).toHaveBeenCalledOnce();expect(state.commits).toBe(1);
+// REFINEMENT List 01 S4 (L1): a picker GIF beside staged uploads is the server-resolved GIPHY reference, attached to
+// the committed row (provider_gif), never fetched, staged or admitted; a replay converges and never commits twice.
+test('a picker GIF beside a staged file is a GIPHY reference attached after the commit, never staged',async()=>{
+ const body=original();body.gif={provider:'giphy',providerId:'fixture225',url:'https://evil.example/grabber.gif'};
+ const reference={provider:'giphy',providerId:'fixture225',url:'https://media2.giphy.com/media/fixture225/giphy.gif',previewUrl:null,width:480,height:270};
+ resolveGif=vi.fn(async()=>reference);const updates=[];
+ const originalFrom=db.from;db.from=table=>{if(table!=='dm_messages')return originalFrom(table);
+  const q={filters:[],update:v=>{q.value=v;return q;},eq:(c,v)=>{q.filters.push([c,v]);return q;},is:(c,v)=>{q.filters.push([c,v]);updates.push({value:q.value,filters:q.filters});return Promise.resolve({error:null});}};return q;};
+ svc=createStagedLookIntoMessageService({db,authorize,readStage,resolveGif,ready:async()=> 'enforce',moderate,dispatch,pending,wake});
+ expect((await run('send',body)).status).toBe(200);
+ expect(state.args.p_message.attachments).toHaveLength(1);expect(state.args.p_stages).toHaveLength(1);
+ expect(state.args.p_message.attachments.some(a=>a.type==='gif')).toBe(false);
+ expect(state.args.p_message.media_admission.objects).toHaveLength(1);
+ expect(updates).toEqual([{value:{provider_gif:reference},filters:[['id',state.args.p_message.id],['sender_subaccount_id',target.subaccountId],['provider_gif',null]]}]);
+ expect(JSON.stringify([state.args,updates])).not.toContain('evil.example');
+ expect((await run('send',body)).body.replayed).toBe(true);expect(state.commits).toBe(1);
+ expect(updates).toHaveLength(2);expect(updates[1].filters.at(-1)).toEqual(['provider_gif',null]);
+});
+test('a picker GIF the provider refuses is the transient error before any commit',async()=>{
+ const body=original();body.gif={provider:'giphy',providerId:'rated',url:'https://media.giphy.com/media/rated/giphy.gif'};
+ resolveGif=vi.fn(async()=>{throw Object.assign(Error('rated'),{code:'media_upload_transient',status:503});});
+ svc=createStagedLookIntoMessageService({db,authorize,readStage,resolveGif,ready:async()=> 'enforce',moderate,dispatch,pending,wake});
+ const r=await run('send',body);expect(r.status).toBe(503);expect(r.body.code).toBe('media_upload_transient');expect(state.commits).toBe(0);
 });
 test('native retention uses bounded compacting RPC under the existing scheduler pass',async()=>{
  const q={select:()=>q,lt:()=>q,order:()=>q,limit:async()=>({data:[]})};const fake={from:()=>q,rpc:vi.fn(async()=>({data:12}))};

@@ -14,6 +14,7 @@ import axios from "axios";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import { mediaError } from "../../shared/mediaErrors.js";
+import { PICKER_GIF_RATINGS, providerGifReference } from "../contracts/providerGifReference.js";
 
 // ─── Environment ────────────────────────────────────────────────────
 
@@ -358,6 +359,42 @@ export async function resolveConfiguredGif({ provider, providerId }) {
   const item = normalizeGiphyItem(data.data);
   cacheSet(key, { provider, item }, GIPHY_CACHE_TTL_S);
   return item;
+}
+
+// REFINEMENT List 01 S4: the reference a direct message stores for a picker GIF. The client's URL is never
+// trusted: the id is resolved through GIPHY, and only GIPHY's own CDN URLs, at the picker's rating or below
+// (g, pg, y), are kept (contracts/providerGifReference.js). An unknown, unrated or over-rated id, a malformed
+// answer or an unreachable provider is the transient send error; nothing is fetched beyond the API answer.
+export async function resolvePickerGifReference({ provider, providerId }, { client = giphyClient } = {}) {
+  if (provider !== "giphy" || !/^[A-Za-z0-9_-]{1,100}$/.test(String(providerId || ""))) {
+    throw mediaError("external_media_unverified");
+  }
+  if (!GIPHY_PROXY_ENABLED || !GIPHY_API_KEY) {
+    throw mediaError("media_upload_transient", { reason: "provider_unavailable" });
+  }
+  const key = cacheKey("pickerReference", { id: providerId });
+  const cached = cacheGet(key);
+  if (cached?.providerId === providerId) return cached;
+  let data;
+  try {
+    ({ data } = await client.get(`https://api.giphy.com/v1/gifs/${encodeURIComponent(providerId)}`, {
+      params: { api_key: GIPHY_API_KEY }, maxRedirects: 0, maxContentLength: 512 * 1024,
+    }));
+  } catch (error) {
+    // Axios errors carry the API key in config: never log, return or retain the cause.
+    throw mediaError("media_upload_transient", { reason: error?.response?.status === 404 ? "gif_unavailable" : "provider_unavailable" });
+  }
+  const item = data?.data;
+  if (!item || item.id !== providerId) throw mediaError("media_upload_transient", { reason: "gif_unavailable" });
+  if (!PICKER_GIF_RATINGS.has(String(item.rating || "").toLowerCase())) {
+    throw mediaError("media_upload_transient", { reason: "gif_unavailable" });
+  }
+  const normalized = normalizeGiphyItem(item);
+  const reference = providerGifReference({ provider, providerId, url: normalized.url, previewUrl: normalized.previewUrl,
+    width: normalized.width, height: normalized.height });
+  if (!reference) throw mediaError("media_upload_transient", { reason: "gif_unavailable" });
+  cacheSet(key, reference, GIPHY_CACHE_TTL_S);
+  return reference;
 }
 
 // ─── GIF Metadata Validation (shared by messaging services) ─────────

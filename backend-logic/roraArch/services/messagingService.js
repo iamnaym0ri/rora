@@ -17,7 +17,8 @@ import { fileURLToPath } from "url";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { copySourceScreening, verifiedForwardSource } from "../../shared/forwardVerdictReuse.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
-import { parseAndValidateGif } from "./gifProxyService.js";
+import { parseAndValidateGif, resolvePickerGifReference } from "./gifProxyService.js";
+import { MAIN_PROVIDER_GIF_FIELD, providerGifReference, withProviderGifAttachment } from "../contracts/providerGifReference.js";
 import { moderateMainDm, filterMainMessages } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { supabase } from "../../shared/db.js";
@@ -86,15 +87,23 @@ export function projectMainAttachmentForResponse(attachment) {
 
 export function projectMainMessageForResponse(message) {
   if (!message || typeof message !== "object") return message;
-  const attachments = Array.isArray(message.attachments)
+  let attachments = Array.isArray(message.attachments)
     ? message.attachments.map(projectMainAttachmentForResponse)
     : message.attachments;
+  // REFINEMENT List 01 S4: a picker GIF is the server-resolved GIPHY reference in meta.providerGif. Every
+  // read runs after the moderation filter, so the GIF joins `attachments` here (the item installed clients
+  // already render), except on a removed message. The field itself never reaches a client.
+  const storedGif = message.meta && typeof message.meta === "object" && !Array.isArray(message.meta)
+    ? providerGifReference(message.meta[MAIN_PROVIDER_GIF_FIELD]) : null;
+  if (storedGif && message._moderation?.viewerVisibility !== "removed_notice") {
+    attachments = withProviderGifAttachment(Array.isArray(attachments) ? attachments : [], storedGif);
+  }
   let meta = message.meta;
   if (meta && typeof meta === "object" && !Array.isArray(meta)) {
     // The admission description (digests, object ids, policy) is for the
     // database and the worker. Nobody's client receives it; the owner gets
     // the additive `_moderation.admission` view instead.
-    const { mediaAdmission: _admission, feedShare: _feedShare, ...visibleMeta } = meta;
+    const { mediaAdmission: _admission, feedShare: _feedShare, [MAIN_PROVIDER_GIF_FIELD]: _providerGif, ...visibleMeta } = meta;
     meta = {
       ...visibleMeta,
       ...(Array.isArray(visibleMeta.attachments)
@@ -280,20 +289,11 @@ async function uploadMainAttachmentWithFallback({ req, file, folder, requestKey,
  * provider GIF, each as a private staged object. Returns the attachments for
  * the message and the admission objects (digest, MIME, class, size).
  */
-async function stageMessageMedia({ req, files = [], gif = null, folder, operation, ownerId }) {
+// REFINEMENT List 01 S4: a picker GIF is no longer staged here; it is a GIPHY reference (meta.providerGif).
+async function stageMessageMedia({ req, files = [], folder, operation, ownerId }) {
   const staged = await Promise.all(files.map((file, index) => uploadMainAttachmentWithFallback({
     req, file, folder, ownerId, requestKey: operation ? `${operation.id}:${index}` : undefined,
   })));
-  if (gif) {
-    const fetched = await fetchVerifiedProviderGif({ url: gif.url, provider: gif.provider, providerId: gif.providerId });
-    staged.push(await uploadMainAttachmentWithFallback({
-      req, file: fetched, folder, ownerId,
-      requestKey: operation ? `${operation.id}:gif` : undefined,
-      // The provider's identity stays for attribution; its URLs do not: the
-      // recipient loads the screened copy only.
-      extra: { type: "gif", provider: gif.provider, providerId: gif.providerId, width: gif.width ?? null, height: gif.height ?? null },
-    }));
-  }
   const usable = staged.filter(Boolean);
   return { attachments: usable.map((entry) => entry.attachment), objects: usable.map((entry) => entry.object) };
 }
@@ -885,7 +885,10 @@ export async function sendMessage(req, res) {
   const text = sanitizeText(req.body.text || req.body.body);
   // Media and its admission description are built by the server only: a
   // client-supplied `attachments` or `mediaAdmission` never reaches the row.
-  const { mediaAdmission: _clientAdmission, feedShare: _clientFeedShare, attachments: _clientAttachments, ...baseMeta } = canonicalizeMediaDeep(parseMetaField(req.body.meta));
+  // REFINEMENT List 01 S4: nor does a client-supplied picker GIF reference (`providerGif`); only the
+  // server's own resolution below writes it.
+  const { mediaAdmission: _clientAdmission, feedShare: _clientFeedShare, attachments: _clientAttachments,
+    [MAIN_PROVIDER_GIF_FIELD]: _clientProviderGif, ...baseMeta } = canonicalizeMediaDeep(parseMetaField(req.body.meta));
   const replyToMessageId = sanitizeText(
     req.body.replyToMessageId || req.body.replyToId || baseMeta.replyToMessageId
   ) || null;
@@ -903,7 +906,8 @@ export async function sendMessage(req, res) {
     return res.status(400).json({ message: "Message text, attachments, or gif are required" });
   }
 
-  const hasMedia = uploadedFiles.length > 0 || Boolean(gifAttachment) || hasStagedAttachments;
+  // REFINEMENT List 01 S4: a picker GIF is not media Rora admits; only uploads are.
+  const hasMedia = uploadedFiles.length > 0 || hasStagedAttachments;
   // Where a failure happened decides what the client may conclude from it:
   //   precheck → before the receipt check (never "definite");
   //   prepare  → after the receipt check, before any insert (refusals are
@@ -1007,6 +1011,9 @@ export async function sendMessage(req, res) {
       return res.status(404).json({ code: 'reply_unavailable', message: 'The reply target is no longer available.' });
     }
 
+    // REFINEMENT List 01 S4: GIPHY by id on the server; the client's URL is never stored. An unknown or
+    // over-rated id is the transient send error, before any row or upload.
+    const providerGif = gifAttachment ? await resolvePickerGifReference(gifAttachment) : null;
     let attachments = [];
     let mediaAdmission = null;
     if (hasMedia) {
@@ -1016,7 +1023,7 @@ export async function sendMessage(req, res) {
       const folder = `main/messages/${sanitizePathChunk(resolvedThreadId, "thread")}/${sanitizePathChunk(userId, "user")}`;
       const resolved = hasStagedAttachments
         ? await resolveMainMessageAttachments({ userId, threadId: resolvedThreadId, operation, attachments: stagedAttachments }) : null;
-      const staged = await stageMessageMedia({ req, files: uploadedFiles, gif: gifAttachment, folder, operation, ownerId: Number(userId) });
+      const staged = await stageMessageMedia({ req, files: uploadedFiles, folder, operation, ownerId: Number(userId) });
       if (resolved) {
         staged.attachments.unshift(...resolved.attachments);
         staged.objects.unshift(...resolved.objects);
@@ -1029,6 +1036,7 @@ export async function sendMessage(req, res) {
     const outgoingMeta = {
       ...baseMeta,
       ...(attachments.length ? { attachments } : {}),
+      ...(providerGif ? { [MAIN_PROVIDER_GIF_FIELD]: providerGif } : {}),
       ...(replyToMessageId ? { replyToMessageId } : {}),
       ...(mediaAdmission ? { mediaAdmission } : {}),
     };
@@ -1406,6 +1414,17 @@ async function mutateMessage(req, res, operation) {
   try {
     const membership = await messagingModel.getThreadForUser(userId, threadId, { limit: 1 });
     if (!membership) return res.status(404).json({ message: "Message not found" });
+    // REFINEMENT List 01 S4: a picker GIF message is deleted, never edited, as before. The database's rule
+    // reads attachments, and a GIPHY reference (meta.providerGif) is not one, so it is checked here.
+    if (operation === "edit") {
+      const existing = await messagingModel.findMessageForParticipant({ userId, threadId, messageId });
+      if (existing && providerGifReference(existing.meta?.[MAIN_PROVIDER_GIF_FIELD])) {
+        return res.status(409).json({
+          message: "Attachments, GIFs, and shared content can be deleted but not edited",
+          code: "message_not_editable",
+        });
+      }
+    }
 
     phase = "commit";
     const mutation = await messagingModel.mutateOwnedMessage({
