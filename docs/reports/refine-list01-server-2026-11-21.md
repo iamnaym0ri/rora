@@ -1,0 +1,124 @@
+# REFINEMENT List 01, server part (21 Nov 2026)
+
+Branch `server/refine`, from `origin/main` `acb447eca`. Commits: S1 `0c4b7279f`, S2 `b5ab13ad0`, S3 `0d81d1c9a`.
+Backend only. No migration, no environment variable, no deploy. All three items reach production only with the
+next API release (`prod-pin`).
+
+## S1. GIFs don't send in DMs: FIXED (backend cause)
+
+**Evidence (prod API, deployment on `4689ed29`, Railway logs read with the CLI, read-only):**
+- HTTP: `POST /rora/main/messages/send`, 21 Nov 19:31:54Z to 19:33:18Z, two bursts of six from an iPhone (the client
+  retries every 5 s), all **503**. Text-only sends before and after answered 201.
+- App log for each one:
+  - `messaging.uploadAttachment` "Protected attachment upload failed", `outcome: media_upload_transient`, thrown at
+    `recordProviderGifClearance (providerGifClearance.js:27:11)`;
+  - `media.admission`, `surface: main_dm`, `reason: provider_clearance_unavailable`.
+- Line 27 is the `catch` around the `record_provider_gif_clearance_v1` RPC, so the database refused the record.
+- The Giphy proxy itself is fine: `GET /rora/main/gifs/trending` answered 200 in the same minute. The provider key is
+  not the cause.
+
+**Cause:**
+- Live health shows two enabled matchers, `arachnid_shield` and `photodna` (ready).
+- The known-content stage records the L1 clearance under `matcherSet()` = `v1:arachnid_shield,photodna@<generation>`
+  (PS-SAFE-API-759, `admissionStage.js:95-99`; PhotoDNA always names a generation, `photoDna.js:499`).
+- `providerGifMatchers` built the set from bare ids, `v1:arachnid_shield,photodna`.
+- Migration 31's recorder looks the clearance up by that exact string, so it never found one and raised
+  `provider_gif_l1_unavailable`.
+- Every picker GIF sent in a Main DM or a Look Into DM (`stagedMediaUpload.js:190`) was refused this way. The Verse
+  channel hub uses the same helper (`attachmentService.js:219`; migration 34 compares `k.matchers` the same way).
+
+**Fix:**
+- `admissionStage.js`: every verdict also returns `matchers`, the exact set its clearances are recorded under.
+- `providerGifClearance.js`: `providerGifMatchers` uses that set when present and validates it against the RPC's
+  own pattern. A malformed set still fails closed. Ids are the fallback only for a stage that reports no set.
+- Screening, admission and release are unchanged. Delivery (migrations 32/33) reads back the stored `c.matchers`,
+  so it stays consistent.
+
+**Test:**
+- `tests/list01ProviderGifDmSend.test.mjs` runs a full `messaging.sendMessage` with a picker GIF. It goes through the
+  real `uploadToBucket` and `stageMediaUpload` and the real known-content stage, using production's matcher shape
+  (Arachnid plus a matcher named with its generation).
+- A fake database keeps migration 16's clearances and enforces migration 31's recorder lookup.
+- Result: 201, the GIF is held for admission, and `p_matchers = v1:arachnid_shield,photodna@<gen>`.
+- A regression case reproduces the production 503. The same file run against the unfixed code fails exactly as
+  production did.
+
+## S2. Typing indicator transport: DONE (the contract android builds against)
+
+- **Route:** `POST /rora/main/messages/threads/:threadId/typing`, body `{ "typing": true|false }`, answers `204`
+  (`messageTypingService.js`, `mainController.js`).
+  - Auth required.
+  - 400 for an id that is not a positive integer, or a body without a boolean `typing`.
+  - 404 when the caller is not a participant.
+  - No database write.
+- **Limit:** the repo's keyed limiter (`rateLimitKeyed`) runs before any database read. It accepts one start ping
+  and one stop ping per user per thread per 2 s. Extra pings get a 204 and are dropped.
+  - Start and stop count separately, so a stop right after a start still arrives instead of leaving "typing" up for
+    6 s.
+  - A publish failure also answers 204 (logged), so the client never has an error to toast.
+- **Topic:** `messages.typing:<threadId>` (new, `realtimeContract.js` TOPIC/EVENT `messages.typing`), authorised by
+  the same `authorizeMessagesThread` as `messages.thread:<id>` (`realtimeTopics.js`).
+- **Payload:** `{ threadId, userId, displayName, typing, expiresInMs: 6000 }`. Ids are strings.
+  - `displayName` is `rora.name`, the name DMs show (`enrichThreadsWithUsers`), or null. Never the username or email.
+- **Delivery:** one frame per other participant (`audienceUserId`). A participant in a block with the sender, in
+  either direction, gets nothing, and so does the sender.
+  - A DM publishes exactly once. A group publishes once per eligible member.
+  - Nothing is emitted on `messages.thread:<id>`.
+- **Tests:** `tests/list01TypingTransport.test.mjs` uses the real hub with fake connections, the real authoriser,
+  emitter, bus and limiter. It covers:
+  - one publish on `messages.typing:<id>`;
+  - a second ping inside 2 s dropped, and a ping after 2 s accepted;
+  - a non-participant gets 404;
+  - a blocked pair, in both directions, gets no event;
+  - nothing on `messages.thread:<id>`;
+  - the cases for bad id, bad body, outage and 401.
+
+  The realtime contract (`realtimeGateway.contract.mjs`) now checks the new topic's round trip and that the emitter
+  is called fire-and-forget.
+
+## S3. Join overlay hero image: FIXED
+
+- `mainPostAccess.js` `shareVerseIdentity`: `verse.heroImageUrl` is now `resolveVerseHeroImages(verse)`. This is
+  the chain every Verse card uses, and it is the picture the media authority admits (`verseListingVisuals.js`):
+  - the owner's showcase;
+  - the compiled hero UI, which is the only copy for a canonical Reader Verse;
+  - an image hero, which is how the Aesthetic recipe keeps its picture;
+  - Rora's registry art, for Rora's own Verses only.
+- It applies to **public, self-joinable Verses only**. Invite-only (first generation included), unlisted and private
+  Verses get null.
+- **New field `verse.identity`:** `{ name, description, descriptionState, fontClass, nativeFontFamily }`, which is
+  `cardIdentity`'s projection.
+  - It is complete, so `NativeVerseTitle` (via `useVerseIdentity`) sets the name in the Verse's own font with no
+    extra read: `fontClass` for Rora's Verses, `nativeFontFamily` for generated ones.
+  - The description is withheld (`null`, `withheld`) unless the Verse is listed.
+- `owner_user_id` is now selected for `isRoraVerse` and is never returned.
+- **Tests:** `tests/list01JoinOverlayHero.test.mjs` goes through the real read rule over in-memory rows.
+  - Public Reader, public generated Aesthetic and Rora's Aesthetic each answer a non-null hero and the right font
+    field.
+  - Invite-only and private answer null and a withheld description.
+  - All 6 fail against the old code.
+
+## Tests run (only what covers the change)
+
+- `npx vitest run` on these files:
+  - S1: `tests/list01ProviderGifDmSend` + the known-content, PhotoDNA and provider-GIF suites + `msgMediaSafetySend`:
+    18 files, 262 + 33 tests, all pass. The 3 provider-GIF suites need a dummy `SUPABASE_URL`, as CI sets.
+  - S2: `tests/list01TypingTransport`: 21/21.
+  - S3: `tests/list01JoinOverlayHero` + `mainBatch5ShareAccess`, `mainBatch5R2SharePayloadPrivacy`, `feedBatch3Share`,
+    `mainBatch5LinkPages`, `mainBatch5ShareSend`, `mainBatch5ShareSendBoundary`, `mainBatch5R2SharedPostSeat`,
+    `release2219cPredefinedVerseShare`, `release2219kEngagement`: 10 files, 128/128.
+- `node tests/realtimeGateway.contract.mjs`: 33/33.
+- `node --check` on every changed source file. `mainController.js` imports and registers `POST` on the typing route.
+
+## Unresolved / out of scope
+
+- **Pre-existing, not touched here:** `realtimeMechanicalBackend.contract.mjs` fails on a stale marker
+  ("/** Total unread DMs" is no longer in `messagingModel.js`), and `realtimeMechanicalFrontend.contract.mjs` fails
+  on `useMainInbox.js` (`BADGE_POLL_MS`). `npm run test:realtime` therefore stops after the gateway contract.
+- **Restrict:** typing is withheld for blocks only, as specified. A member who restricted the sender still sees the
+  sender typing. Messages from a restricted sender are also delivered; restricting only stops them ringing. A
+  product call if the owner wants otherwise.
+- **Ops note for the next API release:** `infra/release/rel.mjs` with `RAIL_TOKEN=cli` now answers "Not Authorized"
+  from Railway GraphQL, while `railway logs` with the same login works. The `rail`/`deploy` steps need a valid
+  project token, or a fresh CLI login, at release time.
+- **Migration:** none needed.
