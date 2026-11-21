@@ -97,6 +97,9 @@ export function createKnownContentStage({
     return generation ? `${String(m.id)}@${String(generation)}` : String(m.id);
   };
   const matcherSet = () => `v1:${registry.enabled.map(matcherName).sort().join(",")}`;
+  // REFINEMENT List 01 S1: every verdict also carries `matchers`, the exact set its clearances are recorded under
+  // (with any generation). The provider GIF recorder (migration 31) looks the clearance up by that string; ids alone
+  // (`providers`) miss it as soon as PhotoDNA is enabled, and every picker GIF send was refused.
   // ...and a remembered clearance (the owner's own, or a forward's source) is reused only while EVERY enabled matcher
   // that scans these items reports ready. A matcher that is loading, failed its self-check or is partially
   // configured means "scan" (and its error then holds the upload). Matchers that do not scan the items' classes
@@ -288,7 +291,7 @@ export function createKnownContentStage({
       const source = Number(reuseFrom.ownerId);
       if ((await clearedDigests(source, [items[0].sha256])).has(items[0].sha256) && (await reuseConfirmed())) {
         log.info({ context: "knownContent.admission", reusedFrom: "released_source" }, "Known-content verdict reused for a forward");
-        return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: 0, latencyMs: 0, reused: 1, reusedFrom: "released_source" };
+        return { scanned: true, providers: registry.enabled.map((m) => m.id), matchers: matcherSet(), parts: 0, latencyMs: 0, reused: 1, reusedFrom: "released_source" };
       }
     }
     const cleared = !mayReuse || lookup === null ? new Set() : await clearedDigests(uploaderUserId, items.map((item) => item.sha256));
@@ -297,7 +300,7 @@ export function createKnownContentStage({
     const scanPartsOf = () => items.filter((i) => i.part).map((i) => Object.freeze({ bytes: i.bytes, mime: i.mime, kind: i.part.kind, index: i.part.index }));
     if (!toScan.length) {
       const reused = scanPartsOf();
-      return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: reused.length, latencyMs: 0, reused: items.length,
+      return { scanned: true, providers: registry.enabled.map((m) => m.id), matchers: matcherSet(), parts: reused.length, latencyMs: 0, reused: items.length,
         ...(reused.length ? { scanParts: Object.freeze(reused) } : {}) };
     }
 
@@ -352,7 +355,7 @@ export function createKnownContentStage({
     // `fresh`: the whole file itself was answered by every matcher in THIS call (not taken from a clearance), so
     // the caller may record a derived clearance for the bytes Rora decodes from it (recordDerivedClearance).
     const fresh = toScan.some((item) => item.part === null);
-    return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: scanParts.length, latencyMs,
+    return { scanned: true, providers: registry.enabled.map((m) => m.id), matchers: matcherSet(), parts: scanParts.length, latencyMs,
       ...(items.length > toScan.length ? { reused: items.length - toScan.length } : {}),
       ...(fresh ? { fresh: true } : {}),
       ...(scanParts.length ? { scanParts: Object.freeze(scanParts) } : {}) };
