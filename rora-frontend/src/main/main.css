@@ -1115,8 +1115,10 @@ body.main-shell-viewport-lock {
     align-self: flex-end;
   }
 
+  /* Release 2.2.19p: and never more than the room the title block or caption leaves (PostOpenView measures it), so a
+     tall picture is shown whole instead of losing its bottom. */
   .main-shell-root.is-phone .main-feed-post-overlay-media {
-    max-height: min(calc(80dvh - 92px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 128px));
+    max-height: min(calc(80dvh - 92px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 128px), var(--post-open-media-room, 9999px));
   }
 
   /* Release 2.2.19p (owner, 21 Nov: pictures always take the full width): an opened post's picture takes the frame's
@@ -1126,13 +1128,27 @@ body.main-shell-viewport-lock {
     width: 100%;
   }
 
+  /* Release 2.2.19p: a long statement (up to 1,200 characters) or caption scrolls in its own space, at most about a
+     third of the screen, so it can never take the whole room and hide the picture. */
+  .main-shell-root.is-phone .main-feed-showcase-overlay-meta > div,
+  .main-shell-root.is-phone .main-feed-post-overlay-caption {
+    max-height: 34dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .main-shell-root.is-phone .main-feed-showcase-overlay-meta > div::-webkit-scrollbar,
+  .main-shell-root.is-phone .main-feed-post-overlay-caption::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Release 2.2.19 (owner item 15): a post opened from Saved has a header and a footer row: its picture is about
      96px shorter, so the footer (stats and Enter) is never cut off. */
   .main-shell-root.is-phone .main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-frame {
     max-height: min(calc(80dvh - 172px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 208px));
   }
   .main-shell-root.is-phone .main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-media {
-    max-height: min(calc(80dvh - 188px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 224px));
+    max-height: min(calc(80dvh - 188px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 224px), var(--post-open-media-room, 9999px));
   }
 
   .main-shell-root.is-phone .main-feed-moderation-notice {
@@ -6988,7 +7004,7 @@ body.main-shell-viewport-lock {
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: min(73vh, 999px);
+  max-height: min(73vh, 999px, var(--post-open-media-room, 9999px));
   display: block;
   object-fit: contain;
   background: var(--rora-media-backdrop);
@@ -23242,7 +23258,7 @@ body.main-shell-viewport-lock {
     width: auto;
     max-width: 100%;
     height: auto;
-    max-height: calc(100dvh - 210px);
+    max-height: min(calc(100dvh - 210px), var(--post-open-media-room, 9999px));
     object-fit: contain;
   }
 

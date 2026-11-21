@@ -1,6 +1,6 @@
 import usePostImageGallery from '../../components/media/usePostImageGallery.jsx';
 import { postImageVerseId } from '../../components/media/postImageScope.js';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
 import { PostImage, PostVideo, PostEmptyMedia, RemovedPost } from './PostMedia.jsx';
@@ -21,6 +21,35 @@ export function postOpenState(packet, startIndex = 0) {
   const mediaItems = (packet?.payload?.mediaPresentation?.mediaItems || []).map(normalizeMediaItem).filter(item => item.url);
   return { packet, recipeKey, mediaItems, startIndex, postKey: String(packet?.packetId || packet?.content?.contentId || ''),
     text: String(packet?.payload?.text || 'Shared on Main.'), nativeContent: packet?.payload?.extra?.recipeContent || {} };
+}
+
+// Release 2.2.19p (owner, 21 Nov: a tall Showcase work was cut off at the bottom). The open view is capped (80% of
+// the screen on a phone) and its picture gets what the title block or caption leaves, but the picture's own height
+// cap (main.css) is fixed and could not know that block's height. This measures the room the picture really has and
+// writes it on the shell as `--post-open-media-room`; main.css takes the smaller of the two, so a picture is never
+// taller than before, and a tall one is shown whole.
+const POST_OPEN_MEDIA_FLOOR = 160;
+function fitOverlayMedia(shell) {
+  const frame = shell?.querySelector(':scope > .main-feed-post-overlay-frame');
+  if (!frame) return undefined;
+  const fit = () => {
+    // Only a resolved length: anything else leaves the fixed cap alone.
+    const cap = /^\d+(\.\d+)?px$/.test(getComputedStyle(shell).maxHeight) ? Number.parseFloat(getComputedStyle(shell).maxHeight) : NaN;
+    if (!Number.isFinite(cap)) { shell.style.removeProperty('--post-open-media-room'); return; }
+    const frameStyle = getComputedStyle(frame);
+    const frameEdges = ['borderTopWidth', 'borderBottomWidth', 'paddingTop', 'paddingBottom']
+      .reduce((sum, key) => sum + (Number.parseFloat(frameStyle[key]) || 0), 0);
+    // Everything in the shell but the picture's frame: its padding and border, the gaps, the title block or caption.
+    const rest = shell.offsetHeight - frame.offsetHeight;
+    shell.style.setProperty('--post-open-media-room', `${Math.max(POST_OPEN_MEDIA_FLOOR, Math.floor(cap - rest - frameEdges))}px`);
+  };
+  fit();
+  // The title block can settle after the first paint (the Verse's name, a font); the picture's own size never
+  // changes the room, so only the frame's siblings are watched.
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+  for (const child of shell.children) if (child !== frame) observer?.observe(child);
+  window.addEventListener('resize', fit);
+  return () => { observer?.disconnect(); window.removeEventListener('resize', fit); shell.style.removeProperty('--post-open-media-room'); };
 }
 
 // This is the Joined feed's open view, shared by Saved and DMs.
@@ -61,6 +90,8 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
   };
   useEffect(() => { const viewport = overlayViewportRef.current; if (viewport) viewport.scrollLeft = (state.startIndex || 0) * viewport.clientWidth; }, [state.postKey, state.startIndex]);
   const imageGallery = usePostImageGallery({ post: packet, items: overlayMediaItems, verseId: postImageVerseId(packet), onIndexChange: index => scrollOverlayToIndex(index, 'auto') });
+  const fitsMedia = !removed && overlayMediaCount > 0 && postOverlayState.recipeKey !== 'reader';
+  useLayoutEffect(() => fitOverlayMedia(fitsMedia ? postOverlayShellRef.current : null), [fitsMedia, savedOpen]);
   return createPortal(
         <div
           className={`main-feed-post-overlay-backdrop${postOverlayClosing ? " is-closing" : ""}`}

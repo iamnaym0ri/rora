@@ -400,7 +400,7 @@
 .main-feed-post-overlay-shell.is-saved-open > .main-feed-post-overlay-frame { flex: 0 1 auto; min-height: 0; }
 .main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-indicator { top: 12px; bottom: auto; }
 .main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-caption { text-align: start; }
-.main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-media { max-height: min(calc(73vh - 96px), 999px); }
+.main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-media { max-height: min(calc(73vh - 96px), 999px, var(--post-open-media-room, 9999px)); }
 .main-feed-reader-overlay-footer > .main-saved-open-enter {
   border-color: rgba(255, 79, 115, .42);
   background: rgba(255, 79, 115, .16);
