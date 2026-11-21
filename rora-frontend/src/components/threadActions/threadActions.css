@@ -319,3 +319,26 @@
   right: 4px;
 }
 .rora-msg-save-notice { display: block; padding: 8px 12px; color: #aaa; font-size: .8rem; max-width: 240px; white-space: normal; }
+
+/* ── Holding a message (refinement list 01, owner 21 Nov 2026) ─────── */
+/* A hold on a message is Rora's menu: the OS text selection, its loupe and the callout (a link's or picture's
+   menu) never start, on iOS or Android. On a touch-first device that is every row; elsewhere (a touchscreen laptop)
+   the row a finger is holding (`data-hold`, MessageRow), so a mouse still selects text. An edit field in a row
+   stays selectable. MessageRow also refuses the contextmenu a touch hold raises. */
+@media (pointer: coarse) {
+  .rora-msg-swipe {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+.rora-msg-swipe[data-hold] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.rora-msg-swipe :is(input, textarea, [contenteditable]:not([contenteditable="false"])) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}

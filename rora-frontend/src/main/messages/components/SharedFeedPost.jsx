@@ -74,7 +74,9 @@ export default function SharedFeedPost({ sharedContent, threadId, messageId, onO
   };
   const onCardClick = event => { if (tappedEnter(root.current, event)) enter(); else onOpenPost(); };
   return <div ref={root} className="main-dm-feed-post">
-    {current?.packet ? <div role="button" tabIndex={0} aria-label="Open shared post" onClick={onCardClick} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenPost(); } }}>
+    {/* Refinement list 01: `data-row-gesture="card"` lets a swipe to reply or a hold start on the card (MessageRow); a
+        tap is still the card's and opens the post. */}
+    {current?.packet ? <div role="button" tabIndex={0} aria-label="Open shared post" data-row-gesture="card" onClick={onCardClick} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenPost(); } }}>
       <div inert className="main-live-feed-post"><JoinedPostChrome packet={current.packet} onSave={noop}>
         <JoinedFeedPost packet={current.packet} meta={getVerseMeta(current.packet.verse?.verseKey)} mobileMode onToggleLike={noop} onComment={noop} onSave={noop} onShare={noop} />
       </JoinedPostChrome></div>

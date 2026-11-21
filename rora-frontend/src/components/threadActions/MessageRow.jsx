@@ -3,6 +3,29 @@ import { Reply } from "lucide-react";
 import ThreadMessageActions from "./ThreadMessageActions.jsx";
 import useMessageGestures from "./useMessageGestures.js";
 import { innerControlTarget } from "./innerControl.js";
+import { prefersReducedMotion } from "../../platform/motionPreference.js";
+
+// Refinement list 01 (owner, 21 Nov 2026): while a hold builds, the row eases to 97% and brightens a little; as the
+// menu opens it settles back. Reduced motion keeps the brighten only. Inline, because a surface's own row rules
+// (Rora's phone DM rows) set the row's transition at a weight a shared stylesheet should not outbid. Lifted above
+// its neighbours while it moves, so the opening menu is never painted under the next row.
+const HOLD_EASE = "cubic-bezier(.2, .7, .2, 1)";
+export function holdRowStyle(hold, reducedMotion) {
+  if (hold === "press") {
+    return {
+      ...(reducedMotion ? {} : { transform: "scale(.97)" }),
+      filter: "brightness(1.15)",
+      transition: `transform .3s ${HOLD_EASE}, filter .3s ease, background-color .16s ease`,
+      zIndex: 30,
+    };
+  }
+  if (hold === "settle") {
+    return { transition: `transform .2s ${HOLD_EASE}, filter .2s ease, background-color .16s ease`, zIndex: 30 };
+  }
+  return null;
+}
+
+const EDIT_FIELD_SELECTOR = "input, textarea, select, [contenteditable]:not([contenteditable='false'])";
 
 /**
  * Whether this device can point at something without touching it.
@@ -138,7 +161,7 @@ export default function MessageRow({
   }, [isSelected]);
 
   const canSwipeReply = !!actionProps.canReply && typeof actionProps.onReply === "function";
-  const { handlers, offset, armed, consumeSyntheticClick } = useMessageGestures({
+  const { handlers, offset, armed, consumeSyntheticClick, consumeCardClick, hold, touchRecently } = useMessageGestures({
     enabled: touchEnabled && showActions,
     canReply: canSwipeReply,
     onReply: actionProps.onReply,
@@ -167,6 +190,27 @@ export default function MessageRow({
     if (!interactive) applySelected(!isSelected);
   };
 
+  // A swipe or hold that started on a shared-post card is the row's: the card's own click (open the post) is
+  // swallowed before it runs.
+  const handleRowClickCapture = (event) => {
+    if (!consumeCardClick()) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  // A touch hold never opens the OS menu over a message (Android's long-press contextmenu, a link's or picture's);
+  // the hold is Rora's menu. An edit field keeps its own, and a mouse's right click is untouched.
+  const handleContextMenu = (event) => {
+    if (!touchEnabled || !touchRecently()) return;
+    if (event.target instanceof Element && event.target.closest(EDIT_FIELD_SELECTOR)) return;
+    event.preventDefault();
+  };
+
+  const holdStyle = holdRowStyle(hold, hold ? prefersReducedMotion() : false);
+  const rowStyle = offset > 0
+    ? { ...(style || {}), transform: `translate3d(${shift}px, 0, 0)` }
+    : holdStyle ? { ...(style || {}), ...holdStyle } : style;
+
   const attachRow = (node) => {
     rowElementRef.current = node;
     if (typeof rowRef === "function") rowRef(node);
@@ -179,12 +223,15 @@ export default function MessageRow({
       {...(rowAttrs || {})}
       {...handlers}
       onClick={handleRowClick}
+      onClickCapture={handleRowClickCapture}
+      onContextMenu={handleContextMenu}
       // No `aria-selected`: it is only valid on options, rows, grid cells and
       // tabs, and an article, div or li is none of those. Selection here only
       // reveals the actions, which assistive technology reaches directly.
       className={`rora-msg-swipe${className ? ` ${className}` : ""}${selectionEnabled && isSelected ? " is-selected" : ""}`}
       data-offset={offset > 0 ? "true" : undefined}
-      style={offset > 0 ? { ...(style || {}), transform: `translate3d(${shift}px, 0, 0)` } : style}
+      data-hold={hold || undefined}
+      style={rowStyle}
     >
       {canSwipeReply ? (
         <span

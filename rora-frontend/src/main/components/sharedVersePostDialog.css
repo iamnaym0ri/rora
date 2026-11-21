@@ -1,0 +1,148 @@
+/* Refinement list 01 (owner, 21 Nov 2026): a post shared from a Verse the reader has not joined opens on this card.
+   A centred vertical card over the Verse's own cover (under a dark shade; pure black without one): "Would You like to
+   join" / the Verse's name in its own font / "To view this post?", then Join (subtle green), Preview (clear glass)
+   and Cancel (subtle red). The overlay itself (.main-shared-verse-overlay) is main.css's. */
+.main-shared-verse-overlay.is-join {
+  background: rgba(0, 0, 0, .62);
+}
+
+.rora-verse-join-card {
+  position: relative;
+  box-sizing: border-box;
+  width: min(84vw, 340px);
+  aspect-ratio: 17 / 23;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px 20px 20px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 24px;
+  background: #000;
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .6);
+  animation: rora-verse-join-in 220ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.rora-verse-join-card .rora-verse-join-hero {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A cover the server will not serve leaves the card pure black, never the "unavailable" picture. */
+.rora-verse-join-card .rora-verse-join-hero:is([data-media-state="error"], [data-media-state="unsupported"]) {
+  display: none;
+}
+
+.rora-verse-join-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .46) 0%, rgba(0, 0, 0, .6) 48%, rgba(0, 0, 0, .84) 100%);
+  pointer-events: none;
+}
+
+.rora-verse-join-card .rora-verse-join-copy {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rora-verse-join-card .rora-verse-join-copy > span {
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .84);
+}
+
+.rora-verse-join-card .rora-verse-join-name {
+  display: block;
+  max-width: 100%;
+  font-size: 30px;
+  line-height: 1.15;
+  color: #fff;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+}
+
+.rora-verse-join-card .rora-verse-join-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.rora-verse-join-card .rora-verse-join-actions > button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease, background-color 160ms ease, opacity 160ms ease;
+}
+
+.rora-verse-join-card .rora-verse-join-actions > button:active { transform: scale(.97); }
+.rora-verse-join-card .rora-verse-join-actions > button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rora-verse-join-card .rora-verse-join-actions > button:disabled { opacity: .6; cursor: progress; }
+
+.rora-verse-join-card .rora-verse-join-actions > button.is-join {
+  background: rgba(52, 199, 89, .24);
+  border-color: rgba(52, 199, 89, .42);
+  color: #eafff0;
+}
+
+.rora-verse-join-card .rora-verse-join-actions > button.is-preview {
+  background: transparent;
+  border-color: rgba(255, 255, 255, .1);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.rora-verse-join-card .rora-verse-join-actions > button.is-cancel {
+  background: rgba(255, 69, 58, .16);
+  border-color: rgba(255, 69, 58, .34);
+  color: #ffe6e4;
+}
+
+.main-shared-verse-overlay.is-closing .rora-verse-join-card {
+  animation: rora-verse-join-out 200ms ease-in both;
+  pointer-events: none;
+}
+
+@keyframes rora-verse-join-in {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rora-verse-join-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(8px) scale(.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rora-verse-join-card { animation-name: main-shared-verse-fade-in; animation-duration: 160ms; }
+  .main-shared-verse-overlay.is-closing .rora-verse-join-card { animation-name: main-shared-verse-fade-out; animation-duration: 160ms; }
+  .rora-verse-join-card .rora-verse-join-actions > button { transition: none; }
+  .rora-verse-join-card .rora-verse-join-actions > button:active { transform: none; }
+}

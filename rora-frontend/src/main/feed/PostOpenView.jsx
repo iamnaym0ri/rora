@@ -15,6 +15,7 @@ import useDismissLayer from '../../platform/useDismissLayer.js';
 import useModalFocus from '../mobile/useModalFocus.js';
 import useBodyScrollLock from '../mobile/useBodyScrollLock.js';
 import { exitMs } from '../../platform/motionPreference.js';
+import usePostSwipeDown from './usePostSwipeDown.js';
 
 export function postOpenState(packet, startIndex = 0) {
   const recipeKey = String(getPacketFeedPresentation(packet).recipeKey || '').toLowerCase();
@@ -59,7 +60,7 @@ function fitOverlayMedia(shell) {
 // Enter along the foot. The joined feed and DMs keep the view as it was.
 export default function PostOpenView({ state, packet = state.packet, onClose, onToggleLike: togglePacketLike,
   onComment: openComments, onSave: toggleSave, onShare: openShareModal, onEnterVerse: enterVerseFromPacket, onMention: openMentionProfile,
-  savedLayout = false, shareIncrement = 0 }) {
+  savedLayout = false, shareIncrement = 0, seamless = false }) {
   const postOverlayState = postOpenState(packet, state.startIndex);
   const removed = postMediaView(packet).removed;
   const savedOpen = savedLayout && !removed && !['reader', 'showcase_wall'].includes(postOverlayState.recipeKey);
@@ -67,7 +68,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
   const portalRoot = useRef(document.querySelector('.main-shell-root') || document.body);
   const [postOverlayClosing, setPostOverlayClosing] = useState(false);
   const [overlayActiveIndex, setIndex] = useState(state.startIndex || 0);
-  const postOverlayShellRef = useRef(null), overlayViewportRef = useRef(null), timer = useRef(null);
+  const postOverlayShellRef = useRef(null), overlayViewportRef = useRef(null), timer = useRef(null), backdropRef = useRef(null), outsideTap = useRef(null);
   const latestClose = useRef(onClose); latestClose.current = onClose;
   const closePostOverlay = useCallback(() => {
     if (timer.current) return;
@@ -77,6 +78,22 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
   useEffect(() => () => clearTimeout(timer.current), []);
   useModalFocus({ active: true, containerRef: postOverlayShellRef, onEscape: closePostOverlay });
   useDismissLayer(true, closePostOverlay); useBodyScrollLock(true);
+  usePostSwipeDown(postOverlayShellRef, backdropRef, closePostOverlay);
+  // Refinement list 01 (owner, 21 Nov 2026): one tap outside the post closes it, the Joined feed included. Pointer
+  // events, not the compatibility mousedown a touch may never produce: a tap that starts and ends on the backdrop
+  // (not a drag, not a second finger) closes; the backdrop stays up through the exit, so the tap's own click lands
+  // on it and never on what is underneath.
+  const backdropPointerDown = event => {
+    outsideTap.current = event.target === event.currentTarget && event.isPrimary !== false
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+  };
+  const backdropPointerUp = event => {
+    const down = outsideTap.current;
+    outsideTap.current = null;
+    if (!down || down.id !== event.pointerId || event.target !== event.currentTarget) return;
+    if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > 10) return;
+    closePostOverlay();
+  };
   const overlayMediaItems = postOverlayState.mediaItems, overlayMediaCount = overlayMediaItems.length;
   const scrollOverlayToIndex = (next, behavior = 'smooth') => {
     if (!overlayMediaCount) return;
@@ -94,11 +111,15 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
   useLayoutEffect(() => fitOverlayMedia(fitsMedia ? postOverlayShellRef.current : null), [fitsMedia, savedOpen]);
   return createPortal(
         <div
-          className={`main-feed-post-overlay-backdrop${postOverlayClosing ? " is-closing" : ""}`}
+          ref={backdropRef}
+          className={`main-feed-post-overlay-backdrop${postOverlayClosing ? " is-closing" : ""}${seamless ? " is-seamless" : ""}`}
           role="dialog"
           aria-modal="true"
           aria-label="Post"
-          onMouseDown={closePostOverlay}
+          onPointerDown={backdropPointerDown}
+          onPointerUp={backdropPointerUp}
+          onPointerCancel={() => { outsideTap.current = null; }}
+          onClick={event => { if (event.target === event.currentTarget) event.preventDefault(); }}
         >
           <div
             ref={postOverlayShellRef}

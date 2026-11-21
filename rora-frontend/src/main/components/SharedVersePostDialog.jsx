@@ -20,6 +20,11 @@ import { getPacketFeedPresentation, getPacketVerseIdentity } from '../feed/joine
 import MainCommentsSheet from '../feed/MainCommentsSheet.jsx';
 import ShareSheetModal from './ShareSheetModal.jsx';
 import { postShareUrl } from '../../platform/shareLinks.js';
+import ProtectedImage from '../../components/media/ProtectedImage.jsx';
+import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
+import { verseDisplayName, verseDisplayPacket } from '../utils/verseDisplay.js';
+import { confirmVerseJoined } from '../utils/verseJoinedToast.js';
+import './sharedVersePostDialog.css';
 
 export const openSharedVersePost = shared => window.dispatchEvent(new CustomEvent('rora:shared-verse-post', { detail: shared }));
 const uncertain = new Set(), flights = new Set();
@@ -50,6 +55,9 @@ export function SharedVersePostDialog({ shared, onClose }) {
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [comments, setComments] = useState(false), [sharing, setSharing] = useState(false);
   const packet = result?.access === 'member' ? result.packet : null;
   const [closing, setClosing] = useState(false), [contentHeight, setContentHeight] = useState(null);
+  // Refinement list 01 (owner, 21 Nov 2026): a post opened by its Join shows at once, with no entry fade.
+  const [arrived, setArrived] = useState(false);
+  const joinCard = result?.access === 'joinable';
   const content = useRef(null), exitTimer = useRef(null), closeRequest = useRef(null), closeCallback = useRef(onClose);
   closeCallback.current = onClose;
   const finishClose = useCallback(() => {
@@ -71,7 +79,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
   useEffect(() => () => clearTimeout(exitTimer.current), []);
   const card = useRef(null), layer = useRef(null), alive = useRef(true), joining = useRef(false);
   useLayoutEffect(() => {
-    if (!card.current || !content.current || packet) return undefined;
+    if (!card.current || !content.current || packet || joinCard) return undefined;
     const measure = () => {
       if (!card.current || !content.current) return;
       const style = getComputedStyle(card.current);
@@ -83,7 +91,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
     const observer = new ResizeObserver(measure);
     observer.observe(content.current);
     return () => observer.disconnect();
-  }, [packet]);
+  }, [packet, joinCard]);
   const id = String(shared.contentId || '');
   const read = useCallback(async () => {
     const owns = recoveryOwner(user?.id);
@@ -133,22 +141,33 @@ export function SharedVersePostDialog({ shared, onClose }) {
       if (owns() && alive.current) failRora('Could not confirm the change. Tap again to check.');
     } finally { flights.delete(key); if (owns() && alive.current) setBusy(false); }
   };
+  // Refinement list 01 (owner, 21 Nov 2026): Join joins and stays here. The joinable answer of a public Verse already
+  // carries the post, so it opens at once (no blank or "Opening post…" frame) and the member read follows behind it;
+  // without one, the card stays up until the read lands. Never navigates.
   const join = async () => {
     if (joining.current || result?.access !== 'joinable' || result.canSelfJoin !== true || !result.join) return;
     joining.current = true; setBusy(true);
-    const owns = recoveryOwner(user?.id);
+    const owns = recoveryOwner(user?.id), name = verseDisplayName(result.verse);
+    const carried = result.packet && String(result.packet.content?.contentId) === id ? result.packet : null;
     try {
-      const response = await axios.post('/rora/main/verses/join', result.join);
+      let response;
+      try { response = await axios.post('/rora/main/verses/join', result.join); }
+      catch { if (owns() && alive.current) failRora('Could not join this Verse. Try again.'); return; }
       if (!owns() || !alive.current) return;
-      if (response.status === 201) confirmRora('Joined', { celebrate: true });
-      await read();
-    } catch { if (owns() && alive.current) failRora('Could not join this Verse. Try again.'); }
-    finally { joining.current = false; if (owns() && alive.current) setBusy(false); }
+      if (response?.data?.alreadyJoined !== true) confirmVerseJoined(name);
+      setArrived(true);
+      if (carried) {
+        setResult({ access: 'member', packet: carried });
+        void read().catch(() => {});
+        return;
+      }
+      await read().catch(failure => { if (owns() && alive.current && ![401, 403, 404].includes(failure?.response?.status)) failRora('This post could not be opened. Try again.'); });
+    } finally { joining.current = false; if (owns() && alive.current) setBusy(false); }
   };
   const shareTarget = packet ? { type: 'verse-post', id, packet, canonicalUrl: postShareUrl(id),
     title: packet.verse?.verseName || 'Share this post', internalShare: { contentId: id, contentType: 'verse_post' } } : null;
   if (packet) return <>
-    <PostOpenView state={postOpenState(packet)} packet={packet} onClose={onClose} savedLayout={shared.savedLayout === true}
+    <PostOpenView state={postOpenState(packet)} packet={packet} onClose={onClose} savedLayout={shared.savedLayout === true} seamless={arrived}
       onToggleLike={() => act('like')} onSave={() => act('save')} onComment={() => setComments(true)} onShare={() => setSharing(true)}
       onEnterVerse={() => {
         const path = getSafeNavigationTarget(packet.enterVerseUrl || packet.payload?.actions?.find(action => action.key === 'enter_verse')?.endpoint, { allowExternal: false });
@@ -164,21 +183,41 @@ export function SharedVersePostDialog({ shared, onClose }) {
     {comments ? <MainCommentsSheet packet={packet} open onClose={() => setComments(false)} /> : null}
     <ShareSheetModal open={sharing} target={shareTarget} onClose={() => setSharing(false)} />
   </>;
-  return createPortal(<div ref={layer} className={`main-shared-verse-overlay${closing ? ' is-closing' : ''}`} onMouseDown={event => { if (event.target === event.currentTarget) requestClose(); }}><section ref={card} className="main-shared-verse-dialog" role="dialog" aria-modal="true" aria-label="Shared post" tabIndex={-1}
+  const openPreview = () => {
+    if (/^\/main\/[^/]+\/preview$/.test(result?.previewPath || '')) requestClose(() => navigate(result.previewPath, { state: { versePreviewOrigin: { path: `${location.pathname}${location.search}`, state: location.state } } }));
+  };
+  const portalRoot = document.querySelector('.main-shell-root') || document.body;
+  const overlayDown = event => { if (event.target === event.currentTarget) requestClose(); };
+  const exitEnd = event => { if (closing && event.target === event.currentTarget) finishClose(); };
+  if (joinCard) {
+    const hero = String(result.verse?.heroImageUrl || '').trim();
+    return createPortal(<div ref={layer} className={`main-shared-verse-overlay is-join${closing ? ' is-closing' : ''}`} onMouseDown={overlayDown}>
+      <section ref={card} className="rora-verse-join-card" role="dialog" aria-modal="true" aria-labelledby="rora-verse-join-title" tabIndex={-1} onAnimationEnd={exitEnd}>
+        {hero ? <ProtectedImage src={hero} alt="" aria-hidden="true" className="rora-verse-join-hero" draggable={false} referrerPolicy="no-referrer" /> : null}
+        <div className="rora-verse-join-shade" aria-hidden="true" />
+        <div className="rora-verse-join-copy" id="rora-verse-join-title">
+          <span>Would You like to join</span>
+          <NativeVerseTitle as="strong" className="rora-verse-join-name" packet={verseDisplayPacket(result.verse)}>{verseDisplayName(result.verse)}</NativeVerseTitle>
+          <span>To view this post?</span>
+        </div>
+        <div className="rora-verse-join-actions">
+          {result.canSelfJoin === true ? <button type="button" className="is-join" disabled={busy} aria-busy={busy || undefined} onClick={join}>Join</button> : null}
+          <button type="button" className="is-preview" onClick={openPreview}>Preview</button>
+          <button type="button" className="is-cancel" onClick={() => requestClose()}>Cancel</button>
+        </div>
+      </section>
+    </div>, portalRoot);
+  }
+  return createPortal(<div ref={layer} className={`main-shared-verse-overlay${closing ? ' is-closing' : ''}`} onMouseDown={overlayDown}><section ref={card} className="main-shared-verse-dialog" role="dialog" aria-modal="true" aria-label="Shared post" tabIndex={-1}
     style={contentHeight === null ? undefined : { height: contentHeight }}
-    onAnimationEnd={event => { if (closing && event.target === event.currentTarget) finishClose(); }}>
+    onAnimationEnd={exitEnd}>
     <div ref={content} className="main-shared-verse-content">
     <button type="button" className="main-shared-verse-close" aria-label="Close post" onClick={() => requestClose()}><X size={20} aria-hidden="true" /></button>
     {!result && !error ? <p role="status">Opening post…</p> : null}
     {error ? <p role="alert">{error} <button type="button" onClick={() => read().catch(() => {})}>Try again</button></p> : null}
     {result?.access === 'locked' ? <><h3>Invite-only Verse</h3><p>This Verse is invite-only.</p></> : null}
-    {result?.access === 'joinable' ? <><h3>Join this Verse</h3><p>Join to open and interact with this post.</p><div className="main-shared-verse-choices">
-      <>{result.canSelfJoin === true ? <button type="button" className="is-join" disabled={busy} onClick={join}>Join</button> : null}</><button type="button" onClick={() => requestClose()}>Cancel</button>
-      <button type="button" onClick={() => { if (/^\/main\/[^/]+\/preview$/.test(result.previewPath || '')) requestClose(() => navigate(result.previewPath, { state: { versePreviewOrigin: { path: `${location.pathname}${location.search}`, state: location.state } } })); }}>Preview</button>
-    </div></> : null}
-
     </div>
     {packet && comments ? <MainCommentsSheet packet={packet} open onClose={() => setComments(false)} /> : null}
     <ShareSheetModal open={sharing} target={shareTarget} onClose={() => setSharing(false)} />
-  </section></div>, document.querySelector('.main-shell-root') || document.body);
+  </section></div>, portalRoot);
 }
