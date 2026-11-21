@@ -1,6 +1,7 @@
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import { ImagePlay, Paperclip, ArrowUp, X as XIcon } from "lucide-react";
 import AttachmentPicker from "./AttachmentPicker.jsx";
+import SharedReplyPreview from "./SharedReplyPreview.jsx";
 import { attachmentAccept as acceptFor } from "../lib/attachmentTypes.js";
 import { unusableFileMessage } from '../../../platform/mediaRefusal.js';
 
@@ -51,7 +52,9 @@ export default function MessageComposer({
             <div className="main-chat-replybar-top">
               Replying to <span>{replyContext.authorName || "Message"}</span>
             </div>
-            <div className="main-chat-replybar-snippet">{replyContext.snippet || "Reply"}</div>
+            {replyContext.preview
+              ? <div className="main-chat-replybar-snippet is-shared-post"><SharedReplyPreview preview={replyContext.preview} /></div>
+              : <div className="main-chat-replybar-snippet">{replyContext.snippet || "Reply"}</div>}
           </div>
           <button
             type="button"

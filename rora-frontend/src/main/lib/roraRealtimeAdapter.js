@@ -30,6 +30,9 @@ export const roraTopics = Object.freeze({
   messagesUnread: () => "messages.unread",
   profileActivity: () => "profile.activity",
   messagesThread: (threadId) => `messages.thread:${threadId}`,
+  // Release 2.2.19q (list 01 item 6): who is typing in a Main thread. Its own
+  // topic, so a keystroke never rings the thread's doorbell (no rereads).
+  messagesTyping: (threadId) => (threadId == null || threadId === "" ? null : `messages.typing:${threadId}`),
   lookIntoThread: (threadId) => `lookinto.thread:${threadId}`,
   verseConfig: (verseId) => `verse.config:${verseId}`,
   // Release 2.2.19k (contract S5). The contract names the events, not their topics; these follow the stream's own
@@ -146,6 +149,29 @@ export function subscribeToThreadInserts({ threadId, mode = "main", onInsert, on
     // The reason says which: "connected" (the stream opened or reopened) or
     // "subscribed" (this thread joined a stream already open).
     onResync: (payload) => { onUpdate?.({ eventType: "RESYNC", reason: payload?.reason ?? null }); },
+  });
+}
+
+/**
+ * Typing in a Main thread (release 2.2.19q, list 01 item 6).
+ *
+ * Event `messages.typing` on `messages.typing:<threadId>` carries
+ * `{ threadId, userId, displayName, typing, expiresInMs }`; `onTyping` gets that
+ * data. Deliberately NOT the thread topic: a typing signal is not a change to
+ * the thread, and must never make the conversation reread. A resync is not
+ * passed on (typing is momentary: a missed signal expires on its own), and a
+ * server without the topic refuses it, which is silent here.
+ */
+export function subscribeToThreadTyping({ threadId, onTyping, onStatus } = {}) {
+  return bridge(roraTopics.messagesTyping(threadId), {
+    onStatus,
+    onEvent: (payload) => {
+      if (payload?.event && payload.event !== "messages.typing") return;
+      const data = payload?.data;
+      if (!data || typeof data !== "object") return;
+      if (String(data.threadId ?? threadId) !== String(threadId)) return;
+      onTyping?.(data);
+    },
   });
 }
 

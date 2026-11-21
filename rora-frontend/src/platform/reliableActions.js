@@ -14,6 +14,14 @@ export const ACTION_MAX_ATTEMPTS = 6;
 // prove nothing was stored. reliableSendPolicy.js refuses these and those.
 export const DEFINITE_REFUSALS = Object.freeze([400, 403, 404, 413, 415, 422]);
 const problem = (message, code) => Object.assign(new Error(message), { code, response: { data: { message, code } } });
+// Media the server fetches, screens and stores before it answers: picked files,
+// and a provider GIF (a `gif` field, form or JSON), which carries no file of
+// its own. Release 2.2.19q (list 01, "gifs dont send"): a GIF-only send was
+// given text's 30 s bound and was cut off while the server was still importing
+// the GIF (originals up to 12 MB and 256 frames), so it never settled as sent.
+export const snapshotCarriesMedia = snapshot => Boolean(snapshot?.files?.length)
+  || (Array.isArray(snapshot?.fields) ? snapshot.fields.some(([field]) => field === 'gif') : Boolean(snapshot?.fields?.gif));
+export const MEDIA_ATTEMPT_TIMEOUT_MS = 900_000;
 export function createReliableActions({ store, boundary, http, now = Date.now, uuid = () => crypto.randomUUID(), buildBody = value => value, notify = () => {}, attemptTimeoutMs = 30000, readOperation, allowFirstRefusal = true }) {
   const read = (row, config) => readOperation ? readOperation(row, config) : http.get(`/rora/main/actions/${row.kind}/${row.id}`, config);
   const flights = new Map();
@@ -62,7 +70,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
     if (row.removal || row.state === 'remove_pending') throw problem('Removal is pending. Finish removing this saved submission before sending anything under it.', 'operation_removal_pending');
     const controller = new AbortController();
     flights.set(flightKey, controller);
-    const timer = setTimeout(() => controller.abort(), row.snapshot?.files?.length ? Math.max(attemptTimeoutMs, 900_000) : attemptTimeoutMs);
+    const timer = setTimeout(() => controller.abort(), snapshotCarriesMedia(row.snapshot) ? Math.max(attemptTimeoutMs, MEDIA_ATTEMPT_TIMEOUT_MS) : attemptTimeoutMs);
     const guard = () => { if (!current(account, version) || controller.signal.aborted) throw problem('Submission interrupted. Check its outcome before sending again.', 'operation_interrupted'); };
     // Whether this call is making the operation's very first POST: saved by
     // this call or beforehand (prepare, or a saved submission resumed after a

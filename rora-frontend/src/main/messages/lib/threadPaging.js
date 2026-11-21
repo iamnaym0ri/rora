@@ -58,3 +58,24 @@ export function olderBeyondReread(shownRows, snapshotRows) {
   const covered = new Set(snapshotRows.map((row) => String(row.id)));
   return (shownRows || []).filter((row) => !covered.has(String(row.id)) && before(row, oldest));
 }
+
+/**
+ * A gap read (release 2.2.19q, list 01): one page of the newest messages after
+ * a realtime resync, the app resuming, the floor poll, or the list naming a
+ * newer message than a remembered conversation holds. The page is the truth
+ * for every row it covers (new messages, edits, deletes, moderation removals);
+ * what is shown older than it is kept, with "Load older" where it was.
+ *
+ * Returns the shown rows to keep, oldest first. An empty array when the page
+ * is the whole conversation (`hasMore` false). Null when the page does not
+ * reach the rows shown (more than a page arrived): then those rows sit above a
+ * hole, so the page replaces them and its own paging stands.
+ */
+export function keptBeforeGapPage(shownRows, pageRows, hasMore) {
+  if (!hasMore) return [];
+  const shown = shownRows || [];
+  if (!shown.length) return [];
+  const covered = new Set((pageRows || []).map((row) => String(row.id)));
+  if (!shown.some((row) => covered.has(String(row.id)))) return null;
+  return olderBeyondReread(shown, pageRows);
+}

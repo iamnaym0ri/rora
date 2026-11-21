@@ -803,7 +803,8 @@ const remove = between("const deleteFailedMainMessage = useCallback(", "adoptUns
 test("a full load and a conversation coming back from memory both give back its sends' rows", () => {
   assert.match(section, /const liveSendJobs = \(\) => \[\.\.\.sendQueuesRef\.current\.jobs\(\), \.\.\.failedSendsRef\.current\.values\(\)\];/);
   assert.match(loadThread, /\.\.\.liveSendRows\(liveSendJobs\(\), threadId\),\s*\.\.\.prev\.filter\(\(row\) => \(row\.pending \|\| row\.failed\)/);
-  assert.match(restore, /adoptUnsentSendsRef\.current\?\.\(selectedThreadId\);\s*if \(loadedThreadRef\.current === String\(selectedThreadId\)\) return;/);
+  // Release 2.2.19q (list 01): a conversation still loaded is weighed for a gap read before it returns.
+  assert.match(restore, /adoptUnsentSendsRef\.current\?\.\(selectedThreadId\);\s*if \(loadedThreadRef\.current === String\(selectedThreadId\)\) \{[\s\S]*?return;\s*\}/);
   assert.match(restore, /setMessages\(mergeById\(\[\.\.\.remembered, \.\.\.liveSendRows\(liveSendJobs\(\), selectedThreadId\)\]\)\);/);
   assert.doesNotMatch(restore, /setMessages\(remembered\);/);
   assert.match(section, /for \(const job of jobs\) if \(String\(job\.optimisticId\) === String\(row\.id\)\) job\.row = row;\s*\}\s*\}, \[messages\]\);/);

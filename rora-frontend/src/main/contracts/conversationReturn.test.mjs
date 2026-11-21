@@ -72,19 +72,22 @@ test("a legacy timestamp cursor is kept as it came (cursors are opaque here)", (
   assert.equal(memory.conversation(USER, 7).paging.sinceCursor, "2026-10-05T10:40:00.000Z");
 });
 
-test("opening another conversation leaves the previous one its newest page and no paging", () => {
+// Release 2.2.19q (list 01): every conversation keeps all it loaded for the
+// app session; it used to be trimmed to its newest page with no paging.
+test("opening another conversation leaves the previous one whole: rows, paging and scroll", () => {
   const memory = createConversationMemory();
   memory.rememberConversation(USER, 7, rows(1, 120), { pagination: { hasMore: true, nextBefore: "c|1" }, sinceCursor: "c|120" });
+  memory.rememberScroll(USER, 7, { fromBottom: 640, anchor: { messageId: "60", offset: 12 } });
   memory.rememberConversation(USER, 8, rows(201, 240), { pagination: { hasMore: false, nextBefore: null }, sinceCursor: "c|240" });
 
   const previous = memory.conversation(USER, 7);
-  assert.equal(previous.rows.length, MEMORY_PAGE_ROWS);
-  assert.deepEqual([previous.rows[0].id, previous.rows.at(-1).id], [81, 120]);
-  // No cursor is made up for the trimmed rows: opening it again is an opening
-  // load, which asks the server where its history ends.
-  assert.equal(previous.paging, null);
+  assert.equal(previous.rows.length, 120);
+  assert.deepEqual([previous.rows[0].id, previous.rows.at(-1).id], [1, 120]);
+  assert.deepEqual(previous.paging, { pagination: { hasMore: true, nextBefore: "c|1" }, sinceCursor: "c|120" });
+  assert.deepEqual(previous.scroll, { fromBottom: 640, anchor: { messageId: "60", offset: 12 } });
   assert.equal(memory.conversation(USER, 8).rows.length, 40);
   assert.notEqual(memory.conversation(USER, 8).paging, null);
+  assert.ok(MEMORY_PAGE_ROWS > 0);
 
   // The same conversation remembered again is not demoted by itself.
   memory.rememberConversation(USER, 8, rows(161, 240), { pagination: { hasMore: true, nextBefore: "c|161" }, sinceCursor: "c|240" });
@@ -136,18 +139,47 @@ test("a session reset (logout, account change, session end) forgets everything",
   }
 });
 
-test("memory is bounded: twelve conversations, the least recent out first", () => {
+test("memory is bounded: thirty conversations, the least recent out first, each whole", () => {
   const memory = createConversationMemory();
+  assert.equal(MEMORY_CONVERSATIONS, 30);
   for (let thread = 1; thread <= MEMORY_CONVERSATIONS + 1; thread += 1) {
     memory.rememberConversation(USER, thread, rows(1, 120), { pagination: { hasMore: true, nextBefore: "c|1" }, sinceCursor: "c|120" });
   }
   assert.equal(memory.conversation(USER, 1), null);
-  assert.equal(memory.conversation(USER, 2).rows.length, MEMORY_PAGE_ROWS);
-  // Only the one open last is whole.
   const whole = Array.from({ length: MEMORY_CONVERSATIONS + 1 }, (_, i) => memory.conversation(USER, i + 1))
-    .filter((entry) => entry?.paging);
-  assert.equal(whole.length, 1);
-  assert.equal(whole[0].rows.length, 120);
+    .filter((entry) => entry?.paging && entry.rows.length === 120);
+  assert.equal(whole.length, MEMORY_CONVERSATIONS);
+});
+
+test("a gap marks every remembered conversation out of sync until it is read again (list 01)", () => {
+  const memory = createConversationMemory();
+  memory.markSynced(USER, 7);
+  memory.rememberConversation(USER, 7, rows(1, 40), { pagination: { hasMore: false }, sinceCursor: "c|40" });
+  memory.rememberConversation(USER, 8, rows(41, 80), { pagination: { hasMore: false }, sinceCursor: "c|80" });
+  assert.equal(memory.conversation(USER, 7).current, true, "synced by the load that landed before it was remembered");
+  assert.equal(memory.conversation(USER, 8).current, false, "never synced");
+  memory.markSynced(USER, 8);
+  assert.equal(memory.conversation(USER, 8).current, true);
+  // Remembering it again (a realtime message landed) keeps it in sync.
+  memory.rememberConversation(USER, 8, rows(41, 81), { pagination: { hasMore: false }, sinceCursor: "c|81" });
+  assert.equal(memory.conversation(USER, 8).current, true);
+  memory.markGap(USER);
+  assert.equal(memory.conversation(USER, 7).current, false);
+  assert.equal(memory.conversation(USER, 8).current, false);
+  memory.markSynced(USER, 7);
+  assert.equal(memory.conversation(USER, 7).current, true);
+  // Another account cannot mark a gap here.
+  memory.markGap(99);
+  assert.equal(memory.conversation(USER, 7).current, true);
+});
+
+test("closing, deleting or leaving a conversation forgets it (list 01)", () => {
+  const memory = createConversationMemory();
+  memory.rememberConversation(USER, 7, rows(1, 40), { pagination: { hasMore: false }, sinceCursor: "c|40" });
+  memory.forgetConversation(99, 7);
+  assert.notEqual(memory.conversation(USER, 7), null, "another account cannot");
+  memory.forgetConversation(USER, 7);
+  assert.equal(memory.conversation(USER, 7), null);
 });
 
 test("the reread after coming back covers what is shown and keeps every page", () => {
