@@ -187,3 +187,99 @@ next API release (`prod-pin`).
 
 **Recommended:** M1 + L1 + H1, with the policy line scoped to direct messages. Legal text is held until the
 decision.
+
+## S4 decision M1 + L1 + H1 (coordinator #2430): DONE (migration 67 written and proven, NOT applied)
+
+Commits: `d0494f381` (migration 67), `f74fa7484` (server), `19a11874e` (legal page and bindings).
+
+**The reference:** `contracts/providerGifReference.js`, `{provider:'giphy', providerId, url, previewUrl, width, height}`.
+- It is minted only by `gifProxyService.resolvePickerGifReference`: GIPHY by id, so the client's URL is never
+  stored.
+- Only GIPHY's CDN is kept (`media*.giphy.com`, `i.giphy.com`, https, no credentials, port or fragment), at the
+  rating `g`/`pg`/`y`.
+- An unknown, unrated or over-rated id, or an off-CDN answer, gives the transient error (`media_upload_transient`,
+  503) before any write.
+- The by-id answer is cached.
+- Every read re-validates the reference, so a malformed or planted value is dropped.
+
+**Main (M1):**
+- The reference is stored in `meta.providerGif`. A client-supplied value is stripped (`messagingService.sendMessage`).
+- A picker GIF is no longer media, so a GIF-only send is delivered at once: no staging, no admission, no known-content
+  call.
+- `projectMainMessageForResponse` adds it to `attachments` after the moderation filter. It is not added on a
+  `removed_notice` view, and the field itself is never returned.
+- Forward copies the stored reference (source meta).
+- Editing a GIF-only message answers the existing 409 `message_not_editable`, without touching the SQL function.
+
+**Look Into (L1):**
+- The reference is stored in `dm_messages.provider_gif` on the plain send (instant) and the held send (uploads are
+  admitted, the GIF rides along).
+- The staged route commits its uploads through `commit_staged_verse_dm_v1` unchanged, then attaches the reference
+  with an UPDATE.
+  - The UPDATE is guarded by `provider_gif IS NULL`. The admission triggers ignore it, and the uploads' hold keeps
+    the row private meanwhile.
+  - A replay of the same operation retries it.
+- Reads that now return it in `attachments`, and never with the row's storage key:
+  - the Look Into thread read and the released view;
+  - the Verse's own DM read (`verseModel.getDmMessages`, `verseService.projectVerseMessageForResponse`).
+- Editing a GIF-only Verse DM answers `MESSAGE_EDIT_TEXT_ONLY`.
+
+**Account deletion:** erasing an account deletes its `dm_messages` rows whole (the account trigger cascades; no
+column is redacted), so the column goes with them.
+
+**Migration 67** (`backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-21_67_dm_provider_gif{,.rollback,.verify}.sql`):
+- One nullable jsonb column, with no default.
+- A CHECK keeps GIPHY's CDN and the provider id pattern.
+- No grant, RLS, trigger or function change. Privileges are table-level only, and the new column has the same
+  privileges as every other column.
+- `tests/list01DmProviderGif.pgproof.mjs` on a disposable PostgreSQL 17, 7/7:
+  - apply, and a second apply refused;
+  - verify as service_role (the D-066 runtime read);
+  - an authenticated member reads it under the same RLS policy;
+  - the CHECK rejects non-GIPHY, http, `giphy.com` pages, look-alike hosts, a fragment, tenor and a bad id;
+  - `media_safety_message_items_v1` (MEDIA_SAFETY 04's own text) returns `[]` for a GIF-only row;
+  - rollback leaves the other rows intact, and a re-apply works.
+
+**Channel Hub (H1):** unchanged. `hubProviderGifStage` and `hubProviderGifDelivery` pass, and the S1 test now covers
+the shared staging and the hub proof (`list01ProviderGifClearance.test.mjs`).
+
+**Installed builds render it:**
+- At `release/2.2.14` and main, `messageNormalize.js` `toMainMessage`/`messageMedia` read the response's
+  `attachments` (Look Into: `messageMedia(…,'lookInto')`).
+- `isGifAttachment` leads to `<ProtectedImage referrerPolicy="no-referrer">`. `useProtectedMedia` gates only
+  API-origin URLs, so this is a plain `<img>`.
+- `vercel.json` has `img-src https:`.
+- No client change is needed.
+
+**Privacy line:**
+- `UpcomingPolicy.jsx` carries the owner's DM sentence verbatim, and the "Verified GIFs" sentence is narrowed to
+  Channel Hub.
+- `release.json` `sourceBindings` was re-recorded for the 8 bound files this branch changed.
+- `assertLegalArtifactIntegrity({verifySources:true})` PASS: 357 bound, `activationAllowed` false.
+
+**Tests:**
+- vitest: 12 files, 275/275. This covers `msgMediaSafetySend` (the S4 cases), `list01GiphyDirectReads`,
+  `list01ProviderGifClearance`, `mainBatch4StagedLookIntoMessage`, the hub GIF suites, `providerGifClearance`, the
+  `walkthrough225Gif*` suites and the two earlier `list01` suites.
+- Earlier this turn, also green: the 11 DM messaging, reporting and protection vitest suites (249 tests), and
+  `dmThreadCachePrivacy`, `modMediaSafetyChildSafetyReporting` and `stagedMediaUpload` under node:test.
+
+**Release 2.2.19q steps for S4:**
+1. Apply migration 67 (check_go production-migration): rehearse, apply, run verify, then `NOTICE
+   migration_67_verify_ok`.
+2. Read-only check before the API deploy: `SELECT count(*) FROM main_messages WHERE meta ? 'providerGif'` should be
+   0. A planted pre-deploy value is shown only if it points at GIPHY's CDN.
+3. Then the API deploy.
+4. `UpcomingPolicy.jsx` is in the phone bundle (`main.jsx` imports it), so the release's freeze record covers it.
+
+**Needs a decision (not changed; may be a notice question):**
+- The interim notice `provider-gifs-privacy`, shown with the policy in force (2026-09-05) and r9-r16, says picker
+  GIFs in Main DMs and Look Into are checked and stored by Rora.
+- Upcoming r16 (effective 2 December) says "GIPHY doesn't receive your IP address".
+- Both become inaccurate when 2.2.19q ships. The second is already inaccurate today: the picker shows GIPHY's
+  previews straight from GIPHY's CDN (`GifPickerModal.jsx:231`).
+- Proposed: revise the `provider-gifs-privacy` interim notice. That is a notice, not a new version: no document id,
+  hash or acceptance change. Its paragraph would be: "GIFs you send in direct messages from the built-in GIPHY picker
+  are shown directly from GIPHY's servers, and Rora doesn't store them; when one is shown, or while you browse the
+  picker, GIPHY receives your device's IP address and standard request details, under GIPHY's own privacy policy.
+  Channel Hub keeps the known-material check for messages whose attachments are all picker GIFs …".
