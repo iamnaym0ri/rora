@@ -67,11 +67,16 @@ export default function useThreadTyping({ threadId, enabled, selfId, draft, http
     publish();
   }, [publish]);
 
+  // Held in a ref: a caller's new client object must not count as leaving.
+  const httpRef = useRef(http);
+  httpRef.current = http;
   const post = useCallback((target, typing) => {
-    if (routeMissing || !http || !target) return;
-    void http.post(`/rora/main/messages/threads/${encodeURIComponent(target)}/typing`, { typing }, { roraConnectionCheck: true, timeout: 5000 })
+    const client = httpRef.current;
+    if (routeMissing || !client || !target) return;
+    void Promise.resolve()
+      .then(() => client.post(`/rora/main/messages/threads/${encodeURIComponent(target)}/typing`, { typing }, { roraConnectionCheck: true, timeout: 5000 }))
       .catch((error) => { if (Number(error?.response?.status) === 404) routeMissing = true; });
-  }, [http]);
+  }, []);
 
   const stop = useCallback(() => {
     const sent = sentRef.current;
