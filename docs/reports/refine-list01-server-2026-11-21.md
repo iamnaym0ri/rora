@@ -122,3 +122,23 @@ next API release (`prod-pin`).
   from Railway GraphQL, while `railway logs` with the same login works. The `rail`/`deploy` steps need a valid
   project token, or a fresh CLI login, at release time.
 - **Migration:** none needed.
+
+## Correction (coordinator #2424), commit `6e0d7acd0`
+
+- **Restrict and typing: FIXED.** No typing frame between a restricted pair in either direction, the same as a
+  block. `messageTypingService.js` reads `getRestrictedUserIds(sender)` (whom the sender restricted) and
+  `filterRestrictorsOf(sender, others)` (who restricted the sender) beside the block lookup. In a group only that
+  member is left out. This supersedes the "Restrict" item under Unresolved above.
+- **Per-user cap: DONE.** `rateLimitKeyed` `msg-typing-user:<userId>`: 30 accepted pings per 10 s across all
+  threads, after the per-thread limiter and before any seat read. Over the cap the ping is a quiet 204.
+- **Tests:** `tests/list01TypingTransport.test.mjs` 25/25 (4 new cases):
+  - restrict, sender restricted the recipient;
+  - restrict, recipient restricted the sender;
+  - a group with restrictions in both directions;
+  - the per-user cap: 30 seat reads, the 31st ping dropped with no read, another account unaffected, accepted
+    again after 10 s.
+
+  All 4 fail against the previous service. `node tests/realtimeGateway.contract.mjs` 33/33.
+- **Railway: WORKS.** `railway whoami` refreshed the CLI login. The read-only `RAIL_TOKEN=cli node
+  infra/release/rel.mjs rail` then answered: API `131704aa` SUCCESS on `4689ed29` (prod-pin), one automatic
+  trigger, push dispatcher `6fe4165d` on `4689ed29`. This supersedes the "Ops note" above.
