@@ -40,7 +40,7 @@ function useDecodedServerImage(src) {
  * that cannot be loaded asks its message to be read again, once
  * (`onUnavailable`).
  */
-export default function MessageMediaSwap({ kind = "image", src, preview = null, alt = "", failed = false, loadingOnError = false, onUnavailable, videoLabel }) {
+export default function MessageMediaSwap({ kind = "image", src, preview = null, alt = "", sending = false, failed = false, loadingOnError = false, onUnavailable, videoLabel }) {
   const [previewSrc] = useState(preview || null);
   const [phase, setPhase] = useState(preview ? "local" : "plain");
   const [box, setBox] = useState(null);
@@ -52,6 +52,10 @@ export default function MessageMediaSwap({ kind = "image", src, preview = null, 
   const serverSrc = phase !== "plain" && src && src !== previewSrc ? src : "";
   const image = useDecodedServerImage(!video ? serverSrc : "");
   const serverReady = video ? Boolean(serverSrc) && videoReady : Boolean(image.url);
+  // Dimmed with the progress line only while there is something to wait for:
+  // the send on its way or being checked, or the server's copy loading. A send
+  // whose server copy is the very same source (a GIPHY GIF) is simply shown.
+  const waiting = phase === "local" && !failed && (sending || Boolean(serverSrc));
 
   const reportOnce = useCallback(() => {
     if (loadingOnError || !src || reported.current === src) return;
@@ -94,10 +98,12 @@ export default function MessageMediaSwap({ kind = "image", src, preview = null, 
         referrerPolicy="no-referrer" onError={reportOnce} />;
   }
 
-  const sizeStyle = box ? { width: `${box.width}px`, height: `${box.height}px` } : undefined;
+  // Held at the measured size once the server's copy is in: nothing around it
+  // can squeeze or stretch the box when the preview leaves the flow.
+  const sizeStyle = box ? { width: `${box.width}px`, height: `${box.height}px`, minWidth: `${box.width}px`, flex: "none" } : undefined;
   return (
-    <span ref={boxRef} className={`main-chat-media-swap is-${phase}${video ? " is-video" : ""}${failed ? " is-failed" : ""}`}
-      style={sizeStyle} data-swap-phase={phase} aria-busy={phase === "local" && !failed ? "true" : undefined}>
+    <span ref={boxRef} className={`main-chat-media-swap is-${phase}${waiting ? " is-waiting" : ""}${video ? " is-video" : ""}${failed ? " is-failed" : ""}`}
+      style={sizeStyle} data-swap-phase={phase} aria-busy={waiting ? "true" : undefined}>
       {phase !== "done" ? (video
         ? <video className="main-chat-media-swap-local" src={previewSrc} muted playsInline preload="metadata" aria-label={videoLabel} />
         : <img className="main-chat-media-swap-local" src={previewSrc} alt={alt} draggable={false} />) : null}
@@ -105,7 +111,7 @@ export default function MessageMediaSwap({ kind = "image", src, preview = null, 
         ? <ProtectedVideo className="main-chat-media-swap-server" src={serverSrc} controls={phase === "done"} playsInline
           preload="auto" aria-label={videoLabel} onLoadedData={() => setVideoReady(true)} />
         : image.url ? <img className="main-chat-media-swap-server" src={image.url} alt={alt} referrerPolicy="no-referrer" /> : null) : null}
-      {phase === "local" && !failed ? <span className="main-chat-media-swap-progress" aria-hidden="true" /> : null}
+      {waiting ? <span className="main-chat-media-swap-progress" aria-hidden="true" /> : null}
     </span>
   );
 }

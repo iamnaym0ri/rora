@@ -5658,6 +5658,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                             return (
                                               <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer({ ...item, messageId: message.id, loadingOnError: mediaView.loadingOnError })}>
                                                 <MessageMediaSwap src={item.url} preview={item.preview} alt={item?.name || "attachment"}
+                                                  sending={Boolean(message.pending) || mediaView.loadingOnError}
                                                   failed={Boolean(message.failed)} loadingOnError={mediaView.loadingOnError}
                                                   onUnavailable={() => void rereadMessageOnce(message)} />
                                               </button>
@@ -5667,6 +5668,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                             return (
                                               <div key={key} className="main-chat-attachment-video">
                                                 <MessageMediaSwap kind="video" src={item.url} preview={item.preview} videoLabel={item?.name || "video"}
+                                                  sending={Boolean(message.pending) || mediaView.loadingOnError}
                                                   failed={Boolean(message.failed)} loadingOnError={mediaView.loadingOnError}
                                                   onUnavailable={() => void rereadMessageOnce(message)} />
                                               </div>

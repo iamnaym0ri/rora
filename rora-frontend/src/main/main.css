@@ -39181,7 +39181,7 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
   transition: opacity .2s ease-out;
 }
 .main-chat-media-swap.is-video > .main-chat-media-swap-local { width: 100%; max-height: 60vh; }
-.main-chat-media-swap.is-local:not(.is-failed) > .main-chat-media-swap-local { opacity: .45; }
+.main-chat-media-swap.is-waiting > .main-chat-media-swap-local { opacity: .45; }
 .main-chat-media-swap > .main-chat-media-swap-server {
   position: absolute;
   inset: 0;
