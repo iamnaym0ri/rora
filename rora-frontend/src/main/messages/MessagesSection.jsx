@@ -3229,13 +3229,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const authorName = mine ? viewerDisplayName : (sender?.name || sender?.username || selectedMainThreadName);
     const authorHandle = mine ? selfHandle : (sender?.username ? `@${sender.username}` : selectedMainThreadHandle);
     // A shared post: its title or caption, not "Shared a post with you."
+    // (Its picture and title show once its read says it is still there.)
     const shared = sharedPostReplyPreview(normalizeMessageMeta(message.meta));
     setComposerReply({
       mode: "main",
       messageId: String(message.id),
       authorName,
       authorHandle,
-      snippet: shared ? shared.text : messageSnippet(message.body, media.length > 0),
+      snippet: shared ? "Shared post" : messageSnippet(message.body, media.length > 0),
     });
   }, [selectedMainThreadHandle, selectedMainThreadName, selectedParticipantProfiles, selfHandle, setComposerReply, user?.id, viewerDisplayName]);
 
@@ -4735,11 +4736,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // and title or caption (list 01 item 7).
   const mainReplyTarget = activeMode === "main" && savedReplyContext?.messageId
     ? messages.find((row) => String(row.id) === String(savedReplyContext.messageId)) || null : null;
-  const mainReplyPreview = mainReplyTarget ? sharedPostReplyPreview(normalizeMessageMeta(mainReplyTarget.meta)) : null;
+  const mainReplyPreview = mainReplyTarget
+    ? sharedPostReplyPreview(normalizeMessageMeta(mainReplyTarget.meta), { threadId: selectedThreadId, messageId: mainReplyTarget.id }) : null;
   const mainReplyContext = mainReplyTarget ? {
     ...savedReplyContext,
     ...(String(mainReplyTarget.senderId) === String(user?.id) ? { authorName: viewerDisplayName } : {}),
-    ...(mainReplyPreview ? { snippet: mainReplyPreview.text, preview: mainReplyPreview } : {}),
+    ...(mainReplyPreview ? { preview: mainReplyPreview } : {}),
   } : savedReplyContext;
   const activeReplyContext = replyRemoved ? { ...savedReplyContext, snippet: MEDIA_REMOVED_MESSAGE } : mainReplyContext;
   const showComposer = activeMode === "main" ? !!selectedThreadId : !!lookIntoThread?.threadId;
@@ -5427,8 +5429,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                               : (replySenderProfile?.name || replySenderProfile?.username || selectedMainThreadName))
                             : (messageMeta.replyToName === "You" ? viewerDisplayName : messageMeta.replyToName)) || "Message";
                           // A reply to a shared post quotes its thumbnail and title or caption (list 01 item 7).
-                          const replyPreview = replyTarget ? sharedPostReplyPreview(normalizeMessageMeta(replyTarget.meta)) : null;
-                          const replySnippetRaw = replyPreview?.text || messageMeta.replyToSnippet || replyTarget?.body || "";
+                          const replyPreview = replyTarget
+                            ? sharedPostReplyPreview(normalizeMessageMeta(replyTarget.meta), { threadId: selectedThreadId, messageId: replyTarget.id }) : null;
+                          const replySnippetRaw = messageMeta.replyToSnippet || replyTarget?.body || "";
                           const replySnippet = String(replySnippetRaw || "").trim() || "Reply";
                           const hideBody = String(message.body || "").trim() === "[attachment]" && media.length > 0;
                           const editableText = !mediaView.removed && !mediaView.failed && mine

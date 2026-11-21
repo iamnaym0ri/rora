@@ -19,7 +19,15 @@ function firstPicture(media) {
 
 const oneLine = (value) => String(value || "").replace(/\s+/g, " ").trim();
 
-export function sharedPostReplyPreview(meta) {
+// `at` ({ threadId, messageId }: the shared message) lets the preview check
+// that the post is still there before showing any of it (sharedPostAvailability).
+export function sharedPostReplyPreview(meta, at = null) {
+  const preview = previewOf(meta);
+  if (!preview || !at?.threadId || !at?.messageId) return preview;
+  return { ...preview, target: { threadId: String(at.threadId), messageId: String(at.messageId), contentId: String(meta.sharedContent.contentId ?? "") } };
+}
+
+function previewOf(meta) {
   const shared = meta?.sharedContent;
   if (!shared || typeof shared !== "object" || shared.contentType !== "verse_post") return null;
   if (shared.unavailable || ["unavailable", "locked"].includes(shared.access)) return null;

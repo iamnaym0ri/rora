@@ -99,6 +99,15 @@ test("item 7: replies to shared posts show the post, and our own name, never You
   assert.equal(sharedPostReplyPreview(card({ access: "locked", recipeKey: "reader", recipeContent: { title: "x" } })), null);
   assert.equal(sharedPostReplyPreview(card({ access: "joinable", recipeKey: "reader", recipeContent: { title: "x" } })), null);
   assert.equal(sharedPostReplyPreview({ sharedContent: { contentType: "profile" } }), null);
+  // The preview carries the shared message, so it can check the post is still there first.
+  assert.deepEqual(sharedPostReplyPreview(card({ recipeKey: "reader", contentId: 55, recipeContent: { title: "T" } }), { threadId: 7, messageId: 9 }).target,
+    { threadId: "7", messageId: "9", contentId: "55" });
+  const preview = read("../messages/components/SharedReplyPreview.jsx");
+  assert.match(preview, /const status = useSharedPostAvailability\(preview\?\.target\);/);
+  assert.match(preview, /status === "gone" \? "This post is no longer available\." : "Shared post"/);
+  const availability = read("../messages/lib/sharedPostAvailability.js");
+  assert.match(availability, /entry\.status = result\.access === "member" && result\.packet \? "available" : "hidden";/);
+  assert.match(availability, /nativeSessionBoundary\.onReset\(\(\) => reads\.clear\(\)\);/);
   assert.doesNotMatch(section, /const authorName = mine \? "You"/);
   assert.match(section, /const authorName = mine \? viewerDisplayName : /);
 });

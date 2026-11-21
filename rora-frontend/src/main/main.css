@@ -39223,8 +39223,11 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
   .main-chat-media-swap-progress { animation: none; background: rgba(255, 255, 255, .28); }
 }
 
-/* 5. Two shared posts in a row never touch: 10 px between them. */
+/* 5. Two shared posts in a row never touch: 10 px between them. On the phone the
+      first one's row gives up its 2-4 px bottom padding, so the gap is exactly
+      the 10 px (measured card to card on the A16). */
 .main-chat-shared-wrap + .main-chat-shared-wrap { padding-top: 10px; }
+.main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-shared-wrap:has(+ .main-chat-shared-wrap) > .main-chat-row { padding-bottom: 0; }
 
 /* 6. "{name} is typing", centred just above the composer, with three dots in a
       1.2 s staggered wave. It rides the list's bottom edge like the jump
@@ -39302,6 +39305,10 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.main-shared-reply-thumb.is-placeholder { display: block; }
+.main-shared-reply.is-checking .main-shared-reply-text,
+.main-shared-reply.is-hidden .main-shared-reply-text,
+.main-shared-reply.is-gone .main-shared-reply-text { color: var(--main-muted); }
 .main-chat-replybar-snippet.is-shared-post { margin-top: 4px; }
 .main-shared-reply.is-compact { gap: 6px; margin-top: 2px; }
 /* Over `.main-chat-reply-preview-copy span` (display: block). */
