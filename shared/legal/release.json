@@ -380,7 +380,7 @@
     "rora-frontend/src/platform/useComposerStages.js": "e2b998d7a9f048ffc6a66a6abc22ba5a48e763b655d4f07d450f01205f79622d",
     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9",
     "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "d6fc0dfe8cbf7f326e58fb2b1f7595fce57666f236403fda9df419c9c3e0f1f9",
-    "rora-frontend/src/platform/emptyMessageDraft.js": "e5bb5317cf51013832f6dc711b3dcc964bebbb04243523bcfcfcf00d6aaca7c0",
+    "rora-frontend/src/platform/emptyMessageDraft.js": "0981d891bc3c09e85022ad10f7e0754c92b299223a40d0e95638b6541a7acda2",
     "rora-frontend/src/verses/authoredPosts.js": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
     "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68"
