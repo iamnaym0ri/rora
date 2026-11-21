@@ -30,6 +30,43 @@ const AXIS_LOCK_PX = 8;
 const BACK_EDGE_PX = 32;
 const LONG_PRESS_MS = 420;
 const LONG_PRESS_MOVE_TOLERANCE_PX = 9;
+// Refinement list 01 (owner, 21 Nov 2026): a hold shows itself. After a short pause (so a tap or the start of a
+// scroll shows nothing) the row eases down and brightens until the menu opens, then settles back (MessageRow).
+export const HOLD_FEEDBACK_DELAY_MS = 120;
+export const HOLD_SETTLE_MS = 220;
+// Everything that owns its own tap. A row's shared-post card is one of these (it opens the post), but it is marked
+// `data-row-gesture="card"`: a swipe or a hold started on it is still the row's (refinement list 01, item 6).
+const OWN_TAP_SELECTOR = "button, a, input, textarea, select, summary, details, [role='button'], [contenteditable='true']";
+
+/** Whether a touch that starts on `target` may start the row's swipe and hold: null (no), "row" or "card". */
+export function rowGestureOrigin(target) {
+  if (!target || typeof target.closest !== "function") return "row";
+  const control = target.closest(OWN_TAP_SELECTOR);
+  if (!control) return "row";
+  // A card's own carousel keeps its sideways swipe, and a control inside the card keeps its tap.
+  if (control.matches('[data-row-gesture="card"]') && !target.closest("[data-message-carousel]")) return "card";
+  return null;
+}
+
+// Refinement list 01 (owner, 21 Nov 2026): while a hold builds, the row eases to 97% and brightens a little; as the
+// menu opens it settles back. Reduced motion keeps the brighten only. Inline, because a surface's own row rules
+// (Rora's phone DM rows) set the row's transition at a weight a shared stylesheet should not outbid. Lifted above
+// its neighbours while it moves, so the opening menu is never painted under the next row.
+const HOLD_EASE = "cubic-bezier(.2, .7, .2, 1)";
+export function holdRowStyle(hold, reducedMotion) {
+  if (hold === "press") {
+    return {
+      ...(reducedMotion ? {} : { transform: "scale(.97)" }),
+      filter: "brightness(1.15)",
+      transition: `transform .3s ${HOLD_EASE}, filter .3s ease, background-color .16s ease`,
+      zIndex: 30,
+    };
+  }
+  if (hold === "settle") {
+    return { transition: `transform .2s ${HOLD_EASE}, filter .2s ease, background-color .16s ease`, zIndex: 30 };
+  }
+  return null;
+}
 
 export default function useMessageGestures({
   enabled = true,
@@ -46,7 +83,35 @@ export default function useMessageGestures({
   const timerRef = useRef(null);
   const clickResetTimerRef = useRef(null);
   const suppressClickRef = useRef(false);
+  const blockCardClickRef = useRef(false);
+  const holdTimerRef = useRef(null);
+  const lastTouchRef = useRef(0);
   const [offset, setOffset] = useState(0);
+  const [hold, setHold] = useState(null);
+
+  const clearHoldTimer = useCallback(() => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  }, []);
+
+  const holdRef = useRef(null);
+  const setHoldState = useCallback((next) => {
+    holdRef.current = next;
+    setHold(next);
+  }, []);
+
+  // Ends the hold feedback: a row that was pressed settles back, then lets go of the settle.
+  const releaseHold = useCallback(() => {
+    clearHoldTimer();
+    if (holdRef.current === null) return;
+    setHoldState("settle");
+    holdTimerRef.current = setTimeout(() => {
+      holdTimerRef.current = null;
+      setHoldState(null);
+    }, HOLD_SETTLE_MS);
+  }, [clearHoldTimer, setHoldState]);
 
   const clearTimer = useCallback(() => {
     if (timerRef.current) {
@@ -74,26 +139,43 @@ export default function useMessageGestures({
     return true;
   }, []);
 
+  // A card's own click (it opens the shared post) is swallowed once after a swipe or a hold that started on it.
+  const consumeCardClick = useCallback(() => {
+    if (!blockCardClickRef.current) return false;
+    blockCardClickRef.current = false;
+    return true;
+  }, []);
+
+  // A touch is under way, or ended a moment ago (Android's long-press contextmenu can arrive around touchend).
+  const touchRecently = useCallback(() => state.current !== null || Date.now() - lastTouchRef.current < 1200, []);
+
   useEffect(() => () => {
     clearTimer();
+    clearHoldTimer();
     if (clickResetTimerRef.current) window.clearTimeout(clickResetTimerRef.current);
-  }, [clearTimer]);
+  }, [clearHoldTimer, clearTimer]);
 
   const finish = useCallback(() => {
     clearTimer();
+    releaseHold();
     state.current = null;
     setOffset(0);
-  }, [clearTimer]);
+  }, [clearTimer, releaseHold]);
 
   const onTouchStart = useCallback((event) => {
     if (!enabled || event.touches?.length !== 1) return;
+    lastTouchRef.current = Date.now();
     // Anything already interactive owns its own tap. In particular, the
     // action trigger is a native <summary>, not a <button>; treating that tap
     // as a row tap deselects the message just before <details> can open.
-    if (event.target?.closest?.("button, a, input, textarea, select, summary, details, [role='button'], [contenteditable='true']")) return;
+    // A shared-post card is the exception: its tap stays the card's (it opens
+    // the post), but a swipe or hold started on it is the row's.
+    const origin = rowGestureOrigin(event.target);
+    if (!origin) return;
 
     const touch = event.touches[0];
     suppressClickRef.current = false;
+    blockCardClickRef.current = false;
     if (clickResetTimerRef.current) {
       window.clearTimeout(clickResetTimerRef.current);
       clickResetTimerRef.current = null;
@@ -104,9 +186,16 @@ export default function useMessageGestures({
       axis: null,
       handled: false,
       fromBackEdge: touch.clientX <= BACK_EDGE_PX,
+      fromCard: origin === "card",
     };
 
     if (typeof onLongPress === "function") {
+      clearHoldTimer();
+      holdTimerRef.current = setTimeout(() => {
+        holdTimerRef.current = null;
+        const current = state.current;
+        if (current && !current.handled && current.axis === null) setHoldState("press");
+      }, HOLD_FEEDBACK_DELAY_MS);
       timerRef.current = setTimeout(() => {
         const current = state.current;
         if (!current || current.axis === "y") return;
@@ -114,11 +203,12 @@ export default function useMessageGestures({
         // A long press that produced a menu should feel like it did something
         // even before the menu paints.
         navigator.vibrate?.(8);
+        releaseHold();
         onLongPress();
         setOffset(0);
       }, LONG_PRESS_MS);
     }
-  }, [enabled, onLongPress]);
+  }, [clearHoldTimer, enabled, onLongPress, releaseHold, setHoldState]);
 
   const onTouchMove = useCallback((event) => {
     const current = state.current;
@@ -130,6 +220,7 @@ export default function useMessageGestures({
 
     if (Math.abs(dx) > LONG_PRESS_MOVE_TOLERANCE_PX || Math.abs(dy) > LONG_PRESS_MOVE_TOLERANCE_PX) {
       clearTimer();
+      if (!current.handled) releaseHold();
     }
 
     if (current.axis === null) {
@@ -153,11 +244,12 @@ export default function useMessageGestures({
       ? SWIPE_TRIGGER_PX + (toward - SWIPE_TRIGGER_PX) * 0.28
       : toward;
     setOffset(Math.min(SWIPE_MAX_PX, eased));
-  }, [canReply, clearTimer, direction, onReply]);
+  }, [canReply, clearTimer, direction, onReply, releaseHold]);
 
   const onTouchEnd = useCallback(() => {
     const current = state.current;
     clearTimer();
+    lastTouchRef.current = Date.now();
     if (!current) {
       setOffset(0);
       return;
@@ -165,16 +257,22 @@ export default function useMessageGestures({
     if (!current.handled && current.axis === "x" && offset >= SWIPE_TRIGGER_PX && canReply) {
       navigator.vibrate?.(6);
       onReply?.();
-    } else if (!current.handled && current.axis === null && typeof onTap === "function") {
+    } else if (!current.handled && current.axis === null && !current.fromCard && typeof onTap === "function") {
       // Select on touchend instead of waiting for the browser's later
       // synthetic click. This removes the perceptible phone-only tap lag.
+      // A tap on a shared-post card is left to the card: it opens the post.
       onTap();
     }
-    if (current.handled || current.axis !== null || typeof onTap === "function") suppressNextClick();
+    if (current.fromCard) {
+      if (current.handled || current.axis !== null) {
+        blockCardClickRef.current = true;
+        window.setTimeout(() => { blockCardClickRef.current = false; }, 500);
+      }
+    } else if (current.handled || current.axis !== null || typeof onTap === "function") suppressNextClick();
     finish();
   }, [canReply, clearTimer, finish, offset, onReply, onTap, suppressNextClick]);
 
-  const onTouchCancel = useCallback(() => finish(), [finish]);
+  const onTouchCancel = useCallback(() => { lastTouchRef.current = Date.now(); finish(); }, [finish]);
 
   return {
     /** Spread onto the message row element. */
@@ -187,5 +285,11 @@ export default function useMessageGestures({
     armed: offset >= SWIPE_TRIGGER_PX,
     /** Consume the delayed browser click after a touch gesture or fast tap. */
     consumeSyntheticClick,
+    /** Consume a shared-post card's click after a swipe or hold that started on it. */
+    consumeCardClick,
+    /** "press" while a hold is building, "settle" as it lets go (the menu opening), else null. */
+    hold,
+    /** Whether a touch is under way or just ended (a touch's contextmenu is the OS hold menu). */
+    touchRecently,
   };
 }

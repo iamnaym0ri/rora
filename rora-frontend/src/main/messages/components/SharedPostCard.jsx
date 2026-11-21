@@ -35,10 +35,11 @@ export default function SharedPostCard(props) {
   const shared = props.sharedContent || {};
   if (shared.contentType === 'verse_post' && props.messageId && props.threadId) return <SharedFeedPost {...props} />;
   if (shared.contentType === 'verse' && shared.card) return <SharedVerseCard card={shared.card} onPreview={props.onOpenPost} onAuthor={props.onOpenAuthor} />;
-  if (shared.access === 'locked') return <button type="button" className="shared-post-card" onClick={props.onOpenPost}>Invite-only Verse</button>;
+  // Refinement list 01: a swipe to reply or a hold may start on a card (`data-row-gesture`, MessageRow); a tap opens it.
+  if (shared.access === 'locked') return <button type="button" className="shared-post-card" data-row-gesture="card" onClick={props.onOpenPost}>Invite-only Verse</button>;
   if (shared.unavailable || shared.access === 'unavailable') return <div className="shared-post-card">Shared item unavailable</div>;
   if (shared.contentType === 'profile') return <SharedProfileCard profile={shared} onOpen={props.onOpenPost} />;
-  if (shared.access === 'joinable' && shared.readable !== true) return <button type="button" className="shared-post-card" onClick={props.onOpenPost}><NativeVerseTitle as="strong" packet={verseDisplayPacket(shared.verse)}>{shared.verse?.name || 'Public Verse'}</NativeVerseTitle><span>Join to view this post</span></button>;
+  if (shared.access === 'joinable' && shared.readable !== true) return <button type="button" className="shared-post-card" data-row-gesture="card" onClick={props.onOpenPost}><NativeVerseTitle as="strong" packet={verseDisplayPacket(shared.verse)}>{shared.verse?.name || 'Public Verse'}</NativeVerseTitle><span>Join to view this post</span></button>;
   return <PostCardContent {...props} />;
 }
 
@@ -190,7 +191,7 @@ function PostCardContent({ sharedContent, messageBody, createdAt, pending, onOpe
   const shownCount = count => (recipe === RECIPE_STANDARD ? formatCount(count) : compactCount(count));
 
   return (
-    <div className="shared-post-card" onClick={handleClick} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleClick(); } }} role="button" tabIndex={0}>
+    <div className="shared-post-card" data-row-gesture="card" onClick={handleClick} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleClick(); } }} role="button" tabIndex={0}>
       {verseDisplayName ? (
         <div className={`shared-post-card-verse ${verseFontClass}`}>
           <NativeVerseTitle packet={verseDisplayPacket(sharedContent)}>{verseDisplayName}</NativeVerseTitle>

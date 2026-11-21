@@ -9,6 +9,10 @@ import { serviceFailureText } from "./api/servicePresentation.js";
 import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router";
 import { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect } from "react";
 import toast from "react-hot-toast";
+import { confirmRora } from "./platform/confirmRora.js";
+import { confirmVerseJoined } from "./main/utils/verseJoinedToast.js";
+import { verseDisplayName } from "./main/utils/verseDisplay.js";
+import { getVerseMeta } from "./main/utils/verseVisuals.js";
 import { VerseContext } from "./verseContext.js";
 import { readLayoutViewport, toLayoutLength } from "./displayScale/displayScale.js";
 import axios from "./axios.jsx";
@@ -2346,7 +2350,8 @@ export default function VerseNav() {
           try {
             const response = await axios.post("/rora/main/verses/join", { verseType });
             const alreadyJoined = response?.data?.alreadyJoined === true;
-            toast.success(alreadyJoined ? `Already joined ${verseType}.` : `Joined ${verseType}.`);
+            if (alreadyJoined) confirmRora('Already joined');
+            else confirmVerseJoined(verseDisplayName({ slug: verseType, name: getVerseMeta(verseType)?.displayName }));
 
             const safeTarget = getSafeNavigationTarget(`/verse/${encodeURIComponent(verseType)}/feed`, {
               allowExternal: false,

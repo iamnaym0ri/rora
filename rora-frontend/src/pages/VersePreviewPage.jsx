@@ -4,6 +4,7 @@ import { verseTitlePresentation } from '../main/utils/verseCardData.js';
 import { AnonymousAuthorEditor } from '../main/engagement/VerseOwnerControls.jsx';
 import roraStar from '../assets/star.png';
 import { confirmRora, failRora } from '../platform/confirmRora.js';
+import { confirmVerseJoined } from '../main/utils/verseJoinedToast.js';
 import useVerseJoinState from '../main/verses/useVerseJoinState.js';
 import useVerseIdentity from '../main/engagement/useVerseIdentity.js';
 import MainSurfaceModal from '../main/components/MainSurfaceModal.jsx';
@@ -377,7 +378,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
       try {
         const response = await axios.post(`/verses/join/${encodeURIComponent(inviteToken)}`);
         const joined = response?.data?.verse || null;
-        confirmRora('Joined', { celebrate: true });
+        // The invite arm only runs for a non-member (ctaKind), so this is always a new membership.
+        confirmVerseJoined(previewTitle);
         if (joined?.slug) {
           enterVerse(joined.slug, null);
           return;
@@ -412,7 +414,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
             verseType: preview.verse.template_key,
           });
           const alreadyJoined = response?.data?.alreadyJoined === true;
-          confirmRora(alreadyJoined ? 'Already joined' : 'Joined', { celebrate: !alreadyJoined });
+          if (alreadyJoined) confirmRora('Already joined');
+          else confirmVerseJoined(previewTitle);
         } else {
           await axios.post(`/verses/enter/${preview.verse.verse_id}`, {
             verseName: preview.verse.slug,
@@ -420,7 +423,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
             // Verse and the joiner is not the referrer.
             ...(referralCode ? { referralCode } : {}),
           });
-          confirmRora('Joined', { celebrate: true });
+          confirmVerseJoined(previewTitle);
         }
         enterVerse(preview.verse.slug, previewDefaultSurface);
       } catch (err) {
@@ -433,7 +436,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     }
 
     enterVerse(preview.verse.slug, previewDefaultSurface);
-  }, [comingSoon, ctaKind, enterVerse, inviteToken, isDormant, join, loadPreview, navigate, preview, previewDefaultSurface, referralCode, user]);
+  }, [comingSoon, ctaKind, enterVerse, inviteToken, isDormant, join, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, referralCode, user]);
 
   useEffect(() => {
     if (!usesShellBackground) return undefined;

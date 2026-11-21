@@ -407,3 +407,10 @@
   font-weight: 650;
 }
 .main-feed-reader-overlay-footer > .main-saved-open-enter:active { transform: scale(.96); }
+
+/* Refinement list 01 (owner, 21 Nov 2026): a post opened by Join on its Verse's join card (SharedVersePostDialog)
+   is there at once: the card goes and the post stands in its place, with no fade from an empty frame. */
+.main-feed-post-overlay-backdrop.is-seamless,
+.main-feed-post-overlay-backdrop.is-seamless > .main-feed-post-overlay-shell {
+  animation: none !important;
+}

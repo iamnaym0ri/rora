@@ -3,6 +3,8 @@ import { Link, useParams, useNavigate } from "react-router";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { MAIN_HOME_PATH } from "../main/utils/mainHome.js";
+import { confirmVerseJoined, inviteJoinWasNew } from "../main/utils/verseJoinedToast.js";
+import { verseDisplayName } from "../main/utils/verseDisplay.js";
 import { resolveVerseEntryPath } from "../main/utils/verseEntryPath.js";
 import {
   inviteLoginHref,
@@ -107,6 +109,7 @@ export default function InviteAcceptPage() {
       const res = await axios.post(`/verses/join/${token}`);
       const verseRow = res.data?.verse || null;
       const slug = verseRow?.slug;
+      if (inviteJoinWasNew(res.data)) confirmVerseJoined(verseDisplayName({ ...(verse || {}), ...(verseRow || {}), name: verseRow?.name || verse?.name }));
       // PHASE 10B-A2 Task 3 — read the declared onboarding posture
       // from the joined verse's manifest. When a `defaultLanding` is
       // declared and differs from the manifest's `defaultSurface`, the
@@ -130,7 +133,7 @@ export default function InviteAcceptPage() {
       setErrorMsg(err?.response?.data?.error || "Failed to join. Try again.");
       setAccepting(false);
     }
-  }, [navigate, token, user]);
+  }, [navigate, token, user, verse]);
 
   // Hero background
   const heroUi = verse?.hero_ui || {};
