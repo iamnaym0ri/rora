@@ -48,6 +48,26 @@ export function rowGestureOrigin(target) {
   return null;
 }
 
+// Refinement list 01 (owner, 21 Nov 2026): while a hold builds, the row eases to 97% and brightens a little; as the
+// menu opens it settles back. Reduced motion keeps the brighten only. Inline, because a surface's own row rules
+// (Rora's phone DM rows) set the row's transition at a weight a shared stylesheet should not outbid. Lifted above
+// its neighbours while it moves, so the opening menu is never painted under the next row.
+const HOLD_EASE = "cubic-bezier(.2, .7, .2, 1)";
+export function holdRowStyle(hold, reducedMotion) {
+  if (hold === "press") {
+    return {
+      ...(reducedMotion ? {} : { transform: "scale(.97)" }),
+      filter: "brightness(1.15)",
+      transition: `transform .3s ${HOLD_EASE}, filter .3s ease, background-color .16s ease`,
+      zIndex: 30,
+    };
+  }
+  if (hold === "settle") {
+    return { transition: `transform .2s ${HOLD_EASE}, filter .2s ease, background-color .16s ease`, zIndex: 30 };
+  }
+  return null;
+}
+
 export default function useMessageGestures({
   enabled = true,
   canReply = true,

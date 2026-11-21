@@ -8,7 +8,7 @@ import { useLocation, useNavigate } from 'react-router';
 import axios from '../../axios.jsx';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
-import { confirmRora, failRora } from '../../platform/confirmRora.js';
+import { failRora } from '../../platform/confirmRora.js';
 import useDismissLayer from '../../platform/useDismissLayer.js';
 import { exitMs } from '../../platform/motionPreference.js';
 import useModalFocus from '../mobile/useModalFocus.js';
