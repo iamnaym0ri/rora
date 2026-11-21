@@ -1,5 +1,8 @@
 /* Release 2.2.19k (owner, B2): Showcase's golden star replaces the red heart. The heart burst's shape and timing
-   (likeBurst.css: transform and opacity only, then gone), with a short turn and a gold glow. */
+   (likeBurst.css: transform and opacity only, then gone), with a short turn and a gold glow.
+   Release 2.2.19p (owner, 21 Nov: "a clean star animation" for the double tap): the star settles with one small
+   overshoot and holds a beat, while a thin gold ring spreads from behind it and fades. Still transform and opacity
+   only, 640 ms, then gone. */
 :root { --rora-star-gold: #f5c518; }
 
 .rora-star-burst {
@@ -10,20 +13,42 @@
   place-items: center;
   color: var(--rora-star-gold);
   pointer-events: none;
-  animation: rora-star-burst 520ms cubic-bezier(.2, .84, .18, 1) both;
+}
+
+.rora-star-burst > svg,
+.rora-star-burst::before {
+  grid-area: 1 / 1;
+}
+
+.rora-star-burst > svg {
+  filter: drop-shadow(0 0 14px rgba(245, 197, 24, .5)) drop-shadow(0 6px 18px rgba(0, 0, 0, .45));
+  animation: rora-star-burst 640ms cubic-bezier(.2, .84, .18, 1) both;
   will-change: transform, opacity;
 }
 
-.rora-star-burst svg {
-  filter: drop-shadow(0 0 16px rgba(245, 197, 24, .55)) drop-shadow(0 6px 18px rgba(0, 0, 0, .45));
+.rora-star-burst::before {
+  content: "";
+  width: 88px;
+  height: 88px;
+  border: 1.5px solid rgba(245, 197, 24, .8);
+  border-radius: 50%;
+  animation: rora-star-ring 560ms cubic-bezier(.16, .84, .3, 1) 60ms both;
+  will-change: transform, opacity;
 }
 
 @keyframes rora-star-burst {
-  0% { opacity: 0; transform: scale(.35) rotate(-30deg); }
-  28% { opacity: 1; transform: scale(1.16) rotate(8deg); }
-  50% { opacity: 1; transform: scale(.94) rotate(-3deg); }
-  72% { opacity: 1; transform: scale(1) rotate(0deg); }
-  100% { opacity: 0; transform: translateY(-10px) scale(1.06) rotate(0deg); }
+  0% { opacity: 0; transform: scale(.3) rotate(-36deg); }
+  30% { opacity: 1; transform: scale(1.12) rotate(6deg); }
+  48% { opacity: 1; transform: scale(.96) rotate(-2deg); }
+  62% { opacity: 1; transform: scale(1) rotate(0deg); }
+  80% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(-12px) scale(.94) rotate(0deg); }
+}
+
+@keyframes rora-star-ring {
+  0% { opacity: 0; transform: scale(.4); }
+  22% { opacity: .85; }
+  100% { opacity: 0; transform: scale(1.8); }
 }
 
 /* The star button's own star: one short pop and turn when the person stars. */

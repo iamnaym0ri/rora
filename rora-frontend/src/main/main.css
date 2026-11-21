@@ -1119,6 +1119,13 @@ body.main-shell-viewport-lock {
     max-height: min(calc(80dvh - 92px), calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 128px));
   }
 
+  /* Release 2.2.19p (owner, 21 Nov: pictures always take the full width): an opened post's picture takes the frame's
+     width, so a small upload (a 235 px Showcase work) is no longer shown at its own size between black bars. A tall
+     picture still stops at the height above and keeps its whole shape (object-fit: contain), as before. */
+  .main-shell-root.is-phone .main-feed-post-overlay-media {
+    width: 100%;
+  }
+
   /* Release 2.2.19 (owner item 15): a post opened from Saved has a header and a footer row: its picture is about
      96px shorter, so the footer (stats and Enter) is never cut off. */
   .main-shell-root.is-phone .main-feed-post-overlay-shell.is-saved-open .main-feed-post-overlay-frame {
@@ -6273,6 +6280,28 @@ body.main-shell-viewport-lock {
   height: 100%;
   display: block;
   object-fit: cover;
+}
+
+/* Release 2.2.19p (owner, 21 Nov): a recipe card's picture always takes the card's full width. The well is a <button>,
+   and `.main-shell-root button { width: auto }` (0,1,1) outranked the width above (0,1,0), so the button shrank to the
+   picture's own width: a 235 px upload filled two thirds of a Showcase card in the Joined feed. */
+.main-shell-root .main-recipe-media {
+  width: 100%;
+}
+
+/* A double-tappable picture (a Showcase work in the Joined feed): no double-tap zoom, no tap flash. On the iPhone a
+   hold selects nothing and opens no menu (2.2.19n G6); only iOS WebKit knows -webkit-touch-callout. */
+.main-recipe-media.is-double-tap {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@supports (-webkit-touch-callout: none) {
+  .main-recipe-media.is-double-tap,
+  .main-recipe-media.is-double-tap img {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
 }
 
 .main-recipe-media.is-empty {
@@ -29050,6 +29079,20 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone[data-mobile-keyboard="open"] .main-messaging-core[data-phone-view="thread"] .main-chat-compose {
+    padding-bottom: 8px;
+  }
+
+  /* Release 2.2.19p (owner, 21 Nov): a Reader or Showcase work's discussion in Look Into keeps its input where the Rora
+     Main channel keeps its own (above): clear of the navigation bar or home indicator, and on the keyboard while it is
+     up. It had 10 px under it, so on the A16 the field sat under Android's navigation buttons (a tap pressed Home)
+     and on the iPhone it ran into the home indicator. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-look-work-compose {
+    padding: 8px 10px;
+    padding-bottom: max(var(--mobile-safe-bottom), 10px);
+    border-top: 1px solid var(--mobile-border);
+  }
+
+  .main-shell-root.is-phone[data-mobile-keyboard="open"] .main-messaging-core[data-phone-view="thread"] .main-look-work-compose {
     padding-bottom: 8px;
   }
 

@@ -7,6 +7,7 @@ import { useUserModeration } from '../../moderation/userModerationContext.js';
 import { postReportSubject } from '../../moderation/reportSubmission.js';
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import StarBurst from "../../../components/engagement/StarBurst.jsx";
+import { useDoubleTapAction } from "../../../utils/useDoubleTapAction.js";
 import { useRef, useState } from "react";
 import {
   Send,
@@ -79,7 +80,7 @@ function RecipeAuthor({ packet, onOpenAuthorProfile }) {
 //           Reader has no like and no star.
 //   Others: heart · comment · save · share · Enter, as before.
 // An invite-only Verse has no share button in any recipe (E15).
-export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, onStarred, shareIncrement = 0, hideEnter = false, compact = false, staticPreview = false }) {
+export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, onStarred, starSignal = 0, shareIncrement = 0, hideEnter = false, compact = false, staticPreview = false }) {
   const { user } = useMain();
   const { openReport } = useUserModeration();
   const report = postReportSubject(packet, user?.id);
@@ -121,6 +122,8 @@ export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVe
 
   const order = recipeStatOrder(stats);
   const value = count => <span className="main-recipe-stat-value" aria-hidden="true">{compactCount(count)}</span>;
+  // 2.2.19p: a double tap on the picture (ShowcaseWorkCard) pops this star too, as its own tap does.
+  const starPopKey = starPop + starSignal;
 
   if (staticPreview) {
     const icons = { star: Star, like: Heart, view: Eye, comment: MessageCircle, share: Send, save: Bookmark };
@@ -141,7 +144,7 @@ export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVe
     star: <button key="star" type="button" className={`main-recipe-stat is-star${stats.reacted ? ' is-active is-starred' : ''}`}
       onClick={toggleReaction} aria-pressed={stats.reacted} disabled={likePending || !stats.reactionEndpoint}
       aria-label={`${stats.reacted ? 'Unstar' : 'Star'} work, ${countPhrase(stats.reactionCount, 'star')}`}>
-      <Star key={starPop} size={13} className={starPop ? 'rora-star-pop' : undefined} fill={stats.reacted ? 'currentColor' : 'none'} aria-hidden="true" />{value(stats.reactionCount)}
+      <Star key={starPopKey} size={13} className={starPopKey ? 'rora-star-pop' : undefined} fill={stats.reacted ? 'currentColor' : 'none'} aria-hidden="true" />{value(stats.reactionCount)}
     </button>,
     like: <button key="like" type="button" className={`main-recipe-stat is-like${stats.reacted ? ' is-active' : ''}`}
       onClick={toggleReaction} aria-pressed={stats.reacted} disabled={likePending || !stats.reactionEndpoint}
@@ -202,13 +205,17 @@ function RecipeCardShell({ packet, tone, children, showActions = true, ...action
   );
 }
 
-function MediaWell({ packet, className = "", onOpenOverlay, alt, staticPreview, expanded = false, burst = 0 }) {
+// Release 2.2.19p (owner, 21 Nov): `onDoubleTap` makes the picture double-tappable, as a Main post's picture is in the
+// Joined feed: one tap still opens the work (after the 240 ms a second tap may take), a double tap runs onDoubleTap.
+// Without it a tap opens at once, as before.
+function MediaWell({ packet, className = "", onOpenOverlay, alt, staticPreview, expanded = false, burst = 0, onDoubleTap = null }) {
   const [index, setIndex] = useState(0);
   const media = mediaItems(packet);
   const first = media[0];
   const gallery = usePostImageGallery({ post: packet, items: media, verseId: postImageVerseId(packet) });
-  if (!first) return <PostEmptyMedia post={packet} className={`main-recipe-media is-empty ${className}`.trim()} />;
   const activate = () => onOpenOverlay?.(packet, 0);
+  const tap = useDoubleTapAction({ enabled: Boolean(onDoubleTap), maxDelay: 240, onSingleTap: activate, onDoubleTap });
+  if (!first) return <PostEmptyMedia post={packet} className={`main-recipe-media is-empty ${className}`.trim()} />;
   if (expanded) return <div className={`main-recipe-media main-recipe-media-expanded ${className}`}>
     <div className="main-recipe-media-pages" onScroll={event => setIndex(Math.round(event.currentTarget.scrollLeft / Math.max(1, event.currentTarget.clientWidth)))}>
       {media.map((item, i) => <div key={`${item.url}:${i}`}>{item.kind === 'video' ? <PostVideo post={packet} src={item.url} controls playsInline preload="metadata" /> : <PostImage post={packet} src={item.url} alt={alt || 'Verse work'} role="button" tabIndex={0} aria-label="Open image"
@@ -220,7 +227,9 @@ function MediaWell({ packet, className = "", onOpenOverlay, alt, staticPreview, 
     <StarBurst burst={burst} />
   </div>;
   return (
-    <button type="button" className={`main-recipe-media ${className}`.trim()} onClick={activate}>
+    <button type="button" className={`main-recipe-media ${className}${onDoubleTap ? " is-double-tap" : ""}`.trim()}
+      onClick={tap.onClick} onDoubleClick={tap.onDoubleClick} onTouchStart={tap.onTouchStart} onTouchMove={tap.onTouchMove}
+      onTouchEnd={tap.onTouchEnd} onTouchCancel={tap.onTouchCancel}>
       {first.kind === "video" ? (
         <PostVideo post={packet} src={first.url} muted playsInline preload="metadata" />
       ) : (
@@ -266,9 +275,24 @@ export function ShowcaseWorkCard({ packet, onOpenOverlay, ...actions }) {
   const details = [content.medium, content.year, content.series].filter(Boolean);
   // Release 2.2.19k (owner, B2): starring a work answers with the golden star over it, as liking answered with the heart.
   const [starBurst, setStarBurst] = useState(0);
+  // Release 2.2.19p (owner, 21 Nov): in the Joined feed a double tap on the picture stars the work, the way a double tap
+  // likes a Main post there (2.2.17 item 3): it stars an unstarred work, never unstars, and always answers with the star.
+  // The feed's own toggle (FeedSection's togglePacketLike) moves the star and the count at once and refuses a second
+  // call while one is in flight. Only the Joined feed turns it on (enableDoubleTapLike, phone and tablet layouts).
+  const [starSignal, setStarSignal] = useState(0);
+  const stats = packetRecipeStats(packet);
+  const doubleTapStar = actions.enableDoubleTapLike && !actions.staticPreview && !actions.expanded
+    && typeof actions.onToggleLike === "function" && stats.reaction === "star" && stats.reactionEndpoint
+    ? () => {
+      setStarBurst(count => count + 1);
+      if (stats.reacted) return;
+      setStarSignal(count => count + 1);
+      void actions.onToggleLike(packet);
+    }
+    : null;
   return (
-    <RecipeCardShell packet={packet} tone="showcase" {...actions} onStarred={() => setStarBurst(count => count + 1)}>
-      <MediaWell expanded={actions.expanded} staticPreview={actions.staticPreview} packet={packet} onOpenOverlay={onOpenOverlay} alt={title} className="is-showcase" burst={starBurst} />
+    <RecipeCardShell packet={packet} tone="showcase" {...actions} starSignal={starSignal} onStarred={() => setStarBurst(count => count + 1)}>
+      <MediaWell expanded={actions.expanded} staticPreview={actions.staticPreview} packet={packet} onOpenOverlay={onOpenOverlay} alt={title} className="is-showcase" burst={starBurst} onDoubleTap={doubleTapStar} />
       <div className="main-showcase-work-copy">
         <span className="main-recipe-kicker">{content.featured ? "Featured showcase work" : "Showcase work"}</span>
         <h4>{title}</h4>
