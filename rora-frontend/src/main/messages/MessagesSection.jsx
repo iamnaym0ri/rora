@@ -645,8 +645,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     verseType: activeMode === "lookInto" && lookIntoThread?.threadId ? (lookIntoThread?.verseKey || null) : null,
     verseId: lookIntoThread?.verseId ?? null,
   });
+  // An empty draft (no text, reply or files) is never kept, in a DM too: a reply
+  // started and cancelled used to leave a saved empty row (list 01 correction).
   const [savedDraft, setSavedDraft, draftRecovery] = useDurableDraft(draftScope, { text: '', reply: null, files: [], selection: 0 },
-    { isEmpty: activeMode === 'lookInto' ? isEmptyMessageDraft : undefined });
+    { isEmpty: isEmptyMessageDraft });
   const composerText = savedDraft.text || '';
   const composerReply = savedDraft.reply || null;
   const setComposerText = useCallback(value => setSavedDraft(old => ({ ...old, text: typeof value === 'function' ? value(old.text) : value })), [setSavedDraft]);

@@ -1,20 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { subscribeToThreadTyping } from "../../lib/roraRealtimeAdapter.js";
-import { TYPING_DEFAULT_EXPIRY_MS, TYPING_MAX_EXPIRY_MS, TYPING_SEND_EVERY_MS } from "../lib/typingSignals.js";
+import { nativeSessionBoundary } from "../../../platform/sessionBoundary.js";
+import { createTypingSendGate, TYPING_DEFAULT_EXPIRY_MS, TYPING_MAX_EXPIRY_MS, TYPING_SEND_EVERY_MS } from "../lib/typingSignals.js";
 
 // Release 2.2.19q (list 01 item 6): "{name} is typing" in a Main DM.
 //
 // Sending: `true` at most every 3 s while the draft changes and is not empty;
 // `false` on send, when the draft is cleared and on leaving the conversation
 // (only after a `true`). POST /rora/main/messages/threads/:id/typing {typing}
-// answers 204. A server without the route (404) turns sending off for this
-// session, silently: no toast, no retry.
+// answers 204. Refusals are silent, no toast and no retry (typingSignals.js
+// createTypingSendGate): a server without the route (404, no code) turns
+// sending off for this session; a thread we are no longer in, or that was
+// deleted (404 thread_not_found), stops pings for that thread only.
 //
 // Showing: `messages.typing` on the thread's own typing topic
 // (subscribeToThreadTyping). A person is shown until their `expiresInMs` runs
 // out, they send `typing: false`, or their message arrives (`arrived`). Never
 // ourselves.
-let routeMissing = false;
+const sendGate = createTypingSendGate();
+nativeSessionBoundary.onReset(() => sendGate.resetThreads());
 
 export default function useThreadTyping({ threadId, enabled, selfId, draft, http, now = Date.now }) {
   const [typers, setTypers] = useState([]);
@@ -72,10 +76,10 @@ export default function useThreadTyping({ threadId, enabled, selfId, draft, http
   httpRef.current = http;
   const post = useCallback((target, typing) => {
     const client = httpRef.current;
-    if (routeMissing || !client || !target) return;
+    if (!client || !target || !sendGate.allows(target)) return;
     void Promise.resolve()
       .then(() => client.post(`/rora/main/messages/threads/${encodeURIComponent(target)}/typing`, { typing }, { roraConnectionCheck: true, timeout: 5000 }))
-      .catch((error) => { if (Number(error?.response?.status) === 404) routeMissing = true; });
+      .catch((error) => sendGate.refused(target, error));
   }, []);
 
   const stop = useCallback(() => {

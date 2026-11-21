@@ -6,7 +6,8 @@ export function isEmptyMessageDraft(value) {
     if (['text', 'draft', 'content', 'fileRefusal', 'editDraft'].includes(key)) return field === '';
     if (['reply', 'replyTo', 'editingMessageId'].includes(key)) return field === null;
     if (['files', 'missingFiles'].includes(key)) return Array.isArray(field) && field.length === 0;
-    if (key === 'selection') return field === 0;
+    // Where the caret was is not content (list 01 correction).
+    if (key === 'selection') return field == null || Number.isFinite(field);
     if (key === 'gifHint') return field === false;
     return false;
   });

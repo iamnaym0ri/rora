@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 import { keptBeforeGapPage } from "../messages/lib/threadPaging.js";
 import { sharedPostReplyPreview } from "../messages/lib/sharedReplyPreview.js";
 import { joinedVerseToast } from "../messages/lib/joinToast.js";
-import { typingLabel, TYPING_SEND_EVERY_MS } from "../messages/lib/typingSignals.js";
+import { typingLabel, TYPING_SEND_EVERY_MS, createTypingSendGate } from "../messages/lib/typingSignals.js";
+import { isEmptyMessageDraft } from "../../platform/emptyMessageDraft.js";
+import { createRecoveryStore } from "../../platform/recoveryStore.js";
+import { sourceFunction } from "../../../tests/contracts/cpSourceHarness.mjs";
 
 // Release 2.2.19q, list 01 (the DM screen).
 const at = (n) => new Date(Date.UTC(2026, 10, 21, 10, 0, n)).toISOString();
@@ -88,7 +91,7 @@ test("item 6: the typing topic is its own, and the label names one or two people
   assert.equal(TYPING_SEND_EVERY_MS, 3000);
   const hook = read("../messages/hooks/useThreadTyping.js");
   assert.match(hook, /if \(!userId \|\| userId === String\(selfId \?\? ""\)\) return;/, "never ourselves");
-  assert.match(hook, /if \(Number\(error\?\.response\?\.status\) === 404\) routeMissing = true;/, "a missing route is silent");
+  assert.match(hook, /\.catch\(\(error\) => sendGate\.refused\(target, error\)\);/, "a refusal is silent (see the correction tests)");
   assert.match(css, /animation: main-chat-typing-wave 1\.2s ease-in-out infinite;/);
 });
 
@@ -121,4 +124,71 @@ test("item 8: a Verse joined from a DM says so exactly", () => {
   assert.equal(joinedVerseToast("Aesthetic Verse"), "You have joined the Aesthetic Verse");
   assert.match(section, /if \(alreadyJoined\) confirmRora\('Already joined'\);\s*else confirmRora\(joinedVerseToast\(joinVerseName\(verseKey, sharedContent\)\), \{ celebrate: true \}\);/);
   assert.match(section, /if \(res\?\.data\?\.alreadyJoined === true\) confirmRora\('Already joined'\);\s*else confirmRora\(joinedVerseToast\(verseName \|\| joinVerseName\(verseType\)\), \{ celebrate: true \}\);/);
+});
+
+// ── List 01 correction (#2441) ──────────────────────────────────────────────
+
+const refusal = (status, code) => ({ response: { status, data: code ? { code } : {} } });
+
+test("typing: a 404 with no code is a server without the route, and stops sending everywhere", () => {
+  const gate = createTypingSendGate();
+  assert.equal(gate.allows("7"), true);
+  gate.refused("7", refusal(404));
+  assert.equal(gate.routeMissing, true);
+  assert.equal(gate.allows("7"), false);
+  assert.equal(gate.allows("8"), false);
+});
+
+test("typing: a 404 thread_not_found stops pings for that thread only", () => {
+  const gate = createTypingSendGate();
+  gate.refused("7", refusal(404, "thread_not_found"));
+  assert.equal(gate.routeMissing, false);
+  assert.equal(gate.allows("7"), false);
+  assert.equal(gate.allows(7), false);
+  assert.equal(gate.allows("8"), true);
+  // Passing failures change nothing.
+  gate.refused("8", refusal(429, "rate_limited"));
+  gate.refused("8", refusal(500));
+  gate.refused("8", new Error("offline"));
+  assert.equal(gate.allows("8"), true);
+  // Another account's threads are its own.
+  gate.resetThreads();
+  assert.equal(gate.allows("7"), true);
+  const hook = read("../messages/hooks/useThreadTyping.js");
+  assert.match(hook, /if \(!client \|\| !target \|\| !sendGate\.allows\(target\)\) return;/);
+  assert.match(hook, /\.catch\(\(error\) => sendGate\.refused\(target, error\)\);/);
+  assert.match(hook, /nativeSessionBoundary\.onReset\(\(\) => sendGate\.resetThreads\(\)\);/);
+});
+
+test("drafts: a DM reply started and cancelled saves nothing, and an empty saved draft is deleted", async () => {
+  // The DM composer's own shapes: a cancelled reply, with the caret anywhere.
+  const initial = { text: "", reply: null, files: [], selection: 0 };
+  assert.equal(isEmptyMessageDraft(initial), true);
+  assert.equal(isEmptyMessageDraft({ ...initial, selection: 4, gifHint: false }), true);
+  for (const kept of [{ text: "." }, { reply: { mode: "main", messageId: "9" } }, { files: [{ name: "a.png", size: 1 }] }, { gifHint: true }]) {
+    assert.equal(isEmptyMessageDraft({ ...initial, ...kept }), false);
+  }
+  assert.match(section, /useDurableDraft\(draftScope, \{ text: '', reply: null, files: \[\], selection: 0 \},\s*\{ isEmpty: isEmptyMessageDraft \}\);/);
+
+  // Through the real hook: an empty row left by an older build is deleted when its
+  // conversation opens; another conversation's draft is kept as it was.
+  let disk;
+  const store = createRecoveryStore({ storage: { getItem: () => disk, setItem: (_, value) => { disk = value; }, flush: async () => true } });
+  store.put(28, "draft:message:main:215", { ...initial });
+  store.put(28, "draft:message:main:214", { ...initial, text: ".", gifHint: false });
+  const effects = [];
+  const hook = sourceFunction("platform/useDurableDraft.js", "useDurableDraft", {
+    AuthContext: {}, useContext: () => ({ user: { id: 28 } }), identity: (value) => value,
+    useRef: (value) => ({ current: value }), useState: (value) => [typeof value === "function" ? value() : value, () => {}],
+    useCallback: (fn) => fn, useEffect: (fn) => effects.push(fn), recoveryStore: store, recoveryOwner: () => () => true,
+  });
+  const [, set] = hook("message:main:215", initial, { isEmpty: isEmptyMessageDraft });
+  effects.forEach((fn) => fn()); await store.flush();
+  assert.equal(store.get(28, "draft:message:main:215"), null);
+  // Start a reply, then cancel it: the reply is kept while it is there, nothing after.
+  set((old) => ({ ...old, reply: { mode: "main", messageId: "9" } }));
+  assert.equal(store.get(28, "draft:message:main:215").reply.messageId, "9");
+  set((old) => ({ ...old, reply: null }));
+  assert.equal(store.get(28, "draft:message:main:215"), null);
+  assert.equal(store.get(28, "draft:message:main:214").text, ".");
 });
