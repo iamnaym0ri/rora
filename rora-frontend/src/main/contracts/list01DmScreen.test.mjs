@@ -29,10 +29,12 @@ test("item 2: a gap page is the truth for what it covers and keeps the older row
 
 test("item 2: reopening from memory reads nothing unless a gap happened; a gap is one newest page", () => {
   assert.match(section, /cacheOpenRef\.current = \{ threadId: String\(selectedThreadId\),\s*fresh: memory\.current && !summaryAhead\(summary, remembered\) \};/);
-  assert.match(section, /if \(cacheOpen\?\.fresh\) \{[\s\S]{0,260}?return undefined;\s*\}/);
+  assert.match(section, /if \(cacheOpen\?\.fresh\) \{\s*mainSyncedAtRef\.current = Date\.now\(\);[\s\S]{0,260}?return undefined;\s*\}/);
   assert.match(section, /silent: quiet, gap: Boolean\(cacheOpen\) \}\)/);
   assert.match(section, /const limit = full && !gap \? fullLoadLimit\(\{ reread, shown: loadedRowsRef\.current \}\) : PAGE_SIZE;/);
-  assert.match(section, /if \(full\) conversationMemory\.markSynced\(viewerIdRef\.current, threadId\);/);
+  assert.match(section, /if \(full\) \{\s*conversationMemory\.markSynced\(viewerIdRef\.current, threadId\);\s*mainSyncedAtRef\.current = Date\.now\(\);/);
+  // The floor poll counts from the last sync, so opening from memory is not a floor tick.
+  assert.match(section, /Date\.now\(\) - Math\.max\(lastActivePollAtRef\.current, activeMode === "main" \? mainSyncedAtRef\.current : 0\) < REALTIME_FLOOR_POLL_MS/);
   // The subscription's own resync after a memory open reads nothing.
   assert.match(section, /if \(cacheOpenRef\.current\?\.threadId === threadKey\) return;/);
   // A reopened stream, the app resuming and the floor poll are gaps.

@@ -996,6 +996,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // Only the open conversation's newest full load lands: a slower, older
   // answer, or one for a conversation since left, is dropped (8B, A3).
   const threadLoadRef = useRef({ seq: 0 });
+  // When the open Main conversation was last known in sync (opened from
+  // memory, or a full or gap read landed): the floor poll counts from here.
+  const mainSyncedAtRef = useRef(0);
   const loadThread = useCallback(async (
     threadId,
     {
@@ -1111,7 +1114,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setPagination((prev) => (keptOlder.length > 0 ? prev : pagingAfter(prev, nextPagination, since ? "since" : appendOlder ? "older" : "full")));
       // A full or gap read is what the server has now: the remembered copy is
       // in sync until the next gap (conversationMemory.js).
-      if (full) conversationMemory.markSynced(viewerIdRef.current, threadId);
+      if (full) {
+        conversationMemory.markSynced(viewerIdRef.current, threadId);
+        mainSyncedAtRef.current = Date.now();
+      }
 
       const newest = nextMessages[nextMessages.length - 1];
       const nextSince = nextPagination?.nextSince || buildCursor(newest?.createdAt, newest?.id);
@@ -1625,6 +1631,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // one page of the newest messages is.
     const cacheOpen = cacheOpenRef.current?.threadId === String(selectedThreadId) ? cacheOpenRef.current : null;
     if (cacheOpen?.fresh) {
+      mainSyncedAtRef.current = Date.now();
       if (staleMainThreadRef.current === String(selectedThreadId)) staleMainThreadRef.current = null;
       setLoadingThread(false);
       setMainUnreadMarkerMessageId(null);
@@ -1899,7 +1906,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   usePollingLoop(
     () => {
       if (realtimeLive() && realtimeState !== "off"
-        && Date.now() - lastActivePollAtRef.current < REALTIME_FLOOR_POLL_MS) return;
+        && Date.now() - Math.max(lastActivePollAtRef.current, activeMode === "main" ? mainSyncedAtRef.current : 0) < REALTIME_FLOOR_POLL_MS) return;
       lastActivePollAtRef.current = Date.now();
 
       if (activeMode === "main" && selectedThreadId) {
