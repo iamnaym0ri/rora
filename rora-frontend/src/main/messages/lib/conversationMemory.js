@@ -6,17 +6,17 @@ import { nativeSessionBoundary } from "../../../platform/sessionBoundary.js";
  * conversation from someone's profile, shows them at once and refreshes
  * quietly, instead of two seconds of "Loading" after every return (8B device
  * test; owner: navigating should feel smooth). Nothing here marks anything
- * read: read credit still waits for a real load.
+ * read: read credit waits for the conversation to be on screen and in sync.
  *
- * The conversation open last keeps everything it had loaded: every "Load
- * older" page, the server's paging answer ("Load older" asks from its opaque
- * `nextBefore`) and the since cursor. A profile opened from a conversation
- * unmounts Messages, and the way back found only the newest 40 messages: the
- * older pages were gone and so was the place being read (iPhone, 8B Main
- * closure). Every other remembered conversation keeps its newest page and no
- * paging, so opening it is an opening load that asks the server where its
- * history ends (no cursor is ever made up here), and memory holds what was on
- * screen plus at most a page for each recent conversation.
+ * Every remembered conversation keeps everything it had loaded for the app
+ * session (release 2.2.19q, list 01: "reopening a chat must not reload it"):
+ * every "Load older" page, the server's paging answer ("Load older" asks from
+ * its opaque `nextBefore`), the since cursor and where it was scrolled. Opening
+ * it again shows it from here with no read at all, unless a gap happened since
+ * it was last in sync: a realtime resync, the app coming back from the
+ * background (`markGap`), or the list naming a newer message than it holds
+ * (MessagesSection). A gap is one read of the newest page, merged in.
+ * Closing or deleting a conversation forgets it (`forgetConversation`).
  *
  * Only the server's rows are kept. A message still sending belongs to the send
  * queue of the screen that sent it, and its durable journal brings it back
@@ -25,23 +25,30 @@ import { nativeSessionBoundary } from "../../../platform/sessionBoundary.js";
  * Another account never reads it, and any session reset (logout, account
  * change, session end, restriction) forgets it.
  */
-export const MEMORY_CONVERSATIONS = 12;
+export const MEMORY_CONVERSATIONS = 30;
 export const MEMORY_PAGE_ROWS = 40;
 
 const serverRows = (rows) => (rows || []).filter((row) => row && !row.pending && !row.failed);
 
-export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS, pageRows = MEMORY_PAGE_ROWS } = {}) {
+export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS } = {}) {
   let owner = null;
   let threads = null;
   let lookIntoReturn = null;
   let listPositions = new Map();
   let byThread = new Map();
+  // Bumped by every gap (a realtime resync, the app resuming): a conversation
+  // synced before it may have missed events while it was not open.
+  let gapEpoch = 0;
+  // A load that landed before its conversation was first remembered.
+  let syncedBeforeRemembered = new Map();
   const forget = () => {
     owner = null;
     threads = null;
     lookIntoReturn = null;
     listPositions = new Map();
     byThread = new Map();
+    syncedBeforeRemembered = new Map();
+    gapEpoch += 1;
   };
   const owns = (userId) => userId != null && owner === String(userId);
   const claim = (userId) => {
@@ -67,32 +74,54 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS,
     /** The remembered conversation list, or null. */
     threads: (userId) => (owns(userId) ? threads : null),
     /**
-     * One remembered conversation: `rows` (server rows, oldest first) and
-     * `paging` (`{ pagination, sinceCursor }`) when it is the one open last
-     * and comes back whole, else null. Null when nothing is remembered.
+     * One remembered conversation: `rows` (server rows, oldest first), `paging`
+     * (`{ pagination, sinceCursor }` or null), `scroll` (`{ fromBottom, anchor }`
+     * or null) and `current` (true when no gap happened since it was last in
+     * sync). Null when nothing is remembered.
      */
-    conversation: (userId, threadId) => (
-      owns(userId) && threadId != null ? byThread.get(String(threadId)) || null : null
-    ),
+    conversation(userId, threadId) {
+      const entry = owns(userId) && threadId != null ? byThread.get(String(threadId)) : null;
+      return entry ? { rows: entry.rows, paging: entry.paging, scroll: entry.scroll, current: entry.epoch === gapEpoch } : null;
+    },
     rememberThreads(userId, list) {
       if (claim(userId) && list) threads = list;
     },
     rememberConversation(userId, threadId, rows, paging = null) {
       if (!claim(userId) || threadId == null || !rows) return;
       const key = String(threadId);
-      let last = null;
-      for (const remembered of byThread.keys()) last = remembered;
-      if (last !== null && last !== key) {
-        // The conversation open before this one: its newest page, no paging.
-        const previous = byThread.get(last);
-        byThread.set(last, { rows: previous.rows.slice(-pageRows), paging: null });
-      }
+      const previous = byThread.get(key);
       byThread.delete(key);
       byThread.set(key, {
         rows: serverRows(rows),
         paging: paging ? { pagination: paging.pagination || null, sinceCursor: paging.sinceCursor || null } : null,
+        scroll: previous?.scroll || null,
+        epoch: previous ? previous.epoch : (syncedBeforeRemembered.get(key) ?? -1),
       });
+      syncedBeforeRemembered.delete(key);
       while (byThread.size > conversations) byThread.delete(byThread.keys().next().value);
+    },
+    /** Where the conversation was scrolled when last on screen. */
+    rememberScroll(userId, threadId, scroll) {
+      const entry = owns(userId) && threadId != null ? byThread.get(String(threadId)) : null;
+      if (!entry || !Number.isFinite(scroll?.fromBottom)) return;
+      entry.scroll = { fromBottom: Math.max(0, scroll.fromBottom), anchor: scroll.anchor || null };
+    },
+    /** Its rows are what the server has now (a load or a gap read landed). */
+    markSynced(userId, threadId) {
+      if (!claim(userId) || threadId == null) return;
+      const entry = byThread.get(String(threadId));
+      if (entry) entry.epoch = gapEpoch;
+      else syncedBeforeRemembered.set(String(threadId), gapEpoch);
+    },
+    /** A gap: every conversation not reread since may have missed events. */
+    markGap(userId) {
+      if (owns(userId)) gapEpoch += 1;
+    },
+    /** A conversation closed, deleted or left: nothing of it is kept. */
+    forgetConversation(userId, threadId) {
+      if (!owns(userId) || threadId == null) return;
+      byThread.delete(String(threadId));
+      syncedBeforeRemembered.delete(String(threadId));
     },
     // One exact detour, not a persistent history of private conversations.
     lookIntoReturn: (userId, token) => (

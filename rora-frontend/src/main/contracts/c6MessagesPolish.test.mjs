@@ -97,7 +97,11 @@ test("DM pictures, their viewer and Look Into pictures go through ProtectedImage
   }
   // CS-6 adds keyed loadingOnError props; those must not invalidate the
   // original protected-media assertion just because prop order changed.
-  assert.equal((section.match(/<ProtectedImage\b[^>]*\bsrc=\{item\.url\}/g) || []).length, 2, "DM and Look Into media");
+  // Release 2.2.19q (list 01 item 4): a Main DM picture is MessageMediaSwap,
+  // which crosses from a send's local preview and is ProtectedImage otherwise.
+  assert.equal((section.match(/<ProtectedImage\b[^>]*\bsrc=\{item\.url\}/g) || []).length, 1, "Look Into media");
+  assert.match(section, /<MessageMediaSwap src=\{item\.url\} preview=\{item\.preview\}/, "DM media");
+  assert.match(read("../messages/components/MessageMediaSwap.jsx"), /<ProtectedImage key=\{`\$\{src\}:\$\{loadingOnError\}`\} src=\{src\}/, "history pictures stay protected");
   assert.match(section, /<ImageViewer\b[^>]*\bsrc=\{imageViewer\.url\}/, "the full-screen viewer receives the protected source");
   assert.match(read("../../components/media/ImageViewer.jsx"), /<ProtectedImage\b[^>]*\bsrc=\{src\}/, "the shared viewer uses the credentialed media renderer");
   assert.match(native, /<ProtectedImage\b[^>]*\bsrc=\{item\.url\}/);
