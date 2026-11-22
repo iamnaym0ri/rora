@@ -1,5 +1,6 @@
 import { resourceCache as defaultCache } from "../../platform/resourceCache.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
+import { FEED_FIRST_PAGE_KEY } from "../sections/feedFirstPage.js";
 
 // A block or a restriction forgets that person's cached profile (refinement
 // list 02 correction): the profile cache (ProfileSection, resourceCache) must
@@ -35,6 +36,8 @@ export function forgetPersonProfile(cache, account, personId) {
   let count = cache.forgetWhere(account, `profile:${id}`, (_, key) => key === `profile:${id}`);
   count += cache.forgetWhere(account, "profile.resolve:", (data) => Number(data?.userId) === id);
   cache.invalidate("main.friends", account);
+  // The Joined feed's kept first page may hold their posts (list 03 A4).
+  cache.remove(account, FEED_FIRST_PAGE_KEY);
   return count;
 }
 

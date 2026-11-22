@@ -45,7 +45,7 @@ import { nativeRetrySubmission, nativeRetrySource, nativeRetryKey, readFailedNat
 import MediaRemoval from './components/MediaRemoval.jsx';
 import { useDismissLayer } from '../../platform/useDismissLayer.js';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, Ban, ChevronDown, ChevronLeft, ChevronRight, FileText, Phone, PhoneOff, Settings, Settings2, Video } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
@@ -142,6 +142,9 @@ import { markSharedPostsGap } from "./lib/sharedPostCache.js";
 import { sharedPostReplyPreview } from "./lib/sharedReplyPreview.js";
 import { confirmVerseJoined } from "../utils/verseJoinedToast.js";
 import { enterRow } from "./lib/rowEntry.js";
+import { swapOwnUrl } from "../profileLibrary/ownIdentityFreshness.js";
+import { readThrough } from "../../platform/resourceCache.js";
+import { HELD_TEXT_FALLBACK_MS, HELD_TEXT_POLL_MS, heldTextDoorbell } from "../lib/heldTextDoorbell.js";
 import { sizeOf, sizedFrameStyle } from "./lib/mediaSizes.js";
 import useThreadTyping from "./hooks/useThreadTyping.js";
 import TypingIndicator from "./components/TypingIndicator.jsx";
@@ -542,6 +545,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // (list 01 item 3), by row key: when they were added. History, memory and
   // older pages never enter.
   const enteringRef = useRef(new Map());
+  // When the Main conversation on screen was opened (list 03 A3: its opening
+  // read brings history, never entries).
+  const openedAtRef = useRef({ threadId: "", at: 0 });
   const markEntering = useCallback((key) => {
     if (key == null) return;
     enteringRef.current.set(String(key), Date.now());
@@ -985,8 +991,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const refreshThreads = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoadingThreads(true);
     try {
-      const res = await axios.get("/rora/main/messages/threads");
-      const nextThreads = res.data?.threads || [];
+      // With its ETag (list 03 part 2): unchanged, a 304 answers from the kept copy.
+      const data = await readThrough(axios, viewerIdRef.current, "messages.threads", "/rora/main/messages/threads");
+      const nextThreads = data?.threads || [];
       setThreads(nextThreads);
       const pendingThreadId = String(pendingThreadIdRef.current || "");
       if (pendingThreadId) {
@@ -1098,6 +1105,24 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // server's 200, or pushed up by new messages) keeps the older rows
       // shown, so loaded history neither vanishes nor jumps (threadPaging.js).
       const shownServerRows = shownRowsRef.current.filter((row) => !row.pending && !row.failed && String(row.threadId ?? threadId) === String(threadId));
+      // Refinement list 03 A3: a message that reaches the conversation on
+      // screen by a since or gap read (a doorbell, the floor poll, a resync,
+      // the list's summary ringing first), not by its realtime insert, enters
+      // like one and ends its sender's typing line. Only a few, newer than all
+      // shown, on a conversation already on screen (not its opening read).
+      if (!appendOlder && (since || reread) && mainConversationVisibleRef.current
+        && openedAtRef.current.threadId === String(threadId) && Date.now() - openedAtRef.current.at > 1500) {
+        const shownIds = new Set(shownServerRows.map((row) => String(row.id)));
+        const newestShown = shownServerRows[shownServerRows.length - 1];
+        const after = (a, b) => {
+          const ta = Date.parse(a?.createdAt || ""), tb = Date.parse(b?.createdAt || "");
+          return ta !== tb ? ta > tb : Number(a?.id) > Number(b?.id);
+        };
+        const arrivedRows = nextMessages.filter((row) => !shownIds.has(String(row.id)) && (!newestShown || after(row, newestShown)));
+        if (arrivedRows.length > 0 && arrivedRows.length <= 3) {
+          arrivedRows.forEach((row) => { markEntering(row.id); typingArrivedRef.current?.(row.senderId); });
+        }
+      }
       const keptOlder = !reread ? []
         : gap ? keptBeforeGapPage(shownServerRows, nextMessages, res.data?.pagination?.hasMore === true) || []
           : olderBeyondReread(shownServerRows, nextMessages);
@@ -1220,12 +1245,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         setLoadingThread(false);
       }
     }
-  }, []);
+  }, [markEntering]);
 
+  // Held texts (list 03 part 2): `held.text.changed` rings both held lists
+  // below; their background reread is every 60 s while it can ring, 30 s while not.
+  useSyncExternalStore(heldTextDoorbell.subscribeLive, heldTextDoorbell.liveVersion, heldTextDoorbell.liveVersion);
+  const heldRead = { interval: heldTextDoorbell.live() ? HELD_TEXT_FALLBACK_MS : HELD_TEXT_POLL_MS };
   const heldMessages = useHeldText(user?.id, mainMessageHeldTarget(selectedThreadId),
     activeMode === 'main' && selectedThreadId != null && loadedThreadKey === String(selectedThreadId) && !threadError,
     () => loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true }), 'messages',
-    { query: { surface: 'main_dm' }, read: (data, scope) => mainMessageHeldItems(data, scope, messages) });
+    { query: { surface: 'main_dm' }, read: (data, scope) => mainMessageHeldItems(data, scope, messages) }, heldRead);
   const heldMessagesRef = useRef(heldMessages);
   heldMessagesRef.current = heldMessages;
 
@@ -1252,8 +1281,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     load.inFlight += 1;
     if (!silent) setLoadingLookInto(true);
     try {
-      const res = await axios.get("/rora/main/messages/look-into");
-      if (current() && Array.isArray(res.data?.summaries)) setLookInto(res.data.summaries);
+      const data = await readThrough(axios, viewerIdRef.current, "messages.lookInto", "/rora/main/messages/look-into");
+      if (current() && Array.isArray(data?.summaries)) setLookInto(data.summaries);
     } catch (error) {
       if (current() && [401, 403, 404].includes(error?.response?.status)) setLookInto([]);
     } finally {
@@ -1462,7 +1491,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const heldLookInto = useHeldText(user?.id, lookIntoReviewScope && { ...lookIntoReviewScope, viewKey: lookIntoThread.verseKey },
     activeMode === 'lookInto' && !lookIntoReturnPending,
     () => loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }), 'messages',
-    { query: { surface: lookIntoHeldScope(lookIntoThread)?.surface }, read: data => lookIntoHeldItems(data, lookIntoThread) });
+    { query: { surface: lookIntoHeldScope(lookIntoThread)?.surface }, read: data => lookIntoHeldItems(data, lookIntoThread) }, heldRead);
+  const heldLookIntoRef = useRef(heldLookInto);
+  heldLookIntoRef.current = heldLookInto;
+  useEffect(() => heldTextDoorbell.listen(() => {
+    void heldMessagesRef.current?.refresh?.();
+    void heldLookIntoRef.current?.refresh?.();
+  }), []);
 
   const receiveWorkDiscussion = useCallback((target, snapshot) => {
     if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return;
@@ -1577,6 +1612,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   useLayoutEffect(() => {
     rememberedThreadRef.current = null;
     cacheOpenRef.current = null;
+    openedAtRef.current = { threadId: activeMode === "main" && selectedThreadId ? String(selectedThreadId) : "", at: Date.now() };
     if (activeMode !== "main" || !selectedThreadId) return;
     // Its messages kept "Not sent" from an earlier visit or session.
     adoptUnsentSendsRef.current?.(selectedThreadId);
@@ -2169,9 +2205,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [lookIntoConversationVisible, lookIntoThread?.threadId, rereadOpenConversation]);
 
   useEffect(() => {
+    const wasVisible = mainConversationVisibleRef.current;
     mainConversationVisibleRef.current = mainConversationVisible;
     if (!mainConversationVisible) return;
     const threadKey = String(selectedThreadId);
+    // Back on screen (a phone reopen): its catch-up read is history too.
+    if (!wasVisible) openedAtRef.current = { threadId: threadKey, at: Date.now() };
     if (staleMainThreadRef.current !== threadKey && staleMainGapRef.current !== threadKey) return;
     staleMainThreadRef.current = null;
     staleMainGapRef.current = null;
@@ -2947,6 +2986,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       return;
     }
     if (kept) {
+      // Kept on the device from an earlier launch (list 03 A4): the full page is
+      // read again, quietly, so edits, deletes and removals since then land too.
+      if (kept.restored) {
+        await loadLookIntoThread(opened, { since: null, silent: true, restoring: true, markReadOnLoad: true });
+        return;
+      }
       const since = isNativeLookIntoTarget(opened) ? null : kept.extras.sinceCursor || null;
       await loadLookIntoThread(opened, { since, silent: true, markReadOnLoad: true });
       return;
@@ -5563,7 +5608,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const displayHandle = mine ? selfHandle : (senderProfile?.username ? `@${senderProfile.username}` : selectedMainThreadHandle);
                           const senderUsername = mine ? "" : (senderProfile?.username || (selectedThread?.kind !== "group" ? selectedThread?.counterpart?.username : "") || "");
                           const displayAvatar = mine
-                            ? (user?.pfp || user?.profilePicture || user?.avatar || "")
+                            ? swapOwnUrl(user?.pfp || user?.profilePicture || user?.avatar || "")
                             : (senderProfile?.pfp || selectedMainThreadAvatar);
 
                           const dateKey = dateKeyFromIso(message.createdAt);
@@ -6037,7 +6082,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       return false;
                     }} />}
                   {/* The list's last line, under the last message (list 02 A3). */}
-                  {activeMode === "main" && !editingMessageId ? <TypingIndicator typers={threadTyping.typers}
+                  {activeMode === "main" && !editingMessageId ? <TypingIndicator key={String(selectedThreadId || "")} typers={threadTyping.typers}
                     avatarFor={typingAvatarFor} scrollerRef={chatBodyRef} /> : null}
                   <div ref={bottomRef} />
                 </div>

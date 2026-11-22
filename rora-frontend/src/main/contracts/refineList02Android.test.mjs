@@ -100,7 +100,8 @@ test("A4: a row held at the bottom glides in on the compositor: new bottom at on
     children: [child(-400, 80), child(300, 80), child(620, 60), child(700, 60)],
   };
   enterRow(el, { scroller, frame });
-  assert.equal(scroller.scrollTop, 2060, "the new bottom in the same commit");
+  // Its layout bottom (list 03: scrollHeight - clientHeight, never past it).
+  assert.equal(scroller.scrollTop, 1460, "the new bottom in the same commit");
   // Held at their first frame until the next frame is drawn, then played together.
   assert.ok(animations.every((a) => a.paused && !a.played));
   frames.shift()();
@@ -133,15 +134,16 @@ test("A4: the row enters once per row key; reduced motion fades only", () => {
   assert.match(section, /if \(!key \|\| enteredRowsRef\.current\.has\(key\)\) return;\s*enteredRowsRef\.current\.add\(key\);/);
   assert.match(section, /ref=\{entering \? enterRowRef : undefined\} data-enter-key=\{entering \? rowKey : undefined\}/);
   const entry = read("../messages/lib/rowEntry.js");
-  assert.match(entry, /if \(reduced\) \{\s*bubble\?\.animate\?\.\(\[\{ opacity: 0 \}, \{ opacity: 1 \}\], \{ duration, easing: "ease-out" \}\);\s*if \(pinned\) scroller\.scrollTop = scroller\.scrollHeight;/);
+  assert.match(entry, /if \(reduced\) \{\s*bubble\?\.animate\?\.\(\[\{ opacity: 0 \}, \{ opacity: 1 \}\], \{ duration, easing: "ease-out" \}\);\s*if \(pinned\) pinToBottom\(scroller\);/);
 });
 
 test("A3: the typing line is the list's last line, 10 px under the last message, no border, a 16 px avatar", () => {
-  assert.match(section, /<TypingIndicator typers=\{threadTyping\.typers\}\s*avatarFor=\{typingAvatarFor\} scrollerRef=\{chatBodyRef\} \/> : null\}\s*<div ref=\{bottomRef\} \/>/);
+  assert.match(section, /<TypingIndicator key=\{String\(selectedThreadId \|\| ""\)\} typers=\{threadTyping\.typers\}\s*avatarFor=\{typingAvatarFor\} scrollerRef=\{chatBodyRef\} \/> : null\}\s*<div ref=\{bottomRef\} \/>/);
   assert.match(css, /\.main-chat-typing-line \{\s*display: flex;\s*justify-content: center;[\s\S]{0,200}?padding: 10px 16px 4px;/);
   // Exactly 10 px under what shows of the last item, whatever its own margin.
   assert.match(read("../messages/components/TypingIndicator.jsx"), /export const TYPING_GAP_PX = 10;/);
-  assert.match(read("../messages/components/TypingIndicator.jsx"), /if \(open\) \{\s*wrap\.style\.height = "";\s*placeUnderLastItem\(wrap, line\);/);
+  // List 03 A1: placed when it shows, and again whenever the item above changes.
+  assert.match(read("../messages/components/TypingIndicator.jsx"), /phaseRef\.current = "open";\s*wrap\.style\.height = "";[\s\S]{0,200}?place\(wrap, line, \{ instant: !mountedRef\.current \}\);/);
   assert.match(css, /\.main-chat-typing-avatar \{\s*flex: 0 0 auto;\s*width: 16px;\s*height: 16px;\s*border-radius: 50%;/);
   const pill = css.slice(css.indexOf(".main-chat-typing-pill {"), css.indexOf("}", css.indexOf(".main-chat-typing-pill {")));
   assert.doesNotMatch(pill, /border:/);
@@ -219,7 +221,7 @@ test("A6: a Look Into conversation reopens from memory with no read; a gap reads
   const memory = createConversationMemory();
   assert.equal(memory.lookIntoConversation(28, "k"), null);
   memory.rememberLookInto(28, "k", [{ id: 1 }, { id: 2, pending: true }], { sinceCursor: "c1", selfSubaccountId: 5 }, { synced: true });
-  assert.deepEqual(memory.lookIntoConversation(28, "k"), { rows: [{ id: 1 }], extras: { sinceCursor: "c1", selfSubaccountId: 5 }, current: true });
+  assert.deepEqual(memory.lookIntoConversation(28, "k"), { rows: [{ id: 1 }], extras: { sinceCursor: "c1", selfSubaccountId: 5 }, current: true, restored: false });
   // Another account never reads it.
   assert.equal(memory.lookIntoConversation(30, "k"), null);
   memory.markGap(28);
@@ -300,7 +302,8 @@ test("A7: the hub and profiles render from the cache and read only when due", ()
   assert.match(hub, /resourceCache\.put\(userId, HUB_KEY, entry, \{ etag: answer\.etag \}\);/);
   assert.match(hub, /window\.addEventListener\(VERSE_HUB_CHANGED, \(\) => resourceCache\.invalidate\("verses\.", nativeSessionBoundary\.account\(\)\)\);/);
   const profile = read("../sections/ProfileSection.jsx");
-  assert.match(profile, /if \(kept && !silent && !resourceCache\.due\(user\?\.id, cacheKey\)\) \{\s*setLoading\(false\);\s*return;\s*\}/);
+  // List 03 A4: only our own profile waits until due; anyone else's is checked on every open.
+  assert.match(profile, /if \(kept && !silent && ownProfile && !resourceCache\.due\(user\?\.id, cacheKey\)\) \{\s*setLoading\(false\);\s*return;\s*\}/);
   assert.match(profile, /resourceCache\.update\(user\.id, PROFILE_KEY\(shownId\), \(\) => profile\);/);
 });
 

@@ -13,6 +13,9 @@ import CommentTime, { EditedMark } from '../../components/discussion/CommentTime
 import useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
+import { resourceCache } from '../../platform/resourceCache.js';
+import { forgetFeedFirstPage, keepFeedFirstPage, readFeedFirstPage } from './feedFirstPage.js';
+import { OWN_IDENTITY_CHANGED, replaceUrls } from '../profileLibrary/ownIdentityFreshness.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import ErrorToast from '../../platform/ErrorToast.jsx';
 import { createPacketActionVersions, preserveNewerPacketActions, reconcilePacketAction } from "../feed/packetReconciliation.js";
@@ -333,11 +336,14 @@ export default function FeedSection({ versePriorityContext = null }) {
     return Number.isFinite(verseId) && verseId > 0 ? verseId : null;
   }, [versePriorityContext?.joinedVerses]);
 
-  const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
-  const [packets, setPackets] = useState([]);
-  const [nextCursor, setNextCursor] = useState(null);
-  const nextCursorRef = useRef(null);
-  const [hasMorePackets, setHasMorePackets] = useState(false);
+  // Refinement list 03 A4: a cold start shows the first page this account last
+  // saw (feedFirstPage.js) on the first frame; the read below replaces it.
+  const [keptFeed] = useState(() => readFeedFirstPage(user?.id));
+  const [metaMap, setMetaMap] = useState(() => mergeVerseMetadata((user?.id != null && resourceCache.data(String(user.id), "verses.metadata")) || {}));
+  const [packets, setPackets] = useState(() => keptFeed?.packets || []);
+  const [nextCursor, setNextCursor] = useState(() => keptFeed?.nextCursor || null);
+  const nextCursorRef = useRef(keptFeed?.nextCursor || null);
+  const [hasMorePackets, setHasMorePackets] = useState(() => Boolean(keptFeed?.hasMore && keptFeed?.nextCursor));
   const [loadingFeed, setLoadingFeed] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [feedError, setFeedError] = useState("");
@@ -629,10 +635,11 @@ export default function FeedSection({ versePriorityContext = null }) {
     try {
       const res = await axios.get("/rora/main/verses/metadata");
       setMetaMap(mergeVerseMetadata(res.data?.metadata || {}));
+      if (user?.id != null) resourceCache.put(String(user.id), "verses.metadata", res.data?.metadata || {});
     } catch {
       setMetaMap(mergeVerseMetadata());
     }
-  }, []);
+  }, [user?.id]);
 
   // Ref keeps all same-endpoint read consumers on the current view boundary.
   // A denial removes protected projections/overlays, never durable work.
@@ -640,6 +647,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     if (!feedMounted.current || ![401, 403].includes(Number(error?.response?.status))) return false;
     setFeedDenial(error.response.data?.message || error.response.data?.error || "You do not have access to this Feed.");
     setPackets([]); setNextCursor(null); nextCursorRef.current = null; setHasMorePackets(false);
+    forgetFeedFirstPage(user?.id);
     setCommentsSelection(null); setPostOverlayState(null);
     setShareModalState({ open: false, packet: null, target: null });
     setMobileFriendsOpen(false); cancelFriendsReturn();
@@ -684,6 +692,8 @@ export default function FeedSection({ versePriorityContext = null }) {
       nextCursorRef.current = next;
       setNextCursor(next);
       setHasMorePackets(!!res.data?.hasMore && !!next);
+      // The first page as the server gave it now: what the next cold start shows first (list 03 A4).
+      if (!append) keepFeedFirstPage(user?.id, { packets: nextPackets, nextCursor: next, hasMore: !!res.data?.hasMore });
     } catch (error) {
       if (!current()) return;
       failedFeedAppend.current = append;
@@ -733,6 +743,16 @@ export default function FeedSection({ versePriorityContext = null }) {
 
   // Another account starts from the newest posts again.
   useEffect(() => { feedSeedRef.current = null; }, [user?.id]);
+  // Our own new picture or banner shows on our posts here at once (list 03 A4).
+  useEffect(() => {
+    const onOwnChange = (event) => {
+      const { account, pairs } = event?.detail || {};
+      if (!pairs?.length || String(account) !== String(user?.id)) return;
+      setPackets((previous) => replaceUrls(previous, pairs));
+    };
+    window.addEventListener(OWN_IDENTITY_CHANGED, onOwnChange);
+    return () => window.removeEventListener(OWN_IDENTITY_CHANGED, onOwnChange);
+  }, [user?.id]);
   useEffect(() => {
     loadMetadata();
     loadFeed({ append: false });

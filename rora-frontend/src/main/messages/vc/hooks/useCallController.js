@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import axios from '../../../../axios.jsx';
+import { realtimeOpen, subscribeToIncomingCalls } from "../../../lib/roraRealtimeAdapter.js";
+import { createDoorbellPoll } from "../../../lib/doorbellPoll.js";
 import { nativeSessionBoundary } from '../../../../platform/sessionBoundary.js';
 import { isMediaActive, observeMediaActivity } from '../../../../platform/mediaLifecycle.js';
 import useLiveKitRoom from './useLiveKitRoom.js';
@@ -320,26 +322,27 @@ export default function useCallController() {
     // An admitted session already has the authoritative /state reader. Idle
     // conversation reads are serial and stop when their consumer goes away.
     if (callSession?.id || callBusy || callRefused) return;
-    let live = true, running = false, resume = false, timer, controller;
+    // Refinement list 03 part 2: the `calls.incoming` doorbell rings this read
+    // when a call in this conversation changes (doorbellPoll.js); the 30 s poll
+    // is the fallback while it cannot ring, and every 60 s while it can.
+    let live = true, controller;
     const read = async () => {
-      clearTimeout(timer);
-      if (!live || running || document.visibilityState === 'hidden' || !isMediaActive()) return;
-      running = true; controller = new AbortController();
-      try { await refreshActiveCall(activeCallThreadId, { silent: true, signal: controller.signal }); }
-      finally {
-        running = false;
-        if (live && isMediaActive() && document.visibilityState !== 'hidden') timer = setTimeout(read, resume ? 0 : 30000);
-        resume = false;
-      }
+      if (!live || document.visibilityState === 'hidden' || !isMediaActive()) return;
+      controller = new AbortController();
+      await refreshActiveCall(activeCallThreadId, { silent: true, signal: controller.signal });
     };
+    const poll = createDoorbellPoll({ read, fastMs: 30000, connected: realtimeOpen,
+      concerns: (data) => data?.threadId == null || String(data.threadId) === String(activeCallThreadId),
+      visible: () => document.visibilityState !== 'hidden' && isMediaActive(),
+      subscribe: (handlers) => subscribeToIncomingCalls(handlers) });
     const visibility = () => {
-      if (document.visibilityState === 'hidden' || !isMediaActive()) { clearTimeout(timer); controller?.abort(); }
-      else if (running) resume = true;
-      else void read();
+      if (document.visibilityState === 'hidden' || !isMediaActive()) controller?.abort();
+      else poll.ring();
     };
     const stopActivity = observeMediaActivity(visibility);
     document.addEventListener('visibilitychange', visibility);
-    return () => { live = false; stopActivity(); clearTimeout(timer); controller?.abort(); document.removeEventListener('visibilitychange', visibility); };
+    poll.start();
+    return () => { live = false; poll.stop(); stopActivity(); controller?.abort(); document.removeEventListener('visibilitychange', visibility); };
   }, [activeCallThreadId, callSession?.id, callBusy, callRefused, clearVcRoomState, refreshActiveCall]);
 
   const startCall = useCallback(async ({ camEnabled = false } = {}) => {

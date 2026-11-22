@@ -10053,6 +10053,11 @@ body.main-shell-viewport-lock {
 .main-chat-bubble.from-self { margin-left: auto; background: var(--rora-tone-141414-a96); }
 .main-chat-media {
   display: grid;
+  /* Refinement list 03 A2: one column no wider than the row. An `auto` column
+     grew to a picture's own pixel width (1200 px on a 274 px row), so its
+     `max-width: 100%` resolved against that and the receiver saw a clipped,
+     zoomed strip of the picture, "elongated". */
+  grid-template-columns: minmax(0, 100%);
   gap: 7px;
   margin-top: 7px;
   justify-items: start;

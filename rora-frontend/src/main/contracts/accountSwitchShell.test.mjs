@@ -13,7 +13,7 @@ const css = read("../components/accountSwitch.css");
 const mainCss = read("../main.css");
 
 test("on a phone the island's Profile button is the signed-in account's picture, the black default avatar as fallback", () => {
-  assert.match(shell, /item\.key === "profile" && isPhone \? \(\s*\/\/[^\n]*\n[^\n]*\n\s*<ProtectedImage className="main-dock-pfp" src=\{normalizeAvatarSource\(user\?\.pfp\)\}/);
+  assert.match(shell, /item\.key === "profile" && isPhone \? \(\s*\/\/[^\n]*\n[^\n]*\n\s*<ProtectedImage className="main-dock-pfp" src=\{normalizeAvatarSource\(swapOwnUrl\(user\?\.pfp\)\)\}/);
   assert.match(shell, /<item\.Icon size=\{22\} \/>/, "tablets and desktop keep the icon (phone UI freeze rule)");
   // ProtectedImage swaps a failed picture for the default avatar when its class names a pfp.
   assert.match(read("../../utils/avatarMedia.js"), /\/avatar\|pfp\/i\.test\(classes\)/);
