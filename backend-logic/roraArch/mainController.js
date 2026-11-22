@@ -24,6 +24,8 @@ import { makeComposerStageHandlers } from "../shared/composerStageHttp.js";
 import { authorizeMainComposer } from "../verseArch/media/composerStageAuthority.js";
 import { messageUploadTransport } from "../middlewares/messageUploadTransport.js";
 import requireAuth from "../middlewares/requireAuth.js";
+// REFINEMENT List 02 S2: strong ETag + 304 for the semi-permanent JSON reads.
+import { revalidatedJson } from "../middlewares/revalidatedJson.js";
 import checkHeaders from "../middlewares/checkHeaders.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
 import { projectMediaDeep } from "../mediaArch/mediaProjection.js";
@@ -1668,7 +1670,7 @@ router.get("/settings/blocks/relation/:targetUserId", requireAuth, blockService.
 // ─── Verse Hub (Foundation) ──────────────────────────────────────────
 
 router.get("/overview", requireAuth, verseHub.getOverview);
-router.get("/verses/hub", requireAuth, verseHub.getVerseHub);
+router.get("/verses/hub", requireAuth, revalidatedJson, verseHub.getVerseHub);
 router.get("/verses/joined", requireAuth, verseHub.getJoinedVerses);
 router.post("/verses/join", requireAuth, rateLimit("vjoin", 60, 5), validate(joinVerseSchema), verseHub.joinVerse);
 router.post("/verses/feedback", requireAuth, verseHub.recordFeedback);
@@ -1855,7 +1857,7 @@ router.get("/verses/likes", requireAuth, verseLike.getUserVerseLikes);
 
 // ─── Verse Metadata Registry ────────────────────────────────────────
 
-router.get("/verses/metadata", requireAuth, async (req, res) => {
+router.get("/verses/metadata", requireAuth, revalidatedJson, async (req, res) => {
   try {
     const all = await getAllVerseMetadata();
     return res.json({ metadata: Object.fromEntries(all) });
@@ -1864,7 +1866,7 @@ router.get("/verses/metadata", requireAuth, async (req, res) => {
   }
 });
 
-router.get("/verses/metadata/:verseKey", requireAuth, async (req, res) => {
+router.get("/verses/metadata/:verseKey", requireAuth, revalidatedJson, async (req, res) => {
   try {
     const meta = await getVerseMetadata(req.params.verseKey);
     if (!meta) return res.status(404).json({ error: "Verse not found" });
@@ -2403,7 +2405,7 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile-resolve
 // ─── Profile (Aggregated + Privacy) ─────────────────────────────────
 
 router.get("/profile/:userId/posts", requireAuth, rateLimit("profile-posts", 60, 60), listProfileMainPosts);
-router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async (req, res) => {
+router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), revalidatedJson, async (req, res) => {
   try {
     const viewerUserId = req.session.user.id;
     const profileUserId = parseInt(req.params.userId);

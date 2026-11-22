@@ -5,7 +5,8 @@
 // :id and authenticated.
 
 import { logger } from "../../shared/logger.js";
-import { CACHE_POLICY, CORP, privateCorpPolicy } from "../../mediaArch/mediaContract.js";
+import { CACHE_POLICY, CORP, isWriteOnceObjectKey, privateCorpPolicy } from "../../mediaArch/mediaContract.js";
+import { restrictionForObject } from "../../mediaArch/mediaRestrictions.js";
 import { sendMediaFailure, streamStorageObject } from "../../mediaArch/storageObjectStream.js";
 import * as service from "./verseResourceService.js";
 
@@ -178,7 +179,12 @@ export const getProfileImageRendition = guard(async ({ req, res, vid, uid }) => 
   if (!result?.ok) return send(res, result);
 
   const { target } = result;
-  res.setHeader("Cache-Control", "private, no-store");
+  // REFINEMENT List 02 S2: a managed image is a write-once object (a new picture is a new resource, so a new URL),
+  // so the viewer just authorised may keep it on their device for a day; never a shared cache, never a restricted one.
+  const keep = isWriteOnceObjectKey(target.objectKey)
+    && !(await restrictionForObject({ bucket: target.bucket, objectKey: target.objectKey }));
+  const cacheControl = keep ? CACHE_POLICY.PRIVATE_IMMUTABLE : CACHE_POLICY.PRIVATE;
+  res.setHeader("Cache-Control", cacheControl);
   // Sibling origins in production: without this, helmet's global `same-origin`
   // CORP blocks the <img> that is the only consumer of this route.
   res.setHeader("Cross-Origin-Resource-Policy", CORP.PUBLIC);
@@ -188,7 +194,7 @@ export const getProfileImageRendition = guard(async ({ req, res, vid, uid }) => 
       res,
       bucket: target.bucket,
       objectKey: target.objectKey,
-      cacheControl: CACHE_POLICY.PRIVATE,
+      cacheControl,
       corp: CORP.PUBLIC,
       contentType: target.mimeType || undefined,
       disposition: null,

@@ -1,7 +1,8 @@
 import express from 'express';
 import { supabase } from '../shared/db.js';
 import { streamStorageObject, sendMediaFailure, StorageStreamError } from './storageObjectStream.js';
-import { MEDIA_ERROR, CORP, CACHE_POLICY, privateCorpPolicy, publicCacheControl, SHARED_MEDIA_STREAM_LIMIT_MS } from './mediaContract.js';
+import { MEDIA_ERROR, CORP, CACHE_POLICY, privateCorpPolicy, publicCacheControl, SHARED_MEDIA_STREAM_LIMIT_MS, isWriteOnceObjectKey } from './mediaContract.js';
+import { mediaVersionSigned } from './mediaReference.js';
 import { validateSessionUser } from '../roraArch/contracts/sessionGuard.js';
 import { AGE_STATUS_COLUMNS } from '../roraArch/contracts/ageRepresentation.js';
 import { viewerEligibility } from '../roraArch/contracts/contentEligibility.js';
@@ -75,12 +76,28 @@ export async function resolveMediaDelivery(req, res, reference) {
   return { object, viewerId: req.user.id, publicDelivery: false };
 }
 
-export function deliveryCacheControl(delivery, versioned) {
-  if (!delivery.publicDelivery) return CACHE_POLICY.PRIVATE;
+/**
+ * REFINEMENT List 02 S2: is this request for bytes that can never change?
+ * `versioned` = it carries a `v` (the old edge-only rule); `immutable` = the
+ * object is write-once by name, or its `v` is one this server signed (`vs`).
+ */
+export function mediaVersionFor({ bucket, objectKey, query = null } = {}) {
+  const v = typeof query?.v === 'string' ? query.v : '';
+  const vs = typeof query?.vs === 'string' ? query.vs : '';
+  const immutable = isWriteOnceObjectKey(objectKey)
+    || (v !== '' && mediaVersionSigned({ bucket, objectKey, version: v, tag: vs }));
+  return { versioned: v !== '', immutable };
+}
+
+export function deliveryCacheControl(delivery, versioned, { immutable = false } = {}) {
+  // A private object the viewer was just authorised for may be kept on their device for a day when it can never
+  // change, never on a shared cache. A restricted one (or one whose restriction was not read) is never kept: the
+  // next viewer on the same device must pass the restriction check again.
+  if (!delivery.publicDelivery) return immutable && delivery.restricted === false ? CACHE_POLICY.PRIVATE_IMMUTABLE : CACHE_POLICY.PRIVATE;
   // Independent source reviews can expire. Ordinary uploads rely on the
   // uploader/content-license model and actual audience, without manual review.
   if (delivery.object.audience === 'independent' && !delivery.object.cache_until) return CACHE_POLICY.PRIVATE;
-  return publicCacheControl({ versioned, cacheUntil: delivery.object.cache_until || null });
+  return publicCacheControl({ versioned, immutable, cacheUntil: delivery.object.cache_until || null });
 }
 
 const router = express.Router();
@@ -90,7 +107,10 @@ async function serve(req, res) {
     const delivery = await resolveMediaDelivery(req, res, { id: req.params.id });
     if (!delivery) throw new StorageStreamError(MEDIA_ERROR.NOT_FOUND);
     const { object, viewerId } = delivery;
-    const cacheControl = () => deliveryCacheControl(delivery, Boolean(req.query?.v));
+    const cacheControl = () => {
+      const { versioned, immutable } = mediaVersionFor({ bucket: delivery.object.bucket, objectKey: delivery.object.object_key, query: req.query });
+      return deliveryCacheControl(delivery, versioned, { immutable });
+    };
     return await streamStorageObject({ req, res, bucket: object.bucket, objectKey: object.object_key,
       cacheControl, corp: delivery.publicDelivery ? CORP.PUBLIC : privateCorpPolicy(),
       maxDurationMs: delivery.publicDelivery ? SHARED_MEDIA_STREAM_LIMIT_MS : null,
@@ -101,6 +121,7 @@ async function serve(req, res) {
         // classifying the post while this request is in flight must stop the
         // bytes, exactly as losing audience access already does.
         const restriction = await restrictionForObject({ bucket: delivery.object.bucket, objectKey: delivery.object.object_key });
+        delivery.restricted = Boolean(restriction);
         if (!restriction) return true;
         return viewerId != null && await viewerMayHaveRestrictedMedia(viewerId, restriction);
       } });

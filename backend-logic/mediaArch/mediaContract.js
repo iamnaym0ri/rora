@@ -196,16 +196,48 @@ export function extensionHintForKey(objectKey) {
 // uploader identity or a guess about sensitivity. Browser reuse revalidates;
 // the edge may reuse genuinely public bytes until invalidated or expired.
 // Viewer-dependent responses remain private. A version never grants access.
+//
+// REFINEMENT List 02 S2 (owner: "a background image that stays the same for
+// months gets fetched on every page load"). A VERSIONED URL names bytes that can
+// never change, so a device may reuse them without asking:
+//   - a write-once object: every upload path stores under a fresh random name
+//     (`<folder>/<uuid>[.ext]`, `upsert: false`), so a new pfp, banner,
+//     background, hero, cover or post image is a new object and a new URL;
+//   - a stable operator object (predefined Verse visuals, Aesthetic seed images)
+//     whose URL carries a cache-buster `v` the server signed (`vs`): a bump is a
+//     new URL, and nobody can mint a future one to warm the edge with old bytes.
+// Public versioned bytes: the device keeps them 7 days without a request; the
+// edge keeps its 3,600 s (it is what bounds a removed object's edge lifetime
+// while purges are failing: infra/cloudflare/purge-runbook.md). Private
+// versioned bytes: the device keeps them 1 day, never the edge. Everything else
+// (an unsigned `v` on a stable name, no `v`) keeps the policy it had.
+export const IMMUTABLE_PUBLIC_MAX_AGE = 604800;
+export const IMMUTABLE_PRIVATE_MAX_AGE = 86400;
 export const CACHE_POLICY = Object.freeze({
   PUBLIC_VERSIONED: "public, max-age=0, s-maxage=3600, must-revalidate",
   PUBLIC_REVALIDATE: "public, max-age=0, s-maxage=300, must-revalidate",
   PRIVATE: "private, no-store, max-age=0, must-revalidate",
+  PUBLIC_IMMUTABLE: `public, max-age=${IMMUTABLE_PUBLIC_MAX_AGE}, s-maxage=3600, immutable`,
+  PRIVATE_IMMUTABLE: `private, max-age=${IMMUTABLE_PRIVATE_MAX_AGE}, immutable`,
 });
-export function publicCacheControl({ versioned = false, cacheUntil = null, now = Date.now() } = {}) {
+export function publicCacheControl({ versioned = false, immutable = false, cacheUntil = null, now = Date.now() } = {}) {
   const remaining = cacheUntil === null ? Infinity : Math.floor((Date.parse(cacheUntil) - now) / 1000);
   if (Number.isNaN(remaining) || remaining < 1) return CACHE_POLICY.PRIVATE;
+  if (immutable) {
+    // An independent source review that ends sooner bounds the device's copy too.
+    const browser = Math.min(remaining, IMMUTABLE_PUBLIC_MAX_AGE);
+    return `public, max-age=${browser}, s-maxage=${Math.min(remaining, 3600)}, immutable`;
+  }
   const edge = Math.min(remaining, versioned ? 3600 : 300);
   return `public, max-age=0, s-maxage=${edge}, must-revalidate`;
+}
+
+// The last path segment of every object an upload path writes: a random UUID
+// and an optional short extension. No Rora path writes such a name twice.
+const WRITE_ONCE_NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.[a-z0-9]{1,8})?$/i;
+export function isWriteOnceObjectKey(objectKey) {
+  const base = String(objectKey || "").split("/").pop();
+  return WRITE_ONCE_NAME.test(base);
 }
 export const SHARED_MEDIA_STREAM_LIMIT_MS = 30_000;
 

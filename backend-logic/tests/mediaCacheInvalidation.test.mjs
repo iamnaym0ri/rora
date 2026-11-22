@@ -15,7 +15,16 @@ test('cache budgets are fixed caps and never extend an expiring permission revie
  expect(publicCacheControl({versioned:true})).toBe(CACHE_POLICY.PUBLIC_VERSIONED);
  expect(publicCacheControl({cacheUntil:'invalid',now})).toBe(CACHE_POLICY.PRIVATE);
  expect(publicCacheControl({cacheUntil:new Date(now-1).toISOString(),now})).toBe(CACHE_POLICY.PRIVATE);
- for(const value of Object.values(CACHE_POLICY))expect(value).not.toMatch(/immutable|stale-while-revalidate/);
+ // REFINEMENT List 02 S2: only the two immutable classes (bytes that can never change) say `immutable`; nothing
+ // serves stale, and an immutable copy still never outlives an expiring review, on the device or the edge.
+ for(const [name,value] of Object.entries(CACHE_POLICY)){
+  expect(value).not.toMatch(/stale-while-revalidate/);
+  if(!/IMMUTABLE$/.test(name))expect(value).not.toMatch(/immutable/);
+ }
+ expect(publicCacheControl({immutable:true})).toBe(CACHE_POLICY.PUBLIC_IMMUTABLE);
+ expect(publicCacheControl({immutable:true,cacheUntil,now})).toBe('public, max-age=86400, s-maxage=3600, immutable');
+ expect(publicCacheControl({immutable:true,cacheUntil:new Date(now+12_000).toISOString(),now})).toBe('public, max-age=12, s-maxage=12, immutable');
+ expect(publicCacheControl({immutable:true,cacheUntil:new Date(now-1).toISOString(),now})).toBe(CACHE_POLICY.PRIVATE);
 });
 test('namespace covers old signing keys and every query variant; reviewed transforms are included',async()=>{
  let sent;const result=await purgeMediaReferences([], {entireNamespace:true,env:{...env,RORA_MEDIA_PURGE_EXTRA_PREFIXES:'api.rorasocial.com/cdn-cgi/image/'},fetchImpl:async(url,init)=>{sent=JSON.parse(init.body);return ok();}});

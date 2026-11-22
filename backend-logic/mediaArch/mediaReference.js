@@ -292,11 +292,57 @@ export function roraApiUrl(pathname, { query = null } = {}) {
   return encoded ? `${url}?${encoded}` : url;
 }
 
+// ─── Signed versions (REFINEMENT List 02 S2) ─────────────────────────────────
+// A cache-buster `v` on a stable object name is product state (a Verse's
+// `assets.cacheBuster`, a seed asset's processed time). The gateway signs it
+// (`vs`) when it mints the URL, so only a version the server published earns
+// the long-lived cache policy: a guessed future `v` cannot fill the edge with
+// the old bytes. `vs` is never stored (canonicalizeMediaUrl keeps `v` only).
+const VERSION_TAG_BYTES = 12;
+const VERSION_MAX = 128;
+
+function versionPayload({ bucket, objectKey, version }) {
+  // Starts with "ver|", never with a reference payload's "<contract version>|", so neither tag can stand for the other.
+  return `ver|${MEDIA_CONTRACT_VERSION}|${bucket}|${objectKey}|${version}`;
+}
+
+/** The `vs` tag for a version of one object, or null when it cannot be signed. */
+export function signMediaVersion({ bucket, objectKey, version } = {}) {
+  const value = String(version ?? "");
+  if (!value || value.length > VERSION_MAX || !bucket || !objectKey) return null;
+  const keys = signingKeys();
+  if (!keys) return null;
+  return b64url(tagFor(versionPayload({ bucket, objectKey, version: value }), keys.primary).subarray(0, VERSION_TAG_BYTES));
+}
+
+/** Did this server sign this version of this object (current or a previous key)? */
+export function mediaVersionSigned({ bucket, objectKey, version, tag } = {}) {
+  const value = String(version ?? "");
+  const presented = String(tag ?? "");
+  if (!value || value.length > VERSION_MAX || !/^[A-Za-z0-9_-]{16}$/.test(presented)) return false;
+  const keys = signingKeys();
+  if (!keys) return false;
+  const bytes = Buffer.from(presented, "base64url");
+  if (bytes.length !== VERSION_TAG_BYTES) return false;
+  const payload = versionPayload({ bucket, objectKey, version: value });
+  let matched = false;
+  for (const key of keys.accepted) {
+    if (crypto.timingSafeEqual(tagFor(payload, key).subarray(0, VERSION_TAG_BYTES), bytes)) matched = true;
+  }
+  return matched;
+}
+
 /** The full public media URL for a bucket/key pair, or null if not addressable. */
 export function mediaUrlForObject({ bucket, objectKey, query = null } = {}) {
   const reference = mintObjectReference({ bucket, objectKey });
   if (!reference) return null;
-  return mediaUrlForReference(reference, { query });
+  let carried = query;
+  if (query?.v != null && query.v !== "") {
+    const { vs: _unsigned, ...rest } = query;
+    const tag = signMediaVersion({ bucket, objectKey, version: query.v });
+    carried = tag ? { ...rest, vs: tag } : rest;
+  }
+  return mediaUrlForReference(reference, { query: carried });
 }
 
 // ─── Trusted Storage URL resolver ────────────────────────────────────────────

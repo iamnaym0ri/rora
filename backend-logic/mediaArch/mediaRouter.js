@@ -1,8 +1,8 @@
-import { authorizeOwnedMedia, resolveMediaDelivery, deliveryCacheControl, viewerMayHaveRestrictedMedia } from "./ownedMedia.js";
+import { authorizeOwnedMedia, resolveMediaDelivery, deliveryCacheControl, mediaVersionFor, viewerMayHaveRestrictedMedia } from "./ownedMedia.js";
 import { restrictionForObject } from "./mediaRestrictions.js";
 // RORA MEDIA GATEWAY — PUBLIC OBJECT ROUTE
 // ============================================================================
-//     GET  /media/v1/o/<reference>[?v=<version>][&dl=1]
+//     GET  /media/v1/o/<reference>[?v=<version>&vs=<signature>][&dl=1]
 //     HEAD /media/v1/o/<reference>
 //
 // This is the browser's entire vocabulary for Rora-owned public media. It takes
@@ -42,7 +42,9 @@ async function streamDelivery(req, res, parsed, delivery) {
     ? { type: "attachment", filename: parsed.objectKey.split("/").pop() }
     : null;
   const { viewerId } = delivery;
-  const cacheControl = () => deliveryCacheControl(delivery, Boolean(req.query?.v));
+  // REFINEMENT List 02 S2: write-once objects and server-signed versions may be kept by the device.
+  const { versioned, immutable } = mediaVersionFor({ bucket: parsed.bucket, objectKey: parsed.objectKey, query: req.query });
+  const cacheControl = () => deliveryCacheControl(delivery, versioned, { immutable });
   await streamStorageObject({
     req,
     res,
@@ -57,6 +59,7 @@ async function streamDelivery(req, res, parsed, delivery) {
       // The same in-flight recheck the owned-media route makes: a
       // classification applied mid-stream stops the bytes.
       const restriction = await restrictionForObject({ bucket: parsed.bucket, objectKey: parsed.objectKey });
+      delivery.restricted = Boolean(restriction);
       if (!restriction) return true;
       return viewerId != null && await viewerMayHaveRestrictedMedia(viewerId, restriction);
     },

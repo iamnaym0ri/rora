@@ -92,9 +92,13 @@ export function resolveVerseVisuals(assets) {
   // Projected from the object key rather than from a URL: these paths are
   // stored as keys, so the Rora media URL is derived directly and no Storage
   // URL is ever constructed on the way.
+  // REFINEMENT List 02 S2: the cache-buster goes INTO the projection, so the
+  // gateway signs it (`vs`) and the device may keep the bytes; a bump is a new
+  // signed URL. The unprojected fallback keeps the plain `?v=`.
+  const version = normalizeCacheBuster(cb);
   const browserUrl = (objectKey) =>
-    projectStorageObject({ bucket: VERSE_VISUAL_BUCKET, objectKey })
-    || resolvePublicStorageUrl(objectKey);
+    projectStorageObject({ bucket: VERSE_VISUAL_BUCKET, objectKey, query: { v: version } })
+    || appendCacheBuster(resolvePublicStorageUrl(objectKey), cb);
 
   const heroRaw = browserUrl(assets.heroPath);
   const bgRaw = browserUrl(assets.backgroundPath);
@@ -104,9 +108,9 @@ export function resolveVerseVisuals(assets) {
     : [];
 
   return {
-    heroUrl: heroRaw ? appendCacheBuster(heroRaw, cb) : null,
-    backgroundUrl: bgRaw ? appendCacheBuster(bgRaw, cb) : null,
-    searchGifUrl: gifRaw ? appendCacheBuster(gifRaw, cb) : null,
-    carouselUrls: carouselRaw.map((url) => appendCacheBuster(url, cb)),
+    heroUrl: heroRaw || null,
+    backgroundUrl: bgRaw || null,
+    searchGifUrl: gifRaw || null,
+    carouselUrls: carouselRaw,
   };
 }
