@@ -13,6 +13,15 @@ export const ROW_ENTER_MS = 220;
 // the history is left where they are).
 export const ROW_ENTER_PINNED_PX = 24;
 const RISE_PX = 7;
+
+// While an entry glide runs, the rows on screen are translated down by up to
+// the new row's height, and a translated box counts in the list's scrollable
+// height. The list's own stick-to-bottom paths (useMessageScroll) must not
+// re-pin into that extra space nor take it for "away from the bottom": the
+// list is already at its true bottom. They ask `gliding()`.
+const glide = { until: 0 };
+const clock = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+export const gliding = () => clock() < glide.until;
 const MAX_STEP_MS = 25;
 
 // Ease-out sine: the gentlest ease-out (its steepest point is π/2 times the
@@ -117,7 +126,13 @@ export function enterRow(el, { scroller = null, reduced = false, duration = ROW_
     [{ opacity: 0, translate: `0 ${RISE_PX}px` }, { opacity: 1, translate: "0 0" }],
     { duration, easing: ROW_ENTER_EASING },
   ));
-  const play = () => { if (animations.length) frame(() => animations.forEach((animation) => animation.play?.())); };
+  const play = (after = null) => {
+    if (!animations.length) return;
+    frame(() => {
+      animations.forEach((animation) => animation.play?.());
+      if (after) after();
+    });
+  };
   // A reader up in the history: the row arrives below, out of sight; nothing moves.
   if (!pinned || !(height > 0)) { play(); return () => animations.forEach((animation) => animation.cancel?.()); }
   scroller.scrollTop = scroller.scrollHeight;
@@ -126,10 +141,31 @@ export function enterRow(el, { scroller = null, reduced = false, duration = ROW_
     const rect = child.getBoundingClientRect();
     return rect.height > 0 && rect.bottom > view.top - height && rect.top < view.bottom + height;
   });
-  movers.forEach((child) => held(child.animate?.(
-    [{ translate: `0 ${height}px` }, { translate: "0 0" }],
-    { duration, easing: ROW_ENTER_EASING, composite: "add" },
-  )));
-  play();
+  const moving = [];
+  movers.forEach((child) => {
+    const animation = child.animate?.(
+      [{ translate: `0 ${height}px` }, { translate: "0 0" }],
+      { duration, easing: ROW_ENTER_EASING, composite: "add" },
+    );
+    if (animation) moving.push(animation);
+    held(animation);
+  });
+  if (!moving.length) { play(); return () => animations.forEach((animation) => animation.cancel?.()); }
+  // From this commit until the glide has ended (held, then played on the next
+  // frame): the list's own re-pins stand down. At the end the list is held at
+  // its bottom once more (a picture in the row may have grown meanwhile),
+  // unless the reader took it.
+  glide.until = Math.max(glide.until, clock() + 1000);
+  let taken = false;
+  const take = () => { taken = true; };
+  const events = ["touchstart", "pointerdown", "wheel"];
+  events.forEach((type) => scroller.addEventListener?.(type, take, { passive: true }));
+  play(() => {
+    glide.until = Math.max(glide.until - 1000, clock() + duration + 50);
+    Promise.all(moving.map((animation) => animation.finished?.catch?.(() => null))).then(() => {
+      events.forEach((type) => scroller.removeEventListener?.(type, take));
+      if (!taken) scroller.scrollTop = scroller.scrollHeight;
+    });
+  });
   return () => animations.forEach((animation) => animation.cancel?.());
 }
