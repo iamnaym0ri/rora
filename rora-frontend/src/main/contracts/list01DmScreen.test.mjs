@@ -82,7 +82,7 @@ test("item 5: two shared posts in a row are 10 px apart", () => {
 test("item 6: the typing topic is its own, and the label names one or two people", () => {
   const adapter = read("../lib/roraRealtimeAdapter.js");
   assert.match(adapter, /messagesTyping: \(threadId\) => \(threadId == null \|\| threadId === "" \? null : `messages\.typing:\$\{threadId\}`\),/);
-  assert.match(adapter, /export function subscribeToThreadTyping\(\{ threadId, onTyping, onStatus \} = \{\}\) \{\s*return bridge\(roraTopics\.messagesTyping\(threadId\),/);
+  assert.match(adapter, /export function subscribeToThreadTyping\(\{ threadId, onTyping, onResync, onStatus \} = \{\}\) \{\s*return bridge\(roraTopics\.messagesTyping\(threadId\),/);
   assert.match(adapter, /if \(payload\?\.event && payload\.event !== "messages\.typing"\) return;/);
   assert.equal(typingLabel([{ displayName: "Ari" }]), "Ari is typing");
   assert.equal(typingLabel([{ displayName: "Ari" }, { displayName: "Bo" }]), "Ari and Bo are typing");

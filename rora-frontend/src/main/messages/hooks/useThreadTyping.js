@@ -57,6 +57,12 @@ export default function useThreadTyping({ threadId, enabled, selfId, draft, http
         } else typersRef.current.delete(userId);
         publish();
       },
+      // A reconnect or resume (list 03 A1): a lost "false" never keeps a line up.
+      onResync: () => {
+        if (!typersRef.current.size) return;
+        typersRef.current = new Map();
+        publish();
+      },
     });
     return () => {
       sub.unsubscribe();

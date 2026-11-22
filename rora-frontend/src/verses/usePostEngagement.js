@@ -38,7 +38,7 @@ export default function usePostEngagement(post, { verseType, verseId, poll = tru
     : () => {}, [store, id, poll]);
   const snapshot = useCallback(() => store?.snapshot(id), [store, id]);
   const state = useSyncExternalStore(subscribe, snapshot, snapshot);
-  useBackgroundRefresh(() => store?.read(), poll && POST_COUNTS_RELEASE.enabled && Boolean(store));
+  useBackgroundRefresh(({ reason } = {}) => store?.read(Date.now(), { reason }), poll && POST_COUNTS_RELEASE.enabled && Boolean(store));
 
   const target = useRef({ verseType, verseId }); target.current = { verseType, verseId };
   const toggleLike = useCallback(async (want) => {

@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { parentLinkChanges } from '../settings/parentLinkRuntime.js';
-import { subscribeToInbox, subscribeToMessageSignals } from "../lib/roraRealtimeAdapter.js";
+import { realtimeOpen, subscribeToInbox, subscribeToMessageSignals } from "../lib/roraRealtimeAdapter.js";
 import { getInboxActionResolvedText, isActionableStatus } from "./inboxEventRegistry.js";
 import { createInboxApi } from "./inboxApi.js";
 import {
@@ -600,7 +600,12 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
 
   useEffect(() => {
     if (!open) return undefined;
+    // Refinement list 03 part 2: `inbox.changed` rings the open inbox (above);
+    // while the stream is open this reread is a 60 s fallback, else every 25 s.
+    let last = Date.now();
     const interval = setInterval(() => {
+      if (realtimeOpen() && Date.now() - last < 60000) return;
+      last = Date.now();
       fetchInbox({ reset: true, filterOverride: filter, silent: true, limit: rereadLimit() });
       fetchUnreadCount();
     }, 25000);

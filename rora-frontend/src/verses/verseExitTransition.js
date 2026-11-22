@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { exitMs, prefersReducedMotion } from '../platform/motionPreference.js';
+import { afterSteadyFrame, exitMs, prefersReducedMotion } from '../platform/motionPreference.js';
 
 // Refinement list 02 (owner, 22 Nov 2026): "add smooth exit animation". Leaving a Verse for Main, by its exit control
 // or by Back, the Verse scales to 0.96 and fades over about 240 ms while Main settles in underneath (from 1.015 to
@@ -13,10 +13,23 @@ import { exitMs, prefersReducedMotion } from '../platform/motionPreference.js';
 //
 // Only a Verse left for a Main screen plays it: moving inside a Verse, a sign-out, or React's development re-mount
 // (still on the Verse's path) leaves nothing behind.
+//
+// Refinement list 03 (owner, I2: "it just exits abruptly … fix it at its core"). Measured on the iPhone, the exit ran
+// but was not seen, for two reasons:
+//   · its clock started in the commit that mounts Main, and Main's mount held the main thread for the next frame or
+//     two: the first frame drawn was already half way (opacity 0.93, then 0.47 50 ms later). The copy now stays as
+//     it is (fully covering, so still no frame without the Verse or Main) until the frames are steady again
+//     (motionPreference.afterSteadyFrame), and only then fades: every frame of it is drawn;
+//   · Exit closed the Command Panel in a render of its own, about three frames before the route changed, so the
+//     copy was of a page the person was no longer looking at. verseNav's Exit now leaves in one commit (the panel
+//     included in the copy).
+// `data-verse-exit` on the layer says how it went: "hold" while waiting, then "scale" or "fade".
 
 export const VERSE_EXIT_MS = 240;
 export const VERSE_EXIT_SCALE = 0.96;
 export const MAIN_SETTLE_SCALE = 1.015;
+// The longest the copy waits, fully covering, for steady frames before it fades (motionPreference.afterSteadyFrame).
+export const EXIT_HOLD_MAX_MS = 220;
 // Standard ease: the Verse starts leaving gently (an ease-out curve dropped it to 60% in the first frame).
 const EASE = 'cubic-bezier(.4, 0, .2, 1)';
 const LAYER_CLASS = 'rora-verse-exit-layer';
@@ -102,7 +115,7 @@ export function playVerseExit(root, { win = typeof window !== 'undefined' ? wind
   layer.className = LAYER_CLASS;
   layer.setAttribute('aria-hidden', 'true');
   layer.inert = true;
-  layer.dataset.verseExit = reduced ? 'fade' : 'scale';
+  layer.dataset.verseExit = 'hold';
   layer.style.cssText = 'position:fixed;inset:0;z-index:2147482000;pointer-events:none;overflow:hidden;contain:strict;';
   clone.style.position = 'absolute';
   clone.style.left = `${rect.left}px`;
@@ -121,28 +134,33 @@ export function playVerseExit(root, { win = typeof window !== 'undefined' ? wind
   }
 
   let done = false;
+  let cancelHold = () => {};
   const finish = () => {
     if (done) return;
     done = true;
+    cancelHold();
     layer.remove();
   };
   const frames = reduced
     ? [{ opacity: 1 }, { opacity: 0 }]
     : [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${VERSE_EXIT_SCALE})` }];
-  if (typeof clone.animate === 'function') {
-    const animation = clone.animate(frames, { duration, easing: EASE, fill: 'forwards' });
-    animation.finished.then(finish, finish);
-  } else win.setTimeout(finish, duration);
-  win.setTimeout(finish, duration + 400);
-
-  // Main settles in underneath once it has mounted (this same commit).
-  if (!reduced) {
-    win.requestAnimationFrame(() => {
-      const main = doc.querySelector('.main-shell-root');
-      if (!main || layer.contains(main) || typeof main.animate !== 'function') return;
-      main.animate([{ transform: `scale(${MAIN_SETTLE_SCALE})` }, { transform: 'none' }], { duration, easing: EASE });
-    });
-  }
+  // The copy covers Main as it was (Main mounted underneath in this same commit) until the frames are steady; then
+  // the Verse leaves and Main settles in underneath, together.
+  cancelHold = afterSteadyFrame(() => {
+    if (done || !layer.isConnected) return;
+    layer.dataset.verseExit = reduced ? 'fade' : 'scale';
+    if (typeof clone.animate === 'function') {
+      const animation = clone.animate(frames, { duration, easing: EASE, fill: 'forwards' });
+      animation.finished.then(finish, finish);
+    } else win.setTimeout(finish, duration);
+    win.setTimeout(finish, duration + 400);
+    if (reduced) return;
+    const main = doc.querySelector('.main-shell-root');
+    if (!main || layer.contains(main) || typeof main.animate !== 'function') return;
+    main.animate([{ transform: `scale(${MAIN_SETTLE_SCALE})` }, { transform: 'none' }], { duration, easing: EASE });
+  }, { win, maxMs: EXIT_HOLD_MAX_MS });
+  // A page that never settles still loses the copy.
+  win.setTimeout(finish, duration + EXIT_HOLD_MAX_MS + 600);
   return layer;
 }
 

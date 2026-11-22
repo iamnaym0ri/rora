@@ -13,6 +13,7 @@ import ShowcaseStatementEditor from "../ShowcaseStatementEditor.jsx";
 import ShowcaseComposer from "../ShowcaseComposer.jsx";
 import ShowcaseMaterialsShelf from "../ShowcaseMaterialsShelf.jsx";
 import ShowcaseWorkView from "../ShowcaseWorkView.jsx";
+import ShowcaseWorkTap from "../ShowcaseWorkTap.jsx";
 import {
   workImageOrientation, workImageSizing, workImageSrc, workImageUnavailableReason,
 } from "../showcaseImage.js";
@@ -54,7 +55,7 @@ export function showcaseDestinations(model) {
   ];
 }
 
-export function ShowcaseFeaturedHero({ work, canEdit, onOpen, onEdit, onShare }) {
+export function ShowcaseFeaturedHero({ work, canEdit, onOpen, onEdit, onShare, isPublic: publicWall = false }) {
   const src = workImageSrc(work.image);
   const isPublic = canShareRecipeWork(work);
   const unavailable = workImageUnavailableReason(work.image);
@@ -67,8 +68,9 @@ export function ShowcaseFeaturedHero({ work, canEdit, onOpen, onEdit, onShare })
           : <div className="ph"><ImageIcon size={34} strokeWidth={1.3} />{unavailable ? <span className="sw-art-note">{unavailable}</span> : null}</div>}
       </div></div>
       <div className="scrim" />
-      <button type="button" className="sw-featopen" data-role="featured-open"
-        aria-label={`Open ${work.title}`} onClick={() => onOpen(work)} />
+      {/* Refinement list 03 (I1): a double tap stars the featured work; a single tap opens it. */}
+      <ShowcaseWorkTap work={work} isPublic={publicWall} onOpen={onOpen} className="sw-featopen" data-role="featured-open"
+        aria-label={`Open ${work.title}`} />
       <div className="ctx">
         <div className="top"><span className="sw-seldot"><span className="d" />Featured work</span></div>
         <h3>{work.title}</h3>

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../../../useAuth.js';
 import axios from '../../../axios.jsx';
+import { readThrough } from '../../../platform/resourceCache.js';
 import ProtectedImage from '../../../components/media/ProtectedImage.jsx';
 import { DEFAULT_PFP_URL } from '../../utils/profileDefaults.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
@@ -45,15 +46,21 @@ export default function MainDmIsland() {
   }, [enabled]);
   useEffect(() => {
     if (!enabled) return undefined;
-    let timer = null;
+    let timer = null, timedPoll = false;
     const controller = createMainDmIslandController({
       accountId: user.id, boundary: nativeSessionBoundary,
       visible: () => document.visibilityState === 'visible' && !hasModal(), activeThread: activeMainConversation.get,
       load: async signal => {
+        // With their ETags (list 03 part 2): a 304 answers from the kept copy.
+        // The timed poll takes a list another reader checked in the last minute
+        // (the Messages screen's own floor poll); a ring always reads.
+        const freshMs = timedPoll ? 60000 : 0;
+        timedPoll = false;
         const [threads, settings] = await Promise.all([
-          axios.get('/rora/main/messages/threads', { signal, timeout: 15000 }), axios.get('/rora/main/settings', { signal, timeout: 15000 }),
+          readThrough(axios, String(user.id), 'messages.threads', '/rora/main/messages/threads', { signal, timeout: 15000, freshMs }),
+          readThrough(axios, String(user.id), 'main.settings', '/rora/main/settings', { signal, timeout: 15000, freshMs }),
         ]);
-        return { threads: threads.data?.threads, enabled: settings.data?.settings?.notifications?.directMessages === true };
+        return { threads: threads?.threads, enabled: settings?.settings?.notifications?.directMessages === true };
       },
       checkSender: async (senderId, signal) => {
         const { data } = await axios.get(`/rora/main/settings/blocks/relation/${encodeURIComponent(senderId)}`, { signal, timeout: 15000 });
@@ -77,7 +84,7 @@ export default function MainDmIsland() {
     const boundaryUnsubscribe = nativeSessionBoundary.onReset(() => { controller.stop(); setNotice(null); });
     const visibility = () => { controller.suspend(); if (document.visibilityState === 'visible') void controller.refresh(); };
     document.addEventListener('visibilitychange', visibility);
-    const poll = setInterval(() => { void controller.refresh(); }, 90000);
+    const poll = setInterval(() => { timedPoll = true; void controller.refresh(); }, 90000);
     void controller.refresh();
     return () => {
       controller.stop(); subscription.unsubscribe(); activeUnsubscribe(); boundaryUnsubscribe();

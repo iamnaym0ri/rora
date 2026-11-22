@@ -1,4 +1,5 @@
 import { nativeSessionBoundary } from "../../../platform/sessionBoundary.js";
+import { PERSIST_KINDS, persistedConversations } from "./persistedConversations.js";
 
 /**
  * The conversation list and the recent conversations of the account on
@@ -24,13 +25,20 @@ import { nativeSessionBoundary } from "../../../platform/sessionBoundary.js";
  *
  * Another account never reads it, and any session reset (logout, account
  * change, session end, restriction) forgets it.
+ *
+ * Refinement list 03 A4: what it remembers is also kept on the device
+ * (persistedConversations, IndexedDB: the newest page of the 30 most recent
+ * conversations, and the list) and comes back after a cold start (`hydrate`),
+ * out of sync: opened, such a conversation shows at once and its gap read
+ * merges in what changed. Logout, the account's removal and a restriction
+ * clear the device copy.
  */
 export const MEMORY_CONVERSATIONS = 30;
 export const MEMORY_PAGE_ROWS = 40;
 
 const serverRows = (rows) => (rows || []).filter((row) => row && !row.pending && !row.failed);
 
-export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS } = {}) {
+export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS, persist = null } = {}) {
   let owner = null;
   let threads = null;
   let lookIntoReturn = null;
@@ -85,10 +93,13 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS 
      */
     conversation(userId, threadId) {
       const entry = owns(userId) && threadId != null ? byThread.get(String(threadId)) : null;
-      return entry ? { rows: entry.rows, paging: entry.paging, scroll: entry.scroll, current: entry.epoch === gapEpoch } : null;
+      return entry ? { rows: entry.rows, paging: entry.paging, scroll: entry.scroll, current: entry.epoch === gapEpoch,
+        restored: entry.restored === true } : null;
     },
     rememberThreads(userId, list) {
-      if (claim(userId) && list) threads = list;
+      if (!claim(userId) || !list) return;
+      threads = list;
+      persist?.save(owner, PERSIST_KINDS.THREADS, "list", list);
     },
     rememberConversation(userId, threadId, rows, paging = null) {
       if (!claim(userId) || threadId == null || !rows) return;
@@ -103,6 +114,8 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS 
       });
       syncedBeforeRemembered.delete(key);
       while (byThread.size > conversations) byThread.delete(byThread.keys().next().value);
+      const entry = byThread.get(key);
+      persist?.save(owner, PERSIST_KINDS.MAIN, key, { rows: entry.rows, paging: entry.paging });
     },
     /** Where the conversation was scrolled when last on screen. */
     rememberScroll(userId, threadId, scroll) {
@@ -126,6 +139,7 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS 
       if (!owns(userId) || threadId == null) return;
       byThread.delete(String(threadId));
       syncedBeforeRemembered.delete(String(threadId));
+      persist?.remove(owner, PERSIST_KINDS.MAIN, String(threadId));
     },
     /**
      * One remembered Look Into conversation (list 02 A6): `rows`, `extras`
@@ -134,7 +148,7 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS 
      */
     lookIntoConversation(userId, key) {
       const entry = owns(userId) && key ? byLookInto.get(String(key)) : null;
-      return entry ? { rows: entry.rows, extras: entry.extras, current: entry.epoch === gapEpoch } : null;
+      return entry ? { rows: entry.rows, extras: entry.extras, current: entry.epoch === gapEpoch, restored: entry.restored === true } : null;
     },
     /** Its rows as shown; `synced` when they are what the server has now. */
     rememberLookInto(userId, key, rows, extras = {}, { synced = false } = {}) {
@@ -147,9 +161,62 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS 
         epoch: synced ? gapEpoch : (previous ? previous.epoch : -1),
       });
       while (byLookInto.size > conversations) byLookInto.delete(byLookInto.keys().next().value);
+      const entry = byLookInto.get(String(key));
+      persist?.save(owner, PERSIST_KINDS.LOOK_INTO, String(key), { rows: entry.rows, extras: entry.extras });
     },
     forgetLookInto(userId, key) {
-      if (owns(userId) && key) byLookInto.delete(String(key));
+      if (!owns(userId) || !key) return;
+      byLookInto.delete(String(key));
+      persist?.remove(owner, PERSIST_KINDS.LOOK_INTO, String(key));
+    },
+    /**
+     * The list and every remembered conversation pass through `rewrite(value)`
+     * (an own new picture's URL in place of the old one, list 03 A4); what
+     * changed is kept on the device again.
+     */
+    rewrite(userId, rewriteValue) {
+      if (!owns(userId) || typeof rewriteValue !== "function") return;
+      if (threads) {
+        const next = rewriteValue(threads);
+        if (next !== threads && Array.isArray(next)) { threads = next; persist?.save(owner, PERSIST_KINDS.THREADS, "list", next); }
+      }
+      for (const [key, entry] of byThread) {
+        const rows = rewriteValue(entry.rows);
+        if (rows === entry.rows || !Array.isArray(rows)) continue;
+        entry.rows = rows;
+        persist?.save(owner, PERSIST_KINDS.MAIN, key, { rows: entry.rows, paging: entry.paging });
+      }
+      for (const [key, entry] of byLookInto) {
+        const rows = rewriteValue(entry.rows);
+        if (rows === entry.rows || !Array.isArray(rows)) continue;
+        entry.rows = rows;
+        persist?.save(owner, PERSIST_KINDS.LOOK_INTO, key, { rows: entry.rows, extras: entry.extras });
+      }
+    },
+    /**
+     * What the device kept (persistedConversations.load) comes back after a
+     * cold start, older than anything this session remembered, and out of
+     * sync (`restored`): never in place of what this session already holds.
+     */
+    hydrate(userId, kept) {
+      if (!kept || !claim(userId)) return;
+      if (!threads && Array.isArray(kept.threads) && kept.threads.length) threads = kept.threads;
+      const restoredMain = new Map();
+      for (const item of kept.main || []) {
+        const key = String(item?.id ?? "");
+        if (!key || byThread.has(key) || !Array.isArray(item.rows) || !item.rows.length) continue;
+        restoredMain.set(key, { rows: serverRows(item.rows), paging: item.paging || null, scroll: null, epoch: -1, restored: true });
+      }
+      byThread = new Map([...restoredMain, ...byThread]);
+      while (byThread.size > conversations) byThread.delete(byThread.keys().next().value);
+      const restoredLookInto = new Map();
+      for (const item of kept.lookInto || []) {
+        const key = String(item?.id ?? "");
+        if (!key || byLookInto.has(key) || !Array.isArray(item.rows) || !item.rows.length) continue;
+        restoredLookInto.set(key, { rows: serverRows(item.rows), extras: item.extras || {}, epoch: -1, restored: true });
+      }
+      byLookInto = new Map([...restoredLookInto, ...byLookInto]);
+      while (byLookInto.size > conversations) byLookInto.delete(byLookInto.keys().next().value);
     },
     // One exact detour, not a persistent history of private conversations.
     lookIntoReturn: (userId, token) => (
@@ -169,5 +236,29 @@ export function attachConversationMemoryBoundary(memory, boundary) {
   return boundary.onReset(() => memory.forget());
 }
 
-export const conversationMemory = createConversationMemory();
+/**
+ * After every session start for an account (each launch), what the device kept
+ * for it comes back into `memory` (list 03 A4). One load per account and
+ * session generation; an answer for an account no longer signed in is dropped.
+ */
+export function attachConversationMemoryHydration(memory, boundary, store) {
+  let loading = null;
+  const warm = (account) => {
+    if (account == null || !store?.available?.()) return null;
+    const generation = boundary.capture();
+    if (loading && loading.account === String(account) && loading.generation === generation) return loading.promise;
+    const promise = store.load(String(account)).then((kept) => {
+      if (!boundary.current(generation) || String(boundary.account()) !== String(account)) return false;
+      memory.hydrate(String(account), kept);
+      return true;
+    }).catch(() => false);
+    loading = { account: String(account), generation, promise };
+    return promise;
+  };
+  boundary.onReset(({ nextAccount } = {}) => { if (nextAccount != null) void warm(nextAccount); });
+  return warm;
+}
+
+export const conversationMemory = createConversationMemory({ persist: persistedConversations });
 attachConversationMemoryBoundary(conversationMemory, nativeSessionBoundary);
+export const warmConversationMemory = attachConversationMemoryHydration(conversationMemory, nativeSessionBoundary, persistedConversations);

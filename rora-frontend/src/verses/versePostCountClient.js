@@ -1,13 +1,16 @@
 import axios from '../axios.jsx';
 import { nativeSessionBoundary as boundary } from '../platform/sessionBoundary.js';
 import { PostCountsStore, postEngagementFields, versePostCountId } from './postCountsStore.js';
+import { verseStatsCovering } from './verseStatsCoverage.js';
 
 const stores = new Map();
 export function storeFor(account) {
   const generation = boundary.capture(), key = `${generation}:${account}`;
   if (!stores.has(key)) {
+    // The store's posts are shown inside an open Verse (Aesthetic, the block recipes), whose shell holds its live stats
+    // subscription: while that subscription stands, the count poll is a fallback (list 03 part 2).
     stores.set(key, new PostCountsStore((...args) => axios.get(...args),
-      () => boundary.current(generation) && String(boundary.account()) === String(account)));
+      () => boundary.current(generation) && String(boundary.account()) === String(account), verseStatsCovering));
   }
   return stores.get(key);
 }

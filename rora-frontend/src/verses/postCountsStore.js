@@ -1,5 +1,6 @@
 import { COUNT_ACTIONS, hasPostCounts, validatedPostCounts, validPostCount } from '../main/feed/postCounts.js';
 import { mainPostCountId } from '../main/profileLibrary/profilePostCounts.js';
+import { COVERED_COUNTS_POLL_MS } from './verseStatsCoverage.js';
 
 // This store accepts canonical post IDs only. Seed assets, Verse IDs and native
 // work coordinates must never be passed to the Main post-count endpoint.
@@ -29,8 +30,9 @@ const validFlag = value => typeof value === 'boolean';
 const validField = (field, value) => FLAG_FIELDS.includes(field) ? validFlag(value) : validPostCount(value);
 
 export class PostCountsStore {
-  constructor(get, current = () => true) {
-    this.get = get; this.current = current; this.rows = new Map(); this.listeners = new Map();
+  // `covered()`: whether live stats (verse.stats) cover what is shown now (verses/verseStatsCoverage.js).
+  constructor(get, current = () => true, covered = () => false) {
+    this.get = get; this.current = current; this.covered = covered; this.rows = new Map(); this.listeners = new Map();
     this.pending = new Map(); this.likes = new Map(); this.serial = 0; this.lastRead = -Infinity; this.closed = false;
   }
   live() { return !this.closed && this.current(); }
@@ -233,8 +235,16 @@ export class PostCountsStore {
   visibleIds() {
     return [...this.listeners].filter(([, listeners]) => [...listeners.values()].some(visible => visible?.())).map(([id]) => id);
   }
-  async read(now = Date.now()) {
+  // `reason`: 'interval' (the 30 s timer), or what asked for a read now: 'subscribe', 'resync', 'resume', 'focus',
+  // 'visibilitychange'. Refinement list 03 part 2: while live stats cover what is shown, the timer is only a fallback,
+  // at most every COVERED_COUNTS_POLL_MS; every other reason reads (at most every 5 s, as before).
+  async read(now = Date.now(), { reason = 'interval' } = {}) {
     if (!this.live() || this.running || now - this.lastRead < 5000) return;
+    if (reason === 'interval' && now - this.lastRead < COVERED_COUNTS_POLL_MS) {
+      let covered = false;
+      try { covered = this.covered() === true; } catch { covered = false; }
+      if (covered) return;
+    }
     const ids = this.visibleIds(); if (!ids.length) return;
     this.running = true; this.lastRead = now; const controller = new AbortController(); this.controller = controller;
     try {

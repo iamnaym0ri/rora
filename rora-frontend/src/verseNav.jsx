@@ -7,7 +7,7 @@ import { serviceFailureText } from "./api/servicePresentation.js";
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router";
-import { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect, startTransition } from "react";
 import toast from "react-hot-toast";
 import { confirmRora } from "./platform/confirmRora.js";
 import { confirmVerseJoined } from "./main/utils/verseJoinedToast.js";
@@ -2471,18 +2471,23 @@ export default function VerseNav() {
 
           explicitVerseExitRef.current = true;
           routeStateRef.current = {};
-          setRouteState({});
-          if (returnToDeepLinkOrigin()) break;
-          // Always exit to the Verse hub (never to the main feed) for every
-          // self-verse AND predefined verse — leaving a verse should land the
-          // user back among their verses, not in the global feed.
-          navigate("/main/verses", {
-            replace: true,
-            state: {
-              exitedVerse: true,
-              fromVerse: verseName,
-              fromVerseId: resolvedVerseId || null,
-            },
+          // Refinement list 03 (owner, I2): the cleared route state and the route change are one commit. Cleared on
+          // its own, the state closed the Command Panel about three frames before the route changed, so the exit's
+          // copy (verses/verseExitTransition.js) was of a page the person was no longer looking at.
+          startTransition(() => {
+            setRouteState({});
+            if (returnToDeepLinkOrigin()) return;
+            // Always exit to the Verse hub (never to the main feed) for every
+            // self-verse AND predefined verse — leaving a verse should land the
+            // user back among their verses, not in the global feed.
+            navigate("/main/verses", {
+              replace: true,
+              state: {
+                exitedVerse: true,
+                fromVerse: verseName,
+                fromVerseId: resolvedVerseId || null,
+              },
+            });
           });
           break;
         }

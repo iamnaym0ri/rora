@@ -14,6 +14,9 @@ import useWorkStats from "../../../main/feed/useWorkStats.js";
 import { workEngagement, workRecipeStats } from "../../../main/feed/recipeStats.js";
 import { applyPostStatsPatch } from "../../../main/feed/postStatsLink.js";
 import { compactCount, countPhrase } from "../../../main/utils/compactCount.js";
+import { useDoubleTapAction } from "../../../utils/useDoubleTapAction.js";
+import { doubleTapStarAction, SHOWCASE_DOUBLE_TAP_MS, workStarKnown } from "./showcaseWorkStar.js";
+import "./showcaseWorkTap.css";
 // SHOWCASE — Work detail: a gallery INSPECTION surface.
 //
 // Round 2 recomposition. The artwork takes the dominant share of the canvas and
@@ -139,21 +142,36 @@ export default function ShowcaseWorkView({
   useEffect(() => { setStarBurst(0); }, [work?.id]);
   const openFull = event => { fullTriggerRef.current = event.currentTarget; setFullOpen(true); };
   const WorkHeading = headingLevel === 2 ? "h2" : "h1";
+  // Every hook runs before the early return below, so a work going away cannot change the hook order.
+  const measured = workRecipeStats("showcase_wall", work, counts.packet);
+  // 2.2.19n (N3): a star given in the Joined feed, an outside share or a view published elsewhere moves the work too.
+  const stats = applyPostStatsPatch(counts.star ? { ...measured, reacted: counts.star.reacted, reactionCount: counts.star.count } : measured,
+    counts.linked);
+  const canStar = Boolean(work) && !publicShowcaseSlug && Boolean(stats.reactionEndpoint);
+  const star = () => {
+    if (!stats.reacted) setStarBurst(count => count + 1);
+    void counts.toggleStar(stats);
+  };
+  // Refinement list 03 (owner, I1): a double tap on the work stars it with the burst and never takes the star away;
+  // a single tap opens Full once the double-tap window has passed (Full keeps its own double-tap zoom).
+  const known = Boolean(work) && (workStarKnown(work) || Boolean(counts.star) || typeof counts.linked?.reacted === "boolean" || Boolean(counts.packet));
+  const artTap = useDoubleTapAction({
+    enabled: canStar && known && counts.ready,
+    maxDelay: SHOWCASE_DOUBLE_TAP_MS,
+    onSingleTap: () => setFullOpen(true),
+    onDoubleTap: () => {
+      const action = doubleTapStarAction({ canStar: canStar && counts.ready, known, reacted: stats.reacted, pending: counts.pending });
+      if (action === "none") return;
+      setStarBurst(count => count + 1);
+      if (action === "star") void counts.toggleStar(stats);
+    },
+  });
   if (!work) return null;
   const heroSrc = workImageSrc(work.image);
   const heroUnavailable = workImageUnavailableReason(work.image);
   const orientation = workImageOrientation(work.image);
   const isPublic = String(work.visibility || "public") === "public";
-  const measured = workRecipeStats("showcase_wall", work, counts.packet);
-  // 2.2.19n (N3): a star given in the Joined feed, an outside share or a view published elsewhere moves the work too.
-  const stats = applyPostStatsPatch(counts.star ? { ...measured, reacted: counts.star.reacted, reactionCount: counts.star.count } : measured,
-    counts.linked);
-  const canStar = !publicShowcaseSlug && Boolean(stats.reactionEndpoint);
   const canShare = canShareRecipeWork(work) && Boolean(onShare);
-  const star = () => {
-    if (!stats.reacted) setStarBurst(count => count + 1);
-    void counts.toggleStar(stats);
-  };
   // B8: the views sit on the work itself, bottom right, in white.
   const views = <span className="sw-wv-views">
     <Eye size={14} strokeWidth={2} aria-hidden="true" /><span aria-hidden="true">{compactCount(stats.viewCount)}</span>
@@ -219,7 +237,10 @@ export default function ShowcaseWorkView({
             <div className="matte">
               <div className="sw-art">
                 {heroSrc ? (
-                  <button type="button" className="sw-art-open" aria-label={`View ${work.title} full screen`} aria-haspopup="dialog" onClick={openFull}>
+                  <button type="button" className="sw-art-open sw-star-tap" aria-label={`View ${work.title} full screen`} aria-haspopup="dialog"
+                    onClick={event => { fullTriggerRef.current = event.currentTarget; if (event.detail === 0) setFullOpen(true); else artTap.onClick(event); }}
+                    onDoubleClick={artTap.onDoubleClick} onTouchStart={event => { fullTriggerRef.current = event.currentTarget; artTap.onTouchStart(event); }}
+                    onTouchMove={artTap.onTouchMove} onTouchEnd={artTap.onTouchEnd} onTouchCancel={artTap.onTouchCancel}>
                     <ProtectedImage src={heroSrc} alt={work.title} {...workImageSizing(work.image)} />
                   </button>
                 ) : isWorkProcessing(work) ? (

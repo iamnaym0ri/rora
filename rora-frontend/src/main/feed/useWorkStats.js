@@ -99,6 +99,8 @@ export default function useWorkStats({ workId, enabled = true, read = true, view
     star: star?.key === key ? star : null,
     // Until the read answers, the star state is unknown and a press could take a star away by mistake.
     ready: !reading || settled === key,
+    // Refinement list 03 (I1): whether this work can be starred here at all (signed in, a real work id).
+    enabled: valid,
     pending,
     toggleStar,
     linked,

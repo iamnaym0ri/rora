@@ -19,6 +19,7 @@ import {
   Link2, Lock, PencilLine, Plus, Send as Share2, Users, X,
 } from "lucide-react";
 import ShowcaseDialog from "../presentation/ShowcaseDialog.jsx";
+import ShowcaseWorkTap from "../ShowcaseWorkTap.jsx";
 import useShowcaseSectionSwipe from "../useShowcaseSectionSwipe.js";
 import {
   showcaseAbsence,
@@ -348,10 +349,11 @@ function Record({ model, work }) {
   // focus restoration returns to the record the viewer opened.
   return (
     <article className="sc-rec" data-work-record={work.id} style={{ "--sc-ar": showcaseAspectRatio(work) }}>
-      <button type="button" className="plate" data-work-id={work.id}
-        aria-label={`Inspect ${work.title}`} onClick={() => model.openWork(work)}>
+      {/* Refinement list 03 (I1): a double tap on the plate stars the work; a single tap opens it. */}
+      <ShowcaseWorkTap work={work} isPublic={model.isPublic} onOpen={model.openWork} className="plate" data-work-id={work.id}
+        aria-label={`Inspect ${work.title}`} burstSize={48}>
         <ShowcaseArtwork work={work} alt="" icon={16} />
-      </button>
+      </ShowcaseWorkTap>
       <div className="body">
         <span className="tags">
           {work.featured ? <span className="sw-seldot"><span className="d" />Lead record</span> : null}
@@ -394,8 +396,8 @@ function LeadRecord({ model, work }) {
       <div className="sc-lead" data-role="featured">
         <div className="art">
           <ShowcaseArtwork work={work} alt={work.title} icon={26} />
-          <button type="button" className="open" data-work-id={work.id}
-            aria-label={`Open ‘${work.title}’`} onClick={() => model.openWork(work)} />
+          <ShowcaseWorkTap work={work} isPublic={model.isPublic} onOpen={model.openWork} className="open" data-work-id={work.id}
+            aria-label={`Open ‘${work.title}’`} />
         </div>
         <div className="body">
           <span className="sw-seldot"><span className="d" />Featured work</span>

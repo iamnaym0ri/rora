@@ -23,6 +23,7 @@ import {
   PencilLine, Plus, Send as Share2, Star, User, X,
 } from "lucide-react";
 import ShowcaseDialog from "../presentation/ShowcaseDialog.jsx";
+import ShowcaseWorkTap from "../ShowcaseWorkTap.jsx";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 import { MobileBottomSheet } from "../../../../main/mobile/MobileOverlayPrimitives.jsx";
 import { artistAvatarSrc } from "../showcaseImage.js";
@@ -66,15 +67,18 @@ function worksInSeries(model, seriesKey) {
 }
 
 /* ── one promenade panel: aspect-honest, hung from the rail ────────────────── */
+// Refinement list 03 (I1): a double tap stars the work; a single tap opens it.
 function PromPanel({ model, work, active }) {
   return (
-    <button
-      type="button"
+    <ShowcaseWorkTap
+      work={work}
+      isPublic={model.isPublic}
+      onOpen={model.openWork}
       className="sp-panel"
       data-work-id={work.id}
       aria-current={active ? "true" : undefined}
       style={{ "--sp-ar": showcaseAspectRatio(work) }}
-      onClick={() => model.openWork(work)}
+      burstSize={40}
     >
       <ShowcaseArtwork work={work} alt={work.title} icon={18} />
       <span className="sp-cap">
@@ -82,7 +86,7 @@ function PromPanel({ model, work, active }) {
         {work.featured && !active ? <Star size={9} strokeWidth={2.4} aria-hidden="true" /> : null}
         <span className="t">{work.title}</span>
       </span>
-    </button>
+    </ShowcaseWorkTap>
   );
 }
 
@@ -417,8 +421,8 @@ function PromenadeWall({ model, stacked }) {
         <>
           <ShowcaseArtwork work={lead} alt={lead.title} icon={30} />
           <span className="wash" aria-hidden="true" />
-          <button type="button" className="sp-artopen" data-work-id={lead.id}
-            aria-label={`Approach ‘${lead.title}’`} onClick={() => model.openWork(lead)} />
+          <ShowcaseWorkTap work={lead} isPublic={model.isPublic} onOpen={model.openWork} className="sp-artopen" data-work-id={lead.id}
+            aria-label={`Approach ‘${lead.title}’`} />
         </>
       ) : (
         // The unfeatured stage: prepared architecture rather than a black void.
@@ -505,8 +509,8 @@ function PromenadeWorks({ model }) {
             <div className={model.phone ? "sw-reel-frame sp-reel-frame" : "sp-reel-frame"}>
             <div ref={trackRef} className="sp-bigtrack" tabIndex={0} role="group" aria-label="Works promenade">
               {works.map((work) => (
-                <button key={work.id} type="button" className="sp-big" data-work-id={work.id}
-                  style={{ "--sp-ar": showcaseAspectRatio(work) }} onClick={() => model.openWork(work)}>
+                <ShowcaseWorkTap key={work.id} work={work} isPublic={model.isPublic} onOpen={model.openWork} className="sp-big"
+                  data-work-id={work.id} style={{ "--sp-ar": showcaseAspectRatio(work) }}>
                   <ShowcaseArtwork work={work} alt={work.title} icon={26} />
                   <span className="plaq">
                     <span className="tags">
@@ -522,7 +526,7 @@ function PromenadeWorks({ model }) {
                       {work.viewCount > 0 ? <>{mediumYearLine(work) || work.series ? <span className="sep" /> : null}<span className="views"><Eye size={11} />{work.viewCount}</span></> : null}
                     </span>
                   </span>
-                </button>
+                </ShowcaseWorkTap>
               ))}
             </div>
             <ShowcaseReelSteps reelRef={trackRef} enabled={model.phone} anchor=".sw-alt-art" />

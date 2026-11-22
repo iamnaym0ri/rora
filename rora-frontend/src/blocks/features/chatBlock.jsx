@@ -12,6 +12,7 @@ import axios from "../../axios.jsx";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import { verseHeldScope, verseHeldReceipt, verseHeldItems } from "../../platform/verseHeldMessages.js";
 import useHeldText from "../../platform/useHeldText.js";
+import useHeldTextDoorbell from "../../components/discussion/useHeldTextDoorbell.js";
 import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
 import { textScreeningOutcome } from "../../platform/textScreeningOutcome.js";
 import { useDurableFields } from "../../platform/useDurableFields.js";
@@ -637,8 +638,13 @@ export default function ChatBlock({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files, kind, verseType, verseId, channelKey, roomId]);
 
-  const heldMessages = useHeldText(runtime.userId, heldScope, !headless && messageStatus === "ready",
-    loadMessages, 'messages', { query: { surface: heldScope?.surface }, read: verseHeldItems });
+  // Refinement list 03 part 3: held.text.changed rings this held list; its reread falls back to 60 s while the
+  // doorbell is live and stays at 30 s while it is not (components/discussion/heldTextReadOptions.js).
+  const heldEnabled = !headless && messageStatus === "ready";
+  const heldDoorbell = useHeldTextDoorbell(heldEnabled);
+  const heldMessages = useHeldText(runtime.userId, heldScope, heldEnabled,
+    loadMessages, 'messages', { query: { surface: heldScope?.surface }, read: verseHeldItems }, heldDoorbell.read);
+  heldDoorbell.ref.current = heldMessages;
   const heldMessagesRef = useRef(heldMessages); heldMessagesRef.current = heldMessages;
 
   useEffect(() => nativeSessionBoundary.onReset(() => {

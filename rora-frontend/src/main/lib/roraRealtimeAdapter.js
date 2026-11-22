@@ -23,6 +23,8 @@ import {
 } from "./roraRealtimeClient.js";
 
 export { suspendRealtime, resumeRealtime, closeRealtime, realtimeDebugSnapshot, realtimeStatus, REALTIME_REASON };
+/** The realtime stream is open (doorbellPoll.js: a doorbell can only ring while it is). */
+export const realtimeOpen = () => realtimeStatus().status === "open";
 
 // ─── Topic builders — mirrors of backend-logic/realtimeArch/realtimeContract.js
 export const roraTopics = Object.freeze({
@@ -33,6 +35,10 @@ export const roraTopics = Object.freeze({
   // Release 2.2.19q (list 01 item 6): who is typing in a Main thread. Its own
   // topic, so a keystroke never rings the thread's doorbell (no rereads).
   messagesTyping: (threadId) => (threadId == null || threadId === "" ? null : `messages.typing:${threadId}`),
+  // Refinement list 03 part 2: this account's Main calls changed (self-scoped,
+  // no parameter), and one of its held texts was decided.
+  callsIncoming: () => "calls.incoming",
+  heldText: () => "held.text",
   lookIntoThread: (threadId) => `lookinto.thread:${threadId}`,
   verseConfig: (verseId) => `verse.config:${verseId}`,
   // Release 2.2.19k (contract S5). The contract names the events, not their topics; these follow the stream's own
@@ -164,9 +170,13 @@ export function subscribeToThreadInserts({ threadId, mode = "main", onInsert, on
  * passed on (typing is momentary: a missed signal expires on its own), and a
  * server without the topic refuses it, which is silent here.
  */
-export function subscribeToThreadTyping({ threadId, onTyping, onStatus } = {}) {
+export function subscribeToThreadTyping({ threadId, onTyping, onResync, onStatus } = {}) {
   return bridge(roraTopics.messagesTyping(threadId), {
     onStatus,
+    // Refinement list 03 A1: a reconnect, a resume or a dropped backlog may have
+    // lost a "stopped typing"; who is typing is unknown until their next ping
+    // (every 3 s while they type), so the caller clears it.
+    onResync: () => onResync?.(),
     onEvent: (payload) => {
       if (payload?.event && payload.event !== "messages.typing") return;
       const data = payload?.data;
@@ -174,6 +184,39 @@ export function subscribeToThreadTyping({ threadId, onTyping, onStatus } = {}) {
       if (String(data.threadId ?? threadId) !== String(threadId)) return;
       onTyping?.(data);
     },
+  });
+}
+
+/**
+ * Refinement list 03 part 2: a doorbell for this account's Main calls.
+ * `calls.incoming.changed` `{ callId, threadId, state }` (state: ringing |
+ * waiting | answered | ended): a new ring to the callees, every other change to
+ * every member. `onChanged(data)` rereads `GET /calls/incoming` (and
+ * `/calls/active` for that thread); it never renders from the payload. A resync
+ * (connect, reconnect, a dropped backlog) is passed on as `onResync`. A server
+ * without the topic refuses it: `onStatus("CHANNEL_ERROR")`, and the caller
+ * keeps polling at its old rate (doorbellPoll.js).
+ */
+export function subscribeToIncomingCalls({ onChanged, onResync, onStatus } = {}) {
+  return bridge(roraTopics.callsIncoming(), {
+    onStatus,
+    onEvent: (payload) => {
+      if (payload?.event && payload.event !== "calls.incoming.changed") return;
+      onChanged?.(payload?.data && typeof payload.data === "object" ? payload.data : {});
+    },
+    onResync: (payload) => onResync?.(payload),
+  });
+}
+
+/** Refinement list 03 part 2: `held.text.changed` `{ heldId, state }`, to the sender only. Reread `GET /held-text`. */
+export function subscribeToHeldText({ onChanged, onResync, onStatus } = {}) {
+  return bridge(roraTopics.heldText(), {
+    onStatus,
+    onEvent: (payload) => {
+      if (payload?.event && payload.event !== "held.text.changed") return;
+      onChanged?.(payload?.data && typeof payload.data === "object" ? payload.data : {});
+    },
+    onResync: (payload) => onResync?.(payload),
   });
 }
 
