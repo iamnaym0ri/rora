@@ -8,7 +8,7 @@ import { createConversationMemory } from "../messages/lib/conversationMemory.js"
 import { createPersistedConversations, newestPage, PERSIST_KINDS } from "../messages/lib/persistedConversations.js";
 import { createResourceCache } from "../../platform/resourceCache.js";
 import { createSessionBoundary } from "../../platform/sessionBoundary.js";
-import { applyOwnIdentityChange, changedUrlPairs, ownVisuals, replaceUrls, OWN_IDENTITY_CHANGED } from "../profileLibrary/ownIdentityFreshness.js";
+import { applyOwnIdentityChange, changedUrlPairs, ownVisuals, replaceUrls, swapOwnUrl, OWN_IDENTITY_CHANGED } from "../profileLibrary/ownIdentityFreshness.js";
 import { FEED_FIRST_PAGE_KEY, keepFeedFirstPage, readFeedFirstPage } from "../sections/feedFirstPage.js";
 import { forgetPersonProfile } from "../profileLibrary/profileCacheForget.js";
 import { searchTileBackground } from "../verses/searchTileBackground.js";
@@ -291,6 +291,23 @@ test("A4: an own new picture replaces the old URL in every cache at once; anyone
   assert.match(profile, /if \(kept && !silent && ownProfile && !resourceCache\.due\(user\?\.id, cacheKey\)\) \{/);
   assert.match(profile, /if \(saved\) applyOwnIdentityChange\(String\(user\.id\), visualsBefore, ownVisuals\(saved\)\);/);
   assert.match(profile, /if \(urls\.length && visualsBefore\) applyOwnIdentityChange\(String\(ownerId\), visualsBefore, ownVisuals\(read\)\);/);
+});
+
+test("A4: the signed-in user's picture (the dock) shows our new one at once, even while /me still names the old", () => {
+  const before = { pfp: "https://api.rora.example/media/u28/pfp-a.jpg" };
+  const middle = { pfp: "https://api.rora.example/media/u28/pfp-b.jpg" };
+  const after = { pfp: "https://api.rora.example/media/u28/pfp-c.jpg" };
+  const cache = createResourceCache({ storage: memoryStorage(), boundary: createSessionBoundary() });
+  const memory = createConversationMemory({ persist: null });
+  applyOwnIdentityChange("28", before, middle, { cache, memory, target: null });
+  applyOwnIdentityChange("28", middle, after, { cache, memory, target: null });
+  assert.equal(swapOwnUrl(before.pfp), after.pfp, "two changes in a row: the newest");
+  assert.equal(swapOwnUrl("https://api.rora.example/media/u30/x.jpg"), "https://api.rora.example/media/u30/x.jpg");
+  const shell = read("../MainShell.jsx");
+  assert.match(shell, /<ProtectedImage className="main-dock-pfp" src=\{normalizeAvatarSource\(swapOwnUrl\(user\?\.pfp\)\)\}/);
+  assert.match(shell, /useSyncExternalStore\(subscribeOwnSwaps, ownSwapVersion, ownSwapVersion\);/);
+  // The own profile on screen swaps too, so its own write-back keeps the new URL.
+  assert.match(read("../sections/ProfileSection.jsx"), /setProfile\(\(previous\) => \(previous \? replaceUrls\(previous, pairs\) : previous\)\);/);
 });
 
 test("A4: another viewer's cached copy of a profile takes the new picture on the next open", async () => {

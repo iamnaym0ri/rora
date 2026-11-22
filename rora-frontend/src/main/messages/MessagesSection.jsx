@@ -142,6 +142,7 @@ import { markSharedPostsGap } from "./lib/sharedPostCache.js";
 import { sharedPostReplyPreview } from "./lib/sharedReplyPreview.js";
 import { confirmVerseJoined } from "../utils/verseJoinedToast.js";
 import { enterRow } from "./lib/rowEntry.js";
+import { swapOwnUrl } from "../profileLibrary/ownIdentityFreshness.js";
 import { sizeOf, sizedFrameStyle } from "./lib/mediaSizes.js";
 import useThreadTyping from "./hooks/useThreadTyping.js";
 import TypingIndicator from "./components/TypingIndicator.jsx";
@@ -5594,7 +5595,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const displayHandle = mine ? selfHandle : (senderProfile?.username ? `@${senderProfile.username}` : selectedMainThreadHandle);
                           const senderUsername = mine ? "" : (senderProfile?.username || (selectedThread?.kind !== "group" ? selectedThread?.counterpart?.username : "") || "");
                           const displayAvatar = mine
-                            ? (user?.pfp || user?.profilePicture || user?.avatar || "")
+                            ? swapOwnUrl(user?.pfp || user?.profilePicture || user?.avatar || "")
                             : (senderProfile?.pfp || selectedMainThreadAvatar);
 
                           const dateKey = dateKeyFromIso(message.createdAt);

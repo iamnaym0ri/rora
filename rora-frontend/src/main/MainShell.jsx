@@ -6,11 +6,12 @@ import { openVerseEngagement } from './engagement/verseEngagementEvents.js';
 import SharedVersePostHost from './components/SharedVersePostDialog.jsx';
 import ProtectedImage from "../components/media/ProtectedImage.jsx";
 import SearchVerseTile from "./verses/SearchVerseTile.jsx";
+import { ownSwapVersion, subscribeOwnSwaps, swapOwnUrl } from "./profileLibrary/ownIdentityFreshness.js";
 import { VERSE_HUB_CHANGED } from "../api/verseHubInvalidation.js";
 import { cachedGet, resourceCache } from "../platform/resourceCache.js";
 import { HUB_KEY, JOINED_KEY, JOINED_LIST_KEY, OWNED_KEY, hubEntryFromResponse } from "./verses/verseHubEntry.js";
 import { installBlockForgetsProfiles } from "./profileLibrary/profileCacheForget.js";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowLeft,
   Bug,
@@ -524,6 +525,8 @@ function normalizeRequestState(value) {
 function MainShellInner({ customStageContent = null }) {
   const navigate = useNavigate();
   const location = useLocation();
+  // Our own new picture shows in the dock at once (list 03 A4, ownIdentityFreshness.swapOwnUrl).
+  useSyncExternalStore(subscribeOwnSwaps, ownSwapVersion, ownSwapVersion);
   const {
     activeSection,
     composerOpen,
@@ -3266,7 +3269,7 @@ function MainShellInner({ customStageContent = null }) {
               ) : item.key === "profile" && isPhone ? (
                 // Release 2.2.19k (owner, 19 Nov: J1): on a phone, the signed-in account's picture at the icon's size
                 // (components/accountSwitch.css); none is the black default avatar.
-                <ProtectedImage className="main-dock-pfp" src={normalizeAvatarSource(user?.pfp)} alt="" aria-hidden="true" draggable={false} />
+                <ProtectedImage className="main-dock-pfp" src={normalizeAvatarSource(swapOwnUrl(user?.pfp))} alt="" aria-hidden="true" draggable={false} />
               ) : (
                 <item.Icon size={22} />
               )}

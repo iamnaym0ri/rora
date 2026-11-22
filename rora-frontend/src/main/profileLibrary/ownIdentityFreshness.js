@@ -1,5 +1,6 @@
 import { resourceCache as defaultCache } from "../../platform/resourceCache.js";
 import { conversationMemory as defaultMemory } from "../messages/lib/conversationMemory.js";
+import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 
 /**
  * Own changes win over every cache (refinement list 03 A4; owner: "don't let
@@ -15,6 +16,25 @@ import { conversationMemory as defaultMemory } from "../messages/lib/conversatio
  */
 export const OWN_IDENTITY_CHANGED = "rora:own-identity-changed";
 const VISUALS = ["pfp", "banner", "background"];
+
+// This session's own picture changes, old URL -> new. The signed-in user
+// (`/me`, the session's copy) can keep naming the old picture after one
+// published later (A16, list 03: /me answered the old pfp after the profile
+// read had the new one), so what shows the signed-in user's picture (the dock)
+// draws it through `swapOwnUrl`. Forgotten on every session reset.
+let ownSwaps = new Map();
+let swapVersion = 0;
+const swapListeners = new Set();
+nativeSessionBoundary.onReset(() => { ownSwaps = new Map(); swapVersion += 1; swapListeners.forEach((fn) => fn()); });
+
+/** The newest URL for one of our own pictures this session (the URL itself when unchanged). */
+export function swapOwnUrl(url) {
+  let current = typeof url === "string" ? url : "";
+  for (let hops = 0; hops < 8 && ownSwaps.has(current); hops += 1) current = ownSwaps.get(current);
+  return current || url;
+}
+export const ownSwapVersion = () => swapVersion;
+export function subscribeOwnSwaps(fn) { swapListeners.add(fn); return () => swapListeners.delete(fn); }
 
 const text = (value) => (typeof value === "string" ? value.trim() : "");
 
@@ -88,6 +108,9 @@ export function applyOwnIdentityChange(account, before, after, { cache = default
   if (account == null || account === "") return [];
   const pairs = changedUrlPairs(before, after);
   if (pairs.length) {
+    for (const [old, next] of pairs) ownSwaps.set(old, next);
+    swapVersion += 1;
+    swapListeners.forEach((fn) => { try { fn(); } catch { /* keep going */ } });
     cache.rewrite?.(String(account), (data) => replaceUrls(data, pairs));
     memory.rewrite?.(String(account), (data) => replaceUrls(data, pairs));
   }

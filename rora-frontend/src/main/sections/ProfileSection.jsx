@@ -18,7 +18,7 @@ import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
-import { applyOwnIdentityChange, ownVisuals } from "../profileLibrary/ownIdentityFreshness.js";
+import { applyOwnIdentityChange, ownVisuals, OWN_IDENTITY_CHANGED, replaceUrls } from "../profileLibrary/ownIdentityFreshness.js";
 import { createElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
@@ -1351,6 +1351,17 @@ export default function ProfileSection() {
     ownProfileMemory.userId = String(user.id);
     ownProfileMemory.payload = profile;
   }, [isGuestProfileShareMode, profile, user?.id]);
+  // Our own new picture replaces the old URL in the profile on screen too (its
+  // posts' author picture included), before it is kept again below (list 03 A4).
+  useEffect(() => {
+    const onOwnChange = (event) => {
+      const { account, pairs } = event?.detail || {};
+      if (!pairs?.length || String(account) !== String(user?.id)) return;
+      setProfile((previous) => (previous ? replaceUrls(previous, pairs) : previous));
+    };
+    window.addEventListener(OWN_IDENTITY_CHANGED, onOwnChange);
+    return () => window.removeEventListener(OWN_IDENTITY_CHANGED, onOwnChange);
+  }, [user?.id]);
   // What the profile on screen came to show (an own edit, a follow, a loaded
   // page) is what opens next time (list 02 A7).
   useEffect(() => {
