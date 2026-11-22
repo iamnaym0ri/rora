@@ -1,6 +1,6 @@
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
-import { emitMessagesUnreadChanged } from "../../realtimeArch/realtimeEmit.js";
+import { emitInboxChanged, emitMessagesUnreadChanged } from "../../realtimeArch/realtimeEmit.js";
 
 /**
  * The Messages badge doorbell (`2026-08-25_message_unread_signals.sql`).
@@ -53,6 +53,25 @@ export async function signalUnread({ recipientUserIds = [], source, threadId }) 
   // a signal can dedupe against an idempotency key and write nothing at all.
   emitMessagesUnreadChanged(recipients);
   return (data || []).length;
+}
+
+/**
+ * REFINEMENT List 02 S4: a message was unsent. The unread count is computed from
+ * the messages themselves and the unsent one is gone, so the number is already
+ * right; what was missing is the doorbell. Without it the recipient's badge and
+ * inbox kept the old number until a poll or until they opened the thread.
+ * Content-free, like the send-side ring, and to the same audience.
+ *
+ * @param {number[]} recipientUserIds - already excludes the sender (and anyone the send would not have rung)
+ * @returns {number} doorbells handed to the bus
+ */
+export function signalUnsent({ recipientUserIds = [] }) {
+  const recipients = [...new Set(
+    (recipientUserIds || []).map(Number).filter((id) => Number.isFinite(id) && id > 0)
+  )];
+  let delivered = emitMessagesUnreadChanged(recipients);
+  for (const userId of recipients) delivered += emitInboxChanged(userId);
+  return delivered;
 }
 
 /**

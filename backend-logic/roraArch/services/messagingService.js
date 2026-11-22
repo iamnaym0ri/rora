@@ -1401,6 +1401,23 @@ function databaseRefusal(error) {
   return null;
 }
 
+// REFINEMENT List 02 S4: the recipients the send rang (participants other than the sender, less anyone who restricted
+// them) re-read their unread count and inbox once the message is gone. Fire-and-forget, like the send-side ring.
+function ringUnsent(threadId, userId) {
+  messageSignalModel
+    .directRecipients(threadId, userId)
+    .then(async (recipientUserIds) => {
+      const restrictors = new Set(await blockModel.filterRestrictorsOf(userId, recipientUserIds));
+      return messageSignalModel.signalUnsent({
+        recipientUserIds: (recipientUserIds || []).filter((id) => !restrictors.has(Number(id))),
+      });
+    })
+    .catch((err) => logger.error(
+      { err, context: "messaging.deleteMessage.signal", threadId },
+      "Unsend doorbell fan-out failed"
+    ));
+}
+
 async function mutateMessage(req, res, operation) {
   const userId = Number(req.user?.id);
   const messageId = Number(req.params.messageId);
@@ -1451,6 +1468,7 @@ async function mutateMessage(req, res, operation) {
 
     if (operation === "delete") {
       await deleteOwnedMainAttachments(mutation.result, { threadId, userId });
+      if (mutation.outcome === "deleted") ringUnsent(threadId, userId);
       return res.status(200).json({
         message: "Message unsent",
         deleted: true,

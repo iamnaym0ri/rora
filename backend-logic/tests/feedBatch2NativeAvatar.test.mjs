@@ -125,6 +125,20 @@ test.each(['reader', 'showcase_wall'])('%s create and refreshed read carry the s
     resourceId, renditionKey: 'avatar.sq', src: `/verses/41/resources/${resourceId}/renditions/avatar.sq`,
   } });
 });
+// REFINEMENT List 02 S3 (owner: "pfp doesn't show when I send a comment"): every Showcase write answers the list
+// read's `author` projection (displayName plus the avatar descriptor), root, reply and edit alike.
+test('List 02 S3: Showcase create, reply and edit answer the same author as the list read', async () => {
+  h.recipe = 'showcase_wall';
+  const listed = (await listShowcaseDiscussion(args)).threads[0].author;
+  expect(listed).toMatchObject({ subaccountId: '18', displayName: 'Native persona', avatar: { resourceId, src: `/verses/41/resources/${resourceId}/renditions/avatar.sq` } });
+  const created = await createShowcaseDiscussionComment(args);
+  const replied = await createShowcaseDiscussionComment({ ...args, parentId: 90 });
+  const edited = await mutateShowcaseDiscussionComment({ ...args, commentId: 90, operation: 'edit', text: 'Edited' });
+  for (const answer of [created, replied, edited]) {
+    expect(Object.keys(answer.comment.author).sort()).toEqual(Object.keys(listed).sort());
+    expect(answer.comment.author).toEqual(listed);
+  }
+});
 test.each(['reader', 'showcase_wall'])('%s absent avatar stays absent with the correct persona', async recipe => {
   h.recipe = recipe; h.rows.verse_sub_accounts[0].profiledata.pfp = '';
   const list = recipe === 'reader' ? listReaderDiscussion : listShowcaseDiscussion;
