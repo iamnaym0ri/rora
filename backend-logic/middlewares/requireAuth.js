@@ -86,7 +86,17 @@ export default async function requireAuth(req, res, next) {
   // releases the hold. Exact route and exact reason; nothing else passes.
   const ageSignalReport = route === "/account/age-signal" && req.method === "POST";
   try {
-    const { data: eligibility, error: eligibilityError } = await supabase.from("rora").select(`${AGE_STATUS_COLUMNS}, eligibility_review_reason`).eq("id", userId).maybeSingle();
+    // REFINEMENT List 03 part 5: the account, lifecycle and legal reads are independent fresh reads (each a ~20 ms round
+    // trip across the Tailnet; in sequence they were ~116 ms of every authenticated request). They start together and
+    // are evaluated below in exactly the order they were before, so every refusal and every 503 is the same as before;
+    // only the waiting is shared. The legal read starts only where it is consulted (not on a recovery route).
+    const [eligibilityRead, lifecycleRead, legalRead] = await Promise.allSettled([
+      supabase.from("rora").select(`${AGE_STATUS_COLUMNS}, eligibility_review_reason`).eq("id", userId).maybeSingle(),
+      getAccountLifecycle(userId),
+      recoveryRoute ? Promise.resolve(null) : getLegalStatusForUser(userId, req.user),
+    ]);
+    if (eligibilityRead.status === "rejected") throw eligibilityRead.reason;
+    const { data: eligibility, error: eligibilityError } = eligibilityRead.value;
     if (eligibilityError) throw eligibilityError;
     if (!eligibility) return res.status(401).json({ code: "session_user_missing", message: "Please sign in again." });
     // What this account may be SHOWN, decided from the row already in hand.
@@ -99,7 +109,8 @@ export default async function requireAuth(req, res, next) {
       && !(ageSignalReport && eligibility.eligibility_review_reason === "store_signal_unrecorded")) {
       return res.status(403).json({ code: "eligibility_review_required", message: "Contact rora-contact@rorasocial.com to review your account eligibility." });
     }
-    const lifecycle = await getAccountLifecycle(userId);
+    if (lifecycleRead.status === "rejected") throw lifecycleRead.reason;
+    const lifecycle = lifecycleRead.value;
     req.accountLifecycle = lifecycle;
     if (lifecycle && !recoveryRoute) {
       return res.status(403).json({ code: "account_pending_deletion", message: "Your account is scheduled for deletion. Restore it explicitly before the deadline to resume using Rora.", pendingDeletion: { status: lifecycle.status, purgeAfter: lifecycle.purge_after } });
@@ -108,7 +119,8 @@ export default async function requireAuth(req, res, next) {
       // A fresh database read also closes stale-session and legacy birthday
       // bypasses. Self-declaration remains distinct from independent assurance.
       const data = eligibility;
-      const legal = await getLegalStatusForUser(userId, req.user);
+      if (legalRead.status === "rejected") throw legalRead.reason;
+      const legal = legalRead.value;
       if (!legal.acceptedAll) return res.status(403).json({ code: "legal_acceptance_required", message: "Review the current legal documents to continue." });
       // Plaintext or sealed representation, whichever the row carries; the
       // date itself is never needed here and never decrypted on a request.

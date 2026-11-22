@@ -79,16 +79,27 @@ export async function persistLegalAcceptanceForUser(userId, user = null, body = 
 }
 
 export async function getLegalStatusForUser(userId, user = null) {
-  const { merged } = await loadResolvedSettings(userId, user);
+  // REFINEMENT List 03 part 5: the three reads are independent, so they start together (each is a ~20 ms round trip to
+  // the database across the Tailnet; in sequence they were 69 ms of every authenticated request). Their results are
+  // used, and their errors thrown, in exactly the order they were before: the same reads, the same answers.
+  const [settled, catalogRead, eventsRead] = await Promise.allSettled([
+    loadResolvedSettings(userId, user),
+    supabase.from("legal_current_documents").select("*").eq("singleton", true).single(),
+    supabase.from("legal_acceptance_events").select("id,terms_id,privacy_id,accepted_at,action")
+      .eq("user_id", userId).order("accepted_at", { ascending: false }).limit(100),
+  ]);
+  if (settled.status === "rejected") throw settled.reason;
+  const { merged } = settled.value;
   const legacy = buildLegalStatusFromSettings(merged);
-  const { data: current, error: catalogError } = await supabase.from("legal_current_documents").select("*").eq("singleton", true).single();
+  if (catalogRead.status === "rejected") throw catalogRead.reason;
+  const { data: current, error: catalogError } = catalogRead.value;
   if (catalogError) throw catalogError;
   // Never unlock against a deployed catalog which this reader cannot display.
   if (current.terms_id !== legalCatalog.current.terms || current.privacy_id !== legalCatalog.current.privacy) {
     throw Object.assign(new Error("Reload Rora to review the current legal documents."), { code: "legal_version_stale" });
   }
-  const { data: events, error } = await supabase.from("legal_acceptance_events").select("id,terms_id,privacy_id,accepted_at,action")
-    .eq("user_id", userId).order("accepted_at", { ascending: false }).limit(100);
+  if (eventsRead.status === "rejected") throw eventsRead.reason;
+  const { data: events, error } = eventsRead.value;
   if (error) throw error;
   const accepted = (events || []).find((event) => event.terms_id === current.terms_id && event.privacy_id === current.privacy_id);
   if (accepted) return { ...legacy,
