@@ -70,7 +70,7 @@ test("item 4: a sent picture keeps its row and box while its server copy crosses
   assert.match(swap, /if \(rect\?\.width && rect\?\.height\) setBox\(\{ width: rect\.width, height: rect\.height \}\);/);
   assert.match(css, /\.main-chat-media-swap\.is-crossing > \.main-chat-media-swap-server,/);
   // Dimmed with the progress line only while waiting: a GIPHY GIF whose server copy is the same source is just shown.
-  assert.match(swap, /const waiting = phase === "local" && !failed && \(sending \|\| Boolean\(serverSrc\)\);/);
+  assert.match(swap, /const waiting = !quiet && phase === "local" && !failed && \(sending \|\| Boolean\(serverSrc\)\);/);
   assert.match(css, /\.main-chat-media-swap\.is-waiting > \.main-chat-media-swap-local \{ opacity: \.45; \}/);
   assert.match(section, /sending=\{Boolean\(message\.pending\) \|\| mediaView\.loadingOnError\}/);
 });

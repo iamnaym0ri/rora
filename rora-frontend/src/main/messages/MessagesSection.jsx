@@ -5780,7 +5780,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                           if (imageLike && item?.url) {
                                             return (
                                               <button key={key} type="button" className="main-chat-attachment-link is-image" style={sizedFrameStyle(size)} onClick={() => openImageAttachmentViewer({ ...item, messageId: message.id, loadingOnError: mediaView.loadingOnError })}>
-                                                <MessageMediaSwap src={item.url} preview={item.preview} size={size} alt={item?.name || "attachment"}
+                                                <MessageMediaSwap src={item.url} preview={item.preview} size={size} quiet={isGifAttachment(item)} alt={item?.name || "attachment"}
                                                   // A GIPHY GIF is shown undimmed at once (list 02 A8c): its
                                                   // bytes are GIPHY's, there is nothing to wait for; a failed
                                                   // send still shows its failed state.

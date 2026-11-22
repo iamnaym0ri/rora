@@ -50,7 +50,7 @@ function useDecodedServerImage(src) {
  * first frame, before any bytes arrive; every picture or video shown records
  * its size for the next time.
  */
-export default function MessageMediaSwap({ kind = "image", src, preview = null, size = null, alt = "", sending = false, failed = false, loadingOnError = false, onUnavailable, videoLabel }) {
+export default function MessageMediaSwap({ kind = "image", src, preview = null, size = null, quiet = false, alt = "", sending = false, failed = false, loadingOnError = false, onUnavailable, videoLabel }) {
   const [previewSrc] = useState(preview || null);
   const [phase, setPhase] = useState(preview ? "local" : "plain");
   const [box, setBox] = useState(null);
@@ -65,7 +65,9 @@ export default function MessageMediaSwap({ kind = "image", src, preview = null, 
   // Dimmed with the progress line only while there is something to wait for:
   // the send on its way or being checked, or the server's copy loading. A send
   // whose server copy is the very same source (a GIPHY GIF) is simply shown.
-  const waiting = phase === "local" && !failed && (sending || Boolean(serverSrc));
+  // `quiet` (a GIPHY GIF, list 02 A8c): never dimmed; its server copy may be
+  // another of GIPHY's renditions, which simply crosses in.
+  const waiting = !quiet && phase === "local" && !failed && (sending || Boolean(serverSrc));
 
   const reportOnce = useCallback(() => {
     if (loadingOnError || !src || reported.current === src) return;
@@ -117,7 +119,7 @@ export default function MessageMediaSwap({ kind = "image", src, preview = null, 
   // Before that, a known size draws the box at once (list 02 A8b: a GIF from the
   // picker is never 0 px tall for a frame).
   const sizeStyle = box ? { width: `${box.width}px`, height: `${box.height}px`, minWidth: `${box.width}px`, flex: "none" }
-    : size && !video ? { width: `min(100%, ${size.width}px)` } : undefined;
+    : size && !video ? { width: `${size.width}px` } : undefined;
   const localStyle = size ? { width: "100%", height: "auto", aspectRatio: `${size.width} / ${size.height}` } : undefined;
   return (
     <span ref={boxRef} className={`main-chat-media-swap is-${phase}${waiting ? " is-waiting" : ""}${video ? " is-video" : ""}${failed ? " is-failed" : ""}`}

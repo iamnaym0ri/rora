@@ -33,13 +33,17 @@ export function sizeOf(item) {
   return knownSize(item?.width, item?.height) || mediaSize(item?.url);
 }
 
-// The box a picture of this size takes: its own width up to the row's, at its
-// aspect ratio (what `width: auto; max-width: 100%; height: auto` gives once
-// the bytes are in). The button around it keeps its 210 px minimum.
+// The box a picture of this size takes: its own width, at its aspect ratio
+// (what `width: auto; max-width: 100%; height: auto` gives once the bytes are
+// in). A pixel width, not a percentage: on our own rows the media grid
+// shrink-wraps its content, and a percentage there resolves against nothing
+// until the bytes arrive (the A16 showed a 1.4 px GIF box). The CSS
+// `max-width: 100%` (and the button's 460 px cap) still keep it inside the
+// row; the button keeps its 210 px minimum.
 export function sizedImageStyle(size) {
-  return size ? { width: `min(100%, ${size.width}px)`, height: "auto", aspectRatio: `${size.width} / ${size.height}` } : undefined;
+  return size ? { width: `${size.width}px`, height: "auto", aspectRatio: `${size.width} / ${size.height}` } : undefined;
 }
 
 export function sizedFrameStyle(size) {
-  return size ? { width: `min(100%, ${Math.max(210, size.width)}px)` } : undefined;
+  return size ? { width: `${Math.max(210, size.width)}px` } : undefined;
 }

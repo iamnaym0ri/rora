@@ -141,15 +141,20 @@ test("A2 / A8b: a picture's box is drawn at its size before its bytes arrive", (
   // The message's own size first (a GIF from the picker), else the remembered one.
   assert.deepEqual(sizeOf({ url: "https://api.example/media/1", width: 200, height: 100 }), { width: 200, height: 100 });
   assert.deepEqual(sizeOf({ url: "https://api.example/media/1" }), { width: 1080, height: 720 });
-  assert.deepEqual(sizedImageStyle({ width: 200, height: 100 }), { width: "min(100%, 200px)", height: "auto", aspectRatio: "200 / 100" });
-  assert.deepEqual(sizedFrameStyle({ width: 200, height: 100 }), { width: "min(100%, 210px)" });
+  // Pixel widths (a percentage resolves against nothing in our own rows' shrink-wrapped grid).
+  assert.deepEqual(sizedImageStyle({ width: 200, height: 100 }), { width: "200px", height: "auto", aspectRatio: "200 / 100" });
+  assert.deepEqual(sizedFrameStyle({ width: 200, height: 100 }), { width: "210px" });
+  assert.deepEqual(sizedFrameStyle({ width: 480, height: 270 }), { width: "480px" });
+  assert.match(css, /\.main-chat-attachment-link\.is-image \{[^}]*max-width: min\(100%, 460px\);/);
   assert.equal(sizedImageStyle(null), undefined);
   // The optimistic GIF carries the picker's size; the server's rows keep theirs.
   assert.match(section, /\/\/ The picker's size: the bubble is its final size from its first frame \(list 02 A8b\)\.\s*width: gif\.width,\s*height: gif\.height,/);
   assert.match(read("../messages/lib/messageNormalize.js"), /width: Number\(item\.width\) > 0 \? Number\(item\.width\) : null,/);
 });
 
-test("A8c: a GIPHY GIF is never dimmed while it sends; a failure still shows", () => {
+test("A8c: a GIPHY GIF is never dimmed, sending or crossing to its server copy; a failure still shows", () => {
+  assert.match(section, /quiet=\{isGifAttachment\(item\)\}/);
+  assert.match(read("../messages/components/MessageMediaSwap.jsx"), /const waiting = !quiet && phase === "local" && !failed && \(sending \|\| Boolean\(serverSrc\)\);/);
   assert.match(section, /sending=\{\(Boolean\(message\.pending\) && !isGifAttachment\(item\)\) \|\| mediaView\.loadingOnError\}\s*failed=\{Boolean\(message\.failed\)\}/);
 });
 
