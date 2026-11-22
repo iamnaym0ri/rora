@@ -85,8 +85,11 @@ test("A4: a row grows from 0 over 220 ms, ease-out, and a list held at its botto
 test("A4: a row held at the bottom glides in on the compositor: new bottom at once, rows slide up from +height", () => {
   const animations = [];
   const box = (top, height) => ({ top, bottom: top + height, height });
-  const child = (top, height) => ({ getBoundingClientRect: () => box(top, height), animate: (frames, options) => { animations.push({ top, frames, options }); return { cancel() {} }; } });
-  const bubble = { animate: (frames, options) => { animations.push({ bubble: true, frames, options }); } };
+  const handle = (entry) => ({ pause() { entry.paused = true; }, play() { entry.paused = false; entry.played = true; }, cancel() {} });
+  const child = (top, height) => ({ getBoundingClientRect: () => box(top, height), animate: (frames, options) => { const entry = { top, frames, options }; animations.push(entry); return handle(entry); } });
+  const bubble = { animate: (frames, options) => { const entry = { bubble: true, frames, options }; animations.push(entry); return handle(entry); } };
+  const frames = [];
+  const frame = (fn) => frames.push(fn);
   const el = { querySelector: () => bubble, lastElementChild: bubble, getBoundingClientRect: () => box(0, 60) };
   // 600 px tall list, scrolled to 60 px above its new bottom (the new row's height).
   const scroller = {
@@ -94,8 +97,12 @@ test("A4: a row held at the bottom glides in on the compositor: new bottom at on
     getBoundingClientRect: () => box(100, 600),
     children: [child(-400, 80), child(300, 80), child(620, 60), child(700, 60)],
   };
-  enterRow(el, { scroller });
+  enterRow(el, { scroller, frame });
   assert.equal(scroller.scrollTop, 2060, "the new bottom in the same commit");
+  // Held at their first frame until the next frame is drawn, then played together.
+  assert.ok(animations.every((a) => a.paused && !a.played));
+  frames.shift()();
+  assert.ok(animations.every((a) => a.played && !a.paused));
   const moved = animations.filter((a) => !a.bubble);
   assert.deepEqual(moved.map((a) => a.top), [300, 620, 700], "only rows on or near the screen move");
   assert.deepEqual(moved[0].frames, [{ translate: "0 60px" }, { translate: "0 0" }]);
@@ -105,7 +112,7 @@ test("A4: a row held at the bottom glides in on the compositor: new bottom at on
   // A reader up in the history: the bubble still fades in, nothing scrolls or slides.
   animations.length = 0;
   const away = { ...scroller, scrollTop: 400 };
-  enterRow(el, { scroller: away });
+  enterRow(el, { scroller: away, frame });
   assert.equal(away.scrollTop, 400);
   assert.equal(animations.filter((a) => !a.bubble).length, 0);
 });

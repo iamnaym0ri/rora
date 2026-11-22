@@ -96,7 +96,8 @@ export function animateRowHeight(el, {
  */
 export const ROW_ENTER_EASING = "cubic-bezier(.39, .575, .565, 1)";
 
-export function enterRow(el, { scroller = null, reduced = false, duration = ROW_ENTER_MS } = {}) {
+export function enterRow(el, { scroller = null, reduced = false, duration = ROW_ENTER_MS,
+  frame = (fn) => window.requestAnimationFrame(fn) } = {}) {
   if (!el) return () => {};
   const bubble = el.querySelector(":scope > .main-chat-row") || el.lastElementChild;
   const height = el.getBoundingClientRect().height;
@@ -106,21 +107,29 @@ export function enterRow(el, { scroller = null, reduced = false, duration = ROW_
     if (pinned) scroller.scrollTop = scroller.scrollHeight;
     return () => {};
   }
-  bubble?.animate?.(
+  // Held at their first frame until the next frame is drawn: after a send the
+  // A16's main thread can be busy ~40 ms between this commit and that frame,
+  // and a running animation would already be a fifth of the way on when first
+  // seen. Played from the first frame drawn, nothing moves before it is seen.
+  const animations = [];
+  const held = (animation) => { if (animation) { animation.pause?.(); animations.push(animation); } };
+  held(bubble?.animate?.(
     [{ opacity: 0, translate: `0 ${RISE_PX}px` }, { opacity: 1, translate: "0 0" }],
     { duration, easing: ROW_ENTER_EASING },
-  );
+  ));
+  const play = () => { if (animations.length) frame(() => animations.forEach((animation) => animation.play?.())); };
   // A reader up in the history: the row arrives below, out of sight; nothing moves.
-  if (!pinned || !(height > 0)) return () => {};
+  if (!pinned || !(height > 0)) { play(); return () => animations.forEach((animation) => animation.cancel?.()); }
   scroller.scrollTop = scroller.scrollHeight;
   const view = scroller.getBoundingClientRect();
   const movers = [...scroller.children].filter((child) => {
     const rect = child.getBoundingClientRect();
     return rect.height > 0 && rect.bottom > view.top - height && rect.top < view.bottom + height;
   });
-  const animations = movers.map((child) => child.animate?.(
+  movers.forEach((child) => held(child.animate?.(
     [{ translate: `0 ${height}px` }, { translate: "0 0" }],
     { duration, easing: ROW_ENTER_EASING, composite: "add" },
-  )).filter(Boolean);
-  return () => animations.forEach((animation) => animation.cancel());
+  )));
+  play();
+  return () => animations.forEach((animation) => animation.cancel?.());
 }
