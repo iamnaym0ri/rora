@@ -256,3 +256,35 @@ export async function withoutDeadListingVisuals(rows, deps = {}) {
     return next;
   });
 }
+
+/**
+ * REFINEMENT List 03 part 4 (item 8): the Verses section's membership payloads (GET /overview/poll) with every dead
+ * picture replaced by null. Live, 22 Nov: Verse 328's banner (browseAnimationUrl) is a Resource that moderation
+ * removed; the bytes are kept, so the gateway answered 404 every time the iPhone's Verses section rendered it (10 a
+ * day). The cards already drop such pictures (withoutDeadListingVisuals); these payloads did not. Only user-created
+ * Verses are checked (a predefined Verse's art is operator media, not an owned object or a Resource). The banner
+ * falls back exactly as an absent one does: carouselBackground becomes the Verse's own hero, else black.
+ */
+export async function withoutDeadMembershipVisuals(payloads, deps = {}) {
+  const list = Array.isArray(payloads) ? payloads : [];
+  const FIELDS = ["heroImageUrl", "backgroundImageUrl", "browseAnimationUrl", "panelHeroUrl"];
+  const checked = (p) => p && typeof p === "object" && p.available !== false && p.isPredefined !== true && p.identity && typeof p.identity === "object";
+  const urls = [];
+  for (const p of list) if (checked(p)) { for (const f of FIELDS) urls.push(p.identity[f]); urls.push(p.identity.carouselBackground?.src); }
+  const dead = await deadVisualUrls(urls, deps);
+  if (!dead.size) return list;
+  return list.map((p) => {
+    if (!checked(p)) return p;
+    const deadFields = FIELDS.filter((f) => p.identity[f] && dead.has(String(p.identity[f])));
+    const carouselDead = p.identity.carouselBackground?.src && dead.has(String(p.identity.carouselBackground.src));
+    if (!deadFields.length && !carouselDead) return p;
+    const identity = { ...p.identity };
+    for (const f of deadFields) identity[f] = null;
+    if (carouselDead || deadFields.includes("browseAnimationUrl")) {
+      const hero = identity.panelHeroUrl || null;
+      identity.carouselBackground = { ...(p.identity.carouselBackground || {}),
+        kind: identity.browseAnimationUrl ? "banner" : hero ? "hero" : "black", src: identity.browseAnimationUrl || hero || null };
+    }
+    return { ...p, identity };
+  });
+}

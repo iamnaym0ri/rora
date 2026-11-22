@@ -865,7 +865,7 @@ export async function buildMembershipPayloads(userId) {
   ]));
   const metaByTemplate = new Map(metaEntries);
 
-  return live.map((membership) => buildMembershipPayload({
+  const payloads = live.map((membership) => buildMembershipPayload({
     membership,
     verse: membership.verse,
     subaccount: subaccountById.get(Number(membership.subaccount_id)) || null,
@@ -873,6 +873,9 @@ export async function buildMembershipPayloads(userId) {
     counters,
     ownerName: ownerNameById.get(Number(membership.verse?.owner_user_id)) || null,
   }));
+  // List 03 part 4: a picture no one can be served (removed, deleted, unscreened) is sent as null, as on the cards.
+  const { withoutDeadMembershipVisuals } = await import("../../mediaArch/verseListingVisuals.js");
+  return withoutDeadMembershipVisuals(payloads);
 }
 
 /**

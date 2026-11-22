@@ -5,7 +5,7 @@ import { runDeletionSweep } from './accountDeletionService.js';
 import { cleanupReliableActionReceipts, cleanupPushRetention } from './mobileRetentionService.js';
 import { runModerationMediaMaintenance } from '../../moderationArch/moderation/mediaReviewRecovery.js';
 import { logger } from '../../shared/logger.js';
-import { recordWorkerStarted, recordWorkerSucceeded, recordWorkerFailed } from '../../verseArch/configCore/workerObservability.js';
+import { recordWorkerStarted, recordWorkerSucceeded, recordWorkerFailed, recordWorkerAwaitingReview } from '../../verseArch/configCore/workerObservability.js';
 import { createMaintenanceOperatorAlert } from './maintenanceOperatorAlert.js';
 
 // PS-LEGAL-API-DEL-ALERT: completed deletions awaiting the operator's verification (counts only).
@@ -87,7 +87,9 @@ export function startAccountLifecycleScheduler({enabled=process.env.RORA_ACCOUNT
     log.info({worker:name,summary},'Essential maintenance completed');
    } catch(error) {
     const code=/^[a-zA-Z0-9_]{1,80}$/.test(error?.code||'')?error.code:'essential_job_failed';
-    recordWorkerFailed(name,{error:new Error(code)});
+    // List 03 part 4: a review-pending deletion shows as awaiting_review on /health, not failed (the lease below
+    // still records the failure code, so the durable state and the alerting rules are unchanged).
+    if(code===REVIEW_PENDING)recordWorkerAwaitingReview(name,{error:new Error(code)});else recordWorkerFailed(name,{error:new Error(code)});
     if(claim) await lease('essential_worker_v1',{p_name:name,p_action:'failed',p_token:claim.token,p_summary:{code}}).catch(()=>{});
     // An expected wait for the operator's review is a warning, so it does not reach the error tracker every minute.
     if(code===REVIEW_PENDING&&typeof log.warn==='function')log.warn({worker:name,code},'Completed deletion awaits verification in the admin portal');

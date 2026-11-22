@@ -99,6 +99,16 @@ export function recordWorkerFailed(worker, { error, now = Date.now } = {}) {
   return rec;
 }
 
+// REFINEMENT List 03 part 4 (item 7): a job whose own work is done but that waits for a person (essential.account_
+// deletion: completed deletions awaiting the operator's verification in the admin portal) is not "failed". It stays
+// non-ok on /health as "awaiting_review"; its durable state and alerting are the caller's and are unchanged.
+export function recordWorkerAwaitingReview(worker, { error, now = Date.now } = {}) {
+  const rec = get(worker);
+  rec.lastOutcome = "awaiting_review";
+  rec.lastError = safeError(error);
+  return rec;
+}
+
 // Full snapshot (operator/test view) — includes cursor + poison id (still no
 // config/private content). Keyed by worker name.
 export function getWorkerObservability() {
@@ -112,6 +122,7 @@ function coarseStatus(rec) {
   if (rec.lastStartedAt == null) return "idle";
   if (rec.lastHalted === true) return "halted";
   if (rec.lastOutcome === "failed") return "failed";
+  if (rec.lastOutcome === "awaiting_review") return "awaiting_review";
   if (rec.lastOutcome === "succeeded") return "ok";
   return "unknown";
 }
