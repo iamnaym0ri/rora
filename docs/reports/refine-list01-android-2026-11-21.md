@@ -229,5 +229,5 @@ All three were installed in place on the A16.
   - This was older than list 01: Main never used the empty rule.
 - **The A16 journal**, edited with no taps or installs. It was a compare-and-swap of IndexedDB `rora.recovery.durable.v1` (the journal's truth on the phone) and localStorage, applied only if both copies matched and both rows were empty.
   - Removed the two empty rows my reply/cancel tests had left for account 28: thread 215 and also group 209.
-  - The journal is back to what it held at the start of list 01: account 54's pre-existing empty row and the owner's 214 draft (unchanged).
+  - The journal is back to what it held at the start of list 01: another account on this phone's pre-existing empty row and the owner's 214 draft (unchanged).
 - **Tests:** `node --test src/main/contracts/list01DmScreen.test.mjs tests/contracts/release223Client.test.mjs src/main/contracts/sendPresentation225.test.mjs` gives 25/25. New cases cover the two 404 meanings and the draft rule (through the real `useDurableDraft` source). eslint clean. No build: only the hook and draft code changed.
