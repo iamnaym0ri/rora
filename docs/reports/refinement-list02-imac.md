@@ -134,3 +134,92 @@ JSON-shaped reads only, and holds image URLs, never image bytes.
   contract), now after the save rather than during it.
 - Phone freeze: these are phone changes. `phone:freeze-check` is expected to fail until the release records the
   freeze.
+
+---
+
+# Correction (request #2474): commit 2dd806c22
+
+Measured in Playwright WebKit at 390×844 (Safari's engine), with a mocked API.
+Evidence: `/Users/josh/Projects/rora-refine-list02-evidence/harness/measurements-correction.json` (sha256 4e22e211…),
+c1/c4 screenshots, and `source/measure2.mjs`.
+
+## 1. In-doubt edits: grey, then what the server holds; no banner (fixed)
+
+- `useCommentController` (`quietEdits`, used by Showcase and Reader): a native edit or delete in doubt (no response,
+  or a 5xx) runs `settleQuietIntent` while the row stays grey.
+  - It reads the held status: a held edit is accepted as held.
+  - It then reads the discussion again (once more after 1.2 s if that read could not run).
+  - The row shows what the server holds. If the new text is not there, the old text comes back with the 5 s toast
+    "Could not update this comment." (a delete: "Could not delete this comment.").
+  - The journal entry is always retired. Nothing is ever re-sent.
+- A journalled in-doubt change found when the discussion opens is settled the same way, automatically, with its
+  row grey meanwhile.
+- `NativeWorkDiscussion` no longer renders the "still unconfirmed / Check previous changes" banner. Main's comment
+  sheet keeps its own (unchanged).
+
+| Case | Grey frames | Then | Banner frames | Row shift |
+|---|---|---|---|---|
+| 503, server committed | 43 | normal colour with the new text (709 ms from grey) | 0 | 0 px |
+| 503, not committed | 43 | old text + toast "Could not update this comment." | 0 | 0 px |
+| journal on open, committed | 5 | new text, normal colour | 0 | — |
+| journal on open, lost | 5 | old text + toast | 0 | — |
+
+In the journal cases the row's top moves while the discussion itself first lays out (the sheet opening, measured
+from page load); the settle changes only the text and its colour.
+
+## 2. Wider Verse content cache (fixed)
+
+These now seed from `verseContentCache` at the first frame and read quietly over it (per account, in memory, reset
+on the session boundary):
+
+- Aesthetic profile: header, posts, boards and saved; key = account, persona, Verse and target.
+- Aesthetic boards; key = the boards scope.
+- Aesthetic explore: rails and recent searches.
+- Channel Hub chat (`chatBlock`, rooms with a channel): the last-read 100 settled messages per channel. Rows still
+  sending, failed or holding a local preview are never stored. The normal read and realtime then run.
+- Block-recipe lists (`feedBlock`); key = every request parameter.
+
+| Surface | First frame on re-entry | Reads on re-entry (one quiet pass) | Loading shown |
+|---|---|---|---|
+| Aesthetic profile | content | profile, posts, boards, saved (+ tracker tag) | no |
+| Aesthetic boards | content | boards | no |
+| Aesthetic explore | content | history, discovery, explore | no |
+| Hub chat | content | chat messages (+ held-text status) | no |
+| Block list | content | feed | no |
+
+On a first visit, the first frame has no content in every case (as expected).
+
+## 3. The exit copy loads nothing (fixed)
+
+`copyOf` builds the copy in an inert document (`createHTMLDocument`: no browsing context, so nothing fetches),
+strips everything that could fetch, and only then adopts it into the page:
+
+- an `<iframe>`, `<object>` or `<embed>` becomes a blank box of its size;
+- a `<video>` or `<audio>` keeps its poster only: no `src`, no `<source>`/`<track>`, `preload="none"`;
+- an `<img>` keeps the source it already shows; one not loaded yet (lazy) gets no `src`;
+- `<picture>` sources, `srcset`, scripts and links are dropped.
+
+Resource Timing during an exit (Verse with an iframe, a video with a poster, a picture, a lazy image):
+
+- exit control: 0 new requests (250 entries before and after);
+- Back: 0 new requests.
+
+## 4. Own picture as a resource descriptor (fixed)
+
+`NativeWorkDiscussion` maps a descriptor `{ resourceId: <uuid>, renditionKey: "avatar.sq" }` to
+`/verses/<verseId>/resources/<uuid>/renditions/avatar.sq`. That is the server's `resourceMediaAccessPath`, which the
+list's `Author`/`ProtectedAvatar` already loads. Measured on a sending row: the picture is present with that `src`,
+and it decoded.
+
+## Tests (correction)
+
+- Test files naming the changed files (12 files, 188 tests): 182 pass, 6 fail. All 6 fail identically on the base
+  without these changes:
+  - `canonicalComposerIdentity` 1;
+  - `sweep225BoardCounts` 5 ("busyRef is not defined" in a save-summary source harness).
+- `npx vite build`: passes. Legal integrity: PASS (no bound file changed this turn).
+
+## Unresolved (correction)
+
+- Main's comment sheet keeps its banner, as requested.
+- The Hub chat cache covers rooms with a channel id; Verse DMs through `chatBlock` are not cached.
