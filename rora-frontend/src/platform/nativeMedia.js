@@ -1,4 +1,5 @@
 import { isNativeTrial } from './native.js';
+import { nativeMediaStore } from './persistentMediaCache.js';
 
 /** Images retain the Phase 2 blob adapter. Video uses the WebView media stack
  * in credentialed CORS mode: native streaming/Range without a JavaScript blob.
@@ -44,9 +45,21 @@ export function isProtectedMediaUrl(source, origin = apiOrigin()) {
  * blob keeps the bytes alive for the life of the document, which on a phone is
  * the whole session.
  */
-export async function loadProtectedMedia(source, { signal, expect = 'image/', fetchImpl = fetch, urlApi = URL } = {}) {
+export async function loadProtectedMedia(source, { signal, expect = 'image/', fetchImpl = fetch, urlApi = URL, store = nativeMediaStore() } = {}) {
   const url = String(source || '');
   if (!/^https:\/\//i.test(url)) throw new TypeError('Protected media must be an https resource');
+  const wrongKind = () => new TypeError('Protected media is not the expected kind');
+  const matches = (type) => !expect || String(type || '').toLowerCase().startsWith(expect);
+
+  // List 02 follow-up: what this account kept from an earlier visit (platform/persistentMediaCache.js) shows with no
+  // request at all. An object known to be of another kind is refused without fetching it again.
+  if (store) {
+    let kept = null;
+    try { kept = await store.get(url); } catch { kept = null; }
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    if (kept?.negative && !matches(kept.type)) throw wrongKind();
+    if (kept?.blob && matches(kept.type || kept.blob.type)) return objectUrlFor(kept.blob, urlApi);
+  }
 
   const response = await fetchImpl(url, {
     method: 'GET',
@@ -60,18 +73,31 @@ export async function loadProtectedMedia(source, { signal, expect = 'image/', fe
     signal,
   });
   if (!response.ok) {
+    // A refused re-check: the object was removed or restricted, so nothing kept for it may show again.
+    if (store && [404, 410].includes(response.status)) void store.drop(url).catch(() => {});
     const error = new Error('Protected media is unavailable');
     error.status = response.status;
     throw error;
   }
-
-  const blob = await response.blob();
+  const cacheControl = response.headers?.get?.('cache-control') || '';
+  const headerType = response.headers?.get?.('content-type') || '';
   // The server decides the type; this only refuses to hand a caller something
-  // it did not ask for, so a mislabelled object cannot become a script tag.
-  if (expect && !String(blob?.type || '').toLowerCase().startsWith(expect)) {
-    throw new TypeError('Protected media is not the expected kind');
+  // it did not ask for, so a mislabelled object cannot become a script tag. A
+  // labelled mismatch is refused before its body is read (a video asked for as
+  // a picture is not downloaded only to be refused).
+  if (headerType && !matches(headerType)) {
+    try { await response.body?.cancel?.(); } catch { /* nothing to release */ }
+    if (store) void store.putNegative(url, { cacheControl, type: headerType.split(';')[0].trim() }).catch(() => {});
+    throw wrongKind();
   }
 
+  const blob = await response.blob();
+  if (!matches(blob?.type)) throw wrongKind();
+  if (store) void store.put(url, blob, { cacheControl, type: blob.type }).catch(() => {});
+  return objectUrlFor(blob, urlApi);
+}
+
+function objectUrlFor(blob, urlApi) {
   const objectUrl = urlApi.createObjectURL(blob);
   let revoked = false;
   return {
@@ -196,4 +222,62 @@ export function createProtectedMediaController({ load = loadProtectedMedia, boun
   }
 
   return { request, release, get holding() { return held !== null; } };
+}
+
+/**
+ * List 02 follow-up (owner, 22 Nov 2026): in the app, a plain `<img>` whose `src` is Rora media (an avatar or a
+ * picture rendered without ProtectedImage) goes through the same loader, so what the app kept shows with no request.
+ *
+ * The `src` is taken before the browser sees it (the `src` property and `setAttribute('src')` of images), resolved
+ * through `load` (the shared loader: the persistent store first, else one credentialed fetch), and the element gets
+ * the object URL. A failure hands the element its original URL, so it fails (or loads) exactly as it did before.
+ * Anything that is not Rora media (blob:, data:, bundled assets, other sites) passes straight through. One hold per
+ * URL is kept (bounded); an account change drops them all. The website never installs this.
+ */
+export function installNativeImageRouting({ load, toSource, boundary = null, win = typeof window !== 'undefined' ? window : null, maxHeld = 400 } = {}) {
+  if (!win?.HTMLImageElement || !win.Element || win.__roraImageRouting) return false;
+  const proto = win.HTMLImageElement.prototype;
+  const descriptor = Object.getOwnPropertyDescriptor(proto, 'src');
+  const nativeSetAttribute = win.Element.prototype.setAttribute;
+  if (!descriptor?.set || !descriptor.get) return false;
+  win.__roraImageRouting = true;
+  const tokens = new WeakMap();
+  const held = new Map();
+  boundary?.onReset?.(() => { held.clear(); });
+  const holdFor = (source) => {
+    const existing = held.get(source);
+    if (existing) { held.delete(source); held.set(source, existing); return existing.promise; }
+    const entry = {};
+    entry.promise = load(source).then((result) => { entry.release = result.revoke; return result.url; });
+    entry.promise.catch(() => { if (held.get(source) === entry) held.delete(source); });
+    held.set(source, entry);
+    while (held.size > maxHeld) {
+      const [oldest, old] = held.entries().next().value;
+      held.delete(oldest);
+      old.release?.();
+    }
+    return entry.promise;
+  };
+  const route = (img, value, assign) => {
+    const source = toSource(value);
+    if (!source) { tokens.delete(img); assign(value); return; }
+    const token = {};
+    tokens.set(img, token);
+    holdFor(source).then(
+      (url) => { if (tokens.get(img) === token) assign(url); },
+      () => { if (tokens.get(img) === token) assign(source); },
+    );
+  };
+  Object.defineProperty(proto, 'src', {
+    configurable: true, enumerable: descriptor.enumerable, get: descriptor.get,
+    set(value) { route(this, value, (next) => descriptor.set.call(this, next)); },
+  });
+  win.Element.prototype.setAttribute = function setAttribute(name, value) {
+    if (this instanceof win.HTMLImageElement && String(name).toLowerCase() === 'src') {
+      route(this, value, (next) => nativeSetAttribute.call(this, 'src', next));
+      return undefined;
+    }
+    return nativeSetAttribute.call(this, name, value);
+  };
+  return true;
 }

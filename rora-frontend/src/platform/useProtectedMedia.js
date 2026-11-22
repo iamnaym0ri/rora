@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { apiOrigin, createProtectedMediaController, createSharedProtectedMediaLoader, isProtectedMediaUrl, nativeMediaMode } from "./nativeMedia.js";
+import { apiOrigin, createProtectedMediaController, createSharedProtectedMediaLoader, installNativeImageRouting, isProtectedMediaUrl, nativeMediaMode } from "./nativeMedia.js";
 import { nativeSessionBoundary } from "./sessionBoundary.js";
 
 // One fetch per URL per document, shared by every renderer showing it; purged
 // outright on an account change.
 const sharedProtectedMedia = createSharedProtectedMediaLoader({ boundary: nativeSessionBoundary });
+
+// List 02 follow-up: in the app, plain <img> elements showing Rora media use the same loader (and so the media the
+// app kept across launches). The website keeps the browser's own cache.
+if (nativeMediaMode("image") === "blob") {
+  installNativeImageRouting({
+    load: (source) => sharedProtectedMedia(source),
+    toSource: (value) => (isProtectedMediaUrl(value) ? new URL(String(value), apiOrigin()).href : null),
+    boundary: nativeSessionBoundary,
+  });
+}
 
 /**
  * The one hook renderers use to turn a server-minted media URL into a `src`.
