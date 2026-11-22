@@ -30,12 +30,33 @@ export function ifNoneMatchHits(header, etag) {
 }
 
 export function revalidatedJson(req, res, next) {
+  return revalidate(req, res, next, []);
+}
+
+/**
+ * The same, for a read whose 200 body carries a per-request value nobody reads
+ * on success (List 02 correction: `/verses/mine` sends a fresh `traceId`, a
+ * `tr_<time>_<random>` string, on every answer). Those top-level fields are left
+ * out of the 200 body, so it is byte-stable; the request is still traceable
+ * by its `X-Request-ID` header, and error answers keep their `traceId`.
+ */
+export function revalidatedJsonWithout(...fields) {
+  const dropped = fields.map(String);
+  return (req, res, next) => revalidate(req, res, next, dropped);
+}
+
+function revalidate(req, res, next, dropped) {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
   const sendJson = res.json.bind(res);
-  res.json = (body) => {
-    if (res.statusCode !== 200) return sendJson(body);
+  res.json = (raw) => {
+    if (res.statusCode !== 200) return sendJson(raw);
+    let body = raw;
+    if (dropped.length && body && typeof body === "object" && !Array.isArray(body)) {
+      body = { ...body };
+      for (const field of dropped) delete body[field];
+    }
     const text = JSON.stringify(body);
-    if (typeof text !== "string") return sendJson(body);
+    if (typeof text !== "string") return sendJson(raw);
     const etag = strongEtag(text);
     res.set("Cache-Control", REVALIDATED_JSON_CACHE);
     res.set("ETag", etag);

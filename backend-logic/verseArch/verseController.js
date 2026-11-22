@@ -9,6 +9,7 @@ import { screenTextBeforeWrite, profileSettingPathTexts, verseChatOperationRecei
 import express from "express";
 import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
+import { revalidatedJsonWithout } from "../middlewares/revalidatedJson.js";
 import optionalAuth from "../middlewares/optionalAuth.js";
 import { attachVerseRuntimeContext } from "./shared/verseRuntimeContext.js";
 import { recipeCompatibilityGate } from "./shared/recipeCompatibilityGate.js";
@@ -310,7 +311,8 @@ if (process.env.VARIANT_CONFIG_CORE_ROUTES_ENABLED === "1") {
 
 // Phase 4 endpoints
 router.post("/create", requireAuth, verseService.createVerseInstance);
-router.get("/mine", requireAuth, verseService.getMyVerses);
+// REFINEMENT List 02 correction: strong ETag + 304; the 200's per-request `traceId` (read by no caller) is left out.
+router.get("/mine", requireAuth, revalidatedJsonWithout("traceId"), verseService.getMyVerses);
 router.get("/preview/:slug", optionalAuth, verseService.getVersePreview);
 
 // Channel Hub v2 variant pass — recipe-first builder endpoints. Both are

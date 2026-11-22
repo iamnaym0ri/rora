@@ -13,6 +13,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import cors from "cors";
+import { corsOptions, normalizeOrigin } from "./middlewares/corsPolicy.js";
 import helmet from "helmet";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
@@ -78,12 +79,6 @@ if (!SESSION_SECRET) {
 }
 const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
 const allowInsecureLocalCookies = String(process.env.ALLOW_INSECURE_LOCAL_COOKIES || "").trim() === "1";
-
-function normalizeOrigin(value) {
-  const raw = String(value || "").trim();
-  if (!raw) return "";
-  return raw.replace(/\/+$/, "");
-}
 
 function parseOriginList(value) {
   return String(value || "")
@@ -153,32 +148,8 @@ const uniqueAllowedOrigins = Array.from(new Set(allowedOrigins.filter(Boolean)))
 
 logger.info({ origins: uniqueAllowedOrigins }, "Allowed origins");
 
-app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin) return cb(null, true);
-
-    const normalizedOrigin = normalizeOrigin(origin);
-    if (uniqueAllowedOrigins.includes(normalizedOrigin)) {
-      return cb(null, true);
-    }
-
-    return cb(null, false);
-  },
-  credentials: true,
-  // Let browsers cache each preflight. Without Access-Control-Max-Age, Chromium
-  // and WebKit keep a preflight for only 5 s, so every poll slower than that
-  // (all of them) pays an OPTIONS round trip first. 600 s is WebKit's own
-  // ceiling (iOS WKWebView); Chromium would accept up to 7200 s. Origin
-  // matching, credentials and the reflected request headers are unchanged.
-  maxAge: 600,
-  exposedHeaders: [
-    "Retry-After",
-    "X-Request-ID",
-    "X-Rora-Service-State",
-    "X-Rora-Media-Delivery",
-    "X-Rora-Emergency-State-Source",
-  ],
-}));
+// Origin allowlist, credentials, preflight caching and exposed headers (incl. ETag): middlewares/corsPolicy.js.
+app.use(cors(corsOptions(uniqueAllowedOrigins)));
 
 app.use('/media',createMediaRuntimeBoundary());
 app.use(legalReleaseBoundary);

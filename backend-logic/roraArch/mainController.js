@@ -1389,7 +1389,7 @@ router.get("/newNotifications", requireAuth, social.newNotification);
 router.get("/previousFrndReq", requireAuth, social.previousFriendRqst);
 router.post("/updateTag", requireAuth, validate(updateTagSchema), social.updateReqTag);
 router.post("/friendsList", requireAuth, rateLimit("friend", 300, 20), validate(friendRequestSchema), social.newFriend);
-router.get("/friends", requireAuth, social.friends);
+router.get("/friends", requireAuth, revalidatedJson, social.friends);
 router.post("/remove", requireAuth, validate(removeSchema), social.removeFr);
 router.post("/friend-request/cancel", requireAuth, validate(cancelFriendRequestSchema), social.cancelFriendRequest);
 
@@ -1671,7 +1671,7 @@ router.get("/settings/blocks/relation/:targetUserId", requireAuth, blockService.
 
 router.get("/overview", requireAuth, verseHub.getOverview);
 router.get("/verses/hub", requireAuth, revalidatedJson, verseHub.getVerseHub);
-router.get("/verses/joined", requireAuth, verseHub.getJoinedVerses);
+router.get("/verses/joined", requireAuth, revalidatedJson, verseHub.getJoinedVerses);
 router.post("/verses/join", requireAuth, rateLimit("vjoin", 60, 5), validate(joinVerseSchema), verseHub.joinVerse);
 router.post("/verses/feedback", requireAuth, verseHub.recordFeedback);
 router.get("/verses/subaccounts", requireAuth, verseHub.getSubaccountPanel);
@@ -1692,7 +1692,7 @@ router.patch("/verses/settings-root", requireAuth, verseRootSettings.patchVerseR
 
 // ─── Lightweight Joined List (Gear Drawer) ──────────────────────────
 
-router.get("/verses/joined-list", requireAuth, async (req, res) => {
+router.get("/verses/joined-list", requireAuth, revalidatedJson, async (req, res) => {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
@@ -1853,7 +1853,7 @@ router.post("/messages/look-into/read", requireAuth, lookInto.markLookIntoRead);
 // ─── Verse Likes (Popularity + Recommendation Signal) ───────────────
 
 router.post("/verses/like", requireAuth, verseLike.toggleVerseLike);
-router.get("/verses/likes", requireAuth, verseLike.getUserVerseLikes);
+router.get("/verses/likes", requireAuth, revalidatedJson, verseLike.getUserVerseLikes);
 
 // ─── Verse Metadata Registry ────────────────────────────────────────
 
