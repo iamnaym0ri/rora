@@ -3,10 +3,11 @@ import { App } from '@capacitor/app';
 import axios from '../axios.jsx';
 import { isNativeTrial } from '../platform/native.js';
 import { nativeSessionBoundary as boundary } from '../platform/sessionBoundary.js';
-import { subscribeToVerseStats } from '../main/lib/roraRealtimeAdapter.js';
+import { realtimeStatus, subscribeToVerseStats } from '../main/lib/roraRealtimeAdapter.js';
 import { publishPostStats, subscribePostStats } from '../main/feed/postStatsLink.js';
 import { storeFor } from './versePostCountClient.js';
 import { createVerseStatsHub, liveStatsCounts, liveStatsPatch, storeCountFields } from './verseLiveStats.js';
+import { setVerseStatsCoverage } from './verseStatsCoverage.js';
 
 // Refinement list 02 (owner, 22 Nov 2026): live stats in every recipe (verseLiveStats.js has the rules).
 //
@@ -77,9 +78,16 @@ export const verseStatsHub = createVerseStatsHub({
   // What the count store shows (Aesthetic and the block recipes) is re-read with it; its read is visible posts only.
   refreshAll: () => {
     const account = boundary.account();
-    if (account != null) void storeFor(account).read();
+    if (account != null) void storeFor(account).read(Date.now(), { reason: 'resync' });
   },
+  // List 03 part 2: on subscribe the shown counts are read once; from then on the 30 s count poll is a fallback.
+  onConfirm: () => {
+    const account = boundary.account();
+    if (account != null) void storeFor(account).read(Date.now(), { reason: 'subscribe' });
+  },
+  connected: () => realtimeStatus()?.status === 'open',
 });
+setVerseStatsCoverage(() => verseStatsHub.covering());
 boundary.onReset(() => {
   for (const timer of deferred.values()) clearTimeout(timer);
   deferred.clear();

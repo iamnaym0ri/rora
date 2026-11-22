@@ -78,7 +78,7 @@ export const LIVE_READ_DELAY_MS = 200;
 export const LIVE_REFRESH_THROTTLE_MS = 5000;
 
 export function createVerseStatsHub({
-  subscribe, apply, read, refreshAll = () => {},
+  subscribe, apply, read, refreshAll = () => {}, onConfirm = () => {}, connected = () => true,
   delayMs = LIVE_READ_DELAY_MS, throttleMs = LIVE_REFRESH_THROTTLE_MS,
   setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (id) => clearTimeout(id), now = () => Date.now(),
 } = {}) {
@@ -143,17 +143,27 @@ export function createVerseStatsHub({
       if (!VERSE_ID.test(id)) return () => {};
       let entry = verses.get(id);
       if (!entry) {
-        entry = { verseId: id, consumers: new Set(), reads: new Map(), resyncs: 0, refreshedAt: -Infinity, closed: false, subscription: null };
+        entry = { verseId: id, consumers: new Set(), reads: new Map(), resyncs: 0, refreshedAt: -Infinity, closed: false, subscription: null, live: false };
         verses.set(id, entry);
         const own = entry;
         entry.subscription = subscribe(id, {
           onChanged: (data) => handle(own, data),
           onResync: () => {
             own.resyncs += 1;
-            // The first resync confirms the subscription; the Verse has just read what it shows.
+            own.live = true;
+            // The first resync confirms the subscription; the Verse has just read what it shows. Only its counts are
+            // read once (list 03 part 2: the count poll is a fallback from here on, see covering()).
             if (own.resyncs > 1) refreshShown(own);
+            else { try { onConfirm(own.verseId); } catch { /* quiet */ } }
+          },
+          // The stream says whether the subscription stands: an event or a resync is SUBSCRIBED, a refusal is
+          // CHANNEL_ERROR, a subscription that could not open is CLOSED.
+          onStatus: (status) => {
+            if (status === "SUBSCRIBED") own.live = true;
+            else if (status === "CHANNEL_ERROR" || status === "CLOSED") own.live = false;
           },
         }) || null;
+        if (entry.subscription?.ok === false) entry.live = false;
       }
       entry.consumers.add(consumer);
       const own = entry;
@@ -174,5 +184,18 @@ export function createVerseStatsHub({
       return ran;
     },
     openVerses() { return [...verses.keys()]; },
+    /**
+     * Refinement list 03 part 2: whether live stats cover what an open Verse shows: its subscription is confirmed and
+     * still standing, and the stream is connected. With a `verseId`, that Verse only; without, any open Verse.
+     */
+    covering(verseId = null) {
+      try { if (!connected()) return false; } catch { return false; }
+      if (verseId != null) {
+        const entry = verses.get(String(verseId));
+        return Boolean(entry && !entry.closed && entry.live);
+      }
+      for (const entry of verses.values()) if (!entry.closed && entry.live) return true;
+      return false;
+    },
   };
 }

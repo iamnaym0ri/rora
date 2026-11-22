@@ -15,6 +15,6 @@ export default function VersePostCount({ item, field, value, format = value => v
     : () => {}, [account, id, field, store]);
   const snapshot = useCallback(() => store.snapshot(id)?.[field], [store, id, field]);
   const total = useSyncExternalStore(subscribe, snapshot, snapshot);
-  useBackgroundRefresh(() => store.read(), POST_COUNTS_RELEASE.enabled && account != null && Boolean(id));
+  useBackgroundRefresh(({ reason } = {}) => store.read(Date.now(), { reason }), POST_COUNTS_RELEASE.enabled && account != null && Boolean(id));
   return <span ref={ref} style={{ all: 'unset' }} data-verse-post-count={id || undefined} data-count-field={field}>{format(total ?? value)}</span>;
 }

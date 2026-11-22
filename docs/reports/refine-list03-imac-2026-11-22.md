@@ -169,3 +169,50 @@ Measured on the iPhone:
 - I3: the live failure was not reproduced on either build. The server's logs (and any 30 s stream limit) are the
   server's half.
 - I2 and android's DM entry: see the shared-cause note above.
+
+## Part 2 (#2546): the counts poll is a fallback under live stats: fixed
+
+Before, each count consumer (`VersePostCount`, `usePostEngagement`) read `GET /rora/main/content/counts` every 30 s, even
+while the open Verse's `verse.stats:<verseId>` subscription delivered the same counts as events.
+
+- `verses/verseStatsCoverage.js` (new): one registry. `verseStatsCovering()` says whether live stats cover what is
+  shown. `COVERED_COUNTS_POLL_MS = 120 000`.
+- `verses/verseLiveStats.js` (hub): a Verse is covered while its subscription is confirmed and standing:
+  - confirmed by its first resync, or SUBSCRIBED;
+  - no longer covered after CHANNEL_ERROR, CLOSED or a subscription that did not open, or when the stream is not
+    connected (`connected()`).
+  
+  `covering(verseId?)` reports it. On the first resync it now calls `onConfirm` (one counts read on subscribe). A
+  reconnect resync and resume still re-read what is shown, as before.
+- `verses/useVerseLiveStats.js`: `onConfirm` and `refreshAll` read the count store with a reason. `connected` is
+  `realtimeStatus().status === 'open'`. It registers the hub's coverage.
+- `verses/postCountsStore.js`: `read(now, { reason })`. The timer (`interval`) is skipped while covered unless 120 s
+  have passed since the last read. Subscribe, resync, resume, focus and visibility reads go through, still at most one
+  per 5 s. Where nothing covers the posts shown (no subscription, refused, offline), the 30 s poll stays.
+- Callers: `VersePostCount.jsx` and `usePostEngagement.js` pass the refresh reason.
+- Why store-level coverage is enough: the store's posts are only shown inside an open Verse (Aesthetic, the block
+  recipes), and that Verse's shell (`Verse.jsx`, `AestheticPhoneShell`) holds its subscription. The Joined feed's own
+  count read (`main/feed/postCounts.js`) is not this store and keeps 30 s: it shows many Verses and no single
+  subscription covers it.
+- Showcase work images (`.../works/:id/image?v=<coverResourceId>`): `workImageSrc` keeps the query, and
+  `useProtectedMedia` resolves it to a full URL that keeps `?v=`. The media store keys by that URL, so a new cover is
+  a new key: a miss, fetched and shown, with a new `src` because the hook's source changed. The old cover's entry ages
+  out (1 day private). Covered by `countsFallback.test.mjs`.
+
+Measured (browser harness, Chromium, 390×844, fake clock over 10 minutes, a Verse open showing 6 posts' counts and one
+engaged post, mocked stream; `harness/counts-before.json` and `harness/counts-after.json`):
+
+| `content/counts` reads | Before | After |
+|---|---|---|
+| Verse open, live stats confirmed | 20 in 10 min (every 30 s) | 1 on subscribe + 4 in 10 min (every 120 s) |
+| Verse open, no subscription | 20 | 20 (unchanged) |
+
+Live stats are still correct (after):
+- an event with counts (post 903: likes 77, comments 9) is shown at once, with 0 reads;
+- an event without counts reads that one post once;
+- a reconnect resync re-reads once.
+
+Tests: `node --test src/verses/countsFallback.test.mjs` 4/4, `src/verses/verseLiveStats.test.mjs` 7/7,
+`src/platform/postCountsStore.test.mjs` 14/14, `tests/versePostCounts.test.mjs` 33/33. `npx vite build` passes;
+ESLint on the changed files is clean. Nothing was installed on the iPhone for part 2 (read-only; measured in the
+harness).
