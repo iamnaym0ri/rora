@@ -6,6 +6,7 @@ import { openVerseEngagement } from './engagement/verseEngagementEvents.js';
 import SharedVersePostHost from './components/SharedVersePostDialog.jsx';
 import ProtectedImage from "../components/media/ProtectedImage.jsx";
 import { VERSE_HUB_CHANGED } from "../api/verseHubInvalidation.js";
+import { resourceCache } from "../platform/resourceCache.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -1090,11 +1091,17 @@ function MainShellInner({ customStageContent = null }) {
       setVerseSearchMetadata(mergeVerseMetadata());
       return;
     }
+    // The Verse cards' metadata the hub keeps (refinement list 02 A7,
+    // platform/resourceCache.js): read again at most once per 5 minutes.
+    const kept = resourceCache.peek(user.id, "verses.metadata");
+    if (kept?.data) setVerseSearchMetadata(mergeVerseMetadata(kept.data));
+    if (kept && !resourceCache.due(user.id, "verses.metadata")) return;
     try {
       const res = await axios.get("/rora/main/verses/metadata");
       setVerseSearchMetadata(mergeVerseMetadata(res.data?.metadata || {}));
+      resourceCache.put(user.id, "verses.metadata", res.data?.metadata || {});
     } catch {
-      setVerseSearchMetadata(mergeVerseMetadata());
+      if (!kept) setVerseSearchMetadata(mergeVerseMetadata());
     }
   }, [user?.id]);
 

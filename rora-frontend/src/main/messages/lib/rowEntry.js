@@ -19,6 +19,7 @@ export const ROW_ENTER_MS = 220;
 // the history is left where they are).
 export const ROW_ENTER_PINNED_PX = 24;
 const RISE_PX = 7;
+const MAX_STEP_MS = 25;
 
 // Ease-out sine: the gentlest ease-out (its steepest point is π/2 times the
 // average), so the largest per-frame step of the messages above stays small.
@@ -47,7 +48,8 @@ export function animateRowHeight(el, {
   el.style.height = `${from}px`;
   let pinned = pinnedTo(scroller);
   let id = 0;
-  let start = null;
+  let last = null;
+  let elapsed = 0;
   let done = false;
   const follow = () => { if (pinned && scroller) scroller.scrollTop = scroller.scrollHeight; };
   const release = () => { pinned = false; };
@@ -66,8 +68,12 @@ export function animateRowHeight(el, {
   const step = (time) => {
     id = 0;
     if (done) return;
-    if (start == null) start = time;
-    const progress = duration > 0 ? (time - start) / duration : 1;
+    // The clock moves at most a frame and a half per frame: a main thread
+    // busy with the send (a long frame on the A16) delays the growth instead
+    // of skipping most of it in one step.
+    if (last != null) elapsed += Math.min(Math.max(0, time - last), MAX_STEP_MS);
+    last = time;
+    const progress = duration > 0 ? elapsed / duration : 1;
     if (progress >= 1) { finish(); return; }
     el.style.height = `${from + (to - from) * easeOutSine(progress)}px`;
     follow();

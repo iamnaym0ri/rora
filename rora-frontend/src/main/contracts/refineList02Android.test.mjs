@@ -63,6 +63,23 @@ test("A4: a row grows from 0 over 220 ms, ease-out, and a list held at its botto
   assert.equal(done, true);
   assert.equal(el.style.height, "", "back to its own height");
   assert.ok(heights.length >= 13 && heights.length <= 15, `frames ${heights.length}`);
+
+  // A main thread that stalls 156 ms after the first frame (seen on the A16 at a send)
+  // delays the growth; the next frame steps a frame and a half at most.
+  const el2 = { style: {} };
+  const queue2 = [];
+  const seen = [];
+  animateRowHeight(el2, { from: 0, to: 300, frame: (fn) => { queue2.push(fn); return queue2.length; }, cancelFrame: () => {} });
+  let t2 = 0;
+  for (let i = 0; i < 40 && queue2.length; i += 1) {
+    queue2.shift()(t2);
+    seen.push(el2.style.height === "" ? 300 : parseFloat(el2.style.height));
+    t2 += i === 0 ? 156 : 1000 / 60;
+  }
+  let step = 0;
+  for (let i = 1; i < seen.length; i += 1) step = Math.max(step, seen[i] - seen[i - 1]);
+  assert.ok(seen[1] < 300 * easeOutSine(25 / ROW_ENTER_MS) + 0.01, `after the stall ${seen[1]}`);
+  assert.ok(step <= 300 * easeOutSine(25 / ROW_ENTER_MS) + 0.01, `largest step ${step}`);
 });
 
 test("A4: the row enters once per row key; reduced motion fades only", () => {
@@ -74,7 +91,10 @@ test("A4: the row enters once per row key; reduced motion fades only", () => {
 
 test("A3: the typing line is the list's last line, 10 px under the last message, no border, a 16 px avatar", () => {
   assert.match(section, /<TypingIndicator typers=\{threadTyping\.typers\}\s*avatarFor=\{typingAvatarFor\} scrollerRef=\{chatBodyRef\} \/> : null\}\s*<div ref=\{bottomRef\} \/>/);
-  assert.match(css, /\.main-chat-typing-line \{\s*display: flex;\s*justify-content: center;\s*padding: 10px 16px 4px;/);
+  assert.match(css, /\.main-chat-typing-line \{\s*display: flex;\s*justify-content: center;[\s\S]{0,200}?padding: 10px 16px 4px;/);
+  // Exactly 10 px under what shows of the last item, whatever its own margin.
+  assert.match(read("../messages/components/TypingIndicator.jsx"), /export const TYPING_GAP_PX = 10;/);
+  assert.match(read("../messages/components/TypingIndicator.jsx"), /if \(open\) \{\s*wrap\.style\.height = "";\s*placeUnderLastItem\(wrap, line\);/);
   assert.match(css, /\.main-chat-typing-avatar \{\s*flex: 0 0 auto;\s*width: 16px;\s*height: 16px;\s*border-radius: 50%;/);
   const pill = css.slice(css.indexOf(".main-chat-typing-pill {"), css.indexOf("}", css.indexOf(".main-chat-typing-pill {")));
   assert.doesNotMatch(pill, /border:/);
@@ -134,7 +154,7 @@ test("A1: shared posts come from the per-account cache; a gap read revalidates t
 test("A5: a reply to a post shows the chat's own card at half size, still", () => {
   assert.match(section, /<SharedReplyPost preview=\{replyPreview\} sharedContent=\{normalizeMessageMeta\(replyTarget\.meta\)\.sharedContent\}/);
   const still = read("../messages/components/SharedReplyPost.jsx");
-  assert.match(still, /className="main-chat-reply-post" inert=""/);
+  assert.match(still, /className="main-chat-reply-post" inert/);
   assert.match(still, /frame\.addEventListener\("play", stop, true\);/);
   assert.match(css, /\.main-chat-reply-post \{\s*zoom: \.5;\s*margin-top: 8px;\s*pointer-events: none;/);
   // The quote's own text rules never reach into the card.

@@ -10,6 +10,51 @@ import { DEFAULT_PFP_URL, normalizeImageSource } from "../../utils/profileDefaul
 // participants, or Rora's black default avatar. It grows in and out like a new
 // message (rowEntry.js), and a list held at its bottom follows it. Reduced
 // motion: the dots pulse in place instead of moving (main.css).
+export const TYPING_GAP_PX = 10;
+
+const transparent = (color) => !color || color === "transparent" || /^rgba\(.*,\s*0\)$/.test(color);
+
+// Where the last item above ends to the eye: its lowest line of text, picture,
+// or bordered or filled box (not its padding or margin).
+function visibleBottom(root) {
+  let bottom = -Infinity;
+  const consider = (rect) => { if (rect && rect.height > 0 && rect.bottom > bottom) bottom = rect.bottom; };
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let node = root; node; node = walker.nextNode()) {
+    if (node.nodeType === 3) {
+      if (!node.textContent.trim()) continue;
+      const parentStyle = getComputedStyle(node.parentElement);
+      if (parentStyle.visibility === "hidden" || parentStyle.opacity === "0") continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      consider(range.getBoundingClientRect());
+      continue;
+    }
+    const style = getComputedStyle(node);
+    if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") continue;
+    if (/^(img|video|svg|canvas)$/i.test(node.tagName) || parseFloat(style.borderBottomWidth) > 0 || !transparent(style.backgroundColor)) {
+      consider(node.getBoundingClientRect());
+    }
+  }
+  return bottom;
+}
+
+// The line sits exactly TYPING_GAP_PX under what shows of the last item, whatever
+// that item's own padding and margin are (a message row, a call card, a post).
+function placeUnderLastItem(wrap, line) {
+  wrap.style.marginTop = "0px";
+  line.style.paddingTop = "0px";
+  let previous = wrap.previousElementSibling;
+  while (previous && previous.getBoundingClientRect().height === 0) previous = previous.previousElementSibling;
+  if (!previous) { line.style.paddingTop = `${TYPING_GAP_PX}px`; return; }
+  const seen = visibleBottom(previous);
+  if (!Number.isFinite(seen)) { line.style.paddingTop = `${TYPING_GAP_PX}px`; return; }
+  const gap = line.getBoundingClientRect().top - seen;
+  if (gap <= TYPING_GAP_PX) line.style.paddingTop = `${TYPING_GAP_PX - gap}px`;
+  // Larger (the item's bottom margin): a negative margin collapses with it.
+  else wrap.style.marginTop = `${TYPING_GAP_PX - gap}px`;
+}
+
 export default function TypingIndicator({ typers, avatarFor, scrollerRef }) {
   const label = typingLabel(typers);
   const avatar = label ? normalizeImageSource(avatarFor?.(typers[0]?.userId)) || DEFAULT_PFP_URL : "";
@@ -32,6 +77,10 @@ export default function TypingIndicator({ typers, avatarFor, scrollerRef }) {
     cancelRef.current = null;
     cancel?.();
     const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (open) {
+      wrap.style.height = "";
+      placeUnderLastItem(wrap, line);
+    }
     cancelRef.current = animateRowHeight(wrap, {
       from: open ? (cancel ? from : 0) : from,
       to: open ? line.offsetHeight : 0,

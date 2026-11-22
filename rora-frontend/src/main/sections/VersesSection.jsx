@@ -82,7 +82,7 @@ import { VERSE_RICH_DESCRIPTIONS } from "../contracts/verseMetadata.js";
 import { RECIPE_LABELS, recipeUserFacingLabel } from "../../commands/providers/recipeProviderRegistry.js";
 // Track A / A2a — operator-only outreach drafts. Shown only when the server
 // answers that this account may build them; every route re-checks.
-import { useOutreachCapability } from "../../draftPreview/outreach/outreachApi.js";
+import { fetchOutreachCapability } from "../../draftPreview/outreach/outreachApi.js";
 import OutreachDraftsPanel from "../../draftPreview/outreach/OutreachDraftsPanel.jsx";
 import "../../draftPreview/outreach/outreach.css";
 import { cachedGet, resourceCache } from "../../platform/resourceCache.js";
@@ -527,6 +527,24 @@ const HUB_KEY = "verses.hub";
 const META_KEY = "verses.metadata";
 const LIKES_KEY = "verses.likes";
 const OWNED_KEY = "verses.owned";
+const OUTREACH_KEY = "verses.outreachCapability";
+// Whether this person sees the outreach controls (the server decides; every
+// outreach route checks again, so this only shows or hides). Kept with the hub
+// (list 02 A7): asked again at most once per 5 minutes.
+function useCachedOutreachCapability(userId) {
+  const [enabled, setEnabled] = useState(() => resourceCache.data(userId, OUTREACH_KEY) === true);
+  useEffect(() => {
+    if (!userId || !resourceCache.due(userId, OUTREACH_KEY)) return undefined;
+    let live = true;
+    void fetchOutreachCapability().then((value) => {
+      if (!live) return;
+      setEnabled(value);
+      resourceCache.put(userId, OUTREACH_KEY, value === true);
+    });
+    return () => { live = false; };
+  }, [userId]);
+  return enabled;
+}
 // A join, a leave or an own Verse change anywhere in the app (the API client
 // rings VERSE_HUB_CHANGED) makes the hub due, even while this screen is closed.
 if (typeof window !== "undefined") {
@@ -642,7 +660,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [tabletRecommendationsOpen, setTabletRecommendationsOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
   const [creatorFlowOpen, setCreatorFlowOpen] = useState(false);
-  const outreachEnabled = useOutreachCapability();
+  const outreachEnabled = useCachedOutreachCapability(user?.id);
   const [outreachPanelOpen, setOutreachPanelOpen] = useState(false);
 
   // ── My Verses tab ──

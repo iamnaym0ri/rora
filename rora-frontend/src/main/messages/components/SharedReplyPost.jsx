@@ -50,7 +50,7 @@ export default function SharedReplyPost({ preview, sharedContent, threadId, mess
 
   if (status !== "available") return <SharedReplyPreview preview={preview} compact />;
   return (
-    <div ref={frameRef} className="main-chat-reply-post" inert="" aria-hidden="true" data-reply-post-width={width || undefined}
+    <div ref={frameRef} className="main-chat-reply-post" inert aria-hidden="true" data-reply-post-width={width || undefined}
       style={width ? { width: `${width}px` } : undefined}>
       <SharedPostCard sharedContent={sharedContent} threadId={threadId} messageId={messageId}
         onOpenPost={noop} onOpenAuthor={noop} conversationReturn={noop} />

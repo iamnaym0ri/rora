@@ -39233,6 +39233,8 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-chat-typing-line {
   display: flex;
   justify-content: center;
+  /* The top is set so the line is exactly 10 px under what shows of the last
+     item (TypingIndicator, placeUnderLastItem); 10 px until then. */
   padding: 10px 16px 4px;
 }
 .main-chat-typing-pill {
