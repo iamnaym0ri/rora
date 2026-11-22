@@ -164,9 +164,13 @@ export function subscribeToThreadInserts({ threadId, mode = "main", onInsert, on
  * passed on (typing is momentary: a missed signal expires on its own), and a
  * server without the topic refuses it, which is silent here.
  */
-export function subscribeToThreadTyping({ threadId, onTyping, onStatus } = {}) {
+export function subscribeToThreadTyping({ threadId, onTyping, onResync, onStatus } = {}) {
   return bridge(roraTopics.messagesTyping(threadId), {
     onStatus,
+    // Refinement list 03 A1: a reconnect, a resume or a dropped backlog may have
+    // lost a "stopped typing"; who is typing is unknown until their next ping
+    // (every 3 s while they type), so the caller clears it.
+    onResync: () => onResync?.(),
     onEvent: (payload) => {
       if (payload?.event && payload.event !== "messages.typing") return;
       const data = payload?.data;

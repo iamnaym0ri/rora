@@ -18,6 +18,7 @@ import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
+import { applyOwnIdentityChange, ownVisuals } from "../profileLibrary/ownIdentityFreshness.js";
 import { createElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
@@ -1821,7 +1822,10 @@ export default function ProfileSection() {
     if (remembered) {
       setProfile((prev) => (Number(prev?.core?.userId ?? prev?.core?.id) === effectiveTargetUserId ? prev : remembered));
       setError("");
-      if (kept && !silent && !resourceCache.due(user?.id, cacheKey)) {
+      // Refinement list 03 A4: someone else's profile shows from the cache and is
+      // always checked on open (If-None-Match: a 304 costs nothing, a change
+      // swaps in). Only our own, which our own changes keep current, waits until due.
+      if (kept && !silent && ownProfile && !resourceCache.due(user?.id, cacheKey)) {
         setLoading(false);
         return;
       }
@@ -3088,7 +3092,10 @@ export default function ProfileSection() {
             });
             if (!live()) return;
           }
+          const visualsBefore = isOwn(profileNowRef.current) ? ownVisuals(profileNowRef.current) : null;
           setProfile((previous) => (isOwn(previous) ? withPublishedProfileVisuals(previous, read) : previous));
+          // A picture published after its check replaces the old one in every cache (list 03 A4).
+          if (urls.length && visualsBefore) applyOwnIdentityChange(String(ownerId), visualsBefore, ownVisuals(read));
           if (urls.length && typeof refreshUser === "function") void refreshUser({ clearOnError: false });
           if (!checkingProfileSlots(read.pendingMedia).length) { mediaWatchRef.current = null; return; }
         }
@@ -3113,6 +3120,8 @@ export default function ProfileSection() {
 
     setProfileEditSaving(true);
     setProfileSaveError('');
+    // What every cache shows of us now, for the swap after the save (list 03 A4).
+    const visualsBefore = ownVisuals(profile);
     const generation = nativeSessionBoundary.capture(), epoch = profileSaveEpoch.current;
     const current = () => nativeSessionBoundary.current(generation) && profileSaveEpoch.current === epoch
       && String(nativeSessionBoundary.account()) === String(user.id);
@@ -3149,6 +3158,9 @@ export default function ProfileSection() {
       if (!current()) return;
       await reloadProfileSurface();
       if (!current()) return;
+      // Our new pictures and name everywhere a cache still showed the old ones.
+      const saved = resourceCache.data(user.id, PROFILE_KEY(Number(user.id)));
+      if (saved) applyOwnIdentityChange(String(user.id), visualsBefore, ownVisuals(saved));
       toast.success("Profile visuals updated.");
       closeProfileEditOverlay();
       // "Make your profile yours" is one of the first steps.

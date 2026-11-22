@@ -176,6 +176,28 @@ export function createResourceCache({ storage = defaultStorage(), boundary = nat
       }
       return count;
     },
+    /**
+     * Every entry of `account` passes through `rewrite(data, key)`; one it
+     * changes (returns another value) is written at once, keeping its ETag (an
+     * own change, list 03 A4: a new picture's URL everywhere the old one was).
+     * Returns how many changed.
+     */
+    rewrite(account, rewriteData) {
+      if (account == null || account === "" || typeof rewriteData !== "function") return 0;
+      const head = `${PREFIX}${account}:`;
+      let count = 0;
+      for (const full of new Set([...memory.keys(), ...storedKeys()])) {
+        if (!full.startsWith(head)) continue;
+        const entry = readStored(full);
+        if (!entry) continue;
+        const data = rewriteData(entry.data, full.slice(head.length));
+        if (data === entry.data || data === undefined) continue;
+        write(full, { ...entry, data, savedAt: now() });
+        emit(full);
+        count += 1;
+      }
+      return count;
+    },
     forgetAccount(account) {
       if (account == null || account === "") return;
       const head = `${PREFIX}${account}:`;

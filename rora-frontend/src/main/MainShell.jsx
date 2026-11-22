@@ -5,6 +5,7 @@ import VerseEngagementHost from './engagement/VerseEngagementHost.jsx';
 import { openVerseEngagement } from './engagement/verseEngagementEvents.js';
 import SharedVersePostHost from './components/SharedVersePostDialog.jsx';
 import ProtectedImage from "../components/media/ProtectedImage.jsx";
+import SearchVerseTile from "./verses/SearchVerseTile.jsx";
 import { VERSE_HUB_CHANGED } from "../api/verseHubInvalidation.js";
 import { cachedGet, resourceCache } from "../platform/resourceCache.js";
 import { HUB_KEY, JOINED_KEY, JOINED_LIST_KEY, OWNED_KEY, hubEntryFromResponse } from "./verses/verseHubEntry.js";
@@ -2279,12 +2280,11 @@ function MainShellInner({ customStageContent = null }) {
     };
 
     return (
-      <article
+      // Its picture goes through the media loader (list 03 A4, SearchVerseTile).
+      <SearchVerseTile
         key={`${keyPrefix}-${row?.verseId || row?.verse_id || row?.slug || verseKey || index}`}
         className={resultClassName}
-        style={row?.previewUrl ? {
-          backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.previewUrl})`,
-        } : undefined}
+        previewUrl={row?.previewUrl || ""}
       >
         <button
           type="button"
@@ -2307,7 +2307,7 @@ function MainShellInner({ customStageContent = null }) {
         >
           Preview
         </button>
-      </article>
+      </SearchVerseTile>
     );
   };
 
