@@ -463,3 +463,84 @@ drop without mutation, errors untouched).
 3. The doorbells need android's client to subscribe; the polls stay until it does.
 4. With more than one API instance, a miss could ring once per instance (the de-duplication is per process). The
    doorbell tolerates that.
+
+---
+
+# Part 3 (request #2552)
+
+Same branch: `df01217a8` (the `/me` fix), plus this report. No migration, no deploy, no env change, no legal text
+changed. Production was touched only to delete the five fixture messages (temporary key `rora-l03c-ops`, removed
+afterwards; scratch files in `/tmp/l03c`, deleted).
+
+## 1. Fixtures unsent: DONE
+
+Account 30 deleted messages 429, 430, 431, 432 and 433 in thread 2. Each went through the deployed `DELETE
+/rora/main/messages/:messageId { threadId: "2" }` (localhost app inside the API container, in-memory session for
+30). Each answered 200 `{ message, deleted, messageId }`. Before: 5 rows, thread 2, sender 30. After: 0 rows.
+
+## 2. A stale picture in `/me`: FIXED
+
+**Cause.** `GET /me` answers `req.session.user`, the session's copy of the account. It is written at sign-in
+(`buildSessionUser`) and by that device's own `POST /updateProfile` (`identityService.js:615`). A held picture is
+published later by the release worker, which updates `user_profiles`, but no session is told. A change made on another
+device never reaches this device's session either, so the copy stayed stale until a new sign-in. The same copy also
+feeds:
+- a like's actor picture (`feedService.js:228`, stored in the notification);
+- the author on new-post and comment answers (`mainContentService.js`);
+- friend-request notices (`socialService.js`);
+- the call display name (`callService.js:508`).
+
+The codebase had already met this once, for persona creation (`identityModel.liveProfilePictures`, 2.2.19e).
+
+**Fix: read the live row, the cheaper option that is always right.**
+- `validateSessionUser` (`roraArch/contracts/sessionGuard.js`) now reads the profile row
+  (`identityModel.liveIdentityProfile`) in parallel with the account row it already reads.
+- It refreshes the session copy's `pfp`, `banner`, `backgroundImage`, `name` and `username` when they differ.
+- `/me` validates without the cache, so it is current on every call. Every other authenticated request refreshes the
+  copy at most once per 15 s window, so the stored notifications and replies above carry the current picture too.
+- Cost: one single-row read beside the existing one, and no added latency.
+- Refreshing on publish was rejected: it would have to find and re-seal every session row of the account, on every
+  release path.
+- Display only. A missing account is still a 401, and a profile read that fails keeps the session's copy and decides
+  nothing. Unchanged values leave the session unmodified (no extra session write).
+- `sessionGuard.js` is legally bound and was re-recorded; legal integrity PASS.
+
+**Tests:**
+- `tests/list03MeLiveIdentity.test.mjs`, 4/4, through the real `/me` route:
+  - a picture held, then published: the next `/me` returns the new URL, plus the new banner and background, and the
+    session copy itself carries it;
+  - a name or username changed elsewhere reaches `/me`;
+  - unchanged values: no write; a failed profile read keeps the copy and still answers 200;
+  - a missing account is a 401.
+- Every suite that touches the session guard, `requireAuth` or `identityModel` (62 files): 1,271/1,271.
+
+## 3. Privacy text: does r17 cover message content kept on the device? Not clearly
+
+The served record is `privacy:2026-11-21.r17` (`shared/legal/release.json` `intendedSelection`, effective 2026-12-02).
+Its nearest line is §p9 "Cookies, browser storage and device choices", paragraph 1:
+
+> "Browser storage can also keep interface preferences, navigation state, your selected Verse or persona, drafts,
+> recent searches, interaction state and feature caches. Some of it is shared across tabs; some lasts until the tab
+> closes, you clear it or the feature replaces it."
+
+- "Feature caches" is generic. It does not tell a reader that the text of their conversations, and pictures and
+  videos they opened, are copied onto the device.
+- Elsewhere, §"Security" stresses that direct-message text is stored encrypted on Rora's servers.
+- The device copies are kept per account and cleared on sign-out, which r17 also does not say.
+- So the record does not clearly cover it.
+
+**Draft for the owner** (one sentence, for §p9 paragraph 1, after "…feature caches."). Not applied:
+
+> "Rora can also keep, on your device, a copy of your recent conversations (the newest 50 messages of your 30 most
+> recent ones) and of pictures and videos you have opened, so they show quickly and without a connection; these copies
+> are kept separately for each account and removed when you sign out of that account there."
+
+It also covers the persistent media store shipped in 2.2.19t (images per account, cleared at sign-out). If the owner
+approves, it needs a new privacy record (r18), its hash in `release.json`, and the legal release steps; none of that
+was done here.
+
+## Unresolved (part 3)
+
+1. The privacy sentence awaits the owner's approval (and then an r18 release).
+2. Before the sentence is final, confirm with android whether the website, and not only the app, keeps the
+   conversation copy. The draft says "on your device", which is true either way.
