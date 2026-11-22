@@ -107,8 +107,18 @@ test("A4: a row held at the bottom glides in on the compositor: new bottom at on
   assert.deepEqual(moved.map((a) => a.top), [300, 620, 700], "only rows on or near the screen move");
   assert.deepEqual(moved[0].frames, [{ translate: "0 60px" }, { translate: "0 0" }]);
   assert.equal(moved[0].options.duration, 220);
-  assert.equal(moved[0].options.composite, "add");
+  assert.equal(moved[0].options.composite, undefined, "replace: the compositor can run it");
+  assert.equal(moved[0].options.id, "rora-row-entry");
   assert.deepEqual(animations.find((a) => a.bubble).frames, [{ opacity: 0, translate: "0 7px" }, { opacity: 1, translate: "0 0" }]);
+  // A row still gliding from an earlier entry (40 px, half done) carries its 20 px left.
+  animations.length = 0;
+  let cancelled = 0;
+  const running = { id: "rora-row-entry", entryOffset: 40, effect: { getComputedTiming: () => ({ progress: 0.5 }) }, cancel() { cancelled += 1; } };
+  const gliding = { ...child(620, 60), getAnimations: () => [running] };
+  enterRow(el, { scroller: { ...scroller, scrollTop: 1400, children: [gliding] }, frame });
+  assert.equal(cancelled, 1);
+  assert.deepEqual(animations.find((a) => !a.bubble).frames, [{ translate: "0 80px" }, { translate: "0 0" }]);
+
   // A reader up in the history: the bubble still fades in, nothing scrolls or slides.
   animations.length = 0;
   const away = { ...scroller, scrollTop: 400 };

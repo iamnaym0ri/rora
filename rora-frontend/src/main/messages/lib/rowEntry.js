@@ -98,12 +98,13 @@ export function animateRowHeight(el, {
  * from where they were (+height) to 0 with a Web Animations `translate`, which
  * runs on the compositor at the display's rate whatever the main thread does.
  * To the eye this is the row's height growing from 0: the messages above glide
- * up and the new row is uncovered from the list's bottom edge. `composite:
- * "add"` lets two quick entries add up instead of cutting each other short.
+ * up and the new row is uncovered from the list's bottom edge. A row still
+ * gliding from an earlier entry carries what it has left into the next one.
  * The bubble fades and rises 7 px over the same 220 ms. Reduced motion: the
  * row is there at once and only fades in.
  */
 export const ROW_ENTER_EASING = "cubic-bezier(.39, .575, .565, 1)";
+const ENTRY_ANIMATION_ID = "rora-row-entry";
 
 export function enterRow(el, { scroller = null, reduced = false, duration = ROW_ENTER_MS,
   frame = (fn) => window.requestAnimationFrame(fn) } = {}) {
@@ -141,13 +142,28 @@ export function enterRow(el, { scroller = null, reduced = false, duration = ROW_
     const rect = child.getBoundingClientRect();
     return rect.height > 0 && rect.bottom > view.top - height && rect.top < view.bottom + height;
   });
+  // `replace` composite, so the compositor can run them (Chrome keeps additive
+  // animations on the main thread, where the A16's long frames stall them).
+  // A row still gliding from an earlier entry carries what it has left into
+  // this one, so two quick entries add up without a jump.
   const moving = [];
   movers.forEach((child) => {
+    let carried = 0;
+    for (const running of child.getAnimations?.() || []) {
+      if (running.id !== ENTRY_ANIMATION_ID) continue;
+      const progress = running.effect?.getComputedTiming?.().progress;
+      if (Number.isFinite(progress)) carried += (Number(running.entryOffset) || 0) * (1 - progress);
+      running.cancel();
+    }
+    const offset = height + carried;
     const animation = child.animate?.(
-      [{ translate: `0 ${height}px` }, { translate: "0 0" }],
-      { duration, easing: ROW_ENTER_EASING, composite: "add" },
+      [{ translate: `0 ${offset}px` }, { translate: "0 0" }],
+      { duration, easing: ROW_ENTER_EASING, id: ENTRY_ANIMATION_ID },
     );
-    if (animation) moving.push(animation);
+    if (animation) {
+      animation.entryOffset = offset;
+      moving.push(animation);
+    }
     held(animation);
   });
   if (!moving.length) { play(); return () => animations.forEach((animation) => animation.cancel?.()); }
