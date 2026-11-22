@@ -98,6 +98,14 @@ export function decodeSessionRow(stored, rowKey, { env = process.env, legacyRead
   throw new ProtectedDataError("protected_data_unknown_format", "Session row is neither sealed nor a legacy session.");
 }
 
+// REFINEMENT List 03 part 2 (the session-store stalls behind the feed's "unavailable" tiles).
+export const SESSION_POOL_MIN = 2;
+const POOL_TIMEOUT = /timeout exceeded when trying to connect|connection terminated due to connection timeout|query read timeout/i;
+/** A connect or query timeout from node-postgres (the pooler stalled), as opposed to a refusal or a bad statement. */
+export function isPoolTimeout(err) {
+  return Boolean(err) && (POOL_TIMEOUT.test(String(err.message || "")) || err.code === "ETIMEDOUT");
+}
+
 export class ProtectedSessionStore extends session.Store {
   constructor({
     connectionString,
@@ -121,15 +129,21 @@ export class ProtectedSessionStore extends session.Store {
     this.ttlMs = ttlMs;
     this.legacyReads = Boolean(legacyReads);
     this.log = typeof log === "function" ? log : () => {};
+    // REFINEMENT List 03 part 2: keep SESSION_POOL_MIN connections open (idle ones below it are never closed, and
+    // they are opened at start), so a burst after a quiet minute does not pay for new connections through the
+    // pooler, which is where the 2-3 s stalls were (the session queries themselves never ran over 14 ms).
     this.pool = pool || new pg.Pool({
       connectionString,
       connectionTimeoutMillis,
       query_timeout: queryTimeoutMillis,
       max: 6,
+      min: SESSION_POOL_MIN,
       idleTimeoutMillis: 30_000,
+      keepAlive: true,
       application_name: "rora_protected_session_store",
     });
     this.pool.on("error", (err) => this.log("warn", "session_pool_error", err));
+    if (!pool) this.#warm();
     this.pruneTimer = null;
     if (pruneIntervalSeconds > 0) {
       this.pruneTimer = setInterval(() => { this.prune().catch((err) => this.log("warn", "session_prune_failed", err)); }, pruneIntervalSeconds * 1000);
@@ -167,7 +181,7 @@ export class ProtectedSessionStore extends session.Store {
     // UPDATE only. Inserting here would let a request that read a session
     // just before it was revoked write it back into existence.
     const key = sessionRowKey(sid);
-    this.pool.query(`UPDATE ${this.table} SET expire = to_timestamp($2) WHERE sid = $1`, [key, expiryEpoch(sess, this.ttlMs)])
+    this.#queryRetryingTimeout(`UPDATE ${this.table} SET expire = to_timestamp($2) WHERE sid = $1`, [key, expiryEpoch(sess, this.ttlMs)])
       .then(() => callback?.(null), (err) => callback?.(err));
   }
 
@@ -308,16 +322,37 @@ export class ProtectedSessionStore extends session.Store {
 
   // ── internals ───────────────────────────────────────────────────────────
 
+  // REFINEMENT List 03 part 2: open the warm minimum at start, best effort (a failure only means the first request
+  // opens it, as before).
+  #warm() {
+    Promise.all(Array.from({ length: SESSION_POOL_MIN }, () => this.pool.connect().then((client) => client.release(), () => {})))
+      .catch(() => {});
+  }
+
+  // REFINEMENT List 03 part 2: one retry when the pooler stalls (a connect or query timeout), for statements that are
+  // safe to run twice: the lookups, and the UPDATE-only writes (an UPDATE never brings back a row a sign-out or a
+  // revocation deleted). The INSERT of a new session is never retried. A second failure is returned as before, so a
+  // lookup that cannot be made still fails closed (the request is refused; nothing is granted).
+  async #queryRetryingTimeout(sql, params) {
+    try {
+      return await this.pool.query(sql, params);
+    } catch (err) {
+      if (!isPoolTimeout(err)) throw err;
+      this.log("warn", "session_query_retry", err);
+      return this.pool.query(sql, params);
+    }
+  }
+
   async #read(sid) {
     const raw = String(sid || "");
     if (!raw) return null;
     const key = sessionRowKey(raw);
-    const sealed = await this.pool.query(`SELECT sess FROM ${this.table} WHERE sid = $1 AND expire > to_timestamp($2)`, [key, nowEpoch()]);
+    const sealed = await this.#queryRetryingTimeout(`SELECT sess FROM ${this.table} WHERE sid = $1 AND expire > to_timestamp($2)`, [key, nowEpoch()]);
     if (sealed.rows.length) {
       return this.#decodeOrDrop(sealed.rows[0].sess, key);
     }
     if (!this.legacyReads) return null;
-    const legacy = await this.pool.query(`SELECT sess, expire FROM ${this.table} WHERE sid = $1 AND expire > to_timestamp($2)`, [raw, nowEpoch()]);
+    const legacy = await this.#queryRetryingTimeout(`SELECT sess, expire FROM ${this.table} WHERE sid = $1 AND expire > to_timestamp($2)`, [raw, nowEpoch()]);
     if (!legacy.rows.length) return null;
     const decoded = this.#decodeOrDrop(legacy.rows[0].sess, raw);
     if (!decoded) return null;
@@ -362,7 +397,7 @@ export class ProtectedSessionStore extends session.Store {
     if (mustExist) {
       // UPDATE only. A request that read this session before a sign-out or a
       // revocation deleted it ends here having written nothing.
-      await this.pool.query(
+      await this.#queryRetryingTimeout(
         `UPDATE ${this.table} SET sess = $2::json, expire = to_timestamp($3) WHERE sid = $1`,
         [key, JSON.stringify(envelope), expiryEpoch(sess, this.ttlMs)],
       );
