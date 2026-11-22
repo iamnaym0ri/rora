@@ -171,6 +171,8 @@ test("wiring: the polls ask their doorbell; shared posts send their ETag; the op
   assert.match(island, /const poll = createDoorbellPoll\(\{ read, fastMs: POLL_MS, connected: realtimeOpen,\s*subscribe: handlers => subscribeToIncomingCalls\(handlers\) \}\);/);
   assert.doesNotMatch(island, /setTimeout\(read, POLL_MS\)/);
   assert.match(island, /readThrough\(axios, account, 'messages\.threads', '\/rora\/main\/messages\/threads'/);
+  // The caller comes from the list already held first (a list read cost ~1.3 s on the A16).
+  assert.match(island, /const kept = resourceCache\.data\(account, 'messages\.threads'\)\?\.threads \|\| conversationMemory\.threads\(account\) \|\| \[\];/);
   const controller = read("../messages/vc/hooks/useCallController.js");
   assert.match(controller, /concerns: \(data\) => data\?\.threadId == null \|\| String\(data\.threadId\) === String\(activeCallThreadId\),/);
   assert.match(controller, /createDoorbellPoll\(\{ read, fastMs: 30000, connected: realtimeOpen,/);

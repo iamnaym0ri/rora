@@ -13,7 +13,8 @@ import { createIncomingRing } from '../vc/lib/incomingRing.js';
 import { isMediaActive, observeMediaActivity } from '../../../platform/mediaLifecycle.js';
 import { realtimeOpen, subscribeToIncomingCalls } from '../../lib/roraRealtimeAdapter.js';
 import { createDoorbellPoll } from '../../lib/doorbellPoll.js';
-import { readThrough } from '../../../platform/resourceCache.js';
+import { readThrough, resourceCache } from '../../../platform/resourceCache.js';
+import { conversationMemory } from '../lib/conversationMemory.js';
 import './incoming-call-island.css';
 
 // Incoming call island (owner, 6 Nov): wherever the person is in the app, a
@@ -116,6 +117,13 @@ export default function IncomingCallIsland() {
         const ringing = rows.find(row => row?.lifecycle?.state === 'ringing' && !dismissed.current.has(key(row.sessionId)));
         if (!ringing) { setIncoming(null); return; }
         let profile = profiles.current.get(key(ringing.threadId));
+        // The caller from the thread list this device already holds (a ring is
+        // shown about a second sooner on the A16 than after a list read).
+        if (!profile) {
+          const kept = resourceCache.data(account, 'messages.threads')?.threads || conversationMemory.threads(account) || [];
+          profile = callerProfile(kept.find(row => key(row.id) === key(ringing.threadId)), ringing.callerUserId);
+          if (profile) profiles.current.set(key(ringing.threadId), profile);
+        }
         if (!profile) {
           // The thread list with its ETag (a 304 when unchanged).
           const threads = await readThrough(axios, account, 'messages.threads', '/rora/main/messages/threads', { timeout: 15000 });
