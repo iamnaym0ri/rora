@@ -287,3 +287,32 @@ export function emitVerseFeedChanged({ verseId, postId }) {
     data: { verseId: verse, postId: post, state: POST_PUBLICATION_STATE.PUBLISHED },
   }) : 0;
 }
+
+// ─── Verse post stats (REFINEMENT List 02 S1) ────────────────────────────────
+// Emitted only by roraArch/services/verseStatsEvents.js, after its per-post
+// coalescing. Never on `verse.feed:<id>` (installed builds reload the whole
+// list on any event there).
+
+const STATS_SURFACES = new Set([POST_SURFACE.SHOWCASE_WORK, POST_SURFACE.READER_WORK, POST_SURFACE.VERSE_POST]);
+export const VERSE_STATS_COUNT_KEYS = Object.freeze(["stars", "likes", "comments", "views", "saves", "shares"]);
+
+/**
+ * A post's stats changed inside a Verse: open Verses update it in place.
+ * `counts` keeps only the known keys with non-negative integer values; it is
+ * left out entirely when none is given (the client re-reads that post).
+ */
+export function emitVerseStatsChanged({ verseId, postId, surface, counts = null }) {
+  const verse = idString(verseId);
+  const post = idString(postId);
+  if (!verse || !post || !STATS_SURFACES.has(surface)) return 0;
+  const topic = buildTopic(TOPIC.VERSE_STATS, verse);
+  if (!topic) return 0;
+  const kept = {};
+  for (const key of VERSE_STATS_COUNT_KEYS) {
+    const value = counts?.[key];
+    if (Number.isSafeInteger(value) && value >= 0) kept[key] = value;
+  }
+  const data = { verseId: verse, postId: post, surface };
+  if (Object.keys(kept).length) data.counts = kept;
+  return safeEmit({ topic, event: EVENT.VERSE_STATS_CHANGED, data });
+}

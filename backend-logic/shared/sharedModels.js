@@ -5,6 +5,7 @@ import { notePostPublication } from "../verseArch/health/healthSignalRecorder.js
 import { moderateSharedContent } from "../moderationArch/moderationHooks.js";
 import { logger } from "./logger.js";
 import { insertOperationRow } from "../roraArch/reliability/operationIdentity.js";
+import { signalVersePostStats } from "../realtimeArch/verseStatsSignal.js";
 // PHASE 5b — content lifecycle observation, on the SAME fire-and-forget seam
 // the write-time moderation hook already uses. `create_verse_post` /
 // `update_verse_post` are the canonical post writers for every recipe that
@@ -540,5 +541,7 @@ export async function recordPostView({ postId, userId }) {
   });
 
   if (error) throw error;
+  // REFINEMENT List 02 S1: a counted view moves the post's view count.
+  if (data?.[0]?.viewed === true) signalVersePostStats(postId);
   return data?.[0] || { viewed: false, view_count: 0 };
 }

@@ -2,6 +2,7 @@ import { engagementForPosts } from "../../roraArch/services/postEngagement.js";
 import { contentPolicyCapabilities } from '../contentPolicy/contentPolicyProjection.js';
 import { canShareRecipeVerse, recipeWorkShareMap, recipeWorkShareProjection } from './recipeShareCapabilities.js';
 import { withPostMutationCounts } from "../../roraArch/services/postMutationCounts.js";
+import { signalVersePostStats } from "../../realtimeArch/verseStatsSignal.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { assertNativeDiscussionNotMuted, createNativeDiscussionRow, readNativeDiscussionMute } from "./discussionOperation.js";
 import { discussionReplyPreview, readDiscussionReplies } from "./nativeDiscussionReplies.js";
@@ -1404,6 +1405,7 @@ export async function setReaderWorkSaved({ verseId, userId, workId, saved }) {
       .eq("user_id", context.userId).eq("content_id", contentId).eq("content_type", "reader_work");
     if (error) throw error;
   }
+  signalVersePostStats(contentId);
   return { workId: contentId, saved };
 }
 

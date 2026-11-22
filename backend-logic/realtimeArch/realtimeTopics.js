@@ -10,7 +10,8 @@
 //   lookinto.thread      → dm_members ∩ the caller's own active subaccounts
 //   verse.chat/presence  → resolveChannelHubChatAuthority (read / presence)
 //   verse.config         → getInvalidationCapability (owner + capability + flag)
-//   verse.feed           → the chat authority's Verse-level membership test:
+//   verse.feed,          → the chat authority's Verse-level membership test:
+//   verse.stats
 //                          an active Verse, and its owner or an active member
 //                          with a canonical role (fetchVerseById,
 //                          fetchActiveMembership, normalizeChannelHubRole)
@@ -230,6 +231,8 @@ const AUTHORIZERS = Object.freeze({
   [TOPIC.VERSE_PRESENCE]: (userId, params) => authorizeVerseChatScope(userId, params, "presence"),
   [TOPIC.POSTS_PUBLICATION]: (userId) => authorizeSelf(userId),
   [TOPIC.VERSE_FEED]: authorizeVerseFeed,
+  // List 02 S1: whoever may read the Verse's posts, which is the feed's audience.
+  [TOPIC.VERSE_STATS]: authorizeVerseFeed,
 });
 
 /**

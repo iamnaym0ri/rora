@@ -24,6 +24,7 @@ import {filterContactContent} from "../roraArch/services/contactBoundary.js";
 
 import { createRequire } from "module";
 import { supabase } from "../shared/db.js";
+import { signalVersePostStats } from "../realtimeArch/verseStatsSignal.js";
 import * as sharedModels from "../shared/sharedModels.js";
 import { moderateVerseProfile } from "../moderationArch/moderationHooks.js";
 import { logger } from "../shared/logger.js";
@@ -310,6 +311,7 @@ async function _syncPostSaveCount(postId) {
     .maybeSingle();
 
   assertOk(!uq.error, `rora_posts.update.save_count: ${uq.error?.message}`);
+  signalVersePostStats(postId);
 
   return Math.max(0, Number(uq.data?.save_count ?? nextCount));
 }

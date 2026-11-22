@@ -70,6 +70,8 @@ export const EVENT = Object.freeze({
   VERSE_FEED_CHANGED: "verse.feed.changed",
   // REFINEMENT List 01 S2: someone in a Main thread started or stopped typing (see below).
   MESSAGES_TYPING: "messages.typing",
+  // REFINEMENT List 02 S1: a Verse post's stats changed (see below).
+  VERSE_STATS_CHANGED: "verse.stats.changed",
 });
 
 // ─── Payload discipline ──────────────────────────────────────────────────────
@@ -115,6 +117,36 @@ export const PAYLOAD_KIND = Object.freeze({ DOORBELL: "doorbell", CONTENT: "cont
 // never reach that topic. Subscribing needs the same authority as that topic.
 export const TYPING_EXPIRES_IN_MS = 6000;
 
+// ─── REFINEMENT List 02 S1: live post stats inside a Verse ──────────────────
+// Owner, 21 Nov 2026: "you have to reload the whole Verse" to see a new star,
+// comment or view. Every stat write on a post in a Verse publishes
+//   verse.stats.changed  on `verse.stats:<verseId>`, to whoever may read that
+//   Verse's posts (the verse.feed audience: its owner, or an active member
+//   with a canonical role):
+//   { verseId, postId, surface, counts? }
+// - Ids are strings; `surface` is POST_SURFACE (showcase_work | reader_work |
+//   verse_post). Only posts members are listed (visibility public, followers or
+//   members; a Reader work not archived; not held or removed) are announced.
+// - Writers: stars and likes (every like route), comments created, edited or
+//   deleted (Verse, Showcase, Reader and the Joined feed routes), views
+//   (record_post_view), shares (in-app, external, public link opens), Reader
+//   saves and board saves, and moderation decisions on a comment.
+// - Coalesced per post: at most one event per post per second per API
+//   instance, trailing, read when it is sent, so it carries the latest values.
+// - `counts` is ABSOLUTE and keyed by the engagement object's member names
+//   (postEngagement.buildEngagement): stars | likes | comments | views | saves
+//   | shares, each the value of `engagement.<key>.count` (a verse_post read
+//   names them like_count, comment_count, view_count, save_count, share_count).
+//   A count is present only when it is the same for every viewer: views and
+//   shares always (they are the post's own counters); stars, likes, comments
+//   and Reader saves only while none of the people behind them is in a block
+//   (the engagement read hides a blocked person's like, comment or save from
+//   the other side, so such a count differs by viewer). An absent key means
+//   "re-read this post"; `counts` itself is absent when no count qualifies or
+//   the read failed. Never a "by me" flag, never a person.
+// - Its own topic on purpose: installed builds reload the whole list on any
+//   event on `verse.feed:<id>`, so stats never go there.
+
 export const POST_PUBLICATION_STATE = Object.freeze({
   PUBLISHED: "published",
   HELD: "held",
@@ -145,6 +177,7 @@ export const TOPIC = Object.freeze({
   POSTS_PUBLICATION: "posts.publication",   // 2.2.19k: self-scoped, the poster's own posts
   VERSE_FEED: "verse.feed",                 // 2.2.19k: <verseId>, the Verse's members
   MESSAGES_TYPING: "messages.typing",       // List 01 S2: <threadId>, the Main thread's participants
+  VERSE_STATS: "verse.stats",               // List 02 S1: <verseId>, whoever may read the Verse's posts
 });
 
 const TOPIC_SHAPES = Object.freeze({
@@ -159,6 +192,7 @@ const TOPIC_SHAPES = Object.freeze({
   [TOPIC.POSTS_PUBLICATION]: 0,
   [TOPIC.VERSE_FEED]: 1,        // <verseId>
   [TOPIC.MESSAGES_TYPING]: 1,   // <threadId>
+  [TOPIC.VERSE_STATS]: 1,       // <verseId>
 });
 
 const PARAM_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
@@ -231,7 +265,8 @@ function bounded(name, fallback, min, max) {
 export function realtimeLimits() {
   return Object.freeze({
     // Topics one stream may hold. A busy tab needs inbox + unread + activity +
-    // one thread + one Verse chat + presence + config + publication + feed ≈ 9.
+    // one thread + one Verse chat + presence + config + publication + feed +
+    // stats ≈ 10.
     maxTopicsPerConnection: bounded("RORA_REALTIME_MAX_TOPICS", 48, 4, 512),
     // Streams one account may hold. Several tabs is ordinary; a hundred is not.
     maxConnectionsPerUser: bounded("RORA_REALTIME_MAX_CONNECTIONS_PER_USER", 8, 1, 64),

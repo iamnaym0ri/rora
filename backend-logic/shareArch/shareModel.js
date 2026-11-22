@@ -9,6 +9,7 @@
  */
 
 import { supabase } from "../shared/db.js";
+import { signalVersePostStats } from "../realtimeArch/verseStatsSignal.js";
 import { servedTrackerSnapshot } from "../verseArch/services/trackerShareSnapshot.js";
 import {
   getEffectiveProfileVisibility,
@@ -507,7 +508,8 @@ export async function incrementPostShareOpen(postId) {
   const numericId = Number(postId);
   if (!Number.isFinite(numericId) || numericId <= 0) return;
   try {
-    await supabase.rpc("increment_share_count", { p_post_id: numericId });
+    const { error } = await supabase.rpc("increment_share_count", { p_post_id: numericId });
+    if (!error) signalVersePostStats(numericId);
   } catch {
     /* attribution is non-load-bearing */
   }

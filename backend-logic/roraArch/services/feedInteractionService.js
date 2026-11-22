@@ -13,6 +13,7 @@ async function verseShareRefusal(verseId, { whole = false } = {}) {
   return data ? shareRefusal(data, { whole, recipeKey: data.key || null }) : null;
 }
 import { withPostMutationCounts } from "./postMutationCounts.js";
+import { signalVersePostStats } from "../../realtimeArch/verseStatsSignal.js";
 import { adjustPostCounterAfterCommit } from "../models/postCounterCache.js";
 import { buildSharedPostRoute } from "../contracts/sharedPostTarget.js";
 import { projectVerseComments } from './verseCommentProjection.js';
@@ -963,6 +964,7 @@ export async function shareContent(req, res) {
       ]);
       const failure = [shareRow, increment].find((r) => r.status === "rejected" || r.value?.error);
       if (failure) logger.error({ err: failure.reason || failure.value?.error, context: 'shareContent.persist' }, 'Share tracking failed');
+      if (increment.status === "fulfilled" && !increment.value?.error) signalVersePostStats(postData.id);
       shareExtra = { shareCount: increment.status === "fulfilled" && !increment.value?.error ? await readPostShareCount(postData.id) : null };
     }
     if (profileVerseData) {
@@ -1125,6 +1127,7 @@ export async function trackExternalShare(req, res) {
       return res.status(500).json({ error: "Failed to record external share" });
     }
 
+    signalVersePostStats(numericContentId);
     return res.json({ tracked: true, shareCount: await readPostShareCount(numericContentId) });
   } catch (err) {
     logger.error({ err, context: "trackExternalShare" }, "Failed to record external share");

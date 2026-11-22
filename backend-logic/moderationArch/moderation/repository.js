@@ -10,6 +10,7 @@
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { latestAdmissions } from "../../roraArch/models/mediaAdmissionModel.js";
+import { signalVerseCommentStats } from "../../realtimeArch/verseStatsSignal.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -149,6 +150,8 @@ export async function upsertSubjectState({
 
   if (error) throw mapAdmissionGuardError(error);
   if (!data) return null;
+  // REFINEMENT List 02 S1: a comment shown or hidden changes its post's comment count in an open Verse.
+  if (subjectType === "comment") signalVerseCommentStats(subjectId);
 
   // Tell the owner their content was actioned.
   //
@@ -196,6 +199,7 @@ export async function updateSubjectState(subjectType, subjectId, updates) {
     .single();
 
   if (error) throw mapAdmissionGuardError(error);
+  if (subjectType === "comment") signalVerseCommentStats(subjectId);
   return data;
 }
 
@@ -210,6 +214,7 @@ export async function updateAutomatedSubjectState(subjectType, subjectId, curren
     .eq("updated_at", current.updated_at).is("actioned_by", null)
     .select().maybeSingle();
   if (error) throw mapAdmissionGuardError(error);
+  if (data && subjectType === "comment") signalVerseCommentStats(subjectId);
   return data;
 }
 

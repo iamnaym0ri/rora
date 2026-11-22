@@ -1,5 +1,6 @@
 import { accessiblePostReference, filterPostReferences, visiblePostReferences, savedPostId } from "./mainPostAccess.js";
 import { readerSavedReferences } from "../../verseArch/recipes/readerSavedProjection.js";
+import { signalVersePostStats } from "../../realtimeArch/verseStatsSignal.js";
 /**
  * Saved Content Service
  *
@@ -82,6 +83,8 @@ export async function toggleSave(req, res) {
         .eq("user_id", userId);
       if (deleteError) throw deleteError;
 
+      // A Reader work's save count is these rows (List 02 S1).
+      if (contentType === "reader_work") signalVersePostStats(contentId);
       return res.json({ saved: false });
     }
 
