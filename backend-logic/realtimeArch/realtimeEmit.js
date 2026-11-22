@@ -26,7 +26,9 @@
 import { logger } from "../shared/logger.js";
 import { projectMediaDeep } from "../mediaArch/mediaProjection.js";
 import {
+  CALL_STATE,
   EVENT,
+  HELD_TEXT_STATE,
   POST_PUBLICATION_STATE,
   POST_SURFACE,
   TOPIC,
@@ -315,4 +317,39 @@ export function emitVerseStatsChanged({ verseId, postId, surface, counts = null 
   const data = { verseId: verse, postId: post, surface };
   if (Object.keys(kept).length) data.counts = kept;
   return safeEmit({ topic, event: EVENT.VERSE_STATS_CHANGED, data });
+}
+
+// ─── Calls (REFINEMENT List 03 part 2) ───────────────────────────────────────
+// Emitted only by roraArch/services/callService.js (announceCallChange), which
+// decides the audience. Self-scoped: one frame per account, each addressed.
+
+const CALL_STATES = new Set(Object.values(CALL_STATE));
+const callIdString = (value) => (value != null && /^[1-9][0-9]{0,17}$/.test(String(value).trim()) ? String(value).trim() : null);
+const threadIdString = (value) => {
+  const text = value == null ? "" : String(value).trim();
+  return /^[A-Za-z0-9_.:-]{1,128}$/.test(text) ? text : null;
+};
+
+/** A Main call's ring changed for these accounts: their incoming/active call reads reread. */
+export function emitCallsIncomingChanged({ userIds, callId = null, threadId = null, state }) {
+  if (!CALL_STATES.has(state)) return 0;
+  const data = { callId: callIdString(callId), threadId: threadIdString(threadId), state };
+  let sent = 0;
+  for (const userId of new Set((userIds || []).map((id) => callIdString(id)).filter(Boolean))) {
+    sent += safeEmit({ topic: TOPIC.CALLS_INCOMING, event: EVENT.CALLS_INCOMING_CHANGED, audienceUserId: Number(userId), data });
+  }
+  return sent;
+}
+
+// ─── Held texts (REFINEMENT List 03 part 2) ──────────────────────────────────
+// Emitted only by moderationArch/textSafety/heldTextService.js notifySender.
+
+const HELD_STATES = new Set(Object.values(HELD_TEXT_STATE));
+
+/** One of this account's held texts was decided: its held-text list rereads. */
+export function emitHeldTextChanged({ userId, heldId, state }) {
+  const audience = callIdString(userId);
+  const held = threadIdString(heldId);
+  if (!audience || !held || !HELD_STATES.has(state)) return 0;
+  return safeEmit({ topic: TOPIC.HELD_TEXT, event: EVENT.HELD_TEXT_CHANGED, audienceUserId: Number(audience), data: { heldId: held, state } });
 }

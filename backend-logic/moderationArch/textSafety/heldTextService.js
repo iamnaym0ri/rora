@@ -12,6 +12,7 @@
  * the decision record is kept 1 year.
  */
 import { supabase } from "../../shared/db.js";
+import { emitHeldTextChanged } from "../../realtimeArch/realtimeEmit.js";
 import { verifierDigest, parseVerifier, constantTimeEqual } from "../../shared/protectedData.js";
 import { normalizeText } from "./textScreening.js";
 import { logger } from "../../shared/logger.js";
@@ -1038,6 +1039,8 @@ const NOTICE_KIND = { released: "held_text_released", unresolved: "held_text_unr
  * the maintenance job sends it.
  */
 export async function notifySender(row, { db = supabase, createEvent = null } = {}) {
+  // List 03 part 2: the sender's open apps reread GET /held-text now instead of at the next poll.
+  emitHeldTextChanged({ userId: row.user_id, heldId: row.id, state: row.state });
   const released = row.state === "released";
   const message = released ? NOTICE_RELEASED : row.state === "unresolved" ? NOTICE_UNRESOLVED : NOTICE_REFUSED;
   const target = { type: row.target_type ?? null, id: row.target_id ?? null };

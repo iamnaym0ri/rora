@@ -233,6 +233,9 @@ const AUTHORIZERS = Object.freeze({
   [TOPIC.VERSE_FEED]: authorizeVerseFeed,
   // List 02 S1: whoever may read the Verse's posts, which is the feed's audience.
   [TOPIC.VERSE_STATS]: authorizeVerseFeed,
+  // List 03 part 2: self-scoped; the hub delivers only events addressed to this account.
+  [TOPIC.CALLS_INCOMING]: (userId) => authorizeSelf(userId),
+  [TOPIC.HELD_TEXT]: (userId) => authorizeSelf(userId),
 });
 
 /**
@@ -273,7 +276,9 @@ export function isSelfScopedTopic(topic) {
   return parsed.flow === TOPIC.INBOX
     || parsed.flow === TOPIC.MESSAGES_UNREAD
     || parsed.flow === TOPIC.PROFILE_ACTIVITY
-    || parsed.flow === TOPIC.POSTS_PUBLICATION;
+    || parsed.flow === TOPIC.POSTS_PUBLICATION
+    || parsed.flow === TOPIC.CALLS_INCOMING
+    || parsed.flow === TOPIC.HELD_TEXT;
 }
 
 // Test seam, matching the `__deps` convention used elsewhere in this codebase.

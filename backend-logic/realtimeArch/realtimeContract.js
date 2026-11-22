@@ -72,6 +72,10 @@ export const EVENT = Object.freeze({
   MESSAGES_TYPING: "messages.typing",
   // REFINEMENT List 02 S1: a Verse post's stats changed (see below).
   VERSE_STATS_CHANGED: "verse.stats.changed",
+  // REFINEMENT List 03 part 2: this account's incoming/active Main calls changed (see below).
+  CALLS_INCOMING_CHANGED: "calls.incoming.changed",
+  // REFINEMENT List 03 part 2: one of this account's held texts was decided (see below).
+  HELD_TEXT_CHANGED: "held.text.changed",
 });
 
 // ─── Payload discipline ──────────────────────────────────────────────────────
@@ -149,6 +153,53 @@ export const TYPING_EXPIRES_IN_MS = 6000;
 // - Its own topic on purpose: installed builds reload the whole list on any
 //   event on `verse.feed:<id>`, so stats never go there.
 
+// ─── REFINEMENT List 03 part 2: calls (a doorbell for the incoming-call poll) ──
+// `GET /rora/main/calls/incoming` was 47% of all GETs (a poll every few seconds
+// on every open app). Every change to a Main call's ring publishes
+//   calls.incoming.changed  on the SELF-SCOPED topic `calls.incoming`, to each
+//   account it concerns (audienceUserId):
+//   { callId, threadId, state }
+// - Ids are strings (either may be null in a future resync-style event; never
+//   today). `state` is the call's lifecycle state after the change, exactly as
+//   the reads report it (CALL_STATE): ringing | waiting | answered | ended.
+// - A ring starting (POST /calls/create, a new call) goes to the people it rings
+//   only: the thread's other members. Never to the caller, never to anyone else.
+// - Answer, decline, cancel, hang-up, miss (the unanswered deadline) and the
+//   provider ending the call go to every member of the thread, caller included,
+//   so `GET /calls/incoming` and `GET /calls/active` both reread on it.
+// - Each recipient passes the same gates as `GET /calls/incoming` (thread
+//   membership, the contact boundary and the minor rule); a member who may not
+//   see the call gets nothing.
+// - Main calls only (the scope `GET /calls/incoming` covers). A doorbell: the
+//   client rereads the endpoint; it never renders from the payload alone. A
+//   dropped event costs nothing worse than today's poll interval.
+// Installed builds do not subscribe to this topic and keep polling, unaffected.
+export const CALL_STATE = Object.freeze({
+  RINGING: "ringing",
+  WAITING: "waiting",
+  ANSWERED: "answered",
+  ENDED: "ended",
+});
+
+// ─── REFINEMENT List 03 part 2: held texts (a doorbell for the held-text poll) ─
+// When moderation decides one of this account's held texts (released, refused,
+// release_failed, expired or unresolved), the sender's notice path
+// (heldTextService.notifySender) publishes
+//   held.text.changed  on the SELF-SCOPED topic `held.text`, to the sender only:
+//   { heldId, state }
+// - `heldId` is the held item's id as GET /rora/main/held-text lists it, a
+//   string; `state` is its decided state (HELD_TEXT_STATE). A doorbell: reread
+//   GET /rora/main/held-text (or /held-text/:heldId). A notice the job re-sends
+//   rings again; a reread is idempotent. The sender's own withdraw does not ring
+//   (the device that withdrew already knows).
+export const HELD_TEXT_STATE = Object.freeze({
+  RELEASED: "released",
+  REFUSED: "refused",
+  RELEASE_FAILED: "release_failed",
+  EXPIRED: "expired",
+  UNRESOLVED: "unresolved",
+});
+
 export const POST_PUBLICATION_STATE = Object.freeze({
   PUBLISHED: "published",
   HELD: "held",
@@ -180,6 +231,8 @@ export const TOPIC = Object.freeze({
   VERSE_FEED: "verse.feed",                 // 2.2.19k: <verseId>, the Verse's members
   MESSAGES_TYPING: "messages.typing",       // List 01 S2: <threadId>, the Main thread's participants
   VERSE_STATS: "verse.stats",               // List 02 S1: <verseId>, whoever may read the Verse's posts
+  CALLS_INCOMING: "calls.incoming",         // List 03 part 2: self-scoped, this account's calls
+  HELD_TEXT: "held.text",                   // List 03 part 2: self-scoped, this account's held texts
 });
 
 const TOPIC_SHAPES = Object.freeze({
@@ -195,6 +248,8 @@ const TOPIC_SHAPES = Object.freeze({
   [TOPIC.VERSE_FEED]: 1,        // <verseId>
   [TOPIC.MESSAGES_TYPING]: 1,   // <threadId>
   [TOPIC.VERSE_STATS]: 1,       // <verseId>
+  [TOPIC.CALLS_INCOMING]: 0,
+  [TOPIC.HELD_TEXT]: 0,
 });
 
 const PARAM_RE = /^[A-Za-z0-9_.:-]{1,128}$/;

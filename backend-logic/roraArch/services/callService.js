@@ -28,6 +28,8 @@ import { supabase } from "../../shared/db.js";
 import crypto from "crypto";
 import { AccessToken, RoomServiceClient, WebhookReceiver } from "livekit-server-sdk";
 import { logger } from "../../shared/logger.js";
+import { emitCallsIncomingChanged } from "../../realtimeArch/realtimeEmit.js";
+import { CALL_STATE } from "../../realtimeArch/realtimeContract.js";
 
 // ─── LiveKit config (env) ────────────────────────────────────────────
 
@@ -223,6 +225,8 @@ export async function createCall(req, res) {
       if (video === true && !result.isExisting && result.replayed !== true && result.session?.id) {
         await logCallEvent(result.session.id, CALL_MEDIA_EVENT, { video: true });
       }
+      // List 03 part 2: a new ring rings its callees' calls.incoming doorbell (never the caller's).
+      if (!result.isExisting && result.replayed !== true) track(announceCallChange(result.session, { ringStart: true }));
       return res.json({ session: result.session, isExisting: result.isExisting, replayed: result.replayed === true });
     }
 
@@ -340,7 +344,7 @@ export async function joinCall(req, res) {
     if (!identity) return res.status(403).json({ error: "No active subaccount for this verse" });
 
     if (session.lifecycle_version === 2) {
-      const result = await transitionCall(session.id, 'join', identity);
+      const result = await transitionCallAnnounced(session.id, 'join', identity);
       if (!result.session || result.session.status === 'ended') return res.status(400).json({ error: "Call has ended", code: "call_ended", session: result.session });
       return res.json({ session: result.session, participant: result.participant });
     }
@@ -569,7 +573,7 @@ async function readCallSession(sessionId) {
   const { data, error } = await supabase.from("call_sessions").select("*")
     .eq("id", sessionId).maybeSingle();
   if (error) throw error;
-  return data?.lifecycle_version === 2 ? (await transitionCall(data.id)).session : data;
+  return data?.lifecycle_version === 2 ? (await transitionCallAnnounced(data.id)).session : data;
 }
 
 function isCallHost(userId, session, identity) {
@@ -604,7 +608,7 @@ async function isDirectCall(session, identity) {
 
 async function finishCall(session, identity, eventType = "session_ended") {
   if (session.lifecycle_version === 2) {
-    const { session: ended } = await transitionCall(session.id, 'end', identity);
+    const { session: ended } = await transitionCallAnnounced(session.id, 'end', identity);
     if (!ended || ended.status !== 'ended') throw callStateUnavailable();
     const providerRoomClosed = await closeProviderRoom(ended, 'finishCall.providerRoom');
     if (providerRoomClosed) await supabase.from('call_sessions').update({ provider_closed_at: new Date().toISOString() }).eq('id', ended.id);
@@ -680,7 +684,7 @@ export async function leaveCall(req, res) {
     }
 
     if (session.lifecycle_version === 2) {
-      const result = await transitionCall(session.id, 'leave', identity);
+      const result = await transitionCallAnnounced(session.id, 'leave', identity);
       if (result.session?.status === 'ended') return res.json({ ok: true, callEnded: true, ...await finishCall(result.session, identity) });
       return res.json({ ok: true, callEnded: false, session: result.session });
     }
@@ -798,7 +802,7 @@ export async function getActiveCall(req, res) {
 
     if (!found) return res.json({ activeCall: null });
     if (!(await verifyCallAccess(userId, found)) || !(await callPeersAllowed(userId, found))) return res.status(403).json(CALL_NOT_ALLOWED);
-    const session = found.lifecycle_version === 2 ? (await transitionCall(found.id)).session : found;
+    const session = found.lifecycle_version === 2 ? (await transitionCallAnnounced(found.id)).session : found;
     if (session?.status === 'ended') return res.json({ activeCall: null });
     if (!session) throw callStateUnavailable();
 
@@ -967,9 +971,99 @@ async function verifyCallAccess(userId, session) {
 }
 
 export async function runCallLifecycleMaintenance() {
-  await drainCallWebhooks();
-  return drainCallLifecycle({ closeRoom: closeProviderRoom });
+  const webhooks = await drainCallWebhooks();
+  const result = await drainCallLifecycle({ closeRoom: closeProviderRoom });
+  // A miss (the unanswered deadline) or the provider ending a call happens inside these RPCs, which report only a
+  // count. Only when they did something, read the Main calls that ended in the last 30 s and ring each once.
+  if (webhooks > 0 || result?.expiredChecked > 0) track(announceRecentlyEnded());
+  return result;
 }
+
+// ─── calls.incoming doorbell (REFINEMENT List 03 part 2) ─────────────────────
+// Contract: realtimeArch/realtimeContract.js (calls.incoming.changed). The audience is decided here, with the same
+// gates GET /calls/incoming applies; the payload is ids and the lifecycle state only.
+const ANNOUNCED_MAX = 500;
+const announcedEnds = new Map();   // session id -> time; so the sweep never re-rings an end a request already rang
+const inflight = new Set();
+
+function track(promise) {
+  inflight.add(promise);
+  promise.finally(() => inflight.delete(promise));
+  return promise;
+}
+
+function rememberEnd(sessionId) {
+  const key = String(sessionId);
+  announcedEnds.delete(key);
+  announcedEnds.set(key, Date.now());
+  if (announcedEnds.size > ANNOUNCED_MAX) announcedEnds.delete(announcedEnds.keys().next().value);
+}
+
+function callStateOf(session) {
+  const state = session?.lifecycle?.state;
+  if (Object.values(CALL_STATE).includes(state)) return state;
+  if (session?.status === "ended") return CALL_STATE.ENDED;
+  return session?.answered_at ? CALL_STATE.ANSWERED : null;
+}
+
+async function announceCallChange(session, { ringStart = false } = {}) {
+  try {
+    if (!session || session.scope !== "main" || session.lifecycle_version !== 2 || !session.thread_id) return 0;
+    const state = callStateOf(session);
+    if (!state) return 0;
+    const { data, error } = await supabase.from("main_message_participants").select("user_id").eq("thread_id", session.thread_id);
+    if (error || !Array.isArray(data)) return 0;
+    const creator = session.creator_user_id == null ? null : Number(session.creator_user_id);
+    const audience = [];
+    for (const userId of new Set(data.map((row) => Number(row.user_id)).filter((id) => Number.isSafeInteger(id) && id > 0))) {
+      if (userId === creator) {
+        if (!ringStart) audience.push(userId);   // the caller hears every change of its own call, never its own ring
+        continue;
+      }
+      // A member who may not see this call (contact boundary, minor rule) is not told it exists or changed.
+      try {
+        if ((await verifyCallAccess(userId, session)) && (await callPeersAllowed(userId, session))) audience.push(userId);
+      } catch { /* fails closed: no doorbell, the poll still answers */ }
+    }
+    if (state === CALL_STATE.ENDED) rememberEnd(session.id);
+    return emitCallsIncomingChanged({ userIds: audience, callId: session.id, threadId: session.thread_id, state });
+  } catch (err) {
+    logger.debug({ code: err?.code, context: "calls.incoming" }, "Call doorbell skipped");
+    return 0;
+  }
+}
+
+/** Every transition that changed a call (answer, decline, cancel, hang-up, a lazy expiry) rings its doorbell. */
+async function transitionCallAnnounced(sessionId, action = "refresh", identity = null) {
+  const result = await transitionCall(sessionId, action, identity);
+  if (result?.changed === true && result.session) track(announceCallChange(result.session));
+  return result;
+}
+
+async function announceRecentlyEnded() {
+  try {
+    const since = new Date(Date.now() - 30_000).toISOString();
+    const { data, error } = await supabase.from("call_sessions")
+      .select("id, scope, thread_id, creator_user_id, creator_subaccount_id, status, answered_at, ended_at, lifecycle_version")
+      .eq("lifecycle_version", 2).eq("scope", "main").eq("status", "ended").gte("ended_at", since)
+      .order("ended_at", { ascending: false }).limit(50);
+    if (error || !Array.isArray(data)) return 0;
+    let sent = 0;
+    for (const session of data) {
+      if (announcedEnds.has(String(session.id))) continue;
+      sent += await announceCallChange({ ...session, lifecycle: undefined });   // the row's own columns decide: ended
+    }
+    return sent;
+  } catch {
+    return 0;
+  }
+}
+
+export const __callDoorbellTest = Object.freeze({
+  announceCallChange,
+  settle: () => Promise.all([...inflight]),
+  reset() { announcedEnds.clear(); inflight.clear(); },
+});
 
 // Separate call events, never synthetic messages or message delivery/read markers.
 function historyCard(session) {
@@ -1054,7 +1148,7 @@ export async function getIncomingCalls(req, res) {
     for (const raw of candidates) {
       if (calls.length >= 3) break;
       if (!(await verifyCallAccess(userId, raw)) || !(await callPeersAllowed(userId, raw))) continue;
-      const session = (await transitionCall(raw.id)).session;
+      const session = (await transitionCallAnnounced(raw.id)).session;
       const lifecycle = session?.lifecycle;
       if (!session || session.status === "ended" || !lifecycle || !["ringing", "waiting"].includes(lifecycle.state)) continue;
       calls.push({ sessionId: String(session.id), threadId: String(session.thread_id), callerUserId: String(session.creator_user_id),
@@ -1078,7 +1172,7 @@ export async function getCallState(req, res) {
     if (error) throw callStateUnavailable();
     if (!raw) return res.status(404).json({ code: 'call_unknown', replayAllowed: false });
     if (!(await verifyCallAccess(userId, raw)) || !(await callPeersAllowed(userId, raw))) return res.status(403).json(CALL_NOT_ALLOWED);
-    const session = raw.lifecycle_version === 2 ? (await transitionCall(raw.id)).session : raw;
+    const session = raw.lifecycle_version === 2 ? (await transitionCallAnnounced(raw.id)).session : raw;
     if (!session) throw callStateUnavailable();
     const video = await videoSessionIds([session.id]);
     return res.json({ call: { ...historyCard(session), video: video.has(String(session.id)) }, replayAllowed: false });
@@ -1105,7 +1199,7 @@ export async function getCallHistory(req, res) {
       // Former creators/participants can now be blocked: membership alone is
       // insufficient for historical rows, just as for current call admission.
       if (!(await verifyCallAccess(userId, raw)) || !(await callPeersAllowed(userId, raw))) continue;
-      const session = raw.lifecycle_version === 2 ? (await transitionCall(raw.id)).session : raw;
+      const session = raw.lifecycle_version === 2 ? (await transitionCallAnnounced(raw.id)).session : raw;
       if (!session) throw callStateUnavailable();
       calls.push(historyCard(session));
     }
