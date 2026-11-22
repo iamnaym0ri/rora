@@ -65,14 +65,23 @@ test("calls: a ring never waits for the poll; the poll is the fallback (60 s whi
   handlers.onResync({ reason: "connected" });
   await Promise.resolve();
   assert.equal(reads, 10);
-  // A server that refuses the topic: the old rate for good.
+  // A server that refuses the topic: the old rate.
   handlers.onStatus("CHANNEL_ERROR");
   await c.advance(10000);
   assert.equal(reads, 12);
+  // The API deployed with the topic: the reconnect's resync accepts it again.
+  handlers.onResync({ reason: "connected" });
+  await Promise.resolve();
+  assert.equal(reads, 13);
+  await c.advance(30000);
+  assert.equal(reads, 13, "live again after the reconnect");
+  handlers.onStatus("CHANNEL_ERROR");
+  await c.advance(10000);
+  assert.equal(reads, 15);
   poll.stop();
   assert.equal(handlers, null, "stop unsubscribes");
   await c.advance(60000);
-  assert.equal(reads, 12);
+  assert.equal(reads, 15, "stopped: no more reads");
   assert.equal(DOORBELL_FALLBACK_MS, 60000);
 });
 

@@ -73,7 +73,10 @@ export function createDoorbellPoll({
       stopped = false;
       subscription = subscribe?.({
         onChanged: (data) => { confirmed = true; if (concerns(data)) void run(); },
-        onResync: () => { confirmed = true; void run(); },
+        // Every (re)connect subscribes again: a refusal from before (an API from
+        // before the topic, then deployed) is not kept; an old server refuses
+        // again right after, a new one never does.
+        onResync: () => { confirmed = true; refused = false; void run(); },
         onStatus: (status) => {
           if (status === "SUBSCRIBED") { confirmed = true; refused = false; }
           else if (status === "CHANNEL_ERROR" || status === "CLOSED") { confirmed = false; refused = true; }
@@ -115,7 +118,7 @@ export function createSharedDoorbell({ subscribe, connected = () => false }) {
   const ring = (data) => rings.forEach((fn) => { try { fn(data); } catch { /* keep going */ } });
   const handlers = {
     onChanged: (data) => { if (!confirmed) { confirmed = true; changed(); } ring(data); },
-    onResync: () => { if (!confirmed) { confirmed = true; changed(); } ring(null); },
+    onResync: () => { const before = confirmed && !refused; confirmed = true; refused = false; if (!before) changed(); ring(null); },
     onStatus: (status) => {
       const before = confirmed && !refused;
       if (status === "SUBSCRIBED") { confirmed = true; refused = false; }
