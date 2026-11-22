@@ -127,19 +127,22 @@ describe("legal r17: r16 plus only the directed GIPHY sentences; the GIF notices
     expect(read("backend-logic/verseArch/channelHub/attachments/attachmentService.js")).toMatch(/matchers: providerGifMatchers\(known\)/);
   });
 
-  test("the release selects r11 terms and r17 privacy (not activated); the catalog announces them as upcoming", () => {
-    expect(release.intendedSelection).toEqual({ terms: T11, privacy: R17 });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R17].sha256 });
+  test("the release selects r11 terms and the successor of r17 (not activated); the catalog announces them as upcoming", () => {
+    // Release 2.2.19u (List 03 part 4): restated to the successor pair (r11 terms + r18 privacy; legalR18Correction.test.mjs).
+    const R18 = "privacy:2026-11-22.r18:16df9baed99b52cd";
+    expect(release.intendedSelection).toEqual({ terms: T11, privacy: R18 });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R18].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
-    expect(catalog.upcoming).toEqual({ terms: T11, privacy: R17 });
+    expect(catalog.upcoming).toEqual({ terms: T11, privacy: R18 });
   });
 
   test("the notices that cover r16 also cover r17; the Terms notice and the current-only notices keep their lists; PhotoDNA covers r17", () => {
     for (const key of ["backups-interim", "provider-gifs-privacy", "cloudflare-edge-check"]) {
       const list = catalog.interimNotices[key].appliesTo;
       expect(list.indexOf(R17)).toBe(list.indexOf(R16.id) + 1);
-      expect(list.at(-1)).toBe(R17);
+      // Release 2.2.19u: r18 follows r17 (legalR18Correction.test.mjs).
+      expect(list.at(-1)).toBe("privacy:2026-11-22.r18:16df9baed99b52cd");
     }
     expect(catalog.interimNotices["provider-gifs-terms"].appliesTo.at(-1)).toBe(T11);
     for (const key of ["safety-checks-interim", "release-2-interim", "deletion-interim"]) {

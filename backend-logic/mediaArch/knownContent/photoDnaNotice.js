@@ -40,7 +40,8 @@ export const PHOTODNA_NOTICE = Object.freeze({
     "privacy:2026-11-14.r14:6ce9a23332a3b49e", // the upcoming policy until release 2.2.19g superseded it (release 2.2.19, owner-directed)
     "privacy:2026-11-16.r15:4bb7f029bb1569cf", // the upcoming policy until release 2.2.19k superseded it (release 2.2.19g, owner-approved B8)
     "privacy:2026-11-19.r16:852be77135ca3afa", // the upcoming policy until release 2.2.19q superseded it (release 2.2.19k, owner-directed: the account switch)
-    "privacy:2026-11-21.r17:1f7635730ad0538c", // the policy in force from 2 December 2026 (release 2.2.19q, List 01 S6: GIPHY-direct GIFs)
+    "privacy:2026-11-21.r17:1f7635730ad0538c", // the upcoming policy until release 2.2.19u superseded it (release 2.2.19q, List 01 S6: GIPHY-direct GIFs)
+    "privacy:2026-11-22.r18:16df9baed99b52cd", // the policy in force from 2 December 2026 (release 2.2.19u, List 03: device copies of conversations and media)
   ]),
   title: "PhotoDNA",
   paragraphs: PARAGRAPHS,

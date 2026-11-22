@@ -1,0 +1,15 @@
+{
+  "base": "privacy:2026-11-21.r17:1f7635730ad0538c",
+  "version": "2026-11-22.r18",
+  "effectiveDate": "2026-12-02",
+  "approval": "Coordinator #2555 (22 Nov 2026): the owner approved the privacy sentence drafted in #2554 (verbatim) and keeps the on-device conversation history (android, List 03) and the persistent media store (release 2.2.19t). Privacy Policy r18 = r17 with exactly that one sentence added after \"...feature caches.\" in \"Cookies, browser storage and device choices\" and one changelog line. No new acceptance, no email, no in-app banner, and the 2 December 2026 date stays (as r10-r17).",
+  "changes": [
+    {
+      "section": "p9",
+      "index": 0,
+      "sentenceBefore": "Browser storage can also keep interface preferences, navigation state, your selected Verse or persona, drafts, recent searches, interaction state and feature caches.",
+      "sentenceAfter": "Browser storage can also keep interface preferences, navigation state, your selected Verse or persona, drafts, recent searches, interaction state and feature caches. Rora can also keep, on your device, a copy of your recent conversations (the newest 50 messages of your 30 most recent ones) and of pictures and videos you have opened, so they show quickly and without a connection; these copies are kept separately for each account and removed when you sign out of that account there."
+    }
+  ],
+  "changelog": "22 November 2026: one change to the version of 21 November 2026, with the same 2 December 2026 effective date. Rora can keep a copy of your recent conversations and of pictures and videos you have opened on your device, separately for each account, until you sign out of that account there; this version says so (see \"Cookies, browser storage and device choices\"). Nothing else changed."
+}
