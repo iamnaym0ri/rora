@@ -2,8 +2,8 @@
 
 Request #2547 (same branch). Server contract: #2545 (`server/refine`, ships with the release): self-scoped topics `calls.incoming` (`calls.incoming.changed {callId, threadId, state}`) and `held.text` (`held.text.changed {heldId, state}`), plus ETags on the thread list, settings, Look Into and the shared-post read.
 
-Commits on `android/refine`: `4f8e9f83f` (doorbells, fallbacks, ETag reads), `f743c778d` (a refused doorbell is live again after a reconnect), plus this report.
-A16 test build `index-D_WoOVV0.js`.
+Commits on `android/refine`: `4f8e9f83f` (doorbells, fallbacks, ETag reads), `f743c778d` (a refused doorbell is live again after a reconnect), `7d0a3ad29` (ring names its caller from the held list), plus this report.
+A16 test builds: `index-D_WoOVV0.js` (counts), `index-BzcrfEbY.js` (ring latency; installed and left on the Joined feed).
 
 ## What changed
 - **`main/lib/roraRealtimeAdapter.js`:**
@@ -35,20 +35,32 @@ A16 test build `index-D_WoOVV0.js`.
 
 ## A16 numbers (account 28, Messages list open, idle)
 
-| route | before: build `j0qH0fXj`, 609 s | after: build `D_WoOVV0`, doorbells live (mocked), RESULT_SECONDS s |
+| route | before: build `j0qH0fXj`, 609 s | after: build `D_WoOVV0`, doorbells live (mocked), 604 s |
 |---|---|---|
-RESULT_TABLE
+| calls/incoming | 110 (10.8/min) | 10 (1.0/min) |
+| calls/active | 0 | 0 |
+| unread-count | 12 (1.2/min) | 10 (1.0/min) |
+| unread-summary | 8 (0.8/min) | 7 (0.7/min) |
+| held-text | 20 (2.0/min) | 10 (1.0/min) |
+| threads (list) | 18 (1.8/min) | 10 (1.0/min), all 304 |
+| settings | 8 (0.8/min) | 6 (0.6/min), all 304 |
+| look-into | 10 (1.0/min) | 9 (0.9/min), all 304 |
 
 - **Before:** current production API; the calls topic doesn't exist there yet.
 - **After:** the production API, with this page mocking the release. The server's refusal of `calls.incoming` and `held.text` is dropped in-page, so the doorbells are live; no events arrive during the idle window.
 - **Against today's API without mocks** (topics refused; build `BkBPWq_B`, 127 s): `calls/incoming` 26 (12.3/min, its old rate) and `held-text` 4 (old 30 s rate). A ring can't be missed before the release.
 
-RING_RESULT
+**Ring latency (mocked, from the event alone):**
+- **Method:** the page answered `GET /calls/incoming` with one ringing call from 30 on thread 2 and dispatched a `calls.incoming.changed` frame on the live stream. Then I timed until the call island was on screen. Nothing was tapped, and an `ended` frame closed it again.
+- **First try (build `D_WoOVV0`):** 1998 ms. The `calls/incoming` read took 607 ms, then a thread-list read for the caller's name took 1318 ms (a 304).
+- **Fix (`7d0a3ad29`):** the caller comes from the thread list the device already holds.
+- **Build `BzcrfEbY`, 3 rings:** 576 / 466 / 506 ms (≤ 1 s). Each needed exactly 1 `calls/incoming` read and 0 list reads, and the island left on the `ended` frame each time.
+- No second client was signed in as 30, so the ring was mocked.
 
 ## Tests
 - `node --test src/main/contracts/refineList03AndroidPart2.test.mjs`: 5/5. Covered: the doorbell poll and its fallbacks, rings, refusal and reconnect, no overlap; the shared doorbell; `readThrough` (ETag, 304, no-ETag, `freshMs`); the wiring.
-- Neighbours: `refineList03Android`, `refineList02Android`, `list01DmScreen`, `inboxRows`, `inboxActionBoundary` and `accountSwitchShell` give 84/86. The 2 failures are N7 and N13/N14, known on main.
-- **Builds:** `build-android.ps1` (vite mobile build + Gradle) ×2, OK.
+- With the 6 neighbour suites (`refineList03Android`, `refineList02Android`, `list01DmScreen`, `inboxRows`, `inboxActionBoundary`, `accountSwitchShell`): 89/91. The 2 failures are N7 and N13/N14, known on main.
+- **Builds:** `build-android.ps1` (vite mobile build + Gradle) ×3, OK.
 - **Bindings:** `checkBindingsAtRef HEAD` 355 / 0.
 
 ## Unresolved
