@@ -131,8 +131,10 @@ export const TYPING_EXPIRES_IN_MS = 6000;
 //   deleted (Verse, Showcase, Reader and the Joined feed routes), views
 //   (record_post_view), shares (in-app, external, public link opens), Reader
 //   saves and board saves, and moderation decisions on a comment.
-// - Coalesced per post: at most one event per post per second per API
-//   instance, trailing, read when it is sent, so it carries the latest values.
+// - Coalesced per post (List 02 follow-up 2): the first change goes out at once
+//   (leading edge); changes in the next second fold into one trailing event
+//   read when it is sent, so it carries the latest values. At most one event
+//   per post per second per API instance.
 // - `counts` is ABSOLUTE and keyed by the engagement object's member names
 //   (postEngagement.buildEngagement): stars | likes | comments | views | saves
 //   | shares, each the value of `engagement.<key>.count` (a verse_post read

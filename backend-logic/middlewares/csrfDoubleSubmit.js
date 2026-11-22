@@ -25,10 +25,45 @@ function cookieOptions() {
   };
 }
 
+// ─── Session-bound token (REFINEMENT List 02 follow-up 2) ──────────────────
+// Before: every mint (the app calls GET /rora/main/csrf at each launch) set a
+// fresh random token, so the cookie jar changed per launch and every private
+// media answer (`Vary: Cookie`) missed the device cache after a cold start.
+// After: for a signed-in session the token is derived from the session itself,
+// HMAC(key from SESSION_SECRET, session id | user id). The same session gets the
+// same token on every launch; a new session id or user (sign-in, sign-out,
+// account switch: each regenerates the session) gets a new one. A signed-out
+// request still gets a random token. Enforcement below is unchanged: an unsafe
+// method needs the header to equal the cookie (timing-safe). The token is no
+// easier to learn: deriving it needs the HttpOnly session id and the server
+// secret, and a mint replaces any other value a cookie holds (no fixation).
+const BINDING_LABEL = "rora.csrf.session-binding.v1";
+
+function bindingKey(secret = process.env.SESSION_SECRET) {
+  const material = String(secret || "").trim();
+  return material ? crypto.createHmac("sha256", material).update(BINDING_LABEL).digest() : null;
+}
+
+/** The token for this signed-in session, or null (signed out, or no key). */
+export function sessionCsrfToken(req, { secret } = {}) {
+  const sessionId = req?.sessionID || req?.session?.id || null;
+  const userId = req?.session?.user?.id;
+  const key = bindingKey(secret);
+  if (!key || !sessionId || userId == null || String(userId) === "") return null;
+  return `s1.${crypto.createHmac("sha256", key).update(`${sessionId}|${userId}`).digest("base64url")}`;
+}
+
 /**
- * Mint (or refresh) the CSRF cookie and return the token value.
+ * Mint the CSRF cookie and return the token value: this session's token when
+ * signed in (re-set only when the cookie holds anything else), otherwise a
+ * fresh random one.
  */
 export function mintCsrfToken(req, res) {
+  const bound = sessionCsrfToken(req);
+  if (bound) {
+    if (readCsrfCookie(req) !== bound) res.cookie(COOKIE_NAME, bound, cookieOptions());
+    return bound;
+  }
   const token = generateToken();
   res.cookie(COOKIE_NAME, token, cookieOptions());
   return token;

@@ -6,10 +6,12 @@
 // coalesces those calls per post and publishes one `verse.stats.changed` on
 // `verse.stats:<verseId>` (realtimeContract.js has the payload contract).
 //
-// Coalescing: at most one event per post per second on this instance, trailing.
-// The first signal arms a 1 s timer; signals inside the window are absorbed; the
-// event is built when the timer fires, so it carries the values as they are
-// then. A signal that lands while an event is being built arms the next window.
+// Coalescing (List 02 follow-up 2): the first change of a post is sent at once
+// (leading edge); changes in the following second fold into one trailing event,
+// built when that second ends, so it carries the latest values. At most one
+// event per post per second on this instance. The build takes three database
+// round trips (the post; then counts, the Verse and the people behind each count
+// in parallel; then blocks among them).
 //
 // Counts are read through the engagement read with no viewer (the counts every
 // viewer starts from), and a count goes out only when it is the same for every
@@ -76,13 +78,14 @@ async function blockedAmong(db, ids) {
  * every viewer gets the no-viewer number; otherwise the count differs by viewer
  * and is left out. A count of zero has nobody behind it, so it always qualifies.
  */
-export async function viewerIndependentKinds(postId, kinds, numbers, db = supabase) {
+export async function viewerIndependentKinds(postId, kinds, numbers, db = supabase, prefetched = null) {
   const out = new Set();
   const actorsByKind = new Map();
-  for (const kind of kinds) {
-    if (!numbers[kind]) { out.add(kind); continue; }
-    actorsByKind.set(kind, await actorsOf(db, kind, postId));
-  }
+  const needed = kinds.filter((kind) => numbers[kind]);
+  for (const kind of kinds) if (!numbers[kind]) out.add(kind);
+  // One round trip for every count's people (prefetched by the builder when it can).
+  const sets = prefetched || await Promise.all(needed.map((kind) => actorsOf(db, kind, postId)));
+  needed.forEach((kind, i) => actorsByKind.set(kind, prefetched ? prefetched[kind] : sets[i]));
   const all = [...new Set([...actorsByKind.values()].filter(Boolean).flat())];
   const blocked = all.length ? await blockedAmong(db, all) : new Set();
   for (const [kind, actors] of actorsByKind) {
@@ -99,28 +102,31 @@ export async function viewerIndependentKinds(postId, kinds, numbers, db = supaba
 export async function buildVerseStatsEvent(postId, { db = supabase, readCounts = readEngagementCounts } = {}) {
   const id = idOf(postId);
   if (!id) return null;
+  // Round trip 1: the post (is it in a Verse, listed to members, which surface).
   const post = await checked(db.from("rora_posts").select(POST_COLUMNS).eq("id", Number(id)).maybeSingle());
   const verseId = verseIdOf(post);
   if (!post || !verseId || !visibleToMembers(post)) return null;
   const surface = postSurface(post);
   if (surface === POST_SURFACE.MAIN_POST) return null;
   const event = { verseId, postId: id, surface };
+  const kind = engagementKind(post);
+  // The block-filtered counts this kind shows, and whose people they are.
+  const sources = ["likes", "comments", ...(kind === ENGAGEMENT_KINDS.READER ? ["saves"] : [])]
+    .filter((source) => source !== "likes" || kind !== ENGAGEMENT_KINDS.READER);
 
-  const { rows, available } = await readCounts(null, [Number(id)], { supabase: db });
+  // Round trip 2, in parallel: the no-viewer counts, the Verse (shareability) and the people behind each count.
+  const [{ rows, available }, verse, actorLists] = await Promise.all([
+    readCounts(null, [Number(id)], { supabase: db }),
+    checked(db.from("verses")
+      .select("verse_id, visibility, is_predefined, key:compiled_payload->manifest->recipe->>key")
+      .eq("verse_id", Number(verseId)).maybeSingle())
+      .catch((err) => { logger.warn({ err: { code: err?.code }, context: "verse.stats.verse" }, "Verse read failed; shares left out"); return null; }),
+    Promise.all(sources.map((source) => actorsOf(db, source, id).catch(() => null))),
+  ]);
   if (!available) return event;
   const row = rows.get(id);
   // The no-viewer read hides a held or removed post (and one of a hidden account): its list drops it anyway.
   if (!row) return null;
-
-  const kind = engagementKind(post);
-  let verse = null;
-  try {
-    verse = await checked(db.from("verses")
-      .select("verse_id, visibility, is_predefined, key:compiled_payload->manifest->recipe->>key")
-      .eq("verse_id", Number(verseId)).maybeSingle());
-  } catch (err) {
-    logger.warn({ err: { code: err?.code }, context: "verse.stats.verse" }, "Verse read failed; shares left out");
-  }
   const recipeKey = verse?.key || (kind === ENGAGEMENT_KINDS.SHOWCASE ? "showcase" : kind === ENGAGEMENT_KINDS.READER ? "reader" : null);
 
   // The post read's members for this kind (buildEngagement), with their no-viewer numbers.
@@ -134,11 +140,12 @@ export async function buildVerseStatsEvent(postId, { db = supabase, readCounts =
   // Board saves (other recipes) are the post's own counter, the same for every viewer.
   if (kind === ENGAGEMENT_KINDS.POST) counts.saves = count(post.save_count);
 
-  const sources = [...new Set(Object.values(filtered).map(([source]) => source))];
   const numbers = Object.fromEntries(Object.values(filtered).map(([source, value]) => [source, value]));
+  const prefetched = Object.fromEntries(sources.map((source, i) => [source, actorLists[i]]));
   let same = new Set();
   try {
-    same = await viewerIndependentKinds(id, sources, numbers, db);
+    // Round trip 3: blocks among those people (skipped when no count has anyone behind it).
+    same = await viewerIndependentKinds(id, [...new Set(Object.values(filtered).map(([source]) => source))], numbers, db, prefetched);
   } catch (err) {
     logger.warn({ err: { code: err?.code }, context: "verse.stats.blocks" }, "Block check failed; filtered counts left out");
   }
@@ -147,20 +154,26 @@ export async function buildVerseStatsEvent(postId, { db = supabase, readCounts =
 }
 
 /**
- * The per-post coalescer. `build(postId)` returns the event or null; `emit`
- * publishes it. Timers are injectable so the window can be tested exactly.
+ * The per-post coalescer (List 02 follow-up 2: leading edge). The first change
+ * of a post goes out at once; changes while that event is being built, or
+ * within `windowMs` after it was sent, are folded into ONE trailing event sent
+ * when the window ends, built then (so it carries the latest values). At most
+ * one event per post per window. `build(postId)` returns the event or null;
+ * `emit` publishes it. Timers are injectable so the window can be tested exactly.
  */
 export function createVerseStatsCoalescer({
   windowMs = STATS_WINDOW_MS,
   build = buildVerseStatsEvent,
   emit = emitVerseStatsChanged,
   schedule = (fn, ms) => { const t = setTimeout(fn, ms); t.unref?.(); return t; },
+  cancel = (t) => clearTimeout(t),
+  now = () => Date.now(),
   log = logger,
   maxPending = MAX_PENDING,
 } = {}) {
-  const posts = new Map(); // postId -> { timer, building, again }
+  const posts = new Map(); // postId -> { building, again, timer, quiet, sentAt }
 
-  async function flush(postId) {
+  async function send(postId) {
     const state = posts.get(postId);
     if (!state) return;
     state.timer = null;
@@ -172,11 +185,13 @@ export function createVerseStatsCoalescer({
       log.warn({ err: { code: err?.code, message: err?.message }, context: "verse.stats" }, "Verse stats event not sent");
     } finally {
       state.building = false;
+      state.sentAt = now();
       if (state.again) {
         state.again = false;
-        state.timer = schedule(() => flush(postId), windowMs);
+        state.timer = schedule(() => send(postId), windowMs);
       } else {
-        posts.delete(postId);
+        // Quiet for a whole window: the next change is a leading edge again.
+        state.quiet = schedule(() => { if (!state.timer && !state.building) posts.delete(postId); }, windowMs);
       }
     }
   }
@@ -185,14 +200,16 @@ export function createVerseStatsCoalescer({
     const id = idOf(postId);
     if (!id) return false;
     const state = posts.get(id);
-    if (state) {
-      if (state.building && !state.timer) state.again = true;
+    if (!state) {
+      if (posts.size >= maxPending) return false;
+      posts.set(id, { building: false, again: false, timer: null, quiet: null, sentAt: 0 });
+      send(id); // leading edge: no wait
       return true;
     }
-    if (posts.size >= maxPending) return false;
-    const fresh = { timer: null, building: false, again: false };
-    posts.set(id, fresh);
-    fresh.timer = schedule(() => flush(id), windowMs);
+    if (state.building) { state.again = true; return true; }
+    if (state.timer) return true; // a trailing event is already due
+    if (state.quiet) { cancel(state.quiet); state.quiet = null; }
+    state.timer = schedule(() => send(id), Math.max(0, state.sentAt + windowMs - now()));
     return true;
   }
 

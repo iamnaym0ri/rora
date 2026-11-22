@@ -164,8 +164,17 @@ describe("a star, a comment and a Reader view each emit once", () => {
   });
 });
 
-describe("coalescing", () => {
-  it("five likes inside 1 s give one event with the final count", async () => {
+describe("coalescing (leading edge, then at most one per second)", () => {
+  it("the first change goes out at once, before any window passes", async () => {
+    const member = await subscriber(MEMBER, ["verse.stats:77"]);
+    h.likes.set(4, [100]);
+    await star(4);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(member.stats(4)).toHaveLength(1);
+    expect(member.stats(4)[0].data.counts.likes).toBe(1);
+  });
+
+  it("five likes inside 1 s give the first at once and one trailing event with the final count", async () => {
     const member = await subscriber(MEMBER, ["verse.stats:77"]);
     for (let i = 1; i <= 5; i += 1) {
       h.likes.set(4, Array.from({ length: i }, (_, k) => 100 + k));
@@ -173,19 +182,35 @@ describe("coalescing", () => {
       await vi.advanceTimersByTimeAsync(150);
     }
     await vi.advanceTimersByTimeAsync(2000);
-    expect(statsEmits(4)).toHaveLength(1);
-    expect(member.stats(4)).toHaveLength(1);
-    expect(member.stats(4)[0].data.counts.likes).toBe(5);
+    expect(statsEmits(4)).toHaveLength(2);
+    expect(member.stats(4).map((e) => e.data.counts.likes)).toEqual([1, 5]);
   });
 
-  it("a write after the window opens the next one: at most one event per post per second", async () => {
+  it("never more than one event per post per second", async () => {
     await star(4);
-    await vi.advanceTimersByTimeAsync(1000);
-    await star(4);
-    await vi.advanceTimersByTimeAsync(400);
+    await vi.advanceTimersByTimeAsync(0);
     expect(statsEmits(4)).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(200);
+    await star(4);
+    await vi.advanceTimersByTimeAsync(700);
+    expect(statsEmits(4)).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(150);
     expect(statsEmits(4)).toHaveLength(2);
+    // Quiet for a whole second: the next change is a leading edge again.
+    await vi.advanceTimersByTimeAsync(1200);
+    await star(4);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(statsEmits(4)).toHaveLength(3);
+  });
+
+  it("the build takes three database round trips (post; counts, Verse, people; blocks)", async () => {
+    h.likes.set(4, [100]); h.comments.set(4, [101]);
+    const before = h.reads;
+    await star(4);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(statsEmits(4)).toHaveLength(1);
+    // maybeSingle reads only: the post and the Verse (the rest are list reads in the same parallel round trip).
+    expect(h.reads - before).toBe(2);
   });
 });
 
