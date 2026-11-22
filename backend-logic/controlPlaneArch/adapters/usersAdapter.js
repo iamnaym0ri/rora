@@ -65,6 +65,7 @@ import {
 import { recordPrivilegedEvent } from "../../moderationArch/shared/audit.js";
 import { assertCan } from "../../moderationArch/privilege/privilegePolicyGate.js";
 import { endAccountStreams } from "../../realtimeArch/realtimeSessions.js";
+import { revokeAccountSessionCache } from "../../roraArch/services/sessionCache.js";
 import { revokeAccountLinks } from "../../roraArch/services/accountDevices.js";
 import { logger } from "../../shared/logger.js";
 
@@ -183,6 +184,8 @@ async function revokeSessions(userId) {
   try {
     const { data, error } = await supabase.rpc("revoke_user_sessions", { p_user_id: Number(userId) });
     if (error) throw error;
+    // The rows are gone in SQL; the Redis copies of their lookups end now too (never throws).
+    await revokeAccountSessionCache(userId);
     // Close the account's open realtime streams with the rows, not at their next check.
     endAccountStreams({ userId });
     return { sessionsRevoked: data ?? 0, sessionRevocationFailed: false };

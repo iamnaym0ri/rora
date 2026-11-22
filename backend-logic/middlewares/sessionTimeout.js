@@ -39,8 +39,13 @@ export const SESSION_IDLE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
  * session back WITHOUT that field: a lost update. A minute's precision is plenty for a thirty-day idle window, and
  * an unmodified session is still kept alive on every response: the cookie is re-issued (`rolling`) and the stored
  * expiry refreshed (the store's `touch`, which never rewrites the session).
+ *
+ * Every ten minutes since the Redis session speed-ups (owner, 22 Nov 2026): a recorded activity is a session write to
+ * Postgres, and a session writes there at most once per ten minutes (the store's touch is throttled to the same
+ * interval). The idle window (thirty days) is therefore exact to within ten minutes, and the account-security list's
+ * "active" time to within ten minutes too.
  */
-export const ACTIVITY_WRITE_INTERVAL_MS = 60 * 1000;
+export const ACTIVITY_WRITE_INTERVAL_MS = 10 * 60 * 1000;
 
 export default function sessionTimeout(req, res, next) {
   if (!req.session?.user) {
@@ -57,8 +62,8 @@ export default function sessionTimeout(req, res, next) {
   }
 
   // Every request counts, GET included. Reading IS activity — treating it as
-  // idleness is what made the old one-hour window bite. Recorded at most once a
-  // minute, so an ordinary request does not rewrite the session (see above).
+  // idleness is what made the old one-hour window bite. Recorded at most once
+  // per ACTIVITY_WRITE_INTERVAL_MS, so an ordinary request does not rewrite the session (see above).
   if (!lastActivity || now - lastActivity >= ACTIVITY_WRITE_INTERVAL_MS) req.session.lastActivity = now;
   return next();
 }

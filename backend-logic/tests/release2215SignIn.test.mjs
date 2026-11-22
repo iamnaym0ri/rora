@@ -156,9 +156,9 @@ function buildApp() {
     cookie: { secure: false, sameSite: "lax", maxAge: 30 * 86400 * 1000 } }));
   // The production idle-session middleware: a signed-in session is MODIFIED (and so rewritten whole) on every request.
   app.use(sessionTimeout);
-  // `staleActivity`: the last recorded activity is over a minute old, so the next request DOES rewrite the session
-  // (in production that happens once a minute per signed-in session even with the 2.2.15 throttle).
-  app.post("/test/sign-in", (req, res) => { req.session.user = { id: Number(req.body.id) }; req.session.lastActivity = Date.now() - (req.body.staleActivity ? 120_000 : 0); req.session.save(() => res.sendStatus(204)); });
+  // `staleActivity`: the last recorded activity is older than the activity interval (ten minutes since 22 Nov 2026), so the next request DOES rewrite the session
+  // (in production that happens once per ten minutes per signed-in session).
+  app.post("/test/sign-in", (req, res) => { req.session.user = { id: Number(req.body.id) }; req.session.lastActivity = Date.now() - (req.body.staleActivity ? 11 * 60_000 : 0); req.session.save(() => res.sendStatus(204)); });
   app.post("/test/set-field", (req, res) => { req.session.webConnectState = req.body.value; req.session.save(() => res.sendStatus(204)); });
   app.get("/test/field", (req, res) => res.json({ value: req.session.webConnectState ?? null, lastActivity: req.session.lastActivity }));
   app.get("/test/who", (req, res) => res.json({ user: req.session.user || null }));
@@ -246,9 +246,10 @@ describe("C: the Google link on 12 Nov (lost update of the app session)", () => 
     await agent.post("/test/set-field").send({ value: "connect-state" }); // …another saves a new field (the Connect start)…
     gate.release.resolve(); expect((await poll).status).toBe(204);  // …and the first one finishes after it
     expect((await agent.get("/test/field")).body.value).toBe("connect-state");
-    // Activity is still recorded, at most once a minute; the thirty-day idle window is unchanged.
+    // Activity is still recorded, at most once per ten minutes since the Redis session speed-ups (22 Nov 2026; was a
+    // minute); the thirty-day idle window is unchanged.
     const { ACTIVITY_WRITE_INTERVAL_MS, SESSION_IDLE_MAX_AGE_MS } = await import("../middlewares/sessionTimeout.js");
-    expect(ACTIVITY_WRITE_INTERVAL_MS).toBe(60_000); expect(SESSION_IDLE_MAX_AGE_MS).toBe(30 * 86_400_000);
+    expect(ACTIVITY_WRITE_INTERVAL_MS).toBe(600_000); expect(SESSION_IDLE_MAX_AGE_MS).toBe(30 * 86_400_000);
     const stale = request.agent(app);
     await stale.post("/test/sign-in").send({ id: USER.id, staleActivity: true });
     const before = Date.now();

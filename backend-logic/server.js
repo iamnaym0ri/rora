@@ -325,6 +325,8 @@ if (hasPgSessionConfig && protectedDataReady([PROTECTED_FAMILIES.DATA])) {
       legacyReads: sessionLegacyReads,
       narrowRole: Boolean(process.env.SESSION_DATABASE_URL),
       keys: keyringStatus().data,
+      // Redis session speed-ups (22 Nov 2026): cached sealed lookups (60 s) and a 10-minute touch, when REDIS_URL is set.
+      redisSessionCache: Boolean(store.cache),
     },
     "[session] Using the protected Postgres session store",
   );

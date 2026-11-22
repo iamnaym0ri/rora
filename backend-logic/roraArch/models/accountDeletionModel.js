@@ -8,6 +8,7 @@
  * dangerous case is a table nobody classified, silently surviving a purge.
  */
 import { supabase } from "../../shared/db.js";
+import { revokeAccountSessionCache } from "../services/sessionCache.js";
 import {
   DELETION_MANIFEST,
   flattenManifest,
@@ -64,6 +65,8 @@ export async function purgeUserData(userId, { requestId, token, subjectEmail = n
     p_request_id: requestId, p_token: token, p_manifest: flattenManifest(), p_subject_email: subjectEmail,
   });
   if (error) throw error;
+  // The purge deleted the account's session rows in SQL; the Redis copies of their lookups end now too (never throws).
+  await revokeAccountSessionCache(userId);
   return { ok: true, steps: data || [], failures: [] };
 }
 

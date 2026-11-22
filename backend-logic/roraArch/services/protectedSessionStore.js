@@ -32,12 +32,18 @@
 // that was revoked between its read and its write — and `set` is the write
 // every signed-in request makes, because sessionTimeout stamps lastActivity
 // on each one. No key material and no session id ever reaches a log line.
+//
+// REDIS (owner-approved, 22 Nov 2026; see ./sessionCache.js). With REDIS_URL set, lookups are served from a Redis
+// copy of the SEALED row for at most 60 s, and the stored expiry is refreshed at most once per 10 minutes. Every
+// write and every revocation below invalidates that copy after Postgres has committed. Redis down or erroring:
+// everything reads and writes Postgres, exactly as without it.
 
 import session from "express-session";
 import pg from "pg";
 import {
   ProtectedDataError, decryptField, encryptField, lookupHash, protectedDataReady, FAMILIES,
 } from "../../shared/protectedData.js";
+import { getSessionCache } from "./sessionCache.js";
 
 const PURPOSE = "session";
 const LOOKUP_LABEL = "session";
@@ -118,6 +124,8 @@ export class ProtectedSessionStore extends session.Store {
     legacyReads = true,
     env = process.env,
     log = null,
+    // A SessionCache, null for none; by default the process-wide one when REDIS_URL is set.
+    cache = undefined,
   } = {}) {
     super();
     if (!protectedDataReady([FAMILIES.DATA], env)) {
@@ -129,6 +137,7 @@ export class ProtectedSessionStore extends session.Store {
     this.ttlMs = ttlMs;
     this.legacyReads = Boolean(legacyReads);
     this.log = typeof log === "function" ? log : () => {};
+    this.cache = cache === undefined ? getSessionCache(env) : cache;
     // REFINEMENT List 03 part 2: keep SESSION_POOL_MIN connections open (idle ones below it are never closed, and
     // they are opened at start), so a burst after a quiet minute does not pay for new connections through the
     // pooler, which is where the 2-3 s stalls were (the session queries themselves never ran over 14 ms).
@@ -158,8 +167,12 @@ export class ProtectedSessionStore extends session.Store {
   }
 
   set(sid, sess, callback) {
+    const key = sessionRowKey(sid);
+    // The write also refreshed the stored expiry, so the touch marker is set with the invalidation. A failed write
+    // still invalidates (a timed-out UPDATE may have committed).
     this.#write(sid, sess, { mustExist: Boolean(sess?.[READ_FROM_STORE]) })
-      .then(() => callback?.(null), (err) => callback?.(err));
+      .then(() => this.#invalidate([key], { touched: true }).then(() => callback?.(null)),
+        (err) => this.#invalidate([key]).then(() => callback?.(err)));
   }
 
   // express-session builds every session it READ through here (a request's
@@ -171,18 +184,29 @@ export class ProtectedSessionStore extends session.Store {
     return created;
   }
 
+  // Logout's fallback, a regenerate (sign-in, sign-out, account switch) and an idle expiry all end here.
   destroy(sid, callback) {
     const key = sessionRowKey(sid);
     this.pool.query(`DELETE FROM ${this.table} WHERE sid = $1 OR sid = $2`, [key, String(sid)])
-      .then(() => callback?.(null), (err) => callback?.(err));
+      .then(() => this.#invalidate([key]).then(() => callback?.(null)),
+        (err) => this.#invalidate([key]).then(() => callback?.(err)));
   }
 
   touch(sid, sess, callback) {
     // UPDATE only. Inserting here would let a request that read a session
     // just before it was revoked write it back into existence.
     const key = sessionRowKey(sid);
-    this.#queryRetryingTimeout(`UPDATE ${this.table} SET expire = to_timestamp($2) WHERE sid = $1`, [key, expiryEpoch(sess, this.ttlMs)])
-      .then(() => callback?.(null), (err) => callback?.(err));
+    // R1: one write per session per 10 minutes (the Redis marker); the rest answer at once. Without a usable Redis,
+    // touchDue is always true: every touch writes, as before.
+    const due = this.cache ? this.cache.touchDue(key) : Promise.resolve(true);
+    due.then((write) => {
+      if (!write) return callback?.(null);
+      // The entry is dropped after the write (only the expiry changed, so this one is skipped while Redis is unusable).
+      return this.#queryRetryingTimeout(`UPDATE ${this.table} SET expire = to_timestamp($2) WHERE sid = $1`, [key, expiryEpoch(sess, this.ttlMs)])
+        .then(() => this.#invalidate([key], { optional: true }).then(() => callback?.(null)),
+          (err) => (this.cache ? this.cache.releaseTouch(key) : Promise.resolve())
+            .then(() => this.#invalidate([key], { optional: true })).then(() => callback?.(err)));
+    });
   }
 
   // ── owner-facing operations (settings, security, deletion) ──────────────
@@ -227,14 +251,19 @@ export class ProtectedSessionStore extends session.Store {
   async deleteForUser(userId, sidOrKey, { revoke = null } = {}) {
     const target = String(sidOrKey || "").trim();
     if (!target) return false;
-    const rowCount = await this.#deleteAndRevoke(
-      `DELETE FROM ${this.table} WHERE (sid = $1 OR sid = $2) AND (sess->'user'->>'id') = $3`,
-      [target, sessionRowKey(target), String(Number(userId))],
-      revoke,
-      // Ending a session that is already gone revokes nothing (it answers 404).
-      { requireDeleted: true },
-    );
-    return rowCount > 0;
+    try {
+      const rowCount = await this.#deleteAndRevoke(
+        `DELETE FROM ${this.table} WHERE (sid = $1 OR sid = $2) AND (sess->'user'->>'id') = $3`,
+        [target, sessionRowKey(target), String(Number(userId))],
+        revoke,
+        // Ending a session that is already gone revokes nothing (it answers 404).
+        { requireDeleted: true },
+      );
+      return rowCount > 0;
+    } finally {
+      // The target is the stored key (from the list) or a raw id: both forms are invalidated.
+      await this.#invalidate([target, sessionRowKey(target)]);
+    }
   }
 
   /** Delete every session of the account except the raw ids (or keys) named. */
@@ -244,11 +273,21 @@ export class ProtectedSessionStore extends session.Store {
       keepValues.add(value);
       keepValues.add(sessionRowKey(value));
     }
-    return this.#deleteAndRevoke(
-      `DELETE FROM ${this.table} WHERE (sess->'user'->>'id') = $1 AND NOT (sid = ANY($2::text[]))`,
-      [String(Number(userId)), [...keepValues]],
-      revoke,
-    );
+    try {
+      return await this.#deleteAndRevoke(
+        `DELETE FROM ${this.table} WHERE (sess->'user'->>'id') = $1 AND NOT (sid = ANY($2::text[]))`,
+        [String(Number(userId)), [...keepValues]],
+        revoke,
+      );
+    } finally {
+      // Account-wide: every cached entry of the account stops being served; the kept session simply re-reads Postgres.
+      await this.revokeAccountCache(userId);
+    }
+  }
+
+  /** Account-wide revocation of the cached lookups only (the rows were deleted elsewhere, e.g. in SQL). Never throws. */
+  async revokeAccountCache(userId) {
+    if (this.cache) await this.cache.revokeAccount(userId);
   }
 
   /**
@@ -260,7 +299,11 @@ export class ProtectedSessionStore extends session.Store {
    */
   async signOut(sid, { revoke = null } = {}) {
     const key = sessionRowKey(sid);
-    return this.#deleteAndRevoke(`DELETE FROM ${this.table} WHERE sid = $1 OR sid = $2`, [key, String(sid)], revoke);
+    try {
+      return await this.#deleteAndRevoke(`DELETE FROM ${this.table} WHERE sid = $1 OR sid = $2`, [key, String(sid)], revoke);
+    } finally {
+      await this.#invalidate([key]);
+    }
   }
 
   /**
@@ -322,6 +365,11 @@ export class ProtectedSessionStore extends session.Store {
 
   // ── internals ───────────────────────────────────────────────────────────
 
+  // After any write to these rows. Never throws (the cache logs and falls back to Postgres on its own).
+  #invalidate(rowKeys, options) {
+    return this.cache ? this.cache.invalidate(rowKeys, options) : Promise.resolve(false);
+  }
+
   // REFINEMENT List 03 part 2: open the warm minimum at start, best effort (a failure only means the first request
   // opens it, as before).
   #warm() {
@@ -347,9 +395,23 @@ export class ProtectedSessionStore extends session.Store {
     const raw = String(sid || "");
     if (!raw) return null;
     const key = sessionRowKey(raw);
-    const sealed = await this.#queryRetryingTimeout(`SELECT sess FROM ${this.table} WHERE sid = $1 AND expire > to_timestamp($2)`, [key, nowEpoch()]);
+    // R2: a cached copy of the sealed row, decoded exactly as a Postgres row is. A miss, an unusable cache or an
+    // unreadable entry reads Postgres; nothing from the cache is ever trusted without the row key's authentication.
+    const cached = this.cache ? await this.cache.lookup(key) : null;
+    if (cached?.hit) {
+      const sess = this.#decodeCached(cached.stored, key);
+      if (sess) return sess;
+    }
+    const sealed = await this.#queryRetryingTimeout(
+      `SELECT sess, floor(extract(epoch FROM expire::timestamptz))::bigint AS expire_epoch FROM ${this.table} WHERE sid = $1 AND expire > to_timestamp($2)`,
+      [key, nowEpoch()],
+    );
     if (sealed.rows.length) {
-      return this.#decodeOrDrop(sealed.rows[0].sess, key);
+      const sess = this.#decodeOrDrop(sealed.rows[0].sess, key);
+      if (sess && cached && !cached.hit && sealed.rows[0].expire_epoch != null) {
+        await this.cache.populate(key, cached.snapshot, { stored: sealed.rows[0].sess, expireEpoch: Number(sealed.rows[0].expire_epoch) });
+      }
+      return sess;
     }
     if (!this.legacyReads) return null;
     const legacy = await this.#queryRetryingTimeout(`SELECT sess, expire FROM ${this.table} WHERE sid = $1 AND expire > to_timestamp($2)`, [raw, nowEpoch()]);
@@ -360,6 +422,17 @@ export class ProtectedSessionStore extends session.Store {
     return decoded;
   }
 
+  // A cache entry that does not authenticate (or is not a sealed row) is dropped from the cache only; Postgres answers.
+  #decodeCached(stored, rowKey) {
+    try {
+      return decodeSessionRow(JSON.parse(stored), rowKey, { env: this.env, legacyReads: false }).sess;
+    } catch (err) {
+      this.log("warn", "session_cache_entry_rejected", err);
+      this.#invalidate([rowKey]);
+      return null;
+    }
+  }
+
   #decodeOrDrop(stored, rowKey) {
     try {
       return decodeSessionRow(stored, rowKey, { env: this.env, legacyReads: this.legacyReads }).sess;
@@ -367,7 +440,7 @@ export class ProtectedSessionStore extends session.Store {
       // Never a signed-in fallback. The row is removed so the next request does
       // not pay for the same failure, and the failure is logged by class only.
       this.log("warn", "session_payload_rejected", err);
-      this.pool.query(`DELETE FROM ${this.table} WHERE sid = $1`, [rowKey]).catch(() => {});
+      this.pool.query(`DELETE FROM ${this.table} WHERE sid = $1`, [rowKey]).catch(() => {}).then(() => this.#invalidate([rowKey]));
       return null;
     }
   }
@@ -388,6 +461,7 @@ export class ProtectedSessionStore extends session.Store {
       throw err;
     } finally {
       client.release();
+      await this.#invalidate([key]);
     }
   }
 

@@ -46,6 +46,7 @@ import {
 import { Router } from "express";
 import crypto from "crypto";
 import privilegeSessionMiddleware, { cookieOptions, getCookieName } from "./privilegeSessionMiddleware.js";
+import { revokeAccountSessionCache } from "../../roraArch/services/sessionCache.js";
 import * as authService from "./privilegeAuthService.js";
 import * as managementService from "./privilegeManagementService.js";
 import * as accountModel from "./privilegeAccountModel.js";
@@ -259,6 +260,8 @@ async function revokeMainUserSessions(userId, context) {
       p_user_id: Number(userId),
     });
     if (error) throw error;
+    // The rows are gone in SQL; the Redis copies of their lookups end now too (never throws).
+    await revokeAccountSessionCache(userId);
     // The deleted rows sign out every later request; the account's open
     // realtime streams are closed now too, rather than at their next check.
     endAccountStreams({ userId });

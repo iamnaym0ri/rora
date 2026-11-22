@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readAgeStatus } from "./ageRepresentation.js";
 import * as identityModel from "../models/identityModel.js";
 import { logger } from "../../shared/logger.js";
@@ -6,8 +7,34 @@ import { resolveProfilePicture } from "./profileDefaults.js";
 const DEFAULT_CACHE_MS = 15 * 1000;
 const SESSION_COOKIE_NAME = "connect.sid";
 
+// The "validated a moment ago" stamp lives in this process, not in the session (Redis session speed-ups, owner,
+// 22 Nov 2026). Kept in the session, it changed the session every 15 s, and express-session saves a changed session
+// whole: a Postgres session write every 15 s per active session (about two of every three session writes), and the
+// lost-update class release 2.2.15 removed for `lastActivity`. Same window, same answers; a restart, or another
+// instance, simply validates once more. Keyed by a hash of the session id, never the id itself.
+const validatedSessions = new Map();
+const VALIDATED_SWEEP_SIZE = 5_000;
+
+function validationKey(req) {
+  const sid = req?.sessionID;
+  return sid ? createHash("sha256").update(`rora.validated:${sid}`).digest("base64url") : null;
+}
+
+function rememberValidated(req, userId, at) {
+  const key = validationKey(req);
+  if (!key) return;
+  if (validatedSessions.size >= VALIDATED_SWEEP_SIZE) {
+    for (const [k, v] of validatedSessions) if (at - v.at > DEFAULT_CACHE_MS * 4) validatedSessions.delete(k);
+    if (validatedSessions.size >= VALIDATED_SWEEP_SIZE) validatedSessions.clear();
+  }
+  validatedSessions.set(key, { userId, at });
+}
+
 function clearValidationCache(req) {
+  const key = validationKey(req);
+  if (key) validatedSessions.delete(key);
   if (!req?.session) return;
+  // Sessions written before the stamp moved still carry it; it is no longer read.
   delete req.session._validatedUserId;
   delete req.session._validatedUserAt;
   delete req.session._validatedUserExists;
@@ -89,13 +116,13 @@ export async function validateSessionUser(req, res = null, options = {}) {
   }
 
   const now = Date.now();
-  const cachedUserId = Number(req.session._validatedUserId || 0);
-  const cachedAt = Number(req.session._validatedUserAt || 0);
-  const cachedExists = req.session._validatedUserExists === true;
+  const stamp = validatedSessions.get(validationKey(req));
+  const cachedUserId = Number(stamp?.userId || 0);
+  const cachedAt = Number(stamp?.at || 0);
 
   if (
     useCache
-    && cachedExists
+    && stamp
     && cachedUserId === userId
     && now - cachedAt <= cacheMs
   ) {
@@ -122,9 +149,7 @@ export async function validateSessionUser(req, res = null, options = {}) {
     sessionUser.birthdayRequired = !readAgeStatus(userRow).valid || userRow.eligibility_review_required === true;
     sessionUser.eligibilityReviewRequired = userRow.eligibility_review_required === true;
     refreshSessionIdentity(sessionUser, userRow, profileRow);
-    req.session._validatedUserId = userId;
-    req.session._validatedUserAt = now;
-    req.session._validatedUserExists = true;
+    rememberValidated(req, userId, now);
     req.user = sessionUser;
 
     return {

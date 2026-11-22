@@ -63,6 +63,7 @@ import { minimizeStoredAddress } from "../../shared/ipMinimization.js";
 import { sendTransactionalEmail } from "../../roraArch/services/emailSender.js";
 import { KNOWN_CONTENT_ENV } from "./contract.js";
 import { loadEvidencePublicKey, sealEvidence } from "./evidenceSeal.js";
+import { revokeAccountSessionCache } from "../../roraArch/services/sessionCache.js";
 
 export const EVIDENCE_BUCKET = "child-safety-evidence";
 export const EVIDENCE_PREFIX = "known-content";
@@ -514,6 +515,8 @@ export function createMatchHandler({
     if (!vendorTest && payload.p_uploader) {
       const { error } = await settle(db.rpc("revoke_user_sessions", { p_user_id: payload.p_uploader }));
       steps.sessionsRevoked = !error;
+      // The Redis copies of the account's session lookups end with the rows (never throws).
+      if (!error) await revokeAccountSessionCache(payload.p_uploader);
       if (!error) await closeStreams(payload.p_uploader);
     }
 
@@ -631,7 +634,10 @@ export async function recoverKnownContentMatches({
         await settle(db.rpc("mark_known_content_bytes_preserved_v1", { p_evidence_id: evidenceId, p_ciphertext_sha256: digest }));
         status = await matchStatus(db, evidenceId);
       }
-      if (!operation.p_match?.vendorTest && operation.p_uploader) await settle(db.rpc("revoke_user_sessions", { p_user_id: operation.p_uploader }));
+      if (!operation.p_match?.vendorTest && operation.p_uploader) {
+        await settle(db.rpc("revoke_user_sessions", { p_user_id: operation.p_uploader }));
+        await revokeAccountSessionCache(operation.p_uploader);
+      }
       const indexed = status?.recorded ? await indexMatchedDigests(db, operation) : false;
       if (status?.recorded && indexed && (!digest || (sealStored && status.bytes_preserved))) {
         await settle(db.rpc("clear_known_content_pending_v1", { p_evidence_id: evidenceId, p_stored_sha256: digest }));
@@ -667,7 +673,10 @@ export async function recoverKnownContentMatches({
         await settle(db.rpc("mark_known_content_bytes_preserved_v1", { p_evidence_id: evidenceId, p_ciphertext_sha256: record.sealSha256 }));
         status = await matchStatus(db, evidenceId);
       }
-      if (!record.vendorTest && operation.p_uploader) await settle(db.rpc("revoke_user_sessions", { p_user_id: operation.p_uploader }));
+      if (!record.vendorTest && operation.p_uploader) {
+        await settle(db.rpc("revoke_user_sessions", { p_user_id: operation.p_uploader }));
+        await revokeAccountSessionCache(operation.p_uploader);
+      }
       const indexed = status?.recorded ? await indexMatchedDigests(db, operation) : false;
       if (status?.recorded && indexed && (status.bytes_preserved || !record.sealSha256)) await settle(bucket.remove([recordKey(evidenceId)]));
     } catch {
