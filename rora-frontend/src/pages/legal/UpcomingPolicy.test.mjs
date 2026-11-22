@@ -52,9 +52,15 @@ test('wrong kind and wrong version notices do not enter the upcoming reader', ()
 
 test('round 2.2.6 upcoming reader shows the edge notice and retires the old deletion correction', () => {
   const { sections } = harness('privacy');
-  // Release 2.2.16: r12 (r11 plus the owner-approved provider sign-up correction). Release 2.2.17a: r13 (r12 plus the
-  // owner-approved store-verification sentence) is the 2 December policy now.
-  assert.match(original.upcoming.privacy, /2026-11-13\.r13/);
+  // REFINEMENT List 02 S5: follow the catalog instead of pinning a revision (this pinned r13 while r17 was served).
+  // The upcoming privacy policy is the document shared/legal/catalog.json names, a privacy revision, and the reader
+  // is reading exactly it.
+  const upcoming = original.documents[original.upcoming.privacy];
+  assert.ok(upcoming, 'the catalog carries the upcoming privacy document it names');
+  assert.equal(upcoming.id, original.upcoming.privacy);
+  assert.equal(upcoming.kind, 'privacy');
+  assert.match(original.upcoming.privacy, new RegExp(`^privacy:${upcoming.version.replace(/\./g, '\\.')}:[0-9a-f]{16}$`));
+  assert.match(upcoming.version, /^\d{4}-\d{2}-\d{2}\.r\d+$/);
   assert.equal(sections.filter(section => section.id === 'cloudflare-edge-check').length, 1);
   assert.equal(sections.filter(section => section.id === 'deletion-interim').length, 0);
 });
