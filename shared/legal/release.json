@@ -208,7 +208,7 @@
     "backend-logic/verseArch/channelHub/attachments/privateAttachmentStorage.js": "52c0d5503df82658def65e1aec83e9a4fee62a4b41c495dbaba7aff7588a416d",
     "backend-logic/verseArch/contracts/versePreviewAccess.js": "0db6fa01e18a72dd8851604def4617230a073d468898efb929f9897d1cdd18e4",
     "backend-logic/verseArch/contracts/verseSettingsDeclaration.js": "e7eaad39ba0b8d433b277a89fbe4f4b9b24d84b2c46fac4c3086707fe74c9056",
-    "backend-logic/verseArch/resources/verseResourceController.js": "df198c1378e230121a8b1c2550f5090ef1eb83a54285f2d795c869124a759c38",
+    "backend-logic/verseArch/resources/verseResourceController.js": "9ada6b94a8e62603cf24ffc5024afcf8fed16604962703411ef91bd1e210685d",
     "backend-logic/verseArch/resources/verseResourceModel.js": "4ff18a3369c6f574a3d7e91f8772ed39147fe30e31e269b68b4ce97fa7c22644",
     "backend-logic/verseArch/resources/verseResourceService.js": "d079102131ea33e6cc7eb98c3a4f248303323aff7f5fd005d0d628365975e1c5",
     "backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js": "e31bb23c08d24e2176d59492f94ea47657bbece3756fec5415a5664ad598e591",

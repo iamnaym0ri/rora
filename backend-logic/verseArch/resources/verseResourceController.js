@@ -125,6 +125,18 @@ export const getResourceAccess = guard(async ({ req, res, vid, uid }) => {
   return send(res, await service.getResourceAccess({ verseId: vid, userId: uid }, req.params.resourceId));
 }, "getResourceAccess");
 
+// REFINEMENT List 02 S2 / follow-up 4: may the viewer just authorised keep these
+// bytes on their device for a day? Only when they can never change (a resource's
+// object is set once at creation and never replaced, and its name is write-once)
+// and the object carries no restriction; never a shared cache. A Verse's listing
+// pictures (hero, background, banner) are served by `/content`, so this applies
+// there exactly as on the rendition gate.
+async function deviceCachePolicy(target) {
+  const keep = isWriteOnceObjectKey(target.objectKey)
+    && !(await restrictionForObject({ bucket: target.bucket, objectKey: target.objectKey }));
+  return keep ? CACHE_POLICY.PRIVATE_IMMUTABLE : CACHE_POLICY.PRIVATE;
+}
+
 // R6+MG — the byte route for a file resource.
 //
 // It answers with the bytes rather than with a URL, so a private resource is
@@ -145,10 +157,9 @@ export const getResourceContent = guard(async ({ req, res, vid, uid }) => {
       res,
       bucket: target.bucket,
       objectKey: target.objectKey,
-      // A public resource is the same bytes anyone could already fetch, so it
-      // may be cached like any other public object. A private one is scoped to
-      // the viewer who was just authorised and is stored by nobody.
-      cacheControl: CACHE_POLICY.PRIVATE,
+      // Scoped to the viewer who was just authorised: never a shared cache. Bytes
+      // that can never change may stay on that viewer's device for a day.
+      cacheControl: await deviceCachePolicy(target),
       corp: isPrivate ? privateCorpPolicy() : CORP.PUBLIC,
       contentType: target.mimeType || undefined,
       // Resource Core files are documents as often as they are images, and the
@@ -181,9 +192,7 @@ export const getProfileImageRendition = guard(async ({ req, res, vid, uid }) => 
   const { target } = result;
   // REFINEMENT List 02 S2: a managed image is a write-once object (a new picture is a new resource, so a new URL),
   // so the viewer just authorised may keep it on their device for a day; never a shared cache, never a restricted one.
-  const keep = isWriteOnceObjectKey(target.objectKey)
-    && !(await restrictionForObject({ bucket: target.bucket, objectKey: target.objectKey }));
-  const cacheControl = keep ? CACHE_POLICY.PRIVATE_IMMUTABLE : CACHE_POLICY.PRIVATE;
+  const cacheControl = await deviceCachePolicy(target);
   res.setHeader("Cache-Control", cacheControl);
   // Sibling origins in production: without this, helmet's global `same-origin`
   // CORP blocks the <img> that is the only consumer of this route.

@@ -43,3 +43,32 @@ Commit `2a86997d7` (on `main` `1dfa1341a`). Ships with release 2.2.19t; nothing 
 
 Tests: `npx vitest run tests/list02WeakValidators.test.mjs tests/list02VerseStats.test.mjs tests/mediaGatewayCachePolicy.test.mjs tests/mediaPublicBeforeSession.test.mjs tests/mediaDeliveryRevocation.test.mjs tests/mediaCacheInvalidation.test.mjs tests/list02MediaCaching.test.mjs tests/list02WriteOnceNames.test.mjs`
 47/47; legal integrity PASS (`storageObjectStream.js` re-recorded).
+
+## Follow-up 4 (#2519): the Verse resource picture that stayed `no-store`
+
+**Case: a different route.** It is a Verse listing picture (hero, background or banner) on the Main profile's Verse
+cards. Those are stored as `/verses/:id/resources/:rid/content`
+(`mediaArch/verseListingVisuals.js` `RESOURCE_ROUTE`), Resource Core's file route, not the rendition gate.
+- `getResourceContent` always handed the streamer `CACHE_POLICY.PRIVATE` (`private, no-store`).
+- The rendition gate (`/renditions/:key`) already kept write-once, unrestricted bytes for a day.
+- Nothing on a profile can use the rendition gate: no active persona stores a managed `{ resourceId }` image
+  (live read-only count: 0).
+
+**Why caching is safe there:**
+- a resource's object is set once when it is created and only cleared when it is deleted; no code ever replaces
+  `storage_object_key`;
+- every resource upload names its object `<uuid>` or `<ms time>-<uuid>`, both write-once;
+- so `/resources/<rid>/content` names fixed bytes.
+
+**Fix** (`verseArch/resources/verseResourceController.js` `deviceCachePolicy`): both routes share one rule.
+- A write-once name and no restriction get `private, max-age=86400, immutable`.
+- Anything else stays `private, no-store`.
+- It is never a shared cache, and the full access check still runs on every request that reaches the API.
+
+Tests: `npx vitest run tests/list02ResourceContentCache.test.mjs` 3/3, covering:
+- `/content` write-once (`<uuid>`, `<time>-<uuid>`) gets immutable;
+- a restricted object or a stable name gets no-store on both routes;
+- the rendition gate is unchanged.
+
+With the persona, resource-integrity and roster media suites: 75/75. Legal integrity PASS
+(`verseResourceController.js` re-recorded).
