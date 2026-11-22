@@ -24,6 +24,7 @@ import LikeBurst from "../../components/engagement/LikeBurst.jsx";
 import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
 import usePostEngagement from "../usePostEngagement.js";
 import { observeVersePosts, versePostStamp } from "../versePostCountClient.js";
+import { verseContentCache } from "../verseContentCache.js";
 import "./aestheticEngagement.css";
 
 const FEED_EVENT_ENDPOINT = "/verses/feed/event";
@@ -239,15 +240,23 @@ export default function AestheticPhoneFeed({
   const viewEmittedRef = useRef(new Set());
   const requestSequenceRef = useRef(0);
   const requestControllerRef = useRef(null);
-  const [items, setItems] = useState([]);
+  // Refinement list 02 (owner, 22 Nov 2026: "cache as much repetitive data"): the feed's plain view (no aesthetic
+  // filter, no search seed) opens on what it last read in this app session (verses/verseContentCache.js), pictures
+  // included as their URLs (the device's HTTP cache holds the bytes), and its first read then runs quietly over it.
+  const plainFeedKey = runtime.verseId && !routeState?.aestheticFilter && !routeState?.feedSeed
+    ? `aesthetic-feed:${runtime.verseId}:${runtime.subaccountId || userSubAccount?.id || ""}:${verseSettings?.feed?.defaultLane || ""}:${verseSettings?.feed?.defaultSort === "latest" ? "latest" : ""}`
+    : null;
+  const [seed] = useState(() => (plainFeedKey ? verseContentCache.read("recipe", plainFeedKey) : undefined) || null);
+  const seededRef = useRef(seed);
+  const [items, setItems] = useState(() => seed?.items || []);
   const [hiddenIds, setHiddenIds] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !seed);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(() => (seed ? seed.hasMore : true));
   const [hideMode, setHideMode] = useState(false);
   const [compactLayout, setCompactLayout] = useState(false);
-  const [tileRatios, setTileRatios] = useState({});
+  const [tileRatios, setTileRatios] = useState(() => seed?.tileRatios || {});
   const masonryRef = useRef({ items: [], compact: false, placed: new Map() });
 
   const verseId = runtime.verseId;
@@ -304,15 +313,17 @@ export default function AestheticPhoneFeed({
   const requestScopeRef = useRef(requestKey);
   requestScopeRef.current = requestKey;
   const fetchPage = useCallback(
-    async ({ reset = false } = {}) => {
+    async ({ reset = false, quiet = false } = {}) => {
       if (!verseId) return;
       requestControllerRef.current?.abort();
       const controller = new AbortController();
       requestControllerRef.current = controller;
       const requestId = requestSequenceRef.current + 1;
       requestSequenceRef.current = requestId;
-      if (reset) {
+      if (reset && !quiet) {
         setLoading(true);
+        setError("");
+      } else if (reset) {
         setError("");
       } else {
         setLoadingMore(true);
@@ -357,7 +368,10 @@ export default function AestheticPhoneFeed({
         });
       } catch (err) {
         if (requestScopeRef.current !== requestKey || requestId !== requestSequenceRef.current || controller.signal.aborted) return;
-        if ([401, 403, 404].includes(err?.response?.status)) setItems([]);
+        const denied = [401, 403, 404].includes(err?.response?.status);
+        // Over a cached feed a failed quiet read keeps what is shown; only a refusal clears it.
+        if (quiet && !denied) return;
+        if (denied) setItems([]);
         setError(err?.response?.data?.error || "Could not load the feed.");
         setHasMore(false);
       } finally {
@@ -371,12 +385,19 @@ export default function AestheticPhoneFeed({
   );
 
   useEffect(() => {
-    cursorRef.current = null;
+    const quiet = Boolean(seededRef.current);
+    cursorRef.current = quiet ? seededRef.current.cursor || null : null;
     viewEmittedRef.current = new Set();
-    setHasMore(true);
-    void fetchPage({ reset: true });
+    if (!quiet) setHasMore(true);
+    void fetchPage({ reset: true, quiet }).finally(() => { seededRef.current = null; });
     return () => requestControllerRef.current?.abort();
   }, [fetchPage, requestKey]);
+
+  // The plain feed as loaded (up to 96 posts) and its tiles' shapes, for the next visit.
+  useEffect(() => {
+    if (!plainFeedKey || loading || error || hiddenIds.length || items.length > 96 || !items.length) return;
+    verseContentCache.write("recipe", plainFeedKey, { items, cursor: cursorRef.current, hasMore, tileRatios });
+  }, [error, hasMore, hiddenIds.length, items, loading, plainFeedKey, tileRatios]);
 
   const refreshFeed = useCallback(() => fetchPage({ reset: true }), [fetchPage]);
   const pullState = useProfilePullRefresh(rootRef, {

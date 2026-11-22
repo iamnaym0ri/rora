@@ -107,6 +107,7 @@ import "./verses/aestheticPhone/verse-aesthetic-phone.css";
 import "./verseNav.css";
 import { DESTRUCTIVE_ACTION, confirmDestructive } from "./commands/commandConfirmation.js";
 import { holdBackgroundInertAll } from "./utils/backgroundInert.js";
+import { verseContentCache } from "./verses/verseContentCache.js";
 
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
 const AESTHETIC_TABLET_MEDIA_QUERY = [
@@ -700,11 +701,22 @@ export default function VerseNav() {
   const verseIdFromState = Number.isSafeInteger(stateVerseId) && stateVerseId > 0
     ? stateVerseId
     : null;
-  const [rawPayload, setRawPayload] = useState(null);
-  const [resolvedVerseId, setResolvedVerseId] = useState(null);
-  const [resolvedEntryIdentity, setResolvedEntryIdentity] = useState(null);
+  // Refinement list 02 (owner, 22 Nov 2026: "cache as much repetitive data"): a Verse entered before in this app
+  // session opens on what it last read (its shell payload and recipe state, verses/verseContentCache.js) at the first
+  // frame. The resolve, the enter and the recipe-state read still run, quietly over it; an entry that is refused
+  // (401/403/404) drops the copy and shows the entry error as before.
+  const entrySeedRef = useRef(undefined);
+  if (entrySeedRef.current === undefined) {
+    const cached = verseContentCache.read("verse-entry", String(verseName || "").toLowerCase());
+    entrySeedRef.current = cached?.payload && cached.verseId
+      && (!verseIdFromState || String(verseIdFromState) === String(cached.verseId)) ? { ...cached, slug: verseName } : null;
+  }
+  const entrySeed = entrySeedRef.current;
+  const [rawPayload, setRawPayload] = useState(() => entrySeed?.payload || null);
+  const [resolvedVerseId, setResolvedVerseId] = useState(() => entrySeed?.verseId ?? null);
+  const [resolvedEntryIdentity, setResolvedEntryIdentity] = useState(() => entrySeed?.identity || null);
   const [entryAttempt, setEntryAttempt] = useState(0);
-  const [entryState, setEntryState] = useState({ phase: "resolving", message: "" });
+  const [entryState, setEntryState] = useState(() => (entrySeed ? { phase: "ready", message: "" } : { phase: "resolving", message: "" }));
   const resolveEntryRequestRef = useRef(0);
   const enterEntryRequestRef = useRef(0);
   const loadedVerseIdentityRef = useRef("");
@@ -727,8 +739,12 @@ export default function VerseNav() {
     const controller = new AbortController();
 
     resolvedEntryTargetRef.current = null;
-    setRawPayload(null);
-    setResolvedEntryIdentity(null);
+    // A Verse opened from its cached copy keeps showing it while it is resolved and entered again.
+    const seeded = entrySeedRef.current?.slug === verseName ? entrySeedRef.current : null;
+    if (!seeded) {
+      setRawPayload(null);
+      setResolvedEntryIdentity(null);
+    }
     if (verseIdFromState) {
       resolvedEntryTargetRef.current = { slug: verseName, id: verseIdFromState };
       setResolvedVerseId(verseIdFromState);
@@ -750,8 +766,11 @@ export default function VerseNav() {
       return () => controller.abort();
     }
 
-    setResolvedVerseId(null);
-    setEntryState({ phase: "resolving", message: "" });
+    if (seeded) resolvedEntryTargetRef.current = { slug: verseName, id: seeded.verseId };
+    else {
+      setResolvedVerseId(null);
+      setEntryState({ phase: "resolving", message: "" });
+    }
     const resolveVerse = async () => {
       try {
         const res = await axios.get(`/verses/resolve/${verseName}`, {
@@ -761,12 +780,20 @@ export default function VerseNav() {
         if (requestId !== resolveEntryRequestRef.current || controller.signal.aborted) return;
         const nextVerseId = res?.data?.verseId;
         if (!nextVerseId) throw new Error("Verse resolution returned no identity");
+        if (seeded && String(seeded.verseId) !== String(nextVerseId)) {
+          // The slug now names another Verse: the cached copy is not this one.
+          entrySeedRef.current = null;
+          setRawPayload(null);
+        }
         resolvedEntryTargetRef.current = { slug: verseName, id: nextVerseId };
         setResolvedEntryIdentity({ slug: verseName, identity: res?.data?.identity || null });
         setResolvedVerseId(nextVerseId);
         setEntryState({ phase: "entering", message: "" });
       } catch (err) {
         if (requestId !== resolveEntryRequestRef.current || controller.signal.aborted) return;
+        // A cached copy stays through a network failure; the enter below decides access.
+        if (seeded && ![401, 403, 404].includes(err?.response?.status)) return;
+        if (seeded) dropEntrySeed();
         setEntryState({ phase: "error", message: toVerseEntryError(err, "resolve") });
       }
     };
@@ -774,6 +801,12 @@ export default function VerseNav() {
     void resolveVerse();
     return () => controller.abort();
   }, [entryAttempt, verseIdFromState, verseName, verseRouteUnauthorized]);
+
+  const dropEntrySeed = useCallback(() => {
+    entrySeedRef.current = null;
+    verseContentCache.forget("verse-entry", String(verseName || "").toLowerCase());
+    setRawPayload(null);
+  }, [verseName]);
 
   const refetchVerse = useCallback(async ({ entryRequest = false, signal } = {}) => {
     if (verseRouteUnauthorized || !resolvedVerseId) return null;
@@ -798,11 +831,15 @@ export default function VerseNav() {
     } catch (err) {
       if (requestId !== enterEntryRequestRef.current || signal?.aborted) return null;
       if (entryRequest) {
+        // Over a cached copy only a refusal ends the visit; a network failure keeps what is shown.
+        const seeded = entrySeedRef.current?.slug === verseName;
+        if (seeded && ![401, 403, 404].includes(err?.response?.status)) return null;
+        if (seeded) dropEntrySeed();
         setEntryState({ phase: "error", message: toVerseEntryError(err, "enter") });
       }
       return null;
     }
-  }, [resolvedVerseId, verseName, verseRouteUnauthorized]);
+  }, [dropEntrySeed, resolvedVerseId, verseName, verseRouteUnauthorized]);
 
   const retryVerseEntry = useCallback(() => {
     resolveEntryRequestRef.current += 1;
@@ -864,9 +901,9 @@ export default function VerseNav() {
   // tasks, pins, dismissed suggestions, and access requests so blocks can
   // render truthful unread badges / pinned strips / hidden suggestions on
   // first paint instead of a placeholder "no state yet" look.
-  const [recipeState, setRecipeState] = useState(null);
-  const [recipeStateVerseId, setRecipeStateVerseId] = useState(null);
-  const [recipeStateStatus, setRecipeStateStatus] = useState("idle");
+  const [recipeState, setRecipeState] = useState(() => (entrySeed?.recipeState ? entrySeed.recipeState : null));
+  const [recipeStateVerseId, setRecipeStateVerseId] = useState(() => (entrySeed?.recipeState ? entrySeed.verseId : null));
+  const [recipeStateStatus, setRecipeStateStatus] = useState(() => (entrySeed?.recipeState ? "ready" : "idle"));
   const recipeStateRequestRef = useRef(0);
   const refreshRecipeState = useCallback(async ({ reset = false, quiet = false, propagateError = false, signal } = {}) => {
     if (verseRouteUnauthorized || !resolvedVerseId) return null;
@@ -907,11 +944,24 @@ export default function VerseNav() {
       setRecipeStateStatus("idle");
       return undefined;
     }
-    void refreshRecipeState({ reset: true });
+    // A Verse opened from its cached copy refreshes its recipe state over the copy, quietly.
+    const seeded = entrySeedRef.current && String(entrySeedRef.current.verseId) === String(resolvedVerseId)
+      && entrySeedRef.current.recipeState;
+    void refreshRecipeState(seeded ? { quiet: true } : { reset: true });
     return () => {
       recipeStateRequestRef.current += 1;
     };
   }, [resolvedVerseId, refreshRecipeState]);
+
+  // What this visit last read, for the next entry in this app session. Written only after this visit's own enter
+  // answered (loadedVerseIdentityRef), so a copy is never older than an authorized read.
+  useEffect(() => {
+    if (!rawPayload || !resolvedVerseId || loadedVerseIdentityRef.current !== `${verseName}:${resolvedVerseId}`) return;
+    verseContentCache.write("verse-entry", String(verseName || "").toLowerCase(), {
+      verseId: resolvedVerseId, identity: resolvedEntryIdentity, payload: rawPayload,
+      recipeState: String(recipeStateVerseId) === String(resolvedVerseId) ? recipeState : null,
+    });
+  }, [rawPayload, recipeState, recipeStateVerseId, resolvedEntryIdentity, resolvedVerseId, verseName]);
 
   // PHASE 11UX Phase 3 — Mark a channel read. Fires a POST to the read
   // marker endpoint and patches the local recipeState.reads cache so the

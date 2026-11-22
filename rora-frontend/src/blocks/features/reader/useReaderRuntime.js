@@ -33,6 +33,7 @@ import {
 } from "../../../commands/recipeRuntimeActionRegistry.js";
 import { EDIT_OUTCOME, createResponseOutcome, editResponseOutcome } from "../../../main/contracts/editOutcome.js";
 import { normalizeWork, normalizeWorks, slugifyTopic } from "./readerWork.js";
+import { verseContentCache } from "../../../verses/verseContentCache.js";
 import { packReaderDraft, unpackReaderDraft } from './readerDraftRecovery.js';
 import {
   createReaderRequestCoordinator,
@@ -107,22 +108,26 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const generation = generationRef.current.value;
   const captureShare = useRecipeShareGuard(`reader:${accountId}:${verseId}`);
   const resourceClient = useMemo(() => createVerseResourcesClient(axios), []);
-  const [runtime, setRuntime] = useState(null);
+  // Refinement list 02 (owner, 22 Nov 2026: "cache as much repetitive data"): an archive opened before in this app
+  // session shows what it last read at once (verses/verseContentCache.js); its first read then runs quietly over it.
+  const cacheKey = verseId ? `reader:${verseId}` : null;
+  const [seed] = useState(() => (cacheKey ? verseContentCache.read("recipe", cacheKey) : undefined) || null);
+  const [runtime, setRuntime] = useState(() => seed?.runtime || null);
   const [workListRequest, setWorkListRequest] = useState(0);
-  const [works, setWorks] = useState([]);
-  const [archivedWorks, setArchivedWorks] = useState([]);
+  const [works, setWorks] = useState(() => seed?.works || []);
+  const [archivedWorks, setArchivedWorks] = useState(() => seed?.archivedWorks || []);
   const [savedWorks, setSavedWorks] = useState([]);
-  const [nextCursor, setNextCursor] = useState(null);
-  const [archivedCursor, setArchivedCursor] = useState(null);
+  const [nextCursor, setNextCursor] = useState(() => seed?.nextCursor || null);
+  const [archivedCursor, setArchivedCursor] = useState(() => seed?.archivedCursor || null);
   const [archivedPaging, setArchivedPaging] = useState(false);
-  const [resources, setResources] = useState([]);
-  const [resourceCursor, setResourceCursor] = useState(null);
+  const [resources, setResources] = useState(() => seed?.resources || []);
+  const [resourceCursor, setResourceCursor] = useState(() => seed?.resourceCursor || null);
   const [resourcesPaging, setResourcesPaging] = useState(false);
-  const [resourceCapabilities, setResourceCapabilities] = useState({ canManageReferences: false });
+  const [resourceCapabilities, setResourceCapabilities] = useState(() => seed?.resourceCapabilities || { canManageReferences: false });
   const [nav, setNav] = useState(() => parseReaderUrl(typeof window === "undefined" ? "" : window.location.search));
   const [activeWork, setActiveWork] = useState(null);
   const resourceImage = useResourceImageViewer(verseId, `${nav.section}:${activeWork?.id || ""}`);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !seed);
   const [paging, setPaging] = useState(false);
   // Reader has three independent asynchronous dependencies. They fail
   // independently so one outage can never erase the archive identity or the
@@ -130,7 +135,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const [error, setError] = useState("");
   const [worksError, setWorksError] = useState("");
   const [resourcesError, setResourcesError] = useState("");
-  const [loaded, setLoaded] = useState({ runtime: false, works: false, resources: false, archived: false });
+  const [loaded, setLoaded] = useState(() => seed?.loaded || { runtime: false, works: false, resources: false, archived: false });
   const [notice, setNotice] = useState(null);
   const [pending, setPending] = useState({});
   const [compose, setCompose] = useState(null);
@@ -455,9 +460,11 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     if (quiet && quietFailure) throw quietFailure;
   }, [applyUrl, fetchWork, raiseNotice, resourceClient, verseId]);
 
+  const seeded = useRef(seed);
   useEffect(() => {
     mounted.current = true;
-    void load();
+    if (seeded.current) load({ quiet: true }).catch(() => {}).finally(() => { seeded.current = null; });
+    else void load();
     return () => {
       mounted.current = false;
       requestRef.current.abort();
@@ -467,6 +474,14 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     // The runtime generation is intentionally keyed only by the exact Verse.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verseId]);
+
+  // What this visit shows, for the next one (up to 240 works; the saved list is read when it opens).
+  useEffect(() => {
+    if (!cacheKey || loading || !loaded.runtime || !runtime || works.length > 240) return;
+    verseContentCache.write("recipe", cacheKey, { runtime, works, nextCursor, archivedWorks, archivedCursor, resources,
+      resourceCursor, resourceCapabilities, loaded });
+  }, [archivedCursor, archivedWorks, cacheKey, loaded, loading, nextCursor, resourceCapabilities, resourceCursor, resources, runtime, works]);
+  useEffect(() => { if (cacheKey && !loading && !runtime && error) verseContentCache.forget("recipe", cacheKey); }, [cacheKey, error, loading, runtime]);
 
   useEffect(() => {
     const cached = draftCache.get(String(verseId));

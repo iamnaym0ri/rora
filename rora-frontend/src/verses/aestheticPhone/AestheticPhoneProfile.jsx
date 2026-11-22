@@ -28,6 +28,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import axios from "../../axios.jsx";
+import { verseContentCache } from "../verseContentCache.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { holdBackgroundInertAll } from "../../utils/backgroundInert.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
@@ -177,34 +178,41 @@ export default function AestheticPhoneProfile({
   const [nameRow, setNameRow] = useState(null);
 
   const [activeTab, setActiveTab] = useState(PROFILE_TABS.includes(initialTab) ? initialTab : "posts");
-  const [profilePayload, setProfilePayload] = useState(null);
-  const [profileLoading, setProfileLoading] = useState(true);
+  // Refinement list 02 correction (owner, 22 Nov 2026: "any and all data that is cachable"): a profile opened before in
+  // this app session shows its header, posts, boards and saved at the first frame (verses/verseContentCache.js: per
+  // account, in memory, reset with the session); its reads then run quietly over them.
+  const profileCacheKey = `${runtime.userId || ""}:${runtime.subaccountId || ""}:${resolvedVerseType}:${resolvedVerseId || ""}:${targetSubAccId || ""}`;
+  const [profileSeed] = useState(() => (targetSubAccId ? verseContentCache.read("aesthetic-profile", profileCacheKey) : null) || null);
+  const profileSeedRef = useRef(profileSeed ? profileCacheKey : null);
+  const contentSeedRef = useRef(Boolean(profileSeed));
+  const [profilePayload, setProfilePayload] = useState(() => profileSeed?.payload || null);
+  const [profileLoading, setProfileLoading] = useState(() => !profileSeed);
   const [profileError, setProfileError] = useState("");
-  const [serverPosts, setPosts] = useState([]);
+  const [serverPosts, setPosts] = useState(() => profileSeed?.posts || []);
   const [postsLoading, setPostsLoading] = useState(false);
   const [postsError, setPostsError] = useState("");
-  const [boards, setBoards] = useState([]);
+  const [boards, setBoards] = useState(() => profileSeed?.boards || []);
   const [boardsLoading, setBoardsLoading] = useState(false);
   const [boardsError, setBoardsError] = useState("");
-  const [savedPosts, setSavedPosts] = useState([]);
+  const [savedPosts, setSavedPosts] = useState(() => profileSeed?.savedPosts || []);
   const [savedLoading, setSavedLoading] = useState(false);
   const [savedError, setSavedError] = useState("");
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [requestPending, setRequestPending] = useState(false);
+  const [isFollowing, setIsFollowing] = useState(() => Boolean(profileSeed?.isFollowing));
+  const [requestPending, setRequestPending] = useState(() => Boolean(profileSeed?.requestPending));
   const [followBusy, setFollowBusy] = useState(false);
   const [messageBusy, setMessageBusy] = useState(false);
   const [messageError, setMessageError] = useState("");
-  const [dmThreadId, setDmThreadId] = useState(null);
+  const [dmThreadId, setDmThreadId] = useState(() => profileSeed?.dmThreadId || null);
   const [profileViewer, setProfileViewer] = useState(null);
   const [commentsOpenByPostId, setCommentsOpenByPostId] = useState({});
   const [commentsByPostId, setCommentsByPostId] = useState({});
   const [commentsLoadingByPostId, setCommentsLoadingByPostId] = useState({});
   const [commentsErrorByPostId, setCommentsErrorByPostId] = useState({});
-  const [profilePayloadKey, setProfilePayloadKey] = useState("");
+  const [profilePayloadKey, setProfilePayloadKey] = useState(() => (profileSeed ? profileCacheKey : ""));
   const profileRequestRef = useRef({ sequence: 0, controller: null });
   const contentRequestRef = useRef({ sequence: 0, controller: null });
   const commentRequestsRef = useRef(new Map());
-  const profilePayloadKeyRef = useRef("");
+  const profilePayloadKeyRef = useRef(profileSeed ? profileCacheKey : "");
   const tabRefs = useRef([]);
   const tabIdPrefix = useId().replace(/:/g, "");
   const profileContextKey = `${runtime.userId || ""}:${runtime.subaccountId || ""}:${resolvedVerseType}:${resolvedVerseId || ""}:${targetSubAccId || ""}`;
@@ -215,7 +223,7 @@ export default function AestheticPhoneProfile({
     setActiveTab(PROFILE_TABS.includes(initialTab) ? initialTab : "posts");
   }, [initialTab, targetSubAccId]);
 
-  const loadProfile = useCallback(async ({ preserve = true } = {}) => {
+  const loadProfile = useCallback(async ({ preserve = true, quiet = false } = {}) => {
     const requestKey = profileContextKey;
     const previousRequest = profileRequestRef.current;
     previousRequest.controller?.abort?.();
@@ -243,7 +251,7 @@ export default function AestheticPhoneProfile({
       setProfilePayload(null);
       setProfilePayloadKey("");
     }
-    setProfileLoading(true);
+    if (!quiet) setProfileLoading(true);
     setProfileError("");
     try {
       const response = await axios.get(`/verses/users/subacc/${targetSubAccId}`, {
@@ -260,11 +268,14 @@ export default function AestheticPhoneProfile({
       setDmThreadId(payload?.dmThreadId || payload?.threadId || null);
     } catch (error) {
       if (!isCurrentRequest() || isCanceledRequest(error, controller.signal)) return;
-      if (!hasMatchingPayload || [401, 403, 404].includes(error?.response?.status)) {
+      const denied = [401, 403, 404].includes(error?.response?.status);
+      if (!hasMatchingPayload || denied) {
         profilePayloadKeyRef.current = "";
         setProfilePayload(null);
         setProfilePayloadKey("");
       }
+      // Over a cached profile a failed quiet read keeps what is shown.
+      if (quiet && hasMatchingPayload && !denied) return;
       setProfileError(error?.response?.data?.error || "Failed to load profile.");
     } finally {
       if (isCurrentRequest()) setProfileLoading(false);
@@ -273,6 +284,17 @@ export default function AestheticPhoneProfile({
 
   useEffect(() => {
     const commentRequests = commentRequestsRef.current;
+    if (profileSeedRef.current === profileContextKey) {
+      // Opened from its cached copy: keep it, and read the profile again quietly.
+      void loadProfile({ preserve: true, quiet: true });
+      return () => {
+        profileRequestRef.current.controller?.abort?.();
+        contentRequestRef.current.controller?.abort?.();
+        abortCommentRequests(commentRequests);
+      };
+    }
+    profileSeedRef.current = null;
+    contentSeedRef.current = false;
     contentRequestRef.current.controller?.abort?.();
     abortCommentRequests(commentRequests);
     profilePayloadKeyRef.current = "";
@@ -309,6 +331,13 @@ export default function AestheticPhoneProfile({
   }, [loadProfile, profileContextKey]);
 
   const profileReady = Boolean(profilePayload && profilePayloadKey === profileContextKey);
+  // The profile as last read (header, posts, boards, saved), for the next visit.
+  useEffect(() => {
+    if (!profileReady || profileLoading || postsLoading || boardsLoading || savedLoading || profileError) return;
+    verseContentCache.write("aesthetic-profile", profileContextKey, { payload: profilePayload, posts: serverPosts, boards, savedPosts,
+      isFollowing, requestPending, dmThreadId });
+  }, [boards, boardsLoading, dmThreadId, isFollowing, postsLoading, profileContextKey, profileError, profileLoading, profilePayload,
+    profileReady, requestPending, savedLoading, savedPosts, serverPosts]);
   const viewerId = profileReady
     ? (profilePayload?.me?.id || runtime.subaccountId || userSubAccount?.id || null)
     : (runtime.subaccountId || userSubAccount?.id || null);
@@ -401,9 +430,14 @@ export default function AestheticPhoneProfile({
       return;
     }
 
-    setPostsLoading(requestedResources.includes("posts"));
-    setBoardsLoading(requestedResources.includes("boards"));
-    setSavedLoading(requestedResources.includes("saved"));
+    // The first read over a cached profile is quiet: what is shown stays until it is replaced.
+    const quietContent = contentSeedRef.current;
+    contentSeedRef.current = false;
+    if (!quietContent) {
+      setPostsLoading(requestedResources.includes("posts"));
+      setBoardsLoading(requestedResources.includes("boards"));
+      setSavedLoading(requestedResources.includes("saved"));
+    }
     if (requestedResources.includes("posts")) {
       setPostsError("");
     }

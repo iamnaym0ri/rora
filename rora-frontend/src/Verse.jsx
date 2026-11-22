@@ -1,5 +1,7 @@
 import useVerseFieldReveal from './platform/useVerseFieldReveal.js';
 import useDismissLayer from "./platform/useDismissLayer.js";
+import useVerseLiveStats from "./verses/useVerseLiveStats.js";
+import { useVerseExitTransition } from "./verses/verseExitTransition.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner (refreshed in Phase 10B)
 // Owner: shared core
 // Policy: Pure block renderer for both predefined and self-verse runs.
@@ -172,6 +174,10 @@ export default function Verse({ payload }) {
     verseId: canonicalVerseId,
     rawPayload,
   } = useVerse();
+  // Refinement list 02 (owner, 22 Nov 2026): every recipe's numbers follow the server's live stats in place.
+  useVerseLiveStats({ verseId: canonicalVerseId });
+  // Refinement list 02 (owner, 22 Nov 2026): leaving the Verse for Main plays its exit (verseExitTransition.js).
+  useVerseExitTransition();
   const manifest = useVerseManifest();
   const blockMode = useVerseBlockMode();
   let desktopAesthetic = false;

@@ -24,6 +24,7 @@ import {
 } from "../../main/contracts/contentPacket.js";
 import { innerControlTarget } from "../../components/threadActions/innerControl.js";
 import "../../verse.css";
+import { verseContentCache } from "../../verses/verseContentCache.js";
 
 const FEED_EVENT_ENDPOINT = "/verses/feed/event";
 const FEED_SEED_EVENT_ENDPOINT = "/verses/feed/seed-event";
@@ -590,8 +591,24 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   const filtersKey = useMemo(() => JSON.stringify(cfg.filters || {}), [cfg.filters]);
   cfgRef.current = cfg;
 
+  // Refinement list 02 correction (owner, 22 Nov 2026: "any and all data that is cachable"): a block list opened before
+  // in this app session shows what it last read at its first frame (verses/verseContentCache.js: per account, in
+  // memory, reset with the session) and its first read then runs quietly over it.
+  const blockCacheKey = Array.isArray(data?.items) || !cfg.autoFetch || !verseId ? null
+    : JSON.stringify(["feed-block", String(verseId), verseType, mode, aestheticId || null, filtersKey, cfg.endpoint, cfg.limit, seedKey, defaultLane]);
+  const blockSeedRef = useRef(undefined);
+  if (blockSeedRef.current === undefined) {
+    const cached = blockCacheKey ? verseContentCache.read("block-list", blockCacheKey) : null;
+    blockSeedRef.current = cached?.items?.length ? { key: blockCacheKey } : null;
+    if (blockSeedRef.current) {
+      cursorRef.current = cached.cursor || null;
+      setItems(cached.items);
+      setHasMore(Boolean(cached.hasMore));
+    }
+  }
+
   const fetchPage = useCallback(
-    async ({ reset = false } = {}) => {
+    async ({ reset = false, quiet = false } = {}) => {
       const activeCfg = cfgRef.current || {};
       if (!activeCfg.autoFetch || !verseId) return;
       if (Array.isArray(data?.items)) return;
@@ -606,8 +623,8 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       requestSequenceRef.current = requestId;
       const isCurrent = () => requestId === requestSequenceRef.current && !controller.signal.aborted;
 
-      if (reset) setLoading(true);
-      else setLoadingMore(true);
+      if (reset && !quiet) setLoading(true);
+      else if (!reset) setLoadingMore(true);
       setLoadError("");
 
       try {
@@ -665,6 +682,8 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         const aborted = controller.signal.aborted
           || err?.name === "CanceledError" || err?.name === "AbortError" || err?.code === "ERR_CANCELED";
         if (aborted || !isCurrent()) return;
+        // Over a cached list a failed quiet read keeps what is shown.
+        if (quiet) return;
         setLoadError(reset
           ? "The feed could not be loaded."
           : "More posts could not be loaded."
@@ -759,12 +778,22 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
   useEffect(() => {
     if (Array.isArray(data?.items)) return;
-
+    if (blockSeedRef.current && blockSeedRef.current.key === blockCacheKey) {
+      fetchPage({ reset: true, quiet: true });
+      return;
+    }
+    blockSeedRef.current = null;
     setItems([]);
     cursorRef.current = null;
     setHasMore(true);
     fetchPage({ reset: true });
-  }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit, seedKey, data?.items, fetchPage]);
+  }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit, seedKey, data?.items, fetchPage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The list as loaded (up to 96 posts), for the next visit.
+  useEffect(() => {
+    if (!blockCacheKey || loading || loadError || !items.length || items.length > 96) return;
+    verseContentCache.write("block-list", blockCacheKey, { items, cursor: cursorRef.current, hasMore });
+  }, [blockCacheKey, hasMore, items, loadError, loading]);
 
   // Cancel on unmount. Measured on the live site: leaving the Aesthetic Verse
   // left its feed request running for 8.9 SECONDS after the user was already

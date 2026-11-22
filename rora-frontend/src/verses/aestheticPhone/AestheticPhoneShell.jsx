@@ -41,6 +41,8 @@ import useAestheticNotices from "./useAestheticNotices.js";
 import { usePersonaHeartbeat } from "../../platform/personaPresence.js";
 import AestheticNoticeIsland from "./AestheticNoticeIsland.jsx";
 import { openActivityTarget } from "./aestheticPhoneUtils.js";
+import useVerseLiveStats from "../useVerseLiveStats.js";
+import { useVerseExitTransition } from "../verseExitTransition.js";
 
 const TAB_TO_PATH = {
   feed: "feed",
@@ -143,6 +145,8 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
   const navigate = useNavigate();
   const location = useLocation();
   const { routeState, setRouteState, emitIntent, verseSettings } = useVerse();
+  // Refinement list 02 (owner, 22 Nov 2026): leaving the Verse for Main plays its exit (verseExitTransition.js).
+  useVerseExitTransition();
   // Release 2.2.18 (owner item 12): the Verse's "Reduce motion" setting works on the phone. While this shell shows
   // with it on, the app's motion check says reduced and the page's CSS drops animations (motionPreference.js).
   const verseReduceMotion = Boolean(verseSettings?.ui?.reduceMotion);
@@ -151,6 +155,8 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
     return () => setVerseReducedMotion(false);
   }, [verseReduceMotion]);
   const runtime = useVerseRuntime();
+  // Refinement list 02 (owner, 22 Nov 2026): the feed, post focus, profile and explore counts follow live stats.
+  useVerseLiveStats({ verseId: runtime?.verseId });
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
   const verseId = runtime.verseId;
   const contentRef = useRef(null);

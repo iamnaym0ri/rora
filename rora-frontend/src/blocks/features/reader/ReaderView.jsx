@@ -29,6 +29,7 @@ import { readerPresenceCopy } from "./readerRuntimeModel.js";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
 import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscussion.jsx";
+import CommentGestureRow, { commentShownText } from "../../../components/discussion/CommentGestureRow.jsx";
 import { EditedMark } from "../../../components/discussion/CommentTime.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { holdBackgroundInertAll } from "../../../utils/backgroundInert.js";
@@ -82,9 +83,36 @@ function ResourceRow({ resource, onOpen }) {
   );
 }
 
-export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onBeginEdit, editing, onDelete, onReport, busy, timestamp, editedSuffix, canEdit = true, iconButtons = false }) {
+export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onBeginEdit, editing, onDelete, onReport, busy, timestamp, editedSuffix, canEdit = true, iconButtons = false, gestures = false }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const Wrapper = reply ? "article" : "div";
+  // Refinement list 02 (owner, 22 Nov 2026): Reader's discussion is the same discussion as Showcase's
+  // (NativeWorkDiscussion), so it gets the same change: options in the entry's ellipsis or a hold, a swipe left to
+  // reply, and an edit being saved shows its new text greyed.
+  if (gestures) return (
+    <CommentGestureRow as={Wrapper} className={reply ? "rd-reply" : "rd-thread-content"} comment={entry} canReply={!reply && Boolean(onReply)}
+      onReply={onReply} onBeginEdit={canEdit ? onBeginEdit : undefined} onDelete={onDelete} onReport={onReport} editing={editing} busy={busy}>
+      <header>
+        <span className="rd-comment-author">
+          <span className="rd-comment-avatar" aria-hidden="true">
+            <ProtectedAvatar src={typeof entry.author?.avatar === "string" ? entry.author.avatar : entry.author?.avatar?.src} alt=""
+              fallback={String(entry.author?.displayName || '?').charAt(0).toUpperCase()} />
+          </span>
+        {entry.author?.subaccountId && onOpenProfile ? (
+          <button type="button" className="rd-profile-link" onClick={() => onOpenProfile(entry.author.subaccountId)}>
+            {!reply ? <User size={12} aria-hidden="true" /> : null} {entry.author.displayName}
+          </button>
+        ) : <span>{entry.author?.displayName || "Former member"}</span>}
+        </span>
+        <span>{timestamp ?? formatWorkDate(entry.createdAt)}</span>
+      </header>
+      <p className={entry.saving ? "is-saving" : undefined} data-role="comment-text">{commentShownText(entry)}{editedSuffix === undefined ? <EditedMark edited={entry.editedAt} /> : editedSuffix}</p>
+      {!reply && onReply ? <div className="rd-comment-actions">
+        <button type="button" className="rd-alink" aria-label="Reply" disabled={editing} aria-hidden={editing || undefined}
+          style={editing ? { visibility: "hidden" } : undefined} onClick={() => onReply(entry)}><MessageCircle size={iconButtons ? 16 : 12} aria-hidden="true" />{!iconButtons && " Reply"}</button>
+      </div> : null}
+    </CommentGestureRow>
+  );
   return (
     <Wrapper className={reply ? "rd-reply" : "rd-thread-content"}>
       <header>
@@ -697,18 +725,18 @@ export default function ReaderView({
       ) : null}
 
       {canDiscuss && !phoneReading ? (
-        <div ref={discussionRef} tabIndex={-1} className="rd-discussion-destination"><NativeWorkDiscussion coordinate={discussion} renderComment={(entry, props) => (
-          <ReaderDiscussionEntry entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
+        <div ref={discussionRef} tabIndex={-1} className="rd-discussion-destination"><NativeWorkDiscussion coordinate={{ ...discussion, commentCount: stats.commentCount }} renderComment={(entry, props) => (
+          <ReaderDiscussionEntry entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} gestures />
         )} /></div>
       ) : null}
       {/* Stage 2 (owner, 23 Oct): on a phone the discussion board is Main's
           half-height discussion sheet, which pulls up to full height, painted
           with this Verse's colours. It stays mounted with the work, so its
           entries are already there when it opens. */}
-      {canDiscuss && phoneReading ? <NativeWorkDiscussion iconButtons coordinate={discussion}
+      {canDiscuss && phoneReading ? <NativeWorkDiscussion iconButtons coordinate={{ ...discussion, commentCount: stats.commentCount }}
         sheet={{ open: discussionOpen, onClose: () => setDiscussionOpen(false), returnFocus: () => discussTriggerRef.current, verseTitle }}
         renderComment={(entry, props) => (
-          <ReaderDiscussionEntry iconButtons entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
+          <ReaderDiscussionEntry iconButtons entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} gestures />
         )} /> : null}
     </article>
   );

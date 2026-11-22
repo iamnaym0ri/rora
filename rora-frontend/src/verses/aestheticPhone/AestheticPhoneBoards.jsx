@@ -20,6 +20,7 @@ import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticPhoneBoardCover from "./AestheticPhoneBoardCover.jsx";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 import ErrorToast from "../../platform/ErrorToast.jsx";
+import { verseContentCache } from "../verseContentCache.js";
 import {
   formatCount,
   getBoardItemMedia,
@@ -60,7 +61,12 @@ export default function AestheticPhoneBoards({
   const { user } = useAuth();
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
   const verseId = runtime.verseId;
-  const [boards, setBoards] = useState([]);
+  // Refinement list 02 correction (owner, 22 Nov 2026: "any and all data that is cachable"): the boards opened before
+  // in this app session show at the first frame (verses/verseContentCache.js); the read then runs quietly over them.
+  const boardsCacheKey = readOnly && initialBoardId ? null
+    : JSON.stringify(["aesthetic-boards", user?.id ?? null, verseId, verseType, ownerSubAccId, readOnly]);
+  const [boardsSeed] = useState(() => (boardsCacheKey ? verseContentCache.read("recipe", boardsCacheKey) : null) || null);
+  const [boards, setBoards] = useState(() => boardsSeed?.boards || []);
   const [boardsLoading, setBoardsLoading] = useState(false);
   const [boardsError, setBoardsError] = useState("");
   const [selectedBoardId, setSelectedBoardId] = useState(initialBoardId || routeState?.phoneBoardDetailId || null);
@@ -76,10 +82,14 @@ export default function AestheticPhoneBoards({
   const boardsRef = useRef(boards);
   const boardScope = JSON.stringify([user?.id ?? null, verseId, verseType, ownerSubAccId, readOnly]);
 
+  const boardsSeedScope = useRef(boardsSeed ? boardScope : null);
   useEffect(() => {
     boardsRequestRef.current += 1;
     detailRequestRef.current += 1;
-    setBoards([]);
+    if (boardsSeedScope.current !== boardScope) {
+      boardsSeedScope.current = null;
+      setBoards([]);
+    }
     setBoardDetail(null);
     return () => { boardsRequestRef.current += 1; detailRequestRef.current += 1; };
   }, [boardScope]);
@@ -87,6 +97,10 @@ export default function AestheticPhoneBoards({
   useEffect(() => {
     boardsRef.current = boards;
   }, [boards]);
+  useEffect(() => {
+    if (!boardsCacheKey || boardsLoading || boardsError || !boards.length) return;
+    verseContentCache.write("recipe", boardsCacheKey, { boards });
+  }, [boards, boardsCacheKey, boardsError, boardsLoading]);
 
   useEffect(() => {
     const nextId = initialBoardId || routeState?.phoneBoardDetailId || null;
