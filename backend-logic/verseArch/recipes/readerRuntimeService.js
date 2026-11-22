@@ -1,4 +1,5 @@
 import { engagementForPosts } from "../../roraArch/services/postEngagement.js";
+import { isPlaceholderPicture } from "../../roraArch/contracts/profileDefaults.js";
 import { contentPolicyCapabilities } from '../contentPolicy/contentPolicyProjection.js';
 import { canShareRecipeVerse, recipeWorkShareMap, recipeWorkShareProjection } from './recipeShareCapabilities.js';
 import { withPostMutationCounts } from "../../roraArch/services/postMutationCounts.js";
@@ -157,6 +158,7 @@ function parseProfileDocument(value) {
 
 function safeAvatar(value) {
   if (typeof value === "string") {
+    if (isPlaceholderPicture(value)) return null;   // List 03 part 2: a stored placeholder is no picture
     const src = normalizeChannelHubAccountUrl(value, { allowRelative: true });
     return src ? { src: projectMediaUrl(src) } : null;
   }

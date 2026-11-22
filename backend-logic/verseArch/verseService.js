@@ -1,4 +1,5 @@
 import { isReaderWork, LIKES_NOT_OFFERED } from "../roraArch/services/postEngagement.js";
+import { isPlaceholderPicture, personaPicture } from "../roraArch/contracts/profileDefaults.js";
 import { withoutDeadListingVisuals } from "../mediaArch/verseListingVisuals.js";
 import { requestTextPostOperation, textOperationIdentity, readTextPostReceipt, textPostOutcome,
   commitTextPost, sendTextPostError, textOperationError } from './recipes/textPostOperation.js';
@@ -2378,7 +2379,7 @@ function subAccToActor(subAcc) {
     subAccId: subAcc?.id || null,
     name: pd?.displayName || pd?.name || subAcc?.username || "Someone",
     username: pd?.username || subAcc?.username || null,
-    pfp: pd?.pfp || pd?.avatar || pd?.profilePic || null,
+    pfp: personaPicture(pd?.pfp || pd?.avatar || pd?.profilePic || null),
   };
 }
 
@@ -2402,7 +2403,7 @@ function subAccToConnectionSummary(
     username: pd?.username || subAcc?.username || "user",
     displayName: pd?.displayName || pd?.name || pd?.username || "Unnamed",
     bio: pd?.bio || "",
-    pfp: pd?.pfp || pd?.avatar || pd?.profilePic || null,
+    pfp: personaPicture(pd?.pfp || pd?.avatar || pd?.profilePic || null),
     banner: pd?.banner || null,
     followers_count: Number(acc?.followers_count ?? 0),
     following_count: Number(acc?.following_count ?? followingArr.length ?? 0),
@@ -3898,7 +3899,7 @@ function mapSubAccToTrackerUser(sub, scoreObj, bucket = "similar") {
     subAccId: sub.id,
     username: pd.username || `user-${sub.id}`,
     displayName: pd.name || pd.username || `User ${sub.id}`,
-    pfp: pd.pfp || null,
+    pfp: personaPicture(pd.pfp || null),
     banner,
     bio: pd.bio || "",
     subtitle: pd.subtitle || pd.tagline || "",
@@ -7309,7 +7310,7 @@ export function serializeChannelHubAccount({ verse, subaccount, membership, poli
   });
   const safePfp = pfpResource
     ? resourceMediaAccessPath({ verseId: subaccount.verse_id, ...pfpResource })
-    : (typeof profile.pfp === "string"
+    : (typeof profile.pfp === "string" && !isPlaceholderPicture(profile.pfp)
       ? normalizeChannelHubAccountUrl(profile.pfp, { allowRelative: true })
       : "");
 

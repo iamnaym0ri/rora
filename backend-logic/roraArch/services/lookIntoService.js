@@ -12,6 +12,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { personaPicture } from "../contracts/profileDefaults.js";
 import { noteVersePersonaActivity, versePresenceFor } from "../../verseArch/services/versePresence.js";
 import { unreadCount } from "../contracts/unreadCount.js";
 import { discoverLookInto, readLookIntoRowsByIds } from "./lookIntoDiscovery.js";
@@ -122,7 +123,7 @@ export function projectLookIntoMessageForResponse(msg) {
     threadId: msg.thread_id,
     senderSubaccountId: msg.sender_subaccount_id,
     senderDisplayName: pd.displayName || pd.username || "Unknown",
-    senderPfp: projectMediaUrl(pd.profilePicture || pd.pfp || null),
+    senderPfp: projectMediaUrl(personaPicture(pd.profilePicture || pd.pfp || null)),
     text: msg.content || null,
     // REFINEMENT List 01 S4 (L1): a picker GIF is the server-resolved GIPHY reference in `provider_gif`,
     // appended after the projection so it never inherits the row's storage key.
@@ -501,7 +502,7 @@ export async function getLookIntoSummaries(req, res) {
           return {
             subaccountId: id,
             displayName: pd.displayName || pd.username || "Unknown",
-            pfp: pd.profilePicture || pd.pfp || null,
+            pfp: personaPicture(pd.profilePicture || pd.pfp || null),
           };
         });
 
@@ -844,7 +845,7 @@ export async function sendLookIntoMessage(req, res) {
         threadId,
         senderSubaccountId: sa.id,
         senderDisplayName: sa.profiledata?.displayName || sa.profiledata?.username || "Unknown",
-        senderPfp: projectMediaUrl(sa.profiledata?.profilePicture || sa.profiledata?.pfp || null),
+        senderPfp: projectMediaUrl(personaPicture(sa.profiledata?.profilePicture || sa.profiledata?.pfp || null)),
         text: messageText,
         attachments: withProviderGifAttachment([], message.provider_gif ?? providerGif),
         replyToMessageId: replyToMessageId || null,
@@ -988,7 +989,7 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verse
       threadId,
       senderSubaccountId: sa.id,
       senderDisplayName: sa.profiledata?.displayName || sa.profiledata?.username || "Unknown",
-      senderPfp: projectMediaUrl(sa.profiledata?.profilePicture || sa.profiledata?.pfp || null),
+      senderPfp: projectMediaUrl(personaPicture(sa.profiledata?.profilePicture || sa.profiledata?.pfp || null)),
       text: messageText,
       attachments: withProviderGifAttachment(attachments.map((attachment) => {
         const projected = projectLookIntoAttachment(attachment, {

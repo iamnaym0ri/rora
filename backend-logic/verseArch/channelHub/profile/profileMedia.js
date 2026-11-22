@@ -12,6 +12,7 @@
 // profileResourceAuthority. This file never interprets bucket/object metadata.
 
 import { normalizeChannelHubAccountUrl } from "../../schemas/channelHubAccountUrlPolicy.js";
+import { isPlaceholderPicture } from "../../../roraArch/contracts/profileDefaults.js";
 import { projectMediaUrl } from "../../../mediaArch/mediaProjection.js";
 import { MEDIA_AVAILABILITY } from "./profileContract.js";
 
@@ -64,7 +65,8 @@ export function toProfileMediaDescriptor(storedValue, { rendition, withheld = fa
     return { availability: MEDIA_AVAILABILITY.UNAVAILABLE, descriptor: null };
   }
 
-  if (typeof storedValue !== "string" || !storedValue.trim()) {
+  // List 03 part 2: a stored placeholder is no picture: ABSENT, so the client draws its own default.
+  if (typeof storedValue !== "string" || !storedValue.trim() || isPlaceholderPicture(storedValue)) {
     return { availability: MEDIA_AVAILABILITY.ABSENT, descriptor: null };
   }
 
@@ -119,7 +121,7 @@ export function resourceMediaAccessPath({ verseId, resourceId, renditionKey }) {
 export function projectStoredProfileMediaForCompatibility(storedValue, { verseId, rendition } = {}) {
   const descriptor = parseStoredProfileResourceDescriptor(storedValue, { rendition });
   if (descriptor) return resourceMediaAccessPath({ verseId, ...descriptor });
-  if (typeof storedValue !== "string") return null;
+  if (typeof storedValue !== "string" || isPlaceholderPicture(storedValue)) return null;
   return normalizeChannelHubAccountUrl(storedValue, { allowRelative: true }) || null;
 }
 
@@ -169,7 +171,7 @@ export function toRosterMediaDescriptor(storedValue, { verseId, rendition } = {}
 
 export function hasMappableStoredProfileMedia(storedValue, { rendition } = {}) {
   if (parseStoredProfileResourceDescriptor(storedValue, { rendition })) return true;
-  return typeof storedValue === "string"
+  return typeof storedValue === "string" && !isPlaceholderPicture(storedValue)
     && !!normalizeChannelHubAccountUrl(storedValue, { allowRelative: true });
 }
 

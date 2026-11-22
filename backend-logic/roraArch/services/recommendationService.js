@@ -1,4 +1,5 @@
 import { orderVerseCollection } from "../contracts/verseCollectionOrder.js";
+import { personaPicture } from "../contracts/profileDefaults.js";
 /**
  * Recommendation Service — V1 Beta
  *
@@ -633,7 +634,7 @@ export async function buildRecommendationSnapshot(userId) {
         profile: {
           username: profile.username || null,
           name: profile.name || null,
-          pfp: profile.pfp || null,
+          pfp: personaPicture(profile.pfp || null),
           bio: profile.bio || null,
         },
         createdAt: row.created_at || null,

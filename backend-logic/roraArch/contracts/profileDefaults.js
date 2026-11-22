@@ -47,6 +47,32 @@ function normalizeUrl(value) {
 export const DEFAULT_PROFILE_PICTURE_URL = ENFORCED_DEFAULT_PFP_URL;
 
 /**
+ * REFINEMENT List 03 part 2: a STORED placeholder is not a picture.
+ *
+ * Some Verse personas were saved with a placeholder as their picture (live, 22 Nov: 20 active seats hold the retired
+ * Pinterest default and 2 the local default path), so reads handed the placeholder out as if it were the person's
+ * picture (owner: "the ethereal verse look into doesn't show pfp image"). The persona projections answer `null` for
+ * one instead, which every client already draws as its own default. No row is rewritten: what is stored stays a
+ * record of what was saved. Main profile pictures keep their documented default (`resolveProfilePicture`).
+ */
+export function isPlaceholderPicture(value) {
+  const text = normalizeUrl(value);
+  if (!text) return false;
+  if (text === RETIRED_DEFAULT_PFP_URL || text.split(/[?#]/)[0] === ENFORCED_DEFAULT_PFP_URL) return true;
+  try {
+    const url = new URL(text);
+    return /^https?:$/.test(url.protocol) && url.pathname === ENFORCED_DEFAULT_PFP_URL;
+  } catch {
+    return false;
+  }
+}
+
+/** A Verse persona's picture as a response value: null for a stored placeholder, the value otherwise. */
+export function personaPicture(value) {
+  return isPlaceholderPicture(value) ? null : value;
+}
+
+/**
  * The one place a profile picture becomes a browser value.
  *
  * Every caller shapes an API response, so the projection belongs here rather

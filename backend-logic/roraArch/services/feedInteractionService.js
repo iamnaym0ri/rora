@@ -1,4 +1,5 @@
 import { isReaderWork, LIKES_NOT_OFFERED, shareRefusal } from "./postEngagement.js";
+import { personaPicture } from "../contracts/profileDefaults.js";
 import { memberWorkImagePath } from "../../verseArch/recipes/showcaseWorkImagePath.js";
 
 /**
@@ -840,7 +841,7 @@ export async function shareContent(req, res) {
           // 2.2.19: the card subset at send time; the app renders it through the tracker's own display.
           trackerCard: trackerCardSnapshot(trackerSnapshot),
           ownerName: trackerData?.profiledata?.name || trackerData?.profiledata?.displayName || null,
-          ownerPfp: trackerData?.profiledata?.pfp || null,
+          ownerPfp: personaPicture(trackerData?.profiledata?.pfp || null),
           accent: trackerLegacy.accent,
           navTarget: navTarget || null,
         }

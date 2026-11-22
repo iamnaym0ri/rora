@@ -10,7 +10,7 @@ import { withoutCachedDmReadPositions } from "./contracts/dmThreadCachePrivacy.j
 import {getBlockedUserIds,getBlockedByUserIds,isBlocked} from "../roraArch/models/blockModel.js";
 import { areFriends } from "../roraArch/models/mainContentModel.js";
 import { canViewAtVisibility, getEffectiveProfileVisibilityMany } from "../roraArch/contracts/profileVisibility.js";
-import { DEFAULT_PROFILE_PICTURE_URL, resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
+import { DEFAULT_PROFILE_PICTURE_URL, personaPicture, resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
 import { projectMediaUrl } from "../mediaArch/mediaProjection.js";
 import { PROFILE_MEDIA_RENDITIONS, projectStoredProfileMediaForCompatibility } from "./channelHub/profile/profileMedia.js";
 import { foundingAtFor } from "./founding/foundingProjection.js";
@@ -4769,7 +4769,7 @@ export async function listRoomMembersWithProfiles({ roomId }) {
       status:         r.status,
       display_name:   pd.displayName || pd.display_name || pd.username || null,
       username:       pd.username || null,
-      avatar_url:     pd.pfp || pd.avatar || pd.avatar_url || null,
+      avatar_url:     personaPicture(pd.pfp || pd.avatar || pd.avatar_url || null),
     };
   });
 }
@@ -4840,7 +4840,7 @@ export async function fetchEligibleRoomMembers({ verseId, roomId, query, limit =
       subaccount_id: Number(s.id),
       display_name:  pd.displayName || pd.display_name || pd.username || null,
       username:      pd.username || null,
-      avatar_url:    pd.pfp || pd.avatar || pd.avatar_url || null,
+      avatar_url:    personaPicture(pd.pfp || pd.avatar || pd.avatar_url || null),
     });
     if (out.length >= limit) break;
   }

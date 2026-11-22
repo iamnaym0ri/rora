@@ -1,3 +1,4 @@
+import { personaPicture } from "./profileDefaults.js";
 // VERSE DM ACTIVITY — one key, one preference rule, for every writer
 // ============================================================================
 // A Verse DM thread can be written from Verse (verseService.sendDmMessage),
@@ -20,7 +21,7 @@ export function verseDmActor(subaccount) {
     subAccId: subaccount?.id ?? null,
     name: pd.displayName || pd.name || subaccount?.username || "Someone",
     username: pd.username || subaccount?.username || null,
-    pfp: pd.pfp || pd.avatar || pd.profilePic || null,
+    pfp: personaPicture(pd.pfp || pd.avatar || pd.profilePic || null),
   };
 }
 

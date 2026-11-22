@@ -7,6 +7,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { isPlaceholderPicture } from "../contracts/profileDefaults.js";
 import { logger } from "../../shared/logger.js";
 import { filterVerseChatMessages } from "../../moderationArch/moderationHooks.js";
 import {
@@ -59,7 +60,7 @@ function projectChannelMessage(row) {
       profile.displayName || profile.display_name || profile.username || "Unknown",
       96,
     ) || "Unknown",
-    senderPfp: typeof profile.pfp === "string" && /^https?:\/\//i.test(profile.pfp)
+    senderPfp: typeof profile.pfp === "string" && /^https?:\/\//i.test(profile.pfp) && !isPlaceholderPicture(profile.pfp)
       ? profile.pfp.slice(0, 500)
       : null,
     text: cleanText(row.content, 2_000),
