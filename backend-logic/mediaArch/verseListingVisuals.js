@@ -12,6 +12,7 @@
 //     (migration 62's verse_listing_visual_ok_v1);
 //   · the object itself is servable: an owned object not deleted, or a Resource that is active and `clean`.
 // Anything uncertain fails closed. A replaced picture stops being admitted within the cache window (30 s).
+// A NEW picture is admitted at once (REFINEMENT List 03 S2, "updates win over caches"): see currentVisual below.
 import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
 import { resolveHeroFromParts } from "../verseArch/shared/verseHeroImage.js";
@@ -21,6 +22,8 @@ import { resolveOwnMediaUrl } from "./mediaReference.js";
 const VERSE_KEY = /^verse\/([1-9]\d{0,9})\//;
 const RESOURCE_ROUTE = /\/verses\/([1-9]\d{0,9})\/resources\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/content(?:[?#]|$)/i;
 const TTL_MS = 30_000;
+// A miss on a cached list is re-read at most this often per Verse, so refusals cannot turn into a read per request.
+const MISS_REREAD_MS = 1_000;
 const cache = new Map();
 export const LISTING_SLOTS = Object.freeze(["hero", "background", "banner"]);
 
@@ -70,8 +73,23 @@ async function loadVerseVisuals(verseId, db) {
     logger.warn({ err: { code: err?.code, message: err?.message }, verseId, where: "verseListingVisuals.load" }, "Verse pictures unavailable");
     return null; // not cached: a transient failure must not stick
   }
-  cache.set(verseId, { value, expires: now + TTL_MS });
+  cache.set(verseId, { value, expires: now + TTL_MS, loadedAt: now });
   return value;
+}
+
+// The Verse's current picture that `matches`, or null. A picture set after the list was cached is not in it yet, so
+// before refusing, a cached list older than MISS_REREAD_MS is read again once: a new hero, background or banner is
+// servable at once, on every instance and whichever write path changed it. A match costs nothing extra. The rule is
+// unchanged: only the Verse's current pictures match, and the object's own state is still read on every request.
+async function currentVisual(verseId, db, matches) {
+  const hit = cache.get(verseId);
+  const verse = await loadVerseVisuals(verseId, db);
+  const match = verse?.visuals.find(matches);
+  if (match) return match;
+  const now = Date.now();
+  if (!hit || hit.expires <= now || now - hit.loadedAt < MISS_REREAD_MS) return null;
+  cache.delete(verseId);
+  return (await loadVerseVisuals(verseId, db))?.visuals.find(matches) || null;
 }
 
 async function listingAllowed(verseId, objectId, db) {
@@ -94,8 +112,7 @@ export async function admitListingVisualObject({ bucket, objectKey, viewerId }, 
   if (!viewerId || !bucket || !objectKey) return null;
   const verseId = verseIdFromObjectKey(objectKey);
   if (!verseId) return null;
-  const verse = await loadVerseVisuals(verseId, db);
-  const match = verse?.visuals.find((v) => v.bucket === bucket && v.objectKey === objectKey);
+  const match = await currentVisual(verseId, db, (v) => v.bucket === bucket && v.objectKey === objectKey);
   if (!match) return null;
   // The object behind the picture must itself be servable.
   const [{ data: owned }, { data: resource }] = await Promise.all([
@@ -123,9 +140,8 @@ export async function isListingVisualResource({ verseId, row, viewerId }, deps =
   const db = deps.supabase || supabase;
   if (!viewerId || !row?.id) return false;
   if (Number(row.verse_id) !== Number(verseId) || row.deleted_at || row.status !== "active" || row.moderation_status !== "clean") return false;
-  const verse = await loadVerseVisuals(Number(verseId), db);
   const id = String(row.id).toLowerCase();
-  const match = verse?.visuals.find((v) => (v.resourceId === id && v.verseId === Number(verseId))
+  const match = await currentVisual(Number(verseId), db, (v) => (v.resourceId === id && v.verseId === Number(verseId))
     || (v.bucket && v.bucket === row.storage_bucket && v.objectKey === row.storage_object_key));
   if (!match) return false;
   return listingAllowed(Number(verseId), null, db);
