@@ -81,6 +81,7 @@ import { startTutorial } from "./tutorial/tutorialStore.js";
 import "./main.css";
 import "./feed/feedBatch.css";
 import { recoveryOwner } from "../platform/browserRecovery.js";
+import { useProtectedMedia } from "../platform/useProtectedMedia.js";
 
 // A block, a restriction or an unblock forgets that person's cached profile
 // (list 02 correction, profileLibrary/profileCacheForget.js).
@@ -2065,11 +2066,23 @@ function MainShellInner({ customStageContent = null }) {
     && searchOpen
     && shellMeta.searchMode !== "verses";
 
-  const shellBackground = activeSection === "profile"
+  const shellBackgroundSource = activeSection === "profile"
     ? profileShellBackground
     : activeSection === "verses"
       ? verseShellBackground
       : null;
+  // List 02 follow-up: the profile (and Verse) background goes through the
+  // media loader, so the phones keep it across launches (their persistent
+  // media cache); on the web the loader hands back the URL itself. While a new
+  // picture loads, what shows stays (the layers still cross-fade); a picture
+  // the loader cannot get falls back to the URL, as before.
+  const shellBackgroundMedia = useProtectedMedia(shellBackgroundSource || "", { kind: "image" });
+  const shownShellBackgroundRef = useRef(null);
+  const shellBackground = !shellBackgroundSource ? null
+    : shellBackgroundMedia.state === "ready" && shellBackgroundMedia.url ? shellBackgroundMedia.url
+      : shellBackgroundMedia.state === "error" || shellBackgroundMedia.state === "unsupported" ? shellBackgroundSource
+        : shownShellBackgroundRef.current;
+  shownShellBackgroundRef.current = shellBackground;
   const shellBackgroundVisible = !!(shellBackgroundLayers.base || shellBackgroundLayers.incoming);
   // `contain` exists so a desktop wallpaper is never cropped. On a handheld it
   // is almost always wrong: a landscape picture inside a portrait viewport

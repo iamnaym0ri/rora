@@ -13,6 +13,7 @@ import { realtimeStatus } from "../lib/roraRealtimeAdapter.js";
 import { SELF_VERSE_TEMPLATE_KEY } from "../utils/verseInstanceRef.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { applyActivityRead, keepSharedConnectors } from "./lib/activityOverrides.js";
+import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
 
 const EMPTY_ACTIVITY = Object.freeze({});
 
@@ -96,6 +97,15 @@ export default function ProfileActivityBar({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
+  // List 02 follow-up: the profile background goes through the media loader, so
+  // the phones keep it across launches (their persistent media cache); on the
+  // web the loader hands back the URL itself. A picture the loader cannot get
+  // falls back to the URL, as before.
+  const backgroundMedia = useProtectedMedia(connectionsBackground || "", { kind: "image" });
+  const background = !connectionsBackground ? ""
+    : backgroundMedia.state === "ready" && backgroundMedia.url ? backgroundMedia.url
+      : backgroundMedia.state === "error" || backgroundMedia.state === "unsupported" ? connectionsBackground
+        : "";
   const isSelf = String(viewerRelation || "").toLowerCase() === "self";
   const profileUserId = useMemo(
     () => resolveProfileUserId(profile),
@@ -317,7 +327,7 @@ export default function ProfileActivityBar({
           {connectionsBackground ? (
             <div
               className="profile-activity-deck-bg"
-              style={{ backgroundImage: `url(${connectionsBackground})` }}
+              style={background ? { backgroundImage: `url(${background})` } : undefined}
               aria-hidden="true"
             />
           ) : null}
@@ -360,7 +370,7 @@ export default function ProfileActivityBar({
       // With a banner behind it the deck is chrome laid over a picture, so it
       // keeps its dark scrim and light text under the light theme too.
       data-rora-surface={connectionsBackground ? "media" : undefined}
-      style={connectionsBackground ? { backgroundImage: `url(${connectionsBackground})` } : undefined}
+      style={background ? { backgroundImage: `url(${background})` } : undefined}
     >
       <div className={`main-profile-activity-row profile-activity-bar${isSelf ? " self-view" : " outsider-view"}`}>
         {verseCard}
