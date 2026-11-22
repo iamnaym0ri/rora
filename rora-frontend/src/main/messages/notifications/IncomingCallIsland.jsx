@@ -11,6 +11,9 @@ import { useCall } from '../CallContext.js';
 import { callTimestamp } from '../vc/lib/callDuration.js';
 import { createIncomingRing } from '../vc/lib/incomingRing.js';
 import { isMediaActive, observeMediaActivity } from '../../../platform/mediaLifecycle.js';
+import { realtimeOpen, subscribeToIncomingCalls } from '../../lib/roraRealtimeAdapter.js';
+import { createDoorbellPoll } from '../../lib/doorbellPoll.js';
+import { readThrough } from '../../../platform/resourceCache.js';
 import './incoming-call-island.css';
 
 // Incoming call island (owner, 6 Nov): wherever the person is in the app, a
@@ -99,13 +102,13 @@ export default function IncomingCallIsland() {
   useEffect(() => {
     if (!enabled) { setIncoming(null); return undefined; }
     const generation = nativeSessionBoundary.capture(), account = key(user.id);
-    let live = true, running = false, timer = null;
+    let live = true;
     const current = () => live && nativeSessionBoundary.current(generation) && key(nativeSessionBoundary.account()) === account;
+    // Refinement list 03 part 2: the `calls.incoming` doorbell rings this read
+    // (doorbellPoll.js); the 5 s poll is now only the fallback while it cannot
+    // (no stream, or a server without the topic), and every 60 s while it can.
     const read = async () => {
-      clearTimeout(timer);
-      if (!current() || running) return;
-      if (document.visibilityState !== 'visible') { timer = setTimeout(read, POLL_MS); return; }
-      running = true;
+      if (!current() || document.visibilityState !== 'visible') return;
       try {
         const { data } = await axios.get('/rora/main/calls/incoming', { timeout: 10000 });
         if (!current()) return;
@@ -114,9 +117,10 @@ export default function IncomingCallIsland() {
         if (!ringing) { setIncoming(null); return; }
         let profile = profiles.current.get(key(ringing.threadId));
         if (!profile) {
-          const threads = await axios.get('/rora/main/messages/threads', { timeout: 15000 });
+          // The thread list with its ETag (a 304 when unchanged).
+          const threads = await readThrough(axios, account, 'messages.threads', '/rora/main/messages/threads', { timeout: 15000 });
           if (!current()) return;
-          const thread = (threads.data?.threads || []).find(row => key(row.id) === key(ringing.threadId));
+          const thread = (threads?.threads || []).find(row => key(row.id) === key(ringing.threadId));
           profile = callerProfile(thread, ringing.callerUserId);
           if (profile) profiles.current.set(key(ringing.threadId), profile);
         }
@@ -127,15 +131,13 @@ export default function IncomingCallIsland() {
           ringUntil: (callTimestamp(ringing.lifecycle.ringingUntil) ?? Date.now()) - offset });
       } catch {
         if (current()) setIncoming(null);
-      } finally {
-        running = false;
-        if (current()) timer = setTimeout(read, POLL_MS);
       }
     };
-    void read();
-    document.addEventListener('visibilitychange', read);
+    const poll = createDoorbellPoll({ read, fastMs: POLL_MS, connected: realtimeOpen,
+      subscribe: handlers => subscribeToIncomingCalls(handlers) });
+    poll.start();
     const reset = nativeSessionBoundary.onReset(() => { setIncoming(null); profiles.current.clear(); dismissed.current.clear(); });
-    return () => { live = false; clearTimeout(timer); document.removeEventListener('visibilitychange', read); reset(); };
+    return () => { live = false; poll.stop(); reset(); };
   }, [enabled, user?.id]);
 
   // Ringing ends on time even between two reads.

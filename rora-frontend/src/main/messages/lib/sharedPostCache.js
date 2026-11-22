@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import axios from "../../../axios.jsx";
 import { nativeSessionBoundary } from "../../../platform/sessionBoundary.js";
 import { sharedPostReadPath, validateSharedPostRead } from "./sharedPostRead.js";
+import { cachedGet } from "../../../platform/resourceCache.js";
 
 // Shared posts in chat, cached (refinement list 02 A1; owner: "posts in chat to
 // be cached as well"). One entry per account and post id for the app session:
@@ -74,11 +75,18 @@ export function readSharedPost(target, { force = false, now = Date.now() } = {})
   const account = nativeSessionBoundary.capture();
   const reading = { ...(known || { status: "checking", packet: null, access: null, previewPath: null }), reading: true };
   store(key, reading);
+  // Revalidated with its ETag (list 03 part 2): unchanged, the server answers
+  // 304 and the post shown stays as it is.
+  const shown = known && (known.status === "available" || known.status === "hidden") ? known : null;
   void Promise.resolve()
-    .then(() => axios.get(sharedPostReadPath(target)))
-    .then(({ data }) => {
-      const result = validateSharedPostRead(data, target.contentId);
-      return { status: statusOf(result), packet: result.packet || null, access: result.access, previewPath: result.previewPath || null };
+    .then(() => cachedGet(axios, sharedPostReadPath(target), { etag: shown?.etag || null }))
+    .then((answer) => {
+      if (answer.status === 304 && shown) {
+        return { status: shown.status, packet: shown.packet, access: shown.access, previewPath: shown.previewPath, etag: shown.etag };
+      }
+      const result = validateSharedPostRead(answer.data, target.contentId);
+      return { status: statusOf(result), packet: result.packet || null, access: result.access, previewPath: result.previewPath || null,
+        etag: answer.etag || null };
     })
     .catch((error) => {
       if (error?.response?.status === 404 && error?.response?.data?.code === "post_unavailable") {

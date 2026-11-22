@@ -45,7 +45,7 @@ import { nativeRetrySubmission, nativeRetrySource, nativeRetryKey, readFailedNat
 import MediaRemoval from './components/MediaRemoval.jsx';
 import { useDismissLayer } from '../../platform/useDismissLayer.js';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, Ban, ChevronDown, ChevronLeft, ChevronRight, FileText, Phone, PhoneOff, Settings, Settings2, Video } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
@@ -143,6 +143,8 @@ import { sharedPostReplyPreview } from "./lib/sharedReplyPreview.js";
 import { confirmVerseJoined } from "../utils/verseJoinedToast.js";
 import { enterRow } from "./lib/rowEntry.js";
 import { swapOwnUrl } from "../profileLibrary/ownIdentityFreshness.js";
+import { readThrough } from "../../platform/resourceCache.js";
+import { HELD_TEXT_FALLBACK_MS, HELD_TEXT_POLL_MS, heldTextDoorbell } from "../lib/heldTextDoorbell.js";
 import { sizeOf, sizedFrameStyle } from "./lib/mediaSizes.js";
 import useThreadTyping from "./hooks/useThreadTyping.js";
 import TypingIndicator from "./components/TypingIndicator.jsx";
@@ -989,8 +991,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const refreshThreads = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoadingThreads(true);
     try {
-      const res = await axios.get("/rora/main/messages/threads");
-      const nextThreads = res.data?.threads || [];
+      // With its ETag (list 03 part 2): unchanged, a 304 answers from the kept copy.
+      const data = await readThrough(axios, viewerIdRef.current, "messages.threads", "/rora/main/messages/threads");
+      const nextThreads = data?.threads || [];
       setThreads(nextThreads);
       const pendingThreadId = String(pendingThreadIdRef.current || "");
       if (pendingThreadId) {
@@ -1244,10 +1247,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
   }, [markEntering]);
 
+  // Held texts (list 03 part 2): `held.text.changed` rings both held lists
+  // below; their background reread is every 60 s while it can ring, 30 s while not.
+  useSyncExternalStore(heldTextDoorbell.subscribeLive, heldTextDoorbell.liveVersion, heldTextDoorbell.liveVersion);
+  const heldRead = { interval: heldTextDoorbell.live() ? HELD_TEXT_FALLBACK_MS : HELD_TEXT_POLL_MS };
   const heldMessages = useHeldText(user?.id, mainMessageHeldTarget(selectedThreadId),
     activeMode === 'main' && selectedThreadId != null && loadedThreadKey === String(selectedThreadId) && !threadError,
     () => loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true }), 'messages',
-    { query: { surface: 'main_dm' }, read: (data, scope) => mainMessageHeldItems(data, scope, messages) });
+    { query: { surface: 'main_dm' }, read: (data, scope) => mainMessageHeldItems(data, scope, messages) }, heldRead);
   const heldMessagesRef = useRef(heldMessages);
   heldMessagesRef.current = heldMessages;
 
@@ -1274,8 +1281,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     load.inFlight += 1;
     if (!silent) setLoadingLookInto(true);
     try {
-      const res = await axios.get("/rora/main/messages/look-into");
-      if (current() && Array.isArray(res.data?.summaries)) setLookInto(res.data.summaries);
+      const data = await readThrough(axios, viewerIdRef.current, "messages.lookInto", "/rora/main/messages/look-into");
+      if (current() && Array.isArray(data?.summaries)) setLookInto(data.summaries);
     } catch (error) {
       if (current() && [401, 403, 404].includes(error?.response?.status)) setLookInto([]);
     } finally {
@@ -1484,7 +1491,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const heldLookInto = useHeldText(user?.id, lookIntoReviewScope && { ...lookIntoReviewScope, viewKey: lookIntoThread.verseKey },
     activeMode === 'lookInto' && !lookIntoReturnPending,
     () => loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }), 'messages',
-    { query: { surface: lookIntoHeldScope(lookIntoThread)?.surface }, read: data => lookIntoHeldItems(data, lookIntoThread) });
+    { query: { surface: lookIntoHeldScope(lookIntoThread)?.surface }, read: data => lookIntoHeldItems(data, lookIntoThread) }, heldRead);
+  const heldLookIntoRef = useRef(heldLookInto);
+  heldLookIntoRef.current = heldLookInto;
+  useEffect(() => heldTextDoorbell.listen(() => {
+    void heldMessagesRef.current?.refresh?.();
+    void heldLookIntoRef.current?.refresh?.();
+  }), []);
 
   const receiveWorkDiscussion = useCallback((target, snapshot) => {
     if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return;

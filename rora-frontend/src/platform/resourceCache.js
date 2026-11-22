@@ -254,16 +254,43 @@ export function createResourceCache({ storage = defaultStorage(), boundary = nat
  * A conditional GET through the app's axios: the cached ETag as `If-None-Match`,
  * and a 304 passed back as `{ status: 304 }` instead of an error.
  */
-export async function cachedGet(request, url, { etag = null, params, signal } = {}) {
+export async function cachedGet(request, url, { etag = null, params, signal, timeout } = {}) {
   const res = await request.get(url, {
     params,
     signal,
+    ...(timeout ? { timeout } : {}),
     headers: etag ? { "If-None-Match": etag } : undefined,
     validateStatus: (status) => (status >= 200 && status < 300) || status === 304,
   });
   if (res.status === 304) return { status: 304 };
   const header = res.headers?.etag ?? (typeof res.headers?.get === "function" ? res.headers.get("etag") : null);
   return { status: res.status, data: res.data, etag: header || null };
+}
+
+/**
+ * A read the cache answers when nothing changed (refinement list 03 part 2:
+ * the thread list, settings and the Look Into list carry ETags now). The kept
+ * entry's ETag goes as `If-None-Match`; a 304 hands back the kept data (and
+ * marks it checked), a 200 is kept with its new tag. An answer without an
+ * ETag (a server from before) is kept without one, so the next read is a
+ * plain read as before. `freshMs`: a copy checked with the server that
+ * recently (by any reader) answers without a request (a timed poll that
+ * another reader's poll just covered). Returns the data.
+ */
+export async function readThrough(request, account, key, url, { params, signal, timeout, freshMs = 0, now = Date.now, cache = resourceCache } = {}) {
+  const usable = account != null && account !== "" && key;
+  const kept = usable ? cache.peek(account, key) : null;
+  if (kept && freshMs > 0 && now() - (Number(kept.checkedAt) || 0) < freshMs && kept.stale !== true) return kept.data;
+  const answer = await cachedGet(request, url, { etag: kept?.data !== undefined ? kept?.etag : null, params, signal, timeout });
+  if (answer.status === 304) {
+    if (kept) { cache.touch(account, key); return kept.data; }
+    // A 304 with nothing kept (another tab's copy went): read it whole.
+    const whole = await cachedGet(request, url, { params, signal, timeout });
+    if (usable && whole.status !== 304) cache.put(account, key, whole.data, { etag: whole.etag || null });
+    return whole.data ?? null;
+  }
+  if (usable) cache.put(account, key, answer.data, { etag: answer.etag || null });
+  return answer.data ?? null;
 }
 
 export const resourceCache = createResourceCache();

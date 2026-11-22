@@ -5,7 +5,9 @@ import useBackgroundRefresh from '../components/discussion/useBackgroundRefresh.
 import { readHeldTextPages, heldTextItems } from './heldText.js';
 
 // Memory only. A new visit reads the caller's own held records from the server.
-export default function useHeldText(accountId, scope, enabled, onRemoved, noun = 'comments', projection = null) {
+// `interval` (optional): the background reread's period; a caller with a doorbell for it
+// (Main DMs, list 03 part 2) reads less often while the doorbell can ring.
+export default function useHeldText(accountId, scope, enabled, onRemoved, noun = 'comments', projection = null, { interval } = {}) {
   const key = JSON.stringify([accountId, scope]);
   const [state, setState] = useState({ key, items: [], error: '', loading: false });
   const currentKey = useRef(key); currentKey.current = key;
@@ -46,7 +48,7 @@ export default function useHeldText(accountId, scope, enabled, onRemoved, noun =
     void refresh();
     return () => { release(); retire(); };
   }, [key, enabled, refresh]);
-  useBackgroundRefresh(refresh, enabled && Boolean(scope));
+  useBackgroundRefresh(refresh, enabled && Boolean(scope), interval);
   const accept = item => {
     if (!enabled || !scope || currentKey.current !== key || String(nativeSessionBoundary.account()) !== String(accountId)) throw Error('The active account or review target changed.');
     const accepted = (latest.current.projection?.read || heldTextItems)({ ok: true, items: [item] }, scope);
