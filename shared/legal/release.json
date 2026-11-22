@@ -43,7 +43,7 @@
     "backend-logic/mediaArch/mediaRouter.js": "f33ab67beaa1aa4ff17194b3ae4b22bf9888e1bbb65046f2d668a2cb8a6180cf",
     "backend-logic/mediaArch/mediaRuntime.js": "09fdf9baecb4501bc7413f56ea5fd230f0e2bf0d5da9338e3fbbb0bf522e2aed",
     "backend-logic/mediaArch/ownedMedia.js": "5d63b9688a0fc2525fa12a84dd979bf42e2975557f81d9c9ad5500a6d5a89769",
-    "backend-logic/mediaArch/storageObjectStream.js": "f9cb1da8f4417de008a473ff1589366ea6da58acace18a670d3630af721b9770",
+    "backend-logic/mediaArch/storageObjectStream.js": "8dfe1840700ec17dadb083e38a34d0e7e7805f3c734627eaccd82a76971991f2",
     "backend-logic/middlewares/legalReleaseBoundary.js": "9fb1d80ef7d894e90debc8f853e7cdaabb716ed3a91434c5912f9cc67f99a072",
     "backend-logic/middlewares/requireAuth.js": "4014e36a4df1e6ae0b2a217ea8d78613d49b80486d32e2fe3fd64a8398a1cc0f",
     "backend-logic/moderationArch/moderation/decisionService.js": "a5952b2b5da65311ba02ec9ee1a0b0d5b571c477d532f892d9961d5b068da88e",

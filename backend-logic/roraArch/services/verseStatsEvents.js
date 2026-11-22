@@ -23,13 +23,14 @@ import { POST_SURFACE } from "../../realtimeArch/realtimeContract.js";
 import { emitVerseStatsChanged } from "../../realtimeArch/realtimeEmit.js";
 import { ENGAGEMENT_KINDS, engagementKind, readEngagementCounts, verseOffersShare } from "./postEngagement.js";
 import { postSurface, verseIdOf, visibleToMembers } from "./postPublicationEvents.js";
+import { NUMERIC_VERSE_LABEL, resolvePostVerse } from "../contracts/versePostReadRule.js";
 
 export const STATS_WINDOW_MS = 1000;
 const MAX_PENDING = 5000;
 // More people behind one count than this and the count is not checked for blocks: it is left out (the client re-reads).
 export const ACTOR_CHECK_CAP = 500;
 const ID_RE = /^[1-9][0-9]{0,17}$/;
-const POST_COLUMNS = "id, user_id, verse_id, verse_type, visibility, metadata, save_count";
+const POST_COLUMNS = "id, user_id, verse_id, verse_type, verse_subaccount_id, visibility, metadata, save_count";
 const idOf = (value) => (value != null && ID_RE.test(String(value).trim()) ? String(value).trim() : null);
 const count = (value) => {
   const n = Number(value);
@@ -96,6 +97,33 @@ export async function viewerIndependentKinds(postId, kinds, numbers, db = supaba
 }
 
 /**
+ * List 02 follow-up 3: a post of a PREDEFINED Verse (Aesthetic and the others)
+ * carries the Verse's key (`aesthetics`) in `verse_id`, not its number, so it
+ * names no topic by itself. Its Verse is resolved exactly as every read does it
+ * (contracts/versePostReadRule.js `resolvePostVerse`: the author's persona type,
+ * the predefined Verse with that template key, and the legacy context aliases),
+ * and the event goes to that Verse's numeric id, the one its client subscribes to.
+ * Returns the numeric id as a string, or null.
+ */
+export async function predefinedVerseIdOf(post, db = supabase) {
+  const label = String(post?.verse_id ?? "").trim();
+  if (!label || NUMERIC_VERSE_LABEL.test(label) || post?.verse_subaccount_id == null) return null;
+  const [personas, predefinedVerses, aliases] = await Promise.all([
+    checked(db.from("verse_sub_accounts").select("id, user_id, verse_id, versetype, deactivated_at").eq("id", Number(post.verse_subaccount_id)).limit(1)),
+    checked(db.from("verses").select("verse_id, is_predefined, template_key, status").eq("is_predefined", true).limit(100)),
+    checked(db.from("media_legacy_context_aliases").select("context_label, verse_type").eq("context_label", label).limit(20))
+      .catch(() => []),
+  ]);
+  const verse = resolvePostVerse(post, {
+    personaById: new Map((personas || []).map((row) => [String(row.id), row])),
+    verseById: new Map(),
+    predefinedVerses: predefinedVerses || [],
+    aliases: aliases || [],
+  });
+  return verse && String(verse.status ?? "active") === "active" ? idOf(verse.verse_id) : null;
+}
+
+/**
  * The event for one post as it is now, or null when nothing should be sent
  * (not in a Verse, gone, not listed to members, or held/removed).
  */
@@ -104,7 +132,8 @@ export async function buildVerseStatsEvent(postId, { db = supabase, readCounts =
   if (!id) return null;
   // Round trip 1: the post (is it in a Verse, listed to members, which surface).
   const post = await checked(db.from("rora_posts").select(POST_COLUMNS).eq("id", Number(id)).maybeSingle());
-  const verseId = verseIdOf(post);
+  // A predefined Verse's post names its Verse by key; one more (parallel) read resolves the number.
+  const verseId = verseIdOf(post) || (post ? await predefinedVerseIdOf(post, db) : null);
   if (!post || !verseId || !visibleToMembers(post)) return null;
   const surface = postSurface(post);
   if (surface === POST_SURFACE.MAIN_POST) return null;

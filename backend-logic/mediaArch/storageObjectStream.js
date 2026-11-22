@@ -111,9 +111,33 @@ function upstreamHeadersFor(req) {
   };
   for (const name of FORWARDED_REQUEST_HEADERS) {
     const value = req?.headers?.[name];
-    if (typeof value === "string" && value) headers[name] = value;
+    if (typeof value === "string" && value) headers[name] = name === "if-none-match" ? strongEntityTags(value) : value;
   }
   return headers;
+}
+
+// ─── Weak comparison for If-None-Match (REFINEMENT List 02 follow-up 3) ─────
+// RFC 9110 §13.1.2: If-None-Match uses the WEAK comparison: `W/"x"` matches
+// `"x"`. Self-hosted Storage compares the header byte for byte, so a client
+// holding a weak validator (one Cloudflare weakened, or any client's) got a full
+// 200 instead of a 304 on every path that reaches this origin (`/media/owned/*`,
+// and any `/media/v1/o/*` the edge passes through). The tags are forwarded with
+// `W/` stripped, and an upstream 200 is checked once more here before a byte is
+// streamed: a weak match answers 304. Authorization has already run by then.
+function entityTags(header) {
+  return String(header || "").split(",").map((tag) => tag.trim()).filter(Boolean);
+}
+
+function strongEntityTags(header) {
+  return entityTags(header).map((tag) => tag.replace(/^W\//, "")).join(", ");
+}
+
+export function ifNoneMatchWeakHit(header, etag) {
+  if (!header || !etag) return false;
+  const tags = entityTags(header);
+  if (tags.includes("*")) return true;
+  const opaque = String(etag).trim().replace(/^W\//, "");
+  return tags.some((tag) => tag.replace(/^W\//, "") === opaque);
 }
 
 // ─── Range arithmetic ────────────────────────────────────────────────────────
@@ -368,6 +392,14 @@ export async function streamStorageObject({
       res.status(304).end();
       return { status: 304, bytesStreamed: false };
     }
+  }
+
+  if (status === 200 && ifNoneMatchWeakHit(req?.headers?.["if-none-match"], upstream.headers.get("etag"))) {
+    await upstream.body?.cancel().catch(() => {});
+    applyResponseHeaders(res, upstream, { cacheControl, corp, contentType, disposition });
+    res.removeHeader("Content-Length");
+    res.status(304).end();
+    return { status: 304, bytesStreamed: false };
   }
 
   if (status === 304) {

@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   blocks: [],            // [userId, blockedUserId] (kind 'block')
   verses: new Map(),     // verseId -> verses row
   members: new Map(),    // verseId -> [userId]
+  personas: new Map(),   // subaccount id -> verse_sub_accounts row
   emits: [],
   reads: 0,
 }));
@@ -38,6 +39,8 @@ vi.mock("../shared/db.js", () => {
       if (table === "rora_comments") return [...h.comments].flatMap(([post_id, ids]) => ids.map((user_id, i) => ({ id: post_id * 100 + i, post_id, user_id })));
       if (table === "saved_content") return [...h.saves].flatMap(([post_id, ids]) => ids.map((user_id) => ({ content_type: "reader_work", content_id: String(post_id), user_id })));
       if (table === "user_blocks") return h.blocks.map(([user_id, blocked_user_id]) => ({ kind: "block", user_id, blocked_user_id }));
+      if (table === "verse_sub_accounts") return [...h.personas.values()];
+      if (table === "media_legacy_context_aliases") return [];
       return [];
     };
     const run = () => rowsOf().filter((row) => filters.every((f) => f(row))).slice(0, limit);
@@ -110,7 +113,11 @@ beforeEach(() => {
   vi.useFakeTimers();
   Object.assign(h, { posts: new Map(), likes: new Map(), comments: new Map(), saves: new Map(), blocks: [], emits: [], reads: 0 });
   h.verses = new Map([[VERSE, { verse_id: VERSE, owner_user_id: 900, visibility: "public", is_predefined: false, key: "showcase" }]]);
-  h.members = new Map([[VERSE, [MEMBER]]]);
+  // A predefined Verse (the Aesthetic one): its posts carry the key in verse_id, not the number.
+  h.verses.set(88, { verse_id: 88, owner_user_id: null, visibility: "public", is_predefined: true, template_key: "aesthetics", key: null, status: "active" });
+  h.members = new Map([[VERSE, [MEMBER]], [88, [MEMBER]]]);
+  h.personas = new Map([[501, { id: 501, user_id: 900, verse_id: null, versetype: "aesthetics", deactivated_at: null }],
+    [502, { id: 502, user_id: 901, verse_id: null, versetype: "anime", deactivated_at: null }]]);
   stats.__resetVerseStatsForTest();
   hub.__test.reset();
   post(1, { showcase: { kind: "work", title: "A" } });
@@ -211,6 +218,31 @@ describe("coalescing (leading edge, then at most one per second)", () => {
     expect(statsEmits(4)).toHaveLength(1);
     // maybeSingle reads only: the post and the Verse (the rest are list reads in the same parallel round trip).
     expect(h.reads - before).toBe(2);
+  });
+});
+
+describe("predefined Verses (List 02 follow-up 3)", () => {
+  it("a like on a predefined Verse's post goes to that Verse's numeric id", async () => {
+    h.posts.set(6, { id: 6, user_id: 900, verse_id: "aesthetics", verse_type: "aesthetics", verse_subaccount_id: 501, visibility: "public", metadata: {}, share_count: 0, view_count: 3, save_count: 0 });
+    const member = await subscriber(MEMBER, ["verse.stats:88"]);
+    h.likes.set(6, [MEMBER]);
+    await star(6);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(member.stats(6).map((e) => e.data)).toEqual([{ verseId: "88", postId: "6", surface: POST_SURFACE.VERSE_POST,
+      counts: { likes: 1, comments: 0, views: 3, saves: 0, shares: 0 } }]);
+    expect(member.stats(6)[0].topic).toBe("verse.stats:88");
+  });
+
+  it("the read rule decides: a persona of another Verse type resolves to nothing, so nothing is sent", async () => {
+    h.posts.set(7, { id: 7, user_id: 901, verse_id: "aesthetics", verse_type: "aesthetics", verse_subaccount_id: 502, visibility: "public", metadata: {}, share_count: 0, view_count: 0, save_count: 0 });
+    await star(7);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(statsEmits(7)).toEqual([]);
+  });
+
+  it("subscribing still needs the Verse-level membership", async () => {
+    const outsider = await subscriber(OUTSIDER, ["verse.stats:88"]);
+    expect(outsider.verdict.refused).toEqual([{ topic: "verse.stats:88", code: "forbidden" }]);
   });
 });
 
