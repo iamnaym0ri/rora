@@ -86,6 +86,19 @@ import { fetchOutreachCapability } from "../../draftPreview/outreach/outreachApi
 import OutreachDraftsPanel from "../../draftPreview/outreach/OutreachDraftsPanel.jsx";
 import "../../draftPreview/outreach/outreach.css";
 import { cachedGet, resourceCache } from "../../platform/resourceCache.js";
+import {
+  HUB_KEY,
+  LIKES_KEY,
+  META_KEY,
+  OUTREACH_KEY,
+  OWNED_KEY,
+  dedupeByVerse,
+  hubEntryFromResponse,
+  legacyFavouriteOrder,
+  mergeFavouriteOrder,
+  positiveVerseId,
+  versePriorityState,
+} from "../verses/verseHubEntry.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 
 // Shared with the verse preview overlay so both "before you enter" surfaces show
@@ -98,87 +111,6 @@ const PHONE_TAB_TUTORIAL_ANCHORS = {
   discover: "verse-hub-library",
   create: "verse-hub-create",
 };
-
-function dedupeByVerse(rows = []) {
-  const map = new Map();
-  for (const row of rows || []) {
-    const key = recommendationCandidateId(row)
-      || normalizeVerseKey(row?.verseType || row?.verseKey || row?.name);
-    if (!key || map.has(key)) continue;
-    map.set(key, { ...row });
-  }
-  return [...map.values()];
-}
-
-function positiveVerseId(row = {}) {
-  const value = Number(row?.verseId ?? row?.verse_id);
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
-
-function versePriorityState(row = {}, options = {}) {
-  const key = normalizeVerseKey(options.keyOf?.(row));
-  const verseId = positiveVerseId(row);
-  const explicitlyPredefined = row?.isPredefined === true || row?.is_predefined === true;
-  const instanceScoped = verseId != null;
-  const defaultVerseId = Number(options.defaultVerseId);
-  const favouriteVerseIds = new Set(
-    (Array.isArray(options.favouriteVerseIds) ? options.favouriteVerseIds : [])
-      .map(Number)
-      .filter((value) => Number.isFinite(value) && value > 0)
-  );
-  const favouriteVerses = new Set(
-    (Array.isArray(options.favouriteVerses) ? options.favouriteVerses : [])
-      .map(normalizeVerseKey)
-      .filter(Boolean)
-  );
-  const explicitDefault = row?.isDefault === true || row?.is_default === true;
-  const explicitFavourite = row?.isFavourite === true
-    || row?.isFavorite === true
-    || row?.is_favourite === true
-    || row?.is_favorite === true;
-
-  return {
-    verseId,
-    preferenceKey: instanceScoped ? `verse:${verseId}` : key,
-    isDefault: typeof row.isDefault === 'boolean' ? row.isDefault : explicitDefault || (Number.isFinite(defaultVerseId) && defaultVerseId > 0
-      ? verseId === defaultVerseId
-      : explicitlyPredefined && !!key && key === normalizeVerseKey(options.defaultVerse)),
-    favourited: typeof row.isFavourite === 'boolean' ? row.isFavourite : explicitFavourite || (instanceScoped
-      ? favouriteVerseIds.has(verseId)
-      : favouriteVerses.has(key)),
-  };
-}
-
-function normalizeFavouriteOrderKey(value) {
-  const raw = String(value || "").trim().toLowerCase();
-  const verseId = raw.match(/^(?:verse|self):(\d+)$/)?.[1];
-  if (verseId) return `verse:${Number(verseId)}`;
-  return normalizeVerseKey(raw.replace(/^predefined:/, ""));
-}
-
-function mergeFavouriteOrder(...groups) {
-  const seen = new Set();
-  const order = [];
-  for (const group of groups) {
-    for (const value of Array.isArray(group) ? group : []) {
-      const key = normalizeFavouriteOrderKey(value);
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      order.push(key);
-    }
-  }
-  return order;
-}
-
-function legacyFavouriteOrder(favouriteVerses = [], favouriteVerseIds = []) {
-  return [
-    ...(Array.isArray(favouriteVerses) ? favouriteVerses : []).map(normalizeVerseKey).filter(Boolean),
-    ...(Array.isArray(favouriteVerseIds) ? favouriteVerseIds : [])
-      .map(Number)
-      .filter((value) => Number.isFinite(value) && value > 0)
-      .map((value) => `verse:${value}`),
-  ].reverse();
-}
 
 function verseInstanceIdentity(row = {}) {
   return recommendationCandidateId(row)
@@ -523,11 +455,7 @@ const hubMemory = { userId: null, hub: null, favourites: null, favouriteOrder: n
 // (platform/resourceCache.js): persisted, so the first frame after a cold start
 // shows the hub as last seen, and read again at most once per 5 minutes (with
 // If-None-Match), or at once on a hub change this screen hears of.
-const HUB_KEY = "verses.hub";
-const META_KEY = "verses.metadata";
-const LIKES_KEY = "verses.likes";
-const OWNED_KEY = "verses.owned";
-const OUTREACH_KEY = "verses.outreachCapability";
+// Keys and the hub entry are shared with MainShell (main/verses/verseHubEntry.js).
 // Whether this person sees the outreach controls (the server decides; every
 // outreach route checks again, so this only shows or hides). Kept with the hub
 // (list 02 A7): asked again at most once per 5 minutes.
@@ -805,19 +733,8 @@ export default function VersesSection({ versePriorityContext = null }) {
         setFocusVerseKey((prev) => (hasRequestedFocus ? nextFocus : (prev || nextFocus)));
         return;
       }
-      const res = { data: answer.data };
-      const nextHub = {
-        joined: dedupeByVerse(res.data?.joined || []),
-        recommended: dedupeByVerse(res.data?.recommended || []),
-        directory: dedupeByVerse(res.data?.directory || []),
-        buckets: {
-          likelyNext: dedupeByVerse(res.data?.buckets?.likelyNext || []),
-          friendRelevant: dedupeByVerse(res.data?.buckets?.friendRelevant || []),
-          trending: dedupeByVerse(res.data?.buckets?.trending || []),
-        },
-        hiddenRecommendations: dedupeByVerse(res.data?.hiddenRecommendations || []),
-        settingsContext: res.data?.settingsContext || {},
-      };
+      const entry = hubEntryFromResponse(answer.data);
+      const nextHub = entry.hub;
       hubHydratedRef.current = true;
       setHub(nextHub);
       if (metadataFailedRef.current) void loadMetadata();
@@ -837,42 +754,15 @@ export default function VersesSection({ versePriorityContext = null }) {
         }
         return next;
       });
-      const settingsFavs = [
-        ...(Array.isArray(res.data?.settingsContext?.favouriteVerses) ? res.data.settingsContext.favouriteVerses : []),
-        ...(Array.isArray(res.data?.settingsContext?.favoriteVerses) ? res.data.settingsContext.favoriteVerses : []),
-      ];
-      const settingsFavIds = [
-        ...(Array.isArray(res.data?.settingsContext?.favouriteVerseIds) ? res.data.settingsContext.favouriteVerseIds : []),
-        ...(Array.isArray(res.data?.settingsContext?.favoriteVerseIds) ? res.data.settingsContext.favoriteVerseIds : []),
-      ]
-        .map(Number)
-        .filter((value) => Number.isFinite(value) && value > 0)
-        .map((value) => `verse:${value}`);
-      const rowFavs = [
-        ...(nextHub.joined || []),
-        ...(nextHub.directory || []),
-      ]
-        .filter((row) => row?.isFavourite === true || row?.isFavorite === true)
-        .map((row) => {
-          const key = normalizeVerseKey(row?.verseType || row?.verseKey);
-          return versePriorityState(row, { keyOf: () => key }).preferenceKey;
-        });
-      const favs = new Set(
-        [...settingsFavs.map((v) => normalizeVerseKey(v)), ...settingsFavIds, ...rowFavs]
-          .filter(Boolean)
-      );
+      const favs = new Set(entry.favourites);
       setFavouritesSet(favs);
-      const nextFavouriteOrder = mergeFavouriteOrder(
-        res.data?.settingsContext?.favouriteVerseOrder,
-        legacyFavouriteOrder(settingsFavs, settingsFavIds.map((value) => Number(String(value).slice(6)))),
-        rowFavs,
-      );
+      const nextFavouriteOrder = entry.favouriteOrder;
       setFavouriteOrder(nextFavouriteOrder);
       hubMemory.userId = String(userId);
       hubMemory.hub = nextHub;
       hubMemory.favourites = [...favs];
       hubMemory.favouriteOrder = nextFavouriteOrder;
-      resourceCache.put(userId, HUB_KEY, { hub: nextHub, favourites: [...favs], favouriteOrder: nextFavouriteOrder }, { etag: answer.etag });
+      resourceCache.put(userId, HUB_KEY, entry, { etag: answer.etag });
       const nextFocus = pickFocus(nextHub);
       setFocusVerseKey((prev) => (hasRequestedFocus ? nextFocus : (prev || nextFocus)));
     } catch (error) {

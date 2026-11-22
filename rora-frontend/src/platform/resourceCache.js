@@ -160,6 +160,22 @@ export function createResourceCache({ storage = defaultStorage(), boundary = nat
       try { storage?.removeItem(full); } catch { /* ignore */ }
       emit(full);
     },
+    /** Every entry of `account` under `prefix` whose data `matches` goes (a block: list 02 correction). Returns how many. */
+    forgetWhere(account, prefix = "", matches = () => true) {
+      if (account == null || account === "") return 0;
+      const head = storageKey(account, prefix);
+      let count = 0;
+      for (const full of new Set([...memory.keys(), ...storedKeys()])) {
+        if (!full.startsWith(head)) continue;
+        const entry = readStored(full);
+        if (!entry || !matches(entry.data, full.slice(`${PREFIX}${account}:`.length))) continue;
+        memory.set(full, null);
+        try { storage?.removeItem(full); } catch { /* ignore */ }
+        emit(full);
+        count += 1;
+      }
+      return count;
+    },
     forgetAccount(account) {
       if (account == null || account === "") return;
       const head = `${PREFIX}${account}:`;

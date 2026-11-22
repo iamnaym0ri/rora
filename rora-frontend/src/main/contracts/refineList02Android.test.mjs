@@ -6,6 +6,8 @@ import { knownSize, mediaSize, rememberMediaSize, sizeOf, sizedFrameStyle, sized
 import { createConversationMemory } from "../messages/lib/conversationMemory.js";
 import { createResourceCache, cachedGet } from "../../platform/resourceCache.js";
 import { createSessionBoundary } from "../../platform/sessionBoundary.js";
+import { HUB_KEY, JOINED_LIST_KEY, hubEntryFromResponse } from "../verses/verseHubEntry.js";
+import { blockWriteTarget, forgetPersonProfile, installBlockForgetsProfiles } from "../profileLibrary/profileCacheForget.js";
 
 // Refinement list 02, android part.
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -294,9 +296,84 @@ test("A7: a conditional GET sends If-None-Match and passes a 304 back", async ()
 test("A7: the hub and profiles render from the cache and read only when due", () => {
   const hub = read("../sections/VersesSection.jsx");
   assert.match(hub, /if \(!force && hubHydratedRef\.current && cachedHub && !resourceCache\.due\(userId, HUB_KEY\)\) \{/);
-  assert.match(hub, /resourceCache\.put\(userId, HUB_KEY, \{ hub: nextHub, favourites: \[\.\.\.favs\], favouriteOrder: nextFavouriteOrder \}, \{ etag: answer\.etag \}\);/);
+  assert.match(hub, /const entry = hubEntryFromResponse\(answer\.data\);/);
+  assert.match(hub, /resourceCache\.put\(userId, HUB_KEY, entry, \{ etag: answer\.etag \}\);/);
   assert.match(hub, /window\.addEventListener\(VERSE_HUB_CHANGED, \(\) => resourceCache\.invalidate\("verses\.", nativeSessionBoundary\.account\(\)\)\);/);
   const profile = read("../sections/ProfileSection.jsx");
   assert.match(profile, /if \(kept && !silent && !resourceCache\.due\(user\?\.id, cacheKey\)\) \{\s*setLoading\(false\);\s*return;\s*\}/);
   assert.match(profile, /resourceCache\.update\(user\.id, PROFILE_KEY\(shownId\), \(\) => profile\);/);
 });
+
+// ── List 02 correction (#2482) ──────────────────────────────────────────────
+
+test("correction 1: MainShell's settings and search reads go through the hub's cache keys", () => {
+  const shell = read("../MainShell.jsx");
+  assert.equal(JOINED_LIST_KEY, "verses.joinedList");
+  assert.equal(HUB_KEY, "verses.hub");
+  // The three sources, each shown from the cache and read again only when due or forced.
+  assert.match(shell, /if \(kept\?\.data && !force && !resourceCache\.due\(actor, key\)\) return "shown";/);
+  assert.match(shell, /const answer = await cachedGet\(axios, url, \{ etag: kept\?\.data \? kept\.etag : null \}\);/);
+  assert.match(shell, /if \(await source\(JOINED_LIST_KEY, "\/rora\/main\/verses\/joined-list", fromJoinedList\) !== "missing"\) return;/);
+  assert.match(shell, /if \(await source\(JOINED_KEY, "\/rora\/main\/verses\/joined", fromJoined\) !== "missing"\) return;/);
+  assert.match(shell, /await source\(HUB_KEY, "\/rora\/main\/verses\/hub", fromHub, hubEntryFromResponse\);/);
+  // Own joins and leaves (VERSE_HUB_CHANGED) and own settings changes read at once.
+  assert.match(shell, /const refresh = \(\) => \{\s*resourceCache\.invalidate\("verses\.", user\?\.id\);\s*void loadVerseSettings\(\{ silent: true, force: true \}\);/);
+  assert.match(shell, /const refreshVersePriorityContext = useCallback\(async \(\) => \{\s*await loadVerseSettings\(\{ silent: true, force: true \}\);/);
+  assert.doesNotMatch(shell, /await loadVerseSettings\(\{ silent: true \}\);/);
+  // The search's Joined and owned scopes use the same kept copies.
+  assert.match(shell, /const key = scope === 'joined' \? HUB_KEY : OWNED_KEY;/);
+  assert.doesNotMatch(shell, /axios\.get\(['"]\/rora\/main\/verses\/(hub|joined-list|joined)['"]/);
+});
+
+test("correction 1: the hub entry is built one way wherever the hub was read", () => {
+  const entry = hubEntryFromResponse({
+    joined: [{ verseId: 5, verseType: "aesthetics", isFavourite: true }, { verseId: 5, verseType: "aesthetics" }],
+    directory: [],
+    settingsContext: { favouriteVerses: ["tech"], favouriteVerseOrder: ["verse:5"] },
+  });
+  assert.equal(entry.hub.joined.length, 1, "deduplicated");
+  assert.deepEqual(entry.favourites.sort(), ["tech", "verse:5"]);
+  assert.equal(entry.favouriteOrder[0], "verse:5");
+  assert.deepEqual(entry.hub.settingsContext.favouriteVerses, ["tech"]);
+});
+
+test("correction 2: a block, restriction or unblock forgets that person's cached profile (unit only, no real block)", () => {
+  assert.equal(blockWriteTarget({ method: "post", url: "/rora/main/settings/blocks", data: JSON.stringify({ targetUserId: 30, kind: "block" }) }), 30);
+  assert.equal(blockWriteTarget({ method: "post", url: "/rora/main/settings/blocks", data: { targetUserId: 30, kind: "restrict" } }), 30);
+  assert.equal(blockWriteTarget({ method: "delete", url: "/rora/main/settings/blocks/30?kind=block" }), 30);
+  assert.equal(blockWriteTarget({ method: "delete", url: "https://api.example/rora/main/settings/blocks/30" }), 30);
+  assert.equal(blockWriteTarget({ method: "get", url: "/rora/main/settings/blocks/relation/30" }), null);
+  assert.equal(blockWriteTarget({ method: "get", url: "/rora/main/settings/blocks" }), null);
+  assert.equal(blockWriteTarget({ method: "post", url: "/rora/main/settings/blocks/30" }), null);
+
+  const storage = memoryStorage();
+  const boundary = createSessionBoundary();
+  const cache = createResourceCache({ storage, boundary });
+  boundary.reset("28", { reason: "session_start" });
+  cache.put(28, "profile:30", { core: { id: 30 } });
+  cache.put(28, "profile:300", { core: { id: 300 } });
+  cache.put(28, "profile.resolve:thirty", { userId: 30 });
+  cache.put(28, "profile.resolve:other", { userId: 7 });
+  cache.put(28, "main.friends", [30, 7]);
+  cache.put(29, "profile:30", { core: { id: 30 } });
+  assert.equal(forgetPersonProfile(cache, 28, 30), 2);
+  assert.equal(cache.data(28, "profile:30"), null, "the header is never shown again");
+  assert.equal(cache.data(28, "profile.resolve:thirty"), null);
+  assert.deepEqual(cache.data(28, "profile:300"), { core: { id: 300 } }, "nobody else's");
+  assert.deepEqual(cache.data(28, "profile.resolve:other"), { userId: 7 });
+  assert.equal(cache.due(28, "main.friends"), true, "the friendship ended: read again");
+  assert.deepEqual(cache.data(29, "profile:30"), { core: { id: 30 } }, "another account's cache is its own");
+
+  // Wired where every block goes: the app's API client, after the server agreed.
+  const handlers = [];
+  const client = { interceptors: { response: { use: (fn) => handlers.push(fn) } } };
+  cache.put(28, "profile:30", { core: { id: 30 } });
+  installBlockForgetsProfiles(client, { cache, account: () => "28" });
+  installBlockForgetsProfiles(client, { cache, account: () => "28" });
+  assert.equal(handlers.length, 1, "installed once");
+  const response = { config: { method: "post", url: "/rora/main/settings/blocks", data: '{"targetUserId":30,"kind":"block"}' } };
+  assert.equal(handlers[0](response), response);
+  assert.equal(cache.data(28, "profile:30"), null);
+  assert.match(read("../MainShell.jsx"), /\ninstallBlockForgetsProfiles\(axios\);\n/);
+});
+
