@@ -196,3 +196,41 @@ A16:
   - These still read on every profile open. They are candidates for a later list.
 - **A4:** the A16's main thread is busy about 0.5 s after a send (the whole list re-renders). The compositor glide hides it, but the glide starts only at the first drawn frame (about 150 ms after the tap). Memoizing the rows would be a larger MessagesSection refactor.
 - Whether tall rows (with a name line) should glide longer than 220 ms to stay under 6 px a frame is a product call.
+
+## Correction (relay #2482): MainShell's boot reads, and blocks
+
+Branch `android/refine`; the head is in the handoff. A16 test build `index-BLrHZKqg.js` (account 28).
+
+**1. MainShell's reads go through the resource cache, under the hub's keys.**
+- New `main/verses/verseHubEntry.js`: the shared keys (`verses.hub`, `verses.owned`, `verses.joinedList`, `verses.joined`, ...).
+  - It also holds `hubEntryFromResponse`, so VersesSection and MainShell build the hub entry the same way.
+  - VersesSection now imports its hub helpers from there; its behaviour is unchanged.
+- `MainShell.loadVerseSettings`: each source (`joined-list`, its fallback `joined`, then `hub`) works the same way:
+  - it shows its kept copy at once;
+  - it reads again (with `If-None-Match`) only when checked over 5 minutes ago, or when forced;
+  - a 304 only marks the copy as checked;
+  - a 404 or 405 moves on to the next source.
+- What forces a read:
+  - own joins and leaves (`VERSE_HUB_CHANGED`) invalidate `verses.*` and force a read;
+  - so do own default, pin and favourite changes, a published post, the context refresh after a join, and Retry.
+- The search's Joined and owned scopes use the kept `verses.hub` and `verses.owned` copies, read the same way.
+- A16 numbers:
+  - Boot: 1 `joined-list` read (new key, nothing kept).
+  - Then Feed → Profile → Messages → Verse Hub → Overview → Feed within 5 minutes: `joined-list`, `joined` and `hub` reads **0**.
+  - Past 5 minutes (same sections): `joined-list` **1** read (MainShell), `hub` **1** read (the hub), `joined` 0. Both answered 200.
+  - Production does not expose the ETag to the app yet (`getResponseHeader('etag')` is empty). So these reads go without `If-None-Match` and get a 200 until the server's CORS change ships; the client sends it from the first readable ETag.
+
+**2. A block forgets that person's cached profile.**
+- New `main/profileLibrary/profileCacheForget.js`, installed once by MainShell on the app's API client.
+- After the server agrees to a `POST /rora/main/settings/blocks` (block or restrict) or a `DELETE /rora/main/settings/blocks/:id` (unblock), it forgets:
+  - that person's `profile:<id>`;
+  - every username lookup naming them;
+  - and it makes the friends list due (`resourceCache.forgetWhere`, new).
+- This covers every place a block is written (the block dialog, the block/restrict sheet, Settings) without editing them.
+- Proven by unit test only, as asked (`refineList02Android.test.mjs`, "correction 2"). No real block between 28 and 30.
+
+**Tests (correction):**
+- `node --test src/main/contracts/refineList02Android.test.mjs`: 17 pass, 0 fail.
+- The tests that read MainShell or VersesSection (accountSwitchShell, inboxActionBoundary, inboxRows, phoneShellMenu, shellLockTop2219n, sweep226Incorporation, verseEntryPresentation.seams, verseDetailSheet2219l, with refineList02Android): 91 pass, 4 fail.
+  - The 4 failures are not from this change: N7, N13/N14 and S10 are known on main, and "Preview preserves resolver path" fails on `VersePreviewPage.jsx`, which this branch does not touch (`pendingPostEntryFor` undefined in the harness).
+- `vite build`: exit 0. Bindings: VersesSection and MainShell re-recorded; `checkBindingsAtRef` HEAD 355 / 0.
