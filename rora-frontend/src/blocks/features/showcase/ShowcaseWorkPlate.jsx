@@ -1,6 +1,7 @@
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import ProcessingState from "../../../components/ProcessingState.jsx";
 import { isWorkProcessing } from "../../../platform/verseRefresh.js";
+import ShowcaseWorkTap from "./ShowcaseWorkTap.jsx";
 // SHOWCASE — the shared image-led Work PLATE.
 //
 // ONE renderer for every Work collection in the recipe (the Wall, the Works
@@ -39,8 +40,9 @@ function VisibilityChip({ visibility }) {
  * @param {boolean}  props.showVisibility owner projection → render visibility chips
  * @param {Function} props.onOpen        (work) => void
  * @param {boolean}  props.eager         first plate decodes eagerly
+ * @param {boolean}  props.isPublic      a public wall: nobody to star with, so a tap opens at once
  */
-export default function ShowcaseWorkPlate({ work, showVisibility = false, onOpen, eager = false }) {
+export default function ShowcaseWorkPlate({ work, showVisibility = false, onOpen, eager = false, isPublic = false }) {
   const src = workImageSrc(work.image);
   const unavailable = workImageUnavailableReason(work.image);
   const orientation = workImageOrientation(work.image);
@@ -48,12 +50,14 @@ export default function ShowcaseWorkPlate({ work, showVisibility = false, onOpen
   const materials = work.resourceIds.length;
 
   return (
-    <button
-      type="button"
+    // Refinement list 03 (I1): a double tap stars the work; a single tap opens it.
+    <ShowcaseWorkTap
+      work={work}
+      isPublic={isPublic}
+      onOpen={onOpen}
       className="sw-frame hung plate"
       data-work-id={work.id}
       data-orient={orientation || undefined}
-      onClick={() => onOpen && onOpen(work)}
     >
       <span className="pic">
         {src ? (
@@ -103,6 +107,6 @@ export default function ShowcaseWorkPlate({ work, showVisibility = false, onOpen
             A Work without a Story composes with no placeholder at all. */}
         {work.statement ? <span className="story">{work.statement}</span> : null}
       </span>
-    </button>
+    </ShowcaseWorkTap>
   );
 }

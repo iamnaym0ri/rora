@@ -1,13 +1,16 @@
 import { ChevronRight, Plus, ChevronDown, X } from 'lucide-react';
 import { ShowcaseArtwork, showcaseAspectRatio } from './ShowcaseLayoutParts.jsx';
 import { mediumYearLine } from '../showcaseWork.js';
+import ShowcaseWorkTap from '../ShowcaseWorkTap.jsx';
 
 // `--sw-ar`: the work's own shape, so a picture that is unavailable still
 // holds its place on the wall at full width (owner, 25 Oct).
+// Refinement list 03 (I1): a double tap stars the work; a single tap opens it.
 function Work({ model, work, lead = false, record = false, titled = false }) {
-  return <button type="button" className={`sw-phone-piece${lead ? ' is-lead' : ''}${record ? ' is-record' : ''}`}
+  return <ShowcaseWorkTap work={work} isPublic={model.isPublic} onOpen={model.openWork}
+    className={`sw-phone-piece${lead ? ' is-lead' : ''}${record ? ' is-record' : ''}`}
     style={{ '--sw-ar': showcaseAspectRatio(work) }}
-    data-work-id={work.id} onClick={() => model.openWork(work)} aria-label={`Open ${work.title}`}>
+    data-work-id={work.id} aria-label={`Open ${work.title}`}>
     <ShowcaseArtwork work={work} alt="" fit="contain" />
     <span className="sw-phone-plaque">
       {lead && !titled && <small>{work.featured ? 'Featured work' : 'On the wall'}</small>}
@@ -16,7 +19,7 @@ function Work({ model, work, lead = false, record = false, titled = false }) {
       {record && work.series && <span>{work.series}</span>}
       {work.artist?.displayName && <span>{work.artist.displayName}</span>}
     </span>
-  </button>;
+  </ShowcaseWorkTap>;
 }
 
 // Three compositions in the existing roots. Only live phone hosts opt in;

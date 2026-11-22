@@ -1,0 +1,5 @@
+/* Refinement list 03 (owner, I1): a Showcase work a double tap stars. Zero specificity, so a surface that already
+   places its button (an overlay laid over the art) keeps its own position; the star burst centres on the button.
+   `manipulation` keeps iOS's double-tap zoom off the work, and a hold does not raise the image menu. */
+:where(.sw-star-tap) { position: relative; }
+.sw-star-tap { touch-action: manipulation; -webkit-touch-callout: none; }

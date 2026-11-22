@@ -35,6 +35,7 @@ function WorksReel({ model, works }) {
         work={work}
         showVisibility={model.isOwnerView}
         onOpen={model.openWork}
+        isPublic={model.isPublic}
         eager={index < 4}
       />)}
     </ShowcaseReel>
@@ -137,6 +138,7 @@ function Wall({ model }) {
         {model.featured ? <ShowcaseFeaturedHero
           work={model.featured}
           canEdit={model.canEdit}
+          isPublic={model.isPublic}
           onOpen={(work) => model.openWork(work, '[data-role="featured-open"]')}
           onEdit={(work) => model.openCompose(work, '[data-focus-key="featured-edit"]')}
           onShare={model.canShare ? model.shareWork : null}

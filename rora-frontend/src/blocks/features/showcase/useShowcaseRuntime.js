@@ -4,6 +4,9 @@ import { recipeWorkShareTarget } from "../recipeShare.js";
 import useRecipeShareGuard from "../useRecipeShareGuard.js";
 import { trustedShareUrl } from "../../../platform/sharePolicy.js";
 import { verseContentCache } from "../../../verses/verseContentCache.js";
+import { subscribePostStats } from "../../../main/feed/postStatsLink.js";
+import { nativeSessionBoundary } from "../../../platform/sessionBoundary.js";
+import { patchWorkStar } from "./showcaseWorkStar.js";
 // SHOWCASE — runtime hook (gallery_showcase.showcase_wall).
 //
 // The single place the wall talks to the server. It consumes the canonical
@@ -311,6 +314,22 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     })();
     return () => controller.abort();
   }, [workId, works, ready, base, accessDenied]);
+
+  // Refinement list 03 (owner, I1): a star given anywhere (a double tap on the wall, the work view, the Joined feed,
+  // live stats) is written into this Showcase's works, so a work opened later, the wall and the reel all show it.
+  // The server's next read replaces them as before.
+  useEffect(() => subscribePostStats((event) => {
+    const patch = event?.patch;
+    if (!patch || (typeof patch.reacted !== "boolean" && typeof patch.reactionCount !== "number")) return;
+    const account = nativeSessionBoundary.account();
+    if (account == null || event.key !== `${account}:${event.postId}`) return;
+    const apply = (work) => (work && String(work.id) === event.postId ? patchWorkStar(work, patch) : work);
+    setWorks((prev) => {
+      const next = prev.map(apply);
+      return next.some((work, index) => work !== prev[index]) ? next : prev;
+    });
+    setActiveWork((prev) => apply(prev));
+  }), []);
 
   // ── Writes ────────────────────────────────────────────────────────────────
   const patchLocalWork = useCallback((updated) => {
