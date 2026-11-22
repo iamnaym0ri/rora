@@ -45,6 +45,17 @@ export function revalidatedJsonWithout(...fields) {
   return (req, res, next) => revalidate(req, res, next, dropped);
 }
 
+// REFINEMENT List 03 part 2: a dropped field may be nested ("packet.meta.packetBuiltAt", the shared-post read's
+// per-request build time). Only the objects on the path are copied; the handler's own objects are never mutated.
+function withoutPath(body, path) {
+  const [head, ...rest] = path.split(".");
+  if (!body || typeof body !== "object" || Array.isArray(body) || !Object.hasOwn(body, head)) return body;
+  const copy = { ...body };
+  if (rest.length) copy[head] = withoutPath(body[head], rest.join("."));
+  else delete copy[head];
+  return copy;
+}
+
 function revalidate(req, res, next, dropped) {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
   const sendJson = res.json.bind(res);
@@ -52,8 +63,7 @@ function revalidate(req, res, next, dropped) {
     if (res.statusCode !== 200) return sendJson(raw);
     let body = raw;
     if (dropped.length && body && typeof body === "object" && !Array.isArray(body)) {
-      body = { ...body };
-      for (const field of dropped) delete body[field];
+      for (const field of dropped) body = withoutPath(body, field);
     }
     const text = JSON.stringify(body);
     if (typeof text !== "string") return sendJson(raw);

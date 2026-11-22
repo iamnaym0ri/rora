@@ -25,7 +25,7 @@ import { authorizeMainComposer } from "../verseArch/media/composerStageAuthority
 import { messageUploadTransport } from "../middlewares/messageUploadTransport.js";
 import requireAuth from "../middlewares/requireAuth.js";
 // REFINEMENT List 02 S2: strong ETag + 304 for the semi-permanent JSON reads.
-import { revalidatedJson } from "../middlewares/revalidatedJson.js";
+import { revalidatedJson, revalidatedJsonWithout } from "../middlewares/revalidatedJson.js";
 import checkHeaders from "../middlewares/checkHeaders.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
 import { projectMediaDeep } from "../mediaArch/mediaProjection.js";
@@ -1477,7 +1477,8 @@ router.post("/feed/posts/:postId/like", requireAuth, feedInteraction.toggleLikeV
 // MAIN-B5 C5-9.3: one Verse post as its Joined-feed packet, for this viewer's position.
 router.get("/feed/posts/:postId/packet", requireAuth, contentDelivery.getVersePostPacket);
 // MAIN-B5 C5-2.11.3: a Verse post shared in a DM, bound to that message.
-router.get("/messages/threads/:threadId/messages/:messageId/shared-post", requireAuth, rateLimit("shared-post-read", 60, 120), contentDelivery.getSharedMessagePostPacket);
+// List 03 part 2: packetBuiltAt is the only per-request value in this body; no client reads it.
+router.get("/messages/threads/:threadId/messages/:messageId/shared-post", requireAuth, rateLimit("shared-post-read", 60, 120), revalidatedJsonWithout("packet.meta.packetBuiltAt"), contentDelivery.getSharedMessagePostPacket);
 router.get("/messages/threads/:threadId/messages/:messageId/shared-post/cover", requireAuth, rateLimit("shared-post-media", 60, 240), contentDelivery.getSharedMessagePostCover);
 router.head("/messages/threads/:threadId/messages/:messageId/shared-post/cover", requireAuth, rateLimit("shared-post-media", 60, 240), contentDelivery.getSharedMessagePostCover);
 router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
@@ -1530,7 +1531,7 @@ router.get("/verses/:verseId/join-requests", requireAuth, verseJoinRequest.listJ
 // ─── Messaging (Foundation) ──────────────────────────────────────────
 
 router.get("/messages/contacts", requireAuth, messaging.getContacts);
-router.get("/messages/threads", requireAuth, messaging.getThreads);
+router.get("/messages/threads", requireAuth, revalidatedJson, messaging.getThreads);
 router.get("/messages/unread-summary", requireAuth, messaging.getUnreadSummary);
 router.get("/messages/threads/:threadId", requireAuth, messaging.getThread);
 router.post("/messages/thread", requireAuth, validate(createThreadSchema), messaging.createThread);
@@ -1570,7 +1571,7 @@ router.post("/messages/threads/:threadId/leave", requireAuth, rateLimit("msg-gro
 
 // ─── Settings (Foundation) ───────────────────────────────────────────
 
-router.get("/settings", requireAuth, settings.getSettings);
+router.get("/settings", requireAuth, revalidatedJson, settings.getSettings);
 router.patch("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
@@ -1841,7 +1842,7 @@ router.get("/feed/joined-verses", requireAuth, contentDelivery.getJoinedVerseFee
 
 // ─── Look Into (Verse Message Summaries + Full Thread Mode) ─────────
 
-router.get("/messages/look-into", requireAuth, lookInto.getLookIntoSummaries);
+router.get("/messages/look-into", requireAuth, revalidatedJson, lookInto.getLookIntoSummaries);
 router.get("/messages/look-into/thread", requireAuth, lookInto.getLookIntoThread);
 router.post('/messages/look-into/operations/:operationId/send', requireAuth, rateLimit('msg', 60, 30), screenTextBeforeWrite("verse_dm", ["text"], { existingOperation: lookIntoOperationReceipt() }), sendStagedLookIntoMessage);
 router.post('/messages/look-into/operations/:operationId/status', requireAuth, rateLimit('msg-status', 60, 120), getStagedLookIntoMessageStatus);
