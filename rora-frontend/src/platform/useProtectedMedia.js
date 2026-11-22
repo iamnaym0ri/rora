@@ -24,7 +24,11 @@ export function useProtectedMedia(src, { kind = "image" } = {}) {
   const mode = nativeMediaMode(kind);
   const gated = mode !== "direct" && isProtectedMediaUrl(source);
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState({ state: gated ? (mode === "blob" ? "loading" : "unsupported") : "ready", url: gated ? "" : source, source });
+  // Bytes still held for this source show on the first frame (list 02 A2).
+  const held = gated && mode === "blob" ? sharedProtectedMedia.peek?.(source) || "" : "";
+  const [result, setResult] = useState(() => (held
+    ? { state: "ready", url: held, source }
+    : { state: gated ? (mode === "blob" ? "loading" : "unsupported") : "ready", url: gated ? "" : source, source }));
   const controllerRef = useRef(null);
 
   const controller = useMemo(() => {
@@ -40,7 +44,11 @@ export function useProtectedMedia(src, { kind = "image" } = {}) {
       return undefined;
     }
     let live = true;
-    setResult({ state: "loading", url: "", source });
+    // Already held: shown as it is while this request joins it (no blank frame).
+    const kept = sharedProtectedMedia.peek?.(source);
+    setResult((old) => (kept
+      ? (old.source === source && old.url === kept ? old : { state: "ready", url: kept, source })
+      : { state: "loading", url: "", source }));
     controller.request(source)
       .then((url) => { if (live && url) setResult({ state: "ready", url, source }); })
       .catch((error) => { if (live && error?.name !== "AbortError") setResult({ state: "error", url: "", source, status: error?.status || 0 }); });
@@ -55,7 +63,9 @@ export function useProtectedMedia(src, { kind = "image" } = {}) {
   if (!gated || mode === "stream") return { state: "ready", url: source, retry, gated, streaming: gated && mode === "stream" };
   // A source that changed since the last effect settled must not show the
   // previous source's bytes for a frame.
-  if (result.source !== source) return { state: mode === "blob" ? "loading" : "unsupported", url: "", retry, gated: true };
+  if (result.source !== source) {
+    return held ? { state: "ready", url: held, retry, gated: true } : { state: mode === "blob" ? "loading" : "unsupported", url: "", retry, gated: true };
+  }
   return { ...result, retry, gated: true };
 }
 

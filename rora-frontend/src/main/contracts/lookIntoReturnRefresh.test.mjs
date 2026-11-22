@@ -25,8 +25,10 @@ function harness({ native = false } = {}) {
     setLookIntoSelfSubaccountId: put('self'), setLookIntoThread: put('thread'),
     isNativeLookIntoTarget: () => native, loadNativeLookIntoConversation: defer,
     axios: { get: defer }, markLookIntoRead: async () => { state.reads++; },
-    conversationMemory: { forgetLookIntoReturn: () => state.forgotten++ },
+    conversationMemory: { forgetLookIntoReturn: () => state.forgotten++, forgetLookInto: () => { state.forgotten += 0; } },
     toLookIntoMessage: row => row, mergeById: rows => rows, buildCursor: () => null,
+    // List 02 A6: a landed load marks its kept copy in sync; a denial forgets it.
+    lookIntoSyncedRef: { current: '' }, viewerIdRef: { current: 30 },
   };
   const context = vm.createContext(scope);
   const load = vm.runInContext(`${same}\n(${callback('loadLookIntoThread')})`, context);

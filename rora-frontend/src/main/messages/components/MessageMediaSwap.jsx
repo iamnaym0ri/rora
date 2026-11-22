@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useProtectedMedia } from "../../../platform/useProtectedMedia.js";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
+import { rememberMediaSize, sizedImageStyle } from "../lib/mediaSizes.js";
 
 // How long the local preview and the server's copy cross (list 01 item 4).
 export const MEDIA_SWAP_MS = 200;
@@ -18,10 +19,14 @@ function useDecodedServerImage(src) {
     const image = new Image();
     image.src = url;
     (typeof image.decode === "function" ? image.decode() : new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; }))
-      .then(() => { if (live) setDecoded({ url }); })
+      .then(() => {
+        if (!live) return;
+        rememberMediaSize(src, image.naturalWidth, image.naturalHeight);
+        setDecoded({ url });
+      })
       .catch(() => { if (live) setDecoded({ url, failed: true }); });
     return () => { live = false; };
-  }, [url]);
+  }, [url, src]);
   const mine = decoded?.url === url ? decoded : null;
   return { url: mine && !mine.failed ? url : "", failed: Boolean(src) && (media.state === "error" || media.state === "unsupported" || Boolean(mine?.failed)) };
 }
@@ -39,8 +44,13 @@ function useDecodedServerImage(src) {
  * Without one (history): the ordinary protected picture or video. A server copy
  * that cannot be loaded asks its message to be read again, once
  * (`onUnavailable`).
+ *
+ * `size` (refinement list 02 A2, mediaSizes.js): the message's width and
+ * height, or the size it had when last seen. The box is drawn at it from the
+ * first frame, before any bytes arrive; every picture or video shown records
+ * its size for the next time.
  */
-export default function MessageMediaSwap({ kind = "image", src, preview = null, alt = "", sending = false, failed = false, loadingOnError = false, onUnavailable, videoLabel }) {
+export default function MessageMediaSwap({ kind = "image", src, preview = null, size = null, alt = "", sending = false, failed = false, loadingOnError = false, onUnavailable, videoLabel }) {
   const [previewSrc] = useState(preview || null);
   const [phase, setPhase] = useState(preview ? "local" : "plain");
   const [box, setBox] = useState(null);
@@ -90,23 +100,31 @@ export default function MessageMediaSwap({ kind = "image", src, preview = null, 
     if (phase === "plain" && plain.state === "error") reportOnce();
   }, [phase, plain.state, reportOnce]);
 
+  const rememberVideo = (event) => rememberMediaSize(src, event.currentTarget.videoWidth, event.currentTarget.videoHeight);
+  const rememberImage = (event) => rememberMediaSize(src, event.currentTarget.naturalWidth, event.currentTarget.naturalHeight);
   if (phase === "plain") {
     return video
       ? <ProtectedVideo key={`${src}:${loadingOnError}`} src={src} loadingOnError={loadingOnError} onError={reportOnce}
+        aspectRatio={size ? `${size.width} / ${size.height}` : undefined} onLoadedMetadata={rememberVideo}
         controls playsInline preload="metadata" aria-label={videoLabel} />
       : <ProtectedImage key={`${src}:${loadingOnError}`} src={src} loadingOnError={loadingOnError} alt={alt}
+        style={sizedImageStyle(size)} onLoad={rememberImage}
         referrerPolicy="no-referrer" onError={reportOnce} />;
   }
 
   // Held at the measured size once the server's copy is in: nothing around it
   // can squeeze or stretch the box when the preview leaves the flow.
-  const sizeStyle = box ? { width: `${box.width}px`, height: `${box.height}px`, minWidth: `${box.width}px`, flex: "none" } : undefined;
+  // Before that, a known size draws the box at once (list 02 A8b: a GIF from the
+  // picker is never 0 px tall for a frame).
+  const sizeStyle = box ? { width: `${box.width}px`, height: `${box.height}px`, minWidth: `${box.width}px`, flex: "none" }
+    : size && !video ? { width: `min(100%, ${size.width}px)` } : undefined;
+  const localStyle = size ? { width: "100%", height: "auto", aspectRatio: `${size.width} / ${size.height}` } : undefined;
   return (
     <span ref={boxRef} className={`main-chat-media-swap is-${phase}${waiting ? " is-waiting" : ""}${video ? " is-video" : ""}${failed ? " is-failed" : ""}`}
       style={sizeStyle} data-swap-phase={phase} aria-busy={waiting ? "true" : undefined}>
       {phase !== "done" ? (video
-        ? <video className="main-chat-media-swap-local" src={previewSrc} muted playsInline preload="metadata" aria-label={videoLabel} />
-        : <img className="main-chat-media-swap-local" src={previewSrc} alt={alt} draggable={false} />) : null}
+        ? <video className="main-chat-media-swap-local" src={previewSrc} muted playsInline preload="metadata" aria-label={videoLabel} style={localStyle} />
+        : <img className="main-chat-media-swap-local" src={previewSrc} alt={alt} draggable={false} style={localStyle} />) : null}
       {serverSrc ? (video
         ? <ProtectedVideo className="main-chat-media-swap-server" src={serverSrc} controls={phase === "done"} playsInline
           preload="auto" aria-label={videoLabel} onLoadedData={() => setVideoReady(true)} />

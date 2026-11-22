@@ -85,6 +85,8 @@ import { RECIPE_LABELS, recipeUserFacingLabel } from "../../commands/providers/r
 import { useOutreachCapability } from "../../draftPreview/outreach/outreachApi.js";
 import OutreachDraftsPanel from "../../draftPreview/outreach/OutreachDraftsPanel.jsx";
 import "../../draftPreview/outreach/outreach.css";
+import { cachedGet, resourceCache } from "../../platform/resourceCache.js";
+import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 
 // Shared with the verse preview overlay so both "before you enter" surfaces show
 // the same long-form copy (see verseMetadata.js).
@@ -516,8 +518,24 @@ function resolveOwnedShowcase(verseRow) {
 // time; with this it shows at once and refreshes quietly (owner: navigating
 // should feel smooth). Another account never reads it.
 const hubMemory = { userId: null, hub: null, favourites: null, favouriteOrder: null };
+// Refinement list 02 A7: the hub, its card metadata (the heroes), the likes and
+// the owned list are also kept in the account's resource cache
+// (platform/resourceCache.js): persisted, so the first frame after a cold start
+// shows the hub as last seen, and read again at most once per 5 minutes (with
+// If-None-Match), or at once on a hub change this screen hears of.
+const HUB_KEY = "verses.hub";
+const META_KEY = "verses.metadata";
+const LIKES_KEY = "verses.likes";
+const OWNED_KEY = "verses.owned";
+// A join, a leave or an own Verse change anywhere in the app (the API client
+// rings VERSE_HUB_CHANGED) makes the hub due, even while this screen is closed.
+if (typeof window !== "undefined") {
+  window.addEventListener(VERSE_HUB_CHANGED, () => resourceCache.invalidate("verses.", nativeSessionBoundary.account()));
+}
 function rememberedHubFor(userId) {
-  return userId != null && hubMemory.userId === String(userId) && hubMemory.hub ? hubMemory : null;
+  if (userId != null && hubMemory.userId === String(userId) && hubMemory.hub) return hubMemory;
+  const cached = resourceCache.data(userId, HUB_KEY);
+  return cached?.hub ? { userId: String(userId), hub: cached.hub, favourites: cached.favourites || [], favouriteOrder: cached.favouriteOrder || [] } : null;
 }
 
 export default function VersesSection({ versePriorityContext = null }) {
@@ -573,7 +591,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     return () => { cancel(); hubStageRef.current = null; };
   }, [location.key, location.state, user?.id]);
 
-  const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
+  const [metaMap, setMetaMap] = useState(() => mergeVerseMetadata(resourceCache.data(user?.id, META_KEY) || undefined));
   const [rememberedHub] = useState(() => rememberedHubFor(user?.id));
   const [hub, setHub] = useState(() => rememberedHub?.hub || {
     joined: [],
@@ -583,7 +601,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     hiddenRecommendations: [],
     settingsContext: {},
   });
-  const [likesSet, setLikesSet] = useState(new Set());
+  const [likesSet, setLikesSet] = useState(() => new Set(resourceCache.data(user?.id, LIKES_KEY) || []));
   const [, setPendingLikesSet] = useState(new Set());
   const pendingLikeKeysRef = useRef(new Set());
   const [favouritesSet, setFavouritesSet] = useState(() => new Set(rememberedHub?.favourites || []));
@@ -629,7 +647,7 @@ export default function VersesSection({ versePriorityContext = null }) {
 
   // ── My Verses tab ──
   const [hubTab, setHubTab] = useState("discover"); // "myVerses" | "discover"
-  const [myVerses, setMyVerses] = useState({ owned: [] });
+  const [myVerses, setMyVerses] = useState(() => ({ owned: resourceCache.data(user?.id, OWNED_KEY) || [] }));
   const [loadingMyVerses, setLoadingMyVerses] = useState(false);
   const [ownedIndex, setOwnedIndex] = useState(0);
 
@@ -646,16 +664,23 @@ export default function VersesSection({ versePriorityContext = null }) {
   const hubHydratedRef = useRef(Boolean(rememberedHub));
   const favouritePendingRef = useRef(null);
   const [myVersesError, setMyVersesError] = useState("");
-  const fetchMyVerses = useCallback(async () => {
-    const request = ++ownedRequestRef.current;
+  const fetchMyVerses = useCallback(async ({ force = false } = {}) => {
     const userId = user?.id;
-    const current = () => request === ownedRequestRef.current && userId === userIdRef.current;
     if (!userId) return;
-    setLoadingMyVerses(true);
+    // Fresh in the cache (list 02 A7): nothing to read.
+    if (!force && !resourceCache.due(userId, OWNED_KEY)) return;
+    const request = ++ownedRequestRef.current;
+    const current = () => request === ownedRequestRef.current && userId === userIdRef.current;
+    if (!resourceCache.peek(userId, OWNED_KEY)) setLoadingMyVerses(true);
     setMyVersesError("");
     try {
-      const res = await axios.get("/verses/mine", { params: { scope: "owned" } });
-      if (current()) setMyVerses({ owned: Array.isArray(res.data?.owned) ? res.data.owned : [] });
+      const answer = await cachedGet(axios, "/verses/mine", { params: { scope: "owned" }, etag: resourceCache.peek(userId, OWNED_KEY)?.etag });
+      if (answer.status === 304) { resourceCache.touch(userId, OWNED_KEY); return; }
+      const owned = Array.isArray(answer.data?.owned) ? answer.data.owned : [];
+      if (current()) {
+        setMyVerses({ owned });
+        resourceCache.put(userId, OWNED_KEY, owned, { etag: answer.etag });
+      }
     } catch (error) {
       if (current()) setMyVersesError(error?.response?.data?.message || "Could not load your Verses. Try again.");
     } finally {
@@ -692,26 +717,34 @@ export default function VersesSection({ versePriorityContext = null }) {
   // Card heroes come from this metadata. A failed read keeps what is already
   // shown (never the empty built-in set) and is retried by the next good hub load.
   const metadataFailedRef = useRef(false);
-  const loadMetadata = useCallback(async () => {
+  const loadMetadata = useCallback(async ({ force = false } = {}) => {
+    const userId = user?.id;
+    if (!force && !resourceCache.due(userId, META_KEY)) return;
     try {
-      const res = await axios.get("/rora/main/verses/metadata");
+      const answer = await cachedGet(axios, "/rora/main/verses/metadata", { etag: resourceCache.peek(userId, META_KEY)?.etag });
       metadataFailedRef.current = false;
-      setMetaMap(mergeVerseMetadata(res.data?.metadata || {}));
+      if (answer.status === 304) { resourceCache.touch(userId, META_KEY); return; }
+      setMetaMap(mergeVerseMetadata(answer.data?.metadata || {}));
+      resourceCache.put(userId, META_KEY, answer.data?.metadata || {}, { etag: answer.etag });
     } catch {
       metadataFailedRef.current = true;
     }
-  }, []);
+  }, [user?.id]);
 
-  const loadLikes = useCallback(async () => {
+  const loadLikes = useCallback(async ({ force = false } = {}) => {
+    const userId = user?.id;
+    if (!force && !resourceCache.due(userId, LIKES_KEY)) return;
     try {
-      const res = await axios.get("/rora/main/verses/likes");
-      const likes = (res.data?.likes || []).map((row) => {
+      const answer = await cachedGet(axios, "/rora/main/verses/likes", { etag: resourceCache.peek(userId, LIKES_KEY)?.etag });
+      if (answer.status === 304) { resourceCache.touch(userId, LIKES_KEY); return; }
+      const likes = (answer.data?.likes || []).map((row) => {
         const verseId = positiveVerseId(row);
         return verseId != null ? `verse:${verseId}` : normalizeVerseKey(row.verse_key);
       }).filter(Boolean);
       setLikesSet(new Set(likes));
+      resourceCache.put(userId, LIKES_KEY, likes, { etag: answer.etag });
     } catch { /* recommendation rows can still hydrate viewerLiked */ }
-  }, []);
+  }, [user?.id]);
 
   const pickFocus = useCallback((nextHub) => {
     const all = dedupeByVerse([...(nextHub.joined || []), ...(nextHub.directory || [])]);
@@ -726,17 +759,35 @@ export default function VersesSection({ versePriorityContext = null }) {
     return verseInstanceIdentity(all[0]);
   }, [verseHubIntent, clearVerseHubIntent]);
 
-  const loadHub = useCallback(async () => {
+  const loadHub = useCallback(async ({ force = false } = {}) => {
     if (favouritePendingRef.current?.userId === user?.id) return;
-    const request = ++hubRequestRef.current;
     const userId = user?.id;
-    const current = () => request === hubRequestRef.current && userId === userIdRef.current;
     if (!userId) return;
+    const hasRequestedFocus = !!(
+      verseHubIntent?.verseId || verseHubIntent?.slug || verseHubIntent?.verseKey
+    );
+    // Shown from the cache and checked within 5 minutes (list 02 A7): no read.
+    const cachedHub = resourceCache.data(userId, HUB_KEY)?.hub || null;
+    if (!force && hubHydratedRef.current && cachedHub && !resourceCache.due(userId, HUB_KEY)) {
+      const nextFocus = pickFocus(cachedHub);
+      setFocusVerseKey((prev) => (hasRequestedFocus ? nextFocus : (prev || nextFocus)));
+      return;
+    }
+    const request = ++hubRequestRef.current;
+    const current = () => request === hubRequestRef.current && userId === userIdRef.current;
     if (!hubHydratedRef.current) setLoadingHub(true);
     setHubError("");
     try {
-      const res = await axios.get("/rora/main/verses/hub");
+      const etag = cachedHub && hubHydratedRef.current ? resourceCache.peek(userId, HUB_KEY)?.etag : null;
+      const answer = await cachedGet(axios, "/rora/main/verses/hub", { etag });
       if (!current()) return;
+      if (answer.status === 304) {
+        resourceCache.touch(userId, HUB_KEY);
+        const nextFocus = pickFocus(cachedHub);
+        setFocusVerseKey((prev) => (hasRequestedFocus ? nextFocus : (prev || nextFocus)));
+        return;
+      }
+      const res = { data: answer.data };
       const nextHub = {
         joined: dedupeByVerse(res.data?.joined || []),
         recommended: dedupeByVerse(res.data?.recommended || []),
@@ -803,9 +854,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       hubMemory.hub = nextHub;
       hubMemory.favourites = [...favs];
       hubMemory.favouriteOrder = nextFavouriteOrder;
-      const hasRequestedFocus = !!(
-        verseHubIntent?.verseId || verseHubIntent?.slug || verseHubIntent?.verseKey
-      );
+      resourceCache.put(userId, HUB_KEY, { hub: nextHub, favourites: [...favs], favouriteOrder: nextFavouriteOrder }, { etag: answer.etag });
       const nextFocus = pickFocus(nextHub);
       setFocusVerseKey((prev) => (hasRequestedFocus ? nextFocus : (prev || nextFocus)));
     } catch (error) {
@@ -850,6 +899,22 @@ export default function VersesSection({ versePriorityContext = null }) {
 
   useBackgroundRefresh(() => loadBrowse({ background: true }), Boolean(verseBrowseMode && user?.id && !loadingBrowse));
 
+  // Own changes (a favourite, a like) are written to the cache at once (list 02
+  // A7), so the hub opened again shows them; nothing is written before the hub
+  // has its data.
+  useEffect(() => {
+    if (!user?.id || !hubHydratedRef.current || hubOwnerRef.current !== String(user.id)) return;
+    resourceCache.update(user.id, HUB_KEY, () => ({ hub, favourites: [...favouritesSet], favouriteOrder }));
+    if (hubMemory.userId === String(user.id)) {
+      hubMemory.hub = hub;
+      hubMemory.favourites = [...favouritesSet];
+      hubMemory.favouriteOrder = favouriteOrder;
+    }
+  }, [hub, favouritesSet, favouriteOrder, user?.id]);
+  useEffect(() => {
+    if (user?.id) resourceCache.update(user.id, LIKES_KEY, () => [...likesSet]);
+  }, [likesSet, user?.id]);
+
   // A change of account starts the hub from empty. Mounting with this
   // account's remembered hub keeps it on screen while it refreshes.
   const hubOwnerRef = useRef(rememberedHub ? String(user?.id) : null);
@@ -870,17 +935,23 @@ export default function VersesSection({ versePriorityContext = null }) {
   }, [user?.id]);
 
   useEffect(() => {
+    // A hub change heard of (a join, a leave, an own edit) reads at once; the
+    // app coming back reads only what is due (list 02 A7).
+    const changed = () => {
+      resourceCache.invalidate("verses.", user?.id);
+      void fetchMyVerses({ force: true }); void loadHub({ force: true });
+    };
     const refresh = () => { void fetchMyVerses(); void loadHub(); };
     const visible = () => { if (document.visibilityState === "visible") refresh(); };
-    window.addEventListener(VERSE_HUB_CHANGED, refresh);
+    window.addEventListener(VERSE_HUB_CHANGED, changed);
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", visible);
     return () => {
-      window.removeEventListener(VERSE_HUB_CHANGED, refresh);
+      window.removeEventListener(VERSE_HUB_CHANGED, changed);
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [fetchMyVerses, loadHub]);
+  }, [fetchMyVerses, loadHub, user?.id]);
 
   useEffect(() => {
     loadMetadata();
