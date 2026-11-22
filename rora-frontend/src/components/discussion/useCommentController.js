@@ -24,9 +24,12 @@ const mutationStorageType = value => Object.keys(value || {}).length ? 'mutation
 
 // One controller and journal for Main sheets and native recipe discussions.
 // Callers key the owning component by account and canonical resource identity.
-// Refinement list 02 (owner, 22 Nov 2026: an edit's save had "too much going on"): `quietEdits` closes the edit
-// composer the moment Save is pressed; the comment shows its new text, greyed, while `savingId` names it, and turns
-// white when the server confirms. A definite failure puts the old text back with a 5 s toast (mutationError).
+// Refinement list 02 (owner, 22 Nov 2026: an edit's save had "too much going on"; "just grey then white with the new
+// text"): `quietEdits` closes the edit composer the moment Save is pressed; the comment shows its new text, greyed,
+// while `savingIds` names it, and turns white with the text the server holds. An outcome in doubt (a network error,
+// a 5xx) stays grey while it is settled (settleQuietIntent); one that cannot be settled puts the old text back with a
+// 5 s toast (mutationError). Nothing is left behind as a banner: a journalled change found when the discussion opens
+// is settled the same way, automatically.
 export default function useCommentController({ resource, open, onClose, onCountChange, packet, accountId, mainSurface = false, backgroundRefresh = mainSurface, isVisible = () => true, quietEdits = false }) {
   const user = { id: accountId };
   const scope = `comment:${resource.key}`;
@@ -37,6 +40,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
   const [reply, setReply, replyState] = useDurableDraft(`${scope}:reply`, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}:reply`) : null, { accountId: user?.id });
   const [edit, setEdit] = useState(null);
   const [savingId, setSavingId] = useState(null);
+  const [settlingIds, setSettlingIds] = useState({});
   // R12 kept a reply in the ordinary draft slot. Split that pair once, on
   // opening, without discarding its text or touching any dispatched action.
   useEffect(() => {
@@ -421,6 +425,68 @@ export default function useCommentController({ resource, open, onClose, onCountC
     return false;
   };
 
+  // quietEdits: settle an edit or delete whose outcome is in doubt, without a banner. A held edit is accepted as held;
+  // otherwise the discussion is read again (once more after a short wait if that read could not run), and the row
+  // shows what the server holds. The journal entry is always retired: a change that cannot be confirmed ends in the
+  // old text and a toast. Never a PATCH/DELETE retry.
+  const settleQuietIntent = async (intent, current = currentOwner()) => {
+    const owns = () => current() && localMutationsRef.current[intent.id]?.operationId === intent.operationId;
+    const drop = () => setLocalMutations(previous => {
+      if (previous?.[intent.id]?.operationId !== intent.operationId) return previous;
+      const next = { ...previous }; delete next[intent.id]; return next;
+    });
+    let item = null;
+    if (intent.kind === 'edit' && intent.operationScope) {
+      try {
+        item = await readHeldOperation(axios, { scope: intent.operationScope, id: intent.operationId }, commentHeldEditTarget(heldTarget, intent.id));
+        if (!owns()) return false;
+        if (item.state === 'held') {
+          heldText.accept(item); drop();
+          setAnnouncement(item.deliveryUnconfirmed ? 'Delivery could not be confirmed. Check the discussion before sending again.' : 'Your edit is waiting for review.');
+          return item.deliveryUnconfirmed ? 'held-unconfirmed' : 'held';
+        }
+      } catch { /* No held record proves nothing either way: the discussion's own read decides. */ }
+    }
+    if (!owns()) return false;
+    let read = await refresh({ allowBusy: true });
+    if (read === undefined && owns()) {
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      if (owns()) read = await refresh({ allowBusy: true });
+    }
+    if (!owns()) return false;
+    const row = Array.isArray(read) ? read.find(entry => entry.id === String(intent.id)) : null;
+    drop();
+    if (intent.kind === 'delete') {
+      if (Array.isArray(read) && !row) return true;
+      setMutationError('Could not delete this comment.');
+      return false;
+    }
+    if (heldTextDisposition(item) === 'sent' || (row && row.text === intent.text && row.editedAt && row.editedAt !== intent.previousEditedAt)) {
+      setAnnouncement('Comment updated.');
+      return true;
+    }
+    setMutationError('Could not update this comment.');
+    return false;
+  };
+  const settledOnOpen = useRef(new Set());
+  useEffect(() => {
+    if (!quietEdits || !open || !loaded || loading) return;
+    const pending = Object.values(localMutationsRef.current || {}).filter(intent => intent?.operationId
+      && (intent.kind === 'delete' || (intent.kind === 'edit' && intent.operationScope))
+      && String(intent.id) !== String(savingId) && !settledOnOpen.current.has(intent.operationId));
+    if (!pending.length) return;
+    for (const intent of pending) settledOnOpen.current.add(intent.operationId);
+    const current = currentOwner();
+    void (async () => {
+      for (const intent of pending) {
+        if (!current()) return;
+        setSettlingIds(previous => ({ ...previous, [intent.id]: true }));
+        try { await settleQuietIntent(intent, current); }
+        finally { setSettlingIds(previous => { const next = { ...previous }; delete next[intent.id]; return next; }); }
+      }
+    })();
+  }, [quietEdits, open, loaded, loading, localMutations]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const mutate = async (id, text, retryIntent = null) => {
     if (text != null && (capabilities.muted || resource.native && !mainSurface && !capabilities.canComment)) return false;
     if (flight.current || (localMutationsRef.current[String(id)] && !localMutationsRef.current[String(id)].notWritten && !retryIntent) || text != null && (!text.trim() || text.trim().length > 2000)) return false;
@@ -486,6 +552,8 @@ export default function useCommentController({ resource, open, onClose, onCountC
         // (a held edit answers 202, never 4xx): it ends as any definite failure does, the old text and a 5 s toast.
         // 409 stays in doubt here (an operation key the server already holds).
         const refused = Boolean(failure?.response) && [400, 401, 403, 404, 413, 422, 429].includes(failure.response.status);
+        // In doubt on a quiet surface: the row stays grey while it is settled (settleQuietIntent).
+        if (quietEdits && attempted && !refused && (intent.operationScope || text == null)) return await settleQuietIntent(intent, current);
         if (intent.operationScope && attempted && !refused) {
           // A held native edit has exact read-only recovery, but no normal
           // write receipt. Never replay it or equate later text with this ID.
@@ -588,6 +656,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
     action, heldText, draftState, replyState, localMutations, edit, setEdit, reply, setReply, draft, setDraft,
     composerText, input, busy, loading, loaded, error, readRetryBlocked, mutationError, setMutationError,
     announcement, capabilities, revealedReplies, editBlocked, canEdit, replyTarget, savingId,
+    savingIds: { ...settlingIds, ...(savingId ? { [savingId]: true } : {}) },
     pendingRow, deliveryPending, disposition, deliveryError, orphanPending, unavailableParentRows,
     rows, threads, cursor, failedPage, load, refresh, beforeRefresh, replyReads, loadReplies, submit, mutate, replyTo, beginEdit, retry, cancel, dismiss, resetWorkingMode,
   };

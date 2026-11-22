@@ -2,6 +2,7 @@ import VersePostCount from "../VersePostCount.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Heart, History, MessageCircle, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import axios from "../../axios.jsx";
+import { verseContentCache } from "../verseContentCache.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import ErrorToast from "../../platform/ErrorToast.jsx";
@@ -174,19 +175,26 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
   const segmentSourceRef = useRef("auto");
   const [query, setQuery] = useState("");
   const [segment, setSegment] = useState("content");
-  const [discovery, setDiscovery] = useState([]);
-  const [trending, setTrending] = useState([]);
-  const [emergent, setEmergent] = useState([]);
-  const [styleRailFallback, setStyleRailFallback] = useState(false);
+  // Refinement list 02 correction (owner, 22 Nov 2026: "any and all data that is cachable"): Explore opened before in
+  // this app session shows its rails and recent searches at the first frame (verses/verseContentCache.js); the reads
+  // then run quietly over them.
+  const exploreCacheKey = runtime.verseId ? `aesthetic-explore:${runtime.verseId}:${runtime.subaccountId || ""}` : null;
+  const [exploreSeed] = useState(() => (exploreCacheKey ? verseContentCache.read("recipe", exploreCacheKey) : null) || null);
+  const discoverySeededRef = useRef(Boolean(exploreSeed));
+  const historySeededRef = useRef(Boolean(exploreSeed?.history));
+  const [discovery, setDiscovery] = useState(() => exploreSeed?.discovery || []);
+  const [trending, setTrending] = useState(() => exploreSeed?.trending || []);
+  const [emergent, setEmergent] = useState(() => exploreSeed?.emergent || []);
+  const [styleRailFallback, setStyleRailFallback] = useState(() => Boolean(exploreSeed?.styleRailFallback));
   const [users, setUsers] = useState([]);
   const [contentResults, setContentResults] = useState([]);
-  const [loadingDiscovery, setLoadingDiscovery] = useState(true);
+  const [loadingDiscovery, setLoadingDiscovery] = useState(() => !exploreSeed);
   const [searching, setSearching] = useState(false);
   const [loadingContent, setLoadingContent] = useState(false);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [history, setHistory] = useState([]);
-  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [history, setHistory] = useState(() => exploreSeed?.history || []);
+  const [loadingHistory, setLoadingHistory] = useState(() => !exploreSeed?.history);
   const [historyError, setHistoryError] = useState("");
   const [discoveryError, setDiscoveryError] = useState("");
   const [discoveryNonce, setDiscoveryNonce] = useState(0);
@@ -225,7 +233,8 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
       setHistoryError("");
       return;
     }
-    setLoadingHistory(true);
+    if (!historySeededRef.current) setLoadingHistory(true);
+    historySeededRef.current = false;
     setHistoryError("");
     try {
       const response = await axios.get("/verses/search/history", {
@@ -250,7 +259,9 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
 
   useEffect(() => {
     let alive = true;
-    setLoadingDiscovery(true);
+    // Over cached rails the first read is quiet.
+    if (!discoverySeededRef.current) setLoadingDiscovery(true);
+    discoverySeededRef.current = false;
     setDiscoveryError("");
     const loadExplore = async () => {
       try {
@@ -297,6 +308,12 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
       alive = false;
     };
   }, [discoveryNonce, verseId, verseType]);
+
+  // The rails and recent searches as last read, for the next visit.
+  useEffect(() => {
+    if (!exploreCacheKey || loadingDiscovery || loadingHistory || (!discovery.length && !trending.length && !emergent.length)) return;
+    verseContentCache.write("recipe", exploreCacheKey, { discovery, trending, emergent, styleRailFallback, history });
+  }, [discovery, emergent, exploreCacheKey, history, loadingDiscovery, loadingHistory, styleRailFallback, trending]);
 
   useEffect(() => {
     if (activeSearchMode !== "users" || userSearchQuery.length < 1) {

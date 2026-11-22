@@ -27,26 +27,64 @@ export function leavesForMain(pathname) {
   return !path.startsWith('/verse/') && MAIN_PATH.test(path);
 }
 
+// The copy loads nothing (list 02 correction, owner, 22 Nov 2026). It is built in an inert document (no browsing
+// context, so no element there fetches), stripped of everything that could fetch once it is in the page, and only
+// then adopted:
+//   · an <iframe> (and <object>/<embed>) becomes a blank box of its size;
+//   · a <video> or <audio> keeps its poster only: no src, no <source>, preload none;
+//   · an <img> keeps the picture it already shows (its current source, which the page has decoded: no request), and
+//     one that had not loaded yet stays empty; <source> in a <picture>, srcset and lazy loading are dropped;
+//   · scripts and links are dropped.
+function blankBox(doc, node) {
+  const box = doc.createElement('div');
+  const rect = node.getBoundingClientRect();
+  box.className = node.className && typeof node.className === 'string' ? node.className : '';
+  box.style.cssText = node.getAttribute('style') || '';
+  box.style.width = `${rect.width}px`;
+  box.style.height = `${rect.height}px`;
+  box.style.display = getComputedStyle(node).display === 'inline' ? 'inline-block' : getComputedStyle(node).display;
+  box.style.background = 'transparent';
+  return box;
+}
+
 function copyOf(root) {
-  const clone = root.cloneNode(true);
+  const inert = root.ownerDocument.implementation.createHTMLDocument('');
+  const clone = inert.importNode(root, true);
   const from = [root, ...root.querySelectorAll('*')];
   const to = [clone, ...clone.querySelectorAll('*')];
-  const scrolls = [];
+  const scrolls = [], canvases = [], replace = [], remove = [];
   from.forEach((node, index) => {
     const twin = to[index];
-    if (!twin) return;
+    if (!twin || twin.localName !== node.localName) return;
     if (node.scrollTop || node.scrollLeft) scrolls.push([twin, node.scrollTop, node.scrollLeft]);
-    if (node instanceof HTMLCanvasElement && twin instanceof HTMLCanvasElement) {
-      try { twin.getContext('2d')?.drawImage(node, 0, 0); } catch { /* a tainted or WebGL canvas stays blank */ }
-    }
-    if (node instanceof HTMLMediaElement && twin instanceof HTMLMediaElement) {
-      twin.muted = true;
-      twin.removeAttribute('autoplay');
-      try { twin.currentTime = node.currentTime; } catch { /* not seekable yet */ }
+    if (twin.id) twin.removeAttribute('id');
+    switch (node.localName) {
+      case 'canvas': canvases.push([node, twin]); break;
+      case 'iframe': case 'object': case 'embed': case 'frame': replace.push([twin, node]); break;
+      case 'video': case 'audio':
+        twin.removeAttribute('src');
+        twin.removeAttribute('autoplay');
+        twin.setAttribute('preload', 'none');
+        twin.muted = true;
+        for (const source of twin.querySelectorAll('source, track')) remove.push(source);
+        break;
+      case 'img': {
+        const shown = node.complete && node.naturalWidth > 0 ? node.currentSrc || node.src : '';
+        twin.removeAttribute('srcset');
+        twin.removeAttribute('sizes');
+        twin.removeAttribute('loading');
+        if (shown) twin.setAttribute('src', shown); else twin.removeAttribute('src');
+        break;
+      }
+      case 'source': if (node.parentElement?.localName === 'picture') remove.push(twin); break;
+      case 'script': case 'link': remove.push(twin); break;
+      default: break;
     }
   });
-  for (const node of to) if (node.id) node.removeAttribute('id');
-  return { clone, scrolls };
+  for (const node of remove) node.remove();
+  for (const [twin, node] of replace) twin.replaceWith(blankBox(inert, node));
+  const live = root.ownerDocument.adoptNode(clone);
+  return { clone: live, scrolls, canvases };
 }
 
 /** Plays the exit over Main. Returns the layer (removed when done), or null when nothing plays. */
@@ -59,7 +97,7 @@ export function playVerseExit(root, { win = typeof window !== 'undefined' ? wind
   if (!rect.width || !rect.height) return null;
   const reduced = prefersReducedMotion(win);
   const duration = exitMs(VERSE_EXIT_MS, reduced);
-  const { clone, scrolls } = copyOf(root);
+  const { clone, scrolls, canvases } = copyOf(root);
   const layer = doc.createElement('div');
   layer.className = LAYER_CLASS;
   layer.setAttribute('aria-hidden', 'true');
@@ -78,6 +116,9 @@ export function playVerseExit(root, { win = typeof window !== 'undefined' ? wind
   // Beside the Verse in its own parent, so every rule that styled it still does.
   root.parentNode.insertBefore(layer, root.nextSibling);
   for (const [node, top, left] of scrolls) { node.scrollTop = top; node.scrollLeft = left; }
+  for (const [source, twin] of canvases) {
+    try { twin.getContext('2d')?.drawImage(source, 0, 0); } catch { /* a tainted or WebGL canvas stays blank */ }
+  }
 
   let done = false;
   const finish = () => {

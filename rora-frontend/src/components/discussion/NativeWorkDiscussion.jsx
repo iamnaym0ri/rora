@@ -18,18 +18,28 @@ import { VerseContext } from '../../verseContext.js';
 import useVerseLiveStats from '../../verses/useVerseLiveStats.js';
 
 const avatarSrc = author => (typeof author?.avatar === 'string' ? author.avatar : typeof author?.avatar?.src === 'string' ? author.avatar.src : '');
-const ownPicture = value => (typeof value === 'string' && (/^https:\/\//.test(value) || (value.startsWith('/') && !value.startsWith('//'))) ? value : '');
+const RESOURCE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const AVATAR_RENDITION = 'avatar.sq';
+// The viewer's own Verse picture as the list's Author draws it: a URL as it is, or a stored resource descriptor as
+// the authenticated rendition path the server projects for it (profileMedia.resourceMediaAccessPath), which
+// ProtectedAvatar loads the same way.
+function ownPicture(value, verseId) {
+  if (typeof value === 'string') return /^https:\/\//.test(value) || (value.startsWith('/') && !value.startsWith('//')) ? value : '';
+  const resourceId = typeof value?.resourceId === 'string' ? value.resourceId.trim().toLowerCase() : '';
+  if (!verseId || !RESOURCE_ID.test(resourceId) || value.renditionKey !== AVATAR_RENDITION) return '';
+  return `/verses/${encodeURIComponent(verseId)}/resources/${encodeURIComponent(resourceId)}/renditions/${AVATAR_RENDITION}`;
+}
 
 // Refinement list 02 (owner, 22 Nov 2026: "pfp doesn't show when I send a comment"). The image was dropped on the
 // client: the row a comment shows while it sends is built from the text alone (useCommentController's pendingRow
 // carries no author), so it drew the initial until the server's row replaced it. The viewer's own identity in this
 // discussion fills that row, and any row of the viewer's own whose author arrives without a picture: their newest
 // own comment here that has one, else their Verse profile's picture.
-function viewerAuthorOf(rows, userSubAccount) {
+function viewerAuthorOf(rows, userSubAccount, verseId) {
   const own = [...(rows || [])].reverse().find(row => row?.canManage === true && avatarSrc(row.author));
   if (own) return own.author;
   const profile = userSubAccount?.profiledata || userSubAccount?.profileData || {};
-  const src = ownPicture(profile.pfp);
+  const src = ownPicture(profile.pfp, verseId);
   const displayName = profile.displayName || profile.name || profile.username || '';
   return src || displayName ? { displayName: displayName || undefined, avatar: src ? { src } : null } : null;
 }
@@ -84,9 +94,9 @@ function WorkDiscussion({ resource, accountId, renderComment, notice, iconButton
   useEffect(() => { if (sheet?.open) setExpanded(false); }, [sheet?.open]);
   const disabled = busy || Boolean(model.action.pending) || !composerText?.trim() || composerText.trim().length > 2000
     || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment));
-  const viewerAuthor = viewerAuthorOf(model.rows, verse?.userSubAccount);
+  const viewerAuthor = viewerAuthorOf(model.rows, verse?.userSubAccount, resource.verseId);
   const shownRow = row => {
-    const saving = model.savingId === row.id && localMutations?.[row.id]?.kind === 'edit';
+    const saving = Boolean(model.savingIds?.[row.id]);
     const mine = row.pending || row.canManage === true;
     const author = mine && viewerAuthor && !avatarSrc(row.author)
       ? { ...viewerAuthor, ...(row.author || {}), avatar: viewerAuthor.avatar } : row.author;
@@ -129,10 +139,9 @@ function WorkDiscussion({ resource, accountId, renderComment, notice, iconButton
     {error ? <div className={`rora-native-read-error${!threads.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>
       {!readRetryBlocked ? <button type="button" aria-label="Try again" disabled={loading || busy} onClick={() => load(failedPage.current)}>{iconButtons ? <RotateCcw size={18} aria-hidden="true" /> : "Try again"}</button> : null}</div> : null}
     <ErrorToast message={model.mutationError} id="work-discussion-mutation-error" />
-    {Object.keys(localMutations || {}).some(id => id !== model.savingId) ? <div className="rora-native-delivery" role="status"><p>{Object.values(localMutations).every(intent => intent.notWritten) ? "The previous edits were not saved. Their original text is kept; edit it to try again." : "A previous change is still unconfirmed. Its original details are kept."}</p><button type="button" disabled={busy || loading || readRetryBlocked} onClick={async () => {
-      for (const [id, intent] of Object.entries(localMutations)) if (intent.operationScope) await model.retryMutation(id);
-      await load();
-    }}>Check previous changes</button></div> : null}
+    {/* Refinement list 02 (owner, 22 Nov 2026): no "unconfirmed / Check previous changes" banner here. An edit or
+        delete in doubt stays grey while it is settled, then shows what the server holds; one that cannot be settled
+        ends in the old text and the toast above (useCommentController quietEdits). */}
     <HeldComments model={model.heldText} />
     {loading && !threads.length && !pendingRow ? <p role="status">Loading discussion…</p> : null}
     {loaded && !loading && !error && !threads.length && !pendingRow ? <p>No responses yet.</p> : null}

@@ -31,6 +31,7 @@ import { subscribeToVerseChat } from "../../main/lib/roraRealtimeAdapter.js";
 import { holdBackgroundInertAll } from "../../utils/backgroundInert.js";
 import "../../verse.css";
 import ErrorToast from "../../platform/ErrorToast.jsx";
+import { verseContentCache } from "../../verses/verseContentCache.js";
 
 // PHASE 11UX v2 — pick the right channel-empty variant from the active
 // channel's policy + the current user's role. Core contract #5 + gap §8.6.
@@ -262,6 +263,23 @@ export default function ChatBlock({
     : kind === "dm" && threadId
       ? `${verseId}:dm:${threadId}`
       : null;
+  // Refinement list 02 correction (owner, 22 Nov 2026: "any and all data that is cachable"): a channel read before in
+  // this app session opens on its last-read messages at the first frame (verses/verseContentCache.js: per account,
+  // in memory, reset with the session); the normal read and realtime then run over them, quietly.
+  const chatCacheKey = kind === "room" && autoFetch && currentMessageSourceKey ? currentMessageSourceKey : null;
+  const chatSeedRef = useRef(undefined);
+  if (chatSeedRef.current === undefined) {
+    const cached = chatCacheKey ? verseContentCache.read("hub-chat", chatCacheKey) : null;
+    chatSeedRef.current = cached?.messages?.length ? { key: chatCacheKey } : null;
+    if (chatSeedRef.current) {
+      messageSourceKeyRef.current = chatCacheKey;
+      historyRef.current = { cursor: cached.history?.cursor || null, older: false, loading: false, error: false };
+      setMessages(cached.messages);
+      setHistory(historyRef.current);
+      setMessageSourceKey(chatCacheKey);
+      setMessageStatus("ready");
+    }
+  }
   const heldScope = useMemo(() => verseHeldScope({ kind, verseId, verseType, threadId, channelKey, roomId, channelId }),
     [kind, verseId, verseType, threadId, channelKey, roomId, channelId]);
   const [composer, composerSetters, composerRecovery] = useDurableFields(
@@ -636,13 +654,18 @@ export default function ChatBlock({
     loadGenerationRef.current += 1;
     activeLoadAbortRef.current?.abort();
     activeLoadAbortRef.current = null;
-    historyRef.current = { cursor: null, older: false, loading: false, error: false };
-    setHistory(historyRef.current);
+    // The channel this view opened on from its cached copy keeps it; its first read replaces it quietly.
+    const seeded = chatSeedRef.current?.key === chatCacheKey && chatCacheKey != null;
+    if (!seeded) chatSeedRef.current = null;
+    if (!seeded) {
+      historyRef.current = { cursor: null, older: false, loading: false, error: false };
+      setHistory(historyRef.current);
+    }
     setFiles((prev) => {
       prev.forEach(revokeDraftPreview);
       return [];
     });
-    setMessages([]);
+    if (!seeded) setMessages([]);
     setThreadMeta(data?.thread || null);
     setJustSentId(null);
     setSending(false);
@@ -658,10 +681,21 @@ export default function ChatBlock({
     setGroupResults([]);
     setGroupSelectedIds([]);
     setGroupError("");
-    messageSourceKeyRef.current = null;
-    setMessageSourceKey(null);
-    setMessageStatus(autoFetch ? "loading" : "ready");
-  }, [autoFetch, channelKey, channelId, data?.thread, kind, roomId, threadId, verseType, verseId, runtime.userId]);
+    if (!seeded) {
+      messageSourceKeyRef.current = null;
+      setMessageSourceKey(null);
+      setMessageStatus(autoFetch ? "loading" : "ready");
+    }
+  }, [autoFetch, channelKey, channelId, data?.thread, kind, roomId, threadId, verseType, verseId, runtime.userId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The channel's newest messages as last read (up to 100; never a row still sending, failed or holding a local
+  // preview), for the next visit.
+  useEffect(() => {
+    if (!chatCacheKey || messageStatus !== "ready" || messageSourceKey !== chatCacheKey || history.older) return;
+    const settled = messages.filter((row) => row?.id != null && !row.pending && !row.failed && !row.local && !row.optimistic
+      && !JSON.stringify(row).includes("blob:")).slice(-100);
+    if (settled.length) verseContentCache.write("hub-chat", chatCacheKey, { messages: settled, history: { cursor: history.cursor } });
+  }, [chatCacheKey, history.cursor, history.older, messageSourceKey, messageStatus, messages]);
 
   useEffect(() => {
     void loadMessages();
