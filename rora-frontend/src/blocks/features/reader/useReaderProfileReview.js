@@ -3,6 +3,7 @@ import axios from '../../../axios.jsx';
 import { recoveryReady, recoveryStore } from '../../../platform/browserRecovery.js';
 import { nativeSessionBoundary as boundary } from '../../../platform/sessionBoundary.js';
 import useHeldText from '../../../platform/useHeldText.js';
+import useHeldTextDoorbell from '../../../components/discussion/useHeldTextDoorbell.js';
 import { readHeldOperation, heldTextDisposition } from '../../../platform/heldText.js';
 import { textScreeningOutcome } from '../../../platform/textScreeningOutcome.js';
 import { READER_PROFILE_OPERATION, readerProfileScope, readerProfileRecoveryKey, readerProfileHeldItems,
@@ -61,7 +62,12 @@ export default function useReaderProfileReview({ accountId, verseId, overlay, se
   // All mutable editor values are read through latest; identity fences are captured above.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId, verseId, owns]);
-  const review = useHeldText(accountId, scope, Boolean(overlay?.canEdit), refreshCanonical, 'profile changes', { read: readerProfileHeldItems });
+  // Refinement list 03 part 3: held.text.changed rings this held list; its reread falls back to 60 s while the
+  // doorbell is live and stays at 30 s while it is not (components/discussion/heldTextReadOptions.js).
+  const heldDoorbell = useHeldTextDoorbell(Boolean(overlay?.canEdit));
+  const review = useHeldText(accountId, scope, Boolean(overlay?.canEdit), refreshCanonical, 'profile changes', { read: readerProfileHeldItems },
+    heldDoorbell.read);
+  heldDoorbell.ref.current = review;
 
   const open = async subaccountId => {
     if (!subaccountId || !owns()) return;

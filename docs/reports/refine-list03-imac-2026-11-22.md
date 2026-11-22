@@ -216,3 +216,53 @@ Tests: `node --test src/verses/countsFallback.test.mjs` 4/4, `src/verses/verseLi
 `src/platform/postCountsStore.test.mjs` 14/14, `tests/versePostCounts.test.mjs` 33/33. `npx vite build` passes;
 ESLint on the changed files is clean. Nothing was installed on the iPhone for part 2 (read-only; measured in the
 harness).
+
+## Part 3 (#2561): Verse held-text polls become the held.text doorbell: fixed
+
+How android's helpers came in: **merged**, not cherry-picked. `9dc17aec0` merges `android/refine` at `7d0a3ad29`
+(4f8e9f83f, f743c778d and 7d0a3ad29, with their android list-03 ancestors). There were no conflicts; the one shared
+file, `shared/legal/release.json`, auto-merged (different lines), and `assertLegalArtifactIntegrity({ verifySources:
+true })` passes on the merged tree. Merging keeps the commit identities, so the release merge sees the same commits
+rather than duplicate patches. android's helpers are used as they are (`main/lib/doorbellPoll.js`,
+`main/lib/heldTextDoorbell.js`, `subscribeToHeldText`, the `interval` option of `platform/useHeldText.js`); none was
+edited.
+
+- `components/discussion/heldTextReadOptions.js` (new, pure):
+  - `heldTextReadOptions(doorbell, { liveMs, pollMs })` returns `{ interval }`: `liveMs` while `doorbell.live()`,
+    `pollMs` otherwise (also when the doorbell throws or is missing);
+  - `listenHeldText(doorbell, ref)` makes every ring and resync call `ref.current.refresh()`.
+- `components/discussion/useHeldTextDoorbell.js` (new): listens to `heldTextDoorbell` only while the held list is open,
+  re-renders when the doorbell turns live or not (`useSyncExternalStore` on `subscribeLive`), and returns
+  `{ ref, read }`. `read` uses `HELD_TEXT_FALLBACK_MS` (60 s) and `HELD_TEXT_POLL_MS` (30 s).
+- Wired: `const heldDoorbell = useHeldTextDoorbell(enabled)`, `useHeldText(..., heldDoorbell.read)`,
+  `heldDoorbell.ref.current = list`, in:
+  - `blocks/features/chatBlock.jsx` (Verse rooms and DMs);
+  - `components/discussion/useCommentController.js` (discussions);
+  - `verses/aestheticPhone/AestheticPhoneMessages.jsx`;
+  - `blocks/features/reader/useReaderProfileReview.js`;
+  - `verses/useVerseSettingsReview.js`. This is a fifth held-text poll in my lane, the same 30 s `useHeldText`, so it
+    got the same pattern.
+- A held list reads:
+  - on start (useHeldText's first read);
+  - on a ring and on every resync (the doorbell);
+  - on foreground (useBackgroundRefresh: focus, visibility, resume);
+  - then every 60 s while the doorbell is live (topic confirmed, not refused, stream open);
+  - and every 30 s, as before, while there is no stream or the API refuses the topic.
+
+Tests:
+- `node --test src/components/discussion/heldTextDoorbell03.test.mjs`: 7/7.
+  - One test per surface, five in all. Each checks the wiring, then drives android's `createSharedDoorbell` over a
+    simulated 10 minutes.
+  - No stream: 1 + 20 reads (30 s gaps).
+  - Live: 1 + resync read + 9 (60 s gaps).
+  - A ring reads at once.
+  - A refusal (CHANNEL_ERROR) at 300 s goes back to 30 s gaps.
+  - Plus android's constants (60 s / 30 s) and the stream-down case.
+- android's `src/main/contracts/refineList03AndroidPart2.test.mjs`: 5/5 on the merged tree.
+- Tests touching the edited files:
+  - composerBundleIsolation 1/1, reliableSendIsolation 1/1, aestheticProfile2217 22/22, aestheticRooms 3/3,
+    accessibility 12/12, postCounts 23/23, sweep225RoomComposer 33/33;
+  - canonicalComposerIdentity 15/16: the known pre-existing failure;
+  - aestheticLane2218 17/18: pre-existing; it checks `main/messages/components/SharedFeedPost.jsx`, which is identical
+    at origin/main `ba76f6a74` and fails there too.
+- `npx vite build` passes; ESLint on the changed files is clean.

@@ -12,6 +12,7 @@ import { submissionHandle, useReliableAction } from '../../platform/useReliableA
 import useUnreceiptedCommentAction from './useUnreceiptedCommentAction.js';
 import useBackgroundRefresh from './useBackgroundRefresh.js';
 import useHeldText from '../../platform/useHeldText.js';
+import useHeldTextDoorbell from './useHeldTextDoorbell.js';
 import { commentHeldTarget, commentHeldEditTarget, commentHeldItems, heldTextReceipt, readHeldOperation, heldTextDisposition } from '../../platform/heldText.js';
 import { readCommentWindow } from './readCommentWindow.js';
 import { commentDeliveryState } from '../../main/feed/commentDelivery.js';
@@ -269,8 +270,13 @@ export default function useCommentController({ resource, open, onClose, onCountC
   };
   useBackgroundRefresh(() => isVisible() ? refresh({ quiet: true }) : undefined, open && backgroundRefresh);
   const heldTarget = commentHeldTarget(resource);
-  const heldText = useHeldText(accountId, heldTarget, open && loaded && !readRetryBlocked && capabilities.commentAccess !== 'counts_only', refresh, 'comments',
-    { query: { surface: heldTarget?.surface }, read: commentHeldItems });
+  // Refinement list 03 part 3: held.text.changed rings this held list; its reread falls back to 60 s while the
+  // doorbell is live and stays at 30 s while it is not (components/discussion/heldTextReadOptions.js).
+  const heldEnabled = open && loaded && !readRetryBlocked && capabilities.commentAccess !== 'counts_only';
+  const heldDoorbell = useHeldTextDoorbell(heldEnabled);
+  const heldText = useHeldText(accountId, heldTarget, heldEnabled, refresh, 'comments',
+    { query: { surface: heldTarget?.surface }, read: commentHeldItems }, heldDoorbell.read);
+  heldDoorbell.ref.current = heldText;
 
   const acknowledge = (data, recovered = false, status) => {
     if (!mounted.current || !recoveryOwner(user?.id)()) return;

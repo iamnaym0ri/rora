@@ -68,6 +68,7 @@ import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import { slideAestheticBack } from "./aestheticSlideBack.js";
 import useHeldText from "../../platform/useHeldText.js";
+import useHeldTextDoorbell from "../../components/discussion/useHeldTextDoorbell.js";
 import { verseHeldScope, verseHeldItems, verseHeldReceipt } from "../../platform/verseHeldMessages.js";
 import { useDurableFields } from "../../platform/useDurableFields.js";
 import { isEmptyMessageDraft } from "../../platform/emptyMessageDraft.js";
@@ -1138,8 +1139,13 @@ export function AestheticPhoneChatDetail({
     }
   }, [kind, channelKey, roomId, threadId, verseType, verseId, conversationKey]);
 
-  const heldMessages = useHeldText(runtime?.userId, heldScope, !loading && !loadError,
-    loadMessages, 'messages', { query: { surface: heldScope?.surface }, read: verseHeldItems });
+  // Refinement list 03 part 3: held.text.changed rings this held list; its reread falls back to 60 s while the
+  // doorbell is live and stays at 30 s while it is not (components/discussion/heldTextReadOptions.js).
+  const heldEnabled = !loading && !loadError;
+  const heldDoorbell = useHeldTextDoorbell(heldEnabled);
+  const heldMessages = useHeldText(runtime?.userId, heldScope, heldEnabled,
+    loadMessages, 'messages', { query: { surface: heldScope?.surface }, read: verseHeldItems }, heldDoorbell.read);
+  heldDoorbell.ref.current = heldMessages;
 
   // One sequential visibility-aware poller. Failures back off instead of
   // feeding state back into this effect and causing an immediate retry storm.

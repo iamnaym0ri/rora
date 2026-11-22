@@ -4,6 +4,7 @@ import { recoveryReady, recoveryStore } from '../platform/browserRecovery.js';
 import { nativeSessionBoundary as boundary } from '../platform/sessionBoundary.js';
 import { heldTextDisposition, readHeldOperation } from '../platform/heldText.js';
 import useHeldText from '../platform/useHeldText.js';
+import useHeldTextDoorbell from '../components/discussion/useHeldTextDoorbell.js';
 import { textScreeningOutcome } from '../platform/textScreeningOutcome.js';
 import { SETTINGS_OPERATION, settingsReviewScope, settingsRecoveryKey, settingsPatch, settingsKeptPatch,
   settingsHeldReceipt, settingsHeldItems, canonicalSettings, cloneSettings, mergeSettingsPatch,
@@ -67,8 +68,13 @@ export default function useVerseSettingsReview({ accountId, verseId, verseType, 
     finally { if (run.current()) flight.current = null; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [identityKey]);
-  const review = useHeldText(accountId, scope, !state.loading && !state.error && state.identityKey === identityKey,
-    refreshCanonical, 'profile changes', { read: settingsHeldItems });
+  // Refinement list 03 part 3: held.text.changed rings this held list; its reread falls back to 60 s while the
+  // doorbell is live and stays at 30 s while it is not (components/discussion/heldTextReadOptions.js).
+  const heldEnabled = !state.loading && !state.error && state.identityKey === identityKey;
+  const heldDoorbell = useHeldTextDoorbell(heldEnabled);
+  const review = useHeldText(accountId, scope, heldEnabled,
+    refreshCanonical, 'profile changes', { read: settingsHeldItems }, heldDoorbell.read);
+  heldDoorbell.ref.current = review;
   // Field-scoped mode needs one completed review read before it can say which
   // fields are free; later background re-reads must not lock the form (they
   // used to swallow keystrokes mid-typing).
