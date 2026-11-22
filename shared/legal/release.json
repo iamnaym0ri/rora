@@ -74,7 +74,7 @@
     "backend-logic/roraArch/contracts/oauthStateStore.js": "6f5f6c2048c12ee9c8e2e566768ba73f887876d2500a5b6b6ea4ffb4385be6ad",
     "backend-logic/roraArch/contracts/profileFieldPrivacy.js": "392888c3081a9f2d0372ccf3920e54626ebc82d7f26387b0d0fd572d57982ffe",
     "backend-logic/roraArch/contracts/profilePrivacy.js": "c5f38a93ef3e7c0aeef6f0c9688ea38627587646e086c9a36ca7b50ccbf78183",
-    "backend-logic/roraArch/contracts/sessionGuard.js": "193a7fd251b6ad86c430dab88d42178de83edd760276f1010ba9fc6f219416ce",
+    "backend-logic/roraArch/contracts/sessionGuard.js": "06f476c80554a1de76e39924a5c350944eada054c8b960924cef1a234fb748ee",
     "backend-logic/roraArch/contracts/sessionUser.js": "e59c2c30822407f93c26e39808941c9fb30b64a7e862bb7209a969db6a458602",
     "backend-logic/roraArch/mainController.js": "12da728fef813a93dc612083998e012aa545167e4c63e4737d6951d5d0a84060",
     "backend-logic/roraArch/models/accountDeletionModel.js": "ea7c4c739557348542672f08c70f59adce1236db2675fe3786740267cd4c32e6",

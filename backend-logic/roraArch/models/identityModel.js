@@ -401,6 +401,22 @@ export async function liveProfilePictures(userId) {
   return { pfp: data?.profile_picture ?? null, banner: data?.banner_picture ?? null };
 }
 
+/**
+ * REFINEMENT List 03 part 2 (owner: "changing one's pfp ... it should tell the server to serve the new one"). The
+ * pictures as they are NOW, for the session copy of the account: a held picture is published by the release worker,
+ * long after the request that uploaded it wrote the session, and another device's session never sees an update at
+ * all. sessionGuard.validateSessionUser reads this beside the account row.
+ */
+export async function liveIdentityProfile(userId) {
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .select("profile_picture, banner_picture, background_image")
+    .eq("user_id", Number(userId))
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
 async function withLiveProfilePictures(user) {
   try {
     const live = await liveProfilePictures(user.id);

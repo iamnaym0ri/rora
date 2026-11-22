@@ -1,6 +1,7 @@
 import { readAgeStatus } from "./ageRepresentation.js";
 import * as identityModel from "../models/identityModel.js";
 import { logger } from "../../shared/logger.js";
+import { resolveProfilePicture } from "./profileDefaults.js";
 
 const DEFAULT_CACHE_MS = 15 * 1000;
 const SESSION_COOKIE_NAME = "connect.sid";
@@ -43,6 +44,33 @@ export async function clearSessionUser(req, res) {
   });
 }
 
+// REFINEMENT List 03 part 2: the session copy of the account is refreshed from the live rows whenever the account is
+// re-read (every GET /me; at most once per cache window elsewhere). `/me`, and every reply or notification built from
+// req.session.user (a like's picture, a new post's author, a friend request), then carries the CURRENT picture, banner,
+// background and names: a held picture published later, or a change made on another device, no longer waits for a new
+// sign-in. Identity display only; nothing here decides access. A profile read that fails keeps the session's copy.
+async function readLiveProfile(userId) {
+  try {
+    return await identityModel.liveIdentityProfile(userId);
+  } catch (error) {
+    logger.warn?.({ code: error?.code, context: "validateSessionUser.liveProfile" }, "Live profile unavailable; the session keeps its copy");
+    return null;
+  }
+}
+
+export function refreshSessionIdentity(sessionUser, userRow, profileRow) {
+  const live = { username: userRow?.username, name: userRow?.name ?? null };
+  if (profileRow) {
+    live.pfp = resolveProfilePicture(profileRow.profile_picture);
+    live.banner = profileRow.banner_picture || null;
+    live.backgroundImage = profileRow.background_image || null;
+  }
+  for (const [key, value] of Object.entries(live)) {
+    if (value !== undefined && sessionUser[key] !== value) sessionUser[key] = value;   // unchanged values leave the session unmodified
+  }
+  return sessionUser;
+}
+
 export async function validateSessionUser(req, res = null, options = {}) {
   const {
     useCache = true,
@@ -80,7 +108,7 @@ export async function validateSessionUser(req, res = null, options = {}) {
   }
 
   try {
-    const userRow = await identityModel.findUserById(userId);
+    const [userRow, profileRow] = await Promise.all([identityModel.findUserById(userId), readLiveProfile(userId)]);
     if (!userRow) {
       await clearSessionUser(req, res);
       return {
@@ -93,6 +121,7 @@ export async function validateSessionUser(req, res = null, options = {}) {
     // birthday collection existed. Never copy the actual date into a session.
     sessionUser.birthdayRequired = !readAgeStatus(userRow).valid || userRow.eligibility_review_required === true;
     sessionUser.eligibilityReviewRequired = userRow.eligibility_review_required === true;
+    refreshSessionIdentity(sessionUser, userRow, profileRow);
     req.session._validatedUserId = userId;
     req.session._validatedUserAt = now;
     req.session._validatedUserExists = true;
