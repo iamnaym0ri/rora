@@ -1656,7 +1656,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         thread: lookIntoThread.thread || null,
         enterVerseUrl: lookIntoThread.enterVerseUrl || null,
         nativeCapabilities: lookIntoThread.nativeCapabilities || null,
-        capabilities: lookIntoThread.capabilities || null,
       },
     }, { synced });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2919,7 +2918,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setActiveMode("lookInto");
     setLeftRailTab("lookInto");
     if (!isPhone) setSelectedThreadId(null);
-    const opened = kept ? { ...row, ...(kept.extras.thread || {}) } : row;
+    // Its permissions are the list row's own, as a read would make them.
+    const keptThread = kept?.extras.thread || {};
+    const native = keptThread.nativeCapabilities || null;
+    const opened = kept ? {
+      ...row,
+      thread: keptThread.thread || row.thread || null,
+      enterVerseUrl: keptThread.enterVerseUrl || row.enterVerseUrl || null,
+      nativeCapabilities: native,
+      capabilities: { ...(row.capabilities || {}), ...(native ? { canReply: native.canReply !== false && native.canComment !== false } : {}) },
+    } : row;
     setLookIntoThread(opened);
     lookIntoThreadRef.current = opened;
     lookIntoSinceCursorRef.current = kept?.extras.sinceCursor || null;

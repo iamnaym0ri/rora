@@ -17,7 +17,7 @@ function tappedEnter(rootElement, event) {
     && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom);
 }
 
-export default function SharedFeedPost({ sharedContent, threadId, messageId, onOpenPost, conversationReturn, still = false }) {
+export default function SharedFeedPost({ sharedContent, threadId, messageId, onOpenPost, conversationReturn }) {
   const navigate = useNavigate();
   const location = useLocation();
   const root = useRef(null);
