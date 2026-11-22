@@ -143,3 +143,38 @@ id matches its version, so the next revision needs no edit.
 - S3: the client recovery path above (imac).
 - S2 efficacy of 304s depends on each body's stability; measure after release.
 - A release needs `prod-pin` (API changed); no migration.
+
+## Correction (#2478): ETag readable cross-origin; five more revalidated reads
+
+Commit `07bcfd825`.
+- CORS: options moved unchanged to `backend-logic/middlewares/corsPolicy.js` (`server.js`: `app.use(cors(corsOptions(uniqueAllowedOrigins)))`)
+  with `ETag` added to `exposedHeaders`. Preflight already reflects request headers, so `If-None-Match` is admitted.
+- `revalidatedJson` on `GET /rora/main/friends`, `/rora/main/verses/likes`, `/rora/main/verses/joined-list`,
+  `/rora/main/verses/joined`; `GET /verses/mine` gets `revalidatedJsonWithout("traceId")` (see below).
+- Bindings re-recorded for `server.js`, `mainController.js`, `verseController.js`; integrity PASS (357).
+
+Headers (copied, `tests/list02RevalidateCors.test.mjs`, Origin `https://app.rorasocial.com`):
+- 200: `{"access-control-allow-origin":"https://app.rorasocial.com","access-control-allow-credentials":"true","access-control-expose-headers":"Retry-After,X-Request-ID,X-Rora-Service-State,X-Rora-Media-Delivery,X-Rora-Emergency-State-Source,ETag","cache-control":"private, no-cache","etag":"\"9696_nuqgiAwF2DmWpwGy2GhyjzVPkk-\"",...}`
+- 304 (same headers, no body): `{"access-control-allow-origin":"https://app.rorasocial.com",...,"access-control-expose-headers":"...,ETag","cache-control":"private, no-cache","etag":"\"9696_nuqgiAwF2DmWpwGy2GhyjzVPkk-\""}`
+- `/verses/mine?scope=owned` 200 `etag "lveOW6oZ0XCoNcrM8H4ZJrYmbR_4p1Mz"` → 304 same tag; `/rora/main/friends` `"9696_nuq…"` → 304;
+  `/rora/main/verses/likes` `"Pxf7u9WA…"` → 304; `/rora/main/verses/joined-list` `"V44Yvmro…"` → 304; `/rora/main/verses/joined` `"Z3rUvPI9…"` → 304.
+
+Stable-body check (code audit of every field's source; no production calls before release):
+- `/verses/mine`: **per-request `traceId`** (`tr_<Date.now()>_<random>`, verseService.getTraceId) on every 200; read by no caller
+  (MainShell, useOwnedVerseLifecycle, VersesSection), the request id is in `X-Request-ID`: cosmetic, dropped from the 200 only.
+  Order is total (`orderVerseCollection`: bucket, favourite time, name, id). Stable after the change (test: two answers byte-equal).
+- `/rora/main/friends`: no per-request value. Rows come from an unordered `friends` select (no ORDER BY): stable while the
+  table is unchanged, not guaranteed by Postgres. Not changed (ordering is not cosmetic).
+- `/rora/main/verses/likes`: no per-request value; sorted by `created_at` desc (ties keep the query's order).
+- `/rora/main/verses/joined-list`: no per-request value; total order (`orderVerseCollection`); settings and catalog are stored values.
+- `/rora/main/verses/joined`: no per-request value; `last_used_at` moves only when the user enters a Verse.
+- `/rora/main/verses/hub`: **time-derived scores**: `recommended[].score`, `breakdown.recency`, `directEngagement`
+  (v1 recency decay over 21–45 days) and v2 `breakdown.freshness|direct|dismissPenalty`, `score`, `selectionScore` are computed
+  from `Date.now()` and rounded to 4 decimals. Two close requests match; the tag changes every few minutes while a decayed
+  signal is non-zero. They order recommendations: not cosmetic, not changed.
+- `/rora/main/profile/:userId`: no per-request value; presence `status` (derived from heartbeat age) and `lastActiveAt` of the
+  profiled user and their friends change with real activity, so the tag follows presence. Not changed.
+- `/rora/main/verses/metadata[/:key]`: no per-request value (cached catalog ordered by `verse_key`).
+
+Tests: `npx vitest run tests/list02RevalidateCors.test.mjs tests/list02MediaCaching.test.mjs tests/sweepHardening.test.mjs` 14/14;
+`node tests/commandPanelFreeze.contract.mjs` 9813/9813; `verseContainmentCoverage` unchanged (the pre-existing 1).
