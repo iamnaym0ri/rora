@@ -1,4 +1,5 @@
 import { engagementForPosts } from "./postEngagement.js";
+import { MEMBER_WORK_IMAGE_PATH_RE, memberWorkImagePath } from '../../verseArch/recipes/showcaseWorkImagePath.js';
 import { buildSharedPostRoute } from "../contracts/sharedPostTarget.js";
 import { projectJoinedVerseRecipeContent } from "../contracts/joinedVerseFeed.js";
 import { collectSharedPostMedia } from "../contracts/sharedPostMedia.js";
@@ -565,7 +566,7 @@ function versePostCard(row, verse, engagement = null) {
   if (!enterVerseUrl || recipeContent?.archivedAt) return null;
   const media = collectSharedPostMedia(row.media);
   if (recipeKey === 'showcase_wall' && recipeContent?.coverResourceId && !media.length) {
-    media.push({ url: `/verses/${verse.verse_id}/showcase/works/${row.id}/image`, type: 'image' });
+    media.push({ url: memberWorkImagePath(verse.verse_id, row.id, recipeContent.coverResourceId), type: 'image' });
   }
   return {
     contentId: String(row.id), contentType: 'verse_post', source: 'verse', postType: row.post_type,
@@ -585,7 +586,8 @@ function versePostCard(row, verse, engagement = null) {
   };
 }
 
-const SHOWCASE_WORK_IMAGE = /^\/verses\/\d+\/showcase\/works\/\d+\/image$/;
+// List 03 part 2: the path may carry its cover version (?v=<resourceId>).
+const SHOWCASE_WORK_IMAGE = MEMBER_WORK_IMAGE_PATH_RE;
 const sharedCardMessage = (message, forwarding, sharedContent, body = 'Shared a post with you.') => ({
   ...message, body, attachments: [], meta: { ...forwarding, type: 'shared_content', sharedContent },
 });

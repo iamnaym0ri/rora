@@ -21,6 +21,7 @@
 // Pictures a stranger may not open through the media gateway are drawn through the preview picture route below,
 // which re-proves the same authority on every request, or are dropped.
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { MEMBER_WORK_IMAGE_PATH_RE } from "../verseArch/recipes/showcaseWorkImagePath.js";
 import { logger } from "../shared/logger.js";
 import { supabase } from "../shared/db.js";
 import { resolveShare } from "./shareService.js";
@@ -47,7 +48,8 @@ export const REFUSED = Object.freeze({ refused: true });
 export const UNSUPPORTED = Object.freeze({ refused: true, reason: "unsupported" });
 export const VERSE_PICTURE_SLOTS = Object.freeze({ heroImageUrl: "hero", backgroundImageUrl: "background" });
 
-const SHOWCASE_WORK_IMAGE = /^\/verses\/\d+\/showcase\/works\/\d+\/image$/;
+// List 03 part 2: the path may carry its cover version (?v=<resourceId>).
+const SHOWCASE_WORK_IMAGE = MEMBER_WORK_IMAGE_PATH_RE;
 const refused = () => REFUSED;
 
 // ── Opaque invite preview keys ─────────────────────────────────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import { isReaderWork, LIKES_NOT_OFFERED, shareRefusal } from "./postEngagement.js";
+import { memberWorkImagePath } from "../../verseArch/recipes/showcaseWorkImagePath.js";
 
 /**
  * 2.2.19k S1.4: the refusal for sharing this Verse (`whole`) or a post of it, or null (read fresh; a missing row is
@@ -785,7 +786,7 @@ export async function shareContent(req, res) {
       && sharedPostMedia.length === 0
     ) {
       sharedPostMedia.push({
-        url: `/verses/${sourceVerseData.verse_id}/showcase/works/${postData.id}/image`,
+        url: memberWorkImagePath(sourceVerseData.verse_id, postData.id, recipeContent.coverResourceId),
         type: "image",
       });
     }

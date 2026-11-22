@@ -59,6 +59,7 @@ import {
   resolveDelegatedImageTarget,
   validateProfileImageResources,
 } from "../resources/verseResourceService.js";
+import { memberWorkImagePath } from "./showcaseWorkImagePath.js";
 import { evaluateSelfVersePostVisibility } from "../shared/selfVerseVisibilityPolicy.js";
 // VERSE-B6 owner Q4 (option B): the public wall follows B5's anonymous-author
 // rule, and Share hands out Rora's canonical /s link (U9).
@@ -569,7 +570,7 @@ function projectWorkImage(context, row, imageInfo) {
       kind: "resource",
       resourceId,
       renditionKey: SHOWCASE_WORK_IMAGE_RENDITION,
-      src: showcaseImageGatePath(context, row.id),
+      src: showcaseImageGatePath(context, row.id, resourceId),
       width: imageInfo.width ?? null,
       height: imageInfo.height ?? null,
       mimeType: imageInfo.mimeType || null,
@@ -583,12 +584,13 @@ function projectWorkImage(context, row, imageInfo) {
   return { kind: "unavailable", reason: "legacy_protected" };
 }
 
-function showcaseImageGatePath(context, workId) {
+function showcaseImageGatePath(context, workId, coverResourceId = null) {
   if (context.isAnonymous) {
     const slug = encodeURIComponent(String(context.verse?.slug || ""));
     return `/verses/showcase/public/${slug}/works/${encodeURIComponent(String(workId))}/image`;
   }
-  return `/verses/${encodeURIComponent(String(context.verseId))}/showcase/works/${encodeURIComponent(String(workId))}/image`;
+  // List 03 part 2: versioned by the cover Resource (showcaseWorkImagePath.js).
+  return memberWorkImagePath(context.verseId, workId, coverResourceId);
 }
 
 export function projectShowcaseWork(context, row, artist, imageInfo, share = null, engagement = null) {
@@ -1190,7 +1192,7 @@ export async function getShowcaseWorkImageTarget(context, workId) {
   if (!resolved.ok) {
     throw new ShowcaseRuntimeError("SHOWCASE_MEDIA_NOT_FOUND", "This work image is unavailable.", 404);
   }
-  return { target: resolved.target, intrinsics: resolved.intrinsics };
+  return { target: resolved.target, intrinsics: resolved.intrinsics, resourceId };
 }
 
 // ── Mutations ────────────────────────────────────────────────────────────────

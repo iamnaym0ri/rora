@@ -8,7 +8,9 @@ import requireAuth from "../../middlewares/requireAuth.js";
 import optionalAuth from "../../middlewares/optionalAuth.js";
 import { uploadResource } from "../../middlewares/multer.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
-import { CORP } from "../../mediaArch/mediaContract.js";
+import { CACHE_POLICY, CORP, isWriteOnceObjectKey } from "../../mediaArch/mediaContract.js";
+import { restrictionForObject } from "../../mediaArch/mediaRestrictions.js";
+import { WORK_IMAGE_VERSION_PARAM, workImageVersion } from "./showcaseWorkImagePath.js";
 import { sendMediaFailure, streamStorageObject } from "../../mediaArch/storageObjectStream.js";
 import { applyContentAccess, guardSingleContent } from "../../roraArch/services/contentAccessService.js";
 import { logger } from "../../shared/logger.js";
@@ -99,9 +101,28 @@ function sendFailure(res, err, context) {
 // (the streamer answers 304 from the ETag) while every reuse re-runs the gate.
 const PUBLIC_WORK_IMAGE_CACHE = "private, no-cache";
 
+// REFINEMENT List 03 part 2 (owner's call, option B): a member Work image whose URL names its current cover
+// (`?v=<coverResourceId>`, showcaseWorkImagePath.js) is kept on the device for a day, like DM media: the cover
+// Resource's object is written once and never replaced, so the URL always means the same bytes, and a new cover is a
+// new URL. Only when `v` is the current cover, the object's name is write-once and no restriction is recorded for it;
+// anything else, or a restriction read that fails, stays `private, no-store`. Never a shared cache.
+const MEMBER_WORK_IMAGE_CACHE = "private, no-store";
+async function memberWorkImageCache(req, result, deps = {}) {
+  const asked = String(req?.query?.[WORK_IMAGE_VERSION_PARAM] ?? "").trim().toLowerCase();
+  const current = workImageVersion(result?.resourceId);
+  if (!asked || !current || asked !== current || !isWriteOnceObjectKey(result?.target?.objectKey)) return MEMBER_WORK_IMAGE_CACHE;
+  try {
+    const restricted = await (deps.restrictionForObject || restrictionForObject)({ bucket: result.target.bucket, objectKey: result.target.objectKey });
+    return restricted ? MEMBER_WORK_IMAGE_CACHE : CACHE_POLICY.PRIVATE_IMMUTABLE;
+  } catch {
+    return MEMBER_WORK_IMAGE_CACHE;
+  }
+}
+
 async function streamImageAccess(req, res, result, { publicScope }, deps = {}) {
   const stream = deps.streamStorageObject || streamStorageObject;
-  res.set("Cache-Control", publicScope ? PUBLIC_WORK_IMAGE_CACHE : "private, no-store");
+  const cacheControl = publicScope ? PUBLIC_WORK_IMAGE_CACHE : await memberWorkImageCache(req, result, deps);
+  res.set("Cache-Control", cacheControl);
   res.set("Cross-Origin-Resource-Policy", "cross-origin");
   try {
     await stream({
@@ -111,7 +132,7 @@ async function streamImageAccess(req, res, result, { publicScope }, deps = {}) {
       objectKey: result.target.objectKey,
       // The gate's own policy wins; the streamer must not substitute a public
       // media policy for a Work whose visibility is the authority.
-      cacheControl: publicScope ? PUBLIC_WORK_IMAGE_CACHE : "private, no-store",
+      cacheControl,
       corp: CORP.PUBLIC,
       contentType: result.target.mimeType || undefined,
       // Work images render inline on a wall. No disposition, exactly as before.
@@ -485,4 +506,4 @@ router.delete(
 );
 
 export default router;
-export const __test = Object.freeze({ streamImageAccess });
+export const __test = Object.freeze({ streamImageAccess, memberWorkImageCache });

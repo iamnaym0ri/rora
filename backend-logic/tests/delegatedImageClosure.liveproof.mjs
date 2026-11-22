@@ -174,12 +174,27 @@ await check("§1.3 the content type comes from the resource row", async () => {
 
 await check("§1.4 the deliberate gate headers are preserved", async () => {
   const res = await as(owner, IMAGE);
-  // Unchanged from the redirect era, and both still load-bearing: helmet's
-  // global same-origin CORP would block the app origin's <img> without this.
+  // Both still load-bearing: helmet's global same-origin CORP would block the
+  // app origin's <img> without this. REFINEMENT List 03 part 2 (owner's call,
+  // option B): the UNVERSIONED path stays `private, no-store`; the path the
+  // reads mint now carries `?v=<coverResourceId>` and is checked below.
   assert.equal(res.headers.get("cache-control"), "private, no-store");
   assert.equal(res.headers.get("cross-origin-resource-policy"), "cross-origin");
   assert.equal(res.headers.get("x-content-type-options"), "nosniff");
   await res.body?.cancel();
+});
+
+await check("§1.4b the versioned path (List 03 part 2) is kept on the device only for a write-once, unrestricted cover", async () => {
+  // A cover Resource's object is written once and never replaced, so `?v=<coverResourceId>` always means the same
+  // bytes; such an answer follows the DM-media rule. A name that is not write-once, or a restricted object, does not.
+  const res = await as(owner, `${IMAGE}?v=${String(resource.id).toLowerCase()}`);
+  const { isWriteOnceObjectKey } = await import("../mediaArch/mediaContract.js");
+  const writeOnce = isWriteOnceObjectKey(resource.storage_object_key);
+  assert.ok(["private, max-age=86400, immutable", "private, no-store"].includes(res.headers.get("cache-control")));
+  if (!writeOnce) assert.equal(res.headers.get("cache-control"), "private, no-store");
+  const stale = await as(owner, `${IMAGE}?v=00000000-0000-4000-8000-000000000000`);
+  assert.equal(stale.headers.get("cache-control"), "private, no-store");
+  await res.body?.cancel(); await stale.body?.cancel();
 });
 
 await check("§1.5 HEAD answers with metadata and no body", async () => {

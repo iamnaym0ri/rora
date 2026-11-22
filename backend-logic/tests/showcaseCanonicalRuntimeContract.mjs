@@ -110,7 +110,8 @@ await check("Resource-owned media projects a gate path and never a URL or key", 
   );
   assert.equal(work.image.kind, "resource");
   assert.equal(work.image.renditionKey, SHOWCASE_WORK_IMAGE_RENDITION);
-  assert.equal(work.image.src, "/verses/41/showcase/works/100/image");
+  // List 03 part 2: the member gate path names its cover (?v=<coverResourceId>), so the device may keep it.
+  assert.equal(work.image.src, "/verses/41/showcase/works/100/image?v=11111111-1111-4111-8111-111111111111");
   assert.equal(work.image.width, 1200);
   assert.equal(work.image.height, 900);
   const serialized = JSON.stringify(work);

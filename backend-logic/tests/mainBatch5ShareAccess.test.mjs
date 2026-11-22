@@ -234,7 +234,8 @@ describe('C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-p
     expect(card.meta.sharedContent.media).toEqual([{ url: '/rora/main/messages/threads/77/messages/806/shared-post/cover', type: 'image' }]);
     // A member keeps the Verse's own work-image route.
     const [own] = await refreshSharedPostMessages([{ ...shared(1600), id: 806, thread_id: 77 }], OWNER);
-    expect(own.meta.sharedContent.media).toEqual([{ url: '/verses/160/showcase/works/1600/image', type: 'image' }]);
+    // List 03 part 2: the member path names its cover (?v=<coverResourceId>), so the device may keep it.
+    expect(own.meta.sharedContent.media).toEqual([{ url: '/verses/160/showcase/works/1600/image?v=aaaaaaaa-0000-4000-8000-000000000160', type: 'image' }]);
     const packet = await request(app(STRANGER)).get('/messages/threads/77/messages/806/shared-post');
     expect(JSON.stringify(packet.body.packet)).toContain('/rora/main/messages/threads/77/messages/806/shared-post/cover');
     expect(JSON.stringify(packet.body.packet)).not.toContain('/showcase/works/1600/image');

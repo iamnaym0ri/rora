@@ -9,6 +9,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { MEMBER_WORK_IMAGE_PATH_RE, memberWorkImagePath } from "../../verseArch/recipes/showcaseWorkImagePath.js";
 import { DEEP_WINDOW_PAGES, MAX_SHOWN_AHEAD, isAfterInRawOrder, parseFeedSeed, parseSeededCursor, seededCursor, seededDraw, seededFeedOrder, topOfFeedCursor } from "../contracts/joinedFeedShuffle.js";
 import { buildContentPacket, PACKET_TYPES, RENDER_VARIANTS } from "../contracts/contentPacket.js";
 import { nativeFontFamilyOf } from "../contracts/verseNativeFont.js";
@@ -492,7 +493,8 @@ export async function getSharedMessagePostCover(req, res) {
 }
 
 // The Showcase work-image path a packet carries, swapped for the message-bound cover.
-const SHOWCASE_WORK_IMAGE = /^\/verses\/\d+\/showcase\/works\/\d+\/image$/;
+// List 03 part 2: the path may carry its cover version (?v=<resourceId>).
+const SHOWCASE_WORK_IMAGE = MEMBER_WORK_IMAGE_PATH_RE;
 function withCoverPath(value, coverPath) {
   if (typeof value === "string") return SHOWCASE_WORK_IMAGE.test(value) ? coverPath : value;
   if (Array.isArray(value)) return value.map((item) => withCoverPath(item, coverPath));
@@ -700,7 +702,7 @@ async function buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, 
       && mediaParsed.length === 0
     ) {
       mediaParsed = [{
-        url: `/verses/${selfRef.verseId}/showcase/works/${post.id}/image`,
+        url: memberWorkImagePath(selfRef.verseId, post.id, recipeContent.coverResourceId),
         type: "image",
       }];
       mediaPresentation = buildMediaPresentation(mediaParsed);
