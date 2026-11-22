@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { keptBeforeGapPage } from "../messages/lib/threadPaging.js";
 import { sharedPostReplyPreview } from "../messages/lib/sharedReplyPreview.js";
-import { joinedVerseToast } from "../messages/lib/joinToast.js";
+import { verseJoinedText } from "../utils/verseJoinedText.js";
 import { typingLabel, TYPING_SEND_EVERY_MS, createTypingSendGate } from "../messages/lib/typingSignals.js";
 import { isEmptyMessageDraft } from "../../platform/emptyMessageDraft.js";
 import { createRecoveryStore } from "../../platform/recoveryStore.js";
@@ -53,11 +53,10 @@ test("item 2: reopening from memory reads nothing unless a gap happened; a gap i
   assert.match(section, /params: \{ limit: 1, \.\.\.\(newer \? \{ before: buildCursor\(newer\.createdAt, newer\.id\) \} : \{\}\) \},/);
 });
 
-test("item 3: new messages enter (200 ms fade, 7 px rise, ease-out); reduced motion fades only", () => {
-  assert.match(css, /\.main-chat-enter > \.main-chat-row \{\s*animation: main-chat-enter \.2s cubic-bezier\(\.215, \.61, \.355, 1\) both;/);
-  assert.match(css, /@keyframes main-chat-enter \{\s*from \{ opacity: 0; translate: 0 7px; \}/);
-  assert.match(css, /\.main-chat-enter\.is-reduced > \.main-chat-row \{ animation-name: main-chat-enter-fade; \}/);
-  assert.match(css, /\.main-chat-enter \{ overflow: clip; \}/);
+test("item 3: new messages enter (list 02 A4: the row grows in, the bubble fades and rises; reduced motion fades only)", () => {
+  // The motion itself is lib/rowEntry.js (refineList02Android.test.mjs).
+  assert.match(section, /enterRow\(el, \{ scroller: chatBodyRef\.current, reduced: prefersReducedMotion\(\) \}\);/);
+  assert.match(css, /\.main-chat-enter \{ overflow: clip; box-sizing: border-box; \}/);
   assert.match(section, /markEntering\(optimisticId\);\s*setMessages\(\(prev\) => \[\.\.\.prev, row\]\);/);
   assert.match(section, /if \(!\(shownRowsRef\.current \|\| \[\]\)\.some\(\(row\) => String\(row\.id\) === String\(next\.id\)\)\) markEntering\(next\.id\);/);
   assert.match(section, /const enterReduced = prefersReducedMotion\(\);/);
@@ -71,7 +70,7 @@ test("item 4: a sent picture keeps its row and box while its server copy crosses
   assert.match(swap, /if \(rect\?\.width && rect\?\.height\) setBox\(\{ width: rect\.width, height: rect\.height \}\);/);
   assert.match(css, /\.main-chat-media-swap\.is-crossing > \.main-chat-media-swap-server,/);
   // Dimmed with the progress line only while waiting: a GIPHY GIF whose server copy is the same source is just shown.
-  assert.match(swap, /const waiting = phase === "local" && !failed && \(sending \|\| Boolean\(serverSrc\)\);/);
+  assert.match(swap, /const waiting = !quiet && phase === "local" && !failed && \(sending \|\| Boolean\(serverSrc\)\);/);
   assert.match(css, /\.main-chat-media-swap\.is-waiting > \.main-chat-media-swap-local \{ opacity: \.45; \}/);
   assert.match(section, /sending=\{Boolean\(message\.pending\) \|\| mediaView\.loadingOnError\}/);
 });
@@ -112,18 +111,22 @@ test("item 7: replies to shared posts show the post, and our own name, never You
   const preview = read("../messages/components/SharedReplyPreview.jsx");
   assert.match(preview, /const status = useSharedPostAvailability\(preview\?\.target\);/);
   assert.match(preview, /status === "gone" \? "This post is no longer available\." : "Shared post"/);
-  const availability = read("../messages/lib/sharedPostAvailability.js");
-  assert.match(availability, /entry\.status = result\.access === "member" && result\.packet \? "available" : "hidden";/);
-  assert.match(availability, /nativeSessionBoundary\.onReset\(\(\) => reads\.clear\(\)\);/);
+  // List 02 A1: one cached read per account and post, shared with the chat's card.
+  const cache = read("../messages/lib/sharedPostCache.js");
+  assert.match(cache, /return data\.access === "member" && data\.packet \? "available" : "hidden";/);
+  assert.match(cache, /nativeSessionBoundary\.onReset\(\(\) => \{\s*entries\.clear\(\);/);
+  assert.match(read("../messages/lib/sharedPostAvailability.js"), /const \{ entry \} = useSharedPost\(valid \? target : null\);/);
   assert.doesNotMatch(section, /const authorName = mine \? "You"/);
   assert.match(section, /const authorName = mine \? viewerDisplayName : /);
 });
 
-test("item 8: a Verse joined from a DM says so exactly", () => {
-  assert.equal(joinedVerseToast("Aesthetics"), "You have joined the Aesthetics Verse");
-  assert.equal(joinedVerseToast("Aesthetic Verse"), "You have joined the Aesthetic Verse");
-  assert.match(section, /if \(alreadyJoined\) confirmRora\('Already joined'\);\s*else confirmRora\(joinedVerseToast\(joinVerseName\(verseKey, sharedContent\)\), \{ celebrate: true \}\);/);
-  assert.match(section, /if \(res\?\.data\?\.alreadyJoined === true\) confirmRora\('Already joined'\);\s*else confirmRora\(joinedVerseToast\(verseName \|\| joinVerseName\(verseType\)\), \{ celebrate: true \}\);/);
+test("item 8: a Verse joined from a DM says so exactly (list 02 A8d: one source of text)", () => {
+  assert.equal(verseJoinedText("Aesthetics"), "You have joined the Aesthetics Verse");
+  assert.equal(verseJoinedText("Aesthetic Verse"), "You have joined the Aesthetic Verse");
+  assert.match(section, /import \{ confirmVerseJoined \} from "\.\.\/utils\/verseJoinedToast\.js";/);
+  assert.doesNotMatch(section, /joinToast|joinedVerseToast/);
+  assert.match(section, /if \(alreadyJoined\) confirmRora\('Already joined'\);\s*else confirmVerseJoined\(joinVerseName\(verseKey, sharedContent\)\);/);
+  assert.match(section, /if \(res\?\.data\?\.alreadyJoined === true\) confirmRora\('Already joined'\);\s*else confirmVerseJoined\(verseName \|\| joinVerseName\(verseType\)\);/);
 });
 
 // ── List 01 correction (#2441) ──────────────────────────────────────────────

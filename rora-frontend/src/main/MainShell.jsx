@@ -6,6 +6,9 @@ import { openVerseEngagement } from './engagement/verseEngagementEvents.js';
 import SharedVersePostHost from './components/SharedVersePostDialog.jsx';
 import ProtectedImage from "../components/media/ProtectedImage.jsx";
 import { VERSE_HUB_CHANGED } from "../api/verseHubInvalidation.js";
+import { cachedGet, resourceCache } from "../platform/resourceCache.js";
+import { HUB_KEY, JOINED_KEY, JOINED_LIST_KEY, OWNED_KEY, hubEntryFromResponse } from "./verses/verseHubEntry.js";
+import { installBlockForgetsProfiles } from "./profileLibrary/profileCacheForget.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -78,6 +81,10 @@ import { startTutorial } from "./tutorial/tutorialStore.js";
 import "./main.css";
 import "./feed/feedBatch.css";
 import { recoveryOwner } from "../platform/browserRecovery.js";
+
+// A block, a restriction or an unblock forgets that person's cached profile
+// (list 02 correction, profileLibrary/profileCacheForget.js).
+installBlockForgetsProfiles(axios);
 
 const NAV_ITEMS = [
   { key: "feed", label: "Feed", Icon: GalleryVertical },
@@ -1090,11 +1097,17 @@ function MainShellInner({ customStageContent = null }) {
       setVerseSearchMetadata(mergeVerseMetadata());
       return;
     }
+    // The Verse cards' metadata the hub keeps (refinement list 02 A7,
+    // platform/resourceCache.js): read again at most once per 5 minutes.
+    const kept = resourceCache.peek(user.id, "verses.metadata");
+    if (kept?.data) setVerseSearchMetadata(mergeVerseMetadata(kept.data));
+    if (kept && !resourceCache.due(user.id, "verses.metadata")) return;
     try {
       const res = await axios.get("/rora/main/verses/metadata");
       setVerseSearchMetadata(mergeVerseMetadata(res.data?.metadata || {}));
+      resourceCache.put(user.id, "verses.metadata", res.data?.metadata || {});
     } catch {
-      setVerseSearchMetadata(mergeVerseMetadata());
+      if (!kept) setVerseSearchMetadata(mergeVerseMetadata());
     }
   }, [user?.id]);
 
@@ -1415,9 +1428,29 @@ function MainShellInner({ customStageContent = null }) {
             sourceRows = mergeCatalogRows(sourceRows, page.rows); offset = page.nextOffset;
           } while (offset !== null);
         } else {
-          const response = scope === 'joined' ? await axios.get('/rora/main/verses/hub')
-            : await axios.get('/verses/mine', { params: { scope: 'owned' } });
-          sourceRows = scope === 'joined' ? response.data?.joined : response.data?.owned;
+          // The hub's own kept copies (list 02 correction): the joined Verses
+          // and the owned ones, read again only when due (If-None-Match).
+          const key = scope === 'joined' ? HUB_KEY : OWNED_KEY;
+          const kept = resourceCache.peek(user?.id, key);
+          if (kept?.data && !resourceCache.due(user?.id, key)) {
+            sourceRows = scope === 'joined' ? kept.data.hub?.joined : kept.data;
+          } else {
+            const answer = scope === 'joined'
+              ? await cachedGet(axios, '/rora/main/verses/hub', { etag: kept?.data ? kept.etag : null })
+              : await cachedGet(axios, '/verses/mine', { params: { scope: 'owned' }, etag: kept?.data ? kept.etag : null });
+            if (answer.status === 304) {
+              resourceCache.touch(user?.id, key);
+              sourceRows = scope === 'joined' ? kept.data.hub?.joined : kept.data;
+            } else if (scope === 'joined') {
+              const entry = hubEntryFromResponse(answer.data);
+              resourceCache.put(user?.id, key, entry, { etag: answer.etag });
+              sourceRows = entry.hub.joined;
+            } else {
+              const owned = Array.isArray(answer.data?.owned) ? answer.data.owned : [];
+              resourceCache.put(user?.id, key, owned, { etag: answer.etag });
+              sourceRows = owned;
+            }
+          }
         }
         const verseRows = (Array.isArray(sourceRows) ? sourceRows : [])
           .map((row) => {
@@ -1671,7 +1704,7 @@ function MainShellInner({ customStageContent = null }) {
   const verseSettingsRequestRef = useRef(0);
   const verseSettingsUserRef = useRef(user?.id);
   verseSettingsUserRef.current = user?.id;
-  const loadVerseSettings = useCallback(async ({ silent = false } = {}) => {
+  const loadVerseSettings = useCallback(async ({ silent = false, force = false } = {}) => {
     const request = ++verseSettingsRequestRef.current;
     const actor = user?.id;
     const isCurrent = () => request === verseSettingsRequestRef.current && actor === verseSettingsUserRef.current;
@@ -1818,56 +1851,76 @@ function MainShellInner({ customStageContent = null }) {
       });
     };
 
-    try {
-      const joinedListRes = await axios.get("/rora/main/verses/joined-list");
+    // Refinement list 02 (correction): each source is kept in the account's
+    // resource cache (platform/resourceCache.js), under the keys the hub uses
+    // (main/verses/verseHubEntry.js), so one read serves both. What is kept
+    // shows at once; it is read again (with If-None-Match) only when checked
+    // over 5 minutes ago, or `force` (an own change: a join, a leave, a
+    // default, a pin, a favourite), or after a hub change (VERSE_HUB_CHANGED).
+    const fromJoinedList = (data) => {
       const context = normalizeContext({}, {
-        defaultVerse: joinedListRes.data?.defaultVerse,
-        pinned: joinedListRes.data?.pinned,
-        favourites: joinedListRes.data?.favourites,
-        defaultVerseId: joinedListRes.data?.defaultVerseId,
-        pinnedVerseIds: joinedListRes.data?.pinnedVerseIds,
-        favouriteVerseIds: joinedListRes.data?.favouriteVerseIds,
-        favouriteVerseOrder: joinedListRes.data?.favouriteVerseOrder,
+        defaultVerse: data?.defaultVerse,
+        pinned: data?.pinned,
+        favourites: data?.favourites,
+        defaultVerseId: data?.defaultVerseId,
+        pinnedVerseIds: data?.pinnedVerseIds,
+        favouriteVerseIds: data?.favouriteVerseIds,
+        favouriteVerseOrder: data?.favouriteVerseOrder,
       });
-      applySuccessState(mapJoinedRows(joinedListRes.data?.joined || [], context), context);
-      return;
-    } catch (joinedListError) {
-      const status = Number(joinedListError?.response?.status || 0);
-      if (status !== 404 && status !== 405) {
-        applyFailureState(joinedListError?.response?.data?.message || "Failed to load verse settings context.");
-        return;
+      applySuccessState(mapJoinedRows(data?.joined || [], context), context);
+    };
+    const fromJoined = (data) => {
+      const context = normalizeContext(data?.settingsContext || {}, {});
+      applySuccessState(mapJoinedRows(data?.subaccounts || [], context), context);
+    };
+    const fromHub = (entry) => {
+      const context = normalizeContext(entry?.hub?.settingsContext || {}, {});
+      applySuccessState(mapJoinedRows(entry?.hub?.joined || [], context), context);
+    };
+    // "shown" (kept and current, nothing read), "read" (read now, or 304),
+    // "missing" (this server has no such route: try the next), or "failed".
+    const source = async (key, url, apply, toEntry = (data) => data) => {
+      const kept = resourceCache.peek(actor, key);
+      if (kept?.data) apply(kept.data);
+      if (kept?.data && !force && !resourceCache.due(actor, key)) return "shown";
+      try {
+        const answer = await cachedGet(axios, url, { etag: kept?.data ? kept.etag : null });
+        if (!isCurrent()) return "read";
+        if (answer.status === 304) {
+          resourceCache.touch(actor, key);
+          return "read";
+        }
+        const entry = toEntry(answer.data);
+        resourceCache.put(actor, key, entry, { etag: answer.etag });
+        apply(entry);
+        return "read";
+      } catch (error) {
+        const status = Number(error?.response?.status || 0);
+        if (status === 404 || status === 405) return "missing";
+        // What is kept stays on screen; with nothing kept, the error shows.
+        if (kept?.data) { if (isCurrent()) setVerseSettingsState((prev) => ({ ...prev, loading: false })); return "read"; }
+        applyFailureState(error?.response?.data?.message || "Failed to load verse settings context.");
+        return "failed";
       }
-    }
+    };
 
-    try {
-      const joinedRes = await axios.get("/rora/main/verses/joined");
-      const context = normalizeContext(joinedRes.data?.settingsContext || {}, {});
-      applySuccessState(mapJoinedRows(joinedRes.data?.subaccounts || [], context), context);
-      return;
-    } catch (joinedError) {
-      const status = Number(joinedError?.response?.status || 0);
-      if (status !== 404 && status !== 405) {
-        applyFailureState(joinedError?.response?.data?.message || "Failed to load verse settings context.");
-        return;
-      }
-    }
-
-    try {
-      const hubRes = await axios.get("/rora/main/verses/hub");
-      const context = normalizeContext(hubRes.data?.settingsContext || {}, {});
-      applySuccessState(mapJoinedRows(hubRes.data?.joined || [], context), context);
-    } catch (hubError) {
-      applyFailureState(hubError?.response?.data?.message || "Failed to load verse settings context.");
-    }
+    if (await source(JOINED_LIST_KEY, "/rora/main/verses/joined-list", fromJoinedList) !== "missing") return;
+    if (await source(JOINED_KEY, "/rora/main/verses/joined", fromJoined) !== "missing") return;
+    const last = await source(HUB_KEY, "/rora/main/verses/hub", fromHub, hubEntryFromResponse);
+    if (last === "missing") applyFailureState("Failed to load verse settings context.");
   }, [user?.id]);
 
   useEffect(() => {
     void loadVerseSettings({ silent: true });
     const requests = verseSettingsRequestRef;
-    const refresh = () => { void loadVerseSettings({ silent: true }); };
+    // A join, a leave or an own Verse change: what is kept is due at once.
+    const refresh = () => {
+      resourceCache.invalidate("verses.", user?.id);
+      void loadVerseSettings({ silent: true, force: true });
+    };
     window.addEventListener(VERSE_HUB_CHANGED, refresh);
     return () => { requests.current++; window.removeEventListener(VERSE_HUB_CHANGED, refresh); };
-  }, [loadVerseSettings]);
+  }, [loadVerseSettings, user?.id]);
 
   useEffect(() => {
     if (!verseSettingsOpen || !user?.id) return;
@@ -1888,7 +1941,7 @@ function MainShellInner({ customStageContent = null }) {
     try {
       await sendDefaultVerse(axios, Boolean(key), { verseType: key, verseId: safeVerseId });
       toast.success(key ? `${titleCaseVerse(key)} set as default` : "No default verse");
-      await loadVerseSettings({ silent: true });
+      await loadVerseSettings({ silent: true, force: true });
     } catch (error) {
       toast.error(error?.response?.data?.message || (key ? "Failed to set default verse." : "Couldn't clear the default verse."));
     } finally {
@@ -1909,7 +1962,7 @@ function MainShellInner({ customStageContent = null }) {
         ...(safeVerseId ? { verseId: safeVerseId } : {}),
       });
       toast.success(!pinned ? "Verse pinned" : "Verse unpinned");
-      await loadVerseSettings({ silent: true });
+      await loadVerseSettings({ silent: true, force: true });
     } catch (error) {
       toast.error(error?.response?.data?.message || "Failed to update pinned verses.");
     } finally {
@@ -1992,7 +2045,7 @@ function MainShellInner({ customStageContent = null }) {
   }, [versePriorityContext.hasDefault, versePriorityContext.joinedVerses]);
 
   const refreshVersePriorityContext = useCallback(async () => {
-    await loadVerseSettings({ silent: true });
+    await loadVerseSettings({ silent: true, force: true });
   }, [loadVerseSettings]);
 
   const showPinnedWorkbench = PIN_WORKBENCH_SECTIONS.has(activeSection) && !isGuestProfileShareRoute;
@@ -3096,7 +3149,7 @@ function MainShellInner({ customStageContent = null }) {
                   setVerseSettingsOpen(false);
                   navigate("/main/verses");
                 }}
-                onRetry={() => { void loadVerseSettings(); }}
+                onRetry={() => { void loadVerseSettings({ force: true }); }}
                 onSetDefault={(verseType, verseId) => { void setDefaultVerse(verseType, verseId); }}
                 onTogglePinned={(verseType, pinned, verseId) => { void togglePinnedVerse(verseType, pinned, verseId); }}
               />
@@ -3145,7 +3198,7 @@ function MainShellInner({ customStageContent = null }) {
         mobileMode={isPhone}
         onClose={() => setComposerOpen(false)}
         onPublished={() => {
-          void loadVerseSettings({ silent: true });
+          void loadVerseSettings({ silent: true, force: true });
         }}
         onNavigateProfile={() => {
           void openOwnProfile();

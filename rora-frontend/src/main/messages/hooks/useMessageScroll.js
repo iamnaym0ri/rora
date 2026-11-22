@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { gliding } from "../lib/rowEntry.js";
 import { anchorMoved, shouldLoadOlder } from "../lib/olderHistory.js";
 import { readingAnchorOffset, readReadingAnchor, restoreReadingAnchor } from "../lib/readingAnchor.js";
 import { advanceMessageArrivals } from "../lib/messageArrivals.js";
@@ -145,6 +146,14 @@ export default function useMessageScroll({
   const jumpToBottom = useCallback((options = {}) => {
     const scroller = scrollerRef.current;
     if (!scroller || fullscreenRef.current) return;
+    // A new row is gliding in at the bottom (rowEntry.js): the list is there.
+    if (gliding() && !options.instant) {
+      setNewMessageCount(0);
+      followLatestRef.current = true;
+      atBottomRef.current = true;
+      setAwayFromBottom(false);
+      return;
+    }
     jumpRef.current?.cancel?.();
     setNewMessageCount(0);
     // An explicit destination takes ownership from Back/older-page restore.
@@ -178,7 +187,7 @@ export default function useMessageScroll({
     function finish() {
       if (jump.done) return;
       stop();
-      if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 2) scroller.scrollTop = scroller.scrollHeight;
+      if (!gliding() && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 2) scroller.scrollTop = scroller.scrollHeight;
       atBottomRef.current = true;
     }
     // The reader taking the list mid-way keeps it where they take it.
@@ -236,7 +245,7 @@ export default function useMessageScroll({
   // Own Send opts into following before its pending row is committed. This
   // also covers durable media rows outside the canonical message array.
   useLayoutEffect(() => {
-    if (ready && followLatestRef.current && !jumpRef.current && !fullscreenRef.current && scrollerRef.current) {
+    if (ready && followLatestRef.current && !jumpRef.current && !fullscreenRef.current && scrollerRef.current && !gliding()) {
       scrollerRef.current.scrollTop = scrollerRef.current.scrollHeight;
     }
   });
@@ -295,7 +304,7 @@ export default function useMessageScroll({
     const scroller = scrollerRef.current;
     if (!scroller || !ready) return undefined;
     const keepAtBottom = () => {
-      if (fullscreenRef.current) return;
+      if (fullscreenRef.current || gliding()) return;
       if (performance.now() < settleUntilRef.current) {
         if (holdAnchorRef.current) {
           // A held message that left the list (unsent meanwhile) holds nothing.
@@ -318,7 +327,7 @@ export default function useMessageScroll({
     const scroller = scrollerRef.current;
     if (!ready || !scroller || typeof ResizeObserver !== "function") return undefined;
     const observer = new ResizeObserver(() => {
-      if (fullscreenRef.current) return;
+      if (fullscreenRef.current || gliding()) return;
       if (performance.now() < settleUntilRef.current && holdAnchorRef.current) {
         keepAnchor(scroller, holdAnchorRef.current);
       } else if (followLatestRef.current && !jumpRef.current) {
@@ -368,6 +377,12 @@ export default function useMessageScroll({
     const read = () => {
       frame = 0;
       if (fullscreenRef.current) return;
+      // Gliding (rowEntry.js): at the bottom, whatever the translated rows add.
+      if (gliding()) {
+        atBottomRef.current = true;
+        setAwayFromBottom(false);
+        return;
+      }
       // Chrome's own anchoring can move a partially hidden media row when
       // its decoded height returns. That scroll is layout, not a reader gesture.
       if (performance.now() < settleUntilRef.current && holdAnchorRef.current) {
@@ -408,7 +423,7 @@ export default function useMessageScroll({
       if (scroller.clientHeight === height) return;
       height = scroller.clientHeight;
       if (fullscreenRef.current) return;
-      if (atBottomRef.current) scroller.scrollTop = scroller.scrollHeight;
+      if (atBottomRef.current && !gliding()) scroller.scrollTop = scroller.scrollHeight;
       onScroll();
     };
     const resizes = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;

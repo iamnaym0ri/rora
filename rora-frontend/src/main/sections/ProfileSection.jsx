@@ -59,6 +59,7 @@ import OAuthProviderIcon from "../components/OAuthProviderIcon.jsx";
 import { isNativeTrial } from "../../platform/native.js";
 import { clearTranslate, overlayOpen, settleTranslate, startsOnSideways, trackSidewaysSwipe } from "../mobile/swipeGestures.js";
 import { profileShareUrl } from '../../platform/shareLinks.js';
+import { cachedGet, resourceCache } from "../../platform/resourceCache.js";
 
 const PROFILE_EDIT_CLOSE_MS = 190;
 
@@ -947,8 +948,24 @@ function isProfileModeSwipeExcludedTarget(target) {
 // "Loading" every time (8B device test; owner: navigating should feel
 // smooth). Only the viewer's own profile: anyone else's always loads fresh.
 const ownProfileMemory = { userId: null, payload: null };
+// Refinement list 02 A7: every Main profile the viewer opens (their own and
+// others': banner, picture, background, names, first page) is kept in the
+// account's resource cache (platform/resourceCache.js): persisted, shown at once
+// when opened again, and read again at most once per 5 minutes (with
+// If-None-Match), or at once on a change heard of. So are the username lookup,
+// the viewer's friends and the Verse card metadata.
+const PROFILE_KEY = (userId) => `profile:${userId}`;
+const RESOLVE_KEY = (username) => `profile.resolve:${String(username || "").toLowerCase()}`;
+const FRIENDS_KEY = "main.friends";
+const META_KEY = "verses.metadata";
 function rememberedOwnProfile(userId) {
-  return userId != null && ownProfileMemory.userId === String(userId) ? ownProfileMemory.payload : null;
+  if (userId != null && ownProfileMemory.userId === String(userId)) return ownProfileMemory.payload;
+  return resourceCache.data(userId, PROFILE_KEY(userId));
+}
+// Someone's profile as last seen, by their id or the username in the route.
+function rememberedProfile(viewerId, { userId = null, username = "" } = {}) {
+  const id = Number(userId) > 0 ? Number(userId) : resourceCache.data(viewerId, RESOLVE_KEY(username))?.userId;
+  return Number(id) > 0 ? resourceCache.data(viewerId, PROFILE_KEY(id)) : null;
 }
 function opensOwnProfile(routeUsername, profileTargetUserId, user) {
   if (!user?.id) return false;
@@ -983,9 +1000,10 @@ export default function ProfileSection() {
   const [phoneActionsOpen, setPhoneActionsOpen] = useState(false);
   const [phoneFriendsOpen, setPhoneFriendsOpen] = useState(false);
 
-  const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
+  const [metaMap, setMetaMap] = useState(() => mergeVerseMetadata(resourceCache.data(user?.id, META_KEY) || undefined));
   const [profile, setProfile] = useState(() => (
-    opensOwnProfile(routeUsernameParam, profileTargetUserId, user) ? rememberedOwnProfile(user?.id) : null
+    opensOwnProfile(routeUsernameParam, profileTargetUserId, user) ? rememberedOwnProfile(user?.id)
+      : rememberedProfile(user?.id, { userId: routeUsernameParam ? null : profileTargetUserId, username: routeUsernameParam })
   ));
   const [loading, setLoading] = useState(() => !profile);
   const [error, setError] = useState("");
@@ -1096,7 +1114,7 @@ export default function ProfileSection() {
   const [isTabletProfileLayout, setIsTabletProfileLayout] = useState(false);
   const [tabletFriendsOpen, setTabletFriendsOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
-  const [viewerFriendIds, setViewerFriendIds] = useState([]);
+  const [viewerFriendIds, setViewerFriendIds] = useState(() => resourceCache.data(user?.id, FRIENDS_KEY) || []);
   const [routeProfileState, setRouteProfileState] = useState(() => buildRouteProfileState());
   const resolveGenerationRef = useRef(0);
   const profileReadGenerationRef = useRef(0);
@@ -1332,6 +1350,13 @@ export default function ProfileSection() {
     ownProfileMemory.userId = String(user.id);
     ownProfileMemory.payload = profile;
   }, [isGuestProfileShareMode, profile, user?.id]);
+  // What the profile on screen came to show (an own edit, a follow, a loaded
+  // page) is what opens next time (list 02 A7).
+  useEffect(() => {
+    const shownId = Number(profile?.core?.userId ?? profile?.core?.id);
+    if (!profile || isGuestProfileShareMode || !user?.id || !(shownId > 0) || shownId !== Number(targetUserId)) return;
+    resourceCache.update(user.id, PROFILE_KEY(shownId), () => profile);
+  }, [isGuestProfileShareMode, profile, targetUserId, user?.id]);
   const profileHeaderBadgeState = useMemo(() => {
     const core = profile?.core && typeof profile.core === "object" ? profile.core : null;
     if (!isSelf) return core;
@@ -1558,11 +1583,16 @@ export default function ProfileSection() {
       setViewerFriendIds([]);
       return;
     }
+    if (!resourceCache.due(user.id, FRIENDS_KEY)) return;
+    const kept = resourceCache.peek(user.id, FRIENDS_KEY);
     try {
-      const res = await axios.get("/rora/main/friends");
-      setViewerFriendIds(normalizeViewerFriendIds(res.data?.friends || []));
+      const answer = await cachedGet(axios, "/rora/main/friends", { etag: kept?.etag });
+      if (answer.status === 304) { resourceCache.touch(user.id, FRIENDS_KEY); return; }
+      const ids = normalizeViewerFriendIds(answer.data?.friends || []);
+      setViewerFriendIds(ids);
+      resourceCache.put(user.id, FRIENDS_KEY, ids, { etag: answer.etag });
     } catch {
-      setViewerFriendIds([]);
+      if (!kept) setViewerFriendIds([]);
     }
   }, [user?.id]);
 
@@ -1571,13 +1601,17 @@ export default function ProfileSection() {
   }, [loadViewerFriendIds]);
 
   const loadMetadata = useCallback(async () => {
+    if (!resourceCache.due(user?.id, META_KEY)) return;
+    const kept = resourceCache.peek(user?.id, META_KEY);
     try {
-      const res = await axios.get("/rora/main/verses/metadata");
-      setMetaMap(mergeVerseMetadata(res.data?.metadata || {}));
+      const answer = await cachedGet(axios, "/rora/main/verses/metadata", { etag: kept?.etag });
+      if (answer.status === 304) { resourceCache.touch(user?.id, META_KEY); return; }
+      setMetaMap(mergeVerseMetadata(answer.data?.metadata || {}));
+      resourceCache.put(user?.id, META_KEY, answer.data?.metadata || {}, { etag: answer.etag });
     } catch {
-      setMetaMap(mergeVerseMetadata());
+      if (!kept) setMetaMap(mergeVerseMetadata());
     }
-  }, []);
+  }, [user?.id]);
 
   const startGuestProfileOAuth = useCallback((provider) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
@@ -1620,12 +1654,29 @@ export default function ProfileSection() {
       canonicalUsername: routeUsername,
     }));
     setBlockedByViewer(null);
-    // Your own profile, remembered, stays on screen while it is looked up.
+    // Your own profile, remembered, stays on screen while it is looked up; so
+    // does anyone's seen before (list 02 A7).
     const viewer = { id: user?.id, username: user?.username };
-    const remembered = opensOwnProfile(routeUsername, null, viewer) ? rememberedOwnProfile(viewer.id) : null;
+    const remembered = opensOwnProfile(routeUsername, null, viewer) ? rememberedOwnProfile(viewer.id)
+      : !isGuestProfileShareMode ? rememberedProfile(viewer.id, { username: routeUsername }) : null;
     setProfile(remembered);
     setLoading(!remembered);
     setError("");
+
+    // Looked up within 5 minutes (list 02 A7): the same person, no read.
+    const knownRoute = !isGuestProfileShareMode ? resourceCache.peek(viewer.id, RESOLVE_KEY(routeUsername)) : null;
+    if (knownRoute?.data?.userId > 0 && !resourceCache.due(viewer.id, RESOLVE_KEY(routeUsername))) {
+      setProfileTargetUserId(knownRoute.data.userId);
+      const knownState = buildRouteProfileState({
+        status: "ready",
+        username: knownRoute.data.canonicalUsername || routeUsername,
+        canonicalUsername: knownRoute.data.canonicalUsername || routeUsername,
+        userId: knownRoute.data.userId,
+        isPrivate: false,
+      });
+      setRouteProfileState(knownState);
+      return knownState;
+    }
 
     try {
       const endpoint = isGuestProfileShareMode
@@ -1683,6 +1734,9 @@ export default function ProfileSection() {
         userId: resolvedUserId,
         isPrivate: false,
       });
+      if (!isGuestProfileShareMode) {
+        resourceCache.put(user?.id, RESOLVE_KEY(routeUsername), { userId: resolvedUserId, canonicalUsername: canonicalUsername || routeUsername });
+      }
       setRouteProfileState(readyState);
       return readyState;
     } catch (err) {
@@ -1759,11 +1813,18 @@ export default function ProfileSection() {
     if (!Number.isFinite(effectiveTargetUserId) || effectiveTargetUserId <= 0) return;
     const generation = ++profileReadGenerationRef.current;
     const ownProfile = !isGuestProfileShareMode && effectiveTargetUserId === Number(user?.id);
-    // Your own profile, remembered, shows at once and this load refreshes it.
-    const remembered = !append && ownProfile ? rememberedOwnProfile(user?.id) : null;
+    // A profile seen before (yours or anyone's, list 02 A7) shows at once, and
+    // is read again only when due; this load refreshes it.
+    const cacheKey = !append && !isGuestProfileShareMode && !contentBefore && !savedBefore ? PROFILE_KEY(effectiveTargetUserId) : "";
+    const kept = cacheKey ? resourceCache.peek(user?.id, cacheKey) : null;
+    const remembered = !append ? (ownProfile ? rememberedOwnProfile(user?.id) : null) || kept?.data || null : null;
     if (remembered) {
       setProfile((prev) => (Number(prev?.core?.userId ?? prev?.core?.id) === effectiveTargetUserId ? prev : remembered));
       setError("");
+      if (kept && !silent && !resourceCache.due(user?.id, cacheKey)) {
+        setLoading(false);
+        return;
+      }
     } else if (!append && !silent) {
       setLoading(true);
       setError("");
@@ -1775,7 +1836,8 @@ export default function ProfileSection() {
       const endpoint = isGuestProfileShareMode
         ? `/rora/main/profile/public/${effectiveTargetUserId}`
         : `/rora/main/profile/${effectiveTargetUserId}`;
-      const res = await axios.get(endpoint, {
+      const answer = await cachedGet(axios, endpoint, {
+        etag: kept && remembered ? kept.etag : null,
         params: {
           contentLimit: 24,
           savedLimit: 24,
@@ -1784,7 +1846,12 @@ export default function ProfileSection() {
         },
       });
       if (generation !== profileReadGenerationRef.current) return;
-      const next = res.data || null;
+      if (answer.status === 304) {
+        resourceCache.touch(user?.id, cacheKey);
+        return;
+      }
+      const next = answer.data || null;
+      if (cacheKey && next) resourceCache.put(user?.id, cacheKey, next, { etag: answer.etag });
 
       setProfile((prev) => {
         if (!append || !prev) return next;
@@ -1808,6 +1875,8 @@ export default function ProfileSection() {
         };
       });
     } catch (err) {
+      // Gone or not ours to see any more: not kept.
+      if (cacheKey && [403, 404].includes(Number(err?.response?.status))) resourceCache.remove(user?.id, cacheKey);
       if (silent) throw err;
       // A remembered profile that could not be refreshed stays as it was.
       if (generation === profileReadGenerationRef.current && !remembered) setError(err?.response?.data?.error || "Failed to load profile.");
@@ -1848,6 +1917,7 @@ export default function ProfileSection() {
       const payloadAuthorId = Number(event?.detail?.authorUserId || 0);
       if (!Number.isFinite(payloadAuthorId) || payloadAuthorId <= 0) return;
       if (payloadAuthorId !== Number(targetUserId)) return;
+      resourceCache.invalidate(PROFILE_KEY(targetUserId), user?.id);
       void reloadProfileSurface();
     };
 

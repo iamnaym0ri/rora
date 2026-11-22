@@ -36,6 +36,9 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS 
   let lookIntoReturn = null;
   let listPositions = new Map();
   let byThread = new Map();
+  // Look Into conversations (refinement list 02 A6), by verse and thread: the
+  // same rules as a Main conversation (`current` until a gap).
+  let byLookInto = new Map();
   // Bumped by every gap (a realtime resync, the app resuming): a conversation
   // synced before it may have missed events while it was not open.
   let gapEpoch = 0;
@@ -47,6 +50,7 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS 
     lookIntoReturn = null;
     listPositions = new Map();
     byThread = new Map();
+    byLookInto = new Map();
     syncedBeforeRemembered = new Map();
     gapEpoch += 1;
   };
@@ -122,6 +126,30 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS 
       if (!owns(userId) || threadId == null) return;
       byThread.delete(String(threadId));
       syncedBeforeRemembered.delete(String(threadId));
+    },
+    /**
+     * One remembered Look Into conversation (list 02 A6): `rows`, `extras`
+     * (what its read told about it: `selfSubaccountId`, `sinceCursor`, `thread`)
+     * and `current` (no gap since it was last in sync). Null when not kept.
+     */
+    lookIntoConversation(userId, key) {
+      const entry = owns(userId) && key ? byLookInto.get(String(key)) : null;
+      return entry ? { rows: entry.rows, extras: entry.extras, current: entry.epoch === gapEpoch } : null;
+    },
+    /** Its rows as shown; `synced` when they are what the server has now. */
+    rememberLookInto(userId, key, rows, extras = {}, { synced = false } = {}) {
+      if (!claim(userId) || !key || !rows) return;
+      const previous = byLookInto.get(String(key));
+      byLookInto.delete(String(key));
+      byLookInto.set(String(key), {
+        rows: serverRows(rows),
+        extras: { ...(previous?.extras || {}), ...extras },
+        epoch: synced ? gapEpoch : (previous ? previous.epoch : -1),
+      });
+      while (byLookInto.size > conversations) byLookInto.delete(byLookInto.keys().next().value);
+    },
+    forgetLookInto(userId, key) {
+      if (owns(userId) && key) byLookInto.delete(String(key));
     },
     // One exact detour, not a persistent history of private conversations.
     lookIntoReturn: (userId, token) => (

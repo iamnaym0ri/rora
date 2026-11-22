@@ -53,7 +53,10 @@ export async function loadProtectedMedia(source, { signal, expect = 'image/', fe
     // The byte route re-checks this viewer's audience, moderation and lifecycle
     // on every request. Without the session it has nobody to check.
     credentials: 'include',
-    cache: 'no-store',
+    // The server's own headers decide (refinement list 02 A2): media it marks
+    // cacheable (versioned URLs, max-age) comes from the device cache when seen
+    // before; what it marks `no-store` is fetched every time, as before.
+    cache: 'default',
     signal,
   });
   if (!response.ok) {
@@ -102,7 +105,7 @@ export function createSharedProtectedMediaLoader({ load = loadProtectedMedia, bo
     entry.promise.then((result) => result.revoke(), () => {});
   }
 
-  return function sharedLoad(source, { signal } = {}) {
+  const sharedLoad = function sharedLoad(source, { signal } = {}) {
     if (!boundToBoundary && boundary?.onReset) {
       boundary.onReset(() => { for (const [key, entry] of [...entries]) drop(key, entry); });
       boundToBoundary = true;
@@ -110,8 +113,8 @@ export function createSharedProtectedMediaLoader({ load = loadProtectedMedia, bo
     let entry = entries.get(source);
     if (!entry) {
       const abort = new AbortController();
-      const created = { refs: 0, timer: null, abort, promise: load(source, { signal: abort.signal }) };
-      created.promise.catch(() => { if (entries.get(source) === created) entries.delete(source); });
+      const created = { refs: 0, timer: null, abort, result: null, promise: load(source, { signal: abort.signal }) };
+      created.promise.then((result) => { created.result = result; }, () => { if (entries.get(source) === created) entries.delete(source); });
       entries.set(source, created);
       entry = created;
     }
@@ -137,6 +140,14 @@ export function createSharedProtectedMediaLoader({ load = loadProtectedMedia, bo
       );
     });
   };
+  // The object URL of bytes already held for `source` (in use, or within its
+  // grace), or null: a renderer coming back shows them on its first frame
+  // instead of a blank one while its own request joins the entry (list 02 A2).
+  sharedLoad.peek = (source) => {
+    const entry = entries.get(source);
+    return entry?.result?.url && !entry.abort.signal.aborted ? entry.result.url : null;
+  };
+  return sharedLoad;
 }
 
 /**

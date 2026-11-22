@@ -10210,13 +10210,14 @@ body.main-shell-viewport-lock {
   background: var(--rora-ink-a28);
 }
 
-.main-chat-reply-preview-copy strong {
+.main-chat-reply-preview-copy strong:not(:where(.main-chat-reply-post *)) {
   display: block;
   font-size: .75rem;
   color: var(--rora-type-a90);
 }
 
-.main-chat-reply-preview-copy span {
+/* Not inside a quoted post's card (list 02 A5), which keeps its own styles. */
+.main-chat-reply-preview-copy span:not(:where(.main-chat-reply-post *)) {
   display: block;
   margin-top: 2px;
   font-size: var(--main-read-size);
@@ -39134,27 +39135,17 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 }
 
 /* ── Release 2.2.19q, list 01: the DM screen ─────────────────────────────────
-   3. A new message, ours or arriving, enters: a 200 ms fade with a 7 px rise,
-      ease-out (MessagesSection marks it; history, memory and older pages never
-      enter). The rise uses `translate`, not `transform`, so it never fights a
-      row's own swipe or hold transform, and the wrapper clips it so the list
-      is never taller for a frame (stick-to-bottom holds still). Reduced
-      motion: the fade only. */
-.main-chat-enter { overflow: clip; }
-.main-chat-enter > .main-chat-row {
-  animation: main-chat-enter .2s cubic-bezier(.215, .61, .355, 1) both;
-}
-.main-chat-enter.is-reduced > .main-chat-row { animation-name: main-chat-enter-fade; }
-@keyframes main-chat-enter {
-  from { opacity: 0; translate: 0 7px; }
-  to { opacity: 1; translate: 0 0; }
-}
+   3. A new message, ours or arriving, enters (refinement list 02 A4: smoother).
+      The list makes room over 220 ms, ease-out: the messages above glide up
+      (a compositor translate, so a busy main thread cannot make it jump), and
+      the bubble fades and rises 7 px over the same time; reduced motion: the
+      fade only. Both run from MessagesSection's entry ref (lib/rowEntry.js),
+      once per row, so the server's copy taking over never enters again. The
+      wrapper clips the bubble's rise. */
+.main-chat-enter { overflow: clip; box-sizing: border-box; }
 @keyframes main-chat-enter-fade {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .main-chat-enter > .main-chat-row { animation-name: main-chat-enter-fade; }
 }
 
 /* 4. A picture or video sent from here: the local preview at once, dimmed,
@@ -39229,36 +39220,45 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-chat-shared-wrap + .main-chat-shared-wrap { padding-top: 10px; }
 .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-shared-wrap:has(+ .main-chat-shared-wrap) > .main-chat-row { padding-bottom: 0; }
 
-/* 6. "{name} is typing", centred just above the composer, with three dots in a
-      1.2 s staggered wave. It rides the list's bottom edge like the jump
-      button, and above it while that button shows. */
+/* 6. "{name} is typing", with three dots in a 1.2 s staggered wave.
+      Refinement list 02 A3: the list's last line, centred, 10 px below the last
+      message (it never covers it); no border; the typer's round avatar, as tall
+      as the text (16 px), left of the name. It grows in and out like a new
+      message (TypingIndicator, rowEntry.js). */
 .main-chat-typing {
-  position: relative;
   flex: 0 0 auto;
-  height: 0;
-  z-index: 39;
+  overflow: clip;
+  box-sizing: border-box;
   pointer-events: none;
 }
+.main-chat-typing-line {
+  display: flex;
+  justify-content: center;
+  /* The top is set so the line is exactly 10 px under what shows of the last
+     item (TypingIndicator, placeUnderLastItem); 10 px until then. */
+  padding: 10px 16px 4px;
+}
 .main-chat-typing-pill {
-  position: absolute;
-  left: 50%;
-  bottom: 6px;
-  translate: -50% 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  max-width: calc(100% - 32px);
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, .86);
-  border: 1px solid var(--rora-edge-a14, rgba(255, 255, 255, .14));
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
   color: var(--main-muted);
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
   animation: main-chat-enter-fade .16s ease-out both;
 }
-.main-chat-jump-dock + .main-chat-typing .main-chat-typing-pill { bottom: 68px; }
+.main-chat-typing-avatar {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #000;
+}
 .main-chat-typing-label { overflow: hidden; text-overflow: ellipsis; }
 .main-chat-typing-dots { display: inline-flex; gap: 3px; align-items: center; height: 12px; }
 .main-chat-typing-dots > i {
@@ -39318,3 +39318,16 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
   font-size: var(--main-read-size);
   color: var(--main-muted);
 }
+
+/* ── Refinement list 02 (android) ─────────────────────────────────────────────
+   A5. A reply to a shared post shows the post: the very card the chat shows,
+       laid out at the card's width (SharedReplyPost sets it) and drawn at half
+       its size. Still: inert, no pointer events (a tap is the quote's), no
+       playback. */
+.main-chat-reply-post {
+  zoom: .5;
+  margin-top: 8px;
+  pointer-events: none;
+  user-select: none;
+}
+.main-chat-reply-post .main-dm-feed-post { margin: 0; }

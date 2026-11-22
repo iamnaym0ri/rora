@@ -167,6 +167,9 @@ export function normalizeAttachmentRows(value) {
         attachmentId: item.attachmentId || item.id || null,
         mediaClass: item.mediaClass || null,
         access: item.access || null,
+        // Its box is drawn at this size before its bytes arrive (list 02 A2).
+        width: Number(item.width) > 0 ? Number(item.width) : null,
+        height: Number(item.height) > 0 ? Number(item.height) : null,
       };
     })
     .filter(Boolean);

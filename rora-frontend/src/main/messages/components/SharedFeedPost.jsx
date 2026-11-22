@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import axios from '../../../axios.jsx';
-import { useMain } from '../../useMain.js';
 import JoinedFeedPost from '../../feed/JoinedFeedPost.jsx';
 import JoinedPostChrome from '../../feed/JoinedPostChrome.jsx';
 import { getVerseMeta } from '../../utils/verseVisuals.js';
 import { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from '../../utils/deepLinkReturn.js';
-import { sharedPostReadPath, validateSharedPostRead } from '../lib/sharedPostRead.js';
+import { useSharedPost } from '../lib/sharedPostCache.js';
 import { sharedPostEnterAction } from '../lib/sharedPostEnter.js';
 
 const noop = () => {};
@@ -20,36 +18,24 @@ function tappedEnter(rootElement, event) {
 }
 
 export default function SharedFeedPost({ sharedContent, threadId, messageId, onOpenPost, conversationReturn }) {
-  const { user } = useMain();
   const navigate = useNavigate();
   const location = useLocation();
   const root = useRef(null);
-  const [visible, setVisible] = useState(false), [read, setRead] = useState(null), [retry, setRetry] = useState(0);
-  const key = `${user?.id}:${threadId}:${messageId}:${sharedContent.contentId}`;
+  const [visible, setVisible] = useState(false);
   useEffect(() => {
     const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { setVisible(true); observer.disconnect(); } }, { rootMargin: '100px' });
     if (root.current) observer.observe(root.current);
     return () => observer.disconnect();
   }, []);
-  useEffect(() => {
-    if (!visible || !user?.id) return undefined;
-    const controller = new AbortController();
-    const load = async () => {
-      const { data } = await axios.get(sharedPostReadPath({ contentId: sharedContent.contentId, threadId, messageId }), { signal: controller.signal });
-      const result = validateSharedPostRead(data, sharedContent.contentId);
-      if (!result.packet) throw Error('Missing shared post');
-      if (!controller.signal.aborted) setRead({ key, packet: result.packet, access: result.access, previewPath: result.previewPath || null });
-    };
-    // Release 2.2.18: a post deleted (or held) after it was shared answers 404 post_unavailable. That is final, so it
-    // says so, with no Try again that can never succeed; any other failure can still be retried.
-    void load().catch((error) => {
-      if (controller.signal.aborted) return;
-      const gone = error?.response?.status === 404 && error?.response?.data?.code === 'post_unavailable';
-      setRead({ key, error: true, gone });
-    });
-    return () => controller.abort();
-  }, [key, visible, retry, sharedContent.contentId, threadId, messageId, user?.id]);
-  const current = read?.key === key ? read : null;
+  // Refinement list 02 A1: the post comes from the chat's cache (sharedPostCache.js), shown at once on a reopen with
+  // no read; it is read, or revalidated when due, only while on screen. Release 2.2.18: a post deleted (or held) after
+  // it was shared answers 404 post_unavailable. That is final, so it says so, with no Try again that can never succeed;
+  // any other failure can still be retried.
+  const target = { contentId: sharedContent.contentId, threadId, messageId };
+  const { entry, retry } = useSharedPost(target, { active: visible });
+  const current = entry.packet ? { packet: entry.packet, access: entry.access, previewPath: entry.previewPath }
+    : entry.status === 'gone' ? { gone: true, error: true }
+      : entry.status === 'error' || (entry.status === 'hidden' && !entry.reading) ? { error: true } : null;
   // Release 2.2.19c (owner): Enter enters. A member lands on the post in its Verse, and the Verse's Back returns to this
   // conversation. A reader who may join goes to the Verse's preview, which keeps the post only while it is open
   // (pendingPostEntry in its own navigation state): Join or Enter there lands on the post, leaving it drops it.
@@ -84,6 +70,6 @@ export default function SharedFeedPost({ sharedContent, threadId, messageId, onO
     {/* The card's Enter is inert, so keyboards and screen readers get their own (visually hidden) Enter. */}
     {current?.packet ? <button type="button" className="rora-sr-only" onClick={enter}>Enter verse</button>
       : current?.gone ? <p className="main-dm-feed-post-gone" role="status">This post is no longer available.</p>
-      : current?.error ? <button type="button" onClick={() => setRetry(value => value + 1)}>Couldn’t load this post. Try again</button> : <p role="status">Loading shared post…</p>}
+      : current?.error ? <button type="button" onClick={retry}>Couldn’t load this post. Try again</button> : <p role="status">Loading shared post…</p>}
   </div>;
 }
