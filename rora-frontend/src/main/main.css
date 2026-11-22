@@ -39136,11 +39136,12 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 
 /* ── Release 2.2.19q, list 01: the DM screen ─────────────────────────────────
    3. A new message, ours or arriving, enters (refinement list 02 A4: smoother).
-      Its row grows from 0 to its height over 220 ms, ease-out, so the messages
-      above glide up, and the bubble fades and rises 7 px over the same time;
-      reduced motion: the fade only. Both run from MessagesSection's entry ref
-      (lib/rowEntry.js), once per row, so the server's copy taking over never
-      enters again. The wrapper clips the bubble while it grows. */
+      The list makes room over 220 ms, ease-out: the messages above glide up
+      (a compositor translate, so a busy main thread cannot make it jump), and
+      the bubble fades and rises 7 px over the same time; reduced motion: the
+      fade only. Both run from MessagesSection's entry ref (lib/rowEntry.js),
+      once per row, so the server's copy taking over never enters again. The
+      wrapper clips the bubble's rise. */
 .main-chat-enter { overflow: clip; box-sizing: border-box; }
 @keyframes main-chat-enter-fade {
   from { opacity: 0; }

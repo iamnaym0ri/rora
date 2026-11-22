@@ -1,18 +1,12 @@
 // How a new row comes into the conversation (refinement list 02 A4; owner: "not
-// clean enough, still too abrupt"). The list makes room smoothly: the row's
-// height grows from 0 over 220 ms, ease-out, so the messages above glide up
-// instead of jumping, while the bubble fades and rises in. A list held at its
-// bottom follows the growth in the same frame (height set, then scrollTop), so
-// the newest line never trails the edge and nothing jitters. Reduced motion:
-// the row is there at once and only fades in.
+// clean enough, still too abrupt"). The list makes room smoothly over 220 ms,
+// ease-out: the messages above glide up instead of jumping, and the bubble
+// fades and rises in (`enterRow`, compositor-driven; see there). Reduced
+// motion: the row is there at once and only fades in.
 //
-// Driven from requestAnimationFrame rather than a CSS height transition: the
-// height of each frame has to be known before that frame's scroll is set, and
-// a CSS or Web Animations height is only applied after rAF callbacks run (the
-// view would trail the growth by one frame). The bubble's fade and rise is a
-// Web Animation (compositor only).
-//
-// The typing line (TypingIndicator) uses the same growth to come and go.
+// The typing line (TypingIndicator) comes and goes with `animateRowHeight`: its
+// height grows (or shrinks) from requestAnimationFrame, and a list held at its
+// bottom follows in the same frame (height set, then scrollTop).
 
 export const ROW_ENTER_MS = 220;
 // Held at the bottom: within this of it when the row arrives (a reader up in
@@ -85,23 +79,48 @@ export function animateRowHeight(el, {
 
 /**
  * A new row enters. Call it once per row, before the first paint of the row
- * (a ref callback during the commit): it measures the row at its full height,
- * then starts it at 0.
+ * (a ref callback during the commit).
+ *
+ * The A16 showed why the room is made on the compositor: right after a send
+ * its main thread runs frames of 50-120 ms, so any growth driven from it moves
+ * the list 12-16 px a painted frame. Here the row is laid out at its full
+ * height at once and a list held at its bottom is set to its new bottom in
+ * the same commit; then the rows on screen (the new one included) slide up
+ * from where they were (+height) to 0 with a Web Animations `translate`, which
+ * runs on the compositor at the display's rate whatever the main thread does.
+ * To the eye this is the row's height growing from 0: the messages above glide
+ * up and the new row is uncovered from the list's bottom edge. `composite:
+ * "add"` lets two quick entries add up instead of cutting each other short.
+ * The bubble fades and rises 7 px over the same 220 ms. Reduced motion: the
+ * row is there at once and only fades in.
  */
-export function enterRow(el, { scroller = null, reduced = false, duration = ROW_ENTER_MS, ...timing } = {}) {
+export const ROW_ENTER_EASING = "cubic-bezier(.39, .575, .565, 1)";
+
+export function enterRow(el, { scroller = null, reduced = false, duration = ROW_ENTER_MS } = {}) {
   if (!el) return () => {};
   const bubble = el.querySelector(":scope > .main-chat-row") || el.lastElementChild;
   const height = el.getBoundingClientRect().height;
+  const pinned = pinnedTo(scroller, height);
   if (reduced) {
-    const keep = pinnedTo(scroller, height);
     bubble?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration, easing: "ease-out" });
-    if (keep) scroller.scrollTop = scroller.scrollHeight;
+    if (pinned) scroller.scrollTop = scroller.scrollHeight;
     return () => {};
   }
   bubble?.animate?.(
     [{ opacity: 0, translate: `0 ${RISE_PX}px` }, { opacity: 1, translate: "0 0" }],
-    { duration, easing: "cubic-bezier(.39, .575, .565, 1)" },
+    { duration, easing: ROW_ENTER_EASING },
   );
-  if (!(height > 0)) return () => {};
-  return animateRowHeight(el, { from: 0, to: height, scroller, duration, ...timing });
+  // A reader up in the history: the row arrives below, out of sight; nothing moves.
+  if (!pinned || !(height > 0)) return () => {};
+  scroller.scrollTop = scroller.scrollHeight;
+  const view = scroller.getBoundingClientRect();
+  const movers = [...scroller.children].filter((child) => {
+    const rect = child.getBoundingClientRect();
+    return rect.height > 0 && rect.bottom > view.top - height && rect.top < view.bottom + height;
+  });
+  const animations = movers.map((child) => child.animate?.(
+    [{ translate: `0 ${height}px` }, { translate: "0 0" }],
+    { duration, easing: ROW_ENTER_EASING, composite: "add" },
+  )).filter(Boolean);
+  return () => animations.forEach((animation) => animation.cancel());
 }

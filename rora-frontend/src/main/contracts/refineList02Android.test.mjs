@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { animateRowHeight, easeOutSine, ROW_ENTER_MS } from "../messages/lib/rowEntry.js";
+import { animateRowHeight, easeOutSine, enterRow, ROW_ENTER_MS } from "../messages/lib/rowEntry.js";
 import { knownSize, mediaSize, rememberMediaSize, sizeOf, sizedFrameStyle, sizedImageStyle } from "../messages/lib/mediaSizes.js";
 import { createConversationMemory } from "../messages/lib/conversationMemory.js";
 import { createResourceCache, cachedGet } from "../../platform/resourceCache.js";
@@ -82,11 +82,39 @@ test("A4: a row grows from 0 over 220 ms, ease-out, and a list held at its botto
   assert.ok(step <= 300 * easeOutSine(25 / ROW_ENTER_MS) + 0.01, `largest step ${step}`);
 });
 
+test("A4: a row held at the bottom glides in on the compositor: new bottom at once, rows slide up from +height", () => {
+  const animations = [];
+  const box = (top, height) => ({ top, bottom: top + height, height });
+  const child = (top, height) => ({ getBoundingClientRect: () => box(top, height), animate: (frames, options) => { animations.push({ top, frames, options }); return { cancel() {} }; } });
+  const bubble = { animate: (frames, options) => { animations.push({ bubble: true, frames, options }); } };
+  const el = { querySelector: () => bubble, lastElementChild: bubble, getBoundingClientRect: () => box(0, 60) };
+  // 600 px tall list, scrolled to 60 px above its new bottom (the new row's height).
+  const scroller = {
+    scrollHeight: 2060, scrollTop: 1400, clientHeight: 600,
+    getBoundingClientRect: () => box(100, 600),
+    children: [child(-400, 80), child(300, 80), child(620, 60), child(700, 60)],
+  };
+  enterRow(el, { scroller });
+  assert.equal(scroller.scrollTop, 2060, "the new bottom in the same commit");
+  const moved = animations.filter((a) => !a.bubble);
+  assert.deepEqual(moved.map((a) => a.top), [300, 620, 700], "only rows on or near the screen move");
+  assert.deepEqual(moved[0].frames, [{ translate: "0 60px" }, { translate: "0 0" }]);
+  assert.equal(moved[0].options.duration, 220);
+  assert.equal(moved[0].options.composite, "add");
+  assert.deepEqual(animations.find((a) => a.bubble).frames, [{ opacity: 0, translate: "0 7px" }, { opacity: 1, translate: "0 0" }]);
+  // A reader up in the history: the bubble still fades in, nothing scrolls or slides.
+  animations.length = 0;
+  const away = { ...scroller, scrollTop: 400 };
+  enterRow(el, { scroller: away });
+  assert.equal(away.scrollTop, 400);
+  assert.equal(animations.filter((a) => !a.bubble).length, 0);
+});
+
 test("A4: the row enters once per row key; reduced motion fades only", () => {
   assert.match(section, /if \(!key \|\| enteredRowsRef\.current\.has\(key\)\) return;\s*enteredRowsRef\.current\.add\(key\);/);
   assert.match(section, /ref=\{entering \? enterRowRef : undefined\} data-enter-key=\{entering \? rowKey : undefined\}/);
   const entry = read("../messages/lib/rowEntry.js");
-  assert.match(entry, /if \(reduced\) \{\s*const keep = pinnedTo\(scroller, height\);\s*bubble\?\.animate\?\.\(\[\{ opacity: 0 \}, \{ opacity: 1 \}\]/);
+  assert.match(entry, /if \(reduced\) \{\s*bubble\?\.animate\?\.\(\[\{ opacity: 0 \}, \{ opacity: 1 \}\], \{ duration, easing: "ease-out" \}\);\s*if \(pinned\) scroller\.scrollTop = scroller\.scrollHeight;/);
 });
 
 test("A3: the typing line is the list's last line, 10 px under the last message, no border, a 16 px avatar", () => {
