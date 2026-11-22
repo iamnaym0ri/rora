@@ -260,3 +260,206 @@ Media routes of those Verses today (00:00Z–20:32Z), origin:
 5. S1: which client path saved `/brand/default-avatar.png` as a Verse persona picture. Optionally the server could
    store `""` instead of the placeholder (same display).
 6. `shared-post` reads: 75 4xx out of 425. Not investigated, out of this list's scope.
+
+---
+
+# Part 2 (request #2542, the owner's calls on part 1's open points)
+
+Same branch. Commits:
+- `0ef0e471d`: the calls and held-text doorbells;
+- `23d6a58e5`: versioned work images;
+- `eb1bae5a5`: the session store;
+- `f1c2a15c1`: ETags on four reads;
+- `7e0933db8`: placeholder pictures;
+- `c0ea8f70f`: legal re-record.
+
+No migration, no deploy and no environment change. Production was only read, through a temporary key
+(`rora-l03b-ops`) that was removed afterwards, and scripts in `/tmp/l03b`, deleted afterwards.
+
+## 1. Member work images, option B: FIXED
+
+- **The URL:** `verseArch/recipes/showcaseWorkImagePath.js` mints the member gate path with the work's cover Resource:
+  `/verses/:verseId/showcase/works/:workId/image?v=<coverResourceId>`. All four minting sites use it: the wall
+  projection (`showcaseRuntimeService.js`), the Joined feed (`contentDeliveryService.js`), shared-post cards
+  (`mainPostAccess.js`) and shares (`feedInteractionService.js`).
+- **Why the URL is stable:** a Resource's object is written once at creation and never replaced, so the URL always
+  means the same bytes, and a new cover is a new Resource, so a new URL.
+- **Headers** (`showcaseRoutes.js` `memberWorkImageCache`, the DM-media rule):
+
+  | Request | Cache-Control |
+  |---|---|
+  | `?v=` = the current cover, write-once name, no restriction | `private, max-age=86400, immutable` |
+  | no `v` | `private, no-store` |
+  | a stale `v` (the cover changed) | `private, no-store` (the current bytes, not kept) |
+  | a restricted object, or a restriction read that fails | `private, no-store` |
+  | a name that is not write-once | `private, no-store` |
+
+  Never a shared cache. The gate (Verse, visibility, moderation) runs on every request that reaches the API. The public
+  route is unchanged (`private, no-cache`).
+- **Live, read-only:** 149 works have a cover; 149 of the covers are write-once, active and clean, and 0 are restricted.
+  So every versioned URL will be kept on the device.
+- **Readers of the path:** the three readers that swap the path for a message-bound cover (`mainPostAccess.js`,
+  `contentDeliveryService.js`, `shareArch/previewModel.js`) now match the versioned form (`MEMBER_WORK_IMAGE_PATH_RE`).
+  The frontend's `attachmentTransfer.js` already allows `v`.
+- **The two contract tests, updated with the reason:**
+  - `tests/mainFeedReliabilityContract.mjs`: the unversioned path stays `no-store`; six versioned cases were added, and
+    the streamer gets the same policy.
+  - `tests/delegatedImageClosure.liveproof.mjs` §1.4/§1.4b: the same rule on the live gate. It needs the live
+    database, so it was not run here.
+
+## 2. Session-store stalls: FIXED in code; the cause is in front of Postgres
+
+**Cause.** The database is not where the stall is (live, read-only):
+- `pg_stat_statements`: the session lookup averages 0.03 ms with a worst case of 3.3 ms over 89,984 calls; the
+  upsert's worst case is 13.6 ms.
+- The table is 616 kB with 33 live rows, autovacuumed 12,311 times, and no locks were waiting.
+- 0 deadlocks, and 7 requested checkpoints against 23,784 timed ones.
+- The session store reaches Postgres through Supavisor, the pooler (port 6543, same host as `DATABASE_URL`,
+  `sslmode=disable`). Supavisor holds 3 server connections for the `rora_session_store` role.
+- 40 fresh connects from the API container: p50 79 ms, max 131 ms.
+
+So the 503s were the pooler or network path stalling for 2–3 s. That is a connect timeout at 2.0 s, and a query
+waiting behind it at 3.0 s, while every query that reached Postgres ran in milliseconds. The pooler's own logs are on
+the data VPS, whose host key this server does not hold, so I did not read them.
+
+**Fix (`roraArch/services/protectedSessionStore.js`), with no env change:**
+- One retry on a node-postgres connect or query timeout (`isPoolTimeout`), for statements that are safe to run twice:
+  the lookups, and the UPDATE-only writes (`touch`, and a write for a session that was read). An UPDATE can never
+  bring back a row a sign-out or a revocation deleted.
+- The INSERT of a new session is never retried: a lost first INSERT followed by a sign-out could be resurrected.
+- A second failure is returned as before, so a lookup that cannot be made still refuses the request. No session is
+  ever granted by the retry.
+- Pool `min: 2`, opened at start, never closed while idle, with TCP keepalive. A burst after a quiet minute therefore
+  no longer opens new connections through the pooler.
+- Each retry logs `session_query_retry` (warn), so the next 24 h show how often it fires.
+
+**Optional env change (the owner's):** if stalls of over 2 s keep showing after this, raise
+`SESSION_DB_CONNECTION_TIMEOUT_MS` from 2000 (unset) to 5000. Separately, `SESSION_DATABASE_URL` connects with
+`sslmode=disable`: whether that link is private (a tunnel) or the public internet is worth confirming.
+
+**Tests:**
+- `tests/list03SessionStoreRetry.test.mjs`, 7/7:
+  - a connect or query timeout once leads to a retry, and the session is found;
+  - two timeouts are an error and never a session, with no third try;
+  - a non-timeout error is not retried;
+  - a missing session after a retry is still none;
+  - UPDATE-only writes are retried; a new session's INSERT is not.
+- `tests/protectedSessionStore.pgproof.mjs` on disposable Postgres with the real pool (warm start, `min`,
+  keepalive): 16/16.
+
+## 3. Poll → doorbell: FIXED
+
+**Calls contract** (`realtimeArch/realtimeContract.js`, android consumes it next):
+- **Topic:** `calls.incoming`. Self-scoped, no parameter, and any signed-in account may subscribe (`POST
+  /rora/realtime/v1/subscriptions` `{ topics: ["calls.incoming"] }`).
+- **Frame:** `ev` `{ topic: "calls.incoming", event: "calls.incoming.changed", at, data: { callId, threadId, state } }`.
+  - `callId` and `threadId` are strings (typed `|null` for the future; never null today).
+  - `state` is `CALL_STATE`: `ringing | waiting | answered | ended`, the call's lifecycle state after the change,
+    exactly as the reads report it.
+- **When, and to whom:**
+  - a new ring (`POST /calls/create`, a new call): the thread's other members only; never the caller, never anyone
+    else;
+  - answer (`/calls/join`), cancel or hang-up (`/calls/end`), a leave that ends the call, a lazy expiry seen by any
+    read, a miss (the 90 s unanswered deadline, in the maintenance RPC), or the provider ending the call: every member
+    of the thread, the caller included.
+  - Every recipient passes the gates of `GET /calls/incoming`: thread membership, the contact boundary (blocks) and the
+    minor rule. A member who may not see the call gets nothing.
+- **Client:** on the event, reread `GET /rora/main/calls/incoming`, and `GET /calls/active?threadId=…` for an open
+  thread. It is a doorbell, so never render from the payload alone. A dropped event costs no more than today's poll
+  interval, so keep a slow safety poll and reread on stream resync.
+- **Scope:** Main calls only (the scope `/calls/incoming` covers).
+  - Decline: the app's "decline" is a local dismiss today (no server call), so nothing rings. A decline sent as
+    `/calls/end` rings like a cancel.
+  - Installed builds don't subscribe and keep polling, unaffected.
+- **Where it's emitted:** every lifecycle transition in `callService.js` goes through `transitionCallAnnounced` (it
+  rings when the RPC reports `changed`). Ring start is in `createCall`. The maintenance tick reads Main calls that
+  ended in the last 30 s only when its RPCs did work, and de-duplicates against what a request already rang.
+- **Test:** `tests/list03CallsDoorbell.test.mjs`, 9/9. A ring gives exactly 1 event to the callee and 0 to the caller
+  and 0 to anyone else; a blocked pair is refused at create, with no event; a block after the ring means the callee
+  isn't told of the end. Answer, cancel and miss each ring once (the second sweep doesn't repeat), and an idle tick
+  reads and rings nothing.
+
+**Held texts: yes, it was cheap.** Every moderation outcome (released, refused, release_failed, expired, unresolved)
+reaches the sender through `heldTextService.notifySender`, which now rings:
+- topic `held.text` (self-scoped), event `held.text.changed`;
+- `data: { heldId (uuid string), state }`, to the sender only;
+- the client rereads `GET /rora/main/held-text`.
+- A notice the job re-sends rings again (a reread is harmless). The sender's own withdraw does not ring.
+- Test: `tests/list03HeldTextDoorbell.test.mjs`, 3/3.
+
+## 4. ETags on four reads: FIXED
+
+Body stability, live, through the deployed handlers as 28, three reads 2 s apart:
+
+| Route | Body between reads | Drifting field |
+|---|---|---|
+| `GET /rora/main/messages/threads` | identical (1→2); 2→3 changed with real activity in thread 2 | none |
+| `GET /rora/main/settings` | identical | none |
+| `GET /rora/main/messages/look-into` | identical | none |
+| `GET …/messages/:messageId/shared-post` | differed | `packet.meta.packetBuiltAt` (a per-request build time; no client reads it) |
+
+- The first three get `revalidatedJson`.
+- The shared-post read gets `revalidatedJsonWithout("packet.meta.packetBuiltAt")`. The middleware now accepts a dotted
+  path and copies only the objects on it.
+- Before, all four answered `private, no-store` with Express's weak tag, so a device never revalidated.
+
+**200 → 304, live.** This branch's middleware was uploaded and put in front of the deployed handlers, on production
+data, as 28:
+
+| Route | 1st | Cache-Control | Tag | 2nd with the tag |
+|---|---|---|---|---|
+| threads | 200, 12,757 B | `private, no-cache` | strong | **304**, 0 B |
+| settings | 200, 3,326 B | `private, no-cache` | strong | **304**, 0 B |
+| look-into | 200, 8,860 B | `private, no-cache` | strong | **304**, 0 B |
+| shared-post | 200, 4,623 B (was 4,666) | `private, no-cache` | strong | **304**, 0 B |
+
+Test: `tests/list03RevalidatedReads.test.mjs`, 4/4 (the routing table, stable → 304, changed → a new tag, the nested
+drop without mutation, errors untouched).
+
+## 5. Placeholder pictures: FIXED
+
+- **Live census** of stored placeholder pictures (read-only; only placeholder values are printed):
+
+  | Placeholder | Persona seats | Main profiles |
+  |---|---|---|
+  | the retired Pinterest default | 20 (all active) | 9 |
+  | `/brand/default-avatar.png` | 2 | 1 |
+
+  The 20 persona seats also meant a few persona reads handed viewers' devices a Pinterest hotlink.
+- **Ethereal's seat is another account's** (not 28, not 30).
+- **The fix:**
+  - `isPlaceholderPicture` / `personaPicture` (`roraArch/contracts/profileDefaults.js`): the local default path
+    (relative or on any origin) and the retired URL.
+  - `toProfileMediaDescriptor` treats a placeholder as ABSENT. That covers the roster, the Showcase and Reader
+    discussion `author.avatar` (the Ethereal Look Into read), channel-hub members, comments and profile documents.
+  - `personaPicture(...)` is applied to the Look Into reads (`lookIntoService.js`, 4 sites;
+    `lookIntoCommunicationService.js`), Verse persona reads (`verseService.js` 3 sites plus channel-hub accounts;
+    `verseModel.js` 2), DM activity, the tracker owner, recommendations and the Reader runtime.
+  - All of them answer `null`, which clients draw as their own default.
+  - No row is rewritten.
+- **Main profile pictures are unchanged:** `resolveProfilePicture` keeps handing out the documented local default, so
+  frozen phone surfaces see no change.
+- **Test:** `tests/list03PlaceholderPicture.test.mjs`, 4/4.
+
+## Tests (part 2)
+
+- The new list03 files: 9 + 3 + 7 + 4 + 4 = 27/27.
+- Call and realtime suites (13 files): 177/177. `tests/realtimeGateway.contract.mjs`: 33/33.
+- Held-text suites with the doorbell (9 files): 138/138.
+- Share and wall suites: 42/42. `tests/mainFeedReliabilityContract.mjs`: ok.
+- `tests/showcaseCanonicalRuntimeContract.mjs`: 35/36. The 1 failure is the composer check, which reads
+  `ShowcaseComposer.jsx`, a frontend file this branch does not change.
+- Every suite importing a file changed for item 5 (96 files): 2,067/2,067 tests. One file,
+  `legalR17Correction.test.mjs`, cannot load: it reads a `docs/reports` file this sparse worktree doesn't hold.
+- `tests/protectedSessionStore.pgproof.mjs` (disposable Postgres): 16/16.
+- Legal integrity PASS, with 8 bound files re-recorded.
+
+## Unresolved (part 2)
+
+1. The calls doorbell covers Main calls only, and a decline is client-local, so it can't ring. A server decline
+   action would be new scope.
+2. Session store: the pooler-side stall itself is unconfirmed without the Supavisor logs on the data VPS. The optional
+   env change (`SESSION_DB_CONNECTION_TIMEOUT_MS=5000`) and the `sslmode=disable` link are the owner's.
+3. The doorbells need android's client to subscribe; the polls stay until it does.
+4. With more than one API instance, a miss could ring once per instance (the de-duplication is per process). The
+   doorbell tolerates that.
