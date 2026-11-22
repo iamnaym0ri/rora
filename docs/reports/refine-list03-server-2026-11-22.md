@@ -525,7 +525,8 @@ Its nearest line is §p9 "Cookies, browser storage and device choices", paragrap
 
 - "Feature caches" is generic. It does not tell a reader that the text of their conversations, and pictures and
   videos they opened, are copied onto the device.
-- Elsewhere, §"Security" stresses that direct-message text is stored encrypted on Rora's servers.
+- Elsewhere, §p12 "International processing and security" stresses that direct-message text is stored encrypted on
+  Rora's servers.
 - The device copies are kept per account and cleared on sign-out, which r17 also does not say.
 - So the record does not clearly cover it.
 
