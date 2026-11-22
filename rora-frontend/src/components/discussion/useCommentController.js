@@ -24,7 +24,10 @@ const mutationStorageType = value => Object.keys(value || {}).length ? 'mutation
 
 // One controller and journal for Main sheets and native recipe discussions.
 // Callers key the owning component by account and canonical resource identity.
-export default function useCommentController({ resource, open, onClose, onCountChange, packet, accountId, mainSurface = false, backgroundRefresh = mainSurface, isVisible = () => true }) {
+// Refinement list 02 (owner, 22 Nov 2026: an edit's save had "too much going on"): `quietEdits` closes the edit
+// composer the moment Save is pressed; the comment shows its new text, greyed, while `savingId` names it, and turns
+// white when the server confirms. A definite failure puts the old text back with a 5 s toast (mutationError).
+export default function useCommentController({ resource, open, onClose, onCountChange, packet, accountId, mainSurface = false, backgroundRefresh = mainSurface, isVisible = () => true, quietEdits = false }) {
   const user = { id: accountId };
   const scope = `comment:${resource.key}`;
   const legacyScope = `comment:${resource.endpoint}`;
@@ -33,6 +36,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
   const [draft, setDraft, draftState] = useDurableDraft(scope, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}`) || '' : '', { accountId: user?.id, isEmpty: emptyCommentDraft });
   const [reply, setReply, replyState] = useDurableDraft(`${scope}:reply`, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}:reply`) : null, { accountId: user?.id });
   const [edit, setEdit] = useState(null);
+  const [savingId, setSavingId] = useState(null);
   // R12 kept a reply in the ordinary draft slot. Split that pair once, on
   // opening, without discarding its text or touching any dispatched action.
   useEffect(() => {
@@ -356,7 +360,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
       if (!canEdit || action.pending || flight.current || (localMutationsRef.current[edit.id] && !localMutationsRef.current[edit.id].notWritten)
         || !edit.text.trim() || edit.text.trim().length > 2000 || !currentOwner()()) return;
       const submitted = edit;
-      if (mainSurface) setEdit(null);
+      if (mainSurface || quietEdits) setEdit(null);
       const outcome = await mutate(submitted.id, submitted.text);
       if (outcome) {
         if (composer.current.edit?.visit === submitted.visit && composer.current.edit.text.trim() === submitted.text.trim()) setEdit(null);
@@ -423,6 +427,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
     const current = currentOwner();
     if (!current()) return false;
     flight.current = true; setBusy(true); setMutationError('');
+    if (text != null) setSavingId(String(id));
     const original = rows.find(row => row.id === String(id));
     const endpoint = `${resource.readEndpoint}/${encodeURIComponent(id)}`;
     const keyed = text != null && !resource.native;
@@ -477,12 +482,16 @@ export default function useCommentController({ resource, open, onClose, onCountC
           setLocalMutations(previous => ({ ...previous, [id]: { ...intent, failed: true, state: saved?.state, failureStatus: saved?.failureStatus, failureCode: saved?.failureCode, attempts: saved?.attempts, message: "Could not confirm this edit. Your change is kept." } }));
           return false;
         }
-        if (intent.operationScope && attempted) {
+        // Refinement list 02 (owner, 22 Nov 2026): a native edit the server answered with a refusal was not written
+        // (a held edit answers 202, never 4xx): it ends as any definite failure does, the old text and a 5 s toast.
+        // 409 stays in doubt here (an operation key the server already holds).
+        const refused = Boolean(failure?.response) && [400, 401, 403, 404, 413, 422, 429].includes(failure.response.status);
+        if (intent.operationScope && attempted && !refused) {
           // A held native edit has exact read-only recovery, but no normal
           // write receipt. Never replay it or equate later text with this ID.
           return checkNativeEdit(intent, current);
         }
-        const definite = !attempted || [400, 401, 403, 404, 409, 413, 422, 429].includes(failure?.response?.status);
+        const definite = !attempted || refused || [409].includes(failure?.response?.status) && !intent.operationScope;
         if (definite && (text == null || !mainSurface)) {
           setLocalMutations(previous => { const next = { ...previous }; delete next[id]; return next; });
           setMutationError(text == null ? 'Could not delete this comment.' : failure?.response?.data?.message || 'Could not update this comment.');
@@ -503,7 +512,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
         }
       }
       return false;
-    } finally { flight.current = false; if (current()) setBusy(false); }
+    } finally { flight.current = false; if (current()) { setBusy(false); setSavingId(null); } }
   };
   const replyTo = (row) => {
     if (busy || !capabilities.canReply) return;
@@ -578,7 +587,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
     retryMutation: id => { const intent = localMutationsRef.current[id]; return intent?.operationScope ? checkNativeEdit(intent) : intent?.keyed ? mutate(id, intent.text, intent) : refresh(); },
     action, heldText, draftState, replyState, localMutations, edit, setEdit, reply, setReply, draft, setDraft,
     composerText, input, busy, loading, loaded, error, readRetryBlocked, mutationError, setMutationError,
-    announcement, capabilities, revealedReplies, editBlocked, canEdit, replyTarget,
+    announcement, capabilities, revealedReplies, editBlocked, canEdit, replyTarget, savingId,
     pendingRow, deliveryPending, disposition, deliveryError, orphanPending, unavailableParentRows,
     rows, threads, cursor, failedPage, load, refresh, beforeRefresh, replyReads, loadReplies, submit, mutate, replyTo, beginEdit, retry, cancel, dismiss, resetWorkingMode,
   };

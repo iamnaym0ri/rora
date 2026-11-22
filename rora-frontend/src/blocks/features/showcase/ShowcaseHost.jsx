@@ -32,6 +32,7 @@ import { acknowledgeRuntimeAction } from "../../../commands/runtimeEventBridge.j
 import useProfilePullRefresh from "../../../main/mobile/useProfilePullRefresh.js";
 import VersePullIndicator from "../../../platform/VersePullIndicator.jsx";
 import useVerseWorkWatch from "../../../platform/useVerseWorkWatch.js";
+import useVerseLiveStats from "../../../verses/useVerseLiveStats.js";
 
 function resourceType(resource) {
   return String(resource?.resource_type || resource?.resourceType || "file").toLowerCase();
@@ -555,6 +556,9 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   // a work still being checked is re-read until it is ready, so it swaps itself in.
   useVerseWorkWatch({ verseId, works: activeWork ? [...works, activeWork] : works, recheck: sc.recheckWorks,
     refresh: sc.quietRefresh, enabled: !isPublic && Boolean(verseId) });
+  // Refinement list 02 (owner, 22 Nov 2026): a work's numbers follow live stats in place (the Verse shell applies
+  // them); a reconnect or a return to the front re-reads the wall once, quietly.
+  useVerseLiveStats({ verseId, enabled: !isPublic && Boolean(verseId), refreshShown: () => sc.quietRefresh() });
 
   // The canonical, host-POSITIONED onboarding bubble. Roots that place setup
   // themselves render `ShowcaseSetupRegion` from their own slot instead.

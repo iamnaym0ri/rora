@@ -40,6 +40,8 @@ export const roraTopics = Object.freeze({
   // "posts.publication.changed" to the poster, "verse.feed.changed" to a Verse's members.
   postsPublication: () => "posts.publication",
   verseFeed: (verseId) => (verseId == null || verseId === "" ? null : `verse.feed:${verseId}`),
+  // Refinement list 02 (owner, 22 Nov 2026: live stats in every recipe): a post's numbers changed in this Verse.
+  verseStats: (verseId) => (verseId == null || verseId === "" ? null : `verse.stats:${verseId}`),
   verseChat: (verseId, { roomId = null, channelId = null } = {}) => {
     const scope = channelId != null ? `chan-${channelId}` : (roomId != null ? `room-${roomId}` : null);
     return scope ? `verse.chat:${verseId}:${scope}` : null;
@@ -221,6 +223,29 @@ export function subscribeToPostPublication({ onChanged, onStatus } = {}) {
 
 export function subscribeToVerseFeed({ verseId, onChanged, onStatus } = {}) {
   return bridge(roraTopics.verseFeed(verseId), { onStatus, onEvent: (payload) => onChanged?.(payload?.data || {}) });
+}
+
+/**
+ * Refinement list 02 (owner, 22 Nov 2026): "u have to reload the whole verse for one post … all verse recipes".
+ *
+ * `verse.stats.changed` on `verse.stats:<verseId>` carries `{ verseId, postId, surface, counts? }`; the counts are
+ * absolute, and the server coalesces them to one event a second per post. `onChanged(data)` gets that data (a
+ * consumer applies `counts` in place, or re-reads that one post when they are absent). `onResync({ reason })` is
+ * the stream's own resync (connected, reconnected, subscribed): the consumer decides which of those warrant a quiet
+ * re-read of what it shows. A server without the topic refuses it, which is silent here.
+ */
+export function subscribeToVerseStats({ verseId, onChanged, onResync, onStatus } = {}) {
+  return bridge(roraTopics.verseStats(verseId), {
+    onStatus,
+    onEvent: (payload) => {
+      if (payload?.event && payload.event !== "verse.stats.changed") return;
+      const data = payload?.data;
+      if (!data || typeof data !== "object") return;
+      if (data.verseId != null && String(data.verseId) !== String(verseId)) return;
+      onChanged?.(data);
+    },
+    onResync: (payload) => onResync?.({ reason: payload?.reason ?? null }),
+  });
 }
 
 /**

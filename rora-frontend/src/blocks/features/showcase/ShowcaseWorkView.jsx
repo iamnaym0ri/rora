@@ -337,7 +337,7 @@ export default function ShowcaseWorkView({
 
       {/* The discussion belongs to this exact Work and sits beneath the whole
           composition, so it never competes with the Story above the fold. */}
-      {discussion?.available ? <ShowcaseDiscussion coordinate={discussion} notice={discussionNotice}
+      {discussion?.available ? <ShowcaseDiscussion coordinate={{ ...discussion, commentCount: stats.commentCount }} notice={discussionNotice}
         sheet={phone ? { open: discussionOpen, onClose: () => setDiscussionOpen(false), returnFocus: () => discussTriggerRef.current, verseTitle } : undefined} /> : null}
       {fullOpen && heroSrc ? <ShowcaseFullView key={`${verseId}:${publicShowcaseSlug}:${work.id}:${heroSrc}`} work={work} src={heroSrc} verseId={verseId} publicShowcaseSlug={publicShowcaseSlug} onClose={() => setFullOpen(false)} returnFocus={fullTriggerRef} /> : null}
     </div>

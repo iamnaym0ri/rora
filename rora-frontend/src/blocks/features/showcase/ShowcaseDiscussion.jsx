@@ -1,5 +1,6 @@
 import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
 import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscussion.jsx";
+import CommentGestureRow, { commentShownText } from "../../../components/discussion/CommentGestureRow.jsx";
 // SHOWCASE — Work discussion (gallery presentation over the shared authority).
 //
 // This is presentation ONLY. Every rule that matters is server-owned:
@@ -24,7 +25,8 @@ function initialOf(name) {
 
 function Author({ author }) {
   const name = author?.displayName || "A gallery member";
-  const src = typeof author?.avatar?.src === "string" ? author.avatar.src : "";
+  // A projected avatar is { src }; an author filled in from the viewer's own identity may carry the URL itself.
+  const src = typeof author?.avatar === "string" ? author.avatar : typeof author?.avatar?.src === "string" ? author.avatar.src : "";
   return (
     <span className="who">
       <span className="av"><ProtectedAvatar src={src} alt="" fallback={initialOf(name)} /></span>
@@ -40,8 +42,26 @@ function when(value) {
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginEdit, editing, onDelete, onReport, busy, isReply = false, timestamp, editedSuffix, iconButtons = false }) {
+export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginEdit, editing, onDelete, onReport, busy, isReply = false, timestamp, editedSuffix, iconButtons = false, gestures = false }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Refinement list 02 (owner, 22 Nov 2026): inside a Showcase Verse the comment is a DM-style row: its options sit
+  // in its ellipsis (or a hold), a swipe left replies, and an edit being saved shows its new text greyed.
+  if (gestures) return (
+    <CommentGestureRow className={`sw-cmt${isReply ? " reply" : ""}`} comment={comment} canReply={!isReply && canReply}
+      onReply={onReply} onBeginEdit={onBeginEdit} onDelete={onDelete} onReport={onReport} editing={editing} busy={busy}>
+      <div className="hd">
+        {isReply ? <CornerDownRight size={12} strokeWidth={1.8} aria-hidden="true" className="rr" /> : null}
+        <Author author={comment.author} />
+        {timestamp || when(comment.createdAt) ? <span className="ts">{timestamp ?? when(comment.createdAt)}{editedSuffix === undefined && comment.editedAt ? " · edited" : ""}</span> : null}
+      </div>
+      <p className={`bd${comment.saving ? " is-saving" : ""}`} data-role="comment-text">{commentShownText(comment)}{editedSuffix}</p>
+      {/* Reply keeps its place while the comment is edited (hidden, not removed), so saving moves nothing. */}
+      {!isReply && canReply ? <div className="ac">
+        <button type="button" className="sw-alink" aria-label="Reply" disabled={editing} aria-hidden={editing || undefined}
+          style={editing ? { visibility: "hidden" } : undefined} onClick={() => onReply(comment)}>{iconButtons ? <Reply size={20} aria-hidden="true" /> : 'Reply'}</button>
+      </div> : null}
+    </CommentGestureRow>
+  );
   return (
     <li className={`sw-cmt${isReply ? " reply" : ""}`} data-role="showcase-comment">
       <div className="hd">
@@ -68,6 +88,6 @@ export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginE
 // sheet, like Reader's, from the work's discussion circle.
 export default function ShowcaseDiscussion({ coordinate, notice = "", sheet }) {
   return <NativeWorkDiscussion coordinate={coordinate} notice={notice} iconButtons sheet={sheet} renderComment={(comment, props) => (
-    <ul className="sw-cmts"><ShowcaseDiscussionComment comment={comment} isReply={Boolean(comment.parentId)} canReply={Boolean(props.onReply)} {...props} iconButtons /></ul>
+    <ul className="sw-cmts"><ShowcaseDiscussionComment comment={comment} isReply={Boolean(comment.parentId)} canReply={Boolean(props.onReply)} {...props} iconButtons gestures /></ul>
   )} />;
 }

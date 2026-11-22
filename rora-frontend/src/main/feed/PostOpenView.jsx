@@ -9,13 +9,15 @@ import MentionRichText from '../components/MentionRichText.jsx';
 import { RecipeActions } from '../components/renderers/RecipePacketCards.jsx';
 import VerseName from './VerseName.jsx';
 import useVersePresentation from './useVersePresentation.js';
-import { getPacketFeedPresentation } from './joinedVerseBundles.js';
+import { getPacketFeedPresentation, getPacketVerseIdentity } from './joinedVerseBundles.js';
 import { normalizeMediaItem, isVideoMedia } from './packetMedia.js';
 import useDismissLayer from '../../platform/useDismissLayer.js';
 import useModalFocus from '../mobile/useModalFocus.js';
 import useBodyScrollLock from '../mobile/useBodyScrollLock.js';
 import { exitMs } from '../../platform/motionPreference.js';
 import usePostSwipeDown from './usePostSwipeDown.js';
+import { packetCountPostId } from './postCounts.js';
+import useVerseLiveStats, { applyLiveCounts, readLiveCounts } from '../../verses/useVerseLiveStats.js';
 
 export function postOpenState(packet, startIndex = 0) {
   const recipeKey = String(getPacketFeedPresentation(packet).recipeKey || '').toLowerCase();
@@ -66,6 +68,12 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
   const savedOpen = savedLayout && !removed && !['reader', 'showcase_wall'].includes(postOverlayState.recipeKey);
   const previewPresentation = useVersePresentation(packet, state.recipeKey === 'reader', { workTitle: true });
   const portalRoot = useRef(document.querySelector('.main-shell-root') || document.body);
+  // Refinement list 02 (owner, 22 Nov 2026): the open post's numbers follow its Verse's live stats in place (the
+  // feed holding this packet takes the change, verses/useVerseLiveStats.js); a reconnect or a return to the front
+  // re-reads this one post's counts, quietly.
+  const livePostId = packetCountPostId(packet) || (/^[1-9]\d{0,18}$/.test(String(packet?.content?.contentId ?? '')) ? String(packet.content.contentId) : null);
+  useVerseLiveStats({ verseId: getPacketVerseIdentity(packet).verseId, enabled: Boolean(livePostId),
+    refreshShown: () => readLiveCounts(livePostId).then(counts => { if (counts) applyLiveCounts(livePostId, counts); }) });
   const [postOverlayClosing, setPostOverlayClosing] = useState(false);
   const [overlayActiveIndex, setIndex] = useState(state.startIndex || 0);
   const postOverlayShellRef = useRef(null), overlayViewportRef = useRef(null), timer = useRef(null), backdropRef = useRef(null), outsideTap = useRef(null);

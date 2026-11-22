@@ -47,3 +47,34 @@
 .rora-comment-delivery button { min-height: 36px; padding: 4px 0; background: none; border: 0; border-radius: 0; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
 .rora-comment-delivery button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .rora-comment-delivering * { transition: none; } }
+
+/* Refinement list 02 (owner, 22 Nov 2026): a Verse comment is a DM-style row (CommentGestureRow.jsx). Its ellipsis is
+   always there, quiet, at the comment's top right; the threadActions menu opens from it or from a hold. */
+.rora-discussion-row { position: relative; }
+.rora-discussion-row > .rora-msg-actions { top: -2px; right: 0; }
+.rora-discussion-row > .rora-msg-actions > summary.rora-msg-actions-trigger {
+  opacity: .7;
+  pointer-events: auto;
+  transform: none;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.rora-discussion-row > .rora-msg-actions[open] > summary.rora-msg-actions-trigger { opacity: 1; }
+.rora-discussion-row.sw-cmt > .hd,
+.rora-discussion-row > header { padding-right: 34px; }
+/* A hold is Rora's menu, never the OS's text selection or callout (the menu has Copy text). */
+@media (any-pointer: coarse) {
+  .rora-discussion-row,
+  .rora-discussion-row * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+/* An edit being saved: the new text, greyed, in place; white again once the server confirms it. */
+.rora-discussion-row [data-role="comment-text"] { transition: color .2s ease; }
+.rora-discussion-row [data-role="comment-text"].is-saving { color: rgba(233, 240, 250, .38); }
+@media (prefers-reduced-motion: reduce) {
+  .rora-discussion-row [data-role="comment-text"] { transition: none; }
+}

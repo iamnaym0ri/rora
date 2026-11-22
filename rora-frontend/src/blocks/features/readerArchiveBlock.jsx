@@ -36,6 +36,7 @@ import {
 import { readerPresentationStyle } from "./reader/readerPresentationTokens.js";
 import useReaderRuntime from "./reader/useReaderRuntime.js";
 import useVerseWorkWatch from "../../platform/useVerseWorkWatch.js";
+import useVerseLiveStats from "../../verses/useVerseLiveStats.js";
 import { notifyVerseWorkPosted } from "../../platform/verseRefresh.js";
 import ReaderOverlays from "./reader/parts/ReaderOverlays.jsx";
 import ReaderLayoutUnavailable from "./reader/presentation/ReaderLayoutUnavailable.jsx";
@@ -72,6 +73,8 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
   // archive; a work still being checked is re-read until it is ready.
   useVerseWorkWatch({ verseId, works: activeWork ? [...works, activeWork] : works, recheck: actions.recheckWorks,
     refresh: () => actions.load({ quiet: true }), enabled: Boolean(verseId) });
+  // Refinement list 02 (owner, 22 Nov 2026): live stats in place; a reconnect or a return re-reads once, quietly.
+  useVerseLiveStats({ verseId, enabled: Boolean(verseId), refreshShown: () => actions.load({ quiet: true }) });
   // A new work is confirmed when its editor closes onto it (saveDraft opens the work it published).
   const composeMode = model.presentation.compose?.mode || null;
   const lastComposeMode = useRef(composeMode);

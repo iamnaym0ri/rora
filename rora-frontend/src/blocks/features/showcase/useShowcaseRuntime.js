@@ -3,6 +3,7 @@ import { checkShowcaseMutation, showcaseDefiniteFailure } from './showcaseOperat
 import { recipeWorkShareTarget } from "../recipeShare.js";
 import useRecipeShareGuard from "../useRecipeShareGuard.js";
 import { trustedShareUrl } from "../../../platform/sharePolicy.js";
+import { verseContentCache } from "../../../verses/verseContentCache.js";
 // SHOWCASE — runtime hook (gallery_showcase.showcase_wall).
 //
 // The single place the wall talks to the server. It consumes the canonical
@@ -68,10 +69,14 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
 
   const operation = useCommandOperation(`showcase:${verseId}:work-management`);
   const managementFlight = useRef(false);
-  const [runtime, setRuntime] = useState(null);
-  const [works, setWorks] = useState([]);
-  const [cursor, setCursor] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Refinement list 02 (owner, 22 Nov 2026: "cache as much repetitive data"): a wall opened before in this app session
+  // shows what it last read at once (verses/verseContentCache.js) and refreshes quietly over it. Signed-in walls only.
+  const cacheKey = isPublic || !verseId ? null : `showcase:${verseId}`;
+  const [seed] = useState(() => (cacheKey ? verseContentCache.read("recipe", cacheKey) : undefined) || null);
+  const [runtime, setRuntime] = useState(() => seed?.runtime || null);
+  const [works, setWorks] = useState(() => seed?.works || []);
+  const [cursor, setCursor] = useState(() => seed?.cursor || null);
+  const [loading, setLoading] = useState(() => !seed);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [accessDenied, setAccessDenied] = useState(false);
@@ -210,13 +215,23 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     }
   }, [ready, isPublic, base, beginCollectionRequest, isCurrentCollectionRequest, clearDenied, seriesLabel]);
 
+  const seeded = useRef(seed);
   useEffect(() => {
-    void load();
+    // The first read over a cached wall is quiet: what is shown stays, and a failure keeps it.
+    if (seeded.current && !seriesLabel) load({ quiet: true }).catch(() => {}).finally(() => { seeded.current = null; });
+    else void load();
     return () => {
       collectionGenerationRef.current += 1;
       collectionAbortRef.current?.abort();
     };
-  }, [load]);
+  }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The wall as loaded (up to 240 works), for the next visit (no series filter: that is a narrower view of the same wall).
+  useEffect(() => {
+    if (!cacheKey || loading || accessDenied || !runtime || seriesLabel || works.length > 240) return;
+    verseContentCache.write("recipe", cacheKey, { runtime, works, cursor });
+  }, [accessDenied, cacheKey, cursor, loading, runtime, seriesLabel, works]);
+  useEffect(() => { if (accessDenied && cacheKey) verseContentCache.forget("recipe", cacheKey); }, [accessDenied, cacheKey]);
 
   // A series filter is a server query, not a client slice, so a filtered view is
   // complete across the whole Verse rather than only across loaded works.

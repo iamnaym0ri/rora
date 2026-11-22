@@ -89,6 +89,10 @@ export default function ThreadMessageActions({
   confirmingDelete = false,
   busy = false,
   deleteLabel = "Delete message",
+  // Refinement list 02: a Verse comment's menu names its verbs for a comment.
+  editLabel = "Edit message",
+  reportLabel = "Report message",
+  triggerLabel = "Message actions",
   size = "default",
   // "vertical" in Rora's phone DMs (owner, 8B); every other surface keeps the
   // horizontal dots.
@@ -278,10 +282,10 @@ export default function ThreadMessageActions({
         // that had it, which is about to disappear.
         onClick={() => { if (detailsRef.current?.open) returnFocusToTrigger(); }}
         className="rora-msg-actions-trigger"
-        aria-label="Message actions"
+        aria-label={triggerLabel}
         aria-haspopup="menu"
         aria-controls={menuId}
-        title="Message actions"
+        title={triggerLabel}
       >
         {triggerIcon === "vertical"
           ? <EllipsisVertical size={size === "compact" ? 14 : 16} aria-hidden="true" />
@@ -309,7 +313,7 @@ export default function ThreadMessageActions({
 
         {canEdit ? (
           <button type="button" role="menuitem" onClick={() => runAndClose(onEdit)}>
-            <Pencil size={14} aria-hidden="true" /> Edit message
+            <Pencil size={14} aria-hidden="true" /> {editLabel}
           </button>
         ) : null}
 
@@ -337,7 +341,7 @@ export default function ThreadMessageActions({
 
         {showReport ? (
           <button type="button" role="menuitem" onClick={() => runAndClose(() => onReport(reportSubject))}>
-            <Flag size={14} aria-hidden="true" /> Report message
+            <Flag size={14} aria-hidden="true" /> {reportLabel}
           </button>
         ) : null}
 
