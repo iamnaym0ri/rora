@@ -232,9 +232,27 @@ export function publicCacheControl({ versioned = false, immutable = false, cache
   return `public, max-age=0, s-maxage=${edge}, must-revalidate`;
 }
 
-// The last path segment of every object an upload path writes: a random UUID
-// and an optional short extension. No Rora path writes such a name twice.
-const WRITE_ONCE_NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.[a-z0-9]{1,8})?$/i;
+// The last path segment of every object an upload path has ever written. Each
+// shape is write-once: its writer minted a fresh random part for every upload
+// and stored it with `upsert: false` (Storage refuses to replace a name).
+//   <uuid>[.ext]                     staged uploads, operator imports, resources
+//                                    and attachments (since 6beda3486, Sep 2026)
+//   <ms time>-<uuid>[.ext]           shared/mediaUpload.js uploadToBucket and the
+//                                    Resource uploads, Jan-Sep 2026 (0c8f0d769,
+//                                    692571adf; replaced by staging in 6beda3486)
+//   <ms time>-<uuid>-<legacy name>   scripts/migrate_uploads_to_supabase.js
+//                                    (0c8f0d769): the pre-Supabase disk name kept
+//                                    behind a fresh time + uuid
+// REFINEMENT List 02 follow-up: no code, past or present, wrote any of these
+// names twice. The only `upsert: true` writes were seed images named by a hash
+// (scripts/primeSeedEmb.js) and infrastructure probes; the one Storage copy
+// (the old DM forward) wrote a fresh `<uuid>-<name>` key; nothing ever called
+// Storage update or move. Every other name keeps its old policy.
+const UUID_PART = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const WRITE_ONCE_NAME = new RegExp(
+  `^(?:${UUID_PART}(?:\\.[a-z0-9]{1,8})?|[0-9]{13}-${UUID_PART}(?:\\.[a-z0-9]{1,8}|-[A-Za-z0-9._-]{1,200})?)$`,
+  "i",
+);
 export function isWriteOnceObjectKey(objectKey) {
   const base = String(objectKey || "").split("/").pop();
   return WRITE_ONCE_NAME.test(base);

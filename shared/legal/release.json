@@ -34,7 +34,7 @@
     "backend-logic/intelligenceArch/invoke.mjs": "c332f4fdcc722c8e91199736f810c8f0a9550796a17ffe6fcbeb1610a4b99ac3",
     "backend-logic/mediaArch/cdnPurge.js": "f2d1b384b3e38c45bfdcd4c53a7efddb60d07b23ad5abf41cd75619b663c81af",
     "backend-logic/mediaArch/historicalMediaOwnership.js": "5af1f47fc9f6ac14b1499d472011f71c59c1944d910a15ca38042e0e56c372a6",
-    "backend-logic/mediaArch/mediaContract.js": "26c915cdfd27819307d22047bb81500ca3035707463fb473cf212f40d602a468",
+    "backend-logic/mediaArch/mediaContract.js": "32986093bd7d5c511a044b92a0132e50055719e9b49e130059823ddb952a287d",
     "backend-logic/mediaArch/mediaDeliveryProgress.js": "84b886dd0d05f19dc20ce52dc35e1ebf4705a3714054263971c5e7fde8934cc4",
     "backend-logic/mediaArch/mediaDiagnostics.js": "92fa9b1c9e70d491235337ceefc41f0b5e8d20daee96f1ec3cc267e989efb42d",
     "backend-logic/mediaArch/mediaInvalidation.js": "ee965797323766e2f8364bb8c8f79c7d9907898b1de6d2078bc55007f6bf6bdf",
