@@ -45,6 +45,16 @@ function shiftOf(node, item, cache) {
   return shift;
 }
 
+// Not drawn at all: inside a closed <details> (the message's actions menu,
+// whose popover still has a box below the row: on the A16 it put the line ~180
+// px under one's own message, list 03 A1), or `display: none` above it.
+function undrawn(el) {
+  if (!el) return true;
+  if (typeof el.checkVisibility === "function") return !el.checkVisibility();
+  const closed = el.closest?.("details:not([open])");
+  return Boolean(closed && !el.closest("summary"));
+}
+
 // Where the item above ends to the eye, in layout: its lowest line of text,
 // picture, or bordered or filled box (not its padding or margin), with every
 // translation (a glide, a bubble rising in) left out.
@@ -59,7 +69,7 @@ function visibleBottom(item) {
   const walker = document.createTreeWalker(item, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
   for (let node = item; node; node = walker.nextNode()) {
     if (node.nodeType === 3) {
-      if (!node.textContent.trim()) continue;
+      if (!node.textContent.trim() || undrawn(node.parentElement)) continue;
       const parentStyle = getComputedStyle(node.parentElement);
       if (parentStyle.visibility === "hidden") continue;
       const range = document.createRange();
@@ -68,7 +78,7 @@ function visibleBottom(item) {
       continue;
     }
     const style = getComputedStyle(node);
-    if (style.display === "none" || style.visibility === "hidden") continue;
+    if (style.display === "none" || style.visibility === "hidden" || undrawn(node)) continue;
     // Faded out for good (an idle control), not fading in (a row entering).
     if (style.opacity === "0" && !(node.getAnimations?.() || []).length) continue;
     if (/^(img|video|svg|canvas)$/i.test(node.tagName) || parseFloat(style.borderBottomWidth) > 0 || !transparent(style.backgroundColor)) {

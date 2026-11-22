@@ -92,6 +92,9 @@ test("A1: the list's bottom is read from layout, leaving out what translated row
 test("A1: the typing line takes no space unless it shows, is measured in layout and again when the row above changes", () => {
   assert.match(typing, /className="main-chat-typing" role="status" aria-live="polite" style=\{\{ height: "0px" \}\}/);
   assert.match(typing, /const end = rect\.bottom - shiftOf\(owner, item, cache\);/);
+  // A closed actions menu under one's own message is not drawn: it never counts (it put the line ~180 px down).
+  assert.match(typing, /if \(typeof el\.checkVisibility === "function"\) return !el\.checkVisibility\(\);/);
+  assert.match(typing, /if \(!node\.textContent\.trim\(\) \|\| undrawn\(node\.parentElement\)\) continue;/);
   assert.match(typing, /const lineTop = line\.getBoundingClientRect\(\)\.top - translateYOf\(wrap\);/);
   assert.match(typing, /if \(line && siblingRef\.current !== wrap\.previousElementSibling\) \{/);
   assert.match(typing, /placed\.observer = new ResizeObserver\(/);
