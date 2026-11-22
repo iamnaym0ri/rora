@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import axios from '../../../../axios.jsx';
-import { realtimeOpen, subscribeToIncomingCalls } from "../../../lib/roraRealtimeAdapter.js";
 import { createDoorbellPoll } from "../../../lib/doorbellPoll.js";
+import { callsDoorbell } from "../../../lib/callsDoorbell.js";
 import { nativeSessionBoundary } from '../../../../platform/sessionBoundary.js';
 import { isMediaActive, observeMediaActivity } from '../../../../platform/mediaLifecycle.js';
 import useLiveKitRoom from './useLiveKitRoom.js';
@@ -331,10 +331,11 @@ export default function useCallController() {
       controller = new AbortController();
       await refreshActiveCall(activeCallThreadId, { silent: true, signal: controller.signal });
     };
-    const poll = createDoorbellPoll({ read, fastMs: 30000, connected: realtimeOpen,
+    // The doorbell is shared with the incoming-call island (callsDoorbell.js):
+    // a subscription of its own was never confirmed, so this stayed at 30 s.
+    const poll = createDoorbellPoll({ read, fastMs: 30000, doorbell: callsDoorbell,
       concerns: (data) => data?.threadId == null || String(data.threadId) === String(activeCallThreadId),
-      visible: () => document.visibilityState !== 'hidden' && isMediaActive(),
-      subscribe: (handlers) => subscribeToIncomingCalls(handlers) });
+      visible: () => document.visibilityState !== 'hidden' && isMediaActive() });
     const visibility = () => {
       if (document.visibilityState === 'hidden' || !isMediaActive()) controller?.abort();
       else poll.ring();

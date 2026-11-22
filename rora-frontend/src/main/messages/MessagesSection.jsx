@@ -138,7 +138,7 @@ import { DEFAULT_PFP_URL } from "../utils/profileDefaults.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import MessageMediaSwap from "./components/MessageMediaSwap.jsx";
 import SharedReplyPost from "./components/SharedReplyPost.jsx";
-import { markSharedPostsGap } from "./lib/sharedPostCache.js";
+import { checkSharedPostsDue, markSharedPostsGap } from "./lib/sharedPostCache.js";
 import { sharedPostReplyPreview } from "./lib/sharedReplyPreview.js";
 import { confirmVerseJoined } from "../utils/verseJoinedToast.js";
 import { enterRow } from "./lib/rowEntry.js";
@@ -1040,6 +1040,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // A gap read (list 01): one page of the newest messages, merged into
       // what is shown (keptBeforeGapPage), instead of a reread of all of it.
       gap = false,
+      // A gap read only the floor poll asked for (nothing rang): the shared
+      // posts on screen are read again only when due (sharedPostCache.js).
+      floorGap = false,
     } = {}
   ) => {
     if (!threadId) return [];
@@ -1167,8 +1170,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         conversationMemory.markSynced(viewerIdRef.current, threadId);
         mainSyncedAtRef.current = Date.now();
       }
-      // A gap read: the shared posts on screen are read again (list 02 A1).
-      if (gap) markSharedPostsGap();
+      // A gap read: the shared posts on screen are read again (list 02 A1);
+      // after the floor poll's alone, only those due (5 min), not every 60 s.
+      if (gap) { if (floorGap) checkSharedPostsDue(); else markSharedPostsGap(); }
 
       const newest = nextMessages[nextMessages.length - 1];
       const nextSince = nextPagination?.nextSince || buildCursor(newest?.createdAt, newest?.id);
@@ -2006,7 +2010,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         // Realtime live: this is the floor poll, a gap (list 01): its newest
         // page, which also keeps edits, deletes and removals right.
         if (realtimeLive() && realtimeState !== "off") {
-          if (loadedThreadRef.current === String(selectedThreadId)) void gapReadOpenConversationRef.current?.(selectedThreadId);
+          if (loadedThreadRef.current === String(selectedThreadId)) void gapReadOpenConversationRef.current?.(selectedThreadId, { floor: true });
           return;
         }
         if (!mainSinceCursorRef.current) return;
@@ -2170,8 +2174,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // the list or a doorbell names), or may be skipped when just synced (a
   // resume or the stream's reconnect). A coalesced run reads the strongest ask.
   const gapReadMustRef = useRef(false);
-  const gapReadOpenConversation = useCallback((threadId, { resync = false } = {}) => {
+  // Whether anything but the floor poll asked (then the shared posts shown are
+  // read again; after the floor poll alone, only those due).
+  const gapPostsRef = useRef(false);
+  const gapReadOpenConversation = useCallback((threadId, { resync = false, floor = false } = {}) => {
     if (!resync) gapReadMustRef.current = true;
+    if (!floor) gapPostsRef.current = true;
     return rereadsRef.current(`${user?.id || ""}:main-gap:${threadId}`, async () => {
       if (String(threadId) !== String(selectedThreadIdRef.current)) return false;
       if (!mainConversationVisibleRef.current) {
@@ -2180,13 +2188,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       const must = gapReadMustRef.current;
       gapReadMustRef.current = false;
+      const posts = gapPostsRef.current;
+      gapPostsRef.current = false;
       // A resume and the stream's reconnect are one gap (list 02 A8a): read
       // less than 2 s ago, it is in sync, and a second read would bring nothing.
       if (!must && Date.now() - mainSyncedAtRef.current < GAP_READ_SETTLED_MS) {
         conversationMemory.markSynced(viewerIdRef.current, threadId);
         return true;
       }
-      await loadThread(threadId, { silent: true, gap: true });
+      await loadThread(threadId, { silent: true, gap: true, floorGap: !posts });
       scheduleListRefresh();
       return true;
     }).catch(() => {

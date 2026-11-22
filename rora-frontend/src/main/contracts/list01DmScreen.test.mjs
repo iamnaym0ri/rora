@@ -43,8 +43,8 @@ test("item 2: reopening from memory reads nothing unless a gap happened; a gap i
   // A reopened stream, the app resuming and the floor poll are gaps.
   assert.match(section, /if \(mode === "main" && event\?\.eventType === "RESYNC"\) \{\s*conversationMemory\.markGap\(viewerIdRef\.current\);/);
   assert.match(section, /const resumed = wasHiddenRef\.current && !isHidden;[\s\S]{0,120}?conversationMemory\.markGap\(user\?\.id\);/);
-  assert.match(section, /if \(realtimeLive\(\) && realtimeState !== "off"\) \{\s*if \(loadedThreadRef\.current === String\(selectedThreadId\)\) void gapReadOpenConversationRef\.current\?\.\(selectedThreadId\);/);
-  assert.match(section, /await loadThread\(threadId, \{ silent: true, gap: true \}\);/);
+  assert.match(section, /if \(realtimeLive\(\) && realtimeState !== "off"\) \{\s*if \(loadedThreadRef\.current === String\(selectedThreadId\)\) void gapReadOpenConversationRef\.current\?\.\(selectedThreadId, \{ floor: true \}\);/);
+  assert.match(section, /await loadThread\(threadId, \{ silent: true, gap: true, floorGap: !posts \}\);/);
   // Closed or left: forgotten.
   assert.match(section, /conversationMemory\.forgetConversation\(user\?\.id, threadId\);/);
   assert.match(section, /conversationMemory\.forgetConversation\(user\?\.id, selectedThreadIdRef\.current\);/);
