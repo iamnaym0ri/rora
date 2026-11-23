@@ -1,6 +1,7 @@
 // Release 2.2.19z (owner, 23 Nov; store fixes from coord/assess-2219y, then #2665-#2667):
-//   1. AI consent before the first Assemble: once per account on this device, Not now sends and remembers nothing;
-//      the owner's final copy (#2666), checked against r18 p8 and the code;
+//   1. AI consent before the first Assemble: once per ACCOUNT on any device (#2680: the server keeps the answer, this
+//      device caches it), Not now sends and remembers nothing; the owner's copy (#2678, with the About AI setup link
+//      inside the text), checked against r18 p8 and the code;
 //   2. the backer badge is gone on every platform (Settings section, profile and card badges, the Join Manager
 //      switch), and Hide ads is gone everywhere; the server's data and routes are untouched;
 //   3. tablets: no build-level filter is reliable, so the manifest declares none and tablets are excluded in Play
@@ -16,10 +17,17 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 
 import {
   AI_CONSENT_COPY,
+  AI_CONSENT_PATH,
   AI_SETUP_CONSENT_KEY,
+  AI_SETUP_CONSENT_PENDING_KEY,
+  AI_SETUP_COPY_VERSION,
+  aiConsentBeforeAssemble,
+  consentToAiSetup,
   hasAiSetupConsent,
+  hasPendingAiSetupConsent,
   rememberAiSetupConsent,
   resetAiSetupConsentMemory,
+  retryPendingAiSetupConsent,
 } from "../pages/verseAssembly/aiSetupConsent.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -61,7 +69,7 @@ function body(name) {
 
 // ---------------------------------------------------------------- 1. consent ---
 
-test("consent is remembered per account on the device, and only on Build my Verse", () => {
+test("the device cache is per account, and only a yes is cached", () => {
   resetAiSetupConsentMemory();
   const { store, writes } = memoryStorage();
   const storage = () => store;
@@ -101,36 +109,151 @@ test("the list keeps the 16 most recent accounts", () => {
   resetAiSetupConsentMemory();
 });
 
-test("Assemble my Verse asks first; Not now sends and remembers nothing; Build my Verse remembers then assembles", () => {
+// The server's answer, faked: `read` is the GET, `write` the POST. Each call is recorded.
+function fakeServer({ consented = false, readFails = false, writeFails = false } = {}) {
+  const calls = { reads: 0, writes: [] };
+  return {
+    calls,
+    read: async () => {
+      calls.reads += 1;
+      if (readFails) throw Object.assign(new Error("offline"), { response: readFails === 503 ? { status: 503 } : undefined });
+      return { consented, consentedAt: consented ? "2026-11-23T21:00:00.000Z" : null, copyVersion: consented ? AI_SETUP_COPY_VERSION : null };
+    },
+    write: async (body) => {
+      calls.writes.push(body);
+      if (writeFails) throw new Error("offline");
+      return { data: { consented: true, consentedAt: "2026-11-23T21:00:00.000Z" } };
+    },
+  };
+}
+
+test("a yes given on another device (GET consented: true) means no sheet, and is then cached here", async () => {
+  resetAiSetupConsentMemory();
+  const { store } = memoryStorage();
+  const storage = () => store;
+  const server = fakeServer({ consented: true });
+  assert.equal(await aiConsentBeforeAssemble("501", { read: server.read, storage }), true, "assembles, no sheet");
+  assert.equal(server.calls.reads, 1, "one read");
+  assert.equal(hasAiSetupConsent("501", { storage }), true, "the yes is cached for this account");
+  assert.equal(await aiConsentBeforeAssemble("501", { read: server.read, storage }), true);
+  assert.equal(server.calls.reads, 1, "a cached yes skips the read");
+  assert.equal(server.calls.writes.length, 0, "reading never writes");
+  // Another account on the same device is read for itself.
+  const other = fakeServer({ consented: false });
+  assert.equal(await aiConsentBeforeAssemble("502", { read: other.read, storage }), false, "no yes: the sheet");
+  assert.equal(other.calls.reads, 1);
+  assert.equal(hasAiSetupConsent("502", { storage }), false, "a no is never cached");
+  resetAiSetupConsentMemory();
+});
+
+test("a failed GET (offline or 5xx) shows the sheet and caches nothing", async () => {
+  for (const readFails of [true, 503]) {
+    resetAiSetupConsentMemory();
+    const { store, writes } = memoryStorage();
+    const server = fakeServer({ readFails });
+    assert.equal(await aiConsentBeforeAssemble("601", { read: server.read, storage: () => store }), false, "the sheet, the safe default");
+    assert.equal(writes.length, 0, "nothing stored");
+  }
+  // A malformed answer is not a yes.
+  resetAiSetupConsentMemory();
+  const { store } = memoryStorage();
+  for (const answer of [null, {}, { consented: "true" }, { consented: 1 }]) {
+    assert.equal(await aiConsentBeforeAssemble("602", { read: async () => answer, storage: () => store }), false);
+  }
+  resetAiSetupConsentMemory();
+});
+
+test("Build my Verse posts the yes; a POST failure keeps the yes here and is sent again on the next Create Verse", async () => {
+  resetAiSetupConsentMemory();
+  const { store } = memoryStorage();
+  const storage = () => store;
+  const down = fakeServer({ writeFails: true });
+  assert.equal(await consentToAiSetup("701", { write: down.write, storage }), false, "the server didn't get it");
+  assert.deepEqual(down.calls.writes, [{ copyVersion: "ai-setup-2026-11-23" }], "the contract's body");
+  assert.equal(hasAiSetupConsent("701", { storage }), true, "the person said yes: kept here, so this device assembles");
+  assert.equal(hasPendingAiSetupConsent("701", { storage }), true, "and it waits for the server");
+  assert.deepEqual(JSON.parse(store.getItem(AI_SETUP_CONSENT_PENDING_KEY)), ["701"], "only the account id");
+  // A new page (memory gone): the next Create Verse sends it again, quietly.
+  resetAiSetupConsentMemory();
+  const up = fakeServer();
+  assert.equal(await retryPendingAiSetupConsent("701", { write: up.write, storage }), true);
+  assert.deepEqual(up.calls.writes, [{ copyVersion: AI_SETUP_COPY_VERSION }]);
+  assert.equal(hasPendingAiSetupConsent("701", { storage }), false, "confirmed: nothing pending");
+  assert.equal(await retryPendingAiSetupConsent("701", { write: up.write, storage }), false, "nothing left to send");
+  assert.equal(up.calls.writes.length, 1);
+  // A POST that works the first time leaves nothing pending.
+  const ok = fakeServer();
+  assert.equal(await consentToAiSetup("702", { write: ok.write, storage }), true);
+  assert.equal(hasPendingAiSetupConsent("702", { storage }), false);
+  // Storage that fails still keeps the pending yes for this session.
+  const broken = () => ({ getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("quota"); } });
+  assert.equal(await consentToAiSetup("703", { write: down.write, storage: broken }), false);
+  assert.equal(hasPendingAiSetupConsent("703", { storage: broken }), true);
+  assert.equal(await retryPendingAiSetupConsent("703", { write: up.write, storage: broken }), true);
+  resetAiSetupConsentMemory();
+});
+
+test("the flow: Assemble asks first, Build my Verse records and assembles without waiting, Not now sends nothing", () => {
   assert.match(flow, /onGenerate=\{requestAssemble\}/, "the form's Assemble button goes through the question");
   assert.doesNotMatch(flow, /onGenerate=\{\(\) => generate\(\)\}/, "no direct path from the button to generate");
   const ask = body("requestAssemble");
-  assert.match(ask, /if \(hasAiSetupConsent\(nativeSessionBoundary\.account\(\)\)\) \{\s*generate\(\);\s*return;\s*\}\s*setAiConsent\("ask"\);/);
+  assert.match(ask, /if \(hasAiSetupConsent\(account\)\) \{\s*generate\(\);\s*return;\s*\}/, "a cached yes assembles at once");
+  assert.match(ask, /await aiConsentBeforeAssemble\(account, \{ read: readAiConsent \}\)/, "otherwise one read");
+  assert.match(ask, /if \(allowed\) generate\(\);\s*else setAiConsent\("ask"\);/, "yes assembles, anything else asks");
+  assert.match(ask, /if \(!nativeSessionBoundary\.current\(generation\)\) return;/, "an answer for another session is dropped");
+  assert.match(ask, /if \(!liveRef\.current\) return;/, "a closed Create Verse never starts an assembly");
+  assert.match(flow, /&& !aiConsentChecking\n/, "Assemble waits (disabled) while the read is out");
   const go = body("continueAssemble");
-  assert.ok(go.indexOf("rememberAiSetupConsent(nativeSessionBoundary.account())") < go.indexOf("generate()"),
-    "Build my Verse remembers before it assembles");
+  assert.match(go, /void consentToAiSetup\(nativeSessionBoundary\.account\(\), \{ write: writeAiConsent \}\);/, "not awaited: never blocks");
+  assert.ok(go.indexOf("consentToAiSetup") < go.indexOf("generate()"), "Build my Verse records before it assembles");
   const no = body("declineAssemble");
   assert.match(no, /useCallback\(\(\) => setAiConsent\(null\)/);
-  for (const forbidden of ["generate", "axios", "remember", "saveDraft"]) {
+  for (const forbidden of ["generate", "axios", "writeAiConsent", "readAiConsent", "consentToAiSetup", "rememberAiSetupConsent", "saveDraft"]) {
     assert.equal(no.includes(forbidden), false, `Not now does not ${forbidden}`);
   }
+  assert.match(flow, /void retryPendingAiSetupConsent\(nativeSessionBoundary\.account\(\), \{ write: writeAiConsent \}\);/,
+    "opening Create Verse sends a yes the server never confirmed");
+  // The two requests: the contract's path, and connection checks, so a failure raises no notice or toast.
+  assert.equal(AI_CONSENT_PATH, "/rora/main/verse-create/ai-consent");
+  assert.match(flow, /axios\.get\(AI_CONSENT_PATH, \{ withCredentials: true, roraConnectionCheck: true, timeout: 6000 \}\)\.then\(\(\{ data \}\) => data\)/);
+  assert.match(flow, /axios\.post\(AI_CONSENT_PATH, body, \{ withCredentials: true, roraConnectionCheck: true, timeout: 15000 \}\)/);
+  const notices = read("../api/serviceNoticeStore.js");
+  assert.match(notices, /fail\(ticket, details\) \{\s*if \(!valid\(ticket\) \|\| ticket\.check\) return;/, "a check never raises a notice");
+  assert.match(read("../axios.jsx"), /check: config\.roraConnectionCheck === true/);
+  assert.doesNotMatch(body("continueAssemble") + body("requestAssemble"), /toast/i, "no toast for this");
   assert.match(flow, /<AIConsentSheet onContinue=\{continueAssemble\} onNotNow=\{declineAssemble\} onAbout=\{\(\) => setAiConsent\("about"\)\} \/>/);
   assert.match(flow, /<AISetupModal onClose=\{\(\) => setAiConsent\("ask"\)\} \/>/, "About AI setup returns to the question");
   assert.match(flow, /title=\{AI_CONSENT_COPY\.title\}\s*onClose=\{onNotNow\}/, "X, outside, Back and Escape are Not now");
 });
 
-test("the sheet's words are the owner's final copy, each claim true against r18 p8 and the code", () => {
+test("About AI setup is a link inside the last sentence: a real button, announced as opening a dialog, 44 px to tap", () => {
+  const sheet = flow.slice(flow.indexOf("function AIConsentSheet("), flow.indexOf("function VisualUploadButton("));
+  assert.match(sheet, /<p>\s*\{AI_CONSENT_COPY\.learnMore\.before\}\s*<button type="button" className="vg-ai-consent-about" onClick=\{onAbout\} aria-haspopup="dialog">\{AI_CONSENT_COPY\.learnMore\.link\}<\/button>\s*\{AI_CONSENT_COPY\.learnMore\.after\}\s*<\/p>\s*<\/div>/,
+    "inside the copy, as its last line; the separate link below is gone");
+  assert.equal((sheet.match(/vg-ai-consent-about/g) || []).length, 1, "one About AI setup control");
+  const css = read("../verse-generate.css");
+  const link = css.slice(css.indexOf(".vg-ai-consent-overlay .vg-ai-consent-about {"), css.indexOf(".vg-ai-consent-overlay .main-surface-modal-footer"));
+  assert.match(link, /display: inline;/, "it sits in the sentence");
+  assert.match(link, /text-decoration: underline;/, "it looks like a link");
+  assert.match(link, /color: #fff;/, "white against the grey text");
+  assert.match(link, /::after \{\s*content: ""; position: absolute;[^}]*height: 44px;/, "a 44 px touch target");
+  assert.match(css, /\.vg-ai-consent-overlay \.vg-ai-consent-about:focus-visible/, "a visible keyboard focus");
+});
+
+test("the sheet's words are the owner's copy (#2678), each claim true against r18 p8 and the code", () => {
   assert.deepEqual(JSON.parse(JSON.stringify(AI_CONSENT_COPY)), {
     title: "Your Verse is built with AI",
     paragraphs: [
-      "To build your Verse, Rora uses Claude, an AI tool from the company Anthropic. Claude reads what you describe and picks the pieces that bring your idea to life, like the look, the layout and the blocks.",
-      "Only what you describe here is shared. Your name, messages and photos aren\u2019t shared with Claude, and Anthropic doesn\u2019t use your words to train its AI.",
+      "To build your Verse, Rora uses an AI tool from Anthropic to match your description to the right blocks, layout and design.",
+      "Only what you describe here is shared. Your name, messages and photos aren\u2019t sent to it, and Anthropic doesn\u2019t use your words to train its AI.",
     ],
-    about: "About AI setup",
+    learnMore: { before: "To learn more, read ", link: "About AI setup", after: "." },
     continue: "Build my Verse",
     notNow: "Not now",
   });
   const words = AI_CONSENT_COPY.paragraphs.join(" ");
+  assert.match(words, /Anthropic/, "the company that receives the description is named (5.1.2(i))");
+  assert.doesNotMatch(words, /Claude/, "the product name isn't needed (#2677)");
   assert.doesNotMatch(words, /what you write here/, "the Verse's name and address are written here too, and they are not sent");
   assert.doesNotMatch(words, /stay with Rora/, "photos and media also go to Rora's checking services (r18 p8)");
   assert.doesNotMatch(words, /features/, "the builder's word is blocks");

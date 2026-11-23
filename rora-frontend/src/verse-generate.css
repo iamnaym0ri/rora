@@ -933,11 +933,16 @@
    spelled out: the About AI setup link like the sheet's Privacy Policy link, Not now quiet, Continue the maroon of
    Assemble my Verse. */
 .vg-ai-consent-overlay .main-surface-modal-body p { margin: 0; }
-/* Scoped under the overlay so `.main-shell-root button { color: inherit }` cannot win. */
+/* "About AI setup" is a link inside the last sentence (#2678): white and underlined against the grey text. Scoped under
+   the overlay so `.main-shell-root button { color: inherit }` cannot win. Its touch target is 44 px tall without
+   changing the line: a transparent layer around the words takes the taps. */
 .vg-ai-consent-overlay .vg-ai-consent-about {
-  display: inline-flex; align-items: center; min-height: 48px; margin-top: 4px; padding: 0;
-  background: none; border: 0; color: #fff; font: inherit; font-size: 14px;
+  position: relative; display: inline; margin: 0; padding: 0;
+  background: none; border: 0; color: #fff; font: inherit;
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.vg-ai-consent-overlay .vg-ai-consent-about::after {
+  content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%);
 }
 .vg-ai-consent-overlay .main-surface-modal-footer { align-items: center; padding-top: 4px; }
 .vg-ai-consent-overlay .vg-ai-consent-notNow,

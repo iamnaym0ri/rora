@@ -41,7 +41,7 @@ import { nativeSessionBoundary } from "../platform/sessionBoundary.js";
 import AssemblyProgressScreen from "./verseAssembly/AssemblyProgressScreen.jsx";
 import { AssemblyResultScreen, RecoveredScreen } from "./verseAssembly/AssemblyResultScreen.jsx";
 import { checkVerseImage } from "./verseAssembly/verseImageCheck.js";
-import { AI_CONSENT_COPY, hasAiSetupConsent, rememberAiSetupConsent } from "./verseAssembly/aiSetupConsent.js";
+import { AI_CONSENT_COPY, AI_CONSENT_PATH, aiConsentBeforeAssemble, consentToAiSetup, hasAiSetupConsent, retryPendingAiSetupConsent } from "./verseAssembly/aiSetupConsent.js";
 import VerseDraftsView from "./verseDrafts/VerseDraftsView.jsx";
 import { draftHasContent, newDraftId } from "./verseDrafts/verseDraftLogic.js";
 import { draftRecord, restoredFile, verseDraftStore } from "./verseDrafts/verseDraftStore.js";
@@ -299,6 +299,9 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   // Release 2.2.19z: the one-time AI sheet before the first Assemble. null, "ask" (the sheet) or "about" (About AI
   // setup opened from the sheet; closing it returns to the sheet).
   const [aiConsent, setAiConsent] = useState(null);
+  // While the one read of the account's answer is out, Assemble waits (disabled) instead of starting twice.
+  const [aiConsentChecking, setAiConsentChecking] = useState(false);
+  const liveRef = useRef(true);
   const draftIdRef = useRef(null);
   const draftCreatedRef = useRef(null);
   const draftSignatureRef = useRef(null);
@@ -561,7 +564,8 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
     && slugStatus !== "taken"
     && descriptionCanGenerate(description)
     && !generating
-  ), [description, generating, name, slug, slugStatus]);
+    && !aiConsentChecking
+  ), [aiConsentChecking, description, generating, name, slug, slugStatus]);
 
   // Did the server finish after we stopped listening?
   //
@@ -905,22 +909,40 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
     await generate({ slugOverride: candidate, replacesVerseId: priorVerseId });
   }, [generate, nextFreeSlug, result, slug]);
 
-  // Release 2.2.19z (owner, 23 Nov; App Store 5.1.2(i)): "Assemble my Verse" asks once, per account on this device,
-  // before anything goes to Claude. Build my Verse remembers it and assembles; Not now closes the sheet, sending and
-  // remembering nothing. A retry or a reroll follows an Assemble that was already allowed, so only this asks.
-  const requestAssemble = useCallback(() => {
-    if (hasAiSetupConsent(nativeSessionBoundary.account())) {
+  // Release 2.2.19z (owner, 23 Nov; App Store 5.1.2(i), #2680 "per account, not per device"): "Assemble my Verse"
+  // asks once per ACCOUNT, before anything goes to Anthropic. A yes this device knows assembles at once; otherwise one
+  // read of the account's answer (a yes given on another device: no sheet; no answer or a failed read: the sheet).
+  // Build my Verse records the yes (here at once, on the server without waiting) and assembles; Not now closes the
+  // sheet, sending and remembering nothing. A retry or a reroll follows an Assemble that was already allowed.
+  // The rules and their tests: verseAssembly/aiSetupConsent.js.
+  const requestAssemble = useCallback(async () => {
+    const account = nativeSessionBoundary.account();
+    if (hasAiSetupConsent(account)) {
       generate();
       return;
     }
-    setAiConsent("ask");
-  }, [generate]);
+    if (aiConsentChecking) return;
+    const generation = nativeSessionBoundary.capture();
+    setAiConsentChecking(true);
+    const allowed = await aiConsentBeforeAssemble(account, { read: readAiConsent });
+    if (!liveRef.current) return;
+    setAiConsentChecking(false);
+    if (!nativeSessionBoundary.current(generation)) return;
+    if (allowed) generate();
+    else setAiConsent("ask");
+  }, [aiConsentChecking, generate]);
   const continueAssemble = useCallback(() => {
-    rememberAiSetupConsent(nativeSessionBoundary.account());
+    void consentToAiSetup(nativeSessionBoundary.account(), { write: writeAiConsent });
     setAiConsent(null);
     generate();
   }, [generate]);
   const declineAssemble = useCallback(() => setAiConsent(null), []);
+  // The next Create Verse sends a yes the server never confirmed (a POST that failed), quietly.
+  useEffect(() => {
+    liveRef.current = true;
+    void retryPendingAiSetupConsent(nativeSessionBoundary.account(), { write: writeAiConsent });
+    return () => { liveRef.current = false; };
+  }, []);
 
   const enterVerse = useCallback(() => {
     if (!result?.navigateTo) return;
@@ -1375,9 +1397,19 @@ function AISetupModal({ onClose }) {
   );
 }
 
-// Release 2.2.19z (owner, 23 Nov; App Store 5.1.2(i)): asked once per account on this device, before the first
-// Assemble. Its words and why they say what they say: verseAssembly/aiSetupConsent.js. Closing it any other way (X,
-// outside, Back, Escape) is Not now.
+// Release 2.2.19z: the account's AI setup answer (server/refine cae792f50). Both are connection checks, so a failure
+// raises no service notice or toast: a failed read shows the sheet, a failed write is sent again next time.
+function readAiConsent() {
+  return axios.get(AI_CONSENT_PATH, { withCredentials: true, roraConnectionCheck: true, timeout: 6000 }).then(({ data }) => data);
+}
+function writeAiConsent(body) {
+  return axios.post(AI_CONSENT_PATH, body, { withCredentials: true, roraConnectionCheck: true, timeout: 15000 });
+}
+
+// Release 2.2.19z (owner, 23 Nov; App Store 5.1.2(i)): asked once per account, on any device, before the first
+// Assemble. Its words and why they say what they say: verseAssembly/aiSetupConsent.js. "About AI setup" is a link
+// inside the last sentence (#2678); it opens About AI setup, and closing that returns here. Closing this sheet any
+// other way (X, outside, Back, Escape) is Not now.
 function AIConsentSheet({ onContinue, onNotNow, onAbout }) {
   return (
     <MainSurfaceModal
@@ -1392,8 +1424,12 @@ function AIConsentSheet({ onContinue, onNotNow, onAbout }) {
     >
       <div className="vg-ai-setup-copy">
         {AI_CONSENT_COPY.paragraphs.map((text) => <p key={text}>{text}</p>)}
+        <p>
+          {AI_CONSENT_COPY.learnMore.before}
+          <button type="button" className="vg-ai-consent-about" onClick={onAbout} aria-haspopup="dialog">{AI_CONSENT_COPY.learnMore.link}</button>
+          {AI_CONSENT_COPY.learnMore.after}
+        </p>
       </div>
-      <button type="button" className="vg-ai-consent-about" onClick={onAbout} aria-haspopup="dialog">{AI_CONSENT_COPY.about}</button>
     </MainSurfaceModal>
   );
 }
