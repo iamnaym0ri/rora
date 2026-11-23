@@ -41,6 +41,7 @@ import { nativeSessionBoundary } from "../platform/sessionBoundary.js";
 import AssemblyProgressScreen from "./verseAssembly/AssemblyProgressScreen.jsx";
 import { AssemblyResultScreen, RecoveredScreen } from "./verseAssembly/AssemblyResultScreen.jsx";
 import { checkVerseImage } from "./verseAssembly/verseImageCheck.js";
+import { AI_CONSENT_COPY, hasAiSetupConsent, rememberAiSetupConsent } from "./verseAssembly/aiSetupConsent.js";
 import VerseDraftsView from "./verseDrafts/VerseDraftsView.jsx";
 import { draftHasContent, newDraftId } from "./verseDrafts/verseDraftLogic.js";
 import { draftRecord, restoredFile, verseDraftStore } from "./verseDrafts/verseDraftStore.js";
@@ -295,6 +296,9 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   const [draftCount, setDraftCount] = useState(0);
   const [draftSaved, setDraftSaved] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  // Release 2.2.19z: the one-time AI sheet before the first Assemble. null, "ask" (the sheet) or "about" (About AI
+  // setup opened from the sheet; closing it returns to the sheet).
+  const [aiConsent, setAiConsent] = useState(null);
   const draftIdRef = useRef(null);
   const draftCreatedRef = useRef(null);
   const draftSignatureRef = useRef(null);
@@ -901,6 +905,23 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
     await generate({ slugOverride: candidate, replacesVerseId: priorVerseId });
   }, [generate, nextFreeSlug, result, slug]);
 
+  // Release 2.2.19z (owner, 23 Nov; App Store 5.1.2(i)): "Assemble my Verse" asks once, per account on this device,
+  // before anything goes to Claude. Continue remembers it and assembles; Not now closes the sheet, sending and
+  // remembering nothing. A retry or a reroll follows an Assemble that was already allowed, so only this asks.
+  const requestAssemble = useCallback(() => {
+    if (hasAiSetupConsent(nativeSessionBoundary.account())) {
+      generate();
+      return;
+    }
+    setAiConsent("ask");
+  }, [generate]);
+  const continueAssemble = useCallback(() => {
+    rememberAiSetupConsent(nativeSessionBoundary.account());
+    setAiConsent(null);
+    generate();
+  }, [generate]);
+  const declineAssemble = useCallback(() => setAiConsent(null), []);
+
   const enterVerse = useCallback(() => {
     if (!result?.navigateTo) return;
     onClose?.();
@@ -995,6 +1016,12 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
         </header>
         {aboutOpen && rootRef.current?.parentElement
           ? createPortal(<AISetupModal onClose={() => setAboutOpen(false)} />, rootRef.current.parentElement)
+          : null}
+        {aiConsent && rootRef.current?.parentElement
+          ? createPortal(aiConsent === "about"
+            ? <AISetupModal onClose={() => setAiConsent("ask")} />
+            : <AIConsentSheet onContinue={continueAssemble} onNotNow={declineAssemble} onAbout={() => setAiConsent("about")} />,
+          rootRef.current.parentElement)
           : null}
 
         <main ref={bodyRef} className="vg-body" data-field-reveal={isPhone ? "contained" : undefined} onMouseDownCapture={focusMainEditableOnPress} onClickCapture={focusMainEditableOnPress}>
@@ -1121,7 +1148,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
                     current ? { ...current, position } : current
                   ))}
                     canGenerate={canGenerate}
-                    onGenerate={() => generate()}
+                    onGenerate={requestAssemble}
                     onDescriptionEdited={() => setGuidance(null)}
                   />
                 )}
@@ -1344,6 +1371,29 @@ function AISetupModal({ onClose }) {
         <p>Your description and the setup drafts made from it. Your Verse&apos;s name, your account details, your private messages and any images you add are not sent. Anthropic doesn&apos;t use this to train its models, and it deletes it within 30 days unless it has to keep it longer to enforce its usage rules or because the law requires it. So write only what you&apos;re happy to have used for this setup.</p>
       </div>
       <InfoLink to="/privacy">Privacy Policy</InfoLink>
+    </MainSurfaceModal>
+  );
+}
+
+// Release 2.2.19z (owner, 23 Nov; App Store 5.1.2(i)): asked once per account on this device, before the first
+// Assemble. Its words and why they say what they say: verseAssembly/aiSetupConsent.js. Closing it any other way (X,
+// outside, Back, Escape) is Not now.
+function AIConsentSheet({ onContinue, onNotNow, onAbout }) {
+  return (
+    <MainSurfaceModal
+      open
+      title={AI_CONSENT_COPY.title}
+      onClose={onNotNow}
+      overlayClassName="vg-ai-setup-overlay vg-ai-consent-overlay"
+      footer={<>
+        <button type="button" className="vg-ai-consent-notNow" onClick={onNotNow}>{AI_CONSENT_COPY.notNow}</button>
+        <button type="button" className="vg-ai-consent-continue" onClick={onContinue}>{AI_CONSENT_COPY.continue}</button>
+      </>}
+    >
+      <div className="vg-ai-setup-copy">
+        <p>{AI_CONSENT_COPY.body}</p>
+      </div>
+      <button type="button" className="vg-ai-consent-about" onClick={onAbout} aria-haspopup="dialog">{AI_CONSENT_COPY.about}</button>
     </MainSurfaceModal>
   );
 }

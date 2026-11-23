@@ -71,11 +71,6 @@ const BACKER_BADGE_SECTION = {
   label: "Backer Badge",
 };
 
-const BACKER_PRIVILEGES_SECTION = {
-  key: "backerPrivileges",
-  label: "Backer Privileges",
-};
-
 const LEGAL_SECTION = {
   key: "legal",
   label: "Legal",
@@ -142,14 +137,18 @@ export default function SettingsPage() {
     reload,
   } = useMainSettings({ user });
 
+  // Release 2.2.19z (owner, 23 Nov; App Store 3.1.1, Google Play payments): the apps never offer a backer code. An
+  // account that already has the badge still sees it there; the website keeps the Claim Code row. The Backer
+  // Privileges section held only "Hide ads", which is gone everywhere (Rora shows no ads; the server's stored
+  // preference is left as it is), so that section is gone too.
+  const showBackerBadge = Boolean(user?.isBacker) || !isNativeTrial();
   const railSections = useMemo(
     () => [
       ...renderableSections.flatMap((section) => [
         { key: section.key, label: section.label },
         ...(section.key === "privacy" ? [BLOCKED_USERS_SECTION] : []),
       ]),
-      BACKER_BADGE_SECTION,
-      ...(user?.isBacker ? [BACKER_PRIVILEGES_SECTION] : []),
+      ...(showBackerBadge ? [BACKER_BADGE_SECTION] : []),
       { key: "parentLink", label: "Parent links" },
       SUPPORT_SECTION,
       LEGAL_SECTION,
@@ -157,7 +156,7 @@ export default function SettingsPage() {
       SESSION_SECTION,
       DANGER_SECTION,
     ],
-    [renderableSections, user?.isBacker]
+    [renderableSections, showBackerBadge]
   );
   const [activeSection, setActiveSection] = useState(railSections[0]?.key || "account");
   const [phoneSectionKey, setPhoneSectionKey] = useState("");
@@ -165,8 +164,6 @@ export default function SettingsPage() {
   const [backerCode, setBackerCode] = useState("");
   const [backerRedeemStatus, setBackerRedeemStatus] = useState(""); // "", "loading", "success", "error"
   const [backerRedeemMessage, setBackerRedeemMessage] = useState("");
-  const [backerAdsSaving, setBackerAdsSaving] = useState(false);
-  const [backerAdsDisabled, setBackerAdsDisabled] = useState(Boolean(user?.backerAdsDisabled));
   const [connectingProvider, setConnectingProvider] = useState("");
   const [disconnectingProvider, setDisconnectingProvider] = useState("");
   // Set right after a successful link, so the visibility question is asked at
@@ -800,30 +797,6 @@ export default function SettingsPage() {
     );
   }, [saving, meta, setFieldValue, verseOptions, draftSettings, setVerseSelection, handleAccountSnapshotRefresh, user?.id]);
 
-  useEffect(() => {
-    setBackerAdsDisabled(Boolean(user?.backerAdsDisabled));
-  }, [user?.backerAdsDisabled]);
-
-  const handleToggleBackerAds = useCallback(async (nextValue) => {
-    if (backerAdsSaving) return;
-    const next = Boolean(nextValue);
-    setBackerAdsSaving(true);
-    setBackerAdsDisabled(next);
-    try {
-      await axios.post("/rora/main/ads/preference", { backerAdsDisabled: next });
-      if (typeof refreshUser === "function") {
-        await refreshUser({ clearOnError: false, source: "settings-ads" });
-      }
-      toast.success(next ? "Ads hidden for your account." : "Ads re-enabled.");
-    } catch (err) {
-      setBackerAdsDisabled(!next);
-      const msg = err?.response?.data?.message || "Failed to update ad preference.";
-      toast.error(msg);
-    } finally {
-      setBackerAdsSaving(false);
-    }
-  }, [backerAdsSaving, refreshUser]);
-
   const handleRedeemBackerCode = useCallback(async () => {
     const code = backerCode.trim();
     if (!code) return;
@@ -1033,7 +1006,7 @@ export default function SettingsPage() {
             </Fragment>
           ))}
 
-          {shouldRenderSection(BACKER_BADGE_SECTION.key) ? (
+          {showBackerBadge && shouldRenderSection(BACKER_BADGE_SECTION.key) ? (
             <SettingsSectionCard
               id="settings-backer-badge"
               sectionKey={BACKER_BADGE_SECTION.key}
@@ -1090,34 +1063,6 @@ export default function SettingsPage() {
                   </div>
                 </SettingsRow>
               )}
-            </SettingsSectionCard>
-          ) : null}
-
-          {user?.isBacker && shouldRenderSection(BACKER_PRIVILEGES_SECTION.key) ? (
-            <SettingsSectionCard
-              id="settings-backer-privileges"
-              sectionKey={BACKER_PRIVILEGES_SECTION.key}
-              title="Backer Privileges"
-              description="Perks reserved for early Kickstarter backers. These privileges stay with your account permanently."
-              eyebrow="Founding Backer"
-              variant="premium"
-              innerRef={(node) => registerSectionRef(BACKER_PRIVILEGES_SECTION.key, node)}
-            >
-              <SettingsRow
-                label="Hide ads"
-                description="Turn off all ad surfaces across Rora. Available only to verified Kickstarter backers."
-                helper={backerAdsDisabled ? "Ad surfaces are suppressed account-wide." : "Ad surfaces render normally."}
-              >
-                <label className="main-settings-connected-control">
-                  <input
-                    type="checkbox"
-                    checked={backerAdsDisabled}
-                    disabled={backerAdsSaving}
-                    onChange={(event) => handleToggleBackerAds(event.target.checked)}
-                  />
-                  <span>{backerAdsDisabled ? "Ads hidden" : "Ads enabled"}</span>
-                </label>
-              </SettingsRow>
             </SettingsSectionCard>
           ) : null}
 
