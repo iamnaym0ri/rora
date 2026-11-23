@@ -104,6 +104,40 @@ export function inspectLegalServing(catalog, { now = new Date() } = {}) {
   return [...new Set(issues)];
 }
 
+// ─── The scheduled switch (REFINEMENT #2692, owner 23 Nov 2026) ─────────────
+// The upcoming pair takes effect by itself at 00:00 UTC on its effective date:
+// the same UTC day boundary record_legal_notice_v1 derives the date with. Until
+// then, and whenever any recorded prerequisite is missing, nothing switches.
+// This answers only "may the reviewed upcoming pair become the one in force
+// now?". The database selection (legal_current_documents) stays the authority
+// on what IS in force; the scheduled job is the only code path that moves it.
+// `notice` (the legal_upcoming_notice row) is checked when given: the job passes
+// it; request paths, which only ever follow the database, do not need it.
+export function inspectScheduledActivation(catalog, release, { notice, now = new Date() } = {}) {
+  const issues = [];
+  if (!release?.activationAllowed) issues.push('release_prerequisites_unresolved');
+  if (!release?.requirements || REQUIRED_CHECKS.some(key => release.requirements[key] !== true)
+    || Object.values(release.requirements).some(value => value !== true)) issues.push('release_evidence_incomplete');
+  const effectiveDate = /^\d{4}-\d{2}-\d{2}$/.test(release?.effectiveDate || '') ? release.effectiveDate : null;
+  if (!effectiveDate) issues.push('effective_date_missing');
+  const selection = { terms: catalog?.upcoming?.terms || null, privacy: catalog?.upcoming?.privacy || null };
+  for (const kind of ['terms', 'privacy']) {
+    const id = selection[kind];
+    if (!id || id !== release?.intendedSelection?.[kind]) { issues.push(`upcoming_${kind}_not_the_reviewed_pair`); continue; }
+    const doc = catalog?.documents?.[id];
+    try {
+      const digest = createHash('sha256').update(doc.contentText || '').digest('hex');
+      if (doc.kind !== kind || doc.id !== id || digest !== doc.sha256 || id !== `${doc.kind}:${doc.version}:${digest.slice(0, 16)}`
+        || digest !== release.documentHashes?.[kind] || JSON.stringify(JSON.parse(doc.contentText)) !== JSON.stringify(doc.content)) issues.push(`upcoming_${kind}_content_mismatch`);
+    } catch { issues.push(`upcoming_${kind}_content_mismatch`); }
+    if (!doc?.effectiveDate || doc.effectiveDate !== effectiveDate) issues.push(`upcoming_${kind}_effective_date_mismatch`);
+    if (notice !== undefined && notice?.[`${kind}_id`] !== id) issues.push(`notice_${kind}_mismatch`);
+  }
+  if (notice !== undefined && String(notice?.effective_date ?? '').slice(0, 10) !== effectiveDate) issues.push('notice_effective_date_mismatch');
+  const due = Boolean(effectiveDate) && now.toISOString().slice(0, 10) >= effectiveDate;
+  return { due, effectiveDate, selection, issues: [...new Set(issues)] };
+}
+
 // Returns the ids actually being served, so a caller that must pin what the
 // user was shown reads it from here rather than from the intended selection.
 export function assertLegalServingReady({ now = new Date() } = {}) {

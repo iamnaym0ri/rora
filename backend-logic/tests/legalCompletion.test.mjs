@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-vi.mock('../../shared/legal/releaseGuard.mjs', () => ({ assertLegalReleaseReady: vi.fn() }));
+vi.mock('../../shared/legal/releaseGuard.mjs', async (importOriginal) => ({ ...(await importOriginal()), assertLegalReleaseReady: vi.fn() }));
 import { validateShownLegal, legalCatalog } from '../roraArch/contracts/legalCatalog.js';
 import { assertLegalInputBoundary, assertLegalProviderBoundary } from '../intelligenceArch/contract/legalInputBoundary.mjs';
 import { numericOperationalSummary } from '../observerArch/contextBuilder.js';
