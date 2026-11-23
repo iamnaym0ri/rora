@@ -142,9 +142,10 @@ test("threads, settings, Look Into: read with their ETag; a 304 answers from the
   const request = { get: async (url, config) => { calls.push(config); return reply; } };
   assert.deepEqual(await readThrough(request, "28", "messages.threads", "/rora/main/messages/threads", { cache }), { threads: [{ id: 2 }] });
   assert.equal(calls[0].headers, undefined, "nothing kept: no If-None-Match");
-  reply = { status: 304, data: "", headers: {} };
+  // List 04 follow-up 1: the WebView cache revalidates (wire 304) and hands back its kept body with the same tag.
+  reply = { status: 200, data: { threads: [{ id: 2 }] }, headers: { etag: 'W/"t1"' } };
   const again = await readThrough(request, "28", "messages.threads", "/rora/main/messages/threads", { cache });
-  assert.deepEqual(calls[1].headers, { "If-None-Match": 'W/"t1"' });
+  assert.equal(calls[1].headers, undefined, "no script validator (it would skip the preflight cache)");
   assert.deepEqual(again, { threads: [{ id: 2 }] });
   assert.equal(again, cache.data("28", "messages.threads"), "the kept object itself (no re-render)");
   // A server from before (no ETag): kept without one, the next read sends none.

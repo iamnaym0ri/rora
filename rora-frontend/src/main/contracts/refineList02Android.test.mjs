@@ -286,12 +286,13 @@ test("A7: the resource cache is per account, persisted, 5-minute stale-while-rev
   assert.deepEqual(cache.data(30, "verses.hub"), { joined: [3] });
 });
 
-test("A7: a conditional GET sends If-None-Match and passes a 304 back", async () => {
+test("A7: a revalidated GET passes an unchanged answer back as a 304 (list 04 follow-up 1: the WebView cache sends If-None-Match)", async () => {
   const calls = [];
-  const request = { get: async (url, config) => { calls.push({ url, config }); return config.headers ? { status: 304 } : { status: 200, data: { ok: 1 }, headers: { etag: 'W/"x"' } }; } };
+  // What the WebView hands script: its kept body as a 200 after a wire 304, with the same tag.
+  const request = { get: async (url, config) => { calls.push({ url, config }); return { status: 200, data: { ok: 1 }, headers: { etag: 'W/"x"' } }; } };
   assert.deepEqual(await cachedGet(request, "/rora/main/verses/hub"), { status: 200, data: { ok: 1 }, etag: 'W/"x"' });
   assert.deepEqual(await cachedGet(request, "/rora/main/verses/hub", { etag: 'W/"x"' }), { status: 304 });
-  assert.deepEqual(calls[1].config.headers, { "If-None-Match": 'W/"x"' });
+  assert.equal(calls[1].config.headers, undefined, "no validator of its own: it would skip the preflight cache");
   assert.equal(calls[1].config.validateStatus(304), true);
   assert.equal(calls[1].config.validateStatus(404), false);
 });
