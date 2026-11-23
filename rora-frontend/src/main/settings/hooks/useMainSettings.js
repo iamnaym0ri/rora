@@ -18,6 +18,7 @@ import { applyThemeChoice, getThemeState } from "../../../theme/themeController.
 import { nativeSessionBoundary as boundary } from '../../../platform/sessionBoundary.js';
 import { parentLinkChanges } from '../parentLinkRuntime.js';
 import { reconcileSettingsDraft } from '../settingsRefresh.js';
+import { resourceCache } from '../../../platform/resourceCache.js';
 
 const DEFAULT_META = {
   source: "unknown",
@@ -208,7 +209,17 @@ function buildVerseOptions(joinedRows, metadataMap) {
   return options;
 }
 
+// List 04 item 2: the account's own change makes the kept settings (the DM island reads them every 5 minutes) due at
+// once, saved or not (a refused save may still have changed part of them).
 async function sendSectionPatch(sectionKey, patch) {
+  try {
+    return await sendSectionPatchRequest(sectionKey, patch);
+  } finally {
+    resourceCache.invalidate("main.settings");
+  }
+}
+
+async function sendSectionPatchRequest(sectionKey, patch) {
   const payloadLegacy = { section: sectionKey, updates: patch };
   const payloadObject = { [sectionKey]: patch };
 
