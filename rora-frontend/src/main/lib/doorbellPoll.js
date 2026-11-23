@@ -14,12 +14,19 @@
  *    server that does not know the topic yet and refused it). So a ring is
  *    never missed: without a working doorbell nothing changes from today.
  * Reads never overlap; a ring during a read reads once more after it.
+ *
+ * Several readers of one topic share one doorbell (`doorbell`, a
+ * createSharedDoorbell). The realtime client confirms a topic only to the
+ * handler that added it, so a second reader subscribing on its own would never
+ * hear it confirmed and would stay at its old rate (2.2.19u: `calls/active`
+ * every 30 s while a conversation was open).
  */
 export const DOORBELL_FALLBACK_MS = 60_000;
 
 export function createDoorbellPoll({
   read,
   subscribe,
+  doorbell = null,
   fastMs,
   slowMs = DOORBELL_FALLBACK_MS,
   concerns = () => true,
@@ -39,8 +46,9 @@ export function createDoorbellPoll({
   let stopped = true;
   let timer = null;
   let subscription = null;
+  let unlisten = null;
 
-  const live = () => confirmed && !refused && connected();
+  const live = () => (doorbell ? doorbell.live() : confirmed && !refused && connected());
 
   async function run() {
     if (stopped) return;
@@ -71,7 +79,9 @@ export function createDoorbellPoll({
     start() {
       if (!stopped) return;
       stopped = false;
-      subscription = subscribe?.({
+      // A shared doorbell rings with the event's data, or null for a resync.
+      if (doorbell) unlisten = doorbell.listen((data) => { if (data == null || concerns(data)) void run(); });
+      else subscription = subscribe?.({
         onChanged: (data) => { confirmed = true; if (concerns(data)) void run(); },
         // Every (re)connect subscribes again: a refusal from before (an API from
         // before the topic, then deployed) is not kept; an old server refuses
@@ -93,6 +103,8 @@ export function createDoorbellPoll({
       target?.removeEventListener?.("visibilitychange", onVisible);
       subscription?.unsubscribe?.();
       subscription = null;
+      unlisten?.();
+      unlisten = null;
     },
     /** Read now (a caller's own reason: a modal closed, a send). */
     ring() { void run(); },

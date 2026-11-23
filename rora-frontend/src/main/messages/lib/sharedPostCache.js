@@ -9,7 +9,8 @@ import { cachedGet } from "../../../platform/resourceCache.js";
 // the post's packet and whether this viewer may see it. Reopening a chat shows
 // its shared posts from here with no read; a post is read again at most once
 // per 5 minutes while it is on screen, or after a gap read of its conversation
-// (`markSharedPostsGap`). A revalidation keeps the card shown until its answer;
+// (`markSharedPostsGap`; the floor poll's gap reads only check what is due,
+// `checkSharedPostsDue`). A revalidation keeps the card shown until its answer;
 // a post deleted or held since says so then. The chat's card (SharedFeedPost)
 // and a reply's quote of it (sharedPostAvailability) share the one read.
 // Another account never sees an entry, and a session reset forgets them all.
@@ -111,6 +112,24 @@ export function markSharedPostsGap() {
 }
 
 /**
+ * The open conversation's floor poll (a gap read every 60 s while realtime is
+ * live) when nothing rang: a post shown is read again only once it is due (5
+ * minutes, or a failed read's retry), not on every floor tick. 2.2.19u: the
+ * shared posts of an open chat were re-read every ~63 s, all 304.
+ */
+export function checkSharedPostsDue() {
+  for (const fn of gapListeners) fn();
+}
+
+/** A post on screen: read now when due, then on every gap or due check until the returned stop. */
+export function watchSharedPost(target) {
+  readSharedPost(target);
+  const onGap = () => readSharedPost(target);
+  gapListeners.add(onGap);
+  return () => { gapListeners.delete(onGap); };
+}
+
+/**
  * The cached post for a shared message, read (or revalidated) only while
  * `active` (on screen). Returns the entry (or a "checking" stand-in) and a retry.
  */
@@ -131,10 +150,7 @@ export function useSharedPost(target, { active = true } = {}) {
   }, [key]);
   useEffect(() => {
     if (!key || !active) return undefined;
-    readSharedPost(target);
-    const onGap = () => readSharedPost(target);
-    gapListeners.add(onGap);
-    return () => { gapListeners.delete(onGap); };
+    return watchSharedPost(target);
     // The target is read through its key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, active]);

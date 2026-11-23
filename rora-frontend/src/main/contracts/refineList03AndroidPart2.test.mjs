@@ -168,14 +168,15 @@ test("wiring: the polls ask their doorbell; shared posts send their ETag; the op
   assert.match(adapter, /if \(payload\?\.event && payload\.event !== "calls\.incoming\.changed"\) return;/);
   assert.match(adapter, /export const realtimeOpen = \(\) => realtimeStatus\(\)\.status === "open";/);
   const island = read("../messages/notifications/IncomingCallIsland.jsx");
-  assert.match(island, /const poll = createDoorbellPoll\(\{ read, fastMs: POLL_MS, connected: realtimeOpen,\s*subscribe: handlers => subscribeToIncomingCalls\(handlers\) \}\);/);
+  // 2.2.19u follow-up: one shared calls.incoming doorbell (callsDoorbell.js) for the island and the controller.
+  assert.match(island, /const poll = createDoorbellPoll\(\{ read, fastMs: POLL_MS, doorbell: callsDoorbell \}\);/);
   assert.doesNotMatch(island, /setTimeout\(read, POLL_MS\)/);
   assert.match(island, /readThrough\(axios, account, 'messages\.threads', '\/rora\/main\/messages\/threads'/);
   // The caller comes from the list already held first (a list read cost ~1.3 s on the A16).
   assert.match(island, /const kept = resourceCache\.data\(account, 'messages\.threads'\)\?\.threads \|\| conversationMemory\.threads\(account\) \|\| \[\];/);
   const controller = read("../messages/vc/hooks/useCallController.js");
   assert.match(controller, /concerns: \(data\) => data\?\.threadId == null \|\| String\(data\.threadId\) === String\(activeCallThreadId\),/);
-  assert.match(controller, /createDoorbellPoll\(\{ read, fastMs: 30000, connected: realtimeOpen,/);
+  assert.match(controller, /createDoorbellPoll\(\{ read, fastMs: 30000, doorbell: callsDoorbell,/);
   const section = read("../messages/MessagesSection.jsx");
   assert.match(section, /const heldRead = \{ interval: heldTextDoorbell\.live\(\) \? HELD_TEXT_FALLBACK_MS : HELD_TEXT_POLL_MS \};/);
   assert.match(section, /useEffect\(\(\) => heldTextDoorbell\.listen\(\(\) => \{/);

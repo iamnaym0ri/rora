@@ -199,7 +199,8 @@ test("A1: shared posts come from the per-account cache; a gap read revalidates t
   assert.match(cache, /export const SHARED_POST_FRESH_MS = 5 \* 60 \* 1000;/);
   assert.match(cache, /const keyOf = \(contentId\) => `\$\{nativeSessionBoundary\.account\(\) \?\? ""\}:\$\{contentId\}`;/);
   assert.match(cache, /return entry\.epoch !== gapEpoch \|\| now - entry\.readAt >= SHARED_POST_FRESH_MS;/);
-  assert.match(section, /if \(gap\) markSharedPostsGap\(\);/);
+  // 2.2.19u follow-up: after the floor poll's gap read alone, only the posts due are read again.
+  assert.match(section, /if \(gap\) \{ if \(floorGap\) checkSharedPostsDue\(\); else markSharedPostsGap\(\); \}/);
   const card = read("../messages/components/SharedFeedPost.jsx");
   assert.match(card, /const \{ entry, retry \} = useSharedPost\(target, \{ active: visible \}\);/);
   assert.doesNotMatch(card, /axios/);

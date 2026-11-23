@@ -11,8 +11,8 @@ import { useCall } from '../CallContext.js';
 import { callTimestamp } from '../vc/lib/callDuration.js';
 import { createIncomingRing } from '../vc/lib/incomingRing.js';
 import { isMediaActive, observeMediaActivity } from '../../../platform/mediaLifecycle.js';
-import { realtimeOpen, subscribeToIncomingCalls } from '../../lib/roraRealtimeAdapter.js';
 import { createDoorbellPoll } from '../../lib/doorbellPoll.js';
+import { callsDoorbell } from '../../lib/callsDoorbell.js';
 import { readThrough, resourceCache } from '../../../platform/resourceCache.js';
 import { conversationMemory } from '../lib/conversationMemory.js';
 import './incoming-call-island.css';
@@ -141,8 +141,8 @@ export default function IncomingCallIsland() {
         if (current()) setIncoming(null);
       }
     };
-    const poll = createDoorbellPoll({ read, fastMs: POLL_MS, connected: realtimeOpen,
-      subscribe: handlers => subscribeToIncomingCalls(handlers) });
+    // One calls.incoming doorbell with the open conversation's call controller (callsDoorbell.js).
+    const poll = createDoorbellPoll({ read, fastMs: POLL_MS, doorbell: callsDoorbell });
     poll.start();
     const reset = nativeSessionBoundary.onReset(() => { setIncoming(null); profiles.current.clear(); dismissed.current.clear(); });
     return () => { live = false; poll.stop(); reset(); };
