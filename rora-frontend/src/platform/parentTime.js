@@ -2,6 +2,12 @@ import { appApiRequest } from './appVersionPolicy.js';
 
 export const HEARTBEAT_PATH = '/rora/main/usage/heartbeat';
 export const TIME_LIMIT_CODE = 'parent_time_limit_reached';
+export const HEARTBEAT_MS = 60_000;
+/** List 04 follow-up 2 (server, 23 Nov): a beat for an account nothing is recorded for (no linked parent) writes
+ * nothing but costs the server its sign-in reads, so while the last answer said `recorded: false` with no limit
+ * the app beats every 10 minutes, not every minute. Start, resume and an account change still beat at once; an
+ * answer that records or gives a limit (or a time-limit refusal) goes back to every minute. */
+export const UNRECORDED_HEARTBEAT_MS = 10 * 60_000;
 const validInstant = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
 const validLimit = value => value && typeof value === 'object'
   && (value.dailyLimitMinutes === null || (Number.isInteger(value.dailyLimitMinutes) && value.dailyLimitMinutes >= 15 && value.dailyLimitMinutes <= 1440 && value.dailyLimitMinutes % 15 === 0))
@@ -30,7 +36,7 @@ export function createParentTime({ api, boundary, pageOrigin, uuid = () => crypt
   let state = Object.freeze({ required: null, checking: false, error: '' });
   const listeners = new Set();
   let stopped = true, foreground = false, sessionId = null, generation, account, timer, flight = null;
-  let requestSequence = 0, observedSequence = 0, lastSample = -Infinity;
+  let requestSequence = 0, observedSequence = 0, lastSample = -Infinity, unrecorded = false;
   let samples = [];
   let requestInterceptor, responseInterceptor, unsubscribe;
   const publish = patch => { state = Object.freeze({ ...state, ...patch }); listeners.forEach(fn => fn()); };
@@ -44,6 +50,7 @@ export function createParentTime({ api, boundary, pageOrigin, uuid = () => crypt
     const tag = error?.config?.roraParentTime;
     if (!tag || !owns(tag.generation, tag.account) || error.response?.status !== 423 || error.response.data?.code !== TIME_LIMIT_CODE) return;
     // Even a missing reset timestamp cannot turn an authoritative refusal into access.
+    unrecorded = false;
     observe(tag.sequence, { required: { resetsAt: validInstant(error.response.data.resetsAt) ? error.response.data.resetsAt : null }, error: '' });
   };
   const sample = async ({ final = false } = {}) => {
@@ -63,6 +70,7 @@ export function createParentTime({ api, boundary, pageOrigin, uuid = () => crypt
       if (!owns(epoch, id) || flight !== ownFlight) return false;
       const answer = heartbeatResult(response.data);
       if (!answer) throw Error('Invalid usage answer');
+      unrecorded = response.data.recorded === false && response.data.limit === null;
       observe(response.config.roraParentTime.sequence, { ...answer, error: '' });
       return true;
     } catch {
@@ -84,11 +92,17 @@ export function createParentTime({ api, boundary, pageOrigin, uuid = () => crypt
     unschedule(timer); timer = null;
     flight?.controller.abort(); flight = null; sessionId = null; lastSample = -Infinity;
   };
+  // A minute's tick; while nothing is recorded only every tenth one beats (half a tick of slack for timer drift).
+  const tick = () => {
+    if (unrecorded && now() - lastSample < UNRECORDED_HEARTBEAT_MS - HEARTBEAT_MS / 2) return;
+    void sample();
+  };
   const begin = () => {
     if (!current() || !foreground) return;
     try { sessionId = uuid(); } catch { return; }
+    unrecorded = false;
     void sample();
-    timer = schedule(() => { void sample(); }, 60_000);
+    timer = schedule(tick, HEARTBEAT_MS);
   };
   return {
     getSnapshot: () => state,

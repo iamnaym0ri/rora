@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import axios from 'axios';
 import { createSessionBoundary } from './sessionBoundary.js';
-import { createParentTime, heartbeatResult, HEARTBEAT_PATH, timeLimitExit } from './parentTime.js';
+import { createParentTime, heartbeatResult, HEARTBEAT_MS, HEARTBEAT_PATH, timeLimitExit, UNRECORDED_HEARTBEAT_MS } from './parentTime.js';
 
 const clear = { ok: true, recorded: false, limit: null };
 const limit = reached => ({ ok: true, recorded: true, limit: { dailyLimitMinutes: 15, usedTodaySeconds: reached ? 900 : 20, reached, resetsAt: '2026-10-31T05:00:00Z' } });
@@ -31,7 +31,8 @@ function setup({ signedIn = true, zone = () => 'America/Chicago' } = {}) {
 }
 
 test('foreground session uses one UUID and server clock, one final sample; hidden has no interval', async () => {
-  const h = setup(); h.model.start(); await flush();
+  // A linked account (recorded): a beat every minute (an unlinked one: list 04 follow-up 2 below).
+  const h = setup(); h.answer(limit(false)); h.model.start(); await flush();
   assert.equal(h.calls.length, 1); assert.equal(h.calls[0].config.url, HEARTBEAT_PATH);
   assert.deepEqual(Object.keys(h.calls[0].body).sort(), ['sessionId', 'timeZone']);
   await h.tick(); h.advance(8000); h.model.setForeground(false); await flush();
@@ -76,7 +77,7 @@ test('an older successful sample cannot clear a newer 423', async () => {
   assert.ok(h.model.getSnapshot().required); h.model.stop();
 });
 test('an older 423 cannot replace a newer authoritative clear', async () => {
-  const h = setup(); h.model.start(); await flush(); const delayed = defer();
+  const h = setup(); h.answer(limit(false)); h.model.start(); await flush(); const delayed = defer();
   h.answer(async c => { await delayed.promise; h.reject(c); }); const request = h.api.get('/rora/main/feed').catch(e => e); await flush();
   h.answer(clear); await h.tick(); delayed.resolve(); await request;
   assert.equal(h.model.getSnapshot().required, null); h.model.stop();
@@ -107,6 +108,50 @@ test('manual checks and rapid foreground bursts are bounded', async () => {
 test('unknown zone is omitted for server fallback; stop removes interceptors and any late state change', async () => {
   const h = setup({ zone: () => { throw Error('not available'); } }); h.model.start(); await flush(); assert.equal('timeZone' in h.calls[0].body, false);
   h.model.stop(); h.answer(c => h.reject(c)); await assert.rejects(h.api.get('/rora/main/feed')); assert.equal(h.model.getSnapshot().required, null);
+});
+// List 04 follow-up 2 (server, 23 Nov): an unlinked account's beat writes nothing but costs ~10 auth reads.
+test('unlinked (recorded false, no limit): one beat at start, then one per 10 minutes; resume beats at once', async () => {
+  assert.equal(HEARTBEAT_MS, 60_000); assert.equal(UNRECORDED_HEARTBEAT_MS, 600_000);
+  const h = setup(); h.model.start(); await flush(); assert.equal(h.calls.length, 1);
+  for (let i = 0; i < 9; i++) await h.tick();
+  assert.equal(h.calls.length, 1, 'nothing in the next 9 minutes');
+  await h.tick(); assert.equal(h.calls.length, 2, 'the 10th minute');
+  for (let i = 0; i < 20; i++) await h.tick();
+  assert.equal(h.calls.length, 4, '1 + 1 per 10 minutes over 30 minutes');
+  assert.equal(new Set(h.calls.map(c => c.body.sessionId)).size, 1);
+  h.advance(5000); h.model.setForeground(false); await flush(); assert.equal(h.calls.length, 5, 'the final sample stays');
+  h.advance(5000); h.model.setForeground(true); await flush(); assert.equal(h.calls.length, 6, 'resume: at once');
+  for (let i = 0; i < 9; i++) await h.tick();
+  assert.equal(h.calls.length, 6); await h.tick(); assert.equal(h.calls.length, 7);
+  h.model.stop();
+});
+test('linked: every minute, unchanged; an answer that records or gives a limit goes back to every minute', async () => {
+  const linked = setup(); linked.answer(limit(false)); linked.model.start(); await flush();
+  for (let i = 0; i < 10; i++) await linked.tick();
+  assert.equal(linked.calls.length, 11, '1 + 1 a minute'); linked.model.stop();
+  const h = setup(); h.model.start(); await flush();
+  for (let i = 0; i < 10; i++) await h.tick();
+  assert.equal(h.calls.length, 2);
+  h.answer(limit(false)); await h.model.check(); assert.equal(h.calls.length, 2, 'a check within 10 s of the beat is bounded');
+  for (let i = 0; i < 10; i++) await h.tick();
+  assert.equal(h.calls.length, 3, 'still the 10-minute beat until an answer says recorded');
+  await h.tick(); assert.equal(h.calls.length, 4, 'recorded: every minute from the next tick');
+  await h.tick(); assert.equal(h.calls.length, 5);
+  h.answer(clear); await h.tick(); assert.equal(h.calls.length, 6);
+  await h.tick(); assert.equal(h.calls.length, 6, 'unlinked again: back to 10 minutes');
+  h.model.stop();
+});
+test('unlinked: a time-limit refusal or an account change goes back to every minute; a failed beat keeps the pace', async () => {
+  const h = setup(); h.model.start(); await flush();
+  h.answer(c => h.reject(c)); await assert.rejects(h.api.get('/rora/main/feed')); assert.ok(h.model.getSnapshot().required);
+  h.answer(limit(true)); await h.tick(); assert.equal(h.calls.filter(c => c.config.url === HEARTBEAT_PATH).length, 2, 'refused: every minute');
+  const g = setup(); g.model.start(); await flush();
+  g.answer(() => { throw Error('offline'); });
+  for (let i = 0; i < 10; i++) await g.tick();
+  assert.equal(g.calls.length, 2, 'a failed beat is not an answer: still 10 minutes');
+  g.answer(clear); g.boundary.reset(998); await flush(); assert.equal(g.calls.length, 3, 'an account change beats at once');
+  g.answer(limit(false)); await g.tick(); assert.equal(g.calls.length, 3, "the new account's answer decides (unlinked)");
+  g.model.stop();
 });
 test('only enumerated exit paths bypass the UI screen', () => {
   for (const path of ['/settings', '/privacy', '/contact', '/takedown-request', '/delete-account', '/legal/history']) assert.equal(timeLimitExit(path), true);
