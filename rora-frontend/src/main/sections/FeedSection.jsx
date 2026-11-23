@@ -1,4 +1,4 @@
-import { acknowledgedLikeCount, hasPostCounts, validatedPostCounts, packetCountPostId, prepareCountUpdates, applyCountUpdates, countUpdateCurrent } from '../feed/postCounts.js';
+import { acknowledgedLikeCount, hasPostCounts, validatedPostCounts, packetCountPostId, packetStatsVerseId, prepareCountUpdates, applyCountUpdates, countUpdateCurrent } from '../feed/postCounts.js';
 import useVisiblePostCounts from '../feed/useVisiblePostCounts.js';
 import { applyPostStatsPatchToPacket, publishPostStats, subscribePostStats } from '../feed/postStatsLink.js';
 import { recordPostView } from '../feed/postViews.js';
@@ -1483,7 +1483,7 @@ export default function FeedSection({ versePriorityContext = null }) {
 
     return (
       <div key={packetKey} id={packetAnchorId} className="main-feed-packet-shell" data-count-post-id={packetCountPostId(packet) || undefined}
-        data-count-verse-id={getPacketVerseIdentity(packet).verseId || undefined} tabIndex={-1}>
+        data-count-verse-id={packetStatsVerseId(packet) || undefined} tabIndex={-1}>
         <JoinedPostChrome packet={packet} onSave={toggleSave}>{card}</JoinedPostChrome>
         {appealMeta && !hiddenAppeals[appealMeta.key] ? (
           <PacketModerationNotice

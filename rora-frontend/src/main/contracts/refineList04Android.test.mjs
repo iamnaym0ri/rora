@@ -222,7 +222,7 @@ test("3: one shared subscription per Verse: a second consumer hears the confirm;
 
 test("3: the feed marks each card's Verse and the counts hook subscribes the ones on screen through the hub", () => {
   const feed = read("../sections/FeedSection.jsx");
-  assert.match(feed, /data-count-post-id=\{packetCountPostId\(packet\) \|\| undefined\}\n\s*data-count-verse-id=\{getPacketVerseIdentity\(packet\)\.verseId \|\| undefined\}/);
+  assert.match(feed, /data-count-post-id=\{packetCountPostId\(packet\) \|\| undefined\}\n\s*data-count-verse-id=\{packetStatsVerseId\(packet\) \|\| undefined\}/); // 2.2.19y: statsVerseId first
   const hook = read("../feed/useVisiblePostCounts.js");
   assert.match(hook, /import \{ verseStatsHub \} from '\.\.\/\.\.\/verses\/useVerseLiveStats\.js';/);
   assert.match(hook, /const wanted = liveStatsVerseIds\(visibleCountPosts\(rootRef\.current\)\);/);
