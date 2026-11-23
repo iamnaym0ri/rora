@@ -906,7 +906,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   }, [generate, nextFreeSlug, result, slug]);
 
   // Release 2.2.19z (owner, 23 Nov; App Store 5.1.2(i)): "Assemble my Verse" asks once, per account on this device,
-  // before anything goes to Claude. Continue remembers it and assembles; Not now closes the sheet, sending and
+  // before anything goes to Claude. Build my Verse remembers it and assembles; Not now closes the sheet, sending and
   // remembering nothing. A retry or a reroll follows an Assemble that was already allowed, so only this asks.
   const requestAssemble = useCallback(() => {
     if (hasAiSetupConsent(nativeSessionBoundary.account())) {
@@ -1391,7 +1391,7 @@ function AIConsentSheet({ onContinue, onNotNow, onAbout }) {
       </>}
     >
       <div className="vg-ai-setup-copy">
-        <p>{AI_CONSENT_COPY.body}</p>
+        {AI_CONSENT_COPY.paragraphs.map((text) => <p key={text}>{text}</p>)}
       </div>
       <button type="button" className="vg-ai-consent-about" onClick={onAbout} aria-haspopup="dialog">{AI_CONSENT_COPY.about}</button>
     </MainSurfaceModal>
