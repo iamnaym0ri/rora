@@ -1,0 +1,94 @@
+{
+  "result": {
+    "entry": "index-DUIC2ecr.js",
+    "videos": 10,
+    "fromStore": 5,
+    "fromStoreIds": [
+      "296",
+      "298",
+      "301",
+      "308",
+      "309"
+    ],
+    "streaming": [
+      "300",
+      "302",
+      "303",
+      "304",
+      "305"
+    ],
+    "keptUrls": 6,
+    "requestsForKeptVideos": 0,
+    "requestsForOtherVideos": 5,
+    "network": 5,
+    "statuses": [
+      206,
+      206,
+      206,
+      206,
+      206
+    ]
+  },
+  "videos": [
+    {
+      "id": "296",
+      "stored": true,
+      "src": "blob:",
+      "ready": 4
+    },
+    {
+      "id": "298",
+      "stored": true,
+      "src": "blob:",
+      "ready": 4
+    },
+    {
+      "id": "300",
+      "stored": false,
+      "src": "https",
+      "ready": 4
+    },
+    {
+      "id": "301",
+      "stored": true,
+      "src": "blob:",
+      "ready": 4
+    },
+    {
+      "id": "302",
+      "stored": false,
+      "src": "https",
+      "ready": 4
+    },
+    {
+      "id": "303",
+      "stored": false,
+      "src": "https",
+      "ready": 4
+    },
+    {
+      "id": "304",
+      "stored": false,
+      "src": "https",
+      "ready": 4
+    },
+    {
+      "id": "305",
+      "stored": false,
+      "src": "https",
+      "ready": 4
+    },
+    {
+      "id": "308",
+      "stored": true,
+      "src": "blob:",
+      "ready": 4
+    },
+    {
+      "id": "309",
+      "stored": true,
+      "src": "blob:",
+      "ready": 4
+    }
+  ]
+}
