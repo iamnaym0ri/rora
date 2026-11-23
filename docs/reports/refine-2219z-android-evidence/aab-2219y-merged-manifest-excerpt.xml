@@ -1,0 +1,3 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" android:versionCode="2219" android:versionName="2.2.19" package="com.rorasocial.app" platformBuildVersionCode="36" platformBuildVersionName="16">
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+    <activity android:configChanges="0x00001ff4" android:exported="true" android:label="@string/title_activity_main" android:launchMode="2" android:name="com.rorasocial.trial.MainActivity" android:screenOrientation="1" android:theme="@style/AppTheme.NoActionBarLaunch" android:windowSoftInputMode="0x00000010">
