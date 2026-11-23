@@ -380,6 +380,24 @@ test("5a: a hold never makes half of a double tap", async (t) => {
   assert.equal(doubles, 1, "a real double tap still works");
 });
 
+test("5a (2.2.19x smoke): after a hold, the tap's dblclick from the WebView is not a double tap; a mouse's still is", async (t) => {
+  // A16, Showcase work picture, real input (adb motionevent): DOWN, pointercancel + contextmenu at 660 ms, UP at 863 ms;
+  // the tap 46 ms later got click and dblclick, and that dblclick starred.
+  const advance = clockFor(t);
+  let doubles = 0;
+  const { tap } = await doubleTapHook({ maxDelay: 250, onDoubleTap: () => { doubles += 1; } });
+  press(tap, advance, 860); advance(46); press(tap, advance, 41);
+  advance(6); tap.onDoubleClick({ preventDefault() {} });
+  assert.equal(doubles, 0, "hold, tap, the WebView's dblclick: no star");
+  advance(2000);
+  press(tap, advance, 42); advance(50); press(tap, advance, 61);
+  advance(5); tap.onDoubleClick({ preventDefault() {} });
+  assert.equal(doubles, 1, "a real double tap: once (its dblclick is the same gesture)");
+  advance(2000);
+  tap.onDoubleClick({ preventDefault() {} });
+  assert.equal(doubles, 2, "a dblclick with no touch before it (a mouse) still runs");
+});
+
 test("5b: on iOS the feed's pictures do not lift for drag and drop and have no callout, as Profile's", () => {
   const css = read("../main.css");
   assert.match(css, /@supports \(-webkit-touch-callout: none\) \{\n\s*\.main-packet-list img \{\n\s*-webkit-user-drag: none;\n\s*-webkit-touch-callout: none;\n\s*\}\n\}/);

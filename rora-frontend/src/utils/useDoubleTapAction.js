@@ -104,6 +104,11 @@ export function useDoubleTapAction({
     touchMovedRef.current = false;
 
     if (!touch || !start) return;
+    // 2.2.19x A16 smoke: a press this touch path has judged (a hold, a move or a tap) also closes the dblclick path
+    // for the double-tap window. After a long hold (Android: pointercancel and the long-press menu event at ~660 ms), the tap that
+    // follows still gets a click and a dblclick from the WebView, and that dblclick starred. The touch path is the
+    // authority for touches; a dblclick with no touch before it (a mouse) still runs.
+    touchDoubleTapUntilRef.current = Date.now() + maxDelay + 80;
     if (moved || held) {
       ignoreClickUntilRef.current = Date.now() + maxDelay + 80;
       return;
