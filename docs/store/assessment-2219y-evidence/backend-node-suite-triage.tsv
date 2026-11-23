@@ -1,0 +1,155 @@
+file	class	first failure	pass	fail
+tests/adminRecordsPgProof.mjs	harness: needs a database URL/local Postgres		-	-
+tests/aestheticNaming.contract.mjs	live: needs network services	FAIL this suite cannot reach a provider or a production table	-	-
+tests/anthropicAdapter.contract.mjs	look: 2 adapter request-shape checks (image block bytes; effort stripped for Haiku)	FAIL aesthetic naming multimodal call: image block bytes are identical	-	-
+tests/audiencePopulationPgProof.mjs	harness: needs a database URL/local Postgres		-	-
+tests/automationWriters.proof.mjs	harness: needs its disposable stack/tools		0	1
+tests/authOAuthContract.mjs	live: needs network services	✗ OAuth contract: 1 of 88 checks failed	-	-
+tests/channelHubModerationServiceContracts.mjs	live: needs network services	Error: db.from(...).select(...).eq(...).eq(...).eq(...).in is not a function	-	-
+tests/collectionAtlasBackendWiringContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ feed item projects collection atlas	-	-
+tests/collectionAtlasFrontendSourceContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ index.html loads Newsreader atlas font	-	-
+tests/collectionAtlasResourcePackContract.mjs	live: needs network services		-	-
+tests/confidence.mjs	stale: reads a removed migrations dir		-	-
+tests/confirmationBoundary.contract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ TRAP 1 — modality comes from `inert` on the siblings instead	-	-
+tests/connectorBridge.liveproof.mjs	live proof: needs live services, refuses by design		-	-
+tests/databaseOutageResilience.contract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: The input did not match the regular expression /reportServiceRecovery\(res\)/. Input:	-	-
+tests/delegatedImageClosure.liveproof.mjs	live proof: needs live services, refuses by design		-	-
+tests/designStudioProductionIsolation.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ one sanctioned production host imports the lazy Studio and nothing imports its harness	-	-
+tests/designStudioR4AuthorityApply.mjs	live: needs network services	✗ registration alone activates no Verse and issues no Studio command	-	-
+tests/designStudioRegistryIsolation.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ current frontend production entrypoints do not import dormant Studio registries	-	-
+tests/discoveryLoopBackendWiringContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ create path resolves caller role for manager fields	-	-
+tests/discordTransport.test.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:	2	1
+tests/discoveryLoopFrontendSourceContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ index.html loads Archivo display font	-	-
+tests/essentialRetentionPgProof.mjs	harness: needs a database URL/local Postgres		-	-
+tests/discoveryLoopResourcePackContract.mjs	live: needs network services		-	-
+tests/hybridClubResourceAdaptersContract.mjs	live: needs network services		-	-
+tests/intelligenceCertification.contract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	FAIL a THIRD provider can serve a workload with zero consumer edits	-	-
+tests/intelligenceTiers.verify.mjs	live: needs network services	Error: Cannot read properties of null (reading 'split')	-	-
+tests/legalAdminWorkflowPgProof.mjs	harness: needs its disposable stack/inputs	Error: Connection terminated unexpectedly	-	-
+tests/legalCompletionPgProof.mjs	sparse worktree: docs absent here		-	-
+tests/legalConcurrencyPgProof.mjs	harness: needs its disposable stack/inputs	Error: Connection terminated unexpectedly	-	-
+tests/legalControlsPreparationPgProof.mjs	harness: needs a database URL/local Postgres		-	-
+tests/legalFullSchemaPgProof.mjs	sparse worktree: docs absent here		-	-
+tests/historicalMediaRegistrationPgProof.mjs	harness: needs its disposable stack/inputs	Error: Connection terminated unexpectedly	-	-
+tests/legalPreparationPgProof.mjs	harness: needs a database URL/local Postgres		-	-
+tests/legalRestAdapterProof.mjs	harness: needs an old rehearsal docker stack		-	-
+tests/lookIntoCommunicationContract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: missing native route reuse: downloadGifAsFile	-	-
+tests/legalMediaAuthorityPgProof.mjs	harness: needs its disposable stack/inputs	Error: Connection terminated unexpectedly	-	-
+tests/mediaGateway.liveproof.mjs	live proof: needs live services, refuses by design		-	-
+tests/mediaGatewayPrivate.liveproof.mjs	live proof: needs live services, refuses by design		-	-
+tests/messageCommitOrder.restore.mjs	harness: needs the current-schema proof state		-	-
+tests/mediaMechanicalMigration.contract.mjs	live: needs network services	  '  //'... 37785 more characters	-	-
+tests/mobileRetention.proof.mjs	harness: needs its disposable stack/tools		0	1
+tests/moderationPlaneHardeningContract.mjs	live: needs network services		-	-
+tests/msgMediaSafetyApi.rehearsal.mjs	harness: needs the media-safety schema dump		-	-
+tests/intelligenceExecution.contract.mjs	look: deadline-timeout classification (AI setup retry semantics)	FAIL a deadline timeout is classified POSSIBLY_PROCESSED and never repeated	-	-
+tests/observerPortability.contract.mjs	live: needs network services	FAIL tier semantics stay LOCAL to the Observer	-	-
+tests/overviewActionIntegrity.contract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ default and pin writes carry the exact Verse instance id — The input did not match the regular expression /subaccounts\/default[\s\S]*?ver	-	-
+tests/ovhParityCertification.mjs	harness: refuses without a database (by design)		-	-
+tests/phase8aPipeline.proof.mjs	harness: needs its disposable stack/tools		-	-
+tests/phase8aPipeline.submit.mjs	harness: needs its disposable stack/tools		0	1
+tests/phase8bFollowupDeploy.restore.mjs	harness: needs the current-schema proof state		-	-
+tests/pipelineReconstructionPhase2.contract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: the Node authority pass must run over the candidate rows	-	-
+tests/pipelineReconstructionPhase3.contract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: the authority pass and the related fetch must run concurrently	-	-
+tests/pipelineReconstructionPhase4.contract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: the seed proof must run concurrently with the followed-ids read	-	-
+tests/privateDataPlane.integration.mjs	harness: refuses without a database (by design)		-	-
+tests/profileVerseLibrary.contract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: The input did not match the regular expression /’s Verse library/. Input:	-	-
+tests/profileVersePrivacy.contract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const profileAccess = await canViewUserProfile\(numericViewe	-	-
+tests/pushBindingConfirmation.restore.mjs	harness: needs the current-schema proof state		-	-
+tests/privateDataPlaneSuite.mjs	live: needs network services		-	-
+tests/r2MigrationRehearsal.restore.mjs	harness: needs its disposable stack/inputs	Node.js v24.14.1	-	-
+tests/r3BanContentAndContainment.restore.mjs	harness: needs the current-schema proof state		-	-
+tests/r3MediaAuthorityClosure.restore.mjs	harness: needs the current-schema proof state		-	-
+tests/readerCanonicalRuntimeContract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:	-	-
+tests/readerCommandsContract.mjs	harness: needs its disposable stack/inputs	Error: Cannot read properties of undefined (reading 'intent')	-	-
+tests/readerCatalogCompilerContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ Reader feed-item projection fetches visibility	-	-
+tests/readerLayoutSelectionContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ no layout root imports transport, runtime or persistence code	-	-
+tests/readerParticipationContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ both Reader profile editors expose display-name and managed-avatar controls	-	-
+tests/realtimeMechanicalBackend.contract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: missing end marker: /**	-	-
+tests/realtimeMechanicalFrontend.contract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ §5 badge, thread and profile doorbells retain authoritative rereads and polling floors: The expression evaluated to a falsy value:	-	-
+tests/realtimeGateway.liveproof.mjs	live proof: needs live services, refuses by design		-	-
+tests/resourcePackFileBackedContract.mjs	live: needs network services		-	-
+tests/restoreQuarantinePgProof.mjs	harness: needs its disposable stack/inputs	Error: Connection terminated unexpectedly	-	-
+tests/safetyCaseHandoff.proof.mjs	harness: needs its disposable stack/tools		0	1
+tests/selfVerseIdentityLifecycleContract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: The input did not match the regular expression /deactivate_self_verse_identity_v1/. Input:	-	-
+tests/runVariantReachabilityAudit.mjs	live: needs network services	"    context: ""rateLimit"""	-	-
+tests/serviceTopology.liveproof.mjs	live proof: needs live services, refuses by design		-	-
+tests/showcaseBackendWiringContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ feed item projects showcase	-	-
+tests/showcaseCatalogCompilerContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	x ShowcaseWallBlock identifies Showcase Wall	-	-
+tests/showcaseCommandsContract.mjs	harness: needs its disposable stack/inputs	Error: Cannot read properties of undefined (reading 'payload')	-	-
+tests/showcaseCanonicalRuntimeContract.mjs	live: needs network services	FAILS CLOSED (SW-R06)	-	-
+tests/showcaseDiscussionContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ the surface fetches a thread only for an open Work, and never polls	-	-
+tests/showcaseLayoutSelectionContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ discussion capabilities, canonical public query, and generation guards reach the surface	-	-
+tests/userMediaLive.proof.mjs	live proof: needs live services, refuses by design		-	-
+tests/variantLayerOperationalHardeningContract.mjs	harness: needs its disposable stack/inputs	✗ invalidation payload carries only allowed fields (no config/private data)	-	-
+tests/verseB6S2Cp04Declarations.contract.mjs	sparse worktree: docs absent here		-	-
+tests/verseB6S2DeclarationDeltaCheck.mjs	sparse worktree: docs absent here		-	-
+tests/verseB6S2AdminConfigRoutePgProof.mjs	look: 403 holds for a non-owner, but the refusal path issued 1 write statement (expected 0)	FAIL D4 a non-owner: 403 NOT_VERSE_OWNER, no write statement, revision unchanged	-	-
+tests/verseB6S2CommandPanelWritesPgProof.mjs	live: needs network services	FAIL I1 the owner mints an invite: 201 with the link; the row stores only the hash and tail (token NULL), expiring in ~7 days	-	-
+tests/verseB6S2DesignVisualUploadPgProof.mjs	live: needs network services	FAIL U1 the real handler answers 202 pending for the search slot, with the owner's checking view	-	-
+tests/verseChannelResourceCleanup.contract.mjs	live: needs network services		-	-
+tests/verseContainmentCoverage.contract.mjs	live: needs network services	    requestTimeoutMs: 10000	-	-
+tests/verseFavouriteChronology.contract.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: The input did not match the regular expression /favouriteVerseOrder = favourited[\s\S]*?\[orderToken, \.\.\.	-	-
+tests/verseFeedCandidatesLiveProof.mjs	live proof: needs live services, refuses by design		-	-
+tests/msgMediaSafetyStorage.dockerproof.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:	-	-
+tests/verseInviteDeepLink.contract.mjs	look: tripwire: getVersePreview now answers for a private Verse; confirm intended	✗ a private Verse is deliberately NOT forwarded — getVersePreview no longer refuses a private Verse — re-check whether the exclusion is stil	-	-
+tests/verseLifecycleReadPaths.mjs	look: fetchVerseById default no longer excludes terminal Verses (source check)	FAIL fetchVerseById excludes terminal Verses by default	-	-
+tests/verseB6S2ResourceIntegrityPgProof.mjs	live: needs network services	FAIL  P2 the service guards exactly these authorities	-	-
+tests/verseResourceModerationContract.mjs	live: needs network services		-	-
+tests/verseResourcePrivateStorageContract.mjs	live: needs network services		-	-
+tests/verseTaskCelebrationContract.mjs	stale contract: asserts source text or behaviour since changed (not CI-gated)	✗ it is genuinely shared — every Verse checklist drives it	-	-
+tests/verseResourcesContract.mjs	live: needs network services		-	-
+tests/vpsCandidatePerf.mjs	harness: refuses without a database (by design)		-	-
+tests/vpsThroughputLadder.mjs	live: needs network services		-	-
+tests/verseResourcesEndToEndContract.mjs	live: needs network services		-	-
+tests/accountDeletionManifest.pgproof.mjs	harness: needs a local env file (never production)		-	-
+tests/accountCopyReview.pgproof.mjs	harness: needs an isolated proof database URL		-	-
+tests/accountLifecycleWorker.pgproof.mjs	harness: needs the current-schema proof state		-	-
+tests/childSafetyEscalation.pgproof.mjs	harness: needs an isolated proof database URL		0	0
+tests/combinedDeletionCandidate.pgproof.mjs	harness: needs an isolated proof database URL		0	0
+tests/combinedMediaAuthority.pgproof.mjs	harness: needs its disposable stack/inputs	Error: Connection terminated unexpectedly	-	-
+tests/controlPlaneAutomation.pgproof.mjs	harness: needs a database URL/local Postgres		-	-
+tests/deletionWorkerRun.pgproof.mjs	harness: needs the current-schema proof state		-	-
+tests/feedBatch1NativeOperations.pgproof.mjs	sparse worktree: docs absent here		-	-
+tests/feedBatch3Share.pgproof.mjs	sparse worktree: docs absent here		-	-
+tests/inboxConversations.pgproof.mjs	harness: needs its disposable stack/inputs	  }	0	15
+tests/inboxSelfVerseEvents.pgproof.mjs	live: needs network services		-	-
+tests/mainAcceptanceContent.pgproof.mjs	harness: needs its disposable stack/inputs	AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:	0	1
+tests/mainBatch4FirstGeneration.pgproof.mjs	sparse worktree: docs absent here		-	-
+tests/mainBatch4NativeLifecycle.pgproof.mjs	sparse worktree: docs absent here		-	-
+tests/mainContentDelete.pgproof.mjs	harness: needs its disposable stack/inputs	  }	0	7
+tests/mainDeleteAtomicReview.pgproof.mjs	harness: needs its disposable stack/inputs	  }	0	6
+tests/mediaCacheLifecycle.pgproof.mjs	harness: needs a database URL/local Postgres		-	-
+tests/mediaInvalidationRestart.pgproof.mjs	harness: needs a database URL/local Postgres		-	-
+tests/mediaObjectFence.pgproof.mjs	harness: needs a database URL/local Postgres		-	-
+tests/mediaSafetyAdmission.pgproof.mjs	harness: needs the media-safety schema dump		-	-
+tests/mediaSafetyCancellation.pgproof.mjs	harness: needs the media-safety schema dump		-	-
+tests/mediaSafetyChildSafety.pgproof.mjs	harness: needs the media-safety schema dump		-	-
+tests/mediaSafetyDecisions.pgproof.mjs	harness: needs the media-safety schema dump		-	-
+tests/mediaSafetyMigrations.pgproof.mjs	harness: needs the media-safety schema dump		-	-
+tests/mediaSafetyRelease.pgproof.mjs	harness: needs the media-safety schema dump		-	-
+tests/mediaSafetyWorkerRole.pgproof.mjs	harness: needs the media-safety schema dump		-	-
+tests/messageSignalRealtime.pgproof.mjs	harness: needs seeded accounts		-	-
+tests/messagesLostSend.pgproof.mjs	harness: needs the current-schema proof state		0	1
+tests/messagesOlderCursor.pgproof.mjs	harness: needs its disposable stack/inputs	  }	0	2
+tests/messagesReadEcho.pgproof.mjs	harness: needs the current-schema proof state		0	1
+tests/messagesReadPrivacy.pgproof.mjs	harness: needs its disposable stack/inputs	  }	0	6
+tests/messagesSinceCursor.pgproof.mjs	harness: needs the current-schema proof state		0	1
+tests/messagingCloseGroupsRestrict.pgproof.mjs	live: needs network services		-	-
+tests/messagingSeatAuthority.pgproof.mjs	harness: needs the current-schema proof state		-	-
+tests/messagingGroupService.pgproof.mjs	live: needs network services		-	-
+tests/modMediaSafetyVerse.pgproof.mjs	harness: needs the media-safety schema dump		-	-
+tests/moderatorReview.pgproof.mjs	harness: needs the current-schema proof state		-	-
+tests/phase6DmStack.pgproof.mjs	harness: needs an old rehearsal docker stack		0	1
+tests/phase8bClosureFixes.pgproof.mjs	stale: older schema fixture		6	1
+tests/profileMainPosts.pgproof.mjs	harness: needs its disposable stack/inputs	  }	0	9
+tests/publicationGateEdits.pgproof.mjs	harness: needs the current-schema proof state		0	1
+tests/purgeDetachmentGuards.pgproof.mjs	harness: needs an isolated proof database URL		-	-
+tests/recipePublication.pgproof.mjs	harness: needs the current-schema proof state		-	-
+tests/recommendationTasteHistory.pgproof.mjs	harness: needs a database URL/local Postgres		-	-
+tests/reviewedPostDecisions.pgproof.mjs	harness: needs the current-schema proof state		-	-
+tests/userMediaCopyright.pgproof.mjs	harness: needs a local env file (never production)		-	-
+tests/verseInviteLinks.pgproof.mjs	live: needs network services		-	-
+tests/verseInviteRoleAuthority.pgproof.mjs	live: needs network services		-	-
+tests/verseReadRule.pgproof.mjs	harness: needs the current-schema proof state		0	10
+tests/verseReferrals.pgproof.mjs	live: needs network services		-	-
