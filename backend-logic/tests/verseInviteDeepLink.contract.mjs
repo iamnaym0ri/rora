@@ -129,14 +129,42 @@ check("a private Verse is deliberately NOT forwarded", () => {
     invitePage.includes("inviteResolvesToPreview(verse)"),
     "the invite page forwards unconditionally",
   );
-  // The reason, asserted so a later edit cannot quietly widen it: the preview
-  // ROUTE answers 404 for a private Verse, so forwarding trades a working
-  // invite card for a dead page.
+  // 2.2.19z triage (#2661): the preview route's early 404 for `private` went on 1 Sep (f77e4440b). The rule now
+  // lives in the access contract (versePreviewAccess) and the catalog card (MAIN-B5 C5-3.04.2, owner round 3:
+  // "every Verse can be previewed"; owner 19 Nov: an invite-only Verse's pictures are shown to non-members where it
+  // is listed). Keeping the forward conservative is a client (phone-frozen) decision; what is pinned here is what a
+  // non-member of an invite-only or private Verse can get from the route: never the full preview.
   const service = readFileSync(resolve(HERE, "../verseArch/verseService.js"), "utf8");
-  assert.ok(
-    service.includes('if (String(verse.visibility || "").trim().toLowerCase() === "private") {'),
-    "getVersePreview no longer refuses a private Verse — re-check whether the exclusion is still needed",
-  );
+  assert.ok(service.includes("const access = await versePreviewAccess({ verse, userId: req.user?.id, invite,"),
+    "getVersePreview no longer asks the access contract; re-check what a private Verse discloses");
+});
+
+check("a non-member of an invite-only or private Verse never gets the full preview; a valid invite gets the name only", async () => {
+  const { versePreviewAccess, invitationPreview } = await import("../verseArch/contracts/versePreviewAccess.js");
+  const stranger = async () => false;
+  const future = new Date(Date.now() + 86_400_000).toISOString();
+  for (const visibility of ["invite_only", "private"]) {
+    const verse = { verse_id: 9, owner_user_id: 2, status: "active", visibility, slug: "v", compiled_payload: { name: "N" } };
+    assert.equal(await versePreviewAccess({ verse, userId: 3, invite: null, membership: stranger }), "denied", `${visibility}: no invite`);
+    assert.equal(await versePreviewAccess({ verse, userId: null, invite: null, membership: stranger }), "denied", `${visibility}: signed out`);
+    const invite = { verse_id: 9, expires_at: future, revoked_at: null, max_uses: null, use_count: 0, recipient_user_id: null };
+    assert.equal(await versePreviewAccess({ verse, userId: 3, invite, membership: stranger }), "invitation");
+    assert.equal(await versePreviewAccess({ verse, userId: 3, invite: { ...invite, verse_id: 10 }, membership: stranger }), "denied",
+      "an invite for another Verse admits nothing");
+    const card = invitationPreview(verse, 3);
+    assert.deepEqual(Object.keys(card).sort(), ["showcase", "verse", "viewer"]);
+    assert.deepEqual(Object.keys(card.showcase), ["title"], "the invitation card is the name only");
+  }
+  // Denied, signed in: the catalog card is the Verse's own card (C5-2.05) with no content, members or stats.
+  const { catalogVersePreview } = await import("../roraArch/services/verseCatalogPreview.js");
+  const card = { slug: "v", name: "N", visibility: "invite_only", heroImageUrl: "/media/x", identity: null, author: null };
+  const preview = await catalogVersePreview({ verse_id: 9, status: "active", visibility: "invite_only" }, 3,
+    { cards: async () => new Map([[9, card]]), standing: async () => ({ joinState: "none" }) });
+  assert.deepEqual(preview.showcase.stats, []);
+  assert.equal(preview.viewer.cta, "invite_required");
+  for (const key of ["members", "rooms", "posts", "feed", "content", "memberCount"]) assert.equal(key in preview, false, key);
+  assert.equal(await catalogVersePreview({ verse_id: 9, status: "active" }, null, { cards: async () => new Map([[9, card]]) }), null,
+    "signed out: nothing");
 });
 
 check("the preview page can act on an invite token", () => {

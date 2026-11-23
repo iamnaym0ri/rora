@@ -137,9 +137,11 @@ test("a deadline timeout is classified POSSIBLY_PROCESSED and never repeated", a
   });
   let error = null;
   try {
+    // 2.2.19z triage: on the live workload. aesthetic_naming is contained (legalInputBoundary) and is refused
+    // before any request, so it can no longer reach a deadline (pinned in the next test).
     await executeInvocation({
       adapter, invocation: invocation(), model: "claude-opus-5",
-      workload: WORKLOAD.AESTHETIC_NAMING, callRole: CALL_ROLE.NAME,
+      workload: WORKLOAD.TRANSLATION, callRole: CALL_ROLE.FRAMING,
       deadlineMs: 1_000,
     });
   } catch (e) { error = e; }
@@ -149,6 +151,18 @@ test("a deadline timeout is classified POSSIBLY_PROCESSED and never repeated", a
   assert.equal(error.attempts.length, 1);
   assert.equal(error.attempts[0].billingState, BILLING_STATE.POSSIBLY_PROCESSED,
     "a timeout after submission may already have been billed and must never value to zero");
+});
+
+test("a contained workload (aesthetic naming) is refused before any request", async () => {
+  let calls = 0;
+  withFetch(async () => { calls += 1; return okResponse(); });
+  let error = null;
+  try {
+    await executeInvocation({ adapter, invocation: invocation(), model: "claude-opus-5",
+      workload: WORKLOAD.AESTHETIC_NAMING, callRole: CALL_ROLE.NAME, deadlineMs: 1_000 });
+  } catch (e) { error = e; }
+  assert.equal(error?.code, "ai_input_review_required");
+  assert.equal(calls, 0, "nothing was sent");
 });
 
 test("the retry rule refuses anything not provably unbilled", () => {

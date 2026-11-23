@@ -161,7 +161,9 @@ try {
   check("D3 the same reset again with its idempotency key: no new revision (the config reads back unchanged)", Number(hub3?.config_revision) === 3
     && JSON.stringify(hub3?.config) === JSON.stringify(hub2?.config), JSON.stringify({ status: resetAgain.status, code: resetAgain.body?.code, revision: hub3?.config_revision }));
 
-  // D4 — not the owner: refused before any write.
+  // D4 — not the owner: refused before any write. D3's owner audit is fire-and-forget: let it land first, or it is
+  // counted in D4's window (2.2.19z triage: the "1 write statement" was D3's owner.config.patched row, actor 7).
+  await settle();
   let mark = log.length;
   const stranger = await call(verseService.updateVerseAdminConfig, { user: OTHER, params: { id: String(HUB) },
     body: { builder_config: { designProfile: { accent: "#000000" } }, idempotencyKey: "proof-stranger" } });
@@ -219,11 +221,13 @@ try {
     JSON.stringify({ status: identity.status, code: identity.body?.code, error: identity.body?.error, revision: reader1?.config_revision, namePaths }));
   check("R1 the official Verse name is unchanged (V5): the archive name is not the Verse name", reader1?.compiled_payload?.name === reader0?.compiled_payload?.name
     && reader1?.compiled_payload?.name !== "The Long Archive", JSON.stringify({ before: reader0?.compiled_payload?.name, after: reader1?.compiled_payload?.name }));
+  await settle();
+  const readerBeforeStranger = await state(READER);
   mark = log.length;
   const wrongVerse = await call(verseService.updateVerseAdminConfig, { user: OTHER, params: { id: String(READER) },
     body: { builder_config: { reader: { displayName: "Taken over" } }, idempotencyKey: "proof-reader-stranger" } });
   check("R2 a non-owner can't change the archive identity: 403, no write", wrongVerse.status === 403 && writesIn(mark).length === 0
-    && (await state(READER))?.config?.builderSurface?.reader?.displayName === "The Long Archive", JSON.stringify({ status: wrongVerse.status }));
+    && JSON.stringify((await state(READER))?.config) === JSON.stringify(readerBeforeStranger?.config), JSON.stringify({ status: wrongVerse.status }));
 } catch (error) {
   check("proof ran to the end", false, error?.stack || String(error));
 } finally {

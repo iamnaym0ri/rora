@@ -80,7 +80,8 @@ const verseModel = read("verseArch/verseModel.js");
 test("fetchVerseById excludes terminal Verses by default", () => {
   assert.match(
     verseModel,
-    /export async function fetchVerseById\(verseId, \{ includeTerminal = false \} = \{\}\)/,
+    // 2.2.19z triage: other options may follow (2210d8129 added `columns`); the default stays exclusion.
+    /export async function fetchVerseById\(verseId, \{ includeTerminal = false(?:, [a-zA-Z]+ = [^,}]+)* \} = \{\}\)/,
     "the default must be exclusion, not inclusion",
   );
   const body = functionBody(verseModel, "export async function fetchVerseById(");
@@ -168,9 +169,12 @@ test("the joined-verse feed drops seats whose Verse is terminal, not just the ve
 });
 
 test("Look Into drops seats whose Verse is terminal", () => {
+  // 2.2.19z triage: discovery moved to lookIntoDiscovery.js (63daa339f); the service fans out over its result.
+  const discovery = read("roraArch/services/lookIntoDiscovery.js");
+  assert.match(discovery, /\.not\('status', 'in', TERMINAL_STATUS_IN_LIST\)/);
+  assert.match(discovery, /const servableSubaccounts = subaccounts\.filter/);
   const src = read("roraArch/services/lookIntoService.js");
-  assert.match(src, /TERMINAL_STATUS_IN_LIST/);
-  assert.match(src, /const servableSubaccounts = subaccounts\.filter/);
+  assert.match(src, /const \{[^}]*\bservableSubaccounts\b[^}]*\} = await discoverLookInto\(/);
   // Per-seat work fans out over the SERVABLE seats only (bounded concurrency).
   assert.match(src, /mapInOrderWithConcurrency\(\s*servableSubaccounts,/);
   assert.doesNotMatch(src, /mapInOrderWithConcurrency\(\s*subaccounts,/);
@@ -185,13 +189,33 @@ test("the Verse entry handler still requires an active Verse", () => {
   assert.match(src, /if \(String\(verseRow\.status \|\| ""\)\.trim\(\)\.toLowerCase\(\) !== "active"\) \{/);
 });
 
-test("the Verse preview handler admits only active or lifecycle-dormant Verses", () => {
+test("the Verse preview handler admits only active or lifecycle-dormant Verses", async () => {
+  // 2.2.19z triage: the rule moved into the access contract (versePreviewAccess) and the catalog card
+  // (verseCatalogPreview); the handler reads through the default-excluding fetchVerseById.
   const src = read("verseArch/verseService.js");
   const body = functionBody(src, "export async function getVersePreview(");
-  assert.match(body, /!\["active", "dormant"\]\.includes\(status\)/);
-  assert.match(body, /visibility \|\| ""\)\.trim\(\)\.toLowerCase\(\) === "private" && status === "dormant"/,
-    "private dormant previews must remain membership-gated");
-  assert.match(body, /fetchActiveMembership\(verse\.verse_id, viewerId\)/);
+  assert.match(body, /await verseModel\.fetchVerseById\(resolved\.verse_id\);/, "the preview reads with the default exclusion");
+  assert.match(body, /await versePreviewAccess\(/);
+  assert.match(body, /if \(access === 'denied'\)/);
+  const { versePreviewAccess } = await import("../verseArch/contracts/versePreviewAccess.js");
+  const member = async () => true, stranger = async () => false;
+  for (const status of [...TERMINAL_VERSE_STATUSES, ...HIDDEN_BIRTH_STATUSES]) {
+    for (const visibility of ["public", "unlisted", "invite_only", "private"]) {
+      assert.equal(await versePreviewAccess({ verse: { verse_id: 1, owner_user_id: 2, status, visibility }, userId: 2, membership: member }), "denied",
+        `${status}/${visibility} must not preview, even for its owner`);
+    }
+  }
+  assert.equal(await versePreviewAccess({ verse: null, userId: 2, membership: member }), "denied", "a terminal Verse reads as null: denied");
+  for (const visibility of ["public", "invite_only", "private"]) {
+    const dormant = { verse_id: 1, owner_user_id: 2, status: "dormant", visibility };
+    assert.equal(await versePreviewAccess({ verse: dormant, userId: 3, membership: stranger }), "denied", `a dormant ${visibility} Verse is members-only`);
+    assert.equal(await versePreviewAccess({ verse: dormant, userId: 3, membership: member }), "full");
+  }
+  const { catalogVersePreview } = await import("../roraArch/services/verseCatalogPreview.js");
+  const never = async () => { throw new Error("a non-active Verse must not be read"); };
+  for (const status of ["dormant", ...TERMINAL_VERSE_STATUSES]) {
+    assert.equal(await catalogVersePreview({ verse_id: 1, status }, 3, { cards: never, standing: never }), null, `${status}: no catalog card`);
+  }
 });
 
 test("Channel Hub chat authority still requires an active Verse row", () => {
