@@ -3656,10 +3656,12 @@ export async function createVerseWithRecipeInstance({
 // `includeTerminal: true` is the explicit opt-in for the paths that must see a
 // terminal Verse — the lifecycle authority (which has to load an archived Verse
 // in order to restore it) and nothing else by default.
-export async function fetchVerseById(verseId, { includeTerminal = false } = {}) {
+// `columns`: a caller that needs a few fields (the realtime topic authority, re-checked every minute per
+// subscription) reads only those; everyone else gets the whole row, as before.
+export async function fetchVerseById(verseId, { includeTerminal = false, columns = "*" } = {}) {
   let req = supabase
     .from("verses")
-    .select("*")
+    .select(columns)
     .eq("verse_id", verseId);
   if (!includeTerminal) req = req.not("status", "in", TERMINAL_STATUS_IN_LIST);
   const { data, error } = await req.maybeSingle();

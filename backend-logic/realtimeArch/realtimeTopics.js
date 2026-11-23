@@ -207,11 +207,15 @@ async function authorizeVerseChatScope(userId, [verseId, scopeKey], action) {
  * room's. The doorbell names only a post id; the feed read the client then
  * makes applies every visibility and moderation filter itself.
  */
+// The three fields the rule reads. The sweep re-checks every subscription each minute, and a Verse row is ~12 KB
+// (list 04: 8 `verse.stats` topics on the Joined feed were ~100 KB a minute per phone with the whole row).
+const VERSE_AUTHORITY_COLUMNS = "verse_id, owner_user_id, status";
+
 async function authorizeVerseFeed(userId, [verseId]) {
   if (!/^[1-9][0-9]{0,17}$/.test(String(verseId))) return deny();
   const id = Number(verseId);
   const [model, rules] = await Promise.all([verseModel(), chatAuthorityRules()]);
-  const verse = await model.fetchVerseById(id);
+  const verse = await model.fetchVerseById(id, { columns: VERSE_AUTHORITY_COLUMNS });
   if (!verse || !rules.isActiveChannelHubRow(verse) || Number(verse.verse_id) !== id) return deny();
   if (Number(verse.owner_user_id) === Number(userId)) return allow();
   const membership = await model.fetchActiveMembership(id, userId);
