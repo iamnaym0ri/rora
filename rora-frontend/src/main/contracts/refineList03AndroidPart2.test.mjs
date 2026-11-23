@@ -184,7 +184,8 @@ test("wiring: the polls ask their doorbell; shared posts send their ETag; the op
   assert.match(section, /readThrough\(axios, viewerIdRef\.current, "messages\.lookInto", "\/rora\/main\/messages\/look-into"\)/);
   assert.match(read("../../platform/useHeldText.js"), /useBackgroundRefresh\(refresh, enabled && Boolean\(scope\), interval\);/);
   const dmIsland = read("../messages/notifications/MainDmIsland.jsx");
-  assert.match(dmIsland, /const freshMs = timedPoll \? 60000 : 0;/);
+  // List 04 item 2: 75 s (idleReaders.ISLAND_THREADS_FRESH_MS), so it no longer races the Messages screen's 60 s floor.
+  assert.match(dmIsland, /const freshMs = timedPoll \? ISLAND_THREADS_FRESH_MS : 0;/);
   assert.match(dmIsland, /readThrough\(axios, String\(user\.id\), 'main\.settings', '\/rora\/main\/settings'/);
   assert.match(read("../messages/lib/sharedPostCache.js"), /cachedGet\(axios, sharedPostReadPath\(target\), \{ etag: shown\?\.etag \|\| null \}\)/);
   assert.match(read("../inbox/useMainInbox.js"), /if \(realtimeOpen\(\) && Date\.now\(\) - last < 60000\) return;/);

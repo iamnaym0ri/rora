@@ -94,10 +94,35 @@ test("2c: settings are read on open, on resume, after an own change and every 5 
   assert.match(island, /if \(document\.visibilityState === 'visible'\) \{ settingsDue = true; void controller\.refresh\(\); \}/, "resume");
   assert.match(island, /const settingsPoll = setInterval\(\(\) => \{ timedPoll = true; settingsDue = true; void controller\.refresh\(\); \}, SETTINGS_REREAD_MS\);/);
   assert.match(island, /clearInterval\(poll\); clearInterval\(settingsPoll\);/);
-  // The thread list keeps its rule (a ring reads it; the timed poll takes a copy checked in the last minute).
-  assert.match(island, /const freshMs = timedPoll \? 60000 : 0;/);
+  // The thread list: a ring reads it; the timed poll takes a copy checked in the last 75 s (2e).
+  assert.match(island, /const freshMs = timedPoll \? ISLAND_THREADS_FRESH_MS : 0;/);
   const settings = read("../settings/hooks/useMainSettings.js");
   assert.match(settings, /async function sendSectionPatch\(sectionKey, patch\) \{\n\s*try \{\n\s*return await sendSectionPatchRequest\(sectionKey, patch\);\n\s*\} finally \{\n\s*resourceCache\.invalidate\("main\.settings"\);/);
+});
+
+test("2e: the DM island's timed list read no longer races the Messages screen's 60 s floor", async () => {
+  const { ISLAND_THREADS_FRESH_MS } = await import("../messages/lib/idleReaders.js");
+  const { createResourceCache, readThrough } = await import("../../platform/resourceCache.js");
+  assert.equal(ISLAND_THREADS_FRESH_MS, 75_000);
+  let t = 0, asked = 0;
+  const request = { get: async () => { asked += 1; return { status: 200, data: { threads: [] }, headers: { etag: 'W/"1"' } }; } };
+  const run = async (freshMs) => {
+    const memory = new Map();
+    const storage = { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v), removeItem: (k) => memory.delete(k),
+      get length() { return memory.size; }, key: (i) => [...memory.keys()][i] };
+    const cache = createResourceCache({ storage, boundary: null, now: () => t });
+    t = 0; asked = 0;
+    await readThrough(request, "28", "messages.threads", "/rora/main/messages/threads", { cache, now: () => t });
+    // The screen's next 60 s floor read is still in flight; the island's 90 s tick lands at 64 s on the copy from 0 s.
+    t = 64_000;
+    await readThrough(request, "28", "messages.threads", "/rora/main/messages/threads", { cache, now: () => t, freshMs });
+    const at64 = asked;
+    t = 90_001; // no screen reading: the island's own next tick
+    await readThrough(request, "28", "messages.threads", "/rora/main/messages/threads", { cache, now: () => t, freshMs });
+    return [at64, asked];
+  };
+  assert.deepEqual(await run(60_000), [2, 2], "at 60 s it read again a moment after the screen");
+  assert.deepEqual(await run(ISLAND_THREADS_FRESH_MS), [1, 2], "at 75 s it takes the kept copy, and still reads on its own tick");
 });
 
 test("2d: unread-count and unread-summary count different things, so both stay (and keep their floors)", () => {

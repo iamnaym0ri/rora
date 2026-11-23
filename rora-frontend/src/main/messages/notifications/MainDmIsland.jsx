@@ -10,7 +10,7 @@ import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { subscribeToMessageSignals } from '../../lib/roraRealtimeAdapter.js';
 import { activeMainConversation } from './activeMainConversation.js';
 import { createMainDmIslandController } from './mainDmIsland.js';
-import { SETTINGS_REREAD_MS, settingsFreshMs } from '../lib/idleReaders.js';
+import { ISLAND_THREADS_FRESH_MS, SETTINGS_REREAD_MS, settingsFreshMs } from '../lib/idleReaders.js';
 import './main-dm-island.css';
 
 // No close button (owner, 6 Nov): the island is swiped up to go away, and it
@@ -57,7 +57,7 @@ export default function MainDmIsland() {
         // With their ETags (list 03 part 2): a 304 answers from the kept copy.
         // The timed poll takes a list another reader checked in the last minute
         // (the Messages screen's own floor poll); a ring always reads.
-        const freshMs = timedPoll ? 60000 : 0;
+        const freshMs = timedPoll ? ISLAND_THREADS_FRESH_MS : 0;
         const settingsMs = settingsFreshMs({ due: settingsDue });
         timedPoll = false; settingsDue = false;
         const [threads, settings] = await Promise.all([

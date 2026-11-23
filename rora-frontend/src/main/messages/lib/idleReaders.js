@@ -14,6 +14,12 @@ export function listRefreshNeeded({ floorOnly = false, lastListReadAt = 0, now =
   return !floorOnly || now - (Number(lastListReadAt) || 0) >= LIST_FLOOR_MS;
 }
 
+// The DM island's own 90 s poll of the thread list takes a copy another reader checked recently. At 60 s it raced the
+// Messages screen's 60 s floor: started while that read was still in flight, it saw the copy 60-64 s old and read the
+// list again a second later (A16, 23 Nov: threads at 428 s and 429 s). 75 s still reads whenever no screen covers it
+// (the island's own last read is 90 s old); a ring always reads.
+export const ISLAND_THREADS_FRESH_MS = 75_000;
+
 // Call history (the call cards in the open conversation): read when it opens (a navigation), on resume, on a local
 // call change (historyRevision) and on the `calls.incoming` doorbell for this conversation. That topic carries every
 // change of a Main call to every member of its thread (the caller too, after its ring: realtimeContract.js), so while
