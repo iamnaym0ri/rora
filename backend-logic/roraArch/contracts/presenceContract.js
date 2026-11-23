@@ -16,6 +16,7 @@ import { supabase } from "../../shared/db.js";
 import * as settingsModel from "../models/settingsModel.js";
 import * as blockModel from "../models/blockModel.js";
 import { logger } from "../../shared/logger.js";
+import { getPresenceCache, withHeldBeats } from "../services/presenceCache.js";
 
 // --- Constants ---
 
@@ -36,9 +37,15 @@ const OFFLINE_THRESHOLD_MS = 60 * 60 * 1000;   // 1 hour
 /**
  * Update user's presence heartbeat.
  * Called on user activity (API calls, explicit heartbeat).
+ * REFINEMENT list 04: the beat is held in Redis and Postgres is written at most once per 10 minutes per account
+ * (services/presenceCache.js); reads apply the held beat, so the derived status is unchanged. Without Redis, every
+ * beat writes Postgres as before.
  */
 export async function heartbeat(userId) {
-  const now = new Date().toISOString();
+  const at = Date.now();
+  const cache = getPresenceCache();
+  if (cache && !(await cache.beat(userId, at))) return;
+  const now = new Date(at).toISOString();
   const { error } = await supabase
     .from("user_presence")
     .upsert(
@@ -52,7 +59,10 @@ export async function heartbeat(userId) {
       { onConflict: "user_id" }
     );
 
-  if (error) logger.error({ err: error, context: "heartbeat" }, "Presence heartbeat failed");
+  if (error) {
+    logger.error({ err: error, context: "heartbeat" }, "Presence heartbeat failed");
+    await cache?.releaseWrite(userId);
+  }
 }
 
 /**
@@ -78,6 +88,8 @@ export async function setStatus(userId, status, customStatus = null) {
     );
 
   if (error) logger.error({ err: error, context: "setStatus" }, "Presence status update failed");
+  // The next beat writes Postgres (and sets the status back to active), exactly as before the Redis beat.
+  await getPresenceCache()?.releaseWrite(userId);
 }
 
 /**
@@ -129,7 +141,8 @@ export async function getPresence(userId, requestingUserId = null) {
     return null;
   }
   if (!data) return { userId, status: PRESENCE_STATUS.OFFLINE };
-  return resolvePresenceStatus(data);
+  const [row] = withHeldBeats([data], await getPresenceCache()?.lastBeats([data.user_id]));
+  return resolvePresenceStatus(row);
 }
 
 /**
@@ -191,7 +204,9 @@ export async function getPresenceBatch(userIds, requestingUserId = null) {
   }
 
   const result = new Map();
-  for (const row of presenceResult.data || []) {
+  const rows = presenceResult.data || [];
+  const held = rows.length ? await getPresenceCache()?.lastBeats(rows.map((row) => row.user_id)) : null;
+  for (const row of withHeldBeats(rows, held)) {
     if (hiddenSet.has(row.user_id)) {
       result.set(row.user_id, { userId: row.user_id, status: "hidden" });
     } else {
@@ -253,6 +268,7 @@ export async function goOffline(userId) {
     );
 
   if (error) logger.error({ err: error, context: "goOffline" }, "Failed to mark presence offline");
+  await getPresenceCache()?.releaseWrite(userId);
 }
 
 // --- Privacy helpers ---
