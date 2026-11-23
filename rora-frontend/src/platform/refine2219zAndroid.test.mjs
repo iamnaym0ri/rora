@@ -4,7 +4,10 @@
 //   2. the backer badge is gone on every platform (Settings section, profile and card badges, the Join Manager
 //      switch), and Hide ads is gone everywhere; the server's data and routes are untouched;
 //   3. tablets: no build-level filter is reliable, so the manifest declares none and tablets are excluded in Play
-//      Console's device catalog (report: docs/reports/refine-2219z-android-2026-11-23.md).
+//      Console's device catalog; a tablet that slips through keeps the portrait lock on Android 16 (#2671,
+//      PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY) (report: docs/reports/refine-2219z-android-2026-11-23.md);
+//   4. the sign-up "Have a backer key?" field is gone on every platform (owner directive); the server still accepts
+//      the optional field, the client just never sends it.
 // VerseGenerateFlow.jsx and SettingsPage.jsx import axios.jsx and cannot load under node, so their wiring is pinned
 // by source; the consent store is pure and is exercised directly.
 import { test } from "node:test";
@@ -212,4 +215,27 @@ test("the manifest declares no screen filter (tablets are excluded in Play Conso
     assert.equal(manifest.includes(filter), false, `${filter} is not declared`);
   }
   assert.match(manifest, /android:screenOrientation="portrait"/, "phones keep the portrait lock");
+});
+
+test("a tablet that slips through keeps the portrait lock on Android 16: the opt-out is declared once, on <application>", () => {
+  const code = manifest.replace(/<!--[\s\S]*?-->/g, "");
+  const property = /<property\s+android:name="android\.window\.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"\s+android:value="true"\s*\/>/g;
+  assert.equal((code.match(property) || []).length, 1, "declared exactly once, value true");
+  const application = code.slice(code.indexOf("<application"), code.indexOf("</application>"));
+  const firstActivity = application.indexOf("<activity");
+  assert.ok(application.search(property) > 0 && application.search(property) < firstActivity, "a direct child of <application>, before any component");
+  assert.doesNotMatch(code, /android:resizeableActivity|android:(min|max)AspectRatio/, "no other resizability knob that would change phones");
+});
+
+// ---------------------------------------------------- 4. sign-up backer key ---
+
+test("sign-up asks for no backer key on any platform, and never sends one", () => {
+  for (const page of ["../pages/Register.jsx", "../pages/RegisterComplete.jsx"]) {
+    const code = read(page);
+    assert.doesNotMatch(code, /backer|Backer/, `${page}: no field, state, draft, payload or error branch`);
+    assert.doesNotMatch(code, /early supporter|Thank you for your support/, `${page}: no badge promise`);
+    assert.match(code, /acceptedTerms: legalAccepted,/, `${page}: the completion payload is otherwise unchanged`);
+  }
+  const css = read("../pages/auth/signup-layout.css");
+  assert.equal(css.includes("signup-backer"), false, "no orphaned sign-up backer styles");
 });
