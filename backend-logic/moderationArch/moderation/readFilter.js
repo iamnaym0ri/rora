@@ -40,6 +40,19 @@ async function reconcileOwnerAdmissions(modMap, subjectType, viewerUserId, viewe
   for (const [id, state] of states) modMap.set(id, { ...state, [CURRENT_ADMISSION]: rows.get(id) || null });
 }
 
+// An anonymous viewer (the public share page `/s/...`, crawlers) has filed no reports, so content_reports is never
+// asked for one: its reporter_user_id is bigint, and a null id there answers 22P02, not "none" (logged on every
+// `GET /s/verse-post/:n` since 2.2.19t). The answer only drives `reportable`; it never gates visibility.
+function reporterIdOf(viewerUserId) {
+  const id = Number(viewerUserId);
+  return viewerUserId != null && Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+async function viewerReportedIds(viewerUserId, subjectType, subjectIds) {
+  if (reporterIdOf(viewerUserId) === null) return new Set();
+  return repository.getUserReportedSubjectIds(viewerUserId, subjectType, subjectIds);
+}
+
 /**
  * Filter a list of content items by moderation state.
  * Returns only items the viewer is allowed to see, with moderation annotations.
@@ -76,11 +89,7 @@ export async function filterContentList(items, {
   await reconcileOwnerAdmissions(modMap, subjectType, viewerUserId, viewerTier);
 
   // Batch check which items this viewer has already reported
-  const reportedIds = await repository.getUserReportedSubjectIds(
-    viewerUserId,
-    subjectType,
-    subjectIds
-  );
+  const reportedIds = await viewerReportedIds(viewerUserId, subjectType, subjectIds);
 
   const filtered = [];
 
@@ -118,7 +127,8 @@ export async function filterSingleItem(item, {
   const modMap = new Map([[sid, await repository.getSubjectState(subjectType, sid)]]);
   if (modMap.get(sid)) await reconcileOwnerAdmissions(modMap, subjectType, viewerUserId, viewerTier);
   const modState = modMap.get(sid);
-  const alreadyReported = await repository.hasUserReported(viewerUserId, subjectType, sid);
+  const alreadyReported = reporterIdOf(viewerUserId) !== null
+    && await repository.hasUserReported(viewerUserId, subjectType, sid);
 
   return annotateItem(item, modState, {
     viewerUserId,
@@ -149,11 +159,7 @@ export async function annotateContentPackets(packets, {
     if (error?.code === "moderation_state_unavailable") return [];
     throw error;
   }
-  const reportedIds = await repository.getUserReportedSubjectIds(
-    viewerUserId,
-    SUBJECT_TYPES.POST,
-    subjectIds
-  );
+  const reportedIds = await viewerReportedIds(viewerUserId, SUBJECT_TYPES.POST, subjectIds);
 
   const result = [];
 
