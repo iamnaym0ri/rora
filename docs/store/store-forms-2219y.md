@@ -151,7 +151,7 @@ Keys: R = required, O = optional, E = ephemeral (processed in memory only). Purp
 | Declaration | Answer | Basis |
 |---|---|---|
 | App category | Social | |
-| Target audience | **16–17 and 18+** (not under 16). "Appeals to children": **No** | Minimum age 16 (18 in MS and TN). Teens get minor mode. Families policy doesn't apply |
+| Target audience | **16–17 and 18+** (not under 16). "Appeals to children": **No** | Minimum age 16 (18 in MS, TN, TX, UT and LA). Teens get minor mode. Families policy doesn't apply |
 | Ads | **No ads** | p8 |
 | Advertising ID | **No** | No ads or analytics SDK. **Android confirms in the store build** that the merged manifest has no `com.google.android.gms.permission.AD_ID`; if it does, answer for that SDK instead |
 | App access | "All or some functionality is restricted": the demo account (O-18) plus the §5 instructions | |
@@ -277,7 +277,7 @@ NCMEC reporting and the Anthropic Verse setup add no new type: the data involved
 | Age assurance | **Yes, limited:** a self-declared birthday plus Apple's Declared Age Range; the lower age wins. Not identity verification (p13) |
 | Mature themes, profanity, horror, alcohol/tobacco/drugs, medical, gambling, contests, violence | Rora's own content has none. In UGC: ordinary swearing isn't filtered, so profanity is **infrequent/mild**. Slurs and threats are refused. Images clearly violent are refused |
 | Sexual content or nudity | **None permitted.** Clearly explicit images are refused at upload |
-| Resulting rating | **16+** (the product's minimum age; 18 in MS/TN is enforced in the product). If Apple calculates lower, choose the higher rating |
+| Resulting rating | **16+** (the product's minimum age; 18 in MS, TN, TX, UT and LA is enforced in the product). If Apple calculates lower, choose the higher rating |
 | Made for Kids | **No** |
 
 ### 4.2 Google Play (IARC)
@@ -296,10 +296,11 @@ NCMEC reporting and the Anthropic Verse setup add no new type: the data involved
 
 ## 5. Review notes and the reviewer account
 
-**The demo account (O-18), UNKNOWN (owner supplies):**
-- a new, non-personal adult account, a member of a few test Verses, with generated content only;
+**The demo account (O-18): account 30** (owner, 23 Nov, #2668), once its cleanup plan is approved and done
+(inventory and plan: `docs/reports/refine-2219z-18plus-backer-demo30-server-2026-11-23.md` on `server/refine`):
+- an adult account (18–24 band), no second factor; after the cleanup it shows only generated content;
 - the password goes only into each Console's app-access field;
-- never accounts 28 or 30.
+- never account 28; while a store review runs, no agent uses 30 for tests.
 
 **OWNER QUESTION: a second reviewer account for calls.** A reviewer can't test a call alone.
 - **Option 1:** name a second demo account in the notes, as the call partner (the owner answers on request).
@@ -311,7 +312,7 @@ The recording is the lighter path.
 
 > Rora is a 16+ community social app. Sign-up asks for a birthday, checked with the app store's age signal; accounts aged 16–17 are in a protected minor mode. Sign-in options: email, Google, Discord and Sign in with Apple.
 >
-> **Availability:** new accounts can be created only from 12 countries (US, CA, AR, CL, CR, TT, JP, KR, HK, SG, NZ, CH); in Mississippi and Tennessee only from age 18. **Please use the demo account provided:** existing accounts can sign in from any country.
+> **Availability:** new accounts can be created only from 12 countries (US, CA, AR, CL, CR, TT, JP, KR, HK, SG, NZ, CH); in Mississippi, Tennessee, Texas, Utah and Louisiana only from age 18. **Please use the demo account provided:** existing accounts can sign in from any country.
 >
 > **User-generated content safety:** open a Verse from the Verses tab, then a post. Use "…" → Report (posts, comments, messages, users, Verses, and from inside a call). Block is in a profile's menu. Text with slurs or threats is refused ("This message can't be sent"); borderline text is held for review. Every uploaded image and video is checked against known child sexual abuse material (Arachnid Shield) before it is stored; a match is blocked, the account suspended and the match reported to NCMEC automatically. Images are also screened by Google Cloud Vision, and clearly explicit or violent ones are refused.
 >
@@ -346,7 +347,7 @@ Keep the "Sign in with Apple" mention only once 703 passes. Keep the "background
 | Store builds 2.2.19 (2219) from `release/2.2.19y` | android (AAB), iMac (archive) |
 | Play: 512×512 icon (android exports it), 1024×500 feature graphic, at least 2 phone screenshots | android / coordinator / owner |
 | Apple: iPhone 6.9-inch screenshots (1320×2868 or 1290×2796). iPhone only, no iPad set | iMac / owner |
-| Screenshots show only the demo account and generated content, never accounts 28 or 30 | everyone |
+| Screenshots show only the demo account (30, after its cleanup) and generated content, never account 28 | everyone |
 | FGS video (§2.4) | owner, with two test accounts |
 | A6, 703 proof, demo account | owner |
 
@@ -402,7 +403,7 @@ Safety
 
 Good to know
 • No ads and no purchases.
-• Rora is small and new. New accounts can be created only from the United States, Canada, Argentina, Chile, Costa Rica, Trinidad and Tobago, Japan, South Korea, Hong Kong, Singapore, New Zealand and Switzerland. In Mississippi and Tennessee, Rora is available only to people aged 18 or older.
+• Rora is small and new. New accounts can be created only from the United States, Canada, Argentina, Chile, Costa Rica, Trinidad and Tobago, Japan, South Korea, Hong Kong, Singapore, New Zealand and Switzerland. In Mississippi, Tennessee, Texas, Utah and Louisiana, Rora is available only to people aged 18 or older.
 • Calls are encrypted in transit and never recorded, but they are not end-to-end encrypted. Messages are encrypted in transit and stored encrypted, and Rora's operator can read them when handling a report.
 
 Privacy policy: https://rorasocial.com/privacy
