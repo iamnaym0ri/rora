@@ -60,6 +60,8 @@ import { listProfileMainPosts } from "./services/profileMainPostsService.js";
 import * as messaging from "./services/messagingService.js";
 import { postThreadTyping } from "./services/messageTypingService.js";
 import * as settings from "./services/settingsService.js";
+import * as aiSetupConsent from "./services/aiSetupConsentService.js";
+import { aiSetupConsentSchema } from "./schemas/aiSetupConsentSchema.js";
 import * as accountSecurity from "./services/accountSecurityService.js";
 import * as accountDeletion from "./services/accountDeletionService.js";
 import * as accountLifecycle from "./services/accountLifecycleService.js";
@@ -1574,6 +1576,10 @@ router.post("/messages/threads/:threadId/leave", requireAuth, rateLimit("msg-gro
 router.get("/settings", requireAuth, revalidatedJson, settings.getSettings);
 router.patch("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
+// 2.2.19z (#2679): the AI setup sheet's consent, per account (contracts/aiSetupConsent.js). Stored in the account's
+// settings row (purged with the account); never enforced on Assemble.
+router.get("/verse-create/ai-consent", requireAuth, rateLimit("ai-consent-read", 60, 60), aiSetupConsent.getAiSetupConsent);
+router.post("/verse-create/ai-consent", requireAuth, rateLimit("ai-consent", 60, 20), validate(aiSetupConsentSchema), aiSetupConsent.recordAiSetupConsent);
 router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
 
 // PS-AGE-API-904 (Texas SCOPE ch. 509; owner option A): the mutual-consent parent link

@@ -1,4 +1,5 @@
 import * as settingsModel from "../models/settingsModel.js";
+import { withoutAiSetupConsent } from "../contracts/aiSetupConsent.js";
 import * as verseHubModel from "../models/verseHubModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as blockModel from "../models/blockModel.js";
@@ -379,7 +380,8 @@ export async function getSettings(req, res) {
       }
     }
 
-    let settings = withAccountEmail(deepMerge(defaults, stored), userRow);
+    // The AI setup consent (#2679) lives in this row but has its own routes: the settings answer stays as before.
+    let settings = withAccountEmail(deepMerge(defaults, withoutAiSetupConsent(stored)), userRow);
     // PS-SAFE-API-014: a 16-17 account sees the values the server enforces
     // (a direct-message audience of everyone reads friends; personalisation
     // and learning read off) and which values it may choose. Unreadable rules
@@ -574,7 +576,7 @@ export async function updateSettings(req, res) {
 
     return res.status(200).json({
       message: "Settings updated",
-      settings: withAccountEmail(saved?.settings || merged, userRow),
+      settings: withAccountEmail(withoutAiSetupConsent(saved?.settings || merged), userRow),
       learningCleanup: tasteLearningAllowed(merged) ? undefined : "queued",
       meta: {
         source: saved?.source || row?.source || "unknown",
