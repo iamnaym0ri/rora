@@ -46,6 +46,7 @@ import { startVariantLayerWorkers } from "./verseArch/configCore/backgroundWorke
 import { startModerationReviewScheduler } from "./verseArch/moderationService/moderationReviewScheduler.js";
 import { startInterpretationScheduler } from "./verseArch/interpretationService/interpretationScheduler.js";
 import { startAutomationScheduler } from "./automationArch/automationScheduler.js";
+import { startDatabaseOutageAlert } from "./roraArch/services/databaseOutageAlert.js";
 import { startObserverScheduler } from "./observerArch/observerScheduler.js";
 import { startPlatformHeartbeat } from "./verseArch/platformHeartbeat/platformHeartbeatWriter.js";
 import { startPlatformProbe } from "./verseArch/platformProbe/platformProbeRunner.js";
@@ -887,6 +888,16 @@ httpServer = app.listen(PORT, "0.0.0.0", () => {
     startAutomationScheduler();
   } catch (err) {
     logger.warn({ err: String(err && err.message), context: "automation.scheduler" }, "Automation scheduler failed to start (non-fatal)");
+  }
+  // 2.2.19z uptime monitor, the VPS-down case: the uptime checker on the data VPS cannot alert while the VPS or its
+  // database is down, so the API emails the operator after 2 minutes without the database, and again when it is back.
+  // Production only (a laptop pointed at a dead database must not email the operator). Read-only: a probe per 20 s.
+  if (isProduction) {
+    try {
+      startDatabaseOutageAlert();
+    } catch (err) {
+      logger.warn({ err: String(err && err.message), context: "uptime.database" }, "Database outage alert failed to start (non-fatal)");
+    }
   }
   // Command Panel V2, Phase 7.1 — the platform heartbeat. UNLIKE the three
   // above it is not Verse-scoped and does not wait for a binding: it writes one

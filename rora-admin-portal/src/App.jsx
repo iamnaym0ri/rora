@@ -44,6 +44,7 @@ import TakedownRequestsScreen from "./screens/TakedownRequestsScreen.jsx";
 import HeldTextsScreen from "./screens/HeldTextsScreen.jsx";
 import UserDetailScreen from "./screens/UserDetailScreen.jsx";
 import UsersScreen from "./screens/UsersScreen.jsx";
+import UptimeScreen from "./screens/UptimeScreen.jsx";
 
 function SessionGate({ children }) {
   const { bootState, isAuthenticated } = usePortal();
@@ -106,6 +107,7 @@ export default function App() {
         <Route path="/growth" element={<AccessGate anyOf={["view_platform_growth"]}><GrowthScreen /></AccessGate>} />
         <Route path="/audience" element={<AccessGate anyOf={["view_platform_audience"]}><AudienceScreen /></AccessGate>} />
         <Route path="/readiness" element={<AccessGate anyOf={["view_platform_health"]}><ReadinessScreen /></AccessGate>} />
+        <Route path="/uptime" element={<AccessGate anyOf={["view_platform_health"]}><UptimeScreen /></AccessGate>} />
         <Route path="/support-services" element={<AccessGate anyOf={["view_support_services"]}><SupportServicesScreen /></AccessGate>} />
         {/* R4 / F-39 — Control Plane and Operations were two sidebar entries
             onto the same 44-operation catalog. One destination now, with three

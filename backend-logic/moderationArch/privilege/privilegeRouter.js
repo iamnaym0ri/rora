@@ -97,6 +97,7 @@ import {
 import * as adminOpsService from "../../roraArch/services/adminOpsService.js";
 import * as audienceMetricsService from "../../roraArch/services/audienceMetricsService.js";
 import * as platformGrowthService from "../../roraArch/services/platformGrowthService.js";
+import * as uptimeService from "../../roraArch/services/uptimeService.js";
 import { DEFAULT_INACTIVE_AFTER_DAYS } from "../../roraArch/contracts/audienceMetrics.js";
 import * as executionIntentService from "./executionIntentService.js";
 import * as opsRunLedger from "./opsRunLedgerService.js";
@@ -6003,6 +6004,18 @@ router.get("/platform/growth/recent", async (req, res) => {
     assertCan(req.privilegedActor, "view_user_history");
     const limit = Number.parseInt(req.query.limit, 10);
     return res.json(await platformGrowthService.getRecentSignups({ limit: Number.isInteger(limit) ? limit : undefined }));
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code || null });
+  }
+});
+
+// 2.2.19z: Uptime. What the checker on the data VPS recorded (migration 68): the state per target, uptime % for
+// 24 h / 7 d / 30 d, response times and incidents. Read-only, admin and above (platform health); nothing here writes.
+router.get("/platform/uptime", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "view_platform_health");
+    return res.json(await uptimeService.getUptimeOverview());
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code || null });
   }

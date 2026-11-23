@@ -52,6 +52,10 @@ export default function TimeSeriesChart({
   valueLabel = "",
   format = (value) => value.toLocaleString(),
   emptyLabel = "Nothing has been recorded for this period yet.",
+  // A bucket other than a day (2.2.19z Uptime draws hours): the word used in the captions and the x-axis label. The
+  // defaults keep every existing chart exactly as it was.
+  unit = "day",
+  labelOf = shortDay,
 }) {
   const titleId = useId();
   const [hover, setHover] = useState(null);
@@ -139,8 +143,8 @@ export default function TimeSeriesChart({
         onMouseLeave={() => setHover(null)}
       >
         <title id={titleId}>
-          {lines.map((line) => line.label).join(", ")} by day, {series[0].day} to {series.at(-1).day}
-          {missingDays ? `. ${missingDays} day${missingDays === 1 ? "" : "s"} ${gapReason}.` : ""}
+          {lines.map((line) => line.label).join(", ")} by {unit}, {series[0].day} to {series.at(-1).day}
+          {missingDays ? `. ${missingDays} ${unit}${missingDays === 1 ? "" : "s"} ${gapReason}.` : ""}
         </title>
 
         {ticks.map((tick) => (
@@ -187,7 +191,7 @@ export default function TimeSeriesChart({
               y={height - 6}
               textAnchor={index === 0 ? "start" : index === series.length - 1 ? "end" : "middle"}
             >
-              {shortDay(entry.day)}
+              {labelOf(entry.day)}
             </text>
           ) : null
         ))}
@@ -226,7 +230,7 @@ export default function TimeSeriesChart({
           {missingDays ? (
             <span className="timeseries__key timeseries__key--gap">
               <span className="timeseries__swatch timeseries__swatch--gap" aria-hidden="true" />
-              {missingDays} day{missingDays === 1 ? "" : "s"} {gapReason}
+              {missingDays} {unit}{missingDays === 1 ? "" : "s"} {gapReason}
             </span>
           ) : null}
         </div>
@@ -236,7 +240,7 @@ export default function TimeSeriesChart({
         <div className="timeseries__readout" role="status">
           {hovered ? (
             <>
-              <strong>{shortDay(hovered.day)}</strong>
+              <strong>{labelOf(hovered.day)}</strong>
               {lines.map((line) => (
                 <span key={line.key} className="timeseries__readout-item">
                   {line.label}{" "}
@@ -249,8 +253,8 @@ export default function TimeSeriesChart({
           ) : (
             <span className="muted">
               {model.measured
-                ? `Hover a day for its figures.${valueLabel ? ` Values are ${valueLabel}.` : ""}`
-                : "No day in this range has a measured value."}
+                ? `Hover a ${unit} for its figures.${valueLabel ? ` Values are ${valueLabel}.` : ""}`
+                : `No ${unit} in this range has a measured value.`}
             </span>
           )}
         </div>
