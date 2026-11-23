@@ -90,3 +90,80 @@ test("1: no app source sets If-None-Match itself", () => {
   // The server's answers stay storable and must be revalidated: the WebView cache depends on it.
   assert.match(read("../../../../backend-logic/middlewares/revalidatedJson.js"), /export const REVALIDATED_JSON_CACHE = "private, no-cache";/);
 });
+
+// ─── 3: Android keeps a shown video only off mobile data ─────────────────────────────────────────────────────────
+
+const videoElement = ({ duration = 16.07, buffered = [[0, 0.5]], readyState = 4, ended = false } = {}) => ({
+  duration, readyState, ended,
+  buffered: { length: buffered.length, start: (i) => buffered[i][0], end: (i) => buffered[i][1] },
+});
+const wifi = { type: "wifi", saveData: false };
+const cellular = { type: "cellular", saveData: false };
+
+test("3: kept once shown only on wifi or ethernet, or an unknown type with Save-Data off", async () => {
+  const { keepsShownVideos } = await import("../../platform/nativeMedia.js");
+  assert.equal(keepsShownVideos(wifi), true);
+  assert.equal(keepsShownVideos({ type: "ethernet", saveData: false }), true);
+  assert.equal(keepsShownVideos(cellular), false, "mobile data");
+  assert.equal(keepsShownVideos({ type: "wifi", saveData: true }), false, "Save-Data on, even on wifi");
+  assert.equal(keepsShownVideos({ type: "unknown", saveData: false }), true, "unknown type, Save-Data off");
+  assert.equal(keepsShownVideos({ saveData: false }), true, "no type, Save-Data off");
+  assert.equal(keepsShownVideos({ type: "unknown", saveData: true }), false, "unknown type, Save-Data on");
+  assert.equal(keepsShownVideos({ type: "unknown" }), false, "unknown type, Save-Data not known to be off");
+  for (const type of ["bluetooth", "wimax", "none", "other", "mixed"]) assert.equal(keepsShownVideos({ type, saveData: false }), false, type);
+  assert.equal(keepsShownVideos(null), false, "no connection information");
+});
+
+test("3: both paths: on wifi a shown video is kept at once; on mobile data or Save-Data only after a full load", async () => {
+  const { videoKeepNow } = await import("../../platform/nativeMedia.js");
+  const shown = videoElement();
+  const full = videoElement({ buffered: [[0, 16.07]] });
+  // Android, wifi.
+  assert.equal(videoKeepNow(shown, { android: true, onScreen: true, connection: wifi }), "shown");
+  assert.equal(videoKeepNow(shown, { android: true, onScreen: false, connection: wifi }), null, "not while off screen");
+  // Android, mobile data or Save-Data: as iOS.
+  for (const connection of [cellular, { type: "wifi", saveData: true }, { type: "unknown", saveData: true }]) {
+    assert.equal(videoKeepNow(shown, { android: true, onScreen: true, connection }), null, JSON.stringify(connection));
+    assert.equal(videoKeepNow(full, { android: true, onScreen: true, connection }), "full", "a full load still keeps it");
+    assert.equal(videoKeepNow(videoElement({ ended: true }), { android: true, onScreen: true, connection }), "full");
+  }
+  // iOS (not android): unchanged, whatever the connection.
+  assert.equal(videoKeepNow(shown, { android: false, onScreen: true, connection: wifi }), null);
+  assert.equal(videoKeepNow(full, { android: false, connection: wifi }), "full");
+});
+
+test("3: a shown video waiting its turn is not fetched once the connection went onto mobile data", async () => {
+  const { keepShownVideo } = await import("../../platform/nativeMedia.js");
+  const kept = new Map();
+  const store = { get: async (url) => kept.get(url) || null, put: async (url, blob) => { kept.set(url, { blob }); return true; } };
+  const fetched = [];
+  const connection = { type: "wifi", saveData: false };
+  const fetchImpl = async (url) => {
+    fetched.push(url);
+    await new Promise((r) => setTimeout(r, 5));
+    connection.type = "cellular"; // left the wifi while the first one downloaded
+    return {
+      ok: true, status: 200, body: { cancel: async () => {} },
+      headers: { get: (name) => ({ "cache-control": "private, max-age=86400, immutable", "content-type": "video/mp4", "content-length": "674398" })[name] },
+      blob: async () => ({ size: 674398, type: "video/mp4" }),
+    };
+  };
+  const urls = ["https://api.test/media/v1/o/f3a.t.mp4", "https://api.test/media/v1/o/f3b.t.mp4"];
+  const results = await Promise.all(urls.map((url) => keepShownVideo(url, { store, fetchImpl, connection })));
+  assert.deepEqual(results, [true, false]);
+  assert.deepEqual(fetched, [urls[0]], "the second never downloaded on mobile data");
+  assert.equal(await keepShownVideo("https://api.test/media/v1/o/f3c.t.mp4", { store, fetchImpl, connection: cellular }), false);
+  assert.equal(fetched.length, 1);
+  // With no connection information (node has no navigator.connection): not kept once shown.
+  assert.equal(await keepShownVideo("https://api.test/media/v1/o/f3d.t.mp4", { store, fetchImpl }), false);
+  assert.equal(fetched.length, 1);
+});
+
+test("3: ProtectedVideo asks videoKeepNow; a shown keep refused for mobile data leaves the full-load keep open", () => {
+  const video = read("../../components/media/ProtectedVideo.jsx");
+  assert.match(video, /const keepShown = keepWhenShown && isNativeAndroidMedia\(\);/);
+  assert.match(video, /const keep = videoKeepNow\(node, \{ android: keepShown, onScreen \}\);/);
+  assert.match(video, /if \(keep === "full"\) \{ void storeVideoAfterFullLoad\(streamingSource\); return; \}/);
+  assert.match(video, /void keepShownVideo\(streamingSource\)\.then\(\(kept\) => \{ if \(!kept && !keepsShownVideos\(\)\) asked = false; \}\);/);
+  assert.match(read("../../platform/nativeMedia.js"), /export function keepsShownVideos\(connection = globalThis\.navigator\?\.connection\) \{/);
+});

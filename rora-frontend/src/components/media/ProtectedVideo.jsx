@@ -3,7 +3,7 @@ import { VideoOff } from "lucide-react";
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
 import { createStreamingMediaController } from "../../platform/mediaLifecycle.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
-import { isNativeAndroidMedia, keepShownVideo, keepVideoNow, readStoredVideo, storeVideoAfterFullLoad } from "../../platform/nativeMedia.js";
+import { isNativeAndroidMedia, keepShownVideo, keepsShownVideos, readStoredVideo, storeVideoAfterFullLoad, videoKeepNow } from "../../platform/nativeMedia.js";
 
 /**
  * Native protected media streams through the same cookie-bearing WebView.
@@ -15,7 +15,8 @@ import { isNativeAndroidMedia, keepShownVideo, keepVideoNow, readStoredVideo, st
  *
  * List 04 item 4 (owner, 23 Nov): `keepWhenShown` (a conversation's videos). Android's WebView never buffers a whole
  * video it has not played, so there such a video is kept once it is on screen with its metadata, one at a time
- * (nativeMedia.keepVideoNow / keepShownVideo). iOS is unchanged.
+ * (nativeMedia.keepVideoNow / keepShownVideo). iOS is unchanged. Follow-up 3: only on wifi or ethernet (or an unknown
+ * type with Save-Data off); on mobile data or with Save-Data, only after a full load, as on iOS (keepsShownVideos).
  */
 export default function ProtectedVideo({ src, poster, ref: suppliedRef, className = "", style, aspectRatio, width, height, children, onError, onLoadedData, loadingOnError = false, keepWhenShown = false, ...rest }) {
   const media = useProtectedMedia(src, { kind: "video" });
@@ -50,7 +51,7 @@ export default function ProtectedVideo({ src, poster, ref: suppliedRef, classNam
   }, [media.streaming, media.url, playing, attempt]);
 
   // Streamed (not kept yet): once it has loaded in full, keep it for the next open. On Android, a conversation's video
-  // once it is on screen with its metadata (list 04 item 4).
+  // once it is on screen with its metadata (list 04 item 4), when the connection is unmetered (follow-up 3).
   const streamingSource = storedFor && !storedFor.url ? media.url : null;
   const keepShown = keepWhenShown && isNativeAndroidMedia();
   useEffect(() => {
@@ -58,9 +59,13 @@ export default function ProtectedVideo({ src, poster, ref: suppliedRef, classNam
     if (!streamingSource || !node) return undefined;
     let asked = false, onScreen = false;
     const check = () => {
-      if (asked || !keepVideoNow(node, { android: keepShown, onScreen })) return;
+      if (asked) return;
+      const keep = videoKeepNow(node, { android: keepShown, onScreen });
+      if (!keep) return;
       asked = true;
-      void (keepShown ? keepShownVideo(streamingSource) : storeVideoAfterFullLoad(streamingSource));
+      if (keep === "full") { void storeVideoAfterFullLoad(streamingSource); return; }
+      // On mobile data by the time its turn came: not fetched, and a full load may still keep it.
+      void keepShownVideo(streamingSource).then((kept) => { if (!kept && !keepsShownVideos()) asked = false; });
     };
     const events = keepShown ? ["progress", "canplaythrough", "ended", "loadedmetadata"] : ["progress", "canplaythrough", "ended"];
     for (const name of events) node.addEventListener(name, check);

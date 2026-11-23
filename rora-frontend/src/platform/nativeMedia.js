@@ -386,10 +386,31 @@ export function keepVideoNow(element, { android = false, onScreen = false } = {}
   return Boolean(android && onScreen && Number(element?.readyState) >= 1);
 }
 
-// Shown videos are fetched one at a time, so opening a conversation with several does not race its own reads.
+/**
+ * List 04 follow-up 3 (coordinator, 23 Nov): keeping a shown video downloads it whole (up to 20 MB), played or not,
+ * which on mobile data is a cost nobody asked for. So a video is kept once shown only on an unmetered connection:
+ * `navigator.connection` says wifi or ethernet, or its type is unknown with Save-Data off. On mobile data (or any other
+ * type), with Save-Data on, or with no connection information at all, it is kept only after a full load, as on iOS.
+ */
+export function keepsShownVideos(connection = globalThis.navigator?.connection) {
+  if (!connection || typeof connection !== 'object' || connection.saveData === true) return false;
+  const type = typeof connection.type === 'string' && connection.type ? connection.type : 'unknown';
+  if (type === 'wifi' || type === 'ethernet') return true;
+  return type === 'unknown' && connection.saveData === false;
+}
+
+/** Which keep applies to a streamed video now: `'shown'` (Android, on screen with metadata, unmetered), `'full'`
+ * (loaded in full: every platform, every connection), or null. */
+export function videoKeepNow(element, { android = false, onScreen = false, connection } = {}) {
+  if (android && keepsShownVideos(connection) && keepVideoNow(element, { android: true, onScreen })) return 'shown';
+  return mediaFullyLoaded(element) ? 'full' : null;
+}
+
+// Shown videos are fetched one at a time, so opening a conversation with several does not race its own reads. The
+// connection is asked again when a video's turn comes: one that went onto mobile data meanwhile is not fetched.
 let shownVideoChain = Promise.resolve(false);
-export function keepShownVideo(source, options) {
-  const run = shownVideoChain.then(() => storeVideoAfterFullLoad(source, options));
+export function keepShownVideo(source, { connection, ...options } = {}) {
+  const run = shownVideoChain.then(() => (keepsShownVideos(connection) ? storeVideoAfterFullLoad(source, options) : false));
   shownVideoChain = run.catch(() => false);
   return run;
 }

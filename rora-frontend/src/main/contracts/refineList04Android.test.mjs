@@ -273,7 +273,7 @@ test("4: shown videos are fetched one at a time, each kept once, under the same 
     };
   };
   const results = await Promise.all(["https://api.test/media/v1/o/a.t.mov", "https://api.test/media/v1/o/b.t.mov", "https://api.test/media/v1/o/big.t.mov"]
-    .map((url) => keepShownVideo(url, { store, fetchImpl })));
+    .map((url) => keepShownVideo(url, { store, fetchImpl, connection: { type: "wifi", saveData: false } })));
   assert.deepEqual(results, [true, true, false], "over 20 MB keeps streaming");
   assert.equal(most, 1, "one at a time");
   assert.equal(kept.size, 2);
@@ -310,7 +310,10 @@ test("4: conversation videos opt in; iOS keeps its events and its full-load rule
   const video = read("../../components/media/ProtectedVideo.jsx");
   assert.match(video, /const keepShown = keepWhenShown && isNativeAndroidMedia\(\);/);
   assert.match(video, /const events = keepShown \? \["progress", "canplaythrough", "ended", "loadedmetadata"\] : \["progress", "canplaythrough", "ended"\];/);
-  assert.match(video, /void \(keepShown \? keepShownVideo\(streamingSource\) : storeVideoAfterFullLoad\(streamingSource\)\);/);
+  // Follow-up 3: which keep applies is videoKeepNow's (refineList04AndroidFollowups.test.mjs).
+  assert.match(video, /const keep = videoKeepNow\(node, \{ android: keepShown, onScreen \}\);/);
+  assert.match(video, /if \(keep === "full"\) \{ void storeVideoAfterFullLoad\(streamingSource\); return; \}/);
+  assert.match(video, /void keepShownVideo\(streamingSource\)\.then\(\(kept\) => \{ if \(!kept && !keepsShownVideos\(\)\) asked = false; \}\);/);
   assert.match(video, /const seen = keepShown && typeof IntersectionObserver === "function"/);
   assert.match(read("../../platform/nativeMedia.js"), /export const isNativeAndroidMedia = \(\) => isNativeTrial\(\) && !isNativeIOS\(\);/);
   const swap = read("../messages/components/MessageMediaSwap.jsx");
