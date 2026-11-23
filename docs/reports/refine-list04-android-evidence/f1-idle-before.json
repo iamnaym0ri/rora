@@ -1,0 +1,911 @@
+{
+  "seconds": 600,
+  "boot": {
+    "entry": [
+      "index-D4CsSF9G.js"
+    ],
+    "cap": "object",
+    "plat": "android",
+    "native": true,
+    "swapped": true,
+    "path": "/main/feed",
+    "root": 1
+  },
+  "placed": {
+    "top": 95,
+    "bottom": 708
+  },
+  "endPlaced": {
+    "top": -1344,
+    "bottom": -730
+  },
+  "start": {
+    "conn": {
+      "type": "wifi",
+      "saveData": false
+    },
+    "path": "/main/messages",
+    "vis": "visible",
+    "entry": [
+      "index-D4CsSF9G.js"
+    ]
+  },
+  "end": {
+    "path": "/main/messages",
+    "vis": "visible"
+  },
+  "total": 120,
+  "counts": {
+    "POST /rora/main/usage/heartbeat": 10,
+    "OPTIONS /rora/main/usage/heartbeat": 1,
+    "OPTIONS /rora/main/inbox/v2/unread-count": 1,
+    "GET /rora/main/inbox/v2/unread-count": 10,
+    "POST /rora/main/presence/heartbeat": 10,
+    "OPTIONS /rora/main/presence/heartbeat": 1,
+    "GET /rora/main/calls/active": 10,
+    "GET /rora/main/calls/incoming": 10,
+    "OPTIONS /rora/main/calls/incoming": 1,
+    "GET /rora/main/held-text": 10,
+    "GET /rora/main/messages/threads/#": 9,
+    "GET /rora/main/messages/threads": 8,
+    "GET /rora/main/messages/look-into": 8,
+    "OPTIONS /rora/main/messages/threads": 8,
+    "OPTIONS /rora/main/messages/look-into": 8,
+    "GET /rora/main/messages/unread-summary": 6,
+    "OPTIONS /rora/main/messages/unread-summary": 1,
+    "GET /rora/main/settings": 3,
+    "OPTIONS /rora/main/settings": 3,
+    "GET /rora/main/messages/threads/#/messages/#/shared-post": 1,
+    "OPTIONS /rora/main/messages/threads/#/messages/#/shared-post": 1
+  },
+  "status304": {
+    "GET /rora/main/messages/threads": 8,
+    "GET /rora/main/messages/look-into": 8,
+    "GET /rora/main/settings": 3,
+    "GET /rora/main/messages/threads/#/messages/#/shared-post": 1
+  },
+  "events": [
+    [
+      40,
+      "POST /rora/main/usage/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      40,
+      "OPTIONS /rora/main/usage/heartbeat",
+      204,
+      204,
+      false
+    ],
+    [
+      40,
+      "OPTIONS /rora/main/inbox/v2/unread-count",
+      204,
+      204,
+      false
+    ],
+    [
+      40,
+      "GET /rora/main/inbox/v2/unread-count",
+      200,
+      200,
+      false
+    ],
+    [
+      40,
+      "POST /rora/main/presence/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      40,
+      "OPTIONS /rora/main/presence/heartbeat",
+      204,
+      204,
+      false
+    ],
+    [
+      45,
+      "GET /rora/main/calls/active",
+      200,
+      200,
+      false
+    ],
+    [
+      45,
+      "GET /rora/main/calls/incoming",
+      200,
+      200,
+      false
+    ],
+    [
+      45,
+      "OPTIONS /rora/main/calls/incoming",
+      204,
+      204,
+      false
+    ],
+    [
+      47,
+      "GET /rora/main/held-text",
+      200,
+      200,
+      false
+    ],
+    [
+      47,
+      "GET /rora/main/messages/threads/#",
+      200,
+      200,
+      false
+    ],
+    [
+      58,
+      "GET /rora/main/messages/threads",
+      304,
+      304,
+      true
+    ],
+    [
+      58,
+      "GET /rora/main/messages/look-into",
+      304,
+      304,
+      true
+    ],
+    [
+      58,
+      "OPTIONS /rora/main/messages/threads",
+      204,
+      204,
+      false
+    ],
+    [
+      58,
+      "OPTIONS /rora/main/messages/look-into",
+      204,
+      204,
+      false
+    ],
+    [
+      70,
+      "GET /rora/main/messages/unread-summary",
+      200,
+      200,
+      false
+    ],
+    [
+      70,
+      "OPTIONS /rora/main/messages/unread-summary",
+      204,
+      204,
+      false
+    ],
+    [
+      100,
+      "POST /rora/main/usage/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      100,
+      "GET /rora/main/inbox/v2/unread-count",
+      200,
+      200,
+      false
+    ],
+    [
+      100,
+      "POST /rora/main/presence/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      105,
+      "GET /rora/main/calls/active",
+      200,
+      200,
+      false
+    ],
+    [
+      105,
+      "GET /rora/main/calls/incoming",
+      200,
+      200,
+      false
+    ],
+    [
+      107,
+      "GET /rora/main/held-text",
+      200,
+      200,
+      false
+    ],
+    [
+      110,
+      "GET /rora/main/messages/threads/#",
+      200,
+      200,
+      false
+    ],
+    [
+      118,
+      "OPTIONS /rora/main/messages/threads",
+      204,
+      204,
+      false
+    ],
+    [
+      118,
+      "OPTIONS /rora/main/messages/look-into",
+      204,
+      204,
+      false
+    ],
+    [
+      118,
+      "GET /rora/main/messages/threads",
+      304,
+      304,
+      true
+    ],
+    [
+      118,
+      "GET /rora/main/messages/look-into",
+      304,
+      304,
+      true
+    ],
+    [
+      160,
+      "POST /rora/main/usage/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      160,
+      "GET /rora/main/inbox/v2/unread-count",
+      200,
+      200,
+      false
+    ],
+    [
+      160,
+      "GET /rora/main/messages/unread-summary",
+      200,
+      200,
+      false
+    ],
+    [
+      160,
+      "POST /rora/main/presence/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      165,
+      "GET /rora/main/calls/active",
+      200,
+      200,
+      false
+    ],
+    [
+      165,
+      "GET /rora/main/calls/incoming",
+      200,
+      200,
+      false
+    ],
+    [
+      167,
+      "GET /rora/main/held-text",
+      200,
+      200,
+      false
+    ],
+    [
+      173,
+      "GET /rora/main/messages/threads/#",
+      200,
+      200,
+      false
+    ],
+    [
+      193,
+      "GET /rora/main/messages/threads",
+      304,
+      304,
+      true
+    ],
+    [
+      193,
+      "OPTIONS /rora/main/messages/threads",
+      204,
+      204,
+      false
+    ],
+    [
+      193,
+      "OPTIONS /rora/main/messages/look-into",
+      204,
+      204,
+      false
+    ],
+    [
+      193,
+      "GET /rora/main/messages/look-into",
+      304,
+      304,
+      true
+    ],
+    [
+      220,
+      "POST /rora/main/usage/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      220,
+      "GET /rora/main/inbox/v2/unread-count",
+      200,
+      200,
+      false
+    ],
+    [
+      220,
+      "POST /rora/main/presence/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      225,
+      "GET /rora/main/calls/active",
+      200,
+      200,
+      false
+    ],
+    [
+      225,
+      "GET /rora/main/calls/incoming",
+      200,
+      200,
+      false
+    ],
+    [
+      227,
+      "GET /rora/main/held-text",
+      200,
+      200,
+      false
+    ],
+    [
+      236,
+      "GET /rora/main/messages/threads/#",
+      200,
+      200,
+      false
+    ],
+    [
+      250,
+      "GET /rora/main/settings",
+      304,
+      304,
+      true
+    ],
+    [
+      250,
+      "OPTIONS /rora/main/settings",
+      204,
+      204,
+      false
+    ],
+    [
+      250,
+      "GET /rora/main/messages/unread-summary",
+      200,
+      200,
+      false
+    ],
+    [
+      268,
+      "GET /rora/main/messages/threads",
+      304,
+      304,
+      true
+    ],
+    [
+      268,
+      "GET /rora/main/messages/look-into",
+      304,
+      304,
+      true
+    ],
+    [
+      268,
+      "OPTIONS /rora/main/messages/threads",
+      204,
+      204,
+      false
+    ],
+    [
+      268,
+      "OPTIONS /rora/main/messages/look-into",
+      204,
+      204,
+      false
+    ],
+    [
+      280,
+      "POST /rora/main/usage/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      280,
+      "GET /rora/main/settings",
+      304,
+      304,
+      true
+    ],
+    [
+      280,
+      "OPTIONS /rora/main/settings",
+      204,
+      204,
+      false
+    ],
+    [
+      280,
+      "GET /rora/main/inbox/v2/unread-count",
+      200,
+      200,
+      false
+    ],
+    [
+      280,
+      "POST /rora/main/presence/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      285,
+      "GET /rora/main/calls/active",
+      200,
+      200,
+      false
+    ],
+    [
+      285,
+      "GET /rora/main/calls/incoming",
+      200,
+      200,
+      false
+    ],
+    [
+      287,
+      "GET /rora/main/held-text",
+      200,
+      200,
+      false
+    ],
+    [
+      299,
+      "GET /rora/main/messages/threads/#",
+      200,
+      200,
+      false
+    ],
+    [
+      300,
+      "GET /rora/main/messages/threads/#/messages/#/shared-post",
+      304,
+      304,
+      true
+    ],
+    [
+      300,
+      "OPTIONS /rora/main/messages/threads/#/messages/#/shared-post",
+      204,
+      204,
+      false
+    ],
+    [
+      340,
+      "POST /rora/main/usage/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      340,
+      "GET /rora/main/inbox/v2/unread-count",
+      200,
+      200,
+      false
+    ],
+    [
+      340,
+      "GET /rora/main/messages/unread-summary",
+      200,
+      200,
+      false
+    ],
+    [
+      340,
+      "POST /rora/main/presence/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      343,
+      "OPTIONS /rora/main/messages/threads",
+      204,
+      204,
+      false
+    ],
+    [
+      343,
+      "GET /rora/main/messages/threads",
+      304,
+      304,
+      true
+    ],
+    [
+      343,
+      "GET /rora/main/messages/look-into",
+      304,
+      304,
+      true
+    ],
+    [
+      343,
+      "OPTIONS /rora/main/messages/look-into",
+      204,
+      204,
+      false
+    ],
+    [
+      345,
+      "GET /rora/main/calls/active",
+      200,
+      200,
+      false
+    ],
+    [
+      345,
+      "GET /rora/main/calls/incoming",
+      200,
+      200,
+      false
+    ],
+    [
+      347,
+      "GET /rora/main/held-text",
+      200,
+      200,
+      false
+    ],
+    [
+      362,
+      "GET /rora/main/messages/threads/#",
+      200,
+      200,
+      false
+    ],
+    [
+      400,
+      "POST /rora/main/usage/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      400,
+      "GET /rora/main/inbox/v2/unread-count",
+      200,
+      200,
+      false
+    ],
+    [
+      400,
+      "POST /rora/main/presence/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      405,
+      "GET /rora/main/calls/active",
+      200,
+      200,
+      false
+    ],
+    [
+      405,
+      "GET /rora/main/calls/incoming",
+      200,
+      200,
+      false
+    ],
+    [
+      407,
+      "GET /rora/main/held-text",
+      200,
+      200,
+      false
+    ],
+    [
+      418,
+      "GET /rora/main/messages/threads",
+      304,
+      304,
+      true
+    ],
+    [
+      418,
+      "GET /rora/main/messages/look-into",
+      304,
+      304,
+      true
+    ],
+    [
+      418,
+      "OPTIONS /rora/main/messages/threads",
+      204,
+      204,
+      false
+    ],
+    [
+      418,
+      "OPTIONS /rora/main/messages/look-into",
+      204,
+      204,
+      false
+    ],
+    [
+      425,
+      "GET /rora/main/messages/threads/#",
+      200,
+      200,
+      false
+    ],
+    [
+      430,
+      "GET /rora/main/messages/unread-summary",
+      200,
+      200,
+      false
+    ],
+    [
+      460,
+      "POST /rora/main/usage/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      460,
+      "GET /rora/main/inbox/v2/unread-count",
+      200,
+      200,
+      false
+    ],
+    [
+      460,
+      "POST /rora/main/presence/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      465,
+      "GET /rora/main/calls/active",
+      200,
+      200,
+      false
+    ],
+    [
+      465,
+      "GET /rora/main/calls/incoming",
+      200,
+      200,
+      false
+    ],
+    [
+      467,
+      "GET /rora/main/held-text",
+      200,
+      200,
+      false
+    ],
+    [
+      478,
+      "OPTIONS /rora/main/messages/threads",
+      204,
+      204,
+      false
+    ],
+    [
+      478,
+      "GET /rora/main/messages/threads",
+      304,
+      304,
+      true
+    ],
+    [
+      478,
+      "GET /rora/main/messages/look-into",
+      304,
+      304,
+      true
+    ],
+    [
+      478,
+      "OPTIONS /rora/main/messages/look-into",
+      204,
+      204,
+      false
+    ],
+    [
+      488,
+      "GET /rora/main/messages/threads/#",
+      200,
+      200,
+      false
+    ],
+    [
+      520,
+      "POST /rora/main/usage/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      520,
+      "GET /rora/main/inbox/v2/unread-count",
+      200,
+      200,
+      false
+    ],
+    [
+      520,
+      "GET /rora/main/messages/unread-summary",
+      200,
+      200,
+      false
+    ],
+    [
+      520,
+      "POST /rora/main/presence/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      525,
+      "GET /rora/main/calls/active",
+      200,
+      200,
+      false
+    ],
+    [
+      525,
+      "GET /rora/main/calls/incoming",
+      200,
+      200,
+      false
+    ],
+    [
+      527,
+      "GET /rora/main/held-text",
+      200,
+      200,
+      false
+    ],
+    [
+      551,
+      "GET /rora/main/messages/threads/#",
+      200,
+      200,
+      false
+    ],
+    [
+      553,
+      "OPTIONS /rora/main/messages/threads",
+      204,
+      204,
+      false
+    ],
+    [
+      553,
+      "OPTIONS /rora/main/messages/look-into",
+      204,
+      204,
+      false
+    ],
+    [
+      553,
+      "GET /rora/main/messages/threads",
+      304,
+      304,
+      true
+    ],
+    [
+      553,
+      "GET /rora/main/messages/look-into",
+      304,
+      304,
+      true
+    ],
+    [
+      580,
+      "POST /rora/main/usage/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      580,
+      "GET /rora/main/settings",
+      304,
+      304,
+      true
+    ],
+    [
+      580,
+      "OPTIONS /rora/main/settings",
+      204,
+      204,
+      false
+    ],
+    [
+      580,
+      "GET /rora/main/inbox/v2/unread-count",
+      200,
+      200,
+      false
+    ],
+    [
+      580,
+      "POST /rora/main/presence/heartbeat",
+      200,
+      200,
+      false
+    ],
+    [
+      585,
+      "GET /rora/main/calls/active",
+      200,
+      200,
+      false
+    ],
+    [
+      585,
+      "GET /rora/main/calls/incoming",
+      200,
+      200,
+      false
+    ],
+    [
+      587,
+      "GET /rora/main/held-text",
+      200,
+      200,
+      false
+    ]
+  ],
+  "served": 4,
+  "missing": []
+}
