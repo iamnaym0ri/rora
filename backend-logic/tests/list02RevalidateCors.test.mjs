@@ -51,7 +51,7 @@ test('a cross-origin 200 and its 304 expose ETag to the app; preflight admits If
   const preflight = await request(app).options('/rora/main/friends').set('Origin', APP_ORIGIN)
     .set('Access-Control-Request-Method', 'GET').set('Access-Control-Request-Headers', 'if-none-match').expect(204);
   expect(preflight.headers['access-control-allow-headers']).toBe('if-none-match');
-  expect(preflight.headers['access-control-max-age']).toBe('600');
+  expect(preflight.headers['access-control-max-age']).toBe('7200');
   // An origin outside the allowlist still gets nothing it can read.
   const foreign = await request(app).get('/rora/main/friends').set('Origin', 'https://example.invalid').expect(200);
   expect(foreign.headers['access-control-allow-origin']).toBeUndefined();
