@@ -10,6 +10,7 @@ import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { subscribeToMessageSignals } from '../../lib/roraRealtimeAdapter.js';
 import { activeMainConversation } from './activeMainConversation.js';
 import { createMainDmIslandController } from './mainDmIsland.js';
+import { ISLAND_THREADS_FRESH_MS, SETTINGS_REREAD_MS, settingsFreshMs } from '../lib/idleReaders.js';
 import './main-dm-island.css';
 
 // No close button (owner, 6 Nov): the island is swiped up to go away, and it
@@ -46,7 +47,9 @@ export default function MainDmIsland() {
   }, [enabled]);
   useEffect(() => {
     if (!enabled) return undefined;
-    let timer = null, timedPoll = false;
+    // List 04 item 2: settings are read when the island starts, on resume, after the account's own change (the kept
+    // copy is marked due) and every 5 minutes; a ring and the 90 s poll take the kept copy.
+    let timer = null, timedPoll = false, settingsDue = true;
     const controller = createMainDmIslandController({
       accountId: user.id, boundary: nativeSessionBoundary,
       visible: () => document.visibilityState === 'visible' && !hasModal(), activeThread: activeMainConversation.get,
@@ -54,11 +57,12 @@ export default function MainDmIsland() {
         // With their ETags (list 03 part 2): a 304 answers from the kept copy.
         // The timed poll takes a list another reader checked in the last minute
         // (the Messages screen's own floor poll); a ring always reads.
-        const freshMs = timedPoll ? 60000 : 0;
-        timedPoll = false;
+        const freshMs = timedPoll ? ISLAND_THREADS_FRESH_MS : 0;
+        const settingsMs = settingsFreshMs({ due: settingsDue });
+        timedPoll = false; settingsDue = false;
         const [threads, settings] = await Promise.all([
           readThrough(axios, String(user.id), 'messages.threads', '/rora/main/messages/threads', { signal, timeout: 15000, freshMs }),
-          readThrough(axios, String(user.id), 'main.settings', '/rora/main/settings', { signal, timeout: 15000, freshMs }),
+          readThrough(axios, String(user.id), 'main.settings', '/rora/main/settings', { signal, timeout: 15000, freshMs: settingsMs }),
         ]);
         return { threads: threads?.threads, enabled: settings?.settings?.notifications?.directMessages === true };
       },
@@ -82,13 +86,17 @@ export default function MainDmIsland() {
     const subscription = subscribeToMessageSignals({ onSignal: ring });
     const activeUnsubscribe = activeMainConversation.subscribe(() => controller.activeChanged());
     const boundaryUnsubscribe = nativeSessionBoundary.onReset(() => { controller.stop(); setNotice(null); });
-    const visibility = () => { controller.suspend(); if (document.visibilityState === 'visible') void controller.refresh(); };
+    const visibility = () => {
+      controller.suspend();
+      if (document.visibilityState === 'visible') { settingsDue = true; void controller.refresh(); }
+    };
     document.addEventListener('visibilitychange', visibility);
     const poll = setInterval(() => { timedPoll = true; void controller.refresh(); }, 90000);
+    const settingsPoll = setInterval(() => { timedPoll = true; settingsDue = true; void controller.refresh(); }, SETTINGS_REREAD_MS);
     void controller.refresh();
     return () => {
       controller.stop(); subscription.unsubscribe(); activeUnsubscribe(); boundaryUnsubscribe();
-      document.removeEventListener('visibilitychange', visibility); clearTimeout(timer); clearInterval(poll);
+      document.removeEventListener('visibilitychange', visibility); clearTimeout(timer); clearInterval(poll); clearInterval(settingsPoll);
       if (controllerRef.current === controller) controllerRef.current = null;
     };
   }, [enabled, user?.id]);

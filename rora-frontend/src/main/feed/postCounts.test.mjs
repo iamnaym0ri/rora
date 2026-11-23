@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
 import { sourceFunction, stateStore } from '../../../tests/contracts/cpSourceHarness.mjs';
-import { POST_COUNTS_RELEASE, acknowledgedLikeCount, hasPostCounts, validatedPostCounts, packetCountPostId, prepareCountUpdates, applyCountUpdates, countUpdateCurrent, createVisibleCountsReader, visibleCountPostIds } from './postCounts.js';
+import { POST_COUNTS_RELEASE, acknowledgedLikeCount, hasPostCounts, validatedPostCounts, packetCountPostId, prepareCountUpdates, applyCountUpdates, countUpdateCurrent, createVisibleCountsReader, visibleCountPostIds, visibleCountPosts, liveStatsVerseIds, countReadDue, COUNTS_POLL_MS } from './postCounts.js';
 import { createPacketActionVersions, preserveNewerPacketActions } from './packetReconciliation.js';
 const packet = (id = '42') => ({ packetId: `packet-${id}`, content: { contentId: '999' }, meta: { likeUncertain: true }, payload: { actions: [{ key: 'like', endpoint: `/rora/main/feed/posts/${id}/like`, active: false }], stats: { likeCount: 7, commentCount: 3, shareCount: 2 } } });
 const counts = (extra = {}) => ({ postId: '42', likeCount: 12, commentCount: 8, shareCount: 5, measuredAt: '2026-11-04T01:00:00Z', ...extra });
@@ -24,10 +24,16 @@ test('actual default count hook reads only visible canonical posts and stops at 
   const calls = [], applied = [], cleanups = [], events = new Map();
   let refresh, owns = true;
   const document = { visibilityState: 'visible', addEventListener: (key, fn) => events.set(key, fn), removeEventListener: key => events.delete(key) };
+  // List 04 item 3: the Verses on screen are subscribed through the live stats hub (none here: the card names none).
+  const attached = [];
+  const verseStatsHub = { attach: id => { attached.push(id); return () => {}; }, covering: () => false };
+  const window = { addEventListener: (key, fn) => events.set(`window:${key}`, fn), removeEventListener: key => events.delete(`window:${key}`) };
   const node = { dataset: { countPostId: '42' }, getClientRects: () => [1], getBoundingClientRect: () => ({ top: 10, bottom: 20, left: 10, right: 20 }) };
   const root = { getClientRects: () => [1], closest: () => null, getBoundingClientRect: () => ({ top: 0, bottom: 100, left: 0, right: 100 }), querySelectorAll: () => [node] };
   const hook = sourceFunction('main/feed/useVisiblePostCounts.js', 'useVisiblePostCounts', {
     POST_COUNTS_RELEASE, createVisibleCountsReader, visibleCountPostIds: root => visibleCountPostIds(root, { width: 100, height: 100 }),
+    visibleCountPosts: root => visibleCountPosts(root, { width: 100, height: 100 }), liveStatsVerseIds, countReadDue, COUNTS_POLL_MS,
+    verseStatsHub, window, MutationObserver: undefined,
     useRef: current => ({ current }), useEffect: effect => cleanups.push(effect()),
     recoveryOwner: () => () => owns, document, isNativeTrial: () => false,
     axios: { get: async (url, config) => { calls.push({ url, config }); return { data: { items: items(counts()) } }; } },
@@ -40,6 +46,7 @@ test('actual default count hook reads only visible canonical posts and stops at 
   document.visibilityState = 'hidden'; events.get('visibilitychange')(); await refresh(); assert.equal(calls.length, 1);
   document.visibilityState = 'visible'; events.get('visibilitychange')(); owns = false; await refresh(); assert.equal(calls.length, 1);
   cleanups.forEach(fn => fn?.()); owns = true; await refresh(); assert.equal(calls.length, 1); assert.equal(events.size, 0);
+  assert.deepEqual(attached, [], 'a card without a Verse subscribes nothing');
 });
 test('null, malformed and other-post counts never become zero; actual zero is valid', () => {
   for (const value of [null, undefined, counts({ likeCount: null }), counts({ likeCount: -1 }), counts({ likeCount: '0' }), counts({ likeCount: NaN }), counts({ postId: '43' }), counts({ measuredAt: 'invalid' })]) {

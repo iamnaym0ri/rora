@@ -144,6 +144,7 @@ import { confirmVerseJoined } from "../utils/verseJoinedToast.js";
 import { enterRow } from "./lib/rowEntry.js";
 import { swapOwnUrl } from "../profileLibrary/ownIdentityFreshness.js";
 import { readThrough } from "../../platform/resourceCache.js";
+import { FLOOR_LIST_REFRESH, listRefreshNeeded } from "./lib/idleReaders.js";
 import { HELD_TEXT_FALLBACK_MS, HELD_TEXT_POLL_MS, heldTextDoorbell } from "../lib/heldTextDoorbell.js";
 import { sizeOf, sizedFrameStyle } from "./lib/mediaSizes.js";
 import useThreadTyping from "./hooks/useThreadTyping.js";
@@ -1966,10 +1967,19 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   // One list refresh per burst: the messages.unread doorbell and every reread
   // of the open conversation ask for it, and it runs 400 ms after the last ask.
+  // List 04 item 2: an ask from the open conversation's floor read alone
+  // (FLOOR_LIST_REFRESH) is skipped while the list's own 60 s floor covers it
+  // (when the two floors met, the pair was read twice within 2 s); any other
+  // ask reads (idleReaders.listRefreshNeeded).
   const listRefreshTimerRef = useRef(null);
-  const scheduleListRefresh = useCallback(() => {
+  const listRefreshMustRef = useRef(false);
+  const scheduleListRefresh = useCallback((reason) => {
+    if (reason !== FLOOR_LIST_REFRESH) listRefreshMustRef.current = true;
     clearTimeout(listRefreshTimerRef.current);
     listRefreshTimerRef.current = setTimeout(() => {
+      const floorOnly = !listRefreshMustRef.current;
+      listRefreshMustRef.current = false;
+      if (!listRefreshNeeded({ floorOnly, lastListReadAt: lastListPollAtRef.current, now: Date.now() })) return;
       lastListPollAtRef.current = Date.now();
       refreshThreads({ silent: true });
       loadLookInto({ silent: true });
@@ -2197,7 +2207,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         return true;
       }
       await loadThread(threadId, { silent: true, gap: true, floorGap: !posts });
-      scheduleListRefresh();
+      scheduleListRefresh(posts ? undefined : FLOOR_LIST_REFRESH);
       return true;
     }).catch(() => {
       // The polling floor and the next doorbell recover a failed gap read.
@@ -6036,7 +6046,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       if (item?.url && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
                                         return (
                                           <div key={key} className="main-chat-attachment-video">
-                                            <ProtectedVideo key={`${item.url}:${mediaView.loadingOnError}`} src={item.url} loadingOnError={mediaView.loadingOnError} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
+                                            <ProtectedVideo key={`${item.url}:${mediaView.loadingOnError}`} src={item.url} loadingOnError={mediaView.loadingOnError} controls playsInline preload="metadata" aria-label={item?.name || "video"} keepWhenShown />
                                           </div>
                                         );
                                       }

@@ -186,8 +186,8 @@ test("shared-post: the floor poll's gap reads reread a post once it is due (≥ 
   const reads = [];
   globalThis.__sharedPostAxios = {
     get: async (url, config) => {
+      // List 04 follow-up 1: no script validator; the WebView cache revalidates and hands back its kept body (same tag).
       reads.push({ url, etag: config?.headers?.["If-None-Match"] || null });
-      if (config?.headers?.["If-None-Match"] === 'W/"p1"') return { status: 304, data: "", headers: {} };
       return { status: 200, data: { access: "member", packet: { content: { contentId: "501" } } }, headers: { etag: 'W/"p1"' } };
     },
   };
@@ -208,7 +208,7 @@ test("shared-post: the floor poll's gap reads reread a post once it is due (≥ 
       await settle();
     }
     assert.equal(reads.length, 3, "1 + 2 in 10 min (was 1 + 10): once every 5 min");
-    assert.deepEqual(reads.slice(1).map((r) => r.etag), ['W/"p1"', 'W/"p1"'], "revalidated with its ETag");
+    assert.deepEqual(reads.map((r) => r.etag), [null, null, null], "no script validator: the WebView cache sends the tag");
     assert.equal(sharedPostEntry("501").status, "available");
     // A real gap (a resync, a resume, a doorbell while off screen): read at once.
     markSharedPostsGap();

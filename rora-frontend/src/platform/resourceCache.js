@@ -9,8 +9,8 @@ import { nativeSessionBoundary } from "./sessionBoundary.js";
  *  - Persisted across app restarts (localStorage, one item per entry), so the
  *    first frame after a cold start shows what was last seen.
  *  - A screen renders from it at once (`peek`), and revalidates a key at most
- *    once per 5 minutes (`due`), sending the entry's ETag as `If-None-Match`
- *    (`cachedGet`): a 304 only marks it checked. An invalidation (a realtime
+ *    once per 5 minutes (`due`), through the WebView cache's own
+ *    `If-None-Match` (`cachedGet`): an unchanged answer only marks it checked. An invalidation (a realtime
  *    or own change the screen already hears of) makes keys due at once
  *    (`invalidate(prefix)`).
  *  - Cleared on logout, on the account going away, and on a restriction: the
@@ -250,28 +250,46 @@ export function createResourceCache({ storage = defaultStorage(), boundary = nat
   return cache;
 }
 
+/** Two ETags name the same answer (weak comparison, as the server's If-None-Match check). */
+export function sameEtag(a, b) {
+  if (!a || !b) return false;
+  return String(a).trim().replace(/^W\//, "") === String(b).trim().replace(/^W\//, "");
+}
+
 /**
- * A conditional GET through the app's axios: the cached ETag as `If-None-Match`,
- * and a 304 passed back as `{ status: 304 }` instead of an error.
+ * A revalidated GET through the app's axios. The request carries no
+ * validator of its own: the WebView's HTTP cache keeps each such answer
+ * (`Cache-Control: private, no-cache`, revalidatedJson.js) and sends its tag
+ * as `If-None-Match` itself, so the wire still answers 304 when nothing
+ * changed, and hands the kept body back as a 200 with that same tag. An
+ * answer whose tag is `etag` (the caller's kept copy) is passed back as
+ * `{ status: 304 }`, so the caller keeps its object as before.
+ *
+ * List 04 follow-up 1 (A16, 23 Nov): an `If-None-Match` set by script makes
+ * the request a cache validation, and the WebView then skips its preflight
+ * cache: every thread-list, Look Into and settings read paid an OPTIONS round
+ * trip despite `Access-Control-Max-Age: 600` (in-page A/B on one URL: 3 of 3
+ * preflighted with it, 1 of 3 without; the wire was 304 both ways).
  */
 export async function cachedGet(request, url, { etag = null, params, signal, timeout } = {}) {
   const res = await request.get(url, {
     params,
     signal,
     ...(timeout ? { timeout } : {}),
-    headers: etag ? { "If-None-Match": etag } : undefined,
     validateStatus: (status) => (status >= 200 && status < 300) || status === 304,
   });
   if (res.status === 304) return { status: 304 };
   const header = res.headers?.etag ?? (typeof res.headers?.get === "function" ? res.headers.get("etag") : null);
+  if (etag && sameEtag(header, etag)) return { status: 304 };
   return { status: res.status, data: res.data, etag: header || null };
 }
 
 /**
  * A read the cache answers when nothing changed (refinement list 03 part 2:
- * the thread list, settings and the Look Into list carry ETags now). The kept
- * entry's ETag goes as `If-None-Match`; a 304 hands back the kept data (and
- * marks it checked), a 200 is kept with its new tag. An answer without an
+ * the thread list, settings and the Look Into list carry ETags now). An
+ * answer with the kept entry's ETag (the WebView cache's 304, see cachedGet)
+ * hands back the kept data (and marks it checked), a 200 with another tag is
+ * kept with its new tag. An answer without an
  * ETag (a server from before) is kept without one, so the next read is a
  * plain read as before. `freshMs`: a copy checked with the server that
  * recently (by any reader) answers without a request (a timed poll that

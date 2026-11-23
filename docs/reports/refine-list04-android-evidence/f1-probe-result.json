@@ -1,0 +1,18 @@
+{
+  "what": "In-page XHR A/B on the A16 (installed 2.2.19w, account 28), one URL per arm: GET /rora/main/messages/threads?_probe=<arm><run>, credentialed, X-Requested-With + X-Request-ID on every request; arm A also sets If-None-Match from script (the current ETag), arm B does not.",
+  "when": "2026-11-23T05:3xZ",
+  "xhrResults": {"B1": {"status": 200, "etag": "yes", "bytes": 13706}, "A1": {"status": 304, "bytes": 0}, "A2": {"status": 304, "bytes": 0}, "A3": {"status": 304, "bytes": 0}, "B2": {"status": 200, "etag": "yes", "bytes": 13706}, "B3": {"status": 200, "etag": "yes", "bytes": 13706}},
+  "network": [
+    {"t": 0, "method": "GET", "arm": "B", "wireIfNoneMatch": false, "wire": 200, "script": 200},
+    {"t": 0, "method": "OPTIONS", "arm": "B", "wire": 204, "maxAge": "600"},
+    {"t": 6.5, "method": "GET", "arm": "A", "wireIfNoneMatch": true, "wire": 304, "script": 304},
+    {"t": 6.5, "method": "OPTIONS", "arm": "A", "wire": 204, "maxAge": "600"},
+    {"t": 10.8, "method": "GET", "arm": "A", "wireIfNoneMatch": true, "wire": 304, "script": 304},
+    {"t": 10.8, "method": "OPTIONS", "arm": "A", "wire": 204, "maxAge": "600"},
+    {"t": 15.1, "method": "GET", "arm": "A", "wireIfNoneMatch": true, "wire": 304, "script": 304},
+    {"t": 15.2, "method": "OPTIONS", "arm": "A", "wire": 204, "maxAge": "600"},
+    {"t": 19.6, "method": "GET", "arm": "B", "wireIfNoneMatch": true, "wire": 304, "script": 200},
+    {"t": 23.7, "method": "GET", "arm": "B", "wireIfNoneMatch": true, "wire": 304, "script": 200}
+  ],
+  "reading": "A: 3 of 3 preflighted 4 s apart despite Access-Control-Max-Age 600. B: 1 preflight for 3 reads; the WebView's HTTP cache sent its own If-None-Match (wireIfNoneMatch true on B2/B3), the server answered 304, and script got the kept 13706-byte body as a 200 with the same ETag."
+}

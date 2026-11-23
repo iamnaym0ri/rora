@@ -1,0 +1,49 @@
+{
+  "seconds": 600,
+  "start": {
+    "path": "/main/messages",
+    "vis": "visible",
+    "entry": [
+      "index-DUIC2ecr.js"
+    ]
+  },
+  "end": {
+    "path": "/main/messages",
+    "vis": "visible"
+  },
+  "total": 157,
+  "counts": {
+    "GET /rora/main/calls/history": 10,
+    "GET /rora/main/inbox/v2/unread-count": 10,
+    "GET /rora/main/messages/unread-summary": 7,
+    "POST /rora/main/presence/heartbeat": 10,
+    "GET /rora/main/held-text": 10,
+    "POST /rora/main/usage/heartbeat": 10,
+    "GET /rora/main/calls/incoming": 10,
+    "GET /rora/main/messages/threads/#": 9,
+    "OPTIONS /rora/main/messages/threads": 11,
+    "GET /rora/main/messages/threads": 11,
+    "GET /rora/main/messages/look-into": 11,
+    "OPTIONS /rora/main/messages/look-into": 11,
+    "GET /rora/main/calls/active": 10,
+    "OPTIONS /rora/main/calls/active": 1,
+    "GET /rora/main/settings": 7,
+    "OPTIONS /rora/main/settings": 7,
+    "OPTIONS /rora/main/calls/history": 1,
+    "OPTIONS /rora/main/held-text": 1,
+    "OPTIONS /rora/main/usage/heartbeat": 1,
+    "OPTIONS /rora/main/messages/threads/#": 1,
+    "GET /rora/main/messages/threads/#/messages/#/shared-post": 2,
+    "OPTIONS /rora/main/messages/threads/#/messages/#/shared-post": 2,
+    "OPTIONS /rora/main/inbox/v2/unread-count": 1,
+    "OPTIONS /rora/main/messages/unread-summary": 1,
+    "OPTIONS /rora/main/presence/heartbeat": 1,
+    "OPTIONS /rora/main/calls/incoming": 1
+  },
+  "status304": {
+    "GET /rora/main/messages/threads": 11,
+    "GET /rora/main/messages/look-into": 11,
+    "GET /rora/main/settings": 7,
+    "GET /rora/main/messages/threads/#/messages/#/shared-post": 2
+  }
+}

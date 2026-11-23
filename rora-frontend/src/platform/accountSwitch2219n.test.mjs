@@ -33,6 +33,7 @@ import {
   readSeenCounts,
   rowUnread,
   seenAfterClose,
+  sheetRowUnread,
   UNREAD_SEEN_KEY,
   writeSeenCounts,
 } from "./accountUnread.js";
@@ -138,7 +139,17 @@ test("N14 and N13: singular and plural", () => {
   assert.equal(badgeCount(120), "99+");
 });
 
-test("a row speaks its handle and its counts; the signed-in account's row shows none", () => {
+test("list 04 item 1: the signed-in account's row shows its own inbox total (99+ cap, nothing at 0, no messages line)", () => {
+  assert.deepEqual(sheetRowUnread(nova(4, 2), { ownInbox: 7 }), { notifications: 7, messages: 0 }, "the app's inbox, not the list's counts");
+  assert.deepEqual(sheetRowUnread(nova(4, 2)), { notifications: 0, messages: 0 }, "no badge at 0");
+  assert.deepEqual(sheetRowUnread(nova(), { ownInbox: "x" }), { notifications: 0, messages: 0 });
+  assert.equal(badgeCount(sheetRowUnread(nova(), { ownInbox: 140 }).notifications), "99+", "the other rows' cap");
+  assert.deepEqual(sheetRowUnread(rhea(4, 2), { ownInbox: 7 }), { notifications: 4, messages: 2 }, "other rows don't change");
+  assert.equal(accountRowLabel(nova(4, 1), { ownInbox: 3, fresh: 2 }), "@nova, current account, 3 unread notifications", "never +N since the last look");
+  assert.equal(otherAccountsUnread([nova(), rhea()]), false, "the title's dot still looks at other accounts only");
+});
+
+test("a row speaks its handle and its counts; the signed-in account's row shows none from the device list", () => {
   assert.deepEqual(rowUnread(nova(4, 2)), { notifications: 0, messages: 0 }, "the current account's own badges are in the app");
   assert.deepEqual(rowUnread(rhea(4, 2)), { notifications: 4, messages: 2 });
   assert.deepEqual(rowUnread({ ...rhea(), unread: null }), { notifications: 0, messages: 0 });

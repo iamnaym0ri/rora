@@ -78,26 +78,63 @@ export function applyCountUpdates(packet, updates, versions, snapshot) {
   return Object.keys(stats).length ? { ...packet, payload: { ...packet.payload, stats: { ...packet.payload?.stats, ...stats } } } : packet;
 }
 
-export function visibleCountPostIds(root, viewport = { width: innerWidth, height: innerHeight }) {
+const verseId = value => typeof value === 'string' && /^[1-9]\d{0,18}$/.test(value) ? value : null;
+
+/** The posts on screen in order, each with its Verse when the card names one (`data-count-verse-id`). */
+export function visibleCountPosts(root, viewport = { width: innerWidth, height: innerHeight }) {
   if (!root || !root.getClientRects().length || root.closest('[inert], [hidden], [aria-hidden="true"]')) return [];
   const bounds = root.getBoundingClientRect();
   const top = Math.max(0, bounds.top), bottom = Math.min(viewport.height, bounds.bottom);
   const left = Math.max(0, bounds.left), right = Math.min(viewport.width, bounds.right);
   if (bottom <= top || right <= left) return [];
-  return [...new Set([...root.querySelectorAll('[data-count-post-id]')].filter(node => {
+  return [...root.querySelectorAll('[data-count-post-id]')].filter(node => {
     if (!node.getClientRects().length) return false;
     const rect = node.getBoundingClientRect();
     return rect.bottom > top && rect.top < bottom && rect.right > left && rect.left < right;
-  }).map(node => postId(node.dataset.countPostId)).filter(Boolean))];
+  }).map(node => ({ postId: postId(node.dataset.countPostId), verseId: verseId(node.dataset.countVerseId) })).filter(post => post.postId);
 }
 
-export function createVisibleCountsReader({ get, visibleIds, current, capture, apply }) {
+export function visibleCountPostIds(root, viewport) {
+  return [...new Set(visibleCountPosts(root, viewport).map(post => post.postId))];
+}
+
+// List 04 item 3 (owner, 23 Nov): the Joined feed's counts live, not polled. The Verses of the posts on screen are
+// subscribed (verse.stats:<verseId>, through the one shared hub, verses/useVerseLiveStats.js): at most
+// LIVE_STATS_MAX_VERSES, in screen order, dropped when they leave it. While a Verse's subscription stands (confirmed,
+// the stream open), its posts' counts arrive as events and the count read is a fallback at most every
+// LIVE_COUNTS_FALLBACK_MS; without a stream, or for a Verse whose topic is refused or not subscribed, it stays 30 s.
+export const LIVE_STATS_MAX_VERSES = 8;
+export const COUNTS_POLL_MS = 30_000;
+export const LIVE_COUNTS_FALLBACK_MS = 60_000;
+
+/** The Verses to subscribe for the posts on screen: distinct, in screen order, at most `max`. */
+export function liveStatsVerseIds(posts, max = LIVE_STATS_MAX_VERSES) {
+  const ids = [];
+  for (const post of Array.isArray(posts) ? posts : []) {
+    const id = verseId(post?.verseId == null ? '' : String(post.verseId));
+    if (id && !ids.includes(id)) ids.push(id);
+    if (ids.length >= max) break;
+  }
+  return ids;
+}
+
+/**
+ * Whether a timed (30 s) tick reads this post: always when its Verse is not covered by live stats; when it is, once
+ * the fallback is due (half a tick early, so a tick that comes a moment soon still counts).
+ */
+export function countReadDue({ covered = false, lastReadAt = null, now = Date.now(), pollMs = COUNTS_POLL_MS, fallbackMs = LIVE_COUNTS_FALLBACK_MS } = {}) {
+  if (!covered) return true;
+  return lastReadAt == null || now - lastReadAt >= fallbackMs - pollMs / 2;
+}
+
+export function createVisibleCountsReader({ get, visibleIds, current, capture, apply, due = ids => ids }) {
   let stopped = false, running = false, controller;
   const live = () => !stopped && current();
   return {
-    async read() {
+    // `reason`: 'interval' (the timed tick) or what asked for a read now; `due` picks what this read covers.
+    async read(reason = 'interval') {
       if (!live() || running) return;
-      const ids = [...new Set(visibleIds())].filter(id => postId(id));
+      const ids = due([...new Set(visibleIds())].filter(id => postId(id)), reason);
       if (!ids.length) return;
       running = true; controller = new AbortController();
       const snapshot = capture();
