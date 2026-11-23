@@ -6046,7 +6046,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       if (item?.url && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
                                         return (
                                           <div key={key} className="main-chat-attachment-video">
-                                            <ProtectedVideo key={`${item.url}:${mediaView.loadingOnError}`} src={item.url} loadingOnError={mediaView.loadingOnError} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
+                                            <ProtectedVideo key={`${item.url}:${mediaView.loadingOnError}`} src={item.url} loadingOnError={mediaView.loadingOnError} controls playsInline preload="metadata" aria-label={item?.name || "video"} keepWhenShown />
                                           </div>
                                         );
                                       }

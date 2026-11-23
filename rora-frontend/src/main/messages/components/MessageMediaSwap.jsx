@@ -106,7 +106,7 @@ export default function MessageMediaSwap({ kind = "image", src, preview = null, 
   const rememberImage = (event) => rememberMediaSize(src, event.currentTarget.naturalWidth, event.currentTarget.naturalHeight);
   if (phase === "plain") {
     return video
-      ? <ProtectedVideo key={`${src}:${loadingOnError}`} src={src} loadingOnError={loadingOnError} onError={reportOnce}
+      ? <ProtectedVideo key={`${src}:${loadingOnError}`} src={src} loadingOnError={loadingOnError} onError={reportOnce} keepWhenShown
         aspectRatio={size ? `${size.width} / ${size.height}` : undefined} onLoadedMetadata={rememberVideo}
         controls playsInline preload="metadata" aria-label={videoLabel} />
       : <ProtectedImage key={`${src}:${loadingOnError}`} src={src} loadingOnError={loadingOnError} alt={alt}
@@ -128,7 +128,7 @@ export default function MessageMediaSwap({ kind = "image", src, preview = null, 
         ? <video className="main-chat-media-swap-local" src={previewSrc} muted playsInline preload="metadata" aria-label={videoLabel} style={localStyle} />
         : <img className="main-chat-media-swap-local" src={previewSrc} alt={alt} draggable={false} style={localStyle} />) : null}
       {serverSrc ? (video
-        ? <ProtectedVideo className="main-chat-media-swap-server" src={serverSrc} controls={phase === "done"} playsInline
+        ? <ProtectedVideo className="main-chat-media-swap-server" src={serverSrc} controls={phase === "done"} playsInline keepWhenShown
           preload="auto" aria-label={videoLabel} onLoadedData={() => setVideoReady(true)} />
         : image.url ? <img className="main-chat-media-swap-server" src={image.url} alt={alt} referrerPolicy="no-referrer" /> : null) : null}
       {waiting ? <span className="main-chat-media-swap-progress" aria-hidden="true" /> : null}

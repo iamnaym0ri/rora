@@ -3,7 +3,7 @@ import { VideoOff } from "lucide-react";
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
 import { createStreamingMediaController } from "../../platform/mediaLifecycle.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
-import { mediaFullyLoaded, readStoredVideo, storeVideoAfterFullLoad } from "../../platform/nativeMedia.js";
+import { isNativeAndroidMedia, keepShownVideo, keepVideoNow, readStoredVideo, storeVideoAfterFullLoad } from "../../platform/nativeMedia.js";
 
 /**
  * Native protected media streams through the same cookie-bearing WebView.
@@ -12,8 +12,12 @@ import { mediaFullyLoaded, readStoredVideo, storeVideoAfterFullLoad } from "../.
  * (nativeMedia.readStoredVideo) with no request; the first time it streams as before, and once it has loaded in full
  * it is kept (nativeMedia.storeVideoAfterFullLoad: immutable, at most 20 MB). Kept bytes that will not play fall back
  * to the stream.
+ *
+ * List 04 item 4 (owner, 23 Nov): `keepWhenShown` (a conversation's videos). Android's WebView never buffers a whole
+ * video it has not played, so there such a video is kept once it is on screen with its metadata, one at a time
+ * (nativeMedia.keepVideoNow / keepShownVideo). iOS is unchanged.
  */
-export default function ProtectedVideo({ src, poster, ref: suppliedRef, className = "", style, aspectRatio, width, height, children, onError, onLoadedData, loadingOnError = false, ...rest }) {
+export default function ProtectedVideo({ src, poster, ref: suppliedRef, className = "", style, aspectRatio, width, height, children, onError, onLoadedData, loadingOnError = false, keepWhenShown = false, ...rest }) {
   const media = useProtectedMedia(src, { kind: "video" });
   const posterMedia = useProtectedMedia(poster);
   const element = useRef(null);
@@ -45,21 +49,27 @@ export default function ProtectedVideo({ src, poster, ref: suppliedRef, classNam
     return createStreamingMediaController(element.current, { source: playing, boundary: nativeSessionBoundary });
   }, [media.streaming, media.url, playing, attempt]);
 
-  // Streamed (not kept yet): once it has loaded in full, keep it for the next open.
+  // Streamed (not kept yet): once it has loaded in full, keep it for the next open. On Android, a conversation's video
+  // once it is on screen with its metadata (list 04 item 4).
   const streamingSource = storedFor && !storedFor.url ? media.url : null;
+  const keepShown = keepWhenShown && isNativeAndroidMedia();
   useEffect(() => {
     const node = element.current;
     if (!streamingSource || !node) return undefined;
-    let asked = false;
+    let asked = false, onScreen = false;
     const check = () => {
-      if (asked || !mediaFullyLoaded(node)) return;
+      if (asked || !keepVideoNow(node, { android: keepShown, onScreen })) return;
       asked = true;
-      void storeVideoAfterFullLoad(streamingSource);
+      void (keepShown ? keepShownVideo(streamingSource) : storeVideoAfterFullLoad(streamingSource));
     };
-    const events = ["progress", "canplaythrough", "ended"];
+    const events = keepShown ? ["progress", "canplaythrough", "ended", "loadedmetadata"] : ["progress", "canplaythrough", "ended"];
     for (const name of events) node.addEventListener(name, check);
-    return () => { for (const name of events) node.removeEventListener(name, check); };
-  }, [streamingSource]);
+    const seen = keepShown && typeof IntersectionObserver === "function"
+      ? new IntersectionObserver((entries) => { onScreen = entries.some((entry) => entry.isIntersecting); check(); })
+      : null;
+    seen?.observe(node);
+    return () => { seen?.disconnect(); for (const name of events) node.removeEventListener(name, check); };
+  }, [streamingSource, keepShown]);
 
   return <>
     <video {...rest} poster={posterMedia.url || undefined}

@@ -209,3 +209,86 @@ test("3: the feed marks each card's Verse and the counts hook subscribes the one
   assert.match(feed, /useEffect\(\(\) => subscribePostStats\(event => \{\n\s*if \(event\.source === "feed"/);
   assert.match(read("../../verses/useVerseLiveStats.js"), /publishPostStats\(String\(account\), postId, patch, \{ source: 'live' \}\);/);
 });
+
+// ─── Item 4: Android keeps a conversation's video on the device ──────────────────────────────────────────────────
+
+const videoElement = ({ duration = 16.07, buffered = [[0, 0.5]], readyState = 4, ended = false } = {}) => ({
+  duration, readyState, ended,
+  buffered: { length: buffered.length, start: (i) => buffered[i][0], end: (i) => buffered[i][1] },
+});
+
+test("4: Android keeps a shown video with its metadata; iOS still waits for a full load", async () => {
+  const { keepVideoNow } = await import("../../platform/nativeMedia.js");
+  // What the A16 holds for a shown, unplayed DM video with preload="metadata": 0.2-1 s of 5-16 s.
+  const shown = videoElement();
+  assert.equal(keepVideoNow(shown, { android: false, onScreen: true }), false, "iOS: unchanged rule");
+  assert.equal(keepVideoNow(shown, { android: true, onScreen: true }), true, "Android: kept once shown");
+  assert.equal(keepVideoNow(shown, { android: true, onScreen: false }), false, "not while off screen");
+  assert.equal(keepVideoNow(videoElement({ readyState: 0, duration: NaN, buffered: [] }), { android: true, onScreen: true }), false, "no metadata yet");
+  const full = videoElement({ buffered: [[0, 16.07]] });
+  assert.equal(keepVideoNow(full, { android: false }), true, "a full load keeps it everywhere");
+  assert.equal(keepVideoNow(videoElement({ ended: true }), { android: false }), true);
+});
+
+test("4: shown videos are fetched one at a time, each kept once, under the same 20 MB and immutable rules", async () => {
+  const { keepShownVideo, STORED_VIDEO_MAX_BYTES } = await import("../../platform/nativeMedia.js");
+  assert.equal(STORED_VIDEO_MAX_BYTES, 20 * 1024 * 1024);
+  const kept = new Map();
+  const store = { get: async (url) => kept.get(url) || null, put: async (url, blob) => { kept.set(url, { blob }); return true; } };
+  let open = 0, most = 0;
+  const fetchImpl = async (url) => {
+    open += 1; most = Math.max(most, open);
+    await new Promise((r) => setTimeout(r, 5));
+    open -= 1;
+    const big = url.includes("big");
+    return {
+      ok: true, status: 200, body: { cancel: async () => {} },
+      headers: { get: (name) => ({ "cache-control": "private, max-age=86400, immutable", "content-type": "video/quicktime", "content-length": big ? String(STORED_VIDEO_MAX_BYTES + 1) : "674398" })[name] },
+      blob: async () => ({ size: 674398, type: "video/quicktime" }),
+    };
+  };
+  const results = await Promise.all(["https://api.test/media/v1/o/a.t.mov", "https://api.test/media/v1/o/b.t.mov", "https://api.test/media/v1/o/big.t.mov"]
+    .map((url) => keepShownVideo(url, { store, fetchImpl })));
+  assert.deepEqual(results, [true, true, false], "over 20 MB keeps streaming");
+  assert.equal(most, 1, "one at a time");
+  assert.equal(kept.size, 2);
+});
+
+test("4: the store Android uses is the iOS one, and sign-out and account removal clear it", async () => {
+  const { createMemoryMediaBackend, createPersistentMediaCache } = await import("../../platform/persistentMediaCache.js");
+  const { createSessionBoundary } = await import("../../platform/sessionBoundary.js");
+  const backend = createMemoryMediaBackend();
+  const boundary = createSessionBoundary();
+  boundary.reset(28, { reason: "session_start" });
+  const cache = createPersistentMediaCache({ backend, boundary, persistDelayMs: 0 });
+  const video = { size: 674398, type: "video/quicktime" };
+  const cc = { cacheControl: "private, max-age=86400, immutable", type: "video/quicktime" };
+  assert.equal(await cache.put("https://api.test/media/v1/o/a.t.mov", video, cc), true);
+  boundary.reset(30, { reason: "account_change" });
+  assert.equal(cache.usage("28").entries, 1, "a switch keeps each account's own");
+  boundary.reset(28, { reason: "account_change" });
+  boundary.reset(null, { reason: "logout" });
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(cache.usage("28").entries, 0, "sign-out clears it");
+  boundary.reset(30, { reason: "session_start" });
+  assert.equal(await cache.put("https://api.test/media/v1/o/b.t.mov", video, cc), true);
+  boundary.reset(null, { reason: "account_missing" });
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(cache.usage("30").entries, 0, "account removal clears it");
+  // One store for every native platform (no iOS-only gate), so the A16 has it too.
+  const source = read("../../platform/persistentMediaCache.js");
+  assert.match(source, /if \(isNativeTrial\(\) && typeof globalThis\.caches\?\.open === 'function'\) \{/);
+  assert.doesNotMatch(source, /isNativeIOS|getPlatform/);
+});
+
+test("4: conversation videos opt in; iOS keeps its events and its full-load rule", () => {
+  const video = read("../../components/media/ProtectedVideo.jsx");
+  assert.match(video, /const keepShown = keepWhenShown && isNativeAndroidMedia\(\);/);
+  assert.match(video, /const events = keepShown \? \["progress", "canplaythrough", "ended", "loadedmetadata"\] : \["progress", "canplaythrough", "ended"\];/);
+  assert.match(video, /void \(keepShown \? keepShownVideo\(streamingSource\) : storeVideoAfterFullLoad\(streamingSource\)\);/);
+  assert.match(video, /const seen = keepShown && typeof IntersectionObserver === "function"/);
+  assert.match(read("../../platform/nativeMedia.js"), /export const isNativeAndroidMedia = \(\) => isNativeTrial\(\) && !isNativeIOS\(\);/);
+  const swap = read("../messages/components/MessageMediaSwap.jsx");
+  assert.equal((swap.match(/<ProtectedVideo [^>]*keepWhenShown/g) || []).length, 2, "the DM's received and sent videos");
+  assert.match(read("../messages/MessagesSection.jsx"), /preload="metadata" aria-label=\{item\?\.name \|\| "video"\} keepWhenShown \/>/, "Look Into's");
+});

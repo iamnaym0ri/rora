@@ -1,4 +1,4 @@
-import { isNativeTrial } from './native.js';
+import { isNativeIOS, isNativeTrial } from './native.js';
 import { cacheLifetimeMs, nativeMediaStore } from './persistentMediaCache.js';
 
 /** Images retain the Phase 2 blob adapter. Video uses the WebView media stack
@@ -369,6 +369,29 @@ export function storeVideoAfterFullLoad(source, { store = nativeMediaStore(), fe
   // A failed attempt may be made again on a later open; a kept one is read from the store from then on.
   attempt.then((kept) => { if (!kept) storingVideos.delete(url); });
   return attempt;
+}
+
+/**
+ * List 04 item 4 (owner, 23 Nov: "Android: DM video kept on the device"). Android's WebView buffers only the first
+ * second of a `preload="metadata"` stream (A16: 0.2–1 s of 5–16 s videos), so a conversation's video that was shown but
+ * not played to the end never counted as loaded in full and was streamed again after a restart (three 206 reads). On
+ * Android a message video is kept once it is on screen with its metadata: the same store, kinds and bounds (immutable,
+ * at most 20 MB, per account, 150 MB LRU, cleared at sign-out and account removal). iOS keeps its rule.
+ */
+export const isNativeAndroidMedia = () => isNativeTrial() && !isNativeIOS();
+
+/** Whether to keep this streamed video now: loaded in full (every platform), or shown with metadata (Android). */
+export function keepVideoNow(element, { android = false, onScreen = false } = {}) {
+  if (mediaFullyLoaded(element)) return true;
+  return Boolean(android && onScreen && Number(element?.readyState) >= 1);
+}
+
+// Shown videos are fetched one at a time, so opening a conversation with several does not race its own reads.
+let shownVideoChain = Promise.resolve(false);
+export function keepShownVideo(source, options) {
+  const run = shownVideoChain.then(() => storeVideoAfterFullLoad(source, options));
+  shownVideoChain = run.catch(() => false);
+  return run;
 }
 
 /** Whether a media element holds its whole source: buffered from the start to the end, or played to the end. */
