@@ -5,13 +5,16 @@ Requests:
 - #2665, replaced by #2666: the AI sheet's final copy.
 - #2667: remove the backer badge everywhere, plus the owner's standing directive: the sign-up "Have a backer key?" goes too, on every platform.
 - #2671: phones only. Play Console steps for the owner, and a portrait safety net in the build.
+- #2676 → #2677 → #2678: the sheet's copy names Anthropic (no product name), and "About AI setup" becomes a link inside the text. #2678 is the final word.
+- #2680: the answer is remembered per account on the server (server routes from #2679, `server/refine` cae792f50), not per device.
 
 Branch `android/refine`, base `39dcc4e77` (= main `35235b601` + my 2.2.19y receipt).
 No install, because of the phone freeze. No server write, no migration, no environment change.
 
 | # | Item | Status |
 |---|------|--------|
-| 1 | AI consent sheet before the first Assemble, shown once per account on this device, with the owner's final copy (#2666) | **Fixed.** Three phrases changed to keep every claim true (see §1). |
+| 1 | AI consent sheet before the first Assemble, with the owner's copy | **Fixed.** Now the #2678 copy, unchanged (see §1.1). |
+| 1b | Remembered per account on any device, through the server (#2680) | **Fixed** (see §1.2). Live once the 2.2.19z API is deployed; until then a failed read shows the sheet, the safe default. |
 | 2a | The backer badge removed on every platform, the website included (#2667, which widens #2660's "hide the redeem row in the apps") | **Fixed.** Every place is listed in §2. |
 | 2b | "Hide ads" removed everywhere | **Fixed.** The Backer Privileges section held only this switch, so it is removed too. |
 | 2c | Sign-up "Have a backer key?" removed on every platform, the website included (owner directive) | **Fixed** (see §2c). |
@@ -23,50 +26,69 @@ No install, because of the phone freeze. No server write, no migration, no envir
 
 **Behaviour** (`rora-frontend/src/pages/VerseGenerateFlow.jsx`)
 - The "Assemble my Verse" button calls `requestAssemble`, not `generate()`.
-- If this account already said yes on this device, Assemble starts straight away. Otherwise the sheet opens.
-- **Build my Verse** (`continueAssemble`) first remembers the answer, then starts Assemble.
+- Whether the sheet opens is decided per account (§1.2).
+- **Build my Verse** (`continueAssemble`) records the yes (§1.2) and starts Assemble without waiting for the server.
 - **Not now** (`declineAssemble`) only closes the sheet: `setAiConsent(null)`. It sends, saves and remembers nothing. The X, a tap outside, Android Back and Escape all count as Not now.
-- **About AI setup** opens the existing About AI setup sheet. Closing it returns to the question.
+- **About AI setup** (the link in the last sentence) opens the existing About AI setup sheet. Closing it returns to the question.
 - A retry after a failure, and a reroll, both follow an Assemble the person already allowed, so they are not gated.
 
-**Memory** (`rora-frontend/src/pages/verseAssembly/aiSetupConsent.js`)
-- Stored in `localStorage["rora.aiSetupConsent.v1"]`: account ids only, the newest 16 accounts.
-- The account is `nativeSessionBoundary.account()`, the same account key the creator's Drafts use.
-- If storage fails, an in-memory fallback keeps the yes for this page.
-- Nothing goes to the server.
-
-**Look:** the existing `MainSurfaceModal` black sheet, the same card as About AI setup. Not now is a quiet text button; Build my Verse uses Assemble's maroon. Styles are scoped under `.vg-ai-consent-overlay` (`verse-generate.css`).
-Renders of the real markup with the built CSS:
-- `refine-2219z-android-evidence/ai-sheet-384x832.png`: the A16 viewport. The card is 344×444 and every target is 48 px tall.
-- `refine-2219z-android-evidence/ai-sheet-1280x800.png`: desktop.
-
-**Final copy, as shipped**
+### 1.1 The copy, as shipped (#2678, which keeps #2677's paragraphs)
 - Title: **Your Verse is built with AI**
-- Paragraph 1: **To build your Verse, Rora uses Claude, an AI tool from the company Anthropic. Claude reads what you describe and picks the pieces that bring your idea to life, like the look, the layout and the blocks.**
-- Paragraph 2: **Only what you describe here is shared. Your name, messages and photos aren't shared with Claude, and Anthropic doesn't use your words to train its AI.**
-- Link: **About AI setup**
+- Paragraph 1: **To build your Verse, Rora uses an AI tool from Anthropic to match your description to the right blocks, layout and design.**
+- Paragraph 2: **Only what you describe here is shared. Your name, messages and photos aren't sent to it, and Anthropic doesn't use your words to train its AI.**
+- Last line: **To learn more, read [About AI setup].** The brackets are the link.
 - Buttons: **Not now** / **Build my Verse**
 
-**What I changed in #2666's text, and why (each change kept as small as possible)**
-1. "Only what you **write** here is shared" became "Only what you **describe** here is shared".
-   - The Verse's name and address are also written on this form, and neither is sent.
-   - Only the description goes to Claude, plus Claude's own reading of it:
-     - `backend-logic/verseArch/translation/core/planner.mjs:635` `describeUserBrief(description, understanding)`;
-     - the Verse name is used only in the progress sentences (`:770`).
-   - The Anthropic request body (`intelligenceArch/adapters/anthropicAdapter.mjs` `buildRequest`) is the model, Rora's instructions, that content and the output format. There is no user id and no metadata.
-   - r18 p8 ¶17: "The setup name, account details, private conversations and uploaded visuals are not added to the model input."
-2. "Your name, messages and photos **stay with Rora**" became "**aren't shared with Claude**".
-   - None of them go to Claude (r18 ¶17; `legalInputBoundary.mjs` refuses image inputs).
-   - But photos and media do go to services Rora uses to check and serve them (r18 p8: Arachnid Shield, Google Cloud Vision, Cloudflare), so "stay with Rora" said more than is true.
-   - The account name and the Verse's name are confirmed not sent.
-3. "like the look, the layout and the **features**" became "the **blocks**".
-   - Assemble chooses the kind of Verse, its layout, its look and its starting blocks.
-   - The builder shows exactly these: "Kind of Verse", "Layout", "Look and feel" (`assemblyExplanations.js`) and "Your starting blocks" (`AssemblyResultScreen.jsx`). It never says "features".
-
-Unchanged and true:
-- "an AI tool from the company Anthropic": r18 ¶13, "using Anthropic's Claude models".
-- "Anthropic doesn't use your words to train its AI": r18 ¶13, "Anthropic doesn't use this to train its models".
+Every claim checked against r18 p8 and the code. No word needed changing:
+- "an AI tool from Anthropic": r18 ¶13 ("using Anthropic's Claude models"). Apple 5.1.2(i) asks who receives the data, which is the company, so the product name isn't needed (#2677).
+- "match your description to the right blocks, layout and design": Assemble picks the kind of Verse, its layout, its look and its starting blocks from the description. The builder shows "Layout", "Look and feel" (`assemblyExplanations.js`) and "Your starting blocks" (`AssemblyResultScreen.jsx`).
+- "Only what you describe here is shared": the Verse's name and address are typed on this form too, and neither is sent.
+  - Only the description goes, plus the AI's own reading of it: `backend-logic/verseArch/translation/core/planner.mjs:635` `describeUserBrief`.
+  - The Anthropic request body (`anthropicAdapter.mjs` `buildRequest`) has no user id and no metadata.
+- "Your name, messages and photos aren't sent to it": r18 p8 ¶17 ("The setup name, account details, private conversations and uploaded visuals are not added to the model input"); `legalInputBoundary.mjs` refuses images.
+- "Anthropic doesn't use your words to train its AI": r18 ¶13.
 - The sheet makes no retention claim. The 30-day and flagged-request facts stay in About AI setup and r18.
+- Earlier drafts (#2666, then my three truth fixes) are superseded. The final copy keeps those fixes' intent: "describe", not "write"; "not sent to it", not "stay with Rora"; "blocks", not "features".
+
+**The inline link** (`AIConsentSheet`, `verse-generate.css`):
+- It is a real `<button type="button" aria-haspopup="dialog">` inside the sentence, so Tab and screen readers reach it ("About AI setup, button, opens dialog").
+- It is white and underlined against the grey text (#d9d9d9), with the sheet's white focus ring.
+- A transparent layer makes the touch target **44 px tall** without changing the line height.
+- The separate small link under the text is gone.
+
+**Measured render** (hand markup of `AIConsentSheet` + `MainSurfaceModal`, the built 2.2.19z CSS, Playwright):
+
+| Viewport | Card | Link | Link touch height | Not now / Build my Verse still take their own taps | Gap link → buttons | Tab after X |
+|---|---|---|---|---|---|---|
+| 384×832 (A16) | 344×375 | 91×21, one line | 44 px | yes / yes | 22 px | the link |
+| 320×568 | 280×417 | 91×21, one line | 44 px | yes / yes | 22 px | the link |
+| 1280×800 | 420×354 | 91×21, one line | 44 px | yes / yes | 22 px | the link |
+
+Screenshots: `refine-2219z-android-evidence/ai-sheet-384x832.png`, `ai-sheet-1280x800.png`. The card is black; the buttons are 48 px tall.
+
+### 1.2 Remembered per account, on the server (#2680)
+
+The contract (server #2679, `server/refine` cae792f50, `mainController.js:1581-1582`):
+- `GET /rora/main/verse-create/ai-consent` → `{ consented, consentedAt, copyVersion }`;
+- `POST` the same path with `{ copyVersion: "ai-setup-2026-11-23" }` → `{ consented: true, consentedAt }`.
+
+The rules (`rora-frontend/src/pages/verseAssembly/aiSetupConsent.js`; the flow only wires them):
+1. **Before the sheet:** if this device's cache already knows the account said yes, Assemble starts at once (no read, as before). Otherwise **one GET** (`aiConsentBeforeAssemble`):
+   - `consented: true` (a yes given on another device): the yes is cached and Assemble starts, with no sheet;
+   - anything else (false, a malformed answer): the sheet.
+2. **Build my Verse** (`consentToAiSetup`): the yes is cached here, marked **pending**, and POSTed. Assemble starts without waiting.
+   - If the POST fails, the cache and the pending mark stay. The next time Create Verse opens, `retryPendingAiSetupConsent` sends it again, quietly. A success clears the mark.
+   - The server is idempotent (it keeps the first `consentedAt`), so a repeat is harmless.
+3. **A failed GET** (offline, 5xx, timeout after 6 s, or the routes not deployed yet): the sheet, the safe default. Nothing is cached.
+4. **Not now:** nothing is sent or remembered.
+5. **No block and no toast:** both requests are `roraConnectionCheck` requests. `serviceNoticeStore.fail()` ignores checks, so a failure raises no connection notice. The code has no toast. While the one GET is out, Assemble is disabled (no double start).
+6. **Safety:** an answer that lands after the account changed (`nativeSessionBoundary.current(generation)`) or after Create Verse closed (`liveRef`) starts nothing.
+
+**Device storage** (account ids only, newest 16, an in-memory fallback when storage fails):
+- `localStorage["rora.aiSetupConsent.v1"]`: the accounts this device knows said yes (a cache of the server's answer);
+- `localStorage["rora.aiSetupConsentPending.v1"]`: the yeses the server hasn't confirmed yet.
+
+The account is `nativeSessionBoundary.account()`, set on the website and in the apps.
 
 Not gated: the operator-only outreach draft builder (`generateDraft`). It is behind a server allowlist and is not a user path.
 
@@ -210,7 +232,7 @@ Sources: Play Console Help [7353455](https://support.google.com/googleplay/andro
 ## 4. Verification
 
 All test commands run from `rora-frontend`.
-- `node --test src/platform/refine2219zAndroid.test.mjs`: **11/11 pass.** Coverage:
+- (First round, #2660-#2667) `node --test src/platform/refine2219zAndroid.test.mjs`: **11/11 pass.** Coverage:
   - consent per account, saved only on Build my Verse;
   - a failing store and bad ids;
   - the 16-account cap;
@@ -222,6 +244,18 @@ All test commands run from `rora-frontend`.
   - Join Manager has no switch and Verse Settings never reads the cockpit;
   - Hide ads gone;
   - the manifest declares no screen filter.
+- After #2680 and #2678: `node --test src/platform/refine2219zAndroid.test.mjs`: **17/17**. New or changed:
+  - a yes given on another device (GET true) means no sheet, is cached, and the next Assemble skips the read; another account on the same device is read for itself; a no is never cached;
+  - a failed GET (thrown, 503) shows the sheet and stores nothing; malformed answers aren't a yes;
+  - Build my Verse POSTs `{ copyVersion: "ai-setup-2026-11-23" }`; a POST failure keeps the yes here and pending; the next Create Verse sends it again and clears the mark; a first-time success leaves nothing pending; broken storage still keeps the pending yes for the session;
+  - the flow: the cached path, the one read, yes → assemble / else → sheet, the session and close guards, Assemble disabled while reading, Build my Verse not awaited and recording before it assembles, Not now calling none of generate/axios/read/write/consent/remember/saveDraft, the retry on open, both requests on the contract path as connection checks, no toast;
+  - the inline link: inside the last paragraph, one control, a button with `aria-haspopup="dialog"`, underlined white, a 44 px touch layer, a focus ring;
+  - the copy pinned to #2678, with Anthropic named and no "Claude".
+- `node backend-logic/tests/verseNativeVisualSettings.contract.mjs` (reads VerseGenerateFlow.jsx): **7/7**.
+- `node src/pages/__tests__/verseGenerateLogic.contract.mjs`: fails on `{ key: "shape", … after: N }`. That pattern isn't in VerseGenerateFlow.jsx at HEAD or on `origin/main` either, so the failure was already there.
+- eslint on VerseGenerateFlow.jsx, aiSetupConsent.js and the test: **0 problems**.
+- `rebind.mjs` VerseGenerateFlow.jsx; `checkBindingsAtRef.mjs C:/rw/refine HEAD`: **355 bound files, 0 problems**.
+- Mobile Vite build (release env): **built in 17.8 s**. The bundle has the new copy, the contract path, `ai-setup-2026-11-23` and the pending key, and no "uses Claude, an AI tool". Output deleted afterwards.
 - After #2671 and the sign-up change: **13/13**. Two tests are new:
   - the opt-out is declared exactly once, value true, a direct child of `<application>`, with no other resizability knob;
   - neither sign-up page has a backer field, state, draft, payload, error branch or badge promise, the completion payload is otherwise intact, and no `.signup-backer` CSS remains.
@@ -248,7 +282,7 @@ All test commands run from `rora-frontend`.
   - "Hide ads", "Early backer badge", "Claim Code" and "Backer Badge" are in no asset.
   - "Have a backer key" was still present then; it is gone after §2c (checked in the AAB, §3.2).
   - Output deleted afterwards.
-- Render check (Playwright, the real markup and the built CSS, 384×832): a 344×444 black card, Not now level with the text, Build my Verse 155×48, every target 48 px tall.
+- Render check (first round, #2666 copy): a 344×444 black card, Build my Verse 155×48, every target 48 px tall. Superseded by the #2678 render in §1.1 (card 344×375).
 
 ## Unresolved
 
@@ -256,7 +290,8 @@ All test commands run from `rora-frontend`.
 - **Owner's call, recorded only:** foldables stay in (they are phones). Their inner screen keeps portrait through the safety net, until Rora targets API 37.
 - **API 37 (expected around 31 Aug 2027, not announced):** the safety net stops working for the first build that targets 37. Before that, either Rora gets a tablet UI or the catalog exclusion stays the only control.
 - The native manifest changed, so `phone:freeze-check` will flag the Android shell until the release records the freeze (the server's release step).
-- The AI sheet and the sign-up change have not been seen on a device: no install (phone freeze). First look at the 2.2.19z install smoke.
+- The AI sheet and the sign-up change have not been seen on a device: no install (phone freeze). First look at the 2.2.19z install smoke. The per-account read needs the 2.2.19z API; before it is deployed, the read fails and the sheet shows (the safe default).
+- Smoke idea for the release (not done; it needs a test write the request must allow): on 28 (if 28 hasn't said yes yet), Not now first, then Build my Verse on one device; the other phone (or the website) then gets no sheet.
 - `tests/visual/signup-redesign.spec.ts` has other stale steps (a "Continue" between birthday and profile that no longer exists since 2.2.16). Only the backer test was in scope, and I rewrote it; the rest is untouched.
 - `tests/fixtures/imac-2219-vs.jsx` still answers a `/rora/main/cockpit` mock with a backer row. It's a harmless fixture (nothing asks for it any more), and it is imac's file.
 
@@ -272,4 +307,6 @@ All test commands run from `rora-frontend`.
 - `ee5799f20`: report
 - #2671: `b206fde22`, the portrait safety net + tests
 - Sign-up backer key (owner directive): `459e6d66e`, plus `51e04a390` bindings re-recorded
-- This report update and the merged-manifest evidence: the head named in the handoff
+- `9b7fcb4d5`: report and the merged-manifest evidence
+- #2680 + #2678: `c9ffdb93c` (per-account consent, the copy, the inline link, tests), `afc370acc` (binding re-recorded)
+- This report update and the new renders: the head named in the handoff
