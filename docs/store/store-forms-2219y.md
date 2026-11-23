@@ -27,7 +27,7 @@ word. The assessment behind it is `assessment-2219y-2026-11-23.md` (same folder)
 ## What changed since 2.2.13
 
 1. **AI-assisted Verse setup moved from OpenAI to Anthropic** (release 2.2.19g, 16 Nov).
-   - The description and the setup drafts go to **Anthropic (Claude models: Claude Haiku 4.5 and Claude Sonnet 5)**.
+   - The description and the setup drafts go to **Anthropic** (Claude). No form answer needs a model name, and the model can change with routing.
      Anthropic doesn't train on them and deletes them within 30 days, unless its usage rules or the law require
      longer (r18 p8).
    - OpenAI received them until 16 Nov 2026 (last call 20:42Z) and receives nothing now. The code admits only
