@@ -45,7 +45,7 @@ import { announceFirstStepProgress, requestFirstStepHint } from "../tutorial/tut
 import axios from "../../axios.jsx";
 import { createDefaultSwitch, sendDefaultVerse } from "../utils/defaultVerse.js";
 import LoadingState from "../../components/LoadingState.jsx";
-import { UsernameWithBadge, resolveBackerBadgeState } from "../../components/BackerBadge.jsx";
+import { UsernameLabel } from "../../components/UsernameLabel.jsx";
 import { CrownI } from "../../assets/svg.jsx";
 import {
   POLL_INTERVAL_IDLE_MS,
@@ -979,7 +979,6 @@ function AestheticNativeProfileSurface({
   bio,
   avatar,
   banner,
-  badgeState,
   postsCount,
   followersCount,
   followingCount,
@@ -1027,7 +1026,7 @@ function AestheticNativeProfileSurface({
             <div className="aprof__names">
               <div className="aprof__display">{displayName || "Unnamed"}</div>
               <div className="aprof__user">
-                <UsernameWithBadge username={username || "subaccount"} badgeState={badgeState} badgeSize={22} />
+                <UsernameLabel username={username || "subaccount"} />
               </div>
             </div>
           {normalizedBio ? <div className="aprof__bio">{normalizedBio}</div> : null}
@@ -2907,10 +2906,6 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
   )), [selectedMeta, selectedPayload?.identity?.heroImageUrl, selectedSubaccount]);
   const selectedDisplayName = profileDisplayName(selectedProfileData, selectedSubaccount, user);
   const selectedUsername = profileUsername(selectedProfileData, selectedSubaccount, user);
-  const selectedBackerBadge = useMemo(
-    () => resolveBackerBadgeState(profilePayload, selectedSubaccount),
-    [profilePayload, selectedSubaccount]
-  );
   const selectedBio = normalizeBioText(selectedProfileData?.bio || user?.bio || "");
   const aestheticBoards = Array.isArray(contentSlices?.boards?.items) ? contentSlices.boards.items : [];
   const aestheticPosts = Array.isArray(contentSlices?.posts?.items) ? contentSlices.posts.items : [];
@@ -3068,7 +3063,6 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           bio={selectedBio}
           avatar={profileAvatar}
           banner={profileBanner}
-          badgeState={selectedBackerBadge}
           postsCount={selectedPostsCount}
           followersCount={resolvedFollowersCount}
           followingCount={resolvedFollowingCount}

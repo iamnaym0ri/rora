@@ -16,22 +16,16 @@ import axios from "../../../axios.jsx";
 import BoardCreationBlock from "../overlays/boardCreation.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { getPacketLikedByMe, getPacketMetricCounts, getPacketPostText } from "../../../main/contracts/contentPacket.js";
-import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
+import { UsernameLabel } from "../../../components/UsernameLabel.jsx";
 import { normalizeAvatarSource } from "../../../main/utils/profileDefaults.js";
 import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import {
   BoardFocusPane as SharedBoardFocusPane,
   PostViewerPane as SharedPostViewerPane,
   buildAestheticSelfIdentity,
-  resolveCockpitBackerBadgeState,
 } from "./aestheticProfileSharedView.jsx";
 import { useAestheticCarousel } from "./useAestheticCarousel.js";
 import "../../../verse.css";
-
-const AESTHETIC_EXPANDED_BADGE_PROPS = {
-  badgeSize: 22,
-  badgeYOffsetEm: 0.02,
-};
 
 function safeUrl(apiBase, u) {
   if (typeof u !== "string") return null;
@@ -262,7 +256,6 @@ function normalizeConnectionUser(raw = {}) {
     followingCount: Number(raw?.following_count ?? raw?.followingCount ?? 0),
     isFollowing: !!raw?.isFollowing,
     requestPending: !!raw?.requestPending,
-    ...resolveBackerBadgeState(raw),
   };
 }
 
@@ -295,7 +288,6 @@ export default function AestheticProfileExpandedBlock({
   const [profileOverrideSubAccId, setProfileOverrideSubAccId] = useState(null);
   const [connectionReturnStack, setConnectionReturnStack] = useState([]);
   const [identityCountersBySubAccId, setIdentityCountersBySubAccId] = useState({});
-  const [selfBadgeState, setSelfBadgeState] = useState(null);
   const effectiveSubAccInput = profileOverrideSubAccId ?? subAccId;
   const normalizedEffectiveSubAccId =
     effectiveSubAccInput != null &&
@@ -312,42 +304,17 @@ export default function AestheticProfileExpandedBlock({
       userSubAccount,
       verseSettings,
       apiBase: API_BASE,
-      badgeState: selfBadgeState,
       subAccId: normalizedEffectiveSubAccId || userSubAccount?.id || null,
     });
   }, [
     API_BASE,
     authUser,
     normalizedEffectiveSubAccId,
-    selfBadgeState,
     userSubAccount,
     verseSettings,
   ]);
   const [remoteIdentity, setRemoteIdentity] = useState(null);
   const [remotePrivacy, setRemotePrivacy] = useState(null);
-
-  useEffect(() => {
-    if (selfSubAccId == null) {
-      setSelfBadgeState(null);
-      return;
-    }
-
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const response = await axios.get("/rora/main/cockpit");
-        if (cancelled) return;
-        setSelfBadgeState(resolveCockpitBackerBadgeState(response?.data, selfSubAccId));
-      } catch {
-        if (!cancelled) setSelfBadgeState(null);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [selfSubAccId]);
 
   useEffect(() => {
     setProfileOverrideSubAccId(null);
@@ -409,7 +376,6 @@ export default function AestheticProfileExpandedBlock({
           },
           followersCount: Number(acc?.followers_count ?? 0),
           followingCount: Number(acc?.following_count ?? 0),
-          ...resolveBackerBadgeState(res?.data),
         };
 
         if (alive) setRemoteIdentity(nextIdentity);
@@ -1678,7 +1644,6 @@ export default function AestheticProfileExpandedBlock({
                     apiBase={API_BASE}
                     items={leftList}
                     username={identity?.username}
-                    badgeState={identity}
                     onOpenItem={(item) =>
                       openPostOnRight(item?.id, { source: "profile", seedItem: item, items: leftList })
                     }
@@ -1895,11 +1860,7 @@ function ProfileHeaderCard({
       <div className="aprofX2__meta">
         <div className="aprofX2__display">{identity?.displayName || "Unnamed"}</div>
         <div className="aprofX2__user">
-          <UsernameWithBadge
-            username={identity?.username}
-            badgeState={identity}
-            {...AESTHETIC_EXPANDED_BADGE_PROPS}
-          />
+          <UsernameLabel username={identity?.username} />
         </div>
         {identity?.bio ? <div className="aprofX2__bio">{identity.bio}</div> : null}
 
@@ -2040,11 +2001,7 @@ function ConnectionsPane({
                 <div className="aprofX2__connectionIdentityLine">
                   <span className="aprofX2__connectionDisplay">{entry?.displayName || "Unnamed"}</span>
                   <span className="aprofX2__connectionUser">
-                    <UsernameWithBadge
-                      username={entry?.username || "user"}
-                      badgeState={entry}
-                      {...AESTHETIC_EXPANDED_BADGE_PROPS}
-                    />
+                    <UsernameLabel username={entry?.username || "user"} />
                   </span>
                 </div>
                 <div className="aprofX2__connectionStatsLine">
@@ -2143,11 +2100,7 @@ function ConnectionProfilePane({
         <div className="aprofX2__connectionProfileBody">
           <div className="aprofX2__connectionProfileDisplay">{user?.displayName || "Unnamed"}</div>
           <div className="aprofX2__connectionProfileUser">
-            <UsernameWithBadge
-              username={user?.username || "user"}
-              badgeState={user}
-              {...AESTHETIC_EXPANDED_BADGE_PROPS}
-            />
+            <UsernameLabel username={user?.username || "user"} />
           </div>
           {user?.bio ? <div className="aprofX2__connectionProfileBio">{user.bio}</div> : null}
 
@@ -2325,7 +2278,7 @@ function BoardsCarouselCard({
   );
 }
 
-function CompactFeedGrid({ items = [], apiBase, username, badgeState = null, onOpenItem }) {
+function CompactFeedGrid({ items = [], apiBase, username, onOpenItem }) {
   if (!items.length) {
     return <div className="aprofX2__hint">Nothing here yet.</div>;
   }
@@ -2349,11 +2302,7 @@ function CompactFeedGrid({ items = [], apiBase, username, badgeState = null, onO
               <img className="aprofX2__compactImg" src={media} alt="" loading="lazy" draggable={false} />
               <div className="aprofX2__compactShade" />
               <div className="aprofX2__compactTop">
-                <UsernameWithBadge
-                  username={username}
-                  badgeState={badgeState}
-                  {...AESTHETIC_EXPANDED_BADGE_PROPS}
-                />
+                <UsernameLabel username={username} />
               </div>
               <div className="aprofX2__compactBottom">
                 {cap ? <div className="aprofX2__compactCap">{cap}</div> : null}
@@ -2371,11 +2320,7 @@ function CompactFeedGrid({ items = [], apiBase, username, badgeState = null, onO
             onClick={() => onOpenItem?.(it)}
           >
             <div className="aprofX2__compactTextTop">
-              <UsernameWithBadge
-                username={username}
-                badgeState={badgeState}
-                {...AESTHETIC_EXPANDED_BADGE_PROPS}
-              />
+              <UsernameLabel username={username} />
               <span>{it?.kind || "post"}</span>
             </div>
             <div className="aprofX2__compactTextBody">{cap || "…"}</div>
@@ -2710,11 +2655,7 @@ function PostViewerPane({
           <div className="aprofX2__postAuthorMeta">
             <div className="aprofX2__postAuthorName">{identity?.displayName || "User"}</div>
             <div className="aprofX2__postAuthorUser">
-              <UsernameWithBadge
-                username={identity?.username}
-                badgeState={identity}
-                {...AESTHETIC_EXPANDED_BADGE_PROPS}
-              />
+              <UsernameLabel username={identity?.username} />
             </div>
           </div>
         </div>

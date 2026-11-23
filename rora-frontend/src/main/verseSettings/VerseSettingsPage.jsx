@@ -24,7 +24,6 @@ import VerseSettingsLayout from "./components/VerseSettingsLayout.jsx";
 import VerseSettingsRail from "./components/VerseSettingsRail.jsx";
 import VerseSupportAccessSection from "./components/VerseSupportAccessSection.jsx";
 import VerseSystemSection from "./components/VerseSystemSection.jsx";
-import useBackerBadges from "./hooks/useBackerBadges.js";
 import useJoinedVerseList from "./hooks/useJoinedVerseList.js";
 import useOwnedVerseLifecycle from "./hooks/useOwnedVerseLifecycle.js";
 import useVerseRootSettings from "./hooks/useVerseRootSettings.js";
@@ -72,18 +71,16 @@ export default function VerseSettingsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { isPhone } = useMobileViewport();
-  const backer = user?.isBacker === true;
 
   const [phoneSectionKey, setPhoneSectionKey] = useState("");
   const [openedOnPhone, setOpenedOnPhone] = useState(() => new Set());
   const [activeSection, setActiveSection] = useState(ALL_SECTION_KEYS[0]);
   const openSectionKeys = isPhone ? openedOnPhone : ALL_SECTION_KEYS;
-  const wanted = useMemo(() => wantedResources(openSectionKeys, { backer }), [openSectionKeys, backer]);
+  const wanted = useMemo(() => wantedResources(openSectionKeys), [openSectionKeys]);
 
   const verse = useVerseRootSettings(wanted.has("verseSystem"));
   const joined = useJoinedVerseList(wanted.has("joined"));
   const lifecycle = useOwnedVerseLifecycle(wanted.has("owned"));
-  const badges = useBackerBadges(wanted.has("cockpit"));
 
   // The Main settings fields shown here load with their first section and then stay for the visit.
   const [mainMounted, setMainMounted] = useState(false);
@@ -341,14 +338,14 @@ export default function VerseSettingsPage() {
       if (!ok) return;
       toast.success("Verse left successfully");
       setLeaveTarget(null);
-      // Leaving can clear the Verse from your default and favourites, and from the backer badge rows.
-      await Promise.all([mainModel?.reload(), backer ? badges.reload() : null]);
+      // Leaving can clear the Verse from your default and favourites.
+      await mainModel?.reload();
     } catch (error) {
       toastApiError(error, "Failed to leave verse.");
     } finally {
       setLeavingBusy(false);
     }
-  }, [backer, badges, joined, mainModel]);
+  }, [joined, mainModel]);
 
   // An archived Verse leaves the joined list and a restored one returns, so Join Manager is refreshed if it was read.
   const refreshJoinedAfterLifecycle = useCallback(() => {
@@ -505,7 +502,6 @@ export default function VerseSettingsPage() {
             ownedLoading={lifecycle.loading}
             onOpenYourVerses={() => selectVerseSettingsSection("verse-lifecycle")}
             onLeave={(row) => setLeaveTarget(row)}
-            backer={backer ? badges : null}
           />
         );
       case "verse-lifecycle":

@@ -42,7 +42,6 @@ export default function VerseJoinedManager({
   ownedLoading = false,
   onOpenYourVerses,
   onLeave,
-  backer = null,
 }) {
   const [selectedChoice, setSelectedChoice] = useState("");
 
@@ -57,17 +56,6 @@ export default function VerseJoinedManager({
     () => joinedRows.find((row) => rowChoiceKey(row) === selectedChoice) || joinedRows[0] || null,
     [joinedRows, selectedChoice]
   );
-  // Backer badges only exist for a backer (useBackerBadges is never started otherwise).
-  const badgeRows = backer?.enabled ? backer.rows : null;
-  const selectedBackerRow = useMemo(() => {
-    if (!selectedRow || !badgeRows) return null;
-    const subaccountId = Number(selectedRow.subaccountId || selectedRow.subaccount_id);
-    const verseId = Number(selectedRow.verseId || selectedRow.verse_id);
-    return badgeRows.find((row) => (
-      (Number.isFinite(subaccountId) && subaccountId > 0 && Number(row.id) === subaccountId)
-      || (Number.isFinite(verseId) && verseId > 0 && Number(row.verseId) === verseId)
-    )) || null;
-  }, [badgeRows, selectedRow]);
   const owned = ownsJoinedVerse(selectedRow, ownedVerseIds);
   const ownershipKnown = selectedRow?.isPredefined === true || ownedVerseIds !== null || owned;
   const selectedTags = selectedRow ? [
@@ -75,12 +63,8 @@ export default function VerseJoinedManager({
     selectedRow.isDefault ? "Default" : null,
     selectedRow.isPinned ? "Pinned" : null,
     selectedRow.isFavourite ? "Favourite" : null,
-    selectedBackerRow?.isBacker
-      ? selectedBackerRow.showBackerBadge ? "Backer badge visible" : "Backer badge hidden"
-      : null,
   ].filter(Boolean) : [];
   const leaving = !!selectedRow && leavingKey === rowBusyKey(selectedRow);
-  const savingBadge = Boolean(backer?.saving);
 
   return (
     <VerseSettingsSectionCard
@@ -106,7 +90,7 @@ export default function VerseJoinedManager({
                 id="joined-verse-action-select"
                 className="main-verse-settings-select"
                 value={selectedRow ? rowChoiceKey(selectedRow) : ""}
-                disabled={leaving || savingBadge}
+                disabled={leaving}
                 onChange={(event) => setSelectedChoice(event.target.value)}
               >
                 {joinedRows.map((row) => (
@@ -122,36 +106,16 @@ export default function VerseJoinedManager({
               ) : null}
             </label>
 
-            {(backer?.enabled && backer.loading) || selectedBackerRow?.isBacker || !owned ? (
+            {!owned ? (
               <div className="main-verse-settings-choice-actions">
-                {backer?.enabled && backer.loading ? (
-                  <span className="main-verse-settings-choice-action-status" role="status">Loading badge…</span>
-                ) : null}
-                {selectedBackerRow?.isBacker ? (
-                  <button
-                    type="button"
-                    className={`main-backer-badge-setting__toggle${selectedBackerRow.showBackerBadge ? " is-on" : ""}`}
-                    onClick={() => backer.toggle(selectedBackerRow)}
-                    disabled={savingBadge || leaving}
-                    aria-pressed={selectedBackerRow.showBackerBadge}
-                    aria-label={`Show Backer Badge in ${selectedRow.label}`}
-                  >
-                    <span className="main-backer-badge-setting__track" aria-hidden="true">
-                      <span className="main-backer-badge-setting__thumb" />
-                    </span>
-                    <span>{savingBadge ? "Saving..." : selectedBackerRow.showBackerBadge ? "Badge on" : "Badge off"}</span>
-                  </button>
-                ) : null}
-                {owned ? null : (
-                  <button
-                    type="button"
-                    className="main-verse-settings-inline-btn is-danger"
-                    disabled={leaving || savingBadge || (!ownershipKnown && ownedLoading)}
-                    onClick={() => onLeave?.(selectedRow)}
-                  >
-                    {leaving ? "Leaving..." : "Leave"}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="main-verse-settings-inline-btn is-danger"
+                  disabled={leaving || (!ownershipKnown && ownedLoading)}
+                  onClick={() => onLeave?.(selectedRow)}
+                >
+                  {leaving ? "Leaving..." : "Leave"}
+                </button>
               </div>
             ) : null}
           </div>
@@ -164,12 +128,6 @@ export default function VerseJoinedManager({
                 </button>
               ) : null}
             </div>
-          ) : null}
-          {backer?.enabled && backer.error ? (
-            <p className="main-verse-settings-choice-error" role="alert">
-              {backer.error}{" "}
-              <button type="button" className="main-verse-settings-text-btn" onClick={() => { void backer.reload(); }}>Retry</button>
-            </p>
           ) : null}
         </div>
       )}

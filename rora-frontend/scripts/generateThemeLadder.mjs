@@ -80,7 +80,6 @@ const CHROME_FILES = [
   "App.css",
   "verseNav.css",
   "components/LoadingState.css",
-  "components/BackerBadge.css",
   "main/moderation/moderation.css",
   "components/threadActions/threadActions.css",
 ];

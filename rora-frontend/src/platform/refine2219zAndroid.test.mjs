@@ -1,14 +1,15 @@
-// Release 2.2.19z (owner, 23 Nov; store fixes from coord/assess-2219y):
+// Release 2.2.19z (owner, 23 Nov; store fixes from coord/assess-2219y, then #2665-#2667):
 //   1. AI consent before the first Assemble: once per account on this device, Not now sends and remembers nothing;
-//   2. the apps never offer a backer code (an existing badge still shows; the website keeps the row), and Hide ads is
-//      gone everywhere;
+//      the owner's final copy (#2666), checked against r18 p8 and the code;
+//   2. the backer badge is gone on every platform (Settings section, profile and card badges, the Join Manager
+//      switch), and Hide ads is gone everywhere; the server's data and routes are untouched;
 //   3. tablets: no build-level filter is reliable, so the manifest declares none and tablets are excluded in Play
 //      Console's device catalog (report: docs/reports/refine-2219z-android-2026-11-23.md).
 // VerseGenerateFlow.jsx and SettingsPage.jsx import axios.jsx and cannot load under node, so their wiring is pinned
 // by source; the consent store is pure and is exercised directly.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 
 import {
   AI_CONSENT_COPY,
@@ -22,6 +23,17 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const flow = read("../pages/VerseGenerateFlow.jsx");
 const settings = read("../main/settings/SettingsPage.jsx");
 const manifest = read("../../android/app/src/main/AndroidManifest.xml");
+const noComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/[^\n]*/g, "$1");
+
+function sourceFiles(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const path = `${dir}/${name}`;
+    if (statSync(path).isDirectory()) sourceFiles(path, out);
+    else if (/\.(jsx?|css)$/.test(name) && !/\.test\./.test(name)) out.push(path);
+  }
+  return out;
+}
+const SRC = decodeURIComponent(new URL("..", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");
 
 function memoryStorage(initial = {}) {
   const data = new Map(Object.entries(initial));
@@ -46,7 +58,7 @@ function body(name) {
 
 // ---------------------------------------------------------------- 1. consent ---
 
-test("consent is remembered per account on the device, and only on Continue", () => {
+test("consent is remembered per account on the device, and only on Build my Verse", () => {
   resetAiSetupConsentMemory();
   const { store, writes } = memoryStorage();
   const storage = () => store;
@@ -61,7 +73,7 @@ test("consent is remembered per account on the device, and only on Continue", ()
   assert.equal(hasAiSetupConsent("101", { storage }), true, "it never shows again for that account");
 });
 
-test("storage that fails still keeps Continue for this session, and bad ids are never remembered", () => {
+test("storage that fails still keeps the yes for this session, and bad ids are never remembered", () => {
   resetAiSetupConsentMemory();
   const broken = () => ({ getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("quota"); } });
   assert.equal(rememberAiSetupConsent("303", { storage: broken }), false, "nothing reached storage");
@@ -86,14 +98,14 @@ test("the list keeps the 16 most recent accounts", () => {
   resetAiSetupConsentMemory();
 });
 
-test("Assemble my Verse asks first; Not now sends and remembers nothing; Continue remembers then assembles", () => {
+test("Assemble my Verse asks first; Not now sends and remembers nothing; Build my Verse remembers then assembles", () => {
   assert.match(flow, /onGenerate=\{requestAssemble\}/, "the form's Assemble button goes through the question");
   assert.doesNotMatch(flow, /onGenerate=\{\(\) => generate\(\)\}/, "no direct path from the button to generate");
   const ask = body("requestAssemble");
   assert.match(ask, /if \(hasAiSetupConsent\(nativeSessionBoundary\.account\(\)\)\) \{\s*generate\(\);\s*return;\s*\}\s*setAiConsent\("ask"\);/);
   const go = body("continueAssemble");
   assert.ok(go.indexOf("rememberAiSetupConsent(nativeSessionBoundary.account())") < go.indexOf("generate()"),
-    "Continue remembers before it assembles");
+    "Build my Verse remembers before it assembles");
   const no = body("declineAssemble");
   assert.match(no, /useCallback\(\(\) => setAiConsent\(null\)/);
   for (const forbidden of ["generate", "axios", "remember", "saveDraft"]) {
@@ -104,15 +116,28 @@ test("Assemble my Verse asks first; Not now sends and remembers nothing; Continu
   assert.match(flow, /title=\{AI_CONSENT_COPY\.title\}\s*onClose=\{onNotNow\}/, "X, outside, Back and Escape are Not now");
 });
 
-test("the sheet's words are exactly true against Privacy Policy r18 p8 and what the planner sends", () => {
-  assert.deepEqual({ ...AI_CONSENT_COPY }, {
-    title: "Assemble uses AI",
-    body: "To build your Verse, Rora sends the description you write here to Claude, an AI made by Anthropic. Anthropic doesn’t use it to train its models.",
+test("the sheet's words are the owner's final copy, each claim true against r18 p8 and the code", () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(AI_CONSENT_COPY)), {
+    title: "Your Verse is built with AI",
+    paragraphs: [
+      "To build your Verse, Rora uses Claude, an AI tool from the company Anthropic. Claude reads what you describe and picks the pieces that bring your idea to life, like the look, the layout and the blocks.",
+      "Only what you describe here is shared. Your name, messages and photos aren\u2019t shared with Claude, and Anthropic doesn\u2019t use your words to train its AI.",
+    ],
     about: "About AI setup",
-    continue: "Continue",
+    continue: "Build my Verse",
     notNow: "Not now",
   });
-  assert.doesNotMatch(AI_CONSENT_COPY.body, /answers/, "the name, address, privacy and pictures are not sent");
+  const words = AI_CONSENT_COPY.paragraphs.join(" ");
+  assert.doesNotMatch(words, /what you write here/, "the Verse's name and address are written here too, and they are not sent");
+  assert.doesNotMatch(words, /stay with Rora/, "photos and media also go to Rora's checking services (r18 p8)");
+  assert.doesNotMatch(words, /features/, "the builder's word is blocks");
+  // What the builder shows people: the look, the layout and the blocks are its own nouns.
+  const explain = read("../pages/verseAssembly/assemblyExplanations.js");
+  const result = read("../pages/verseAssembly/AssemblyResultScreen.jsx");
+  assert.match(explain, /title: "Layout"/);
+  assert.match(explain, /title: "Look and feel"/);
+  assert.match(result, /Your starting blocks/);
+  // Privacy Policy r18 p8.
   const catalog = JSON.parse(read("../../../shared/legal/catalog.json"));
   const docs = Array.isArray(catalog.documents) ? catalog.documents : Object.values(catalog.documents || catalog);
   const privacy = docs.filter((doc) => doc?.contentText && /"title":"Privacy Policy"/.test(doc.contentText)).at(-1);
@@ -120,26 +145,56 @@ test("the sheet's words are exactly true against Privacy Policy r18 p8 and what 
   assert.match(p8, /Anthropic receives the description and setup drafts you submit/);
   assert.match(p8, /Anthropic doesn't use this to train its models/);
   assert.match(p8, /The setup name, account details, private conversations and uploaded visuals are not added to the model input/);
+  assert.match(p8, /Arachnid Shield/, "photos do go to other services, so they don't simply 'stay with Rora'");
+  // What reaches Anthropic: the planner's prompt is the description (and Claude's own reading of it); the request
+  // body is the model, Rora's instructions, that content and the output format, with no user id.
   const planner = read("../../../backend-logic/verseArch/translation/core/planner.mjs");
-  assert.match(planner, /export function describeUserBrief\(description, understanding = null\)/,
-    "the model's user prompt is built from the description (and its own reading of it) only");
+  assert.match(planner, /export function describeUserBrief\(description, understanding = null\)/);
+  const adapter = read("../../../backend-logic/intelligenceArch/adapters/anthropicAdapter.mjs");
+  const body = adapter.slice(adapter.indexOf("export function buildRequest("), adapter.indexOf("export function declinedAttempts("));
+  assert.ok(body.length > 100);
+  assert.doesNotMatch(body, /metadata|user_id|userId/);
 });
 
 // ------------------------------------------------------- 2. backer and ads ---
 
-test("the apps never offer a backer code; an existing badge still shows; the website keeps the row", () => {
-  assert.match(settings, /const showBackerBadge = Boolean\(user\?\.isBacker\) \|\| !isNativeTrial\(\);/);
-  assert.match(settings, /\.\.\.\(showBackerBadge \? \[BACKER_BADGE_SECTION\] : \[\]\)/, "the menu lists it only when shown");
-  assert.match(settings, /\{showBackerBadge && shouldRenderSection\(BACKER_BADGE_SECTION\.key\) \? \(/);
-  const card = settings.slice(settings.indexOf('id="settings-backer-badge"'), settings.indexOf('shouldRenderSection("parentLink")'));
-  const active = card.indexOf('label="Status"');
-  const claim = card.indexOf('label="Claim Code"');
-  assert.ok(active > 0 && claim > active, "a backer sees Status; only a non-backer (website only) sees Claim Code");
-  // Per platform: app non-backer -> no section; app backer -> Status; website -> as before.
-  const shown = ({ native, backer }) => Boolean(backer) || !native;
-  assert.equal(shown({ native: true, backer: false }), false);
-  assert.equal(shown({ native: true, backer: true }), true);
-  assert.equal(shown({ native: false, backer: false }), true);
+test("Settings has no Backer Badge section on any platform: no code, no status, no menu entry", () => {
+  const code = noComments(settings);
+  assert.doesNotMatch(code, /backer|Backer/, "no backer section, state, handler or redeem call");
+  assert.doesNotMatch(code, /Claim Code|cockpit\/backer-badge/);
+  const rail = read("../main/settings/components/SettingsRail.jsx");
+  assert.doesNotMatch(rail, /backerBadge|backerPrivileges|\bAward\b|\bCrown\b/, "no menu icon and no dead icon import");
+  const card = read("../main/settings/components/SettingsSectionCard.jsx");
+  assert.doesNotMatch(card, /eyebrow/, "the eyebrow existed only for Backer Privileges");
+});
+
+test("no backer badge is shown anywhere: the component, its hook and every caller's badge plumbing are gone", () => {
+  for (const gone of ["../components/BackerBadge.jsx", "../components/BackerBadge.css", "../main/verseSettings/hooks/useBackerBadges.js"]) {
+    assert.equal(existsSync(new URL(gone, import.meta.url)), false, `${gone} is deleted`);
+  }
+  const files = sourceFiles(SRC);
+  assert.ok(files.length > 500, "the walk sees the source tree");
+  const offenders = files
+    .filter((path) => /BackerBadge|UsernameWithBadge|resolveBackerBadgeState|resolveCockpitBackerBadgeState|useBackerBadges|selfBadgeState|badgeState=|backer-badge/.test(noComments(readFileSync(path, "utf8"))))
+    .map((path) => path.slice(SRC.length + 1));
+  assert.deepEqual(offenders, [], "no file renders, computes or toggles the badge");
+  const label = read("../components/UsernameLabel.jsx");
+  assert.match(label, /className=\{`rora-username-with-badge \$\{className\}`\.trim\(\)\}/, "the username keeps its markup and class");
+});
+
+test("no orphaned styles: the badge, its switch, the premium card and the badge status are gone from the CSS", () => {
+  const css = sourceFiles(SRC).filter((path) => path.endsWith(".css")).map((path) => readFileSync(path, "utf8")).join("\n");
+  for (const selector of [".rora-backer-badge", ".main-backer-badge-setting", ".main-settings-card--premium", ".main-settings-card-eyebrow", ".main-verse-settings-choice-action-status"]) {
+    assert.equal(css.includes(selector), false, `${selector} is not styled any more`);
+  }
+  assert.match(css, /\.rora-username-with-badge \{/, "the username's own style stays");
+});
+
+test("Join Manager has no badge switch and Verse Settings never reads the cockpit", () => {
+  const manager = read("../main/verseSettings/components/VerseJoinedManager.jsx");
+  assert.doesNotMatch(manager, /backer|Backer|Badge/);
+  const page = read("../main/verseSettings/VerseSettingsPage.jsx");
+  assert.doesNotMatch(noComments(page), /backer|badges|cockpit/);
 });
 
 test("Hide ads is gone everywhere, and nothing writes the stored preference", () => {

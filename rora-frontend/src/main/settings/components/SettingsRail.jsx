@@ -1,8 +1,6 @@
 import {
-  Award,
   Ban,
   Bell,
-  Crown,
   KeyRound,
   LifeBuoy,
   Link2,
@@ -25,8 +23,6 @@ const SECTION_ICONS = {
   notifications: Bell,
   social: Newspaper,
   platform: MonitorCog,
-  backerBadge: Award,
-  backerPrivileges: Crown,
   support: LifeBuoy,
   legal: Scale,
   connectedAccounts: Link2,
