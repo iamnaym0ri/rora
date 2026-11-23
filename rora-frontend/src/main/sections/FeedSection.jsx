@@ -1482,7 +1482,8 @@ export default function FeedSection({ versePriorityContext = null }) {
       viewerUserId={user?.id} mobileMode={isPhoneFeedLayout} />;
 
     return (
-      <div key={packetKey} id={packetAnchorId} className="main-feed-packet-shell" data-count-post-id={packetCountPostId(packet) || undefined} tabIndex={-1}>
+      <div key={packetKey} id={packetAnchorId} className="main-feed-packet-shell" data-count-post-id={packetCountPostId(packet) || undefined}
+        data-count-verse-id={getPacketVerseIdentity(packet).verseId || undefined} tabIndex={-1}>
         <JoinedPostChrome packet={packet} onSave={toggleSave}>{card}</JoinedPostChrome>
         {appealMeta && !hiddenAppeals[appealMeta.key] ? (
           <PacketModerationNotice

@@ -107,3 +107,105 @@ test("2d: unread-count and unread-summary count different things, so both stay (
   assert.match(read("../inbox/useMainInbox.js"), /const BADGE_POLL_MS = 60000;/);
   assert.match(read("../messages/useMessagesUnread.js"), /const timer = setInterval\(refresh, 90000\);/);
 });
+
+// ─── Item 3: Joined feed counts live ─────────────────────────────────────────────────────────────────────────────
+
+function fakeFeed(cards, viewport = { width: 384, height: 832 }) {
+  const rect = (top, height) => ({ top, bottom: top + height, left: 0, right: viewport.width });
+  const nodes = cards.map(([post, verse, top, height = 400]) => ({
+    dataset: { countPostId: post, ...(verse ? { countVerseId: verse } : {}) },
+    getClientRects: () => [1], getBoundingClientRect: () => rect(top, height),
+  }));
+  return {
+    viewport,
+    root: {
+      getClientRects: () => [1], closest: () => null, getBoundingClientRect: () => rect(0, 99999),
+      querySelectorAll: () => nodes,
+    },
+  };
+}
+
+test("3: the Verses of the posts on screen, distinct, in order, at most 8; off-screen posts drop out", async () => {
+  const { visibleCountPosts, visibleCountPostIds, liveStatsVerseIds, LIVE_STATS_MAX_VERSES } = await import("../feed/postCounts.js");
+  const { root, viewport } = fakeFeed([["11", "5", -500], ["12", "5", 0], ["13", "6", 400], ["14", null, 600], ["15", "7", 900]]);
+  assert.deepEqual(visibleCountPosts(root, viewport), [
+    { postId: "12", verseId: "5" }, { postId: "13", verseId: "6" }, { postId: "14", verseId: null },
+  ], "above and below the screen are not on it");
+  assert.deepEqual(visibleCountPostIds(root, viewport), ["12", "13", "14"]);
+  assert.deepEqual(liveStatsVerseIds(visibleCountPosts(root, viewport)), ["5", "6"]);
+  assert.equal(LIVE_STATS_MAX_VERSES, 8);
+  const many = Array.from({ length: 12 }, (_, i) => ({ postId: String(100 + i), verseId: String(1 + (i % 10)) }));
+  assert.deepEqual(liveStatsVerseIds(many), ["1", "2", "3", "4", "5", "6", "7", "8"]);
+  assert.deepEqual(liveStatsVerseIds([{ verseId: "0" }, { verseId: "x" }, { verseId: 9 }]), ["9"]);
+});
+
+test("3: a covered Verse's posts fall back to 60 s; uncovered (no stream, refused, past 8) stay 30 s", async () => {
+  const { countReadDue, COUNTS_POLL_MS, LIVE_COUNTS_FALLBACK_MS } = await import("../feed/postCounts.js");
+  assert.equal(COUNTS_POLL_MS, 30_000);
+  assert.equal(LIVE_COUNTS_FALLBACK_MS, 60_000);
+  const reads = (covered) => {
+    let last = null, n = 0;
+    for (let t = 30_000; t <= 600_000; t += 30_000) {
+      const jitter = (t / 30_000) % 2 ? 40 : -40; // timers drift a little either way
+      if (countReadDue({ covered, lastReadAt: last, now: t + jitter })) { last = t + jitter; n += 1; }
+    }
+    return n;
+  };
+  assert.equal(reads(false), 20, "30 s");
+  assert.equal(reads(true), 10, "60 s");
+});
+
+test("3: the reader reads only what is due on a timed tick, and everything shown for any other reason", async () => {
+  const { createVisibleCountsReader } = await import("../feed/postCounts.js");
+  const asked = [];
+  const reader = createVisibleCountsReader({
+    get: async (url, { params }) => { asked.push(params.postIds); return { data: { items: [] } }; },
+    visibleIds: () => ["12", "13", "14"], current: () => true, capture: () => null, apply: () => {},
+    due: (ids, reason) => (reason === "interval" ? ids.filter((id) => id !== "12") : ids),
+  });
+  await reader.read("interval");
+  await reader.read("resync");
+  await reader.read();
+  assert.deepEqual(asked, ["13,14", "12,13,14", "13,14"]);
+});
+
+test("3: one shared subscription per Verse: a second consumer hears the confirm; a refusal or no stream is not live", async () => {
+  const { createVerseStatsHub } = await import("../../verses/verseLiveStats.js");
+  const subs = [];
+  let open = true;
+  const hub = createVerseStatsHub({
+    subscribe: (id, handlers) => { const sub = { id, handlers, closed: false, unsubscribe() { this.closed = true; } }; subs.push(sub); return sub; },
+    apply: () => {}, read: async () => null, connected: () => open,
+  });
+  const feed = hub.attach("5", {});
+  const openPost = hub.attach("5", {});
+  assert.equal(subs.length, 1, "one subscription for both");
+  assert.equal(hub.covering("5"), false, "not before the confirm");
+  subs[0].handlers.onResync({});
+  assert.equal(hub.covering("5"), true, "both consumers read the same confirm");
+  open = false;
+  assert.equal(hub.covering("5"), false, "no stream: 30 s");
+  open = true;
+  const other = hub.attach("6", {});
+  subs[1].handlers.onStatus("CHANNEL_ERROR");
+  assert.equal(hub.covering("6"), false, "a refused topic: 30 s for that Verse");
+  assert.equal(hub.covering("5"), true);
+  feed(); assert.equal(subs[0].closed, false, "the open post still holds it");
+  openPost(); assert.equal(subs[0].closed, true, "the last to leave closes it");
+  other();
+});
+
+test("3: the feed marks each card's Verse and the counts hook subscribes the ones on screen through the hub", () => {
+  const feed = read("../sections/FeedSection.jsx");
+  assert.match(feed, /data-count-post-id=\{packetCountPostId\(packet\) \|\| undefined\}\n\s*data-count-verse-id=\{getPacketVerseIdentity\(packet\)\.verseId \|\| undefined\}/);
+  const hook = read("../feed/useVisiblePostCounts.js");
+  assert.match(hook, /import \{ verseStatsHub \} from '\.\.\/\.\.\/verses\/useVerseLiveStats\.js';/);
+  assert.match(hook, /const wanted = liveStatsVerseIds\(visibleCountPosts\(rootRef\.current\)\);/);
+  assert.match(hook, /for \(const \[id, detach\] of attached\) if \(!wanted\.includes\(id\)\) \{ detach\(\); attached\.delete\(id\); \}/);
+  assert.match(hook, /attached\.set\(id, verseStatsHub\.attach\(id, \{ refreshShown \}\)\)/);
+  assert.match(hook, /covered: Boolean\(liveStats && verse && verseStatsHub\.covering\(verse\)\)/);
+  assert.match(hook, /useBackgroundRefresh\(event => reader\.current\?\.read\(event\?\.reason \|\| 'interval'\), enabled && Boolean\(accountId\), COUNTS_POLL_MS\);/);
+  // Events reach the cards in place: the hub publishes to postStatsLink, which the feed already applies.
+  assert.match(feed, /useEffect\(\(\) => subscribePostStats\(event => \{\n\s*if \(event\.source === "feed"/);
+  assert.match(read("../../verses/useVerseLiveStats.js"), /publishPostStats\(String\(account\), postId, patch, \{ source: 'live' \}\);/);
+});
