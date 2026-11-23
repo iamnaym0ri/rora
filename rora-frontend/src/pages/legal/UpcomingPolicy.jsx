@@ -2,8 +2,9 @@ import catalog from '../../../../shared/legal/catalog.json';
 import { useLocation } from "react-router";
 import LegalDocument from "./LegalDocument.jsx";
 import InfoLink from "./InfoLink.jsx";
-import { currentLegal } from "./currentLegal.js";
-import { describeUpcoming, upcomingLegal, useUpcomingNotice } from "./upcomingLegal.js";
+import InfoPageFrame from "./InfoPageFrame.jsx";
+import { legalSelectionPending, useLegalSelection } from "./currentLegal.js";
+import { describeUpcoming } from "./upcomingLegal.js";
 import { useServedInterimNotices } from "./CurrentPolicy.jsx";
 
 // Reading an upcoming document records nothing. `policyKey` is deliberately not
@@ -12,11 +13,16 @@ import { useServedInterimNotices } from "./CurrentPolicy.jsx";
 // version that is not in effect.
 export default function UpcomingPolicy() {
   const location = useLocation();
-  const notice = useUpcomingNotice();
+  // REFINEMENT 2.2.19z (#2700): upcoming relative to the version in force on the server (currentLegal.js).
+  const selection = useLegalSelection();
   // Release 2.2.14: the API-served notices this build lacks (CurrentPolicy.jsx), e.g. the PhotoDNA notice on r11.
   const served = useServedInterimNotices();
-  const status = describeUpcoming(notice);
+  const status = describeUpcoming(selection);
+  const { current: currentLegal, upcoming: upcomingLegal } = selection;
 
+  if (legalSelectionPending(selection)) {
+    return <InfoPageFrame title="Upcoming updates" className="legal-reader" documentNotice="Loading the version in effect…" />;
+  }
   if (!upcomingLegal) {
     return <LegalDocument title="Upcoming documents" documentNotice="No update is pending." sections={[{
       id: "none", title: "Nothing is pending", body: <>

@@ -24,12 +24,16 @@ function load(file, imports = {}) {
 // plain function here, so its hooks get inert stand-ins (no request is made) unless a test passes its own.
 const inertReact = { useState: init => [typeof init === 'function' ? init() : init, () => {}], useEffect: () => {} };
 const noAnswer = { default: { get: () => new Promise(() => {}) } };
+// REFINEMENT 2.2.19z (#2700): the page reads the version in force from currentLegal.js's selection; here it is settled
+// on the given pair (the switch itself is proven in currentLegal2219z.test.mjs).
+const selectionOf = current => ({ legalSelectionPending: () => false,
+  useLegalSelection: () => ({ current, upcoming: null, notice: null, documents: {}, served: false, settled: true }) });
 function harness(catalog, kind = 'privacy', { react = inertReact, axios = noAnswer } = {}) {
   const currentLegal = Object.fromEntries(Object.entries(catalog.current).map(([key,id])=>[key,catalog.documents[id]]));
   const Current = load('./CurrentPolicy.jsx', {
     './LegalDocument.jsx':{default:'legal-document-fixture'}, './InfoLink.jsx':{default:()=>null},
-    './currentLegal.js':{currentLegal}, '../../../../shared/legal/catalog.json':{default:catalog},
-    './upcomingLegal.js':{describeUpcoming:()=>null,upcomingLegal:null,useUpcomingNotice:()=>null},
+    './currentLegal.js':selectionOf(currentLegal), '../../../../shared/legal/catalog.json':{default:catalog},
+    './upcomingLegal.js':{describeUpcoming:()=>null}, './InfoPageFrame.jsx':{default:'info-frame-fixture'},
     react, axios,
   });
   const element = Current({kind});
@@ -92,7 +96,7 @@ function loadModule(catalog) {
   const source = readFileSync(new URL('./CurrentPolicy.jsx', import.meta.url), 'utf8');
   const code = transformSync(source, { loader:'jsx', format:'cjs', jsx:'automatic' }).code;
   const module = { exports:{} };
-  const imports = { './LegalDocument.jsx':{default:'x'}, './InfoLink.jsx':{default:()=>null}, './currentLegal.js':{currentLegal:{}},
+  const imports = { './LegalDocument.jsx':{default:'x'}, './InfoLink.jsx':{default:()=>null}, './currentLegal.js':{}, './InfoPageFrame.jsx':{default:'x'},
     '../../../../shared/legal/catalog.json':{default:catalog}, './upcomingLegal.js':{}, react:inertReact, axios:noAnswer };
   new Function('require', 'module', 'exports', code)(name => (Object.hasOwn(imports, name) ? {__esModule:true,...imports[name]} : require(name)), module, module.exports);
   return module.exports;
@@ -109,8 +113,8 @@ test('2.2.14: an API-served notice the bundle lacks follows the bundled notices,
   const currentLegal = Object.fromEntries(Object.entries(original.current).map(([key,id])=>[key,original.documents[id]]));
   const Current = load('./CurrentPolicy.jsx', {
     './LegalDocument.jsx':{default:'legal-document-fixture'}, './InfoLink.jsx':{default:()=>null},
-    './currentLegal.js':{currentLegal}, '../../../../shared/legal/catalog.json':{default:original},
-    './upcomingLegal.js':{describeUpcoming:()=>null,upcomingLegal:null,useUpcomingNotice:()=>null}, react:live.react, axios:api,
+    './currentLegal.js':selectionOf(currentLegal), '../../../../shared/legal/catalog.json':{default:original},
+    './upcomingLegal.js':{describeUpcoming:()=>null}, './InfoPageFrame.jsx':{default:'info-frame-fixture'}, react:live.react, axios:api,
   });
   const before = Current({ kind:'privacy' }).props.sections.map(s => s.id);
   assert.ok(!before.includes('photodna-hash-check'), 'nothing before the API has answered');
@@ -136,8 +140,8 @@ test('2.2.14: PhotoDNA off (no such notice served) or no answer at all adds noth
     const live = liveReact(), currentLegal = Object.fromEntries(Object.entries(original.current).map(([key,id])=>[key,original.documents[id]]));
     const Current = load('./CurrentPolicy.jsx', {
       './LegalDocument.jsx':{default:'legal-document-fixture'}, './InfoLink.jsx':{default:()=>null},
-      './currentLegal.js':{currentLegal}, '../../../../shared/legal/catalog.json':{default:original},
-      './upcomingLegal.js':{describeUpcoming:()=>null,upcomingLegal:null,useUpcomingNotice:()=>null}, react:live.react, axios,
+      './currentLegal.js':selectionOf(currentLegal), '../../../../shared/legal/catalog.json':{default:original},
+      './upcomingLegal.js':{describeUpcoming:()=>null}, './InfoPageFrame.jsx':{default:'info-frame-fixture'}, react:live.react, axios,
     });
     const first = Current({ kind:'privacy' }).props.sections.map(s => s.id);
     for (const effect of live.effects.splice(0)) effect();

@@ -1,6 +1,6 @@
 import { screenBirthday, birthdayScreenMessage } from "./auth/screenBirthday.js";
 import { signupAgeSignal, retainSignupAgeSignal } from '../platform/storeAgeSignals.js';
-import { shownLegalSubmission } from "./legal/currentLegal.js";
+import { loadLegalSelection, readShownLegal } from "./legal/currentLegal.js";
 import { createIdempotencyKey } from "../main/utils/createIdempotencyKey.js";
 import InfoLink from "./legal/InfoLink.jsx";
 import { useEffect, useRef, useState } from "react";
@@ -263,7 +263,7 @@ export default function RegisterComplete() {
           ...storeAge,
           acceptedTerms: legalAccepted,
           acceptedPrivacy: legalAccepted,
-          shownLegal: shownLegalSubmission(legalSubmissionKey.current),
+          shownLegal: await readShownLegal(legalSubmissionKey.current),
           next: nextPath || null,
         };
       }
@@ -292,6 +292,9 @@ export default function RegisterComplete() {
       if (gate) { setSignupGate(gate); return; }
       const code = String(error?.response?.data?.code || "").trim();
       const message = String(error?.response?.data?.message || "Unable to finish account setup.");
+      // REFINEMENT 2.2.19z (#2700): the legal pair changed since it was read (nothing recorded): read it again for
+      // the next attempt, with a new key.
+      if (code === "legal_version_stale") { legalSubmissionKey.current = null; void loadLegalSelection({ refresh: true }); }
       const birthdayIssue = error?.response?.data?.details?.find(detail => detail.path === "birthDate");
       if (birthdayIssue || code === "invalid_birth_date" || code === "age_requirement_not_met" || code.startsWith("eligibility_")) {
         if (code === "eligibility_review_required") setEligibilityBlocked(true);

@@ -1,11 +1,11 @@
 import LegalDocument from './legal/LegalDocument.jsx';
 import InfoLink from './legal/InfoLink.jsx';
-import { currentLegal } from './legal/currentLegal.js';
+import { useLegalSelection } from './legal/currentLegal.js';
 
 export default function CommunityGuidelines() {
   // Keep the published conduct rules tied to the Terms actually being served,
   // rather than copying a future legal revision into today's standards.
-  const rules = currentLegal.terms.content.sections.find(section => section.id === 'community-rules-and-prohibited-conduct');
+  const rules = useLegalSelection().current.terms.content.sections.find(section => section.id === 'community-rules-and-prohibited-conduct');
   if (!rules) throw new Error('The current Terms must include community rules.');
   return <LegalDocument title="Community guidelines" sections={[{
     id: 'scope', title: 'Everywhere on Rora', body: <>

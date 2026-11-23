@@ -28,8 +28,11 @@ function harness(kind = 'privacy', notices, served = []) {
   const Upcoming = load('./UpcomingPolicy.jsx', {
     'react-router': { useLocation: () => ({ search: `?document=${encodeURIComponent(doc.id)}` }) },
     './LegalDocument.jsx': { default: 'legal-document-fixture' }, './InfoLink.jsx': { default: () => null },
-    './currentLegal.js': { currentLegal: {} }, '../../../../shared/legal/catalog.json': { default: catalog },
-    './upcomingLegal.js': { describeUpcoming: () => 'Pending', upcomingLegal, useUpcomingNotice: () => null },
+    // REFINEMENT 2.2.19z (#2700): the upcoming pair comes from currentLegal.js's selection.
+    './currentLegal.js': { legalSelectionPending: () => false,
+      useLegalSelection: () => ({ current: {}, upcoming: upcomingLegal, notice: null, documents: {}, served: false, settled: true }) },
+    '../../../../shared/legal/catalog.json': { default: catalog }, './InfoPageFrame.jsx': { default: 'info-frame-fixture' },
+    './upcomingLegal.js': { describeUpcoming: () => 'Pending' },
     // Release 2.2.14: the API-served notices this build lacks (CurrentPolicy.jsx); none unless a test passes them.
     './CurrentPolicy.jsx': { useServedInterimNotices: () => served },
   });

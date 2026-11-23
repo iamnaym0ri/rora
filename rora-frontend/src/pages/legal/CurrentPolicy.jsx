@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import LegalDocument from './LegalDocument.jsx';
 import InfoLink from './InfoLink.jsx';
-import { currentLegal } from './currentLegal.js';
-import { describeUpcoming, upcomingLegal, useUpcomingNotice } from './upcomingLegal.js';
+import InfoPageFrame from './InfoPageFrame.jsx';
+import { legalSelectionPending, useLegalSelection } from './currentLegal.js';
+import { describeUpcoming } from './upcomingLegal.js';
 import catalog from '../../../../shared/legal/catalog.json';
 
 // Release 2.2.14 (owner, 11 Nov 2026): interim notices the API serves that this
@@ -45,15 +46,19 @@ export function useServedInterimNotices() {
 // says plainly that a later version exists, whether it is in effect, and where
 // to read it — without asking them to accept anything.
 export default function CurrentPolicy({ kind }) {
-  const doc = currentLegal[kind];
-  const notice = useUpcomingNotice();
+  // REFINEMENT 2.2.19z (#2700): the version in force is the server's (currentLegal.js).
+  const selection = useLegalSelection();
   const served = useServedInterimNotices();
+  const doc = selection.current[kind];
+  if (legalSelectionPending(selection)) {
+    return <InfoPageFrame title={doc.content.title} className="legal-reader" documentNotice="Loading the version in effect…" />;
+  }
   const versionedRelease = Object.hasOwn(doc, 'effectiveDate');
   const status = versionedRelease
     ? `Version ${doc.version}. ${doc.effectiveDate ? `Effective ${doc.effectiveDate}.` : 'Prepared for review; no effective date has been assigned.'}`
     : null;
-  const upcoming = describeUpcoming(notice);
-  const nextDocument = upcomingLegal?.[kind];
+  const upcoming = describeUpcoming(selection);
+  const nextDocument = selection.upcoming?.[kind];
   const sections = [...doc.content.sections];
   const interim = [...Object.values(catalog.interimNotices || {}), ...served]
     .filter(item => item.kind === kind && Array.isArray(item.appliesTo) && item.appliesTo.includes(doc.id))
