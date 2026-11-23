@@ -1,17 +1,20 @@
 {
-  "version": "signup-regions-2026-10-29.1",
-  "source": "Owner triage 29 Oct (Part 4 §5 G-1, §4 16-11); lists from the coordinator's 16-16 check of 29 Oct (the sourced record is kept by the coordinator). Data only: a re-check changes this file, never code.",
+  "version": "signup-regions-2026-11-23.1",
+  "source": "Owner triage 29 Oct (Part 4 §5 G-1, §4 16-11); lists from the coordinator's 16-16 check of 29 Oct (the sourced record is kept by the coordinator). TX, UT and LA added by the owner on 23 Nov (#2668: the app-store accountability laws; Rora does not yet use the stores' parental-consent tools). Data only: a re-check changes this file, never code.",
   "enforceCountryGate": true,
   "enforceStateGates": true,
   "countries": ["US", "CA", "AR", "CL", "CR", "TT", "JP", "KR", "HK", "SG", "NZ", "CH"],
-  "gatedUsStates": ["MS", "TN"],
+  "gatedUsStates": ["MS", "TN", "TX", "UT", "LA"],
   "gatedUsStatesBasis": {
     "MS": "HB 1126: under 18, enforceable",
-    "TN": "Tenn. Code 47-18-5701: under 18, no injunction yet (PI pending on remand)"
+    "TN": "Tenn. Code 47-18-5701: under 18, no injunction yet (PI pending on remand)",
+    "TX": "SB 2420 (app-store accountability), from 4 Jun 2026 per Apple's developer news: under-18 use needs parental consent through the store; Rora doesn't use the stores' consent tools yet (owner, 23 Nov)",
+    "UT": "App Store Accountability Act, from 6 May 2026 per Apple's developer news: as TX (owner, 23 Nov)",
+    "LA": "app-store accountability law, from 1 Jul 2026 per Apple's developer news: as TX (owner, 23 Nov)"
   },
-  "notGated": "FL (HB 3 stops at 15); NE (LB 383 consent and age verification enjoined 27 Jun 2026); UT and LA (enjoined); AR, GA, OH, VA (under 16 or enjoined)",
+  "notGated": "FL (HB 3 stops at 15); NE (LB 383 consent and age verification enjoined 27 Jun 2026); AR, GA, OH, VA (under 16 or enjoined). UT and LA: their social-media laws are enjoined, but their app-store laws gate them since 23 Nov (above)",
   "parentLinkRegions": ["US-TX"],
   "parentLinkRegionsBasis": {
-    "US-TX": "Texas SCOPE Act (HB 18, Bus. & Com. Code ch. 509): verified-parent tools (509.054, 509.103) in force; the Fifth Circuit (Jul 2026) kept only the monitoring/filtering injunction (coordinator 29 Oct). Owner option A, 30 Oct: mutual-consent adult account link."
+    "US-TX": "Texas SCOPE Act (HB 18, Bus. & Com. Code ch. 509): verified-parent tools (509.054, 509.103) in force; the Fifth Circuit (Jul 2026) kept only the monitoring/filtering injunction (coordinator 29 Oct). Owner option A, 30 Oct: mutual-consent adult account link. Kept when TX became 18+ (23 Nov): no new 16-17 TX accounts, but existing 16-17 accounts with a live session, and links already invited or active, keep the tools (ending a link must stay possible)."
   }
 }
