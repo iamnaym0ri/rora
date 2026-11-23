@@ -8,6 +8,8 @@
 //   grows; closing it makes the count shown the next opening's baseline. An account seen for the first time starts at
 //   its count, so nothing reads as new.
 // - Under the username: "• N New Messages" ("• New Message" for one), until they are read.
+// - List 04 item 1 (owner, 23 Nov): the signed-in account's row shows its own inbox count in the same red circle
+//   (99+ past 99), from the inbox the app already holds; no "+N" and no messages line (sheetRowUnread).
 
 export const UNREAD_SEEN_KEY = "rora.account-switch.seen.v1";
 const ACCOUNT_KEY = /^[A-Za-z0-9_-]{1,128}$/;
@@ -46,6 +48,17 @@ export function newMessagesLabel(value) {
 export function rowUnread(account) {
   if (!account || account.current || !account.unread) return { notifications: 0, messages: 0 };
   return { notifications: count(account.unread.notifications), messages: count(account.unread.messages) };
+}
+
+/**
+ * List 04 item 1 (owner, 23 Nov): what a sheet row shows. Another account: its counts from the device's account list
+ * (rowUnread). The signed-in account: its own inbox's unread total, the count the app already holds for its inbox
+ * button (`ownInbox`), with no "+N" and no messages line; nothing at 0. The title's dot still looks at other accounts
+ * only (otherAccountsUnread).
+ */
+export function sheetRowUnread(account, { ownInbox = 0 } = {}) {
+  if (account?.current) return { notifications: count(ownInbox), messages: 0 };
+  return rowUnread(account);
 }
 
 /** The title's red dot: an account other than the signed-in one has unread notifications or messages. */
@@ -125,15 +138,15 @@ export function accountsSheetTitle(user, accounts = []) {
 }
 
 /** A row's spoken name: the handle, then what the badges say. */
-export function accountRowLabel(account, { fresh = 0 } = {}) {
+export function accountRowLabel(account, { fresh = 0, ownInbox = 0 } = {}) {
   const parts = [`@${String(account?.username || "").replace(/^@/, "")}`];
   if (account?.current) parts.push("current account");
   if (account?.signInRequired) parts.push("sign in again");
-  const unread = rowUnread(account);
+  const unread = sheetRowUnread(account, { ownInbox });
   if (unread.notifications) {
     parts.push(`${unread.notifications} unread notification${unread.notifications === 1 ? "" : "s"}`);
   }
-  const arrived = count(fresh);
+  const arrived = account?.current ? 0 : count(fresh);
   if (arrived) parts.push(`${arrived} new since you last looked`);
   if (unread.messages) parts.push(newMessagesLabel(unread.messages));
   return parts.join(", ");

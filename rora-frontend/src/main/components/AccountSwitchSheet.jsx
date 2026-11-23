@@ -14,6 +14,9 @@
 // - N13/N14. Each other account shows its unread notifications (inbox icon and red count, "+N New" (addendum; was "+N New Notification(s)")
 //   since the sheet was last closed) and "• N New Messages" under the username, live while the sheet is open.
 //   The rules are platform/accountUnread.js; one read of the device's accounts is shared by the title and the sheet.
+// - List 04 item 1 (owner, 23 Nov): the current account's row shows its own inbox's unread total in the same red
+//   circle (99+ past 99), taken from the inbox the app already holds (MainShell's `ownInboxUnread`, no extra read);
+//   no "+N" and no messages line, and nothing at 0. The other rows don't change.
 //
 // 2.2.19n addendum (owner, 20 Nov): the sheet opens at 50% of the screen; its title is "{displayName}'s Accounts" in
 // Rora Main's name type; every picture has a thin white ring (10% white); the add row's plus matches them, and the add
@@ -45,8 +48,8 @@ import {
   openingBaselines,
   otherAccountsUnread,
   readSeenCounts,
-  rowUnread,
   seenAfterClose,
+  sheetRowUnread,
   writeSeenCounts,
 } from "../../platform/accountUnread.js";
 import "./accountSwitch.css";
@@ -159,7 +162,7 @@ export function AccountSwitchTitle({ text, expanded = false, onOpen }) {
   );
 }
 
-export default function AccountSwitchSheet({ open = false, onClose }) {
+export default function AccountSwitchSheet({ open = false, onClose, ownInboxUnread = 0 }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const userRef = useRef(user);
@@ -252,9 +255,10 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
     >
       <ul className="main-account-switch-list">
         {listing.accounts.map((account) => {
-          const unread = rowUnread(account);
+          const unread = sheetRowUnread(account, { ownInbox: ownInboxUnread });
           const baseline = baselines[account.accountKey] ?? unread.notifications;
-          const fresh = unread.notifications ? newSinceBaseline(unread.notifications, baseline) : 0;
+          // The current account's count is its inbox's total, never "+N since the last look".
+          const fresh = unread.notifications && !account.current ? newSinceBaseline(unread.notifications, baseline) : 0;
           return (
             <li key={account.id}>
               <button
@@ -262,7 +266,7 @@ export default function AccountSwitchSheet({ open = false, onClose }) {
                 className={`main-account-switch-row${account.current ? " is-current" : ""}`}
                 aria-current={account.current ? "true" : undefined}
                 aria-busy={switchingId === account.id ? "true" : undefined}
-                aria-label={accountRowLabel(account, { fresh })}
+                aria-label={accountRowLabel(account, { fresh, ownInbox: ownInboxUnread })}
                 disabled={Boolean(switchingId)}
                 onClick={() => { void choose(account); }}
               >

@@ -31,7 +31,7 @@ test("the picture fills the whole Profile button (2.2.19n N5), not the old icon'
 test("only your own profile's phone title opens the switcher, with an up chevron", () => {
   assert.match(shell, /const accountSwitchTitle = isPhone && activeSection === "profile" && !viewingOtherProfile\s*&& !isGuestProfileShareRoute && !!user\?\.id;/);
   assert.match(shell, /<AccountSwitchTitle text=\{mobileTitleText\} expanded=\{accountSheetOpen\} onOpen=\{\(\) => setAccountSheetOpen\(true\)\} \/>/);
-  assert.match(shell, /<AccountSwitchSheet open=\{accountSheetOpen && accountSwitchTitle\} onClose=\{\(\) => setAccountSheetOpen\(false\)\} \/>/);
+  assert.match(shell, /<AccountSwitchSheet\n\s*open=\{accountSheetOpen && accountSwitchTitle\}\n\s*onClose=\{\(\) => setAccountSheetOpen\(false\)\}\n/);
   assert.match(sheet, /<ChevronUp className="main-mobile-title-chevron" strokeWidth=\{3\.2\}/);
   // The phone title hides every span in its block (the search placeholder), so the button holds none: the dot is an <i>.
   const title = sheet.slice(sheet.indexOf("export function AccountSwitchTitle"), sheet.indexOf("export default function AccountSwitchSheet"));
@@ -102,8 +102,9 @@ test("N9: one add row, no box, lighter words, straight to Log in (which also cre
   assert.match(sheet, /disabled=\{listing\.full === true \|\| Boolean\(switchingId\)\}/);
 });
 
-test("N13/N14: each other account's inbox count, +N since the last look, and its new messages in white", () => {
-  assert.match(sheet, /<Mail size=\{17\} strokeWidth=\{2\.1\} \/>\n\s*<b className="main-account-switch-count">\{badgeCount\(unread\.notifications\)\}<\/b>/);
+// List 04 item 1 (owner, 23 Nov): every row shows an inbox count now, the current one its own inbox's total.
+test("N13/N14: each account's inbox count (other accounts: +N since the last look, and new messages in white)", () => {
+  assert.match(sheet, /<Mail size=\{17\} strokeWidth=\{2\.1\} \/>\n\s*<b className="main-account-switch-count" data-length=\{badgeCount\(unread\.notifications\)\.length\}>\n\s*<span className="main-account-switch-count-text">\{badgeCount\(unread\.notifications\)\}<\/span>/);
   assert.match(sheet, /\{fresh \? <em className="main-account-switch-fresh">\{newNotificationsLabel\(fresh\)\}<\/em> : null\}/);
   assert.match(sheet, /<small className="main-account-switch-messages" aria-hidden="true">\n\s*<i \/>\n\s*\{newMessagesLabel\(unread\.messages\)\}/);
   assert.match(css, /\.main-account-switch-messages \{[^}]*align-items: center;[^}]*color: var\(--rora-tonetype-ffffff-a1, #fff\);/);
@@ -114,6 +115,20 @@ test("N13/N14: each other account's inbox count, +N since the last look, and its
   assert.match(sheet, /const SHEET_REFRESH_MS = 10_000;/);
   assert.match(sheet, /const TITLE_REFRESH_MS = 60_000;/);
   assert.match(sheet, /return \(\) => \{\n\s*commitSeen\(\);/);
+});
+
+test("list 04 item 1: the current account's row shows its own inbox's unread total, from the count the shell holds", () => {
+  // No extra read: MainShell passes the inbox button's count (useMainInbox's unreadCount) to the sheet.
+  assert.match(shell, /unreadCount: inboxUnreadCount,/);
+  assert.match(shell, /ownInboxUnread=\{inboxUnreadCount\}\n\s*\/>/);
+  assert.match(sheet, /export default function AccountSwitchSheet\(\{ open = false, onClose, ownInboxUnread = 0 \}\)/);
+  assert.match(sheet, /const unread = sheetRowUnread\(account, \{ ownInbox: ownInboxUnread \}\);/);
+  // Its total, never "+N since the last look"; the other rows keep theirs.
+  assert.match(sheet, /const fresh = unread\.notifications && !account\.current \? newSinceBaseline\(unread\.notifications, baseline\) : 0;/);
+  assert.match(sheet, /aria-label=\{accountRowLabel\(account, \{ fresh, ownInbox: ownInboxUnread \}\)\}/);
+  // The same badge markup and cap for every row (no current-only branch).
+  assert.equal((sheet.match(/className="main-account-switch-count"/g) || []).length, 1);
+  assert.doesNotMatch(sheet, /[^.\w]rowUnread\(/, "the sheet reads rows only through sheetRowUnread");
 });
 
 test("the switcher adds no Log out to the phone chrome (signing out stays in Settings)", () => {

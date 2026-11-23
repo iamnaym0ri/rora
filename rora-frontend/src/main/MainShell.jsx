@@ -2855,7 +2855,12 @@ function MainShellInner({ customStageContent = null }) {
       ) : null}
 
       {isPhone && user?.id ? (
-        <AccountSwitchSheet open={accountSheetOpen && accountSwitchTitle} onClose={() => setAccountSheetOpen(false)} />
+        <AccountSwitchSheet
+          open={accountSheetOpen && accountSwitchTitle}
+          onClose={() => setAccountSheetOpen(false)}
+          // List 04 item 1: the current account's row shows this inbox's unread total (the count already held here).
+          ownInboxUnread={inboxUnreadCount}
+        />
       ) : null}
 
       {showUserSearchOverlay ? (
