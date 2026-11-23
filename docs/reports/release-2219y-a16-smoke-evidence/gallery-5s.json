@@ -1,0 +1,89 @@
+{
+ "before": {
+  "path": "/main/feed",
+  "overlay": false,
+  "gallery": false,
+  "dialogs": 0,
+  "feedHidden": false,
+  "shownVerses": [
+   "1"
+  ]
+ },
+ "steps": [
+  {
+   "post": "5440",
+   "top": 161,
+   "bottom": 721,
+   "x": 192,
+   "y": 311
+  },
+  {
+   "post": "5440",
+   "top": 159,
+   "bottom": 719,
+   "x": 192,
+   "y": 309
+  }
+ ],
+ "target0": {
+  "post": "5440",
+  "top": 251,
+  "bottom": 811,
+  "x": 192,
+  "y": 401
+ },
+ "target": {
+  "post": "5440",
+  "top": 159,
+  "bottom": 719,
+  "x": 192,
+  "y": 309
+ },
+ "placed": {
+  "path": "/main/feed",
+  "overlay": false,
+  "gallery": false,
+  "dialogs": 0,
+  "feedHidden": false,
+  "shownVerses": [
+   "1"
+  ]
+ },
+ "tapPoint": {
+  "x": 192.0000114440918,
+  "y": 438.6000061035156,
+  "hit": "IMG.main-media-asset is-single rora-media-in"
+ },
+ "tapAt": "2026-11-23T10:28:02.598Z",
+ "open": {
+  "at": "2026-11-23T10:28:04.242Z",
+  "path": "/main/feed",
+  "overlay": false,
+  "gallery": true,
+  "dialogs": 0,
+  "feedHidden": true,
+  "shownVerses": []
+ },
+ "openLater": {
+  "at": "2026-11-23T10:28:09.261Z",
+  "path": "/main/feed",
+  "overlay": false,
+  "gallery": true,
+  "dialogs": 0,
+  "feedHidden": true,
+  "shownVerses": []
+ },
+ "closeAt": "2026-11-23T10:28:09.393Z",
+ "closed": {
+  "at": "2026-11-23T10:28:13.094Z",
+  "path": "/main/feed",
+  "overlay": false,
+  "gallery": false,
+  "dialogs": 0,
+  "feedHidden": false,
+  "shownVerses": [
+   "1"
+  ]
+ },
+ "net": []
+}
