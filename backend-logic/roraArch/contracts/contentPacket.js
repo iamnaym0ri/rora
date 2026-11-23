@@ -56,6 +56,9 @@ export const RENDER_VARIANTS = {
  * @property {string|null} [templateKey] - Base template key (compatibility, not identity)
  * @property {string|null} [recipeKey]  - Recipe identity used for native rendering
  * @property {boolean} [isSelfVerse]    - True when this is a user-created Verse instance
+ * @property {string} [statsVerseId]    - 2.2.19y: the numeric `verses.id` (a string) whose `verse.stats:<id>` topic
+ *                                        carries this post's counts: `verseId` for a user Verse, the predefined row's
+ *                                        id for a built-in Verse. Absent when the Verse can't be resolved.
  * @property {string} [fontClass]       - Verse font/style class for faithful rendering
  * @property {string} [accentColor]     - Verse accent color
  * @property {string} [iconUrl]         - Verse icon for attribution
@@ -137,6 +140,9 @@ export const RENDER_VARIANTS = {
 
 // --- Factory Functions ---
 
+// A `verse.stats` topic parameter (realtimeContract's id form): a positive integer, as a string.
+const STATS_VERSE_ID_RE = /^[1-9][0-9]{0,17}$/;
+
 /**
  * Build a content packet from verse post data.
  * Used by the verse→Main content delivery boundary.
@@ -149,6 +155,7 @@ export function buildContentPacket({
   templateKey,
   recipeKey,
   isSelfVerse,
+  statsVerseId,
   fontClass,
   nativeFontFamily,
   accentColor,
@@ -190,6 +197,7 @@ export function buildContentPacket({
       templateKey: templateKey || null,
       recipeKey: recipeKey || null,
       isSelfVerse: isSelfVerse === true,
+      ...(STATS_VERSE_ID_RE.test(String(statsVerseId ?? "")) ? { statsVerseId: String(statsVerseId) } : {}),
       fontClass: fontClass || null,
       accentColor: accentColor || null,
       iconUrl: iconUrl || null,

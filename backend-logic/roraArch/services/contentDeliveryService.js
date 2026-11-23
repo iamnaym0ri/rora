@@ -23,7 +23,7 @@ import { feedSavedIdentity } from "../contracts/feedSavedIdentity.js";
 import { annotatePacketsForFeed, filterMainMessages } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery } from "./feedInstancePlan.js";
-import { visiblePostReferences, versePostParticipation, sharedVersePostAccess, sharedPostId, SHARED_POST_ACCESS } from "./mainPostAccess.js";
+import { admittedVerseIdOf, visiblePostReferences, versePostParticipation, sharedVersePostAccess, sharedPostId, SHARED_POST_ACCESS } from "./mainPostAccess.js";
 import { findMessageForOpenParticipant } from "../models/messagingModel.js";
 import { resolveDelegatedImageTarget, SHOWCASE_WORK_IMAGE_AUTHORITY } from "../../verseArch/resources/verseResourceService.js";
 import { streamStorageObject, sendMediaFailure } from "../../mediaArch/storageObjectStream.js";
@@ -757,6 +757,9 @@ async function buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, 
       templateKey: selfRef?.templateKey || postVerseRow?.template_key || null,
       recipeKey: selfRef?.recipeKey || feedProfile.recipeKey || null,
       isSelfVerse: !!selfRef,
+      // 2.2.19y: the topic this post's counts come on. A user Verse's is its verseId; a built-in Verse's post names
+      // its Verse by key, and the read rule that admitted the row resolved it to the predefined row's id.
+      statsVerseId: selfRef?.verseId ?? admittedVerseIdOf(post),
       fontClass: meta.fontClass,
       nativeFontFamily: nativeFontFamilyOf(postVerseRow),
       accentColor: meta.accentColor,
