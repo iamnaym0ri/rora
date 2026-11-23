@@ -8,12 +8,47 @@ import { supabase } from "../shared/db.js";
 import { clearSessionUser, validateSessionUser } from "../roraArch/contracts/sessionGuard.js";
 import { logger } from "../shared/logger.js";
 import { timeLimitRefusal, timeLimitStatus } from "../roraArch/services/parentTimeLimit.js";
+import { createHash } from "node:crypto";
 
 // The moderation-state read runs on every authed request. Cache a "clean"
 // verdict per session for this long so we don't hammer the DB on the burst of
 // parallel requests the client fires, and so a single transient read error
 // can't 503 the entire app. A ban still propagates within this window.
 const ACCOUNT_BLOCK_CACHE_MS = 30 * 1000;
+
+// The "clean" verdict lives in this process, not in the session (release 2.2.19v follow-up, Redis session speed-ups).
+// Written into the session, it changed the session every 30 s, and express-session saves a changed session whole: a
+// Postgres session write every 30 s per active session, the last of the three bookkeeping stamps (with
+// sessionGuard's 15 s validation stamp and sessionTimeout's activity stamp). Same 30 s window, same answers; a
+// restart, or another instance, simply reads once more. Keyed by a hash of the session id, never the id itself.
+// A verdict stamped in the session by an earlier version is still honoured within its window (read, never written).
+const cleanVerdicts = new Map();
+const CLEAN_VERDICT_SWEEP_SIZE = 5_000;
+
+function verdictKey(req) {
+  const sid = req?.sessionID;
+  return sid ? createHash("sha256").update(`rora.accountBlock:${sid}`).digest("base64url") : null;
+}
+
+function recentlyClean(req, userId, now) {
+  const verdict = cleanVerdicts.get(verdictKey(req));
+  if (verdict && verdict.userId === Number(userId) && now - verdict.at <= ACCOUNT_BLOCK_CACHE_MS) return true;
+  const session = req?.session || null;
+  return Boolean(session)
+    && session._accountBlockState === "clean"
+    && Number(session._accountBlockUserId) === Number(userId)
+    && now - Number(session._accountBlockAt || 0) <= ACCOUNT_BLOCK_CACHE_MS;
+}
+
+function rememberClean(req, userId, now) {
+  const key = verdictKey(req);
+  if (!key) return;
+  if (cleanVerdicts.size >= CLEAN_VERDICT_SWEEP_SIZE) {
+    for (const [k, v] of cleanVerdicts) if (now - v.at > ACCOUNT_BLOCK_CACHE_MS) cleanVerdicts.delete(k);
+    if (cleanVerdicts.size >= CLEAN_VERDICT_SWEEP_SIZE) cleanVerdicts.clear();
+  }
+  cleanVerdicts.set(key, { userId: Number(userId), at: now });
+}
 
 async function getAccountBlock(userId) {
   // Use order+limit instead of .maybeSingle(): maybeSingle() ERRORS when more
@@ -146,30 +181,21 @@ export default async function requireAuth(req, res, next) {
     }
   }
 
-  // Serve a recent "clean" verdict from the session cache without re-querying,
+  // Serve a recent "clean" verdict (kept in this process, above) without re-querying,
   // so a burst of parallel requests doesn't fan out into a query each.
-  const session = req.session || null;
   const now = Date.now();
-  const cachedClean =
-    session
-    && session._accountBlockState === "clean"
-    && Number(session._accountBlockUserId) === Number(userId)
-    && now - Number(session._accountBlockAt || 0) <= ACCOUNT_BLOCK_CACHE_MS;
-  if (cachedClean) {
+  if (recentlyClean(req, userId, now)) {
     return next();
   }
 
   try {
     const accountBlock = await getAccountBlock(userId);
     if (accountBlock) {
+      cleanVerdicts.delete(verdictKey(req));
       await clearSessionUser(req, res);
       return res.status(403).json(accountBlock);
     }
-    if (session) {
-      session._accountBlockState = "clean";
-      session._accountBlockUserId = Number(userId);
-      session._accountBlockAt = now;
-    }
+    rememberClean(req, userId, now);
   } catch (err) {
     logger.error(
       { err, userId, context: "requireAuth.accountBlockCheck" },
@@ -178,12 +204,7 @@ export default async function requireAuth(req, res, next) {
     // Fall back to a recent successful check rather than 503-ing every request
     // on a transient moderation-state read error. Only allow through if THIS
     // session was verified clean within the cache window.
-    const recentlyClean =
-      session
-      && session._accountBlockState === "clean"
-      && Number(session._accountBlockUserId) === Number(userId)
-      && now - Number(session._accountBlockAt || 0) <= ACCOUNT_BLOCK_CACHE_MS;
-    if (!recentlyClean) {
+    if (!recentlyClean(req, userId, now)) {
       return res.status(503).json({
         message: "Unable to verify account status. Try again shortly.",
         code: "account_status_unavailable",
