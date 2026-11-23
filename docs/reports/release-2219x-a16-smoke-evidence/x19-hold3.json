@@ -1,0 +1,112 @@
+{
+ "before": {
+  "label": "Star work, 0 stars",
+  "pressed": "false"
+ },
+ "after": {
+  "label": "Unstar work, 1 star",
+  "pressed": "true"
+ },
+ "posts": [
+  {
+   "method": "POST",
+   "path": "/rora/main/feed/posts/#/like"
+  }
+ ],
+ "events": [
+  {
+   "type": "pointerdown",
+   "ms": 0
+  },
+  {
+   "type": "pointerdown",
+   "ms": 0
+  },
+  {
+   "type": "touchstart",
+   "ms": 1
+  },
+  {
+   "type": "touchstart",
+   "ms": 1
+  },
+  {
+   "type": "pointercancel",
+   "ms": 660
+  },
+  {
+   "type": "pointercancel",
+   "ms": 660
+  },
+  {
+   "type": "contextmenu",
+   "ms": 662
+  },
+  {
+   "type": "contextmenu",
+   "ms": 663
+  },
+  {
+   "type": "touchend",
+   "ms": 863
+  },
+  {
+   "type": "touchend",
+   "ms": 863
+  },
+  {
+   "type": "pointerdown",
+   "ms": 909
+  },
+  {
+   "type": "pointerdown",
+   "ms": 909
+  },
+  {
+   "type": "touchstart",
+   "ms": 910
+  },
+  {
+   "type": "touchstart",
+   "ms": 910
+  },
+  {
+   "type": "pointerup",
+   "ms": 950
+  },
+  {
+   "type": "pointerup",
+   "ms": 950
+  },
+  {
+   "type": "touchend",
+   "ms": 951
+  },
+  {
+   "type": "touchend",
+   "ms": 951
+  },
+  {
+   "type": "click",
+   "ms": 956
+  },
+  {
+   "type": "click",
+   "ms": 956
+  },
+  {
+   "type": "dblclick",
+   "ms": 956
+  },
+  {
+   "type": "dblclick",
+   "ms": 956
+  }
+ ],
+ "holdMs": 950,
+ "gapMs": -950,
+ "undo": {
+  "label": "Star work, 0 stars",
+  "pressed": "false"
+ }
+}

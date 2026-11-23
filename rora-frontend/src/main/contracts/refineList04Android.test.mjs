@@ -222,7 +222,7 @@ test("3: one shared subscription per Verse: a second consumer hears the confirm;
 
 test("3: the feed marks each card's Verse and the counts hook subscribes the ones on screen through the hub", () => {
   const feed = read("../sections/FeedSection.jsx");
-  assert.match(feed, /data-count-post-id=\{packetCountPostId\(packet\) \|\| undefined\}\n\s*data-count-verse-id=\{getPacketVerseIdentity\(packet\)\.verseId \|\| undefined\}/);
+  assert.match(feed, /data-count-post-id=\{packetCountPostId\(packet\) \|\| undefined\}\n\s*data-count-verse-id=\{packetStatsVerseId\(packet\) \|\| undefined\}/); // 2.2.19y: statsVerseId first
   const hook = read("../feed/useVisiblePostCounts.js");
   assert.match(hook, /import \{ verseStatsHub \} from '\.\.\/\.\.\/verses\/useVerseLiveStats\.js';/);
   assert.match(hook, /const wanted = liveStatsVerseIds\(visibleCountPosts\(rootRef\.current\)\);/);
@@ -378,6 +378,24 @@ test("5a: a hold never makes half of a double tap", async (t) => {
   advance(2000);
   press(tap, advance, 60); advance(100); press(tap, advance, 60);
   assert.equal(doubles, 1, "a real double tap still works");
+});
+
+test("5a (2.2.19x smoke): after a hold, the tap's dblclick from the WebView is not a double tap; a mouse's still is", async (t) => {
+  // A16, Showcase work picture, real input (adb motionevent): DOWN, pointercancel + contextmenu at 660 ms, UP at 863 ms;
+  // the tap 46 ms later got click and dblclick, and that dblclick starred.
+  const advance = clockFor(t);
+  let doubles = 0;
+  const { tap } = await doubleTapHook({ maxDelay: 250, onDoubleTap: () => { doubles += 1; } });
+  press(tap, advance, 860); advance(46); press(tap, advance, 41);
+  advance(6); tap.onDoubleClick({ preventDefault() {} });
+  assert.equal(doubles, 0, "hold, tap, the WebView's dblclick: no star");
+  advance(2000);
+  press(tap, advance, 42); advance(50); press(tap, advance, 61);
+  advance(5); tap.onDoubleClick({ preventDefault() {} });
+  assert.equal(doubles, 1, "a real double tap: once (its dblclick is the same gesture)");
+  advance(2000);
+  tap.onDoubleClick({ preventDefault() {} });
+  assert.equal(doubles, 2, "a dblclick with no touch before it (a mouse) still runs");
 });
 
 test("5b: on iOS the feed's pictures do not lift for drag and drop and have no callout, as Profile's", () => {

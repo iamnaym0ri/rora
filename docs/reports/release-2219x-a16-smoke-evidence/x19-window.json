@@ -1,0 +1,953 @@
+{
+ "window": {
+  "pull": 1795420620000,
+  "start": 1795420680000,
+  "end": 1795421160000
+ },
+ "pulled": {
+  "at": 1795420620179,
+  "skipped": null,
+  "pre": {
+   "path": "/main/feed",
+   "y": 0,
+   "sy": 0,
+   "dialogs": 0,
+   "entry": [
+    "index-BaHN26gn.js"
+   ]
+  }
+ },
+ "polls": 1921,
+ "first": {
+  "t": 1795420680022,
+  "path": "/main/feed",
+  "cards": [
+   {
+    "post": "5264",
+    "verse": "340",
+    "top": 185,
+    "labels": [
+     "Share work, 0 shares",
+     "Save work, 0 saves"
+    ],
+    "nums": [
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   {
+    "post": "5274",
+    "verse": "340",
+    "top": 394,
+    "labels": [
+     "Share work, 0 shares",
+     "Save work, 0 saves"
+    ],
+    "nums": [
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   {
+    "post": "5269",
+    "verse": "340",
+    "top": 645,
+    "labels": [
+     "Share work, 0 shares",
+     "Save work, 0 saves"
+    ],
+    "nums": [
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   {
+    "post": "5267",
+    "verse": "340",
+    "top": 854,
+    "labels": [
+     "Share work, 0 shares",
+     "Save work, 0 saves"
+    ],
+    "nums": [
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   {
+    "post": "5081",
+    "verse": "330",
+    "top": 3857,
+    "labels": [
+     "Star work, 0 stars",
+     "0 comments, open comments"
+    ],
+    "nums": [
+     "0",
+     "0"
+    ]
+   },
+   {
+    "post": "5263",
+    "verse": "334",
+    "top": 4353,
+    "labels": [
+     "Star work, 0 stars",
+     "0 comments, open comments",
+     "Share work, 0 shares"
+    ],
+    "nums": [
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   {
+    "post": "5260",
+    "verse": "334",
+    "top": 4746,
+    "labels": [
+     "Star work, 0 stars",
+     "0 comments, open comments",
+     "Share work, 1 share"
+    ],
+    "nums": [
+     "0",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "post": "5262",
+    "verse": "334",
+    "top": 5139,
+    "labels": [
+     "Star work, 0 stars",
+     "0 comments, open comments",
+     "Share work, 1 share"
+    ],
+    "nums": [
+     "0",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "post": "5261",
+    "verse": "334",
+    "top": 5532,
+    "labels": [
+     "Star work, 0 stars",
+     "0 comments, open comments",
+     "Share work, 1 share"
+    ],
+    "nums": [
+     "0",
+     "0",
+     "1"
+    ]
+   }
+  ],
+  "badges": [
+   {
+    "label": "Open inbox, 12 unread",
+    "text": "12"
+   },
+   {
+    "label": "Open inbox, 12 unread",
+    "text": "12"
+   }
+  ]
+ },
+ "changes": [
+  {
+   "t": 1795420680022,
+   "kind": "badge",
+   "badges": [
+    {
+     "label": "Open inbox, 12 unread",
+     "text": "12"
+    },
+    {
+     "label": "Open inbox, 12 unread",
+     "text": "12"
+    }
+   ]
+  },
+  {
+   "t": 1795420680022,
+   "kind": "path",
+   "path": "/main/feed"
+  },
+  {
+   "t": 1795420982276,
+   "kind": "badge",
+   "badges": [
+    {
+     "label": "Open inbox, 13 unread",
+     "text": "13"
+    },
+    {
+     "label": "Open inbox, 13 unread",
+     "text": "13"
+    }
+   ]
+  }
+ ],
+ "net": [
+  {
+   "t": 1795420569429,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary"
+  },
+  {
+   "t": 1795420570101,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/threads"
+  },
+  {
+   "t": 1795420580228,
+   "kind": "count-read",
+   "postIds": "5440"
+  },
+  {
+   "t": 1795420599429,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795420599432,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat"
+  },
+  {
+   "t": 1795420601005,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795420610233,
+   "kind": "count-read",
+   "postIds": "5440"
+  },
+  {
+   "t": 1795420621332,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/feed/joined-verses"
+  },
+  {
+   "t": 1795420624927,
+   "kind": "subscribe-sent",
+   "id": "27403.1023",
+   "statsTopics": [
+    "verse.stats:340"
+   ],
+   "allTopics": 4
+  },
+  {
+   "t": 1795420625036,
+   "kind": "sse",
+   "name": "subscribed",
+   "topic": null,
+   "event": null,
+   "accepted": [
+    "verse.stats:340"
+   ],
+   "refused": 0
+  },
+  {
+   "t": 1795420625093,
+   "kind": "subscribe-answer",
+   "id": "27403.1023",
+   "accepted": [
+    "verse.stats:340"
+   ],
+   "refused": []
+  },
+  {
+   "t": 1795420640231,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795420640232,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795420659468,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795420659475,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary"
+  },
+  {
+   "t": 1795420659475,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat"
+  },
+  {
+   "t": 1795420660141,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/threads"
+  },
+  {
+   "t": 1795420661020,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795420700228,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795420719430,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795420719441,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat"
+  },
+  {
+   "t": 1795420721039,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795420749425,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary"
+  },
+  {
+   "t": 1795420750098,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/threads"
+  },
+  {
+   "t": 1795420760225,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795420779427,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795420779431,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat"
+  },
+  {
+   "t": 1795420781050,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795420820222,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795420839433,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795420839436,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary"
+  },
+  {
+   "t": 1795420839447,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat"
+  },
+  {
+   "t": 1795420840092,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/threads"
+  },
+  {
+   "t": 1795420841064,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795420841084,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/settings"
+  },
+  {
+   "t": 1795420880225,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795420899428,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795420899430,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat"
+  },
+  {
+   "t": 1795420901074,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795420929420,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary"
+  },
+  {
+   "t": 1795420930094,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/threads"
+  },
+  {
+   "t": 1795420940221,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795420959430,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795420959430,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat"
+  },
+  {
+   "t": 1795420961084,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795420981039,
+   "kind": "sse",
+   "name": "ev",
+   "topic": "messages.unread",
+   "event": "messages.unread.changed"
+  },
+  {
+   "t": 1795420981043,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary"
+  },
+  {
+   "t": 1795420981343,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/threads"
+  },
+  {
+   "t": 1795420981346,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795420982286,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/settings/blocks/relation/#"
+  },
+  {
+   "t": 1795421000220,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795421019424,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795421019433,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary"
+  },
+  {
+   "t": 1795421019433,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat"
+  },
+  {
+   "t": 1795421021097,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795421060219,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795421076271,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/usage/heartbeat"
+  },
+  {
+   "t": 1795421079420,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795421079423,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat"
+  },
+  {
+   "t": 1795421081112,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795421109417,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary"
+  },
+  {
+   "t": 1795421110136,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/threads"
+  },
+  {
+   "t": 1795421120217,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795421139417,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795421139431,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat"
+  },
+  {
+   "t": 1795421140088,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/settings"
+  },
+  {
+   "t": 1795421141124,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795421154376,
+   "kind": "stream-open",
+   "statsTopics": [
+    "verse.stats:340"
+   ],
+   "allTopics": 4
+  },
+  {
+   "t": 1795421154721,
+   "kind": "sse",
+   "name": "ready",
+   "topic": null,
+   "event": null
+  },
+  {
+   "t": 1795421154722,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795421154722,
+   "kind": "api",
+   "method": "POST",
+   "route": "/rora/main/usage/heartbeat"
+  },
+  {
+   "t": 1795421154722,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary"
+  },
+  {
+   "t": 1795421154722,
+   "kind": "sse",
+   "name": "subscribed",
+   "topic": null,
+   "event": null,
+   "accepted": [
+    "verse.stats:340"
+   ],
+   "refused": 0
+  },
+  {
+   "t": 1795421154970,
+   "kind": "count-read",
+   "postIds": "5264,5274,5269"
+  },
+  {
+   "t": 1795421155010,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/threads"
+  },
+  {
+   "t": 1795421155014,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "t": 1795421156127,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795421156916,
+   "kind": "stream-open",
+   "statsTopics": [
+    "verse.stats:340"
+   ],
+   "allTopics": 4
+  },
+  {
+   "t": 1795421157154,
+   "kind": "sse",
+   "name": "ready",
+   "topic": null,
+   "event": null
+  },
+  {
+   "t": 1795421157154,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/calls/incoming"
+  },
+  {
+   "t": 1795421157154,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary"
+  },
+  {
+   "t": 1795421157172,
+   "kind": "sse",
+   "name": "subscribed",
+   "topic": null,
+   "event": null,
+   "accepted": [
+    "verse.stats:340"
+   ],
+   "refused": 0
+  },
+  {
+   "t": 1795421157455,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/messages/threads"
+  },
+  {
+   "t": 1795421157461,
+   "kind": "api",
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count"
+  }
+ ],
+ "debug": [
+  {
+   "at": 1795420625140,
+   "event": "subscribed",
+   "topic": null,
+   "count": 4,
+   "refused": 0
+  },
+  {
+   "at": 1795420981135,
+   "event": "messages.unread.changed",
+   "topic": "messages.unread"
+  },
+  {
+   "at": 1795421153480,
+   "event": "error",
+   "topic": null
+  },
+  {
+   "at": 1795421154811,
+   "event": "ready",
+   "topic": null
+  },
+  {
+   "at": 1795421156021,
+   "event": "error",
+   "topic": null
+  },
+  {
+   "at": 1795421157256,
+   "event": "ready",
+   "topic": null
+  }
+ ],
+ "frontChecks": [
+  {
+   "t": 1795420709776,
+   "front": true
+  },
+  {
+   "t": 1795420739774,
+   "front": true
+  },
+  {
+   "t": 1795420769773,
+   "front": true
+  },
+  {
+   "t": 1795420799771,
+   "front": true
+  },
+  {
+   "t": 1795420829774,
+   "front": true
+  },
+  {
+   "t": 1795420859768,
+   "front": true
+  },
+  {
+   "t": 1795420889774,
+   "front": true
+  },
+  {
+   "t": 1795420919773,
+   "front": true
+  },
+  {
+   "t": 1795420949780,
+   "front": true
+  },
+  {
+   "t": 1795420979773,
+   "front": true
+  },
+  {
+   "t": 1795421009781,
+   "front": true
+  },
+  {
+   "t": 1795421039766,
+   "front": true
+  },
+  {
+   "t": 1795421069767,
+   "front": true
+  },
+  {
+   "t": 1795421099767,
+   "front": true
+  },
+  {
+   "t": 1795421129773,
+   "front": true
+  },
+  {
+   "t": 1795421159772,
+   "front": true
+  }
+ ],
+ "finalCards": [
+  {
+   "k": "5264|340",
+   "v": [
+    [
+     "Share work, 0 shares",
+     "Save work, 0 saves"
+    ],
+    [
+     "0",
+     "0",
+     "0"
+    ]
+   ]
+  },
+  {
+   "k": "5274|340",
+   "v": [
+    [
+     "Share work, 0 shares",
+     "Save work, 0 saves"
+    ],
+    [
+     "0",
+     "0",
+     "0"
+    ]
+   ]
+  },
+  {
+   "k": "5269|340",
+   "v": [
+    [
+     "Share work, 0 shares",
+     "Save work, 0 saves"
+    ],
+    [
+     "0",
+     "0",
+     "0"
+    ]
+   ]
+  },
+  {
+   "k": "5267|340",
+   "v": [
+    [
+     "Share work, 0 shares",
+     "Save work, 0 saves"
+    ],
+    [
+     "0",
+     "0",
+     "0"
+    ]
+   ]
+  },
+  {
+   "k": "5081|330",
+   "v": [
+    [
+     "Star work, 0 stars",
+     "0 comments, open comments"
+    ],
+    [
+     "0",
+     "0"
+    ]
+   ]
+  },
+  {
+   "k": "5263|334",
+   "v": [
+    [
+     "Star work, 0 stars",
+     "0 comments, open comments",
+     "Share work, 0 shares"
+    ],
+    [
+     "0",
+     "0",
+     "0"
+    ]
+   ]
+  },
+  {
+   "k": "5260|334",
+   "v": [
+    [
+     "Star work, 0 stars",
+     "0 comments, open comments",
+     "Share work, 1 share"
+    ],
+    [
+     "0",
+     "0",
+     "1"
+    ]
+   ]
+  },
+  {
+   "k": "5262|334",
+   "v": [
+    [
+     "Star work, 0 stars",
+     "0 comments, open comments",
+     "Share work, 1 share"
+    ],
+    [
+     "0",
+     "0",
+     "1"
+    ]
+   ]
+  },
+  {
+   "k": "5261|334",
+   "v": [
+    [
+     "Star work, 0 stars",
+     "0 comments, open comments",
+     "Share work, 1 share"
+    ],
+    [
+     "0",
+     "0",
+     "1"
+    ]
+   ]
+  }
+ ]
+}

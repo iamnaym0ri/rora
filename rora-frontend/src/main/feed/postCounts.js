@@ -1,3 +1,5 @@
+import { getPacketVerseIdentity } from './joinedVerseBundles.js';
+
 // Activate only with the reviewed combined release and its counts migration.
 export const POST_COUNTS_RELEASE = Object.freeze({ enabled: true, contract: 'walkthrough-2026-11-04.17' });
 export const COUNT_ACTIONS = Object.freeze({ likeCount: 'like', commentCount: 'comments', shareCount: 'shares' });
@@ -79,6 +81,14 @@ export function applyCountUpdates(packet, updates, versions, snapshot) {
 }
 
 const verseId = value => typeof value === 'string' && /^[1-9]\d{0,18}$/.test(value) ? value : null;
+
+// 2.2.19y (owner, 23 Nov): the Verse whose `verse.stats:<id>` topic carries a post's counts. A built-in Verse's post
+// (Aesthetic etc.) has no numeric verseId, so the server names its predefined row in `verse.statsVerseId`; a user
+// Verse's equals its verseId. Kept out of getPacketVerseIdentity: there `verseId != null` means a user Verse.
+export function packetStatsVerseId(packet) {
+  const id = value => (typeof value === 'string' || typeof value === 'number') ? verseId(String(value)) : null;
+  return id(packet?.verse?.statsVerseId) ?? id(getPacketVerseIdentity(packet).verseId);
+}
 
 /** The posts on screen in order, each with its Verse when the card names one (`data-count-verse-id`). */
 export function visibleCountPosts(root, viewport = { width: innerWidth, height: innerHeight }) {
