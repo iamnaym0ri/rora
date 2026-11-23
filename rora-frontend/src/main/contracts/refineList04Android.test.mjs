@@ -292,3 +292,71 @@ test("4: conversation videos opt in; iOS keeps its events and its full-load rule
   assert.equal((swap.match(/<ProtectedVideo [^>]*keepWhenShown/g) || []).length, 2, "the DM's received and sent videos");
   assert.match(read("../messages/MessagesSection.jsx"), /preload="metadata" aria-label=\{item\?\.name \|\| "video"\} keepWhenShown \/>/, "Look Into's");
 });
+
+// ─── Item 5: two press bugs (owner items 10 and 11) ──────────────────────────────────────────────────────────────
+
+async function doubleTapHook(options) {
+  const { sourceFunction } = await import("../../../tests/contracts/cpSourceHarness.mjs");
+  const timers = [];
+  const window = { setTimeout: (fn) => { timers.push(fn); return timers.length; }, clearTimeout: (id) => { timers[id - 1] = null; } };
+  const useDoubleTapAction = sourceFunction("utils/useDoubleTapAction.js", "useDoubleTapAction", {
+    useCallback: (fn) => fn, useRef: (value) => ({ current: value }), useEffect: () => {},
+    EMPTY_TAP: { time: 0, x: 0, y: 0 }, window,
+  });
+  return { tap: useDoubleTapAction(options), flush: () => { for (const fn of timers.splice(0)) fn?.(); } };
+}
+const at = (x, y) => ({ clientX: x, clientY: y });
+const press = (tap, advance, ms, { x = 100, y = 100, toX = x, toY = y } = {}) => {
+  tap.onTouchStart({ touches: [at(x, y)] });
+  advance(ms);
+  tap.onTouchEnd({ changedTouches: [at(toX, toY)], preventDefault() {} });
+};
+function clockFor(t) {
+  let now = 2_000_000;
+  t.mock.method(Date, "now", () => now);
+  return (ms) => { now += ms; };
+}
+
+test("5a: a press held over 500 ms is not a tap, nor the click after it; a quicker press still is", async (t) => {
+  const advance = clockFor(t);
+  const { LONG_PRESS_MS } = await import("../../utils/useDoubleTapAction.js");
+  assert.equal(LONG_PRESS_MS, 500);
+  let singles = 0, doubles = 0;
+  const { tap, flush } = await doubleTapHook({ onSingleTap: () => { singles += 1; }, onDoubleTap: () => { doubles += 1; } });
+  press(tap, advance, 650); // the owner's long hold
+  tap.onClick({ preventDefault() {} });
+  flush();
+  assert.equal(singles, 0, "a hold opens nothing");
+  advance(1000);
+  press(tap, advance, 450);
+  flush();
+  assert.equal(singles, 1, "a 450 ms press is still a tap");
+  advance(1000);
+  press(tap, advance, 80, { toX: 140 });
+  flush();
+  assert.equal(singles, 1, "a press that moves is not a tap");
+  assert.equal(doubles, 0);
+});
+
+test("5a: a hold never makes half of a double tap", async (t) => {
+  const advance = clockFor(t);
+  let doubles = 0;
+  const { tap } = await doubleTapHook({ maxDelay: 280, onDoubleTap: () => { doubles += 1; } });
+  press(tap, advance, 60); advance(100); press(tap, advance, 700);
+  assert.equal(doubles, 0, "tap then hold");
+  advance(2000);
+  press(tap, advance, 700); advance(100); press(tap, advance, 60);
+  assert.equal(doubles, 0, "hold then tap");
+  advance(2000);
+  press(tap, advance, 60); advance(100); press(tap, advance, 60);
+  assert.equal(doubles, 1, "a real double tap still works");
+});
+
+test("5b: on iOS the feed's pictures do not lift for drag and drop and have no callout, as Profile's", () => {
+  const css = read("../main.css");
+  assert.match(css, /@supports \(-webkit-touch-callout: none\) \{\n\s*\.main-packet-list img \{\n\s*-webkit-user-drag: none;\n\s*-webkit-touch-callout: none;\n\s*\}\n\}/);
+  assert.match(css, /\.main-profile-content-panel img \{\n\s*-webkit-user-drag: none;/, "Profile already does this");
+  assert.match(read("../sections/FeedSection.jsx"), /<div ref=\{packetListRef\} className="main-packet-list">/);
+  // Rora's own long-press menus run in JavaScript: the hook adds no contextmenu handling and blocks no default.
+  assert.doesNotMatch(read("../../utils/useDoubleTapAction.js"), /contextmenu|onContextMenu/);
+});

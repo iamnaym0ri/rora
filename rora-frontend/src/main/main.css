@@ -6335,6 +6335,17 @@ body.main-shell-viewport-lock {
   }
 }
 
+/* List 04 item 5 (owner item 11, 23 Nov): on the iPhone a hold on a Joined feed picture lifted it for iOS drag and drop.
+   Every picture in the feed list is not draggable and has no callout, as Profile's (.main-profile-content-panel img).
+   Only iOS WebKit knows -webkit-touch-callout, so nothing changes elsewhere; a long-press menu Rora opens itself runs in
+   JavaScript and is not affected. */
+@supports (-webkit-touch-callout: none) {
+  .main-packet-list img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+}
+
 .main-recipe-media.is-empty {
   min-height: 180px;
   display: grid;

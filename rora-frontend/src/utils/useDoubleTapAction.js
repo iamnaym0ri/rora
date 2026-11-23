@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 
 const EMPTY_TAP = { time: 0, x: 0, y: 0 };
+// List 04 item 5 (owner item 10, 23 Nov): a press held longer than this is a hold, not a tap (the hook's default).
+export const LONG_PRESS_MS = 500;
 
 export function useDoubleTapAction({
   enabled = true,
@@ -9,6 +11,7 @@ export function useDoubleTapAction({
   maxDelay = 280,
   maxDistance = 24,
   moveThreshold = 16,
+  longPressMs = 500,
 }) {
   const lastTapRef = useRef(EMPTY_TAP);
   const touchStartRef = useRef(null);
@@ -59,7 +62,7 @@ export function useDoubleTapAction({
     }
     const touch = event.touches?.[0];
     if (!touch) return;
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY, time: Date.now() };
     touchMovedRef.current = false;
   }, [enabled]);
 
@@ -93,12 +96,15 @@ export function useDoubleTapAction({
       Math.abs(touch.clientX - start.x) > moveThreshold
       || Math.abs(touch.clientY - start.y) > moveThreshold
     ));
+    // List 04 item 5 (owner item 10): a long hold is not a tap either (it opened the post, or counted toward a double
+    // tap), nor is the click after it. A long-press menu the element opens itself is left to work as before.
+    const held = Boolean(start && Date.now() - Number(start.time || 0) > longPressMs);
 
     touchStartRef.current = null;
     touchMovedRef.current = false;
 
     if (!touch || !start) return;
-    if (moved) {
+    if (moved || held) {
       ignoreClickUntilRef.current = Date.now() + maxDelay + 80;
       return;
     }
@@ -124,7 +130,7 @@ export function useDoubleTapAction({
       y: touch.clientY,
     };
     scheduleSingleTap();
-  }, [enabled, fireDoubleTap, maxDelay, maxDistance, moveThreshold, scheduleSingleTap]);
+  }, [enabled, fireDoubleTap, longPressMs, maxDelay, maxDistance, moveThreshold, scheduleSingleTap]);
 
   const onClick = useCallback((event) => {
     if (typeof onSingleTap !== "function") return;
