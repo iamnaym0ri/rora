@@ -183,7 +183,8 @@ async function readableVersePosts(verseRows, viewer, database) {
   const facts = await verseFacts(verseRows, viewer, database);
   for (const row of verseRows) {
     const decision = decideVersePost(row, facts);
-    if (decision.readable) readable.set(String(row.id), decision.participation);
+    // 2.2.19y: the decision's own Verse (a predefined Verse's post names it by key) rides along with the seat.
+    if (decision.readable) readable.set(String(row.id), decision);
   }
   return readable;
 }
@@ -253,7 +254,10 @@ export async function visiblePostReferences(ids, viewerId, { database = supabase
     age = screened.age;
     for (const row of screened.rows) {
       result.set(String(row.id), row);
-      if (row.verse_type != null) SEATS.set(row, { viewer, participation: seats.get(String(row.id)) || NO_SEAT });
+      if (row.verse_type != null) {
+        const decision = seats.get(String(row.id));
+        SEATS.set(row, { viewer, participation: decision?.participation || NO_SEAT, verseId: positiveId(decision?.verseId) });
+      }
     }
   }
   return result;
@@ -284,6 +288,16 @@ export async function versePostParticipation(post, viewerId, options = {}) {
     seat = fresh ? SEATS.get(fresh) : null;
   }
   return seat && seat.viewer === viewer ? seat.participation : NO_SEAT;
+}
+
+/**
+ * 2.2.19y: the numeric id of the Verse a row `visiblePostReferences` admitted resolved to (steps 1-6 of the read
+ * rule), as a string; null for any other row. A predefined Verse's post carries the Verse's key (`aesthetics`) or a
+ * legacy alias in `verse_id`; this is the predefined row's id, the one its `verse.stats` topic is named by. No read.
+ */
+export function admittedVerseIdOf(row) {
+  const id = row && typeof row === 'object' ? SEATS.get(row)?.verseId : null;
+  return id ? String(id) : null;
 }
 
 /** The existing V2 refusal for a reader who holds no seat in the post's Verse. */

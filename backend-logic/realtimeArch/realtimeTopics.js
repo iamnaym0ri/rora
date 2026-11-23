@@ -207,11 +207,13 @@ async function authorizeVerseChatScope(userId, [verseId, scopeKey], action) {
  * room's. The doorbell names only a post id; the feed read the client then
  * makes applies every visibility and moderation filter itself.
  */
-// The three fields the rule reads. The sweep re-checks every subscription each minute, and a Verse row is ~12 KB
+// The fields the rule reads. The sweep re-checks every subscription each minute, and a Verse row is ~12 KB
 // (list 04: 8 `verse.stats` topics on the Joined feed were ~100 KB a minute per phone with the whole row).
-const VERSE_AUTHORITY_COLUMNS = "verse_id, owner_user_id, status";
+// 2.2.19y: plus the two that tell a built-in Verse and its template (for `verse.stats`' seat rule below).
+const VERSE_AUTHORITY_COLUMNS = "verse_id, owner_user_id, status, is_predefined, template_key";
+const SEAT_COLUMNS = "id, user_id, verse_id, versetype, deactivated_at, purged_at";
 
-async function authorizeVerseFeed(userId, [verseId]) {
+async function authorizeVerseFeed(userId, [verseId], { predefinedSeat = false } = {}) {
   if (!/^[1-9][0-9]{0,17}$/.test(String(verseId))) return deny();
   const id = Number(verseId);
   const [model, rules] = await Promise.all([verseModel(), chatAuthorityRules()]);
@@ -219,8 +221,23 @@ async function authorizeVerseFeed(userId, [verseId]) {
   if (!verse || !rules.isActiveChannelHubRow(verse) || Number(verse.verse_id) !== id) return deny();
   if (Number(verse.owner_user_id) === Number(userId)) return allow();
   const membership = await model.fetchActiveMembership(id, userId);
-  if (!membership || Number(membership.verse_id) !== id || Number(membership.user_id) !== Number(userId)) return deny();
-  return rules.normalizeChannelHubRole({ membershipRole: membership.role, isOwner: false }) ? allow() : deny();
+  if (membership && Number(membership.verse_id) === id && Number(membership.user_id) === Number(userId)
+    && rules.normalizeChannelHubRole({ membershipRole: membership.role, isOwner: false })) return allow();
+  if (predefinedSeat && verse.is_predefined === true && await holdsPredefinedSeat(userId, verse)) return allow();
+  return deny();
+}
+
+/**
+ * 2.2.19y: a built-in (predefined) Verse's posts reach the Joined feed of whoever holds an active persona of its
+ * template, unscoped or scoped to it: the read rule's seat (`viewerSeatPersona`), the test that admits its posts to
+ * that feed. Many of those seats predate memberships, so `verse.stats` on a built-in Verse admits that seat too.
+ */
+async function holdsPredefinedSeat(userId, verse) {
+  const [client, { viewerSeatPersona }] = await Promise.all([db(), import("../roraArch/contracts/versePostReadRule.js")]);
+  const { data, error } = await client.from("verse_sub_accounts").select(SEAT_COLUMNS)
+    .eq("user_id", Number(userId)).is("deactivated_at", null).is("purged_at", null).limit(200);
+  if (error) throw error;
+  return viewerSeatPersona(verse, userId, null, data || []) != null;
 }
 
 const AUTHORIZERS = Object.freeze({
@@ -235,8 +252,9 @@ const AUTHORIZERS = Object.freeze({
   [TOPIC.VERSE_PRESENCE]: (userId, params) => authorizeVerseChatScope(userId, params, "presence"),
   [TOPIC.POSTS_PUBLICATION]: (userId) => authorizeSelf(userId),
   [TOPIC.VERSE_FEED]: authorizeVerseFeed,
-  // List 02 S1: whoever may read the Verse's posts, which is the feed's audience.
-  [TOPIC.VERSE_STATS]: authorizeVerseFeed,
+  // List 02 S1: whoever may read the Verse's posts, which is the feed's audience. 2.2.19y: on a built-in Verse, also
+  // whoever holds its seat (`holdsPredefinedSeat`); a user Verse's rule is the feed doorbell's, unchanged.
+  [TOPIC.VERSE_STATS]: (userId, params) => authorizeVerseFeed(userId, params, { predefinedSeat: true }),
   // List 03 part 2: self-scoped; the hub delivers only events addressed to this account.
   [TOPIC.CALLS_INCOMING]: (userId) => authorizeSelf(userId),
   [TOPIC.HELD_TEXT]: (userId) => authorizeSelf(userId),

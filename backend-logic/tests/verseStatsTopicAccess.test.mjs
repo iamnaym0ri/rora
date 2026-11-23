@@ -75,10 +75,10 @@ describe("who gets verse.stats:<verseId>", () => {
     expect((await hub.setSubscriptions(member.id, [`verse.stats:${ARCHIVED}`])).refused).toEqual([{ topic: `verse.stats:${ARCHIVED}`, code: "forbidden" }]);
   });
 
-  it("the rule reads three columns of the Verse, never the whole row", async () => {
+  it("the rule reads five columns of the Verse, never the whole row (2.2.19y: + is_predefined, template_key)", async () => {
     const member = connect(MEMBER);
     await hub.setSubscriptions(member.id, [`verse.stats:${PUBLIC}`]);
-    expect(h.reads).toEqual([["verse", PUBLIC, "verse_id, owner_user_id, status"], ["membership", PUBLIC, MEMBER]]);
+    expect(h.reads).toEqual([["verse", PUBLIC, "verse_id, owner_user_id, status, is_predefined, template_key"], ["membership", PUBLIC, MEMBER]]);
   });
 
   it("a member who leaves loses the topic at the next sweep", async () => {

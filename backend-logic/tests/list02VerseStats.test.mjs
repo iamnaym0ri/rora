@@ -48,6 +48,7 @@ vi.mock("../shared/db.js", () => {
       select: () => q,
       eq: (col, v) => { filters.push((row) => String(row[col]) === String(v)); return q; },
       in: (col, vs) => { const set = new Set(vs.map(String)); filters.push((row) => set.has(String(row[col]))); return q; },
+      is: (col, v) => { filters.push((row) => (row[col] ?? null) === v); return q; },
       limit: (n) => { limit = n; return q; },
       maybeSingle: async () => { h.reads += 1; return { data: run()[0] || null, error: null }; },
       then: (ok, fail) => Promise.resolve({ data: run(), error: null }).then(ok, fail),
@@ -129,13 +130,17 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); hub.__test.reset(); });
 
 describe("contract", () => {
-  it("verse.stats is its own topic and event, with the feed's authorizer", () => {
+  it("verse.stats is its own topic and event, with the feed's rule (2.2.19y: plus a built-in Verse's seat)", async () => {
     expect(TOPIC.VERSE_STATS).toBe("verse.stats");
     expect(EVENT.VERSE_STATS_CHANGED).toBe("verse.stats.changed");
     expect(buildTopic(TOPIC.VERSE_STATS, VERSE)).toBe("verse.stats:77");
     expect(parseTopic("verse.stats:77")).toMatchObject({ flow: "verse.stats", params: ["77"] });
     expect(parseTopic("verse.stats")).toBeNull();
-    expect(topics.__test.AUTHORIZERS[TOPIC.VERSE_STATS]).toBe(topics.__test.AUTHORIZERS[TOPIC.VERSE_FEED]);
+    // A user Verse: the same verdicts as the feed doorbell's.
+    for (const user of [MEMBER, OUTSIDER, 900]) {
+      expect(await topics.__test.AUTHORIZERS[TOPIC.VERSE_STATS](user, ["77"]))
+        .toEqual(await topics.__test.AUTHORIZERS[TOPIC.VERSE_FEED](user, ["77"]));
+    }
   });
 });
 
@@ -240,9 +245,15 @@ describe("predefined Verses (List 02 follow-up 3)", () => {
     expect(statsEmits(7)).toEqual([]);
   });
 
-  it("subscribing still needs the Verse-level membership", async () => {
+  it("subscribing still needs the Verse-level membership, or (2.2.19y) a seat of its template", async () => {
     const outsider = await subscriber(OUTSIDER, ["verse.stats:88"]);
     expect(outsider.verdict.refused).toEqual([{ topic: "verse.stats:88", code: "forbidden" }]);
+    // 900 holds an unscoped Aesthetic persona and no membership row: its posts reach 900's Joined feed.
+    const seat = await subscriber(900, ["verse.stats:88"]);
+    expect(seat.verdict.topics).toEqual(["verse.stats:88"]);
+    // 901's persona is another template's.
+    const other = await subscriber(901, ["verse.stats:88"]);
+    expect(other.verdict.refused).toEqual([{ topic: "verse.stats:88", code: "forbidden" }]);
   });
 });
 
