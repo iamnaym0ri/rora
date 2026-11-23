@@ -1,0 +1,31 @@
+{
+  "seconds": 600,
+  "start": {
+    "path": "/main/messages",
+    "vis": "visible",
+    "entry": [
+      "index-BaHN26gn.js"
+    ]
+  },
+  "end": {
+    "path": "/main/messages",
+    "vis": "visible"
+  },
+  "total": 92,
+  "counts": {
+    "GET /rora/main/messages/threads": 10,
+    "GET /rora/main/messages/look-into": 10,
+    "GET /rora/main/messages/unread-summary": 7,
+    "GET /rora/main/inbox/v2/unread-count": 10,
+    "POST /rora/main/presence/heartbeat": 10,
+    "GET /rora/main/calls/incoming": 10,
+    "GET /rora/main/held-text": 10,
+    "GET /rora/main/calls/active": 10,
+    "GET /rora/main/messages/threads/#": 9,
+    "GET /rora/main/settings": 2,
+    "OPTIONS /rora/main/settings": 1,
+    "GET /rora/main/messages/threads/#/messages/#/shared-post": 2,
+    "POST /rora/main/usage/heartbeat": 1
+  },
+  "status304": {}
+}

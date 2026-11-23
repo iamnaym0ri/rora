@@ -1,0 +1,29 @@
+{
+ "hidden": "hidden",
+ "state": {
+  "vis": "visible",
+  "path": "/main/feed",
+  "first": 185,
+  "verseCards": []
+ },
+ "rows": [
+  {
+   "t": 1795419576701,
+   "kind": "stream-open",
+   "all": 3,
+   "stats": []
+  },
+  {
+   "t": 1795419576967,
+   "kind": "sse-ready",
+   "accepted": [],
+   "refused": []
+  },
+  {
+   "t": 1795419576970,
+   "kind": "sse-subscribed",
+   "accepted": [],
+   "refused": []
+  }
+ ]
+}
