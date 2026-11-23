@@ -1,0 +1,12 @@
+== splits/base-arm64_v8a.apk
+   16384 lib/arm64-v8a/libdatastore_shared_counter.so (OK)
+Verification successful
+== splits/base-armeabi_v7a.apk
+   16384 lib/armeabi-v7a/libdatastore_shared_counter.so (OK)
+Verification successful
+== splits/base-x86.apk
+   16384 lib/x86/libdatastore_shared_counter.so (OK)
+Verification successful
+== splits/base-x86_64.apk
+   16384 lib/x86_64/libdatastore_shared_counter.so (OK)
+Verification successful

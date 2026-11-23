@@ -1,0 +1,312 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" android:versionCode="2219" android:versionName="2.2.19" package="com.rorasocial.app" platformBuildVersionCode="36" platformBuildVersionName="16">
+      
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+      
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+      
+  <queries>
+            
+    <package android:name="com.instagram.android"/>
+            
+    <package android:name="com.zhiliaoapp.musically"/>
+            
+    <package android:name="com.ss.android.ugc.trill"/>
+            
+    <package android:name="com.twitter.android"/>
+            
+    <package android:name="com.discord"/>
+            
+    <intent>
+                  
+      <action android:name="android.support.customtabs.action.CustomTabsService"/>
+              
+    </intent>
+            
+    <intent>
+                  
+      <action android:name="android.media.action.IMAGE_CAPTURE"/>
+              
+    </intent>
+        
+  </queries>
+      
+
+    
+  <uses-permission android:name="android.permission.INTERNET"/>
+      
+  <uses-permission android:name="android.permission.CAMERA"/>
+      
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+      
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+      
+    
+  <uses-permission android:maxSdkVersion="30" android:name="android.permission.BLUETOOTH"/>
+      
+    
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+      
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+      
+    
+  <uses-permission android:name="android.permission.VIBRATE"/>
+      
+    
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+      
+  <uses-feature android:name="android.hardware.camera" android:required="false"/>
+      
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+   
+    
+  <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
+      
+  <permission android:name="com.rorasocial.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="0x00000002"/>
+      
+  <uses-permission android:name="com.rorasocial.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+      
+  <application android:allowBackup="false" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:dataExtractionRules="@xml/data_extraction_rules" android:extractNativeLibs="false" android:fullBackupContent="false" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:networkSecurityConfig="@xml/network_security_config" android:roundIcon="@mipmap/ic_launcher_round" android:supportsRtl="true" android:theme="@style/AppTheme" android:usesCleartextTraffic="false">
+            
+    <service android:exported="false" android:name="com.rorasocial.trial.RoraMessagingService">
+                  
+      <intent-filter>
+                        
+        <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+                    
+      </intent-filter>
+              
+    </service>
+            
+        
+    <service android:exported="false" android:name="com.rorasocial.trial.ConversationEnrichJob" android:permission="android.permission.BIND_JOB_SERVICE"/>
+            
+        
+    <service android:exported="false" android:foregroundServiceType="0x00000080" android:name="com.rorasocial.trial.CallService"/>
+            
+    <activity android:configChanges="0x00001ff4" android:exported="true" android:label="@string/title_activity_main" android:launchMode="2" android:name="com.rorasocial.trial.MainActivity" android:screenOrientation="1" android:theme="@style/AppTheme.NoActionBarLaunch" android:windowSoftInputMode="0x00000010">
+                  
+      <intent-filter>
+                        
+        <action android:name="android.intent.action.MAIN"/>
+                        
+        <category android:name="android.intent.category.LAUNCHER"/>
+                    
+      </intent-filter>
+                  
+      <intent-filter>
+                        
+        <action android:name="android.intent.action.VIEW"/>
+                        
+        <category android:name="android.intent.category.DEFAULT"/>
+                        
+        <category android:name="android.intent.category.BROWSABLE"/>
+                        
+        <data android:host="oauth" android:path="/return" android:scheme="roratrial"/>
+                    
+      </intent-filter>
+                  
+      <intent-filter android:autoVerify="true">
+                        
+        <action android:name="android.intent.action.VIEW"/>
+                        
+        <category android:name="android.intent.category.DEFAULT"/>
+                        
+        <category android:name="android.intent.category.BROWSABLE"/>
+                        
+        <data android:host="rorasocial.com" android:pathPrefix="/s/" android:scheme="https"/>
+                        
+        <data android:host="app.rorasocial.com" android:pathPrefix="/s/" android:scheme="https"/>
+                    
+      </intent-filter>
+                  
+      <intent-filter android:autoVerify="true">
+                        
+        <action android:name="android.intent.action.VIEW"/>
+                        
+        <category android:name="android.intent.category.DEFAULT"/>
+                        
+        <category android:name="android.intent.category.BROWSABLE"/>
+                        
+        <data android:host="app.rorasocial.com" android:scheme="https"/>
+                    
+      </intent-filter>
+                  
+            
+      <intent-filter android:autoVerify="true">
+                        
+        <action android:name="android.intent.action.VIEW"/>
+                        
+        <category android:name="android.intent.category.DEFAULT"/>
+                        
+        <category android:name="android.intent.category.BROWSABLE"/>
+                        
+        <data android:host="post.rorasocial.com" android:pathPattern="/..*" android:scheme="https"/>
+                        
+        <data android:host="invite.rorasocial.com" android:pathPattern="/..*" android:scheme="https"/>
+                        
+        <data android:host="profile.rorasocial.com" android:pathPattern="/..*" android:scheme="https"/>
+                    
+      </intent-filter>
+                  
+            
+      <intent-filter android:autoVerify="true">
+                        
+        <action android:name="android.intent.action.VIEW"/>
+                        
+        <category android:name="android.intent.category.DEFAULT"/>
+                        
+        <category android:name="android.intent.category.BROWSABLE"/>
+                        
+        <data android:host="app.rorasocial.com" android:scheme="https"/>
+                        
+        <data android:host="www.rorasocial.com" android:scheme="https"/>
+                        
+        <data android:path="/app"/>
+                        
+        <data android:pathPrefix="/s/"/>
+                        
+        <data android:pathPrefix="/p/"/>
+                        
+        <data android:pathPrefix="/verse/"/>
+                        
+        <data android:pathPrefix="/join/"/>
+                        
+        <data android:pathPrefix="/profile/"/>
+                        
+        <data android:pathPrefix="/main/"/>
+                        
+        <data android:pathPrefix="/showcase/"/>
+                    
+      </intent-filter>
+                  
+      <intent-filter>
+                        
+        <action android:name="android.intent.action.VIEW"/>
+                        
+        <category android:name="android.intent.category.DEFAULT"/>
+                        
+        <category android:name="android.intent.category.BROWSABLE"/>
+                        
+        <data android:host="link" android:pathPrefix="/s/" android:scheme="roratrial"/>
+                    
+      </intent-filter>
+              
+    </activity>
+            
+    <provider android:authorities="com.rorasocial.app.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="androidx.core.content.FileProvider">
+                  
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
+              
+    </provider>
+            
+        
+    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_rora"/>
+            
+    <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/rora_notification_accent"/>
+            
+    <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="@string/rora_notification_channel_id"/>
+            
+    <activity android:exported="false" android:name="com.google.android.play.agesignals.AgeSharingConsentWrapperActivity" android:stateNotNeeded="true" android:theme="@style/Theme.Play.AgeSignals.Transparent"/>
+            
+    <activity android:exported="false" android:launchMode="2" android:name="com.capacitorjs.plugins.browser.BrowserControllerActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+            
+    <receiver android:exported="true" android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver" android:permission="com.google.android.c2dm.permission.SEND">
+                  
+      <intent-filter>
+                        
+        <action android:name="com.google.android.c2dm.intent.RECEIVE"/>
+                    
+      </intent-filter>
+                  
+      <meta-data android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED" android:value="true"/>
+              
+    </receiver>
+            
+        
+    <service android:directBootAware="true" android:exported="false" android:name="com.google.firebase.messaging.FirebaseMessagingService">
+                  
+      <intent-filter android:priority="-500">
+                        
+        <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+                    
+      </intent-filter>
+              
+    </service>
+            
+    <service android:directBootAware="true" android:exported="false" android:name="com.google.firebase.components.ComponentDiscoveryService">
+                  
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+                  
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+                  
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+                  
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+                  
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+                  
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+              
+    </service>
+            
+    <provider android:authorities="com.rorasocial.app.firebaseinitprovider" android:directBootAware="true" android:exported="false" android:initOrder="100" android:name="com.google.firebase.provider.FirebaseInitProvider"/>
+            
+    <activity android:exported="false" android:name="com.google.android.gms.common.api.GoogleApiActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+            
+    <provider android:authorities="com.rorasocial.app.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
+                  
+      <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup"/>
+                  
+      <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup"/>
+                  
+      <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup"/>
+              
+    </provider>
+            
+    <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version"/>
+     
+        
+    <activity android:exported="false" android:name="com.google.android.play.core.common.PlayCoreDialogWrapperActivity" android:stateNotNeeded="true" android:theme="@style/Theme.PlayCore.Transparent"/>
+            
+    <service android:exported="false" android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery">
+                  
+      <meta-data android:name="backend:com.google.android.datatransport.cct.CctBackendFactory" android:value="cct"/>
+              
+    </service>
+            
+    <service android:exported="false" android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" android:permission="android.permission.BIND_JOB_SERVICE">
+        </service>
+            
+    <receiver android:exported="false" android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"/>
+            
+    <receiver android:directBootAware="false" android:enabled="true" android:exported="true" android:name="androidx.profileinstaller.ProfileInstallReceiver" android:permission="android.permission.DUMP">
+                  
+      <intent-filter>
+                        
+        <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/>
+                    
+      </intent-filter>
+                  
+      <intent-filter>
+                        
+        <action android:name="androidx.profileinstaller.action.SKIP_FILE"/>
+                    
+      </intent-filter>
+                  
+      <intent-filter>
+                        
+        <action android:name="androidx.profileinstaller.action.SAVE_PROFILE"/>
+                    
+      </intent-filter>
+                  
+      <intent-filter>
+                        
+        <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION"/>
+                    
+      </intent-filter>
+              
+    </receiver>
+        
+  </application>
+  
+</manifest>
