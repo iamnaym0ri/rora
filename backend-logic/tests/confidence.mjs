@@ -248,10 +248,11 @@ await asyncCheck("Backer badge: the server keeps its contracts and routes; the c
   assert(mainController.includes('const PROFILE_USER_SELECT = "id, username, name, is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source"'), "mainController should fetch main-profile badge columns");
   assert(mainController.includes('router.post("/cockpit/backer-badge"'), "mainController should expose the cockpit backer badge route");
   assert(cockpitContract.includes("setBackerBadgeVisibility"), "subaccountCockpit should update per-subaccount badge visibility");
-  assert(registerPage.includes("Backer key"), "Register page should render the renamed backer field");
-  assert(registerPage.includes("Thank you for your support :)"), "Register page should use the backer key placeholder");
-  assert(registerCompletePage.includes("Backer key"), "RegisterComplete page should render the renamed backer field");
-  assert(registerCompletePage.includes("Thank you for your support :)"), "RegisterComplete page should use the backer key placeholder");
+  // Release 2.2.19z (owner: backer codes are useless now): sign-up asks for no backer key on any platform; the
+  // schemas above still accept the optional field, the client just never sends it.
+  for (const [name, page] of [["Register", registerPage], ["RegisterComplete", registerCompletePage]]) {
+    assert(!/backer|Backer/.test(page), `${name} page should ask for and send no backer key`);
+  }
   // Release 2.2.19z (owner, 23 Nov: "Since backer codes are useless now, no need to have that badge there"): the
   // client shows no backer badge anywhere and has no badge switch; the server's data and routes above stay.
   assert(usernameLabel.includes("export function UsernameLabel") && !/BackerBadge|shouldShowBackerBadge/.test(usernameLabel), "UsernameLabel renders the username without a badge");

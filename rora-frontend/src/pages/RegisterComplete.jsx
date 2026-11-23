@@ -145,14 +145,11 @@ export default function RegisterComplete() {
   const [birthDate, setBirthDate] = useState("");
   const [birthdayError, setBirthdayError] = useState("");
   const [eligibilityBlocked, setEligibilityBlocked] = useState(false);
-  const [backerKey, setBackerKey] = useState("");
-  const [backerExpanded, setBackerExpanded] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [setupExpired, setSetupExpired] = useState(false);
   const [errors, setErrors] = useState({
     username: "",
-    backerKey: "",
     form: "",
   });
 
@@ -161,7 +158,6 @@ export default function RegisterComplete() {
     if (!draft) return;
     if (typeof draft.username === "string") setUsername(draft.username);
     if (typeof draft.displayName === "string") setDisplayName(draft.displayName);
-    if (typeof draft.backerKey === "string") setBackerKey(draft.backerKey);
     if (typeof draft.legalAccepted === "boolean") setLegalAccepted(draft.legalAccepted);
   }, [initialDraft]);
 
@@ -183,13 +179,13 @@ export default function RegisterComplete() {
         if (code === "token_expired" || code === "token_not_found") {
           setSetupExpired(true);
           clearRegisterCompleteDraft();
-          setErrors({ username: "", backerKey: "", form: "This setup link expired. Start again from Register." });
+          setErrors({ username: "", form: "This setup link expired. Start again from Register." });
           return;
         }
         // Under the minimum age (the provider's own birthday, or this session's earlier answer): the existing
         // refusal, in place. The server has already deleted the signup and every provider detail.
         if (code === "eligibility_review_required") { setBirthdayError(message); setEligibilityBlocked(true); return; }
-        if (code.startsWith("eligibility_") && message) setErrors({ username: "", backerKey: "", form: message });
+        if (code.startsWith("eligibility_") && message) setErrors({ username: "", form: message });
         // Anything else (offline, a server hiccup): the selector is shown, and completion still decides.
       });
     return () => { active = false; };
@@ -203,11 +199,10 @@ export default function RegisterComplete() {
       next: nextPath,
       username,
       displayName,
-      backerKey,
       legalAccepted,
       updatedAt: Date.now(),
     });
-  }, [token, via, nextPath, username, displayName, backerKey, legalAccepted]);
+  }, [token, via, nextPath, username, displayName, legalAccepted]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -217,7 +212,7 @@ export default function RegisterComplete() {
     const usernameCheck = validateUsername(String(username || ""));
     const invalidBirthday = birthdayNeeded === false ? "" : birthDateError(birthDate);
     setBirthdayError(invalidBirthday);
-    setErrors({ username: usernameCheck.ok ? "" : usernameCheck.message, backerKey: "", form: legalAccepted ? "" : LEGAL_REQUIRED_MESSAGE });
+    setErrors({ username: usernameCheck.ok ? "" : usernameCheck.message, form: legalAccepted ? "" : LEGAL_REQUIRED_MESSAGE });
     if (!usernameCheck.ok || invalidBirthday || !legalAccepted) { revealFirstError(); return; }
 
     submitFlight.current = true;
@@ -253,7 +248,7 @@ export default function RegisterComplete() {
     completionBusy.current = true;
     let payload = continuation;
     setSubmitting(true);
-    setErrors({ username: "", backerKey: "", form: "" });
+    setErrors({ username: "", form: "" });
 
     try {
       legalSubmissionKey.current ??= createIdempotencyKey();
@@ -266,7 +261,6 @@ export default function RegisterComplete() {
           // Only when profile setup asked for it (release 2.2.16): a provider-supplied birthday stays on the server.
           ...(birthdayNeeded === false ? {} : { birthDate }),
           ...storeAge,
-          backerKey: String(backerKey || "").trim() || undefined,
           acceptedTerms: legalAccepted,
           acceptedPrivacy: legalAccepted,
           shownLegal: shownLegalSubmission(legalSubmissionKey.current),
@@ -302,31 +296,25 @@ export default function RegisterComplete() {
       if (birthdayIssue || code === "invalid_birth_date" || code === "age_requirement_not_met" || code.startsWith("eligibility_")) {
         if (code === "eligibility_review_required") setEligibilityBlocked(true);
         // With no birthday on the form (the provider supplied it), the sentence shows in place at the top.
-        if (birthdayNeeded === false) setErrors({ username: "", backerKey: "", form: birthdayIssue?.message || message });
+        if (birthdayNeeded === false) setErrors({ username: "", form: birthdayIssue?.message || message });
         else setBirthdayError(birthdayIssue?.message || message);
         revealFirstError();
         return;
       }
 
       if (code === "username_taken" || code.startsWith("invalid_username_")) {
-        setErrors({ username: message, backerKey: "", form: "" });
-        revealFirstError();
-        return;
-      }
-      if (code === "invalid_backer_key" || code === "backer_key_unavailable") {
-        setBackerExpanded(true);
-        setErrors({ username: "", backerKey: message, form: "" });
+        setErrors({ username: message, form: "" });
         revealFirstError();
         return;
       }
       if (code === "token_expired" || code === "token_not_found") {
         setSetupExpired(true);
         clearRegisterCompleteDraft();
-        setErrors({ username: "", backerKey: "", form: "This setup link expired. Start again from Register." });
+        setErrors({ username: "", form: "This setup link expired. Start again from Register." });
         return;
       }
 
-      setErrors({ username: "", backerKey: "", form: message });
+      setErrors({ username: "", form: message });
       toast.error(message);
     } finally {
       completionBusy.current = false;
@@ -435,32 +423,6 @@ export default function RegisterComplete() {
             <BirthdayFields compact value={birthDate} onChange={value => { setBirthDate(value); setBirthdayError(""); }} error={birthdayError} disabled={submitting || eligibilityBlocked} idPrefix="oauth-birthday" />
           )}
 
-          <details className="signup-backer" open={backerExpanded || Boolean(errors.backerKey)} onToggle={event => setBackerExpanded(event.currentTarget.open)}>
-            <summary>Have a backer key?</summary>
-          <div className="auth-entry-field">
-            <label htmlFor="oauth-complete-backer-key">Backer key (optional)</label>
-            <input
-              id="oauth-complete-backer-key"
-              aria-invalid={Boolean(errors.backerKey)}
-              aria-describedby={errors.backerKey ? "oauth-complete-backer-key-error" : undefined}
-              type="text"
-              className={errors.backerKey ? "is-error" : ""}
-              value={backerKey}
-              onChange={(event) => {
-                setBackerKey(event.target.value);
-                setErrors((prev) => ({ ...prev, backerKey: "" }));
-              }}
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              placeholder="Thank you for your support :)"
-            />
-            <p className="auth-entry-helper-copy">
-              Claim your early supporter badge.
-            </p>
-            {errors.backerKey ? <p className="auth-entry-field-error" id="oauth-complete-backer-key-error" role="alert">{errors.backerKey}</p> : null}
-          </div>
-          </details>
 
           <div className={`auth-entry-legal-check${!legalAccepted && errors.form === LEGAL_REQUIRED_MESSAGE ? " has-error" : ""}`}>
             <label className="auth-entry-legal-label" htmlFor="oauth-legal-check">
