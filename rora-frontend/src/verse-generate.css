@@ -933,24 +933,26 @@
    spelled out: the About AI setup link like the sheet's Privacy Policy link, Not now quiet, Continue the maroon of
    Assemble my Verse. */
 .vg-ai-consent-overlay .main-surface-modal-body p { margin: 0; }
-.vg-ai-consent-about {
+/* Scoped under the overlay so `.main-shell-root button { color: inherit }` cannot win. */
+.vg-ai-consent-overlay .vg-ai-consent-about {
   display: inline-flex; align-items: center; min-height: 48px; margin-top: 4px; padding: 0;
   background: none; border: 0; color: #fff; font: inherit; font-size: 14px;
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .vg-ai-consent-overlay .main-surface-modal-footer { align-items: center; padding-top: 4px; }
-.vg-ai-consent-notNow,
-.vg-ai-consent-continue {
+.vg-ai-consent-overlay .vg-ai-consent-notNow,
+.vg-ai-consent-overlay .vg-ai-consent-continue {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
   border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
 }
-.vg-ai-consent-notNow { padding: 12px 8px; background: none; border: 0; color: rgba(232,238,250,0.72); }
-.vg-ai-consent-notNow:hover { color: #fff; }
-.vg-ai-consent-continue { padding: 12px 28px; background: #5c1822; border: 1px solid #782535; color: #fff; }
-.vg-ai-consent-continue:hover { opacity: 0.9; }
-.vg-ai-consent-about:focus-visible,
-.vg-ai-consent-notNow:focus-visible,
-.vg-ai-consent-continue:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Not now's text starts where the sentence above starts. */
+.vg-ai-consent-overlay .vg-ai-consent-notNow { padding: 12px 12px 12px 0; background: none; border: 0; color: rgba(232,238,250,0.72); }
+.vg-ai-consent-overlay .vg-ai-consent-notNow:hover { color: #fff; }
+.vg-ai-consent-overlay .vg-ai-consent-continue { padding: 12px 28px; background: #5c1822; border: 1px solid #782535; color: #fff; }
+.vg-ai-consent-overlay .vg-ai-consent-continue:hover { opacity: 0.9; }
+.vg-ai-consent-overlay .vg-ai-consent-about:focus-visible,
+.vg-ai-consent-overlay .vg-ai-consent-notNow:focus-visible,
+.vg-ai-consent-overlay .vg-ai-consent-continue:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 .vg-primary {
   display: inline-flex;
