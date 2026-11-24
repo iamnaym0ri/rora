@@ -1,0 +1,244 @@
+[
+ {
+  "label": "installed",
+  "entry": "index-BkBkgVSv.js"
+ },
+ {
+  "label": "terms:key:legal",
+  "t": "2026-11-24T21:38:17.245Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "terms:key:reader",
+  "t": "2026-11-24T21:38:20.267Z",
+  "path": "/terms",
+  "idx": 4,
+  "reader": "Terms of Service",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "terms:key:back1",
+  "t": "2026-11-24T21:38:22.327Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "terms:swipe:legal",
+  "t": "2026-11-24T21:38:22.337Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "terms:swipe:reader",
+  "t": "2026-11-24T21:38:25.326Z",
+  "path": "/terms",
+  "idx": 4,
+  "reader": "Terms of Service",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "terms:swipe:back1",
+  "t": "2026-11-24T21:38:27.758Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:key:legal",
+  "t": "2026-11-24T21:38:27.766Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:key:reader",
+  "t": "2026-11-24T21:38:30.721Z",
+  "path": "/privacy",
+  "idx": 4,
+  "reader": "Privacy Policy",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "privacy:key:back1",
+  "t": "2026-11-24T21:38:32.739Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:swipe:legal",
+  "t": "2026-11-24T21:38:32.747Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:swipe:reader",
+  "t": "2026-11-24T21:38:35.711Z",
+  "path": "/privacy",
+  "idx": 4,
+  "reader": "Privacy Policy",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "privacy:swipe:back1",
+  "t": "2026-11-24T21:38:38.172Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "upcoming:key:legal",
+  "t": "2026-11-24T21:38:38.181Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "upcoming:key:reader",
+  "t": "2026-11-24T21:38:43.665Z",
+  "path": "/legal/upcoming",
+  "idx": 4,
+  "reader": "Upcoming updates",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "upcoming:key:back1",
+  "t": "2026-11-24T21:38:45.725Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "upcoming:swipe:legal",
+  "t": "2026-11-24T21:38:45.741Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "upcoming:swipe:reader",
+  "t": "2026-11-24T21:38:51.040Z",
+  "path": "/legal/upcoming",
+  "idx": 4,
+  "reader": "Upcoming updates",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "upcoming:swipe:back1",
+  "t": "2026-11-24T21:38:53.464Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "leave:legal",
+  "t": "2026-11-24T21:38:53.482Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "leave:back1",
+  "t": "2026-11-24T21:38:55.545Z",
+  "path": "/settings",
+  "idx": 3,
+  "reader": null,
+  "settings": "Settings"
+ },
+ {
+  "label": "leave:back2",
+  "t": "2026-11-24T21:38:57.608Z",
+  "path": "/main/feed",
+  "idx": 2,
+  "reader": null,
+  "settings": null
+ },
+ {
+  "label": "results",
+  "results": {
+   "terms:key": {
+    "reader": "/terms",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "terms:swipe": {
+    "reader": "/terms",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "privacy:key": {
+    "reader": "/privacy",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "privacy:swipe": {
+    "reader": "/privacy",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "upcoming:key": {
+    "reader": "/legal/upcoming",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "upcoming:swipe": {
+    "reader": "/legal/upcoming",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "leave": {
+    "at": "Legal",
+    "back1": [
+     "/settings",
+     "Settings"
+    ],
+    "back2": [
+     "/main/feed",
+     null
+    ]
+   }
+  }
+ }
+]

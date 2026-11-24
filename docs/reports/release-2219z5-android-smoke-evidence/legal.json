@@ -1,0 +1,134 @@
+{
+ "accounts": {
+  "n": 2,
+  "activeIndex": 0
+ },
+ "ownProfileShowsSmoke2219z": true,
+ "terms": {
+  "path": "/terms",
+  "title": "Terms of Service",
+  "updated": "Last updated 2026-03-12",
+  "notice": "An updated Terms of Service and Privacy Policy take effect on 2026-12-02. Read the updated Terms of Service (last updated 2026-11-24). Read the changes. This version stays in effect until then.",
+  "tabs": [
+   "Terms of Service",
+   "Privacy Policy",
+   "Upcoming",
+   "History",
+   "Contact us"
+  ],
+  "versions": [],
+  "takeEffect": "2026-12-02",
+  "current": null,
+  "sections": 14
+ },
+ "upcoming": {
+  "path": "/legal/upcoming",
+  "title": "Upcoming updates",
+  "updated": null,
+  "notice": "An updated Terms of Service and Privacy Policy take effect on 2026-12-02.",
+  "tabs": [
+   "Terms of Service",
+   "Privacy Policy",
+   "Upcoming",
+   "History",
+   "Contact us"
+  ],
+  "versions": [
+   "Terms of Service — version 2026-11-24.r13",
+   "Privacy Policy — version 2026-11-24.r20"
+  ],
+  "takeEffect": "2026-12-02",
+  "current": "The documents that apply to you right now are Terms of Service (version 2026-03-12) and Privacy Policy (version 2026-09-05). Every version Rora has recorded is listed in the legal history.",
+  "sections": 3
+ },
+ "upcomingTerms": {
+  "path": "/legal/upcoming?document=terms%3A2026-11-24.r13%3A83469c3a9122a890",
+  "title": "Terms of Service",
+  "updated": "Last updated 2026-11-24",
+  "notice": "Version 2026-11-24.r13. Not in effect. An updated Terms of Service and Privacy Policy take effect on 2026-12-02.\n\nReading this does not record agreement or acknowledgment.\n\nBack to the summary",
+  "tabs": [
+   "Terms of Service",
+   "Privacy Policy",
+   "Upcoming",
+   "History",
+   "Contact us"
+  ],
+  "versions": [],
+  "takeEffect": "2026-12-02",
+  "current": null,
+  "sections": 27
+ },
+ "upcoming2": {
+  "path": "/legal/upcoming",
+  "title": "Upcoming updates",
+  "updated": null,
+  "notice": "An updated Terms of Service and Privacy Policy take effect on 2026-12-02.",
+  "tabs": [
+   "Terms of Service",
+   "Privacy Policy",
+   "Upcoming",
+   "History",
+   "Contact us"
+  ],
+  "versions": [
+   "Terms of Service — version 2026-11-24.r13",
+   "Privacy Policy — version 2026-11-24.r20"
+  ],
+  "takeEffect": "2026-12-02",
+  "current": "The documents that apply to you right now are Terms of Service (version 2026-03-12) and Privacy Policy (version 2026-09-05). Every version Rora has recorded is listed in the legal history.",
+  "sections": 3
+ },
+ "upcomingPrivacy": {
+  "path": "/legal/upcoming?document=privacy%3A2026-11-24.r20%3A11fe6c6431bf82a6",
+  "title": "Privacy Policy",
+  "updated": "Last updated 2026-11-24",
+  "notice": "Version 2026-11-24.r20. Not in effect. An updated Terms of Service and Privacy Policy take effect on 2026-12-02.\n\nReading this does not record agreement or acknowledgment.\n\nBack to the summary",
+  "tabs": [
+   "Terms of Service",
+   "Privacy Policy",
+   "Upcoming",
+   "History",
+   "Contact us"
+  ],
+  "versions": [],
+  "takeEffect": "2026-12-02",
+  "current": null,
+  "sections": 25
+ },
+ "afterUpcomingBack": {
+  "path": "/settings",
+  "reader": false,
+  "settings": "Legal"
+ },
+ "privacy": {
+  "path": "/privacy",
+  "title": "Privacy Policy",
+  "updated": "Last updated 2026-09-05",
+  "notice": "An updated Terms of Service and Privacy Policy take effect on 2026-12-02. Read the updated Privacy Policy (last updated 2026-11-24). Read the changes. This version stays in effect until then.",
+  "tabs": [
+   "Terms of Service",
+   "Privacy Policy",
+   "Upcoming",
+   "History",
+   "Contact us"
+  ],
+  "versions": [],
+  "takeEffect": "2026-12-02",
+  "current": null,
+  "sections": 19
+ },
+ "afterPrivacyBack": {
+  "path": "/settings",
+  "reader": false,
+  "settings": "Legal"
+ },
+ "catalog": [
+  "GET /rora/main/legal/catalog 200",
+  "GET /rora/main/legal/catalog 200",
+  "OPTIONS /rora/main/legal/catalog 204",
+  "OPTIONS /rora/main/legal/catalog 204"
+ ],
+ "all409": [],
+ "errors4xx5xx": [],
+ "requests": 71
+}
