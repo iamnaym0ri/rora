@@ -79,7 +79,9 @@ describe("GET /platform/uptime", () => {
     expect(response.headers["cache-control"]).toMatch(/no-store/);
     const { targets, incidents, hourly, checker } = response.body;
     expect(targets.map((t) => [t.target, t.state, t.isTest])).toEqual([
-      ["api", "up", false], ["app", "unknown", false], ["site", "down", false], ["admin", "unknown", false], ["test-dryrun", "up", true]]);
+      ["api", "up", false], ["app", "unknown", false], ["site", "down", false], ["admin", "unknown", false],
+      ["media-queue", "unknown", false], ["test-dryrun", "up", true]]);
+    expect(targets.find((t) => t.target === "media-queue").label).toBe("Media queue");
     expect(targets[0].uptime.h24).toEqual({ checks: 1440, okChecks: 1438, uptimePct: 99.86, coveragePct: 100 });
     expect(targets[0].uptime.d7).toEqual({ checks: 720, okChecks: 720, uptimePct: 100, coveragePct: 7.1 });
     expect(targets[0].uptime.d30).toEqual({ checks: 0, okChecks: 0, uptimePct: null, coveragePct: 0 });
@@ -111,9 +113,9 @@ describe("GET /platform/uptime", () => {
 });
 
 describe("shape", () => {
-  test("an empty answer still lists the four targets as unknown", () => {
+  test("an empty answer still lists the five targets as unknown", () => {
     const shaped = shapeOverview(null);
-    expect(shaped.targets.map((t) => `${t.target}:${t.state}`)).toEqual(["api:unknown", "app:unknown", "site:unknown", "admin:unknown"]);
+    expect(shaped.targets.map((t) => `${t.target}:${t.state}`)).toEqual(["api:unknown", "app:unknown", "site:unknown", "admin:unknown", "media-queue:unknown"]);
     expect(shaped.incidents).toEqual([]);
   });
   test("a window with no checks has no uptime figure (not 0 %, not 100 %)", () => {

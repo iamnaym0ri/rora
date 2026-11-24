@@ -10,6 +10,8 @@ export const UPTIME_TARGETS = Object.freeze([
   { target: "app", label: "Web app", detail: "app.rorasocial.com" },
   { target: "site", label: "Website", detail: "rorasocial.com" },
   { target: "admin", label: "Admin portal", detail: "served by the API at its concealed path" },
+  // #2729: a database check, not a URL: no media or embedding job waits for the embed worker longer than 10 minutes.
+  { target: "media-queue", label: "Media queue", detail: "nothing waits for the embed worker over 10 min" },
 ]);
 const KNOWN = new Map(UPTIME_TARGETS.map((entry) => [entry.target, entry]));
 export const UPTIME_WINDOWS = Object.freeze(["h24", "d7", "d30"]);

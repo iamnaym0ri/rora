@@ -16,8 +16,9 @@ SECRETS = {'RESEND_API_KEY': 're_secret_never_logged', 'EMAIL_FROM_ADDRESS': 'Ro
 
 class FakeDb:
     """Answers the checker's SQL the way migration 68 does, for the statements it sends."""
-    def __init__(self, transitions=None, due=None):
+    def __init__(self, transitions=None, due=None, backlog_age=0):
         self.statements, self.transitions, self.due, self.marked = [], list(transitions or []), list(due or []), []
+        self.backlog_age = backlog_age
 
     def __call__(self, sql):
         self.statements.append(sql)
@@ -32,6 +33,10 @@ class FakeDb:
             return ['t']
         if 'uptime_prune_v1' in sql:
             return ['0']
+        if sql == uptime.BACKLOG_SQL:
+            if isinstance(self.backlog_age, Exception):
+                raise self.backlog_age
+            return [str(self.backlog_age)]
         raise AssertionError(sql)
 
 
@@ -116,7 +121,9 @@ class Run(unittest.TestCase):
         mails, logs = [], []
         send = lambda secrets, subject, text: (mails.append(subject) or True, 'resend_200')
         summary = uptime.run_once(SECRETS, now=datetime.datetime(2026, 11, 23, 20, 30, 12, tzinfo=UTC), db=db, check=checks, send=send, log=logs.append)
-        self.assertEqual(db.statements[0].count('uptime_record_check_v1'), 4, 'one statement, four checks')
+        self.assertEqual(db.statements[0], uptime.BACKLOG_SQL, 'the media queue is read first')
+        self.assertEqual(db.statements[1].count('uptime_record_check_v1'), 5, 'one statement, five checks')
+        self.assertIn("'media-queue'", db.statements[1])
         self.assertEqual(summary['transitions'], [{'t': 'api', 'x': 'opened', 'id': 7}])
         self.assertEqual(mails, ['Rora is DOWN: API (api.rorasocial.com/health)'])
         self.assertEqual(db.marked, ["SELECT public.uptime_mark_alert_v1(7, 'open', true);"])
@@ -137,6 +144,43 @@ class Run(unittest.TestCase):
                         send=lambda *a: (True, 'x'), log=lambda *_: None)
         self.assertTrue(any('uptime_prune_v1' in s for s in db.statements))
 
+
+
+
+class MediaQueue(unittest.TestCase):
+    """#2729: work waiting for the sleeping embed worker, not its heartbeat."""
+    def test_passes_up_to_ten_minutes_then_fails_backlog_stale(self):
+        for age, ok in ((0, True), (600, True), (601, False), (7200, False)):
+            result = uptime.check_backlog(FakeDb(backlog_age=age))
+            self.assertEqual((result['target'], result['ok'], result['error_code'], result['http_status']),
+                             ('media-queue', ok, None if ok else 'backlog_stale', None), age)
+            self.assertEqual(set(result), {'target', 'ok', 'http_status', 'latency_ms', 'error_code'})
+
+    def test_an_unreadable_queue_fails_with_a_constant_code(self):
+        self.assertEqual(uptime.check_backlog(FakeDb(backlog_age=RuntimeError('database_unreachable')))['error_code'], 'database_unreachable')
+        self.assertEqual(uptime.check_backlog(FakeDb(backlog_age=ValueError('anything else')))['error_code'], 'database_error')
+        self.assertFalse(uptime.check_backlog(FakeDb(backlog_age=RuntimeError('database_error')))['ok'])
+
+    def test_the_query_reads_both_queues_by_due_time_and_writes_nothing(self):
+        sql = uptime.BACKLOG_SQL
+        for part in ("moderation_media_jobs WHERE status = 'pending'", "coalesce(available_at, created_at)",
+                     "moderation_media_jobs WHERE status = 'claimed'", "coalesce(claimed_at, updated_at)",
+                     "verse_embedding_jobs WHERE status = 'pending'", "verse_embedding_jobs WHERE status = 'locked'",
+                     "coalesce(locked_at, updated_at)", "greatest(0,"):
+            self.assertIn(part, sql)
+        for verb in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'ALTER', 'DROP'):
+            self.assertNotRegex(sql.upper(), rf'\b{verb}\b')
+        self.assertRegex(uptime.BACKLOG_TARGET['key'], uptime.TARGET_RE)
+        self.assertIn('media-queue', uptime.LABELS)
+
+    def test_a_stale_backlog_is_recorded_as_a_failed_check(self):
+        db = FakeDb(backlog_age=1800)
+        summary = uptime.run_once(SECRETS, now=datetime.datetime(2026, 11, 24, 3, 30, 0, tzinfo=UTC), db=db,
+                                  check=lambda t: {'target': t['key'], 'ok': True, 'http_status': 200, 'latency_ms': 1, 'error_code': None},
+                                  send=lambda *a: (True, 'x'), log=lambda *_: None)
+        self.assertIn({'t': 'media-queue', 'ok': False, 's': None, 'ms': summary['checks'][-1]['ms'], 'e': 'backlog_stale'}, summary['checks'])
+        self.assertIn("'media-queue'", db.statements[1])
+        self.assertIn("'backlog_stale'", db.statements[1])
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)

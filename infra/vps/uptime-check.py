@@ -4,6 +4,8 @@
 Runs on the data VPS, outside Railway and Vercel, once a minute (rora-uptime.timer). Each run:
   1. checks every target at once, 10 s timeout each, with its own user agent (Cloudflare challenges a bare curl/urllib
      agent from a datacenter address, which would read as an outage);
+     plus one database check, `media-queue` (#2729): it fails `backlog_stale` when a media or embedding job has waited
+     for the embed worker longer than 10 minutes (the worker sleeps between requests, so its heartbeat can't tell);
   2. records each result in production (public.uptime_record_check_v1, migration 68) through
      `docker exec supabase-db psql -U postgres`; the database opens an incident on the 2nd failure in a row and closes
      it on the first pass;
@@ -36,6 +38,7 @@ LABELS = {
     'app': 'Web app (app.rorasocial.com)',
     'site': 'Website (rorasocial.com)',
     'admin': 'Admin portal (served by the API)',
+    'media-queue': 'Media screening queue (embed worker)',
     'test-dryrun': 'TEST target (dry run)',
 }
 
@@ -129,6 +132,37 @@ def fetch(target, timeout=TIMEOUT_S):
     ok, error = classify(target['kind'], status, headers, body, target.get('expect'))
     return {'target': target['key'], 'ok': ok, 'http_status': status if isinstance(status, int) and 100 <= status <= 599 else None,
             'latency_ms': min(latency, 120000), 'error_code': error}
+
+
+# ── Media queue (#2729): work waiting for the embed worker, read in the database ──────────────────────────────────────
+# The worker sleeps between requests (Railway App Sleeping), so its heartbeat is stale every quiet night and says
+# nothing. What users feel is work that waits: a picture or video not screened, a post not embedded. The API wakes the
+# worker on every upload and re-wakes it for any pending media job, so a job older than 10 minutes means the wake path
+# itself is failing. Due time: a pending media job's `available_at` (a backed-off retry isn't late yet), a claim's
+# `claimed_at`, an embedding job's `created_at`, a lock's `locked_at`.
+BACKLOG_TARGET = {'key': 'media-queue', 'kind': 'backlog'}
+BACKLOG_MAX_AGE_S = 600
+BACKLOG_SQL = """SELECT coalesce(greatest(0, floor(extract(epoch FROM now() - min(t))))::int, 0) FROM (
+  SELECT coalesce(available_at, created_at) AS t FROM public.moderation_media_jobs WHERE status = 'pending'
+  UNION ALL SELECT coalesce(claimed_at, updated_at) FROM public.moderation_media_jobs WHERE status = 'claimed'
+  UNION ALL SELECT created_at FROM public.verse_embedding_jobs WHERE status = 'pending'
+  UNION ALL SELECT coalesce(locked_at, updated_at) FROM public.verse_embedding_jobs WHERE status = 'locked'
+) AS waiting;"""
+
+
+def check_backlog(db):
+    """The media-queue check: ok while nothing has waited longer than 10 minutes. Same result shape as fetch()."""
+    started = time.monotonic()
+    try:
+        rows = db(BACKLOG_SQL)
+        oldest = int(rows[0]) if rows else 0
+    except Exception as exc:  # noqa: BLE001 - a failed read is a failed check with a constant code
+        code = str(exc) if str(exc) in ('database_unreachable', 'database_error') else 'database_error'
+        return {'target': BACKLOG_TARGET['key'], 'ok': False, 'http_status': None,
+                'latency_ms': min(int((time.monotonic() - started) * 1000), 120000), 'error_code': code}
+    ok = oldest <= BACKLOG_MAX_AGE_S
+    return {'target': BACKLOG_TARGET['key'], 'ok': ok, 'http_status': None,
+            'latency_ms': min(int((time.monotonic() - started) * 1000), 120000), 'error_code': None if ok else 'backlog_stale'}
 
 
 # ── Database (docker exec psql as postgres; values are validated, then quoted) ──────────────────────────────────────
@@ -256,11 +290,12 @@ def deliver_alerts(secrets, db=psql, send=send_email, log=print):
 
 
 # ── Runs ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-def run_once(secrets, now=None, db=psql, check=fetch, send=send_email, log=print):
+def run_once(secrets, now=None, db=psql, check=fetch, send=send_email, log=print, backlog=check_backlog):
     checked_at = (now or datetime.datetime.now(datetime.timezone.utc)).replace(microsecond=0)
     plan = targets(secrets)
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(plan)) as pool:
         results = list(pool.map(check, plan))
+    results.append(backlog(db))
     rows = db('\n'.join(record_sql(result, checked_at) for result in results))
     transitions = [json.loads(row) for row in rows]
     summary = {'event': 'uptime.run', 'at': checked_at.isoformat(), 'checks': [
