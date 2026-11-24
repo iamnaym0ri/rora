@@ -30,6 +30,12 @@ async function fillGate(page) {
   await page.getByLabel("TOTP Code").fill("123456");
 }
 
+// The sidebar shows one workspace at a time: pick its tab before looking for a link in it.
+async function openWorkspace(page, label) {
+  await page.getByRole("tab", { name: label }).click();
+  await expect(page.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
+}
+
 async function expectNoDocumentHorizontalOverflow(page) {
   const overflow = await page.evaluate(() => ({
     documentScrollWidth: document.documentElement.scrollWidth,
@@ -70,8 +76,10 @@ test("mod navigation is limited to operator tooling", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Review Queue" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Reports" })).toBeVisible();
+  await openWorkspace(page, "Platform");
   await expect(page.getByRole("link", { name: "Audit Log" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Accounts" })).toHaveCount(0);
+  await openWorkspace(page, "Administration");
+  await expect(page.getByRole("link", { name: "Staff Accounts" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Platform Policy" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Emergency Controls" })).toHaveCount(0);
 });
@@ -82,9 +90,11 @@ test("admin navigation includes policy and account management but not emergency 
   });
   await gotoPortal(page, "/dashboard");
 
-  await expect(page.getByRole("link", { name: "Accounts" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Platform Policy" })).toBeVisible();
+  await openWorkspace(page, "Platform");
   await expect(page.getByRole("link", { name: "Support Services" })).toBeVisible();
+  await openWorkspace(page, "Administration");
+  await expect(page.getByRole("link", { name: "Staff Accounts" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Platform Policy" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Emergency Controls" })).toHaveCount(0);
   await page.screenshot({
     path: evidencePath("phase10b-admin-dashboard-reference.png"),
@@ -252,6 +262,7 @@ test("root navigation includes emergency controls", async ({ page }) => {
   });
   await gotoPortal(page, "/dashboard");
 
+  await openWorkspace(page, "Administration");
   await expect(page.getByRole("link", { name: "Emergency Controls" })).toBeVisible();
 });
 
@@ -304,6 +315,7 @@ test.describe("iPad layout", () => {
     expect(sidebarBox?.x).toBeLessThan(4);
     expect(sidebarBox?.width).toBeLessThanOrEqual(300);
 
+    await openWorkspace(page, "Administration");
     await page.getByRole("link", { name: "Emergency Controls" }).click();
     await expect(page.locator(".portal-shell")).not.toHaveClass(/is-drawer-open/);
     await expect(page.getByRole("heading", { name: "Emergency Controls" })).toBeVisible();
