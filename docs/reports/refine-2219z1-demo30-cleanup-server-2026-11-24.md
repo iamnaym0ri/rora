@@ -14,7 +14,7 @@ only test accounts 28 and 30 are named.
 
 - **The tool:** `demo30.mjs`, run in the live API container over a temporary Railway SSH key. Every request went to
   `127.0.0.1` with the app's session cookie, the CSRF double-submit and the app's request shapes.
-- **Sessions:** each of the 13 runs minted its own session for 30 and deleted it at the end (`cleanup: 1` every time).
+- **Sessions:** each of the 17 runs (13 writes or checks, 4 read-only views) minted its own session for 30 and deleted it at the end (`cleanup: 1` all 17 times).
 - **Cleanup:** the key was removed afterwards with its local files, and the container's `/tmp/d30` was deleted.
 - **Pictures:** four PNGs drawn by a script, `~/rora-release-2219z1/demo30/gen.py` (pure Python and zlib, no source
   images). They contain no third-party content, so there is no license to note:
