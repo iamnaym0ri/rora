@@ -186,6 +186,8 @@ export async function attachAccount({ installation, userId, token = null, sessio
     patch.token_hash = hashToken(token);
     patch.token_sealed = sealToken({ installationId: installation.installation_id, token });
     patch.token_updated_at = now;
+    // A new token may come from another build (#2704): its APNs host is learned again.
+    if (hashToken(token) !== installation.token_hash) patch.apns_environment = null;
   }
 
   const { data, error } = await withSessionRef(patch, sessionRef, (values) => {
@@ -225,6 +227,8 @@ export async function replaceToken({ installation, token, sessionRef = null, unc
     failure_count: 0,
     disabled_at: null,
     disabled_reason: null,
+    // A new token may come from another build (#2704): its APNs host is learned again.
+    ...(hashToken(token) !== installation.token_hash ? { apns_environment: null } : {}),
     ...(unconfirmed ? { binding_confirmed_at: null } : {}),
   }, sessionRef, (values) => scopedToRead(db
     .from("push_installations").update(values)
@@ -507,6 +511,24 @@ export async function noteFailure({ installationId }, db = supabase) {
 }
 
 /**
+ * 2.2.19z (#2704): remember the APNs host that accepted this token. Only while
+ * the row still holds the token that was sent (a rotation in between keeps the
+ * new token's environment unknown), and only a value the column allows.
+ * Answers whether a row matched; no column (an older schema) is `false`.
+ */
+export async function rememberApnsEnvironment({ installationId, tokenHash, environment }, db = supabase, now = Date.now()) {
+  if (environment !== "development" && environment !== "production") return false;
+  if (apnsEnvironmentMissingUntil > now) return false;
+  const { data, error } = await db
+    .from("push_installations").update({ apns_environment: environment })
+    .eq("installation_id", installationId).eq("token_hash", tokenHash)
+    .select("installation_id").maybeSingle();
+  if (error && isColumnMissing(error, "apns_environment")) { apnsEnvironmentMissingUntil = now + 60_000; return false; }
+  if (error) throw error;
+  return Boolean(data);
+}
+
+/**
  * The plaintext token, for the sender and nothing else.
  *
  * Separated from every other read so that "who can see a device token" is one
@@ -559,6 +581,7 @@ let confirmationMissingUntil = 0;
  * "unknown" (`session_ref`) or "confirmed" (`binding_confirmed_at`).
  */
 let timeZoneMissingUntil = 0;
+let apnsEnvironmentMissingUntil = 0;
 async function withBindingColumns(read, now = Date.now()) {
   const optional = [];
   if (sessionRefMissingUntil <= now) optional.push("session_ref");
@@ -566,6 +589,9 @@ async function withBindingColumns(read, now = Date.now()) {
   // PS-AGE-API-903 (migration 07). Before 07 is applied the column is absent:
   // the zone reads as unknown, which only ever suppresses a minor's push.
   if (timeZoneMissingUntil <= now) optional.push("time_zone", "time_zone_reported_at");
+  // 2.2.19z (#2704, migration 70): the APNs host that last accepted this
+  // token. Absent (an older schema), every send starts at production.
+  if (apnsEnvironmentMissingUntil <= now) optional.push("apns_environment");
   for (;;) {
     const result = await read([SAFE_COLUMNS, ...optional].join(", "));
     if (!result.error) return result;
@@ -578,6 +604,9 @@ async function withBindingColumns(read, now = Date.now()) {
     } else if (optional.includes("time_zone") && (isColumnMissing(result.error, "time_zone") || isColumnMissing(result.error, "time_zone_reported_at"))) {
       timeZoneMissingUntil = now + 60_000;
       optional.splice(optional.indexOf("time_zone"), 2);
+    } else if (optional.includes("apns_environment") && isColumnMissing(result.error, "apns_environment")) {
+      apnsEnvironmentMissingUntil = now + 60_000;
+      optional.splice(optional.indexOf("apns_environment"), 1);
     } else {
       return result;
     }
@@ -597,6 +626,7 @@ async function withBindingColumns(read, now = Date.now()) {
 async function withSessionRef(values, sessionRef, write, now = Date.now()) {
   const row = { ...values };
   if ("binding_confirmed_at" in row && confirmationMissingUntil > now) delete row.binding_confirmed_at;
+  if ("apns_environment" in row && apnsEnvironmentMissingUntil > now) delete row.apns_environment;
   if (sessionRef && sessionRefMissingUntil <= now && SESSION_REF_SHAPE.test(String(sessionRef))) row.session_ref = sessionRef;
   for (;;) {
     const result = await write({ ...row });
@@ -607,6 +637,9 @@ async function withSessionRef(values, sessionRef, write, now = Date.now()) {
     } else if ("binding_confirmed_at" in row && isConfirmationMissing(result.error)) {
       confirmationMissingUntil = now + 60_000;
       delete row.binding_confirmed_at;
+    } else if ("apns_environment" in row && isColumnMissing(result.error, "apns_environment")) {
+      apnsEnvironmentMissingUntil = now + 60_000;
+      delete row.apns_environment;
     } else {
       return result;
     }

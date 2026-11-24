@@ -16,6 +16,11 @@ import {
   MOD_EVENT_TYPES,
 } from "../shared/contracts.js";
 
+/** `user_profile` with an account id (not a `<id>:<column>` slot). */
+export function isAccountProfileSubject(subject) {
+  return subject?.subject_type === "user_profile" && !String(subject?.subject_id ?? "").includes(":");
+}
+
 /**
  * Queue a subject's media for async safety review.
  *
@@ -34,6 +39,15 @@ import {
  * was before this existed at all.
  */
 export async function queueForMediaReview(subject, { throwOnError = false } = {}) {
+  // 2.2.19z (#2693): an account's own profile (`user_profile:<id>`) is never
+  // queued as one subject. Each picture is screened as its own slot subject
+  // (`<id>:<column>`, profileMediaAdmission.js) when it is uploaded, and the
+  // live columns hold only cleared values. Queued here, the account's live
+  // pictures went down the worker's legacy path, which held the WHOLE profile
+  // on `screening_unavailable` for a legacy-host picture and silenced every
+  // push to and from the account (28, 22 Nov). Covers the profile-update hook
+  // and the recovery sweep; the profile's text decision is unchanged.
+  if (isAccountProfileSubject(subject)) return;
   const mediaEnabled = await policyService.isClassifierEnabled("mediaScanning");
   // Disabling media scanning in policy never approves media (D-005). Items
   // admitted under a hold simply stay held for a person; nothing is released.

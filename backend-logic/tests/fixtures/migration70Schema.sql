@@ -1,0 +1,163 @@
+-- REFINEMENT #2704: live schema of public.push_installations (pg_dump --schema-only, read-only, 23 Nov 2026), for migration 70's proof.
+-- Plus the runtime role as live (service_role, BYPASSRLS) and its live table grant (SELECT, INSERT, UPDATE, DELETE).
+
+--
+-- Name: push_installations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.push_installations (
+    id bigint NOT NULL,
+    installation_id uuid NOT NULL,
+    platform text NOT NULL,
+    provider text NOT NULL,
+    app_namespace text NOT NULL,
+    environment text NOT NULL,
+    token_hash text NOT NULL,
+    token_sealed text NOT NULL,
+    token_updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    user_id bigint,
+    attachment_revision bigint DEFAULT 0 NOT NULL,
+    attached_at timestamp with time zone,
+    detached_at timestamp with time zone,
+    detached_reason text,
+    notifications_enabled boolean DEFAULT true NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    last_seen_at timestamp with time zone DEFAULT now() NOT NULL,
+    failure_count integer DEFAULT 0 NOT NULL,
+    disabled_at timestamp with time zone,
+    disabled_reason text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    protocol smallint DEFAULT 1 NOT NULL,
+    session_ref text,
+    binding_confirmed_at timestamp with time zone DEFAULT now(),
+    time_zone text,
+    time_zone_reported_at timestamp with time zone,
+    CONSTRAINT push_installations_app_namespace_check CHECK (((char_length(btrim(app_namespace)) >= 1) AND (char_length(btrim(app_namespace)) <= 200))),
+    CONSTRAINT push_installations_attachment_revision_check CHECK ((attachment_revision >= 0)),
+    CONSTRAINT push_installations_attachment_shape CHECK (((user_id IS NULL) = (attached_at IS NULL))),
+    CONSTRAINT push_installations_disabled_shape CHECK (((disabled_at IS NULL) = (disabled_reason IS NULL))),
+    CONSTRAINT push_installations_environment_check CHECK ((environment = ANY (ARRAY['development'::text, 'production'::text]))),
+    CONSTRAINT push_installations_failure_count_check CHECK ((failure_count >= 0)),
+    CONSTRAINT push_installations_platform_check CHECK ((platform = ANY (ARRAY['ios'::text, 'android'::text]))),
+    CONSTRAINT push_installations_protocol_known CHECK ((protocol = ANY (ARRAY[1, 2]))),
+    CONSTRAINT push_installations_provider_check CHECK ((provider = ANY (ARRAY['apns'::text, 'fcm'::text]))),
+    CONSTRAINT push_installations_session_ref_shape CHECK (((session_ref IS NULL) OR ((char_length(session_ref) >= 16) AND (char_length(session_ref) <= 128)))),
+    CONSTRAINT push_installations_time_zone_check CHECK (((time_zone IS NULL) OR ((length(time_zone) >= 1) AND (length(time_zone) <= 64)))),
+    CONSTRAINT push_installations_token_hash_check CHECK (((char_length(token_hash) >= 16) AND (char_length(token_hash) <= 512)))
+);
+
+
+--
+-- Name: TABLE push_installations; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.push_installations IS 'Track B Phase 5: one app installation, its sealed provider token and the account currently attached to it. Not an advertising identifier and not a credential.';
+
+
+--
+-- Name: COLUMN push_installations.protocol; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.push_installations.protocol IS 'Notification protocol the latest registration advertised: 1 (fixed generic copy, every build before Phase 8B v2) or 2 (conversation notifications with display details). Receiving protocol 2 additionally requires the server activation cohort.';
+
+
+--
+-- Name: COLUMN push_installations.session_ref; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.push_installations.session_ref IS 'Row key (lookup hash) of the session that last registered this installation, so revoking that one session detaches exactly this device. Never the raw session id.';
+
+
+--
+-- Name: COLUMN push_installations.binding_confirmed_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.push_installations.binding_confirmed_at IS 'When the request that last created, attached, transferred or re-labelled this binding confirmed, after its write, that its session was still live. NULL: not confirmed; the dispatcher does not send to it and push_settle_unconfirmed_bindings_v1 settles it.';
+
+
+--
+-- Name: COLUMN push_installations.time_zone; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.push_installations.time_zone IS 'Device IANA time zone for minor push quiet hours (PS-AGE-API-903). NULL, or older than last_seen_at = unknown: a minor''s push is suppressed.';
+
+
+--
+-- Name: COLUMN push_installations.time_zone_reported_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.push_installations.time_zone_reported_at IS 'When a registration last recorded time_zone (PS-AGE-API-903).';
+
+
+--
+-- Name: push_installations_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.push_installations ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.push_installations_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: push_installations push_installations_installation_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.push_installations
+    ADD CONSTRAINT push_installations_installation_id_key UNIQUE (installation_id);
+
+
+--
+-- Name: push_installations push_installations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.push_installations
+    ADD CONSTRAINT push_installations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: push_installations_expiry_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX push_installations_expiry_idx ON public.push_installations USING btree (expires_at);
+
+
+--
+-- Name: push_installations_live_token_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX push_installations_live_token_idx ON public.push_installations USING btree (provider, app_namespace, environment, token_hash) WHERE (disabled_at IS NULL);
+
+
+--
+-- Name: push_installations_live_user_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX push_installations_live_user_idx ON public.push_installations USING btree (user_id) WHERE ((user_id IS NOT NULL) AND (disabled_at IS NULL) AND notifications_enabled);
+
+
+--
+-- Name: push_installations_unconfirmed_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX push_installations_unconfirmed_idx ON public.push_installations USING btree (last_seen_at) WHERE ((binding_confirmed_at IS NULL) AND (user_id IS NOT NULL));
+
+
+--
+-- Name: push_installations; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.push_installations ENABLE ROW LEVEL SECURITY;
+
+--
+-- PostgreSQL database dump complete
+--
+
+
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF; END $$;
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.push_installations TO service_role;

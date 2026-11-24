@@ -1,6 +1,7 @@
 // Current authority for the external push channel. Lookup errors propagate to
 // the bounded retry policy. The existing inbox/email gate is unchanged.
 import { supabase } from '../shared/db.js';
+import { logger } from '../shared/logger.js';
 import { AGE_STATUS_COLUMNS, readAgeStatus } from '../roraArch/contracts/ageRepresentation.js';
 import { settingForEvent } from '../roraArch/contracts/inboxEventVocabulary.js';
 import { resolveVerseNotificationPreference } from '../roraArch/contracts/verseNotificationPreference.js';
@@ -94,7 +95,23 @@ export async function dmEligibility(event, { db = supabase, now = Date.now(), mo
   return { ok: true };
 }
 
-export async function checkCurrentEvent(event, { db = supabase, now = Date.now(), mode = 'dispatch', publishedVerse = loadPublishedProfileVerse } = {}) {
+/**
+ * 2.2.19z (#2693): every denial is logged, one line: the rule, the event kind
+ * and the mode; no ids, no content. A silent denial cost the #2684
+ * investigation (28's DMs were denied at emission and nothing said so).
+ */
+export function logDenial(rule, eventKind, mode, log = logger) {
+  log.info({ context: 'push.eligibility', rule: String(rule || 'unknown'), eventKind: String(eventKind || 'unknown'), mode },
+    'Notification denied by rule');
+}
+
+export async function checkCurrentEvent(event, options = {}) {
+  const verdict = await evaluateCurrentEvent(event, options);
+  if (verdict?.suppress) logDenial(verdict.reason, event?.event_type, options.mode || 'dispatch');
+  return verdict;
+}
+
+async function evaluateCurrentEvent(event, { db = supabase, now = Date.now(), mode = 'dispatch', publishedVerse = loadPublishedProfileVerse } = {}) {
   const recipient = id(event?.user_id), actor = id(event?.actor_id);
   if (!recipient || !isPushableEvent(event.event_type)) return deny('event_unavailable');
   const category = settingForEvent(event.event_type);
