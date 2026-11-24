@@ -1,0 +1,677 @@
+[
+ {
+  "label": "served",
+  "entry": [
+   "index-FElQaEvt.js"
+  ],
+  "swapped": true,
+  "root": 1
+ },
+ {
+  "label": "terms:key:legal",
+  "t": "2026-11-24T19:34:15.182Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "terms:key:reader",
+  "t": "2026-11-24T19:34:18.197Z",
+  "path": "/terms",
+  "idx": 5,
+  "reader": "Terms of Service",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "terms:key:back1",
+  "t": "2026-11-24T19:34:20.268Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "terms:swipe:legal",
+  "t": "2026-11-24T19:34:20.287Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "terms:swipe:reader",
+  "t": "2026-11-24T19:34:23.294Z",
+  "path": "/terms",
+  "idx": 5,
+  "reader": "Terms of Service",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "terms:swipe:back1",
+  "t": "2026-11-24T19:34:25.742Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "terms:arrow:legal",
+  "t": "2026-11-24T19:34:25.764Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "terms:arrow:reader",
+  "t": "2026-11-24T19:34:28.585Z",
+  "path": "/terms",
+  "idx": 5,
+  "reader": "Terms of Service",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "terms:arrow:back1",
+  "t": "2026-11-24T19:34:30.718Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:key:legal",
+  "t": "2026-11-24T19:34:30.734Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:key:reader",
+  "t": "2026-11-24T19:34:33.739Z",
+  "path": "/privacy",
+  "idx": 5,
+  "reader": "Privacy Policy",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "privacy:key:back1",
+  "t": "2026-11-24T19:34:35.820Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:swipe:legal",
+  "t": "2026-11-24T19:34:36.281Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:swipe:reader",
+  "t": "2026-11-24T19:34:39.124Z",
+  "path": "/privacy",
+  "idx": 5,
+  "reader": "Privacy Policy",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "privacy:swipe:back1",
+  "t": "2026-11-24T19:34:41.565Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:arrow:legal",
+  "t": "2026-11-24T19:34:41.585Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:arrow:reader",
+  "t": "2026-11-24T19:34:44.376Z",
+  "path": "/privacy",
+  "idx": 5,
+  "reader": "Privacy Policy",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "privacy:arrow:back1",
+  "t": "2026-11-24T19:34:46.441Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "upcoming:key:legal",
+  "t": "2026-11-24T19:34:46.458Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "upcoming:key:reader",
+  "t": "2026-11-24T19:34:51.601Z",
+  "path": "/legal/upcoming",
+  "idx": 5,
+  "reader": "Upcoming updates",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "upcoming:key:back1",
+  "t": "2026-11-24T19:34:53.662Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "upcoming:swipe:legal",
+  "t": "2026-11-24T19:34:53.677Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "upcoming:swipe:reader",
+  "t": "2026-11-24T19:34:59.178Z",
+  "path": "/legal/upcoming",
+  "idx": 5,
+  "reader": "Upcoming updates",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "upcoming:swipe:back1",
+  "t": "2026-11-24T19:35:01.606Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "upcoming:arrow:legal",
+  "t": "2026-11-24T19:35:01.620Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "upcoming:arrow:reader",
+  "t": "2026-11-24T19:35:06.970Z",
+  "path": "/legal/upcoming",
+  "idx": 5,
+  "reader": "Upcoming updates",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "upcoming:arrow:back1",
+  "t": "2026-11-24T19:35:09.020Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "history:key:legal",
+  "t": "2026-11-24T19:35:09.039Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "history:key:reader",
+  "t": "2026-11-24T19:35:14.589Z",
+  "path": "/legal/history",
+  "idx": 5,
+  "reader": "Legal history",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "history:key:back1",
+  "t": "2026-11-24T19:35:16.670Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "history:swipe:legal",
+  "t": "2026-11-24T19:35:16.691Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "history:swipe:reader",
+  "t": "2026-11-24T19:35:22.035Z",
+  "path": "/legal/history",
+  "idx": 5,
+  "reader": "Legal history",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "history:swipe:back1",
+  "t": "2026-11-24T19:35:24.485Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "contact:key:legal",
+  "t": "2026-11-24T19:35:24.501Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "contact:key:reader",
+  "t": "2026-11-24T19:35:29.700Z",
+  "path": "/contact",
+  "idx": 5,
+  "reader": "Contact us",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "contact:key:back1",
+  "t": "2026-11-24T19:35:31.831Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "contact:swipe:legal",
+  "t": "2026-11-24T19:35:31.850Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "contact:swipe:reader",
+  "t": "2026-11-24T19:35:37.158Z",
+  "path": "/contact",
+  "idx": 5,
+  "reader": "Contact us",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "contact:swipe:back1",
+  "t": "2026-11-24T19:35:39.585Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "guidelines:key:legal",
+  "t": "2026-11-24T19:35:39.604Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "guidelines:key:reader",
+  "t": "2026-11-24T19:35:44.955Z",
+  "path": "/community-guidelines",
+  "idx": 5,
+  "reader": "Community guidelines",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "guidelines:key:back1",
+  "t": "2026-11-24T19:35:47.017Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "guidelines:swipe:legal",
+  "t": "2026-11-24T19:35:47.032Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "guidelines:swipe:reader",
+  "t": "2026-11-24T19:35:52.167Z",
+  "path": "/community-guidelines",
+  "idx": 5,
+  "reader": "Community guidelines",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "guidelines:swipe:back1",
+  "t": "2026-11-24T19:35:54.614Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "childsafety:key:legal",
+  "t": "2026-11-24T19:35:54.632Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "childsafety:key:reader",
+  "t": "2026-11-24T19:35:59.713Z",
+  "path": "/child-safety",
+  "idx": 5,
+  "reader": "Child safety standards",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "childsafety:key:back1",
+  "t": "2026-11-24T19:36:01.783Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "childsafety:swipe:legal",
+  "t": "2026-11-24T19:36:01.798Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "childsafety:swipe:reader",
+  "t": "2026-11-24T19:36:07.057Z",
+  "path": "/child-safety",
+  "idx": 5,
+  "reader": "Child safety standards",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "childsafety:swipe:back1",
+  "t": "2026-11-24T19:36:09.500Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "takedown:key:legal",
+  "t": "2026-11-24T19:36:09.518Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "takedown:key:reader",
+  "t": "2026-11-24T19:36:14.628Z",
+  "path": "/takedown-request",
+  "idx": 5,
+  "reader": "Request intimate image removal",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "takedown:key:back1",
+  "t": "2026-11-24T19:36:16.683Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "takedown:swipe:legal",
+  "t": "2026-11-24T19:36:16.700Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "takedown:swipe:reader",
+  "t": "2026-11-24T19:36:21.972Z",
+  "path": "/takedown-request",
+  "idx": 5,
+  "reader": "Request intimate image removal",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "takedown:swipe:back1",
+  "t": "2026-11-24T19:36:24.416Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "leave:legal",
+  "t": "2026-11-24T19:36:24.438Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "leave:back1",
+  "t": "2026-11-24T19:36:26.485Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Settings"
+ },
+ {
+  "label": "leave:back2",
+  "t": "2026-11-24T19:36:28.518Z",
+  "path": "/main/feed",
+  "idx": 3,
+  "reader": null,
+  "settings": null
+ },
+ {
+  "label": "results",
+  "results": {
+   "terms:key": {
+    "reader": "/terms",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "terms:swipe": {
+    "reader": "/terms",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "terms:arrow": {
+    "reader": "/terms",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "privacy:key": {
+    "reader": "/privacy",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "privacy:swipe": {
+    "reader": "/privacy",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "privacy:arrow": {
+    "reader": "/privacy",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "upcoming:key": {
+    "reader": "/legal/upcoming",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "upcoming:swipe": {
+    "reader": "/legal/upcoming",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "upcoming:arrow": {
+    "reader": "/legal/upcoming",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "history:key": {
+    "reader": "/legal/history",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "history:swipe": {
+    "reader": "/legal/history",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "contact:key": {
+    "reader": "/contact",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "contact:swipe": {
+    "reader": "/contact",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "guidelines:key": {
+    "reader": "/community-guidelines",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "guidelines:swipe": {
+    "reader": "/community-guidelines",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "childsafety:key": {
+    "reader": "/child-safety",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "childsafety:swipe": {
+    "reader": "/child-safety",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "takedown:key": {
+    "reader": "/takedown-request",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "takedown:swipe": {
+    "reader": "/takedown-request",
+    "oneStepToSettingsLegal": true,
+    "after1": [
+     "/settings",
+     null,
+     "Legal"
+    ]
+   },
+   "leave": {
+    "at": "Legal",
+    "back1": [
+     "/settings",
+     "Settings"
+    ],
+    "back2": [
+     "/main/feed",
+     null
+    ]
+   }
+  }
+ }
+]
