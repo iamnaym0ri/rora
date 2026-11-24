@@ -220,6 +220,57 @@ def offhost_step(config, status, previous, clock, offhost):
     result['lastCopiedPoint'] = result.get('point') if result.get('copiedAt') else prior.get('lastCopiedPoint')
     return result
 
+def offhost_listing(config, runner=run):
+    """REFINEMENT #2752: the off-host points, read-only, for the published listing: how many there are and when the
+    oldest was made (from its name). Never names or provider text. 'unreadable' on any failure."""
+    off = (config or {}).get('offhost') or {}
+    if not off: return {'state': 'not_configured'}
+    remote = str(off.get('rcloneRemote', ''))
+    if not OFFHOST_REMOTE.fullmatch(remote) or '..' in remote: return {'state': 'unreadable'}
+    staging = pathlib.Path(config.get('staging', '/var/lib/rora-recovery'))
+    base = ['rclone', '--config', str(off.get('rcloneConfig', '/etc/rora-recovery/rclone.conf')), '--cache-dir', str(staging / 'rclone-cache'),
+            '--retries', '3', '--low-level-retries', '3']
+    try:
+        listing = json.loads(runner(base + ['lsjson', '--files-only', remote.rstrip('/') + '/'], timeout=120) or b'[]')
+        times = []
+        for item in listing:
+            match = POINT_NAME.fullmatch(str(item.get('Name', '')))
+            if match: times.append(datetime.datetime.strptime(match.group(1), '%Y%m%dT%H%M%SZ').replace(tzinfo=datetime.timezone.utc))
+    except Exception: return {'state': 'unreadable'}
+    return {'state': 'listed', 'objects': len(times), 'oldestAt': min(times).isoformat() if times else None}
+
+def _sql_time(value):
+    if value is None: return 'NULL'
+    text = value.isoformat() if isinstance(value, datetime.datetime) else str(value)
+    if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,15}(\+00:00|Z)', text): raise RuntimeError('listing_time_invalid')
+    datetime.datetime.fromisoformat(text.replace('Z', '+00:00'))
+    return "'" + text + "'::timestamptz"
+
+def publish_listing(config, status, now, runner=run, listing=offhost_listing):
+    """REFINEMENT #2752: publish point times (never file names or contents) to public.recovery_point_listing so the
+    automatic deletion verification reads the actual backup listing. Without a readable local retention result
+    nothing is published: the listing then goes stale and the verification treats it as unreadable. A failure is
+    logged and never fails the backup run."""
+    retention = status.get('retention') or {}
+    if 'error' in retention or 'points' not in retention: return {'state': 'skipped'}
+    try:
+        off = listing(config, runner)
+        state = off.get('state') if off.get('state') in ('listed', 'unreadable', 'not_configured') else 'unreadable'
+        objects = int(off['objects']) if state == 'listed' else None
+        sql = ('INSERT INTO public.recovery_point_listing(id,reported_at,local_points,local_oldest_at,local_newest_at,'
+               'offhost_state,offhost_objects,offhost_oldest_at,review_required) VALUES(1,%s,%d,%s,%s,\'%s\',%s,%s,%s) '
+               'ON CONFLICT(id) DO UPDATE SET reported_at=excluded.reported_at,local_points=excluded.local_points,'
+               'local_oldest_at=excluded.local_oldest_at,local_newest_at=excluded.local_newest_at,offhost_state=excluded.offhost_state,'
+               'offhost_objects=excluded.offhost_objects,offhost_oldest_at=excluded.offhost_oldest_at,review_required=excluded.review_required') % (
+               _sql_time(now), int(retention['points']), _sql_time(retention.get('oldestPointAt')), _sql_time(retention.get('newestPointAt')),
+               state, 'NULL' if objects is None else str(objects), _sql_time(off.get('oldestAt') if state == 'listed' else None),
+               'true' if (status.get('review') or {}).get('required') else 'false')
+        runner(['docker', 'exec', 'supabase-db', 'psql', '-X', '-U', 'supabase_admin', '-d', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1', '-c', sql], timeout=60)
+        return {'state': 'published', 'offhost': state}
+    except Exception as failure:
+        logging.error('recovery listing not published (%s)', error_code(failure))
+        return {'state': 'failed', 'errorCode': error_code(failure)}
+
 def retain(config, now):
     # After every attempt, successful or failed: under the job's lock, and only for an approved
     # destination that passes the same checks a backup does.
@@ -266,7 +317,7 @@ def review(state, retention, now, previous, offhost=None):
     if 'lastIncident' not in result and prior.get('lastIncident'): result['lastIncident'] = prior['lastIncident']
     return result
 
-def record_run(config, clock=utc_now, attempt=backup, offhost=offhost_copy):
+def record_run(config, clock=utc_now, attempt=backup, offhost=offhost_copy, publish=None):
     # One run: the attempt, then retention, then the review, written to the restricted status file.
     status_path = pathlib.Path((config or {}).get('statusFile') or '/var/lib/rora-recovery/status.json')
     try: previous = json.loads(status_path.read_text()) if status_path.is_file() else {}
@@ -283,6 +334,7 @@ def record_run(config, clock=utc_now, attempt=backup, offhost=offhost_copy):
     now = clock()
     status['retention'] = retain(config, now)
     status['review'] = review(status['state'], status['retention'], now, previous, status.get('offhost'))
+    if publish is not None: status['listing'] = publish(config, status, now)
     if status_path.parent.exists(): status_path.write_text(json.dumps(status))
     if error is not None: logging.error('recovery failed; inspect restricted status and retry (%s)', type(error).__name__)
     else: logging.info('encrypted recovery point completed')
@@ -303,5 +355,5 @@ if __name__ == '__main__':
         # overwrite the production job's last-run record.
         try: config=json.loads(pathlib.Path(args.config).read_text())
         except Exception: config=None
-        status=record_run(config)
+        status=record_run(config, publish=publish_listing)
         if status['state']!='succeeded' or 'error' in status['retention']: raise SystemExit(1)
