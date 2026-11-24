@@ -269,9 +269,13 @@ export async function attachInstallation({
           return refused(verdict);
         }
         await confirmOwnWrite(outcome.written, userId, sessionRef, deps);
+        await followPhoneGrant({ userId, installation: outcome.written }, deps);
         return withGeneration(await negotiateProtocol({ status: outcome.status, installation: outcome.written, userId, capabilities }, deps), outcome.written);
       }
-      if (outcome.renewed) return withGeneration(await negotiateProtocol({ status: 200, installation: outcome.renewed, userId, capabilities }, deps), outcome.renewed);
+      if (outcome.renewed) {
+        await followPhoneGrant({ userId, installation: outcome.renewed }, deps);
+        return withGeneration(await negotiateProtocol({ status: 200, installation: outcome.renewed, userId, capabilities }, deps), outcome.renewed);
+      }
       // No generation: a superseded renewal records no zone (timeZoneRecorded false).
       if (outcome.superseded) return await negotiateProtocol({ status: 200, installation: outcome.superseded, userId, capabilities }, deps);
       if (outcome.conflict && attempt < 2) continue;
@@ -284,6 +288,38 @@ export async function attachInstallation({
     logger.error({ err: error, code: error?.code || error?.name || null, context: "push.register", userId }, "Push registration failed");
     return { status: 500, body: { code: "push_registration_failed" } };
   }
+}
+
+/**
+ * 2.2.19z (#2695, owner 23 Nov: "it should switch Rora's notifications on"):
+ * a device registers only once the phone has granted notification permission,
+ * so a registration (create, attach, transfer, renewal) whose row has
+ * notifications on for this device turns the account's push switch on, ONCE,
+ * when the person never set it (`notifications.push.setByUser` not true). An
+ * account whose person turned it off stays off. Compare-and-set like every
+ * settings writer; a failure is logged and never fails the registration.
+ */
+export const PHONE_GRANT_RULE = "push_follows_phone_grant";
+
+export async function followPhoneGrant({ userId, installation }, deps = registrationDeps) {
+  if (installation?.notifications_enabled !== true) return false;
+  const update = deps.settingsModel?.updateSettingsDocument;
+  if (typeof update !== "function") return false;
+  let switched = false;
+  try {
+    await update(userId, (settings) => {
+      const push = settings?.notifications?.push || {};
+      switched = false;
+      if (push.enabled === true || push.setByUser === true) return null;
+      switched = true;
+      return { ...(settings || {}), notifications: { ...(settings?.notifications || {}), push: { ...push, enabled: true } } };
+    });
+  } catch (error) {
+    logger.warn({ context: "push.register", rule: PHONE_GRANT_RULE, code: error?.code || null }, "Push switch could not follow the phone's grant");
+    return false;
+  }
+  if (switched) logger.info({ context: "push.register", rule: PHONE_GRANT_RULE, platform: installation.platform }, "Push switched on: the phone allowed notifications and the person never set the switch");
+  return switched;
 }
 
 /** The binding as read is still this account's, under the same revision and session, and was refreshed since the read. */
@@ -834,7 +870,8 @@ export async function savePushPreferences({ userId, enabled, installationId, dev
         ...settings,
         notifications: {
           ...(settings.notifications || {}),
-          push: { ...(settings.notifications?.push || {}), enabled: Boolean(enabled) },
+          // The person set it (#2695): a phone's grant no longer changes it.
+          push: { ...(settings.notifications?.push || {}), enabled: Boolean(enabled), setByUser: true },
         },
       }));
     }

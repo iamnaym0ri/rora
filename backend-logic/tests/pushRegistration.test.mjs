@@ -21,7 +21,7 @@ import {
   attachInstallation, detachInstallationFor, detachSessionInstallation, detachSignedOutSession, readPushState,
   rememberSessionInstallation, sessionInstallationId,
   SESSION_INSTALLATION_COOKIE, sessionInstallationCookieValue, sessionInstallationFromCookie,
-  resolveTap, savePushPreferences, tokenLooksRight,
+  resolveTap, savePushPreferences, tokenLooksRight, followPhoneGrant,
 } from "../pushArch/pushRegistrationService.js";
 import sessionTimeout from "../middlewares/sessionTimeout.js";
 import { attachmentTag } from "../pushArch/pushIdentity.js";
@@ -873,4 +873,61 @@ test("a sign-out never waits on its push detach longer than its bound, and never
   assert.ok(Date.now() - started < 1000);
   const failing = { installationModel: { findByInstallationId: async () => { throw Object.assign(new Error("down"), { code: "08006" }); }, isPushStoreMissing: () => false } };
   assert.deepEqual(await detachSignedOutSession({ userId: 11, session: { pushInstallationId: "inst-1" }, sessionId: "s" }, failing, { waitMs: 1000 }), { detached: false });
+});
+
+// ─── 2.2.19z #2695: the phone's grant switches Rora's push on, once ─────────
+
+const pushWrites = (h) => h.saved.filter((doc) => doc?.notifications?.push);
+
+test("#2695: a first registration (the phone allowed notifications) turns on the switch of an account that never set it", async () => {
+  const h = deps({ settings: {} });
+  const result = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  assert.equal(result.status, 201);
+  assert.deepEqual(pushWrites(h).map((doc) => doc.notifications.push), [{ enabled: true }], "on, and NOT marked as the person's choice");
+});
+
+test("#2695: a stored enabled:false with no marker (a whole-document save's default) is 'never set': the renewal turns it on", async () => {
+  const h = deps({ settings: { notifications: { push: { enabled: false }, emailDigest: { enabled: false } } } });
+  const first = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  assert.equal(first.status, 201);
+  assert.deepEqual(pushWrites(h).at(-1).notifications, { push: { enabled: true }, emailDigest: { enabled: false } }, "only the push switch changes");
+});
+
+test("#2695: an account whose person turned it off stays off, at every registration", async () => {
+  const h = deps({ settings: { notifications: { push: { enabled: false, setByUser: true } } } });
+  const first = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const again = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN, installationId: first.body.registration.installationId }, h.deps);
+  assert.deepEqual([first.status, again.status], [201, 200]);
+  assert.equal(pushWrites(h).length, 0, "nothing written");
+});
+
+test("#2695: a second account registering on a phone that already allowed notifications is switched on the moment it registers", async () => {
+  const h = deps({ settings: {} });
+  await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const before = pushWrites(h).length;
+  // Another account registers (on its own phone token): it is switched on at that registration.
+  const second = await attachInstallation({ userId: 12, platform: "ios", token: IOS_TOKEN_2 }, h.deps);
+  assert.equal(second.status, 201);
+  assert.equal(pushWrites(h).length, before + 1);
+  assert.deepEqual(pushWrites(h).at(-1).notifications.push, { enabled: true });
+});
+
+test("#2695: followPhoneGrant: an already-on switch and a device with notifications off write nothing; a failed write never fails the registration", async () => {
+  const on = deps({ settings: { notifications: { push: { enabled: true } } } });
+  assert.equal(await followPhoneGrant({ userId: 11, installation: { notifications_enabled: true, platform: "ios" } }, on.deps), false);
+  assert.equal(pushWrites(on).length, 0);
+  const deviceOff = deps({ settings: {} });
+  assert.equal(await followPhoneGrant({ userId: 11, installation: { notifications_enabled: false, platform: "ios" } }, deviceOff.deps), false);
+  assert.equal(deviceOff.saved.length, 0);
+  const failing = deps({ settings: {} });
+  failing.deps.settingsModel.updateSettingsDocument = async () => { throw Object.assign(new Error("db"), { code: "XX000" }); };
+  assert.equal(await followPhoneGrant({ userId: 11, installation: { notifications_enabled: true, platform: "ios" } }, failing.deps), false);
+  const result = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, failing.deps);
+  assert.equal(result.status, 201, "the registration still succeeds");
+});
+
+test("#2695: the person's own switch (POST /push/preferences) marks it setByUser, on or off", async () => {
+  const h = deps({ settings: { notifications: { push: { enabled: false } } } });
+  await savePushPreferences({ userId: 11, enabled: false }, h.deps);
+  assert.deepEqual(pushWrites(h).at(-1).notifications.push, { enabled: false, setByUser: true });
 });

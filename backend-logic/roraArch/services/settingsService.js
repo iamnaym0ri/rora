@@ -426,6 +426,23 @@ export async function mirrorDefaultVerseChoice(userId, fullPatch, savedSettings)
   }
 }
 
+/**
+ * 2.2.19z (#2695): `notifications.push.setByUser` is true once the person's own
+ * save carried the push switch (`enabled`), and never comes from the client:
+ * a value sent without `enabled` keeps what was stored. While it is not true,
+ * a phone's permission grant turns the switch on (followPhoneGrant).
+ */
+export function markPushSetByUser(merged, existing, fullPatch) {
+  const sent = fullPatch?.notifications?.push;
+  const touched = Boolean(sent && typeof sent === "object" && Object.prototype.hasOwnProperty.call(sent, "enabled"));
+  const before = existing?.notifications?.push?.setByUser === true;
+  const push = merged?.notifications?.push;
+  if (!push || typeof push !== "object") return merged;
+  if (touched || before) push.setByUser = true;
+  else delete push.setByUser;
+  return merged;
+}
+
 export async function updateSettings(req, res) {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
@@ -525,6 +542,7 @@ export async function updateSettings(req, res) {
     const minorRefused = minorModeRefusal(fullPatch, await minorModeFor(userId), parentLocks);
     if (minorRefused) return res.status(409).json(minorRefused);
     const merged = deepMerge(existing, fullPatch);
+    markPushSetByUser(merged, existing, fullPatch);
     imposeLocks(merged, parentLocks);
     merged.settings_version = MAIN_SETTINGS_VERSION;
     merged.account = {
