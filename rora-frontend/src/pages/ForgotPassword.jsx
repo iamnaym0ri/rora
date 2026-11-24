@@ -1,11 +1,13 @@
 import { useCallback, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import AuthShell from "./auth/AuthShell.jsx";
 import { signInAfterPasswordReset } from "./auth/passwordResetSignIn.js";
+import { inAddAccountFlow, withAddAccount } from "../platform/accountSwitch.js";
+import { fromScreen, stepBackTo } from "../platform/addAccountGestures.js";
 
 /**
  * Password recovery.
@@ -19,7 +21,12 @@ import { signInAfterPasswordReset } from "./auth/passwordResetSignIn.js";
  */
 export default function ForgotPassword() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const location = useLocation();
+  const { user, login } = useAuth();
+  // #2744 (owner, 24 Nov): "Back to log in" pushed a new Log in on top of this page, so Back from that Log in came here
+  // again, forever. Opened from Log in, it steps back to it; else it opens Log in (keeping an add-account flow) with a
+  // note that it came from here, so Log in's "Forgot password?" steps back in turn.
+  const loginPath = withAddAccount("/login", { adding: inAddAccountFlow(location, user) });
   const [step, setStep] = useState("request"); // request | reset
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -211,7 +218,14 @@ export default function ForgotPassword() {
         )}
         <p className="auth-entry-footer-copy">
           Remembered it?{" "}
-          <Link to="/login" className="auth-entry-link">Back to log in</Link>
+          <Link
+            to={loginPath}
+            state={fromScreen("forgot")}
+            className="auth-entry-link"
+            onClick={(event) => { stepBackTo(event, location.state, "login", navigate); }}
+          >
+            Back to log in
+          </Link>
         </p>
       </div>
     </AuthShell>

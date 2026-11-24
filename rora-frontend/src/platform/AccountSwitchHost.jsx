@@ -30,7 +30,7 @@ import {
   endsAddAccountFlow,
   forgetAddAccountFlow,
   historyIndex,
-  isAddingAccount,
+  inAddAccountFlow,
   readAddAccountFlow,
   registerAccountSwitchHost,
   takeDeviceLinkNotice,
@@ -159,7 +159,8 @@ export default function AccountSwitchHost() {
   // An unanswered question never outlives the host.
   useEffect(() => () => { answerRef.current?.(false); answerRef.current = null; }, []);
 
-  const addingAccount = isAddingAccount(location, user);
+  // #2744: Forgot password, reached from the flow's Log in, keeps the way back too (inAddAccountFlow).
+  const addingAccount = inAddAccountFlow(location, user);
   const userRef = useRef(user);
   userRef.current = user;
   // Signed in to the new account (the app opens at /app) or gone elsewhere: the flow this tab remembered is over.

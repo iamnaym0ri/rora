@@ -1,0 +1,386 @@
+{
+ "build": {
+  "tree": "e4008d609 (release/2.2.19z 9fb0619a4 + freeze record 74fec2bb8 + receipt)",
+  "freezeCheck": "PASS against release/2.2.19z (9fb0619a4cd4)",
+  "entry": "index-DhS6XUMK.js",
+  "apkSha256": "304D70FB8876583E3E822C97D2BDAFFD3EAC66B30E67157C0E2586330E762D81",
+  "install": "adb install -r: Success (versionName 2.2.19, versionCode 2219)",
+  "account": 28
+ },
+ "aiSheet": {
+  "notNow": {
+   "slugHint": "Available",
+   "form": {
+    "name": "Smoke 2219z",
+    "slug": "smoke-2219z",
+    "description": 125
+   },
+   "sheet": {
+    "title": "Your Verse is built with AI",
+    "paragraphs": [
+     "To build your Verse, Rora uses an AI tool from Anthropic to match your description to the right blocks, layout and design.",
+     "Only what you describe here is shared. Your name, messages and photos aren’t sent to it, and Anthropic doesn’t use your words to train its AI.",
+     "To learn more, read About AI setup."
+    ],
+    "buttons": [
+     "Close modal",
+     "About AI setup",
+     "Not now",
+     "Build my Verse"
+    ],
+    "aboutIsLink": "dialog"
+   },
+   "requestsOnAssemble": [
+    "GET /rora/main/verse-create/ai-consent 200",
+    "OPTIONS /rora/main/verse-create/ai-consent 204"
+   ],
+   "aboutTitle": [
+    "About AI setup"
+   ],
+   "backOnSheet": "Your Verse is built with AI",
+   "sheetAfterNotNow": false,
+   "requestsAfterNotNow": [],
+   "cacheAfterNotNow": [
+    null,
+    null
+   ]
+  },
+  "buildMyVerse": {
+   "form": {
+    "name": "Smoke 2219z",
+    "slug": "smoke-2219z"
+   },
+   "tappedAt": "2026-11-24T01:56:10.685Z",
+   "cacheAfterContinue": [
+    "[\"28\"]",
+    "[]"
+   ],
+   "endState": "result",
+   "endedAt": "2026-11-24T01:56:33.637Z",
+   "resultText": "Assembly complete | Enter Verse  / Assemble a different version",
+   "consentPost": [
+    "2026-11-24T01:56:10.687Z 200 {\"copyVersion\":\"ai-setup-2026-11-23\"}"
+   ],
+   "assemblePost": [
+    "2026-11-24T01:56:10.688Z 201"
+   ],
+   "progressPolls": 18,
+   "order": [
+    "01:56:10.687 POST /rora/main/verse-create/ai-consent 200",
+    "01:56:10.688 POST /verses/generate 201"
+   ],
+   "cacheAtEnd": [
+    "[\"28\"]",
+    "[]"
+   ]
+  },
+  "againLocalCache": {
+   "mode": "cache",
+   "cacheAtStart": "[\"28\"]",
+   "sheetSeen": false,
+   "generateBlockedOnDevice": [
+    "2026-11-24T01:57:21.893Z"
+   ],
+   "requests": [
+    "01:57:21.891 POST /verses/generate failed:net::ERR_ABORTED",
+    "01:57:21.916 GET /health 200",
+    "01:57:21.917 GET /verses/resolve/smoke-2219z-cache 404",
+    "01:57:21.919 OPTIONS /health 204",
+    "01:57:21.919 OPTIONS /verses/resolve/smoke-2219z-cache 204",
+    "01:57:22.354 GET /media/delivery-status/<ticket> 200",
+    "01:57:22.616 GET /media/delivery-status/<ticket> 200"
+   ],
+   "screen": "Checking whether your Verse finished.\n\nSmoke 2219z cache\n\n/verse/smoke-2219z-cache\n\nChecking on your Verse\n20%\n0:02\n\nThe connection dropped before Rora could confirm your Verse. Checking whether it fi"
+  },
+  "againServerOnly": {
+   "mode": "server",
+   "cacheAtStart": null,
+   "sheetSeen": false,
+   "generateBlockedOnDevice": [
+    "2026-11-24T01:58:57.458Z"
+   ],
+   "requests": [
+    "01:58:56.746 OPTIONS /rora/main/verse-create/ai-consent 204",
+    "01:58:56.748 GET /rora/main/verse-create/ai-consent 200",
+    "01:58:57.261 POST /verses/generate failed:net::ERR_ABORTED",
+    "01:58:57.262 OPTIONS /verses/generate 204",
+    "01:58:57.484 OPTIONS /health 204",
+    "01:58:57.497 GET /health 200",
+    "01:58:57.498 GET /verses/resolve/smoke-2219z-server 404",
+    "01:58:57.499 OPTIONS /verses/resolve/smoke-2219z-server 204"
+   ],
+   "consentGet": {
+    "status": 200,
+    "body": "{\"consented\":true,\"consentedAt\":\"2026-11-24T01:56:12.739Z\",\"copyVersion\":\"ai-setup-2026-11-23\"}"
+   },
+   "screen": "Checking whether your Verse finished.\n\nSmoke 2219z server\n\n/verse/smoke-2219z-server\n\nChecking on your Verse\n22%\n0:03\n\nThe connection dropped before Rora could confirm your Verse. Checking whether it "
+  }
+ },
+ "settings": {
+  "menu": {
+   "menuItems": [],
+   "menu": {
+    "backerText": false,
+    "hideAds": false,
+    "backerNodes": 0
+   },
+   "settingsPath": "/settings",
+   "settingsSections": [
+    "Account",
+    "Appearance",
+    "Privacy",
+    "Blocked Users",
+    "Notifications",
+    "Social & Feed",
+    "Platform",
+    "Parent links",
+    "Support",
+    "Legal",
+    "Connected Accounts",
+    "Sessions & Password",
+    "Account Lifecycle",
+    "Status"
+   ],
+   "settings": {
+    "backerText": false,
+    "hideAds": false,
+    "backerNodes": 0
+   },
+   "settingsAllText": 178,
+   "settingsHasDisplay": true
+  },
+  "sections": {
+   "settings": {
+    "path": "/settings",
+    "sections": [
+     "Account",
+     "Appearance",
+     "Privacy",
+     "Notifications",
+     "Social & Feed",
+     "Platform",
+     "Parent links",
+     "Support",
+     "Legal",
+     "Connected Accounts",
+     "Sessions & Password",
+     "Account Lifecycle"
+    ],
+    "top": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 178
+    },
+    "Account": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 293
+    },
+    "Appearance": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 221
+    },
+    "Privacy": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 2225
+    },
+    "Notifications": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 1016
+    },
+    "Social & Feed": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 110
+    },
+    "Platform": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 217
+    },
+    "Parent links": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 668
+    },
+    "Support": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 282
+    },
+    "Legal": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 298
+    },
+    "Connected Accounts": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 800
+    },
+    "Sessions & Password": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 625
+    },
+    "Account Lifecycle": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 1043
+    }
+   },
+   "verseSettings": {
+    "path": "/verse-settings",
+    "sections": [
+     "Data & Learning",
+     "Recommendations",
+     "Default & Favourites",
+     "Join Manager",
+     "Your Verses",
+     "Owner Notifications",
+     "Rora Support Access"
+    ],
+    "top": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 132
+    },
+    "Data & Learning": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 1204
+    },
+    "Recommendations": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 517
+    },
+    "Default & Favourites": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 557
+    },
+    "Join Manager": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 279
+    },
+    "Your Verses": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 494
+    },
+    "Owner Notifications": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 188
+    },
+    "Rora Support Access": {
+     "backer": false,
+     "hideAds": false,
+     "nodes": 0,
+     "chars": 374
+    }
+   }
+  }
+ },
+ "profilesAndAddAccount": {
+  "otherProfile": {
+   "backerText": false,
+   "badgeNodes": 0,
+   "backerInputs": 0,
+   "path": "/profile/<another account>"
+  },
+  "otherIsOwn": false,
+  "ownProfile": {
+   "backerText": false,
+   "badgeNodes": 0,
+   "backerInputs": 0,
+   "path": "/profile/<account 28>"
+  },
+  "addRowDisabled": false,
+  "login": {
+   "backerText": false,
+   "badgeNodes": 0,
+   "backerInputs": 0,
+   "path": "/login?account=add"
+  },
+  "register": {
+   "backerText": false,
+   "badgeNodes": 0,
+   "backerInputs": 0,
+   "path": "/register?account=add"
+  },
+  "registerFields": [
+   "Back to @<account 28>",
+   "Sign up with Apple",
+   "Sign up with Google",
+   "Sign up with Discord",
+   "Show password",
+   "Continue"
+  ],
+  "afterBack": "/profile/<account 28>",
+  "stillSignedIn": 28
+ },
+ "legal": {
+  "terms": {
+   "path": "/terms",
+   "title": "Terms of Service",
+   "updated": "Last updated 2026-03-12",
+   "notice": "An updated Terms of Service and Privacy Policy take effect on 2026-12-02. Read the updated Terms of Service (last updated 2026-11-14). Read the changes. This version stays in effect until then.",
+   "tabs": [
+    "Terms of Service",
+    "Privacy Policy",
+    "Upcoming",
+    "History",
+    "Contact us"
+   ],
+   "sections": 14,
+   "requests": [
+    "OPTIONS /rora/main/legal/catalog 204",
+    "POST /rora/realtime/v1/subscriptions 200",
+    "GET /rora/main/legal/catalog 200",
+    "GET /rora/main/legal/catalog 200",
+    "OPTIONS /rora/main/legal/catalog 204"
+   ]
+  },
+  "privacy": {
+   "path": "/privacy",
+   "title": "Privacy Policy",
+   "updated": "Last updated 2026-09-05",
+   "notice": "An updated Terms of Service and Privacy Policy take effect on 2026-12-02. Read the updated Privacy Policy (last updated 2026-11-22). Read the changes. This version stays in effect until then.",
+   "tabs": [
+    "Terms of Service",
+    "Privacy Policy",
+    "Upcoming",
+    "History",
+    "Contact us"
+   ],
+   "sections": 19,
+   "requests": []
+  }
+ }
+}

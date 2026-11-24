@@ -9,6 +9,8 @@
 //   screen's back arrow and Android's Back key all take the same step (AccountSwitchHost).
 // - Log in and Create account never pile up: the link back to the screen just left steps back to it instead of opening
 //   it again (`cameFrom`, router location state), so the history is at most: origin, Log in, Create account.
+//   #2744 (owner, 24 Nov): the same for Forgot password, profile setup and the appeal page, and when signed out too
+//   (`stepBackTo`).
 // - These are the rules only (no DOM, no router), so node:test covers them.
 import { historyIndex } from "./accountSwitch.js";
 
@@ -21,6 +23,20 @@ export const fromScreen = (screen) => ({ [ADD_ACCOUNT_FROM]: screen });
 /** Whether this screen was opened from `screen` (so the link back to it steps back instead). */
 export function cameFrom(locationState, screen) {
   return Boolean(locationState && typeof locationState === "object" && locationState[ADD_ACCOUNT_FROM] === screen);
+}
+
+/**
+ * #2744 (owner, 24 Nov: Back alternated between Forgot password and Log in, forever). Every link between the sign-in
+ * screens (Log in, Create account, profile setup, Forgot password, the appeal page), signed in or not, carries the
+ * screen it was opened from (`fromScreen`). A link to the screen this one was opened from steps back to it (one
+ * entry of history) instead of opening it again on top, so Back (the key, the swipe, the arrow) walks the screens in
+ * order and leaves them. Returns whether it stepped back (the link's own navigation is then cancelled).
+ */
+export function stepBackTo(event, locationState, screen, navigate) {
+  if (!cameFrom(locationState, screen)) return false;
+  event?.preventDefault?.();
+  navigate(-1);
+  return true;
 }
 
 /**

@@ -348,7 +348,8 @@ test("N11: a state step in an add-account sign-in waits for the new account, not
 // by the arrow, a swipe to the right or Back; without a usable history index it still lands on the origin directly.
 test("N10: the way back steps through the flow to where it began, and leaving the screens ends the flow", () => {
   const host = src("./AccountSwitchHost.jsx");
-  assert.match(host, /const addingAccount = isAddingAccount\(location, user\);/);
+  // #2744: the host's way back also covers Forgot password reached from the flow (authBackLoop2744.test.mjs).
+  assert.match(host, /const addingAccount = inAddAccountFlow\(location, user\);/);
   assert.match(host, /const step = addAccountBackStep\(\{ flow: readAddAccountFlow\(userRef\.current\), historyIdx: currentHistoryIdx\(\) \}\);/);
   assert.match(host, /if \(step\.kind === "history"\) \{ navigate\(-1\); return; \}\n\s*forgetAddAccountFlow\(\);\n\s*navigate\(step\.path, \{ replace: true \}\);/);
   assert.match(host, /onClick=\{\(\) => stepBack\(\)\}/, "the arrow takes the same step as the swipe");
