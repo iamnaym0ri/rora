@@ -7,6 +7,21 @@ import { formatDateTime } from "../lib/format.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 
 const CATEGORIES = { managed_media: "Managed media", staff_records: "Staff records", backups: "Backups", provider_derivatives: "Provider copies", historical_copies: "Historical copies" };
+// REFINEMENT #2752: the automatic check's outcome for an open item (waiting for a copy window is normal).
+const SYSTEM_LABEL = { waiting: "waiting for copy window", exception: "needs attention", copies_found: "copies found", verified: "verified" };
+function statusLabel(item) {
+  if (item.state === "pending" && item.system_outcome) return SYSTEM_LABEL[item.system_outcome] || item.state;
+  return item.state.replaceAll("_", " ");
+}
+function statusTone(item) {
+  if (item.state === "verified") return "success";
+  return item.state === "pending" && item.system_outcome === "waiting" ? "neutral" : "warning";
+}
+function systemDetail(entry = {}) {
+  if (entry.status === "waiting") return `waiting until ${formatDateTime(entry.until)}`;
+  if (entry.status === "pass") return "passed";
+  return `${String(entry.status || "unknown").replaceAll("_", " ")}${entry.reason ? `: ${entry.reason.replaceAll("_", " ")}` : ""}`;
+}
 export default function DeletionRequestsScreen() {
   const [items, setItems] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -35,7 +50,7 @@ export default function DeletionRequestsScreen() {
     {items.length ? <table className="data-table"><thead><tr><th>Verification</th><th>Completed</th><th>Status</th><th /></tr></thead><tbody>
       {items.map((item) => <tr key={item.request_id}>
         <td>{item.request_id}</td><td>{formatDateTime(item.completed_at)}</td>
-        <td><StatusBadge tone={item.state === "verified" ? "success" : "warning"}>{item.state.replaceAll("_", " ")}</StatusBadge></td>
+        <td><StatusBadge tone={statusTone(item)}>{statusLabel(item)}</StatusBadge></td>
         <td><button type="button" className="button button--ghost" onClick={() => setSelected(item)}>Open</button></td>
       </tr>)}
     </tbody></table> : null}
@@ -74,7 +89,12 @@ function Verification({ item, onClose, onChanged }) {
       {Object.entries(inventory.staff_records || {}).map(([name, value]) => <tr key={name}><td>Staff records: {name.replaceAll("_", " ")}</td><td>{value}</td></tr>)}
       {["backups", "provider_derivatives", "historical_copies"].map((name) => <tr key={name}><td>{CATEGORIES[name]}</td><td>{inventory[name] || "unknown"}</td></tr>)}
     </tbody></table>
-    {item.verified_at ? <p>Last verified by <span className="mono">{item.verified_by || "former operator"}</span> on {formatDateTime(item.verified_at)}.</p> : null}
+    {item.system_check?.categories ? <><h4>Automatic check</h4>
+      <p className="muted">Checked {formatDateTime(item.system_check.checked_at)}. The system verifies the deletion once every copy window has passed and every category passes; anything it finds or cannot confirm stays here for you.</p>
+      <table className="data-table"><tbody>
+        {Object.entries(CATEGORIES).map(([key, label]) => <tr key={key}><td>{label}</td><td>{systemDetail(item.system_check.categories[key])}</td></tr>)}
+      </tbody></table></> : null}
+    {item.verified_at ? <p>Last verified by <span className="mono">{item.verified_by || (item.system_outcome === "verified" ? "the automatic check" : "former operator")}</span> on {formatDateTime(item.verified_at)}.</p> : null}
     {Object.keys(item.copy_findings || {}).length ? <><h4>Copies reported</h4><ul>{Object.entries(item.copy_findings).map(([name, value]) => <li key={name}>{CATEGORIES[name] || name}: {value}</li>)}</ul></> : null}
     <label className="field"><span>Where copies were found</span><select value={category} onChange={(e) => setCategory(e.target.value)}>{Object.entries(CATEGORIES).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select></label>
     <label className="field"><span>Number of copies</span><input type="number" min="1" max="1000000" value={count} onChange={(e) => setCount(e.target.value)} /></label>
