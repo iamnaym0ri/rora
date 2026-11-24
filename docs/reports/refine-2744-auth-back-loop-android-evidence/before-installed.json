@@ -1,0 +1,111 @@
+[
+ {
+  "label": "installed",
+  "entry": "index-DhS6XUMK.js"
+ },
+ {
+  "label": "loop:origin",
+  "t": "2026-11-24T08:05:37.441Z",
+  "path": "/profile/<own>",
+  "idx": 13,
+  "len": 16,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "loop:login",
+  "t": "2026-11-24T08:05:39.533Z",
+  "path": "/login?account=add",
+  "idx": 14,
+  "len": 15,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "loop:forgot",
+  "t": "2026-11-24T08:05:41.399Z",
+  "path": "/forgot-password",
+  "idx": 15,
+  "len": 16,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "loop:link1",
+  "t": "2026-11-24T08:05:43.246Z",
+  "path": "/login",
+  "idx": 16,
+  "len": 17,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "loop:back1",
+  "t": "2026-11-24T08:05:45.129Z",
+  "path": "/forgot-password",
+  "idx": 15,
+  "len": 17,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "loop:link2",
+  "t": "2026-11-24T08:05:46.955Z",
+  "path": "/login",
+  "idx": 16,
+  "len": 17,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "loop:back2",
+  "t": "2026-11-24T08:05:48.820Z",
+  "path": "/forgot-password",
+  "idx": 15,
+  "len": 17,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "loop:leave",
+  "t": "2026-11-24T08:05:48.828Z",
+  "path": "/forgot-password",
+  "idx": 15,
+  "len": 17,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "loop:leave",
+  "t": "2026-11-24T08:05:50.690Z",
+  "path": "/login?account=add",
+  "idx": 14,
+  "len": 17,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "loop:leave",
+  "t": "2026-11-24T08:05:52.528Z",
+  "path": "/profile/<own>",
+  "idx": 13,
+  "len": 17,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "results",
+  "results": {
+   "loop": {
+    "link1": "/login",
+    "back1": "/forgot-password",
+    "link2": "/login",
+    "back2": "/forgot-password"
+   },
+   "account": {
+    "n": 2,
+    "activeDnLen": 10
+   }
+  }
+ }
+]
