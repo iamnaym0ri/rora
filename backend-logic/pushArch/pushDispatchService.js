@@ -382,22 +382,32 @@ async function deliveryAccount({ delivery, installation }, deps) {
  */
 export const APNS_ENVIRONMENT_RULE = "apns_environment_fallback";
 
+// The answers that mean "try the other host". `BadDeviceToken`: the token belongs to the other environment.
+// `BadEnvironmentKeyInToken` (2.2.19z live, 24 Nov): Rora's signing key is not enabled for this host's environment
+// (an APNs key can be limited to sandbox or to production), so only the other host can carry it.
+const APNS_HOST_FALLBACK_CODES = new Set(["BadDeviceToken", "BadEnvironmentKeyInToken"]);
+
 export async function sendApnsLearningEnvironment({ installation, token, payload, config }, deps = defaultDeps) {
   const learned = installation.apns_environment === "development" || installation.apns_environment === "production"
     ? installation.apns_environment : null;
   let environment = learned || "production";
   let result = await deps.sendApns({ token, payload, config, environment, now: deps.now() });
-  if (!result.accepted && result.code === "BadDeviceToken") {
-    const first = environment;
+  if (!result.accepted && APNS_HOST_FALLBACK_CODES.has(result.code)) {
+    const first = environment, firstResult = result;
     environment = first === "production" ? "development" : "production";
     result = await deps.sendApns({ token, payload, config, environment, now: deps.now() });
     logger.info({
       context: "push.apns", rule: APNS_ENVIRONMENT_RULE, platform: installation.platform,
-      learned: learned || "none", refused: first, retried: environment,
+      learned: learned || "none", refused: first, refusedCode: firstResult.code, retried: environment,
       accepted: Boolean(result.accepted), code: result.accepted ? null : result.code,
     }, result.accepted
-      ? "APNs refused the token on one environment and accepted it on the other; remembered"
-      : "APNs refused the token on both environments");
+      ? "APNs refused one environment and accepted the other; remembered"
+      : "APNs refused both environments");
+    if (!result.accepted && firstResult.code === "BadEnvironmentKeyInToken" && result.code === "BadDeviceToken") {
+      // The token belongs to the first host, which our key can't reach: a fault in Rora's key, not the token. Never
+      // retire the registration for it; answer the key's configuration failure (retried later) instead.
+      return { ...firstResult, environment: first };
+    }
   }
   if (result.accepted && environment !== learned && typeof deps.installationModel.rememberApnsEnvironment === "function") {
     try {

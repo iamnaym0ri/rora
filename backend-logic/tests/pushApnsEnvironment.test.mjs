@@ -21,6 +21,8 @@ const INSTALLATION = "9f1c7c22-0000-4000-8000-0000000a2704";
 const NAMESPACE = "com.rorasocial.app";
 const ACCEPTED = (id) => ({ accepted: true, uncertain: false, messageId: id, failureClass: null, code: null, retryAfterSeconds: null, providerTimestampMs: null });
 const BAD_DEVICE_TOKEN = { accepted: false, uncertain: false, messageId: null, failureClass: FAILURE_CLASS.INVALID_TOKEN, code: "BadDeviceToken", retryAfterSeconds: null, providerTimestampMs: null };
+// 2.2.19z live (24 Nov): a sandbox-only APNs key on the production host. Apple answers 403; classified as configuration.
+const BAD_ENVIRONMENT_KEY = { accepted: false, uncertain: false, messageId: null, failureClass: FAILURE_CLASS.CONFIGURATION, code: "BadEnvironmentKeyInToken", retryAfterSeconds: null, providerTimestampMs: null };
 
 function iphone(overrides = {}) {
   return {
@@ -145,7 +147,7 @@ test("both hosts refuse: exactly one retry, then the registration is retired as 
   assert.equal(ruled[0].fields.accepted, false);
 });
 
-test("only BadDeviceToken switches hosts: a transient failure is retried later on the same host, with no second send", async () => {
+test("only BadDeviceToken or BadEnvironmentKeyInToken switches hosts: a transient failure is retried later on the same host, with no second send", async () => {
   const transient = { accepted: false, uncertain: false, messageId: null, failureClass: FAILURE_CLASS.TRANSIENT, code: "ServiceUnavailable", retryAfterSeconds: null, providerTimestampMs: null };
   const h = harness({ answers: { production: transient, development: ACCEPTED("dev-id") } });
   const outcome = await sendOne(DELIVERY, h.deps);
@@ -166,4 +168,47 @@ test("the row's own environment (the deployment's partition) is unchanged by any
   const outcome = await sendOne(DELIVERY, h.deps);
   assert.deepEqual(outcome, { outcome: "suppressed", reason: "environment_mismatch" });
   assert.deepEqual(h.calls.sent, []);
+});
+
+test("2.2.19z live: a sandbox-only key on production (BadEnvironmentKeyInToken), ONE retry on sandbox accepts the sandbox token and sandbox is remembered", async () => {
+  const h = harness({ answers: { production: BAD_ENVIRONMENT_KEY, development: ACCEPTED("dev-id") } });
+  const log = captureInfo();
+  try {
+    assert.deepEqual(await sendOne(DELIVERY, h.deps), { outcome: "accepted" });
+  } finally { log.restore(); }
+  assert.deepEqual(h.calls.sent, ["production", "development"]);
+  assert.deepEqual(h.calls.remembered, [{ installationId: INSTALLATION, tokenHash: "hash-1", environment: "development" }]);
+  assert.equal(h.calls.disabled.length, 0);
+  assert.equal(h.calls.completed[0].providerMessageId, "dev-id");
+  const ruled = log.lines.filter((l) => l.fields?.rule === APNS_ENVIRONMENT_RULE);
+  assert.deepEqual({ refused: ruled[0].fields.refused, refusedCode: ruled[0].fields.refusedCode, retried: ruled[0].fields.retried, accepted: ruled[0].fields.accepted },
+    { refused: "production", refusedCode: "BadEnvironmentKeyInToken", retried: "development", accepted: true });
+});
+
+test("a sandbox-only key and a PRODUCTION token (a store build): production refuses the key, sandbox calls the token bad; the registration is NOT retired, the key's failure is retried later", async () => {
+  const h = harness({ answers: { production: BAD_ENVIRONMENT_KEY, development: BAD_DEVICE_TOKEN } });
+  const outcome = await sendOne(DELIVERY, h.deps);
+  assert.deepEqual(h.calls.sent, ["production", "development"]);
+  assert.equal(outcome.outcome, "retry");
+  assert.equal(outcome.reason, "BadEnvironmentKeyInToken");
+  assert.equal(h.calls.disabled.length, 0, "a fault in Rora's key never retires a healthy token");
+  assert.deepEqual(h.calls.remembered, []);
+  assert.equal(h.calls.failed[0].code, "BadEnvironmentKeyInToken");
+  assert.equal(h.calls.failed[0].retryable, true);
+});
+
+test("a production-only key and a sandbox token: production calls the token bad, sandbox refuses the key; not retired, retried later", async () => {
+  const h = harness({ answers: { production: BAD_DEVICE_TOKEN, development: BAD_ENVIRONMENT_KEY } });
+  const outcome = await sendOne(DELIVERY, h.deps);
+  assert.deepEqual(h.calls.sent, ["production", "development"]);
+  assert.equal(outcome.outcome, "retry");
+  assert.equal(h.calls.disabled.length, 0);
+  assert.deepEqual(h.calls.remembered, []);
+});
+
+test("a remembered sandbox host whose key later becomes production-only: sandbox refuses the key, production accepts, production is remembered", async () => {
+  const h = harness({ installationRow: iphone({ apns_environment: "development" }), answers: { production: ACCEPTED("prod-id"), development: BAD_ENVIRONMENT_KEY } });
+  assert.deepEqual(await sendOne(DELIVERY, h.deps), { outcome: "accepted" });
+  assert.deepEqual(h.calls.sent, ["development", "production"]);
+  assert.deepEqual(h.calls.remembered.map((r) => r.environment), ["production"]);
 });
