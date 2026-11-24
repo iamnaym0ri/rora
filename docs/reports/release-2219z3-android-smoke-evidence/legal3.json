@@ -1,0 +1,47 @@
+{
+ "cases": [
+  {
+   "name": "terms",
+   "at": {
+    "p": "/terms",
+    "idx": 4,
+    "active": "H1.",
+    "open": []
+   },
+   "presses": 2,
+   "end": "/settings"
+  },
+  {
+   "name": "terms>upcoming",
+   "at": {
+    "p": "/legal/upcoming",
+    "idx": 4,
+    "active": "H1.",
+    "open": []
+   },
+   "presses": 2,
+   "end": "/settings"
+  },
+  {
+   "name": "privacy",
+   "at": {
+    "p": "/privacy",
+    "idx": 4,
+    "active": "H1.",
+    "open": []
+   },
+   "presses": 2,
+   "end": "/settings"
+  }
+ ],
+ "privacy": {
+  "path": "/privacy",
+  "title": "Privacy Policy",
+  "updated": "Last updated 2026-09-05",
+  "notice": "An updated Terms of Service and Privacy Policy take effect on 2026-12-02. Read the updated Privacy Policy (last updated 2026-11-24). Read the changes. This version stays in effect until then.",
+  "sections": 19
+ },
+ "legalRequests": [],
+ "all409": [],
+ "errors4xx5xx": []
+}

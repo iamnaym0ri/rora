@@ -1,0 +1,189 @@
+[
+ {
+  "label": "installed",
+  "entry": "index-VhDUqwm2.js"
+ },
+ {
+  "label": "terms:key:legal",
+  "t": "2026-11-24T19:33:23.625Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "terms:key:reader",
+  "t": "2026-11-24T19:33:26.485Z",
+  "path": "/terms",
+  "idx": 5,
+  "reader": "Terms of Service",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "terms:key:back1",
+  "t": "2026-11-24T19:33:28.761Z",
+  "path": "/terms",
+  "idx": 5,
+  "reader": "Terms of Service",
+  "settings": "Settings (hidden)"
+ },
+ {
+  "label": "terms:key:back2",
+  "t": "2026-11-24T19:33:31.256Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Settings"
+ },
+ {
+  "label": "terms:key:out",
+  "t": "2026-11-24T19:33:31.929Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Settings"
+ },
+ {
+  "label": "terms:swipe:legal",
+  "t": "2026-11-24T19:33:34.139Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "terms:swipe:reader",
+  "t": "2026-11-24T19:33:37.195Z",
+  "path": "/terms",
+  "idx": 5,
+  "reader": "Terms of Service",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "terms:swipe:back1",
+  "t": "2026-11-24T19:33:39.638Z",
+  "path": "/terms",
+  "idx": 5,
+  "reader": "Terms of Service",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "terms:swipe:back2",
+  "t": "2026-11-24T19:33:42.081Z",
+  "path": "/terms",
+  "idx": 5,
+  "reader": "Terms of Service",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "terms:swipe:out",
+  "t": "2026-11-24T19:33:42.093Z",
+  "path": "/terms",
+  "idx": 5,
+  "reader": "Terms of Service",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "terms:swipe:out",
+  "t": "2026-11-24T19:33:44.172Z",
+  "path": "/terms",
+  "idx": 5,
+  "reader": "Terms of Service",
+  "settings": "Settings (hidden)"
+ },
+ {
+  "label": "terms:swipe:out",
+  "t": "2026-11-24T19:33:46.407Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Settings"
+ },
+ {
+  "label": "privacy:key:legal",
+  "t": "2026-11-24T19:33:48.578Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Legal"
+ },
+ {
+  "label": "privacy:key:reader",
+  "t": "2026-11-24T19:33:51.608Z",
+  "path": "/privacy",
+  "idx": 5,
+  "reader": "Privacy Policy",
+  "settings": "Legal (hidden)"
+ },
+ {
+  "label": "privacy:key:back1",
+  "t": "2026-11-24T19:33:53.681Z",
+  "path": "/privacy",
+  "idx": 5,
+  "reader": "Privacy Policy",
+  "settings": "Settings (hidden)"
+ },
+ {
+  "label": "privacy:key:back2",
+  "t": "2026-11-24T19:33:55.753Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Settings"
+ },
+ {
+  "label": "privacy:key:out",
+  "t": "2026-11-24T19:33:55.766Z",
+  "path": "/settings",
+  "idx": 4,
+  "reader": null,
+  "settings": "Settings"
+ },
+ {
+  "label": "results",
+  "results": {
+   "terms:key": {
+    "reader": "/terms",
+    "oneStepToSettingsLegal": false,
+    "after1": [
+     "/terms",
+     "Terms of Service",
+     "Settings (hidden)"
+    ],
+    "after2": [
+     "/settings",
+     null,
+     "Settings"
+    ]
+   },
+   "terms:swipe": {
+    "reader": "/terms",
+    "oneStepToSettingsLegal": false,
+    "after1": [
+     "/terms",
+     "Terms of Service",
+     "Legal (hidden)"
+    ],
+    "after2": [
+     "/terms",
+     "Terms of Service",
+     "Legal (hidden)"
+    ]
+   },
+   "privacy:key": {
+    "reader": "/privacy",
+    "oneStepToSettingsLegal": false,
+    "after1": [
+     "/privacy",
+     "Privacy Policy",
+     "Settings (hidden)"
+    ],
+    "after2": [
+     "/settings",
+     null,
+     "Settings"
+    ]
+   }
+  }
+ }
+]

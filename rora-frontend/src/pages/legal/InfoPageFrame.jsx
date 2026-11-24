@@ -2,6 +2,9 @@ import { useEffect, useRef } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "../../useAuth.js";
+import useDismissLayer from "../../platform/useDismissLayer.js";
+import useMobileViewport from "../../main/mobile/useMobileViewport.js";
+import { useSwipeBack } from "../../main/mobile/swipeGestures.js";
 import roraLogo from "../../assets/RoraSM.png";
 import InfoLink from "./InfoLink.jsx";
 import { infoFallback, infoOrigin } from "./infoNavigation.js";
@@ -13,6 +16,8 @@ export default function InfoPageFrame({ title, updated, policyKey, children, doc
   const navigate = useNavigate();
   const heading = useRef(null);
   const scrollBody = useRef(null);
+  const page = useRef(null);
+  const { isPhone } = useMobileViewport();
   const { user, legalStatus, legalLoading, legalAccepting, legalError, acceptLegalPolicies } = useAuth();
   // REFINEMENT 2.2.19z (#2700): the Upcoming tab follows the server's selection; this frame never asks for it.
   const legalSelection = useLegalSelection({ read: false });
@@ -27,12 +32,19 @@ export default function InfoPageFrame({ title, updated, policyKey, children, doc
     if (origin && Number.isInteger(distance) && distance > 0) navigate(-distance);
     else navigate(origin ? `${origin.pathname}${origin.search}${origin.hash}` : infoFallback(location, user ? "/app" : "/login"), { replace: true, state: origin?.state });
   }
+  // #2761 (owner, 24 Nov): a reader opened from inside Rora (Settings › Legal, a footer link) shows over the screen it
+  // came from, which stays mounted, hidden and inert (InfoRouteHost), with its own layers still on the native back
+  // stack: the first Back closed Settings' open section out of sight, and only the second left the reader. The reader
+  // is a layer itself now, opened last, so one Back (the key, Android's gesture) is this page's own back, and on a
+  // phone the edge swipe takes the same step (iOS has no Back key). Readers opened straight from a link keep Back.
+  useSwipeBack({ enabled: isPhone, element: page, onBack: back });
+  useDismissLayer(Boolean(origin), back);
   useEffect(() => {
     window.scrollTo(0, 0);
     scrollBody.current?.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, [title]);
-  return <div className={`info-page ${className}`}>
+  return <div ref={page} className={`info-page ${className}`}>
     <header className="info-header">
       <div className="info-brand-row">
         <button type="button" className="info-back" onClick={back}><ArrowLeft size={17} aria-hidden="true" /> Back</button>

@@ -1,0 +1,231 @@
+[
+ {
+  "label": "installed",
+  "entry": "index-VhDUqwm2.js"
+ },
+ {
+  "label": "key:origin",
+  "t": "2026-11-24T19:17:55.570Z",
+  "path": "/profile/<own>",
+  "idx": 1,
+  "len": 2,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "key:login",
+  "t": "2026-11-24T19:17:57.576Z",
+  "path": "/login?account=add",
+  "idx": 2,
+  "len": 3,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "key:forgot",
+  "t": "2026-11-24T19:17:59.409Z",
+  "path": "/forgot-password",
+  "idx": 3,
+  "len": 4,
+  "arrow": true,
+  "from": "login"
+ },
+ {
+  "label": "key:back1",
+  "t": "2026-11-24T19:18:01.356Z",
+  "path": "/login?account=add",
+  "idx": 2,
+  "len": 4,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "key:back2",
+  "t": "2026-11-24T19:18:03.191Z",
+  "path": "/profile/<own>",
+  "idx": 1,
+  "len": 4,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "swipe:origin",
+  "t": "2026-11-24T19:18:04.893Z",
+  "path": "/profile/<own>",
+  "idx": 1,
+  "len": 4,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "swipe:login",
+  "t": "2026-11-24T19:18:06.953Z",
+  "path": "/login?account=add",
+  "idx": 2,
+  "len": 3,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "swipe:forgot",
+  "t": "2026-11-24T19:18:08.790Z",
+  "path": "/forgot-password",
+  "idx": 3,
+  "len": 4,
+  "arrow": true,
+  "from": "login"
+ },
+ {
+  "label": "swipe:back1",
+  "t": "2026-11-24T19:18:11.107Z",
+  "path": "/login?account=add",
+  "idx": 2,
+  "len": 4,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "swipe:back2",
+  "t": "2026-11-24T19:18:13.412Z",
+  "path": "/profile/<own>",
+  "idx": 1,
+  "len": 4,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "arrow:origin",
+  "t": "2026-11-24T19:18:15.044Z",
+  "path": "/profile/<own>",
+  "idx": 1,
+  "len": 4,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "arrow:login",
+  "t": "2026-11-24T19:18:17.100Z",
+  "path": "/login?account=add",
+  "idx": 2,
+  "len": 3,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "arrow:forgot",
+  "t": "2026-11-24T19:18:18.939Z",
+  "path": "/forgot-password",
+  "idx": 3,
+  "len": 4,
+  "arrow": true,
+  "from": "login"
+ },
+ {
+  "label": "arrow:back1",
+  "t": "2026-11-24T19:18:20.773Z",
+  "path": "/login?account=add",
+  "idx": 2,
+  "len": 4,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "arrow:back2",
+  "t": "2026-11-24T19:18:22.591Z",
+  "path": "/profile/<own>",
+  "idx": 1,
+  "len": 4,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "link:origin",
+  "t": "2026-11-24T19:18:24.241Z",
+  "path": "/profile/<own>",
+  "idx": 1,
+  "len": 4,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "link:login",
+  "t": "2026-11-24T19:18:26.298Z",
+  "path": "/login?account=add",
+  "idx": 2,
+  "len": 3,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "link:forgot",
+  "t": "2026-11-24T19:18:28.142Z",
+  "path": "/forgot-password",
+  "idx": 3,
+  "len": 4,
+  "arrow": true,
+  "from": "login"
+ },
+ {
+  "label": "link:back1",
+  "t": "2026-11-24T19:18:29.955Z",
+  "path": "/login?account=add",
+  "idx": 2,
+  "len": 4,
+  "arrow": true,
+  "from": null
+ },
+ {
+  "label": "link:back2",
+  "t": "2026-11-24T19:18:31.796Z",
+  "path": "/profile/<own>",
+  "idx": 1,
+  "len": 4,
+  "arrow": false,
+  "from": null
+ },
+ {
+  "label": "results",
+  "results": {
+   "key": {
+    "firstToLogin": true,
+    "secondToOrigin": true,
+    "forgotArrow": true,
+    "historyLen": [
+     4,
+     4
+    ]
+   },
+   "swipe": {
+    "firstToLogin": true,
+    "secondToOrigin": true,
+    "forgotArrow": true,
+    "historyLen": [
+     4,
+     4
+    ]
+   },
+   "arrow": {
+    "firstToLogin": true,
+    "secondToOrigin": true,
+    "forgotArrow": true,
+    "historyLen": [
+     4,
+     4
+    ]
+   },
+   "link": {
+    "firstToLogin": true,
+    "secondToOrigin": true,
+    "forgotArrow": true,
+    "historyLen": [
+     4,
+     4
+    ]
+   },
+   "account": {
+    "n": 2,
+    "activeDnLen": 10
+   }
+  }
+ }
+]
