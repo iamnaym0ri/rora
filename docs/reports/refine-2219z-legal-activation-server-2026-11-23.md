@@ -32,10 +32,10 @@ Zone for every date below: UTC.
 | 7 | deployed_scheduling | The scheduled executors run in production with retry and email alerts; and (#2692) the switch happens by itself | Live: all 16 essential jobs ran in the last minute at 21:26:52–53Z (60 s leases), the purge executor completed 7 erasures, and failing jobs email the operator (`maintenanceOperatorAlert.js`: 3 failures over 10 min, then every 6 h). The switch: §3, dry run 8/8 | server | **closed (true)**. Goes live with the API release that carries it |
 | 8 | provider_configuration | The providers named in r18 p8 match the accounts actually in use (plan, region, DPA) | r18 p8 names Railway (US, California, DPA), OVH, Vercel, Cloudflare (DPA), Arachnid, Google (Vision, sign-in, Age Signals, FCM; DPA), Apple, Discord, LiveKit, Resend (US, 30 days, DPA), GIPHY, Spotify, Anthropic, OpenAI (until Nov), Sentry (US, DPA, 30 days). These are console facts | owner | open: **O4** |
 | 9 | mailbox_delivery | One recorded round trip through the public contact address | None recorded | owner | open: **O5** |
-| 10 | absence_and_removal | Who checks intake and covers absences; the 48-hour removal duty gets alerts | Production: TAKE IT DOWN intake emails the platform mailbox (`takedown_alerts` job ok). rora-Server: `RORA_LEGAL_ALERT_SEND=true`, **but the private legal-case watch has failed every 5 min since 19 Nov 23:47Z** (finding F1). Not evidenced: the written cover arrangement | owner | open: **O6** |
+| 10 | absence_and_removal | Who checks intake and covers absences; the 48-hour removal duty gets alerts | Production: TAKE IT DOWN intake emails the platform mailbox (`takedown_alerts` job ok). rora-Server: `RORA_LEGAL_ALERT_SEND=true`, and the private legal-case watch runs every 5 min again (**F1 resolved 24 Nov**, owner's option (b), #2745: 3 consecutive runs 08:03–08:15Z, deadline dry run, alert path to the operator; `docs/reports/refine-f1-legal-case-watch-2026-11-24.md`). Not evidenced: the written cover arrangement | owner | open: **O6** (the cover line only) |
 | 11 | age_and_regions | Age and region rules in the code match the documents | Code (2.2.19z data `f1adfff94`): 16+, and 18+ in MS, TN, TX, UT and LA. **r11 t2/t22 and r18 p1/p13/p19 name only MS and TN**, so on 2 Dec the documents would be wrong for TX, UT and LA. Needs the §4b diff | owner approves the wording | open: **O7** (text) |
 | 12 | advance_notice | Notice before the new pair applies | §2 | owner decision #2692 | **closed (true)** |
-| 13 | admin_data_handling | Private intake works end to end; audit writer | Audit writer live (`privilege_audit_log` 273 rows, last 8 Nov). TAKE IT DOWN intake: **0 requests ever**, never exercised end to end in production. The private case register (rora-Server) hasn't completed a watch run since 5 Nov (F1) | owner (or a coordinator-allowed test write) | open: **O8** |
+| 13 | admin_data_handling | Private intake works end to end; audit writer | Audit writer live (`privilege_audit_log` 273 rows, last 8 Nov). TAKE IT DOWN intake: **0 requests ever**, never exercised end to end in production. The private case register (rora-Server) had not completed a watch run between 5 Nov and 24 Nov (F1, resolved 24 Nov) | owner (or a coordinator-allowed test write) | open: **O8** |
 | 14 | reviewedFinalDocuments | The owner reviewed the final r11 and r18 texts | Recorded through r18 | owner | **true** (unchanged; resets if §4 lands) |
 
 `release.json` on `server/refine`: `advance_notice` and `deployed_scheduling` are now `true`. Integrity:
@@ -207,7 +207,7 @@ the bold words are new:
 6. **O6 absence_and_removal:**
    - A one-line cover statement. The September recommendation: "I check intake at least twice daily, aim to complete
      valid intimate-image removals within 24 hours and never later than 48, and name a backup before any absence."
-   - Decide **F1** below.
+   - ~~Decide **F1** below.~~ Done: the owner chose (b) on 24 Nov (#2745); resolved the same day (§6).
 7. **O7 age_and_regions:** approve the §4b wording, and the §4a sentence if wanted. The server then lands r19 and r12
    with the step-L19 SQL and its proof.
 8. **O8 admin_data_handling:** one TAKE IT DOWN intake end to end, either submitted by the owner on the website and
@@ -218,6 +218,9 @@ release, on or before 1 Dec.
 
 ## 6. Findings (not fixed: outside this request, or the operator's)
 
+- **F1: RESOLVED 24 Nov 2026** (owner's option (b), #2745; `docs/reports/refine-f1-legal-case-watch-2026-11-24.md`). The email sender loads its database setting
+  lazily (`ef2f4fafc`), the checkout runs `origin/main` + that fix, a crashed run's empty lock from 5 Nov was removed, and
+  the unit has run successfully every 5 minutes since 08:03Z. The original finding:
 - **F1: the private legal-case deadline watch on rora-Server has failed every 5 minutes since 19 Nov 23:47Z.**
   - `rora-legal-case-watch.service` runs from `~/projects/rora` (`a1a0f6749`). It imports `shared/db.js` (through the
     email sender), which needs `SUPABASE_URL`. `~/projects/rora/backend-logic/.env` no longer exists.
