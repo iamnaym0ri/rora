@@ -123,6 +123,9 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/platform\/growth$/,
   /^\/platform\/growth\/recent$/,
 
+  // 2.2.19z Uptime: what the data VPS checker recorded. Read-only, admin and above.
+  /^\/platform\/uptime$/,
+
   // R6 — the privileged live stream and its health.
   //
   // It is in the allowlist for the same reason everything else is: a handler

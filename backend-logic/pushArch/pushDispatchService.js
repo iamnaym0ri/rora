@@ -1,4 +1,4 @@
-import { checkCurrentEvent } from "./pushEligibility.js";
+import { checkCurrentEvent, logDenial } from "./pushEligibility.js";
 /**
  * Enqueue, and then send.
  *
@@ -123,7 +123,9 @@ export async function enqueueForInboxEvent(event, deps = defaultDeps, { attached
     if (!status.enabled) return 0;
 
     const settingsRow = await deps.authority.getSettingsRow(event.user_id);
-    if (!accountPushEnabled(settingsRow?.settings)) return 0;
+    // 2.2.19z (#2693): a denial is logged (rule + event kind, no ids): the
+    // owner's switch being off was invisible in #2684.
+    if (!accountPushEnabled(settingsRow?.settings)) { logDenial("push_off", event.event_type, "enqueue"); return 0; }
 
     let installations = await deps.installationModel.listDispatchable(event.user_id, deps.db);
     if (attachedBefore) {
@@ -132,7 +134,7 @@ export async function enqueueForInboxEvent(event, deps = defaultDeps, { attached
         (installation) => installation.attached_at && Date.parse(installation.attached_at) <= cutoff,
       );
     }
-    if (!installations.length) return 0;
+    if (!installations.length) { logDenial("no_device", event.event_type, "enqueue"); return 0; }
 
     if (!event.created_at) {
       event = await deps.deliveryModel.readEventForDelivery(event.id, deps.db);
@@ -140,7 +142,7 @@ export async function enqueueForInboxEvent(event, deps = defaultDeps, { attached
     }
     const category = settingForEvent(event.event_type);
     const expiresAt = new Date(Date.parse(event.created_at) + ttlSecondsFor(category) * 1000).toISOString();
-    if (Date.parse(expiresAt) <= deps.now()) return 0;
+    if (Date.parse(expiresAt) <= deps.now()) { logDenial("event_expired", event.event_type, "enqueue"); return 0; }
 
     const rows = installations.map((installation) => ({
       event_id: event.id,
@@ -362,6 +364,55 @@ async function deliveryAccount({ delivery, installation }, deps) {
 }
 
 /**
+ * 2.2.19z (#2704): which APNs host an iPhone's token belongs to, learned per
+ * installation. The app reports no environment, and the one this server
+ * stamps on the row (`environment`, the deployment's partition) says nothing
+ * about the build: a devicectl build's token is a sandbox token, an App Store
+ * or TestFlight build's is a production one, and each answers
+ * `BadDeviceToken` on the other host.
+ *
+ * So: the host that last accepted this token (`apns_environment`), or
+ * production for a token nothing has accepted yet. On `BadDeviceToken`, ONE
+ * retry on the other host, logged with the rule and both environments (never
+ * the token). Whatever accepts is remembered on the row (only while the row
+ * still holds the token that was sent), so the next send goes straight there;
+ * a remembered host that later answers `BadDeviceToken` is re-learned the same
+ * way. Both hosts refusing returns the second answer, which retires the
+ * registration as any invalid token does.
+ */
+export const APNS_ENVIRONMENT_RULE = "apns_environment_fallback";
+
+export async function sendApnsLearningEnvironment({ installation, token, payload, config }, deps = defaultDeps) {
+  const learned = installation.apns_environment === "development" || installation.apns_environment === "production"
+    ? installation.apns_environment : null;
+  let environment = learned || "production";
+  let result = await deps.sendApns({ token, payload, config, environment, now: deps.now() });
+  if (!result.accepted && result.code === "BadDeviceToken") {
+    const first = environment;
+    environment = first === "production" ? "development" : "production";
+    result = await deps.sendApns({ token, payload, config, environment, now: deps.now() });
+    logger.info({
+      context: "push.apns", rule: APNS_ENVIRONMENT_RULE, platform: installation.platform,
+      learned: learned || "none", refused: first, retried: environment,
+      accepted: Boolean(result.accepted), code: result.accepted ? null : result.code,
+    }, result.accepted
+      ? "APNs refused the token on one environment and accepted it on the other; remembered"
+      : "APNs refused the token on both environments");
+  }
+  if (result.accepted && environment !== learned && typeof deps.installationModel.rememberApnsEnvironment === "function") {
+    try {
+      await deps.installationModel.rememberApnsEnvironment({
+        installationId: installation.installation_id, tokenHash: installation.token_hash, environment,
+      }, deps.db);
+    } catch (error) {
+      // The send succeeded; the next one simply learns again.
+      logger.warn({ context: "push.apns", rule: APNS_ENVIRONMENT_RULE, code: error?.code || null }, "APNs environment could not be remembered");
+    }
+  }
+  return { ...result, environment };
+}
+
+/**
  * One delivery, end to end. Returns the outcome for the caller's summary; the
  * durable state transition has already been written before it returns.
  */
@@ -437,7 +488,7 @@ export async function sendOne(delivery, deps = defaultDeps) {
   }
 
   const result = installation.provider === "apns"
-    ? await deps.sendApns({ token, payload, config: binding.provider, environment: installation.environment, now: deps.now() })
+    ? await sendApnsLearningEnvironment({ installation, token, payload, config: binding.provider }, deps)
     : await deps.sendFcm({ token, payload, config: binding.provider, now: deps.now() });
 
   if (result.accepted) {

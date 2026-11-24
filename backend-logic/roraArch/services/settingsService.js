@@ -1,4 +1,5 @@
 import * as settingsModel from "../models/settingsModel.js";
+import { withoutAiSetupConsent } from "../contracts/aiSetupConsent.js";
 import * as verseHubModel from "../models/verseHubModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as blockModel from "../models/blockModel.js";
@@ -379,7 +380,8 @@ export async function getSettings(req, res) {
       }
     }
 
-    let settings = withAccountEmail(deepMerge(defaults, stored), userRow);
+    // The AI setup consent (#2679) lives in this row but has its own routes: the settings answer stays as before.
+    let settings = withAccountEmail(deepMerge(defaults, withoutAiSetupConsent(stored)), userRow);
     // PS-SAFE-API-014: a 16-17 account sees the values the server enforces
     // (a direct-message audience of everyone reads friends; personalisation
     // and learning read off) and which values it may choose. Unreadable rules
@@ -422,6 +424,23 @@ export async function mirrorDefaultVerseChoice(userId, fullPatch, savedSettings)
   } catch (err) {
     logger.warn({ err, context: "updateSettings.defaultVerseFlags" }, "Default verse flags were not mirrored");
   }
+}
+
+/**
+ * 2.2.19z (#2695): `notifications.push.setByUser` is true once the person's own
+ * save carried the push switch (`enabled`), and never comes from the client:
+ * a value sent without `enabled` keeps what was stored. While it is not true,
+ * a phone's permission grant turns the switch on (followPhoneGrant).
+ */
+export function markPushSetByUser(merged, existing, fullPatch) {
+  const sent = fullPatch?.notifications?.push;
+  const touched = Boolean(sent && typeof sent === "object" && Object.prototype.hasOwnProperty.call(sent, "enabled"));
+  const before = existing?.notifications?.push?.setByUser === true;
+  const push = merged?.notifications?.push;
+  if (!push || typeof push !== "object") return merged;
+  if (touched || before) push.setByUser = true;
+  else delete push.setByUser;
+  return merged;
 }
 
 export async function updateSettings(req, res) {
@@ -523,6 +542,7 @@ export async function updateSettings(req, res) {
     const minorRefused = minorModeRefusal(fullPatch, await minorModeFor(userId), parentLocks);
     if (minorRefused) return res.status(409).json(minorRefused);
     const merged = deepMerge(existing, fullPatch);
+    markPushSetByUser(merged, existing, fullPatch);
     imposeLocks(merged, parentLocks);
     merged.settings_version = MAIN_SETTINGS_VERSION;
     merged.account = {
@@ -574,7 +594,7 @@ export async function updateSettings(req, res) {
 
     return res.status(200).json({
       message: "Settings updated",
-      settings: withAccountEmail(saved?.settings || merged, userRow),
+      settings: withAccountEmail(withoutAiSetupConsent(saved?.settings || merged), userRow),
       learningCleanup: tasteLearningAllowed(merged) ? undefined : "queued",
       meta: {
         source: saved?.source || row?.source || "unknown",

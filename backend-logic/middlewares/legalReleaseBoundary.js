@@ -1,4 +1,5 @@
 import { assertLegalServingReady } from '../../shared/legal/releaseGuard.mjs';
+import { scheduledLegalPair } from '../roraArch/contracts/legalCatalog.js';
 
 // WHAT THIS BOUNDARY IS FOR
 // ============================================================================
@@ -53,7 +54,9 @@ const OPEN_WHEN_UNATTESTABLE = new Map([
 // client had no way to show.
 const BIRTHDAY_ROUTES = new Set(['/rora/main/auth/signup/eligibility', '/rora/main/auth/complete-birthday']);
 
-export function createLegalReleaseBoundary(assertServing = assertLegalServingReady) {
+// #2692: from 00:00 UTC on its effective date the reviewed upcoming Privacy Policy is the one being served too
+// (contracts/legalCatalog.js scheduledLegalPair), so a client showing it is current, not stale.
+export function createLegalReleaseBoundary(assertServing = assertLegalServingReady, scheduled = scheduledLegalPair) {
  return function legalReleaseBoundary(req, res, next) {
   // Runs BEFORE body parsing, so a rejected request never has its payload read.
   if (req.method === 'OPTIONS') return next();
@@ -68,7 +71,7 @@ export function createLegalReleaseBoundary(assertServing = assertLegalServingRea
     code: 'legal_release_not_ready', message: 'Account features are temporarily unavailable. You can still read our policies, contact us or log out.',
    });
   }
-  if (req.method === 'POST' && BIRTHDAY_ROUTES.has(req.path) && req.get('X-Rora-Privacy-Document') !== shown.privacy) {
+  if (req.method === 'POST' && BIRTHDAY_ROUTES.has(req.path) && ![shown.privacy, scheduled()?.privacy].includes(req.get('X-Rora-Privacy-Document') || null)) {
    return res.status(409).set('Cache-Control', 'no-store').json({ code: 'legal_version_stale', message: 'Reload Rora to see the current birthday privacy information before continuing.' });
   }
   return next();

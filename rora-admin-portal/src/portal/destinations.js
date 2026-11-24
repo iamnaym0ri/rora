@@ -242,6 +242,15 @@ export const DESTINATIONS = [
     actions: ["view_platform_health"],
   },
   {
+    id: "uptime",
+    workspace: "platform",
+    label: "Uptime",
+    path: "/uptime",
+    title: "Uptime",
+    description: "Checked from outside every minute: state per target, uptime over 24 h, 7 d and 30 d, response times and incidents.",
+    actions: ["view_platform_health"],
+  },
+  {
     id: "observability",
     workspace: "platform",
     label: "Health & Systems",

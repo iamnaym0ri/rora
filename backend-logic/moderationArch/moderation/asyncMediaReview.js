@@ -17,6 +17,17 @@ import {
 } from "../shared/contracts.js";
 
 /**
+ * A WHOLE profile: an account (`user_profile:<id>`) or a Verse persona
+ * (`verse_profile:<subaccountId>`), not one of its picture slots
+ * (`<id>:<column>`, screened by admission). #2708: the persona hook
+ * (verseModel.js, moderateVerseProfile) held a persona the same way.
+ */
+export function isAccountProfileSubject(subject) {
+  return (subject?.subject_type === "user_profile" || subject?.subject_type === "verse_profile")
+    && !String(subject?.subject_id ?? "").includes(":");
+}
+
+/**
  * Queue a subject's media for async safety review.
  *
  * This was a no-op placeholder that logged intent and returned. Combined with
@@ -34,6 +45,16 @@ import {
  * was before this existed at all.
  */
 export async function queueForMediaReview(subject, { throwOnError = false } = {}) {
+  // 2.2.19z (#2693, #2708): an account's own profile (`user_profile:<id>`) or
+  // a Verse persona (`verse_profile:<subaccountId>`) is never queued as one
+  // subject. Each picture is screened as its own slot subject (`<id>:<column>`,
+  // profileMediaAdmission.js / verseProfileMediaAdmission.js) when it is
+  // uploaded, and the live values hold only released pictures. Queued here, the account's live
+  // pictures went down the worker's legacy path, which held the WHOLE profile
+  // on `screening_unavailable` for a legacy-host picture and silenced every
+  // push to and from the account (28, 22 Nov). Covers the profile-update hook
+  // and the recovery sweep; the profile's text decision is unchanged.
+  if (isAccountProfileSubject(subject)) return;
   const mediaEnabled = await policyService.isClassifierEnabled("mediaScanning");
   // Disabling media scanning in policy never approves media (D-005). Items
   // admitted under a hold simply stay held for a person; nothing is released.

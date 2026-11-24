@@ -1,6 +1,6 @@
 /**
  * PS-AGE-LEGAL-901 (owner Part 4 §4 16-11): 18+ only in the gated US states
- * (signupRegions.json gatedUsStates: MS, TN). A 16-17 person (the effective
+ * (signupRegions.json gatedUsStates: MS, TN, TX, UT, LA). A 16-17 person (the effective
  * band under the lowest-age rule) is refused at sign-up (403, or 428 to ask
  * the state when Cloudflare sent none) and gets no session at sign-in
  * (password, second factor, OAuth). Adults are never asked or gated.
@@ -90,11 +90,14 @@ const iosSignal = (lower, upper) => ({ platform: "ios", source: "apple_declared_
 
 describe("the rule (data only)", () => {
   const at = (country, state, opts) => regions.stateGateOutcome({ headers: headersFor(country, state) }, { env: PROD, ...opts });
-  test("16-17 in MS or TN is refused; other states, adults and non-US visitors are not", () => {
-    expect(regions.signupRegions.gatedUsStates).toEqual(["MS", "TN"]);
+  test("16-17 in MS, TN, TX, UT or LA is refused; other states, adults and non-US visitors are not", () => {
+    expect(regions.signupRegions.gatedUsStates).toEqual(["MS", "TN", "TX", "UT", "LA"]);
     expect(at("US", "MS", { minor: true })).toBe("refused");
     expect(at("US", "tn", { minor: true })).toBe("refused");
-    for (const s of ["CA", "NY", "FL", "NE", "UT", "LA", "TX"]) expect(at("US", s, { minor: true }), s).toBe("allowed");
+    // Owner, 23 Nov (#2668): the app-store accountability states.
+    for (const s of ["TX", "UT", "LA", "tx"]) expect(at("US", s, { minor: true }), s).toBe("refused");
+    for (const s of ["TX", "UT", "LA"]) expect(at("US", s, { minor: false }), s).toBe("allowed");
+    for (const s of ["CA", "NY", "FL", "NE", "AR", "GA", "OH", "VA"]) expect(at("US", s, { minor: true }), s).toBe("allowed");
     expect(at("US", "MS", { minor: false })).toBe("allowed");
     expect(at("CA", "MS", { minor: true })).toBe("allowed");
     expect(at("JP", undefined, { minor: true, ask: true })).toBe("allowed");

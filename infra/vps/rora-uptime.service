@@ -1,0 +1,21 @@
+[Unit]
+Description=Rora uptime check (API, web app, website, admin portal), recorded in production (migration 68)
+After=docker.service network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/rora-uptime/uptime-check.py
+# root: it reaches the database through the docker socket, the way rora-recovery does, and reads the root-only
+# /etc/rora-uptime/alert.env (Resend send-only key, sender, operator address, portal token).
+User=root
+UMask=0077
+Nice=5
+MemoryMax=128M
+CPUQuota=25%
+TimeoutStartSec=50
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StandardOutput=journal
+StandardError=journal

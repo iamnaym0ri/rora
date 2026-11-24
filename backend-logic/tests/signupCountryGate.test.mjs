@@ -71,7 +71,8 @@ const refusedBody = { ok: false, code: "country_not_available", message: "Rora i
 describe("the data and the decision", () => {
   test("signupRegions.json carries exactly the 12 approved countries and the gated states (data only)", () => {
     expect([...regions.signupRegions.countries].sort()).toEqual([...APPROVED].sort());
-    expect(regions.signupRegions.gatedUsStates).toEqual(["MS", "TN"]);
+    expect(regions.signupRegions.gatedUsStates).toEqual(["MS", "TN", "TX", "UT", "LA"]);
+    expect(Object.keys(regions.signupRegions.gatedUsStatesBasis).sort()).toEqual([...regions.signupRegions.gatedUsStates].sort());
     expect(regions.signupRegions.enforceCountryGate).toBe(true);
   });
   test("the header: trimmed and upper-cased; XX, T1, malformed and absent are not approved while enforced", () => {

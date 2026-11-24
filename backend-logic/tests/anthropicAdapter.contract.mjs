@@ -109,38 +109,55 @@ test("translation recipe call (low effort, 2k): request bytes are identical", as
   assert.deepEqual(coreBody, seamBody);
 });
 
-test("aesthetic naming multimodal call: image block bytes are identical", async () => {
-  // The one call that passed provider-native blocks through the old seam. The
-  // Core emits a neutral image_url part; the adapter must rebuild the exact
-  // same Anthropic block, in the same ORDER.
-  const { seamBody, coreBody } = await bothRequests({
-    model: "claude-haiku-4-5-20251001",
-    seamArgs: { systemPrompt: "NS", userPrompt: "NU", schema: SCHEMA,
-                effort: "low", maxTokens: 400, callKind: CALL_KIND.NAMING,
-                userContent: [
-                  { type: "image", source: { type: "url", url: "https://example.test/i.jpg" } },
-                  { type: "text", text: "NU" },
-                ] },
-    coreArgs: { workload: WORKLOAD.AESTHETIC_NAMING, callRole: CALL_ROLE.NAME,
-                instructions: "NS",
-                content: [imageUrlPart("https://example.test/i.jpg"), textPart("NU")],
-                schema: SCHEMA, reasoning: "low", maxOutputTokens: 400 },
-  });
-  assert.deepEqual(coreBody, seamBody);
+// 2.2.19z triage (#2661): aesthetic naming and image inputs are contained (intelligenceArch/contract/
+// legalInputBoundary.mjs). The seam refuses them before any request, so the two old naming comparisons had no seam
+// body to compare. Pinned instead: (1) both entry points send nothing for them; (2) the adapter still rebuilds an
+// image part as the same Anthropic block, in order, for when the containment is lifted; (3) Haiku effort stripping
+// on a live call kind (recipe routed to Haiku by TRANSLATION_MODEL_RECIPE), byte-equal in both paths.
+test("aesthetic naming and image inputs are refused by the seam before any request", async () => {
+  for (const seamArgs of [
+    { systemPrompt: "NS", userPrompt: "NU", schema: SCHEMA, effort: "low", maxTokens: 400, callKind: CALL_KIND.NAMING },
+    { systemPrompt: "S", userPrompt: "U", schema: SCHEMA, effort: "low", maxTokens: 400, callKind: CALL_KIND.RECIPE,
+      userContent: [{ type: "image", source: { type: "url", url: "https://example.test/i.jpg" } }, { type: "text", text: "U" }] },
+  ]) {
+    captured = []; nextResponse = okMessage();
+    let error = null;
+    await generateStructured(seamArgs).catch((e) => { error = e; });
+    assert.equal(captured.length, 0, `the seam sent a ${seamArgs.callKind} request`);
+    // The seam reports the boundary refusal under its own provider error code; the refusal itself is
+    // assertLegalInputBoundary's (unit-pinned in setupDisclosure.test.mjs). What matters here: refused, nothing sent.
+    assert.ok(error, "the seam refused");
+  }
+});
+
+test("the adapter still builds an image part as the Anthropic image block, in order", async () => {
+  captured = []; nextResponse = okMessage();
+  await adapter.invoke({ invocation: normalizeInvocation({ workload: WORKLOAD.AESTHETIC_NAMING, callRole: CALL_ROLE.NAME,
+    instructions: "NS", content: [imageUrlPart("https://example.test/i.jpg"), textPart("NU")], schema: SCHEMA,
+    reasoning: "low", maxOutputTokens: 400 }), model: "claude-haiku-4-5-20251001" }).catch(() => {});
+  assert.deepEqual(captured.at(-1).messages, [{ role: "user", content: [
+    { type: "image", source: { type: "url", url: "https://example.test/i.jpg" } }, { type: "text", text: "NU" }] }]);
 });
 
 test("effort is stripped for Haiku in BOTH paths", async () => {
-  const { seamBody, coreBody } = await bothRequests({
-    model: "claude-haiku-4-5-20251001",
-    seamArgs: { systemPrompt: "S", userPrompt: "U", schema: SCHEMA,
-                effort: "low", maxTokens: 400, callKind: CALL_KIND.NAMING },
-    coreArgs: { workload: WORKLOAD.AESTHETIC_NAMING, callRole: CALL_ROLE.NAME,
-                instructions: "S", content: [textPart("U")], schema: SCHEMA,
-                reasoning: "low", maxOutputTokens: 400 },
-  });
-  assert.equal("effort" in seamBody.output_config, false, "seam sent effort to Haiku");
-  assert.equal("effort" in coreBody.output_config, false, "adapter sent effort to Haiku");
-  assert.deepEqual(coreBody, seamBody);
+  const saved = process.env.TRANSLATION_MODEL_RECIPE;
+  process.env.TRANSLATION_MODEL_RECIPE = "claude-haiku-4-5-20251001";
+  try {
+    const { seamBody, coreBody } = await bothRequests({
+      model: "claude-haiku-4-5-20251001",
+      seamArgs: { systemPrompt: "S", userPrompt: "U", schema: SCHEMA,
+                  effort: "low", maxTokens: 400, callKind: CALL_KIND.RECIPE },
+      coreArgs: { workload: WORKLOAD.TRANSLATION, callRole: CALL_ROLE.RECIPE,
+                  instructions: "S", content: [textPart("U")], schema: SCHEMA,
+                  reasoning: "low", maxOutputTokens: 400 },
+    });
+    assert.equal(seamBody.model, "claude-haiku-4-5-20251001");
+    assert.equal("effort" in seamBody.output_config, false, "seam sent effort to Haiku");
+    assert.equal("effort" in coreBody.output_config, false, "adapter sent effort to Haiku");
+    assert.deepEqual(coreBody, seamBody);
+  } finally {
+    if (saved === undefined) delete process.env.TRANSLATION_MODEL_RECIPE; else process.env.TRANSLATION_MODEL_RECIPE = saved;
+  }
 });
 
 test("an UNREGISTERED haiku model still has effort stripped (fallback preserved)", async () => {

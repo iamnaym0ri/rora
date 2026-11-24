@@ -140,11 +140,23 @@ const SCHEMA = {
     // Default OFF. Push is the only channel that interrupts someone, and iOS
     // and Android both require an explicit permission grant anyway, so an
     // opt-in default is the only one that could be honest.
+    //
+    // 2.2.19z (#2695, owner 23 Nov): the phone's permission prompt IS that
+    // explicit opt-in, and Rora's switch follows it once. When a device that
+    // has notifications allowed registers for an account whose person never
+    // set this switch, the registration turns `enabled` on
+    // (pushRegistrationService.followPhoneGrant). `setByUser` is that "never
+    // set" marker: the server writes it true whenever the person's own save
+    // carries `enabled` (Settings PATCH, POST /push/preferences), never from
+    // a client's value. Once true, only the person changes `enabled`. (A save
+    // writes the whole document with defaults, so `enabled: false` alone
+    // cannot tell "never set" from "turned off".)
     push: {
       type: "object",
       default: { enabled: false },
       shape: {
         enabled: { type: "boolean", default: false },
+        setByUser: { type: "boolean", default: false },
       },
     },
   },

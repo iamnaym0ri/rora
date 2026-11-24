@@ -1,6 +1,6 @@
 import { getAccountLifecycle } from "../models/lifecycleVisibility.js";
 import { supabase } from "../../shared/db.js";
-import { legalCatalog, validateShownLegal } from "../contracts/legalCatalog.js";
+import { legalCatalog, validateShownLegal, servedLegalPair, scheduledLegalPair } from "../contracts/legalCatalog.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { buildDefaults } from "../contracts/mainSettingsSchema.js";
 import {
@@ -94,15 +94,17 @@ export async function getLegalStatusForUser(userId, user = null) {
   if (catalogRead.status === "rejected") throw catalogRead.reason;
   const { data: current, error: catalogError } = catalogRead.value;
   if (catalogError) throw catalogError;
-  // Never unlock against a deployed catalog which this reader cannot display.
-  if (current.terms_id !== legalCatalog.current.terms || current.privacy_id !== legalCatalog.current.privacy) {
+  // Never unlock against a deployed catalog which this reader cannot display. Since #2692 that is the bundled pair or,
+  // from 00:00 UTC on its effective date, the reviewed upcoming pair the scheduled job selects (contracts/legalCatalog.js).
+  if (!servedLegalPair(current)) {
     throw Object.assign(new Error("Reload Rora to review the current legal documents."), { code: "legal_version_stale" });
   }
+  const requiredVersions = { terms: legalCatalog.documents[current.terms_id].version, privacy: legalCatalog.documents[current.privacy_id].version };
   if (eventsRead.status === "rejected") throw eventsRead.reason;
   const { data: events, error } = eventsRead.value;
   if (error) throw error;
   const accepted = (events || []).find((event) => event.terms_id === current.terms_id && event.privacy_id === current.privacy_id);
-  if (accepted) return { ...legacy,
+  if (accepted) return { ...legacy, requiredVersions,
     acceptedAll: true, evidence: "presented_document_event", history: events,
     acceptedTerms: { version: legalCatalog.documents[current.terms_id].version, acceptedAt: accepted.accepted_at, isCurrent: true },
     acceptedPrivacy: { version: legalCatalog.documents[current.privacy_id].version, acceptedAt: accepted.accepted_at, isCurrent: true },
@@ -112,7 +114,7 @@ export async function getLegalStatusForUser(userId, user = null) {
   const preexisting = permitsLegacyLegalSettings(current) && account?.created_at && new Date(account.created_at) < new Date(current.legacy_cutoff);
   // Historical settings retain their limited provenance. They are not converted
   // into fabricated shown-document events or accepted for new registrations.
-  return { ...legacy, acceptedAll: Boolean(preexisting && legacy.acceptedAll),
+  return { ...legacy, requiredVersions, acceptedAll: Boolean(preexisting && legacy.acceptedAll),
     acceptedTerms: { ...legacy.acceptedTerms, isCurrent: Boolean(preexisting && legacy.acceptedTerms.isCurrent) },
     acceptedPrivacy: { ...legacy.acceptedPrivacy, isCurrent: Boolean(preexisting && legacy.acceptedPrivacy.isCurrent) },
     evidence: preexisting ? "legacy_version_stamp_unverified_presentation" : "none", history: events || [] };
@@ -124,21 +126,37 @@ export async function getLegalStatusForUser(userId, user = null) {
 // database that cannot answer must not take the readers down with it — the
 // documents are still served, without dates that are not yet knowable.
 export async function getPublicLegalCatalog(req, res) {
+  // #2692: `current` is the pair in force, read from the database selection the scheduled job moves at 00:00 UTC on
+  // the effective date. A database that cannot answer falls back to this build's own clock rule, never to a pair it
+  // cannot present.
+  const [noticeRead, selectedRead] = await Promise.allSettled([
+    supabase.from("legal_upcoming_notice")
+      .select("terms_id,privacy_id,notice_path,notice_interval_days,published_at,notified_at,effective_date")
+      .eq("singleton", true).maybeSingle(),
+    supabase.from("legal_current_documents").select("terms_id,privacy_id").eq("singleton", true).maybeSingle(),
+  ]);
   let notice = null;
   try {
-    const { data, error } = await supabase.from("legal_upcoming_notice")
-      .select("terms_id,privacy_id,notice_path,notice_interval_days,published_at,notified_at,effective_date")
-      .eq("singleton", true).maybeSingle();
-    if (error) throw error;
-    notice = data || null;
+    if (noticeRead.status === "rejected") throw noticeRead.reason;
+    if (noticeRead.value.error) throw noticeRead.value.error;
+    notice = noticeRead.value.data || null;
   } catch (error) {
     logger.warn({ err: error, context: "legal.upcomingNotice" }, "Upcoming legal notice unavailable; serving documents without it");
   }
+  let current = null;
+  try {
+    if (selectedRead.status === "rejected") throw selectedRead.reason;
+    if (selectedRead.value.error) throw selectedRead.value.error;
+    current = servedLegalPair(selectedRead.value.data);
+  } catch (error) {
+    logger.warn({ err: error, context: "legal.currentSelection" }, "Current legal selection unavailable; serving the build's own");
+  }
+  current = current || scheduledLegalPair() || { terms: legalCatalog.current.terms, privacy: legalCatalog.current.privacy };
   // A pointer to a document this build does not carry would be a link to
   // nowhere, and once the pair is selected there is nothing upcoming to show.
   const upcoming = notice
     && legalCatalog.documents[notice.terms_id] && legalCatalog.documents[notice.privacy_id]
-    && (notice.terms_id !== legalCatalog.current.terms || notice.privacy_id !== legalCatalog.current.privacy)
+    && (notice.terms_id !== current.terms || notice.privacy_id !== current.privacy)
     ? {
       terms: notice.terms_id, privacy: notice.privacy_id, path: notice.notice_path,
       noticeIntervalDays: notice.notice_interval_days,
@@ -147,7 +165,7 @@ export async function getPublicLegalCatalog(req, res) {
     : null;
   // PhotoDNA switch-on (11 Nov 2026): a notice that holds only while a runtime configuration is set is added here,
   // never to the bundled catalog (photoDnaNotice.js). The documents, their hashes and `current` are unchanged.
-  res.set("Cache-Control", "no-store").json({ ...legalCatalog, interimNotices: publicInterimNotices(legalCatalog.interimNotices), upcoming });
+  res.set("Cache-Control", "no-store").json({ ...legalCatalog, current, interimNotices: publicInterimNotices(legalCatalog.interimNotices), upcoming });
 }
 
 export async function getConsentStatus(req, res) {

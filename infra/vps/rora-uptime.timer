@@ -1,0 +1,9 @@
+[Unit]
+Description=Rora uptime check every minute (outside Railway and Vercel)
+[Timer]
+OnCalendar=*-*-* *:*:00 UTC
+AccuracySec=1s
+Persistent=false
+Unit=rora-uptime.service
+[Install]
+WantedBy=timers.target

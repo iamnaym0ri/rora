@@ -29,7 +29,7 @@
   },
   "stateGates_901": {
     "signal": "Cloudflare's visitor location header cf-region-code (ISO 3166-2 subdivision code, e.g. MS) with CF-IPCountry US. Needs Cloudflare's 'Add visitor location headers' managed transform: UNKNOWN whether enabled (owner, O-7/O-8).",
-    "list": "signupRegions.json gatedUsStates: MS and TN (coordinator 16-16 check, 29 Oct: Mississippi HB 1126; Tennessee Code 47-18-5701). FL, NE, UT, LA, AR, GA, OH, VA not gated. enforceStateGates true; enforced in production only. Data only: re-checked before every release that touches sign-up or minor mode.",
+    "list": "signupRegions.json gatedUsStates: MS and TN (coordinator 16-16 check, 29 Oct: Mississippi HB 1126; Tennessee Code 47-18-5701), plus TX, UT and LA (owner, 23 Nov, #2668: the app-store accountability laws; data signup-regions-2026-11-23.1). FL, NE, AR, GA, OH, VA not gated. enforceStateGates true; enforced in production only. Data only: re-checked before every release that touches sign-up or minor mode.",
     "rule": "only a 16-17 account (effective band 16_17 under the lowest-age rule: birthday and store signal). Adults are never asked or gated.",
     "signUp": {
       "status": 403,

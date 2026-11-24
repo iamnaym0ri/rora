@@ -54,7 +54,10 @@ export function essentialJobs(sweep=runDeletionSweep) {
     return {};}},
   // CS-6 item 5 (PS-SAFE-API-912; migration PLATFORM_SWEEP 24): the rolling re-check of stored media against the
   // known-content lists. Does nothing while its switch is OFF (the default until the owner's grant). No counts out.
-  {name:'media_recheck',run:async()=>{const {runMediaRecheck}=await import('../../mediaArch/recheck/mediaRecheck.js');return runMediaRecheck();}}];
+  {name:'media_recheck',run:async()=>{const {runMediaRecheck}=await import('../../mediaArch/recheck/mediaRecheck.js');return runMediaRecheck();}},
+  // REFINEMENT #2692: the upcoming Terms and Privacy Policy take effect by themselves at 00:00 UTC on their effective
+  // date (one compare-and-swap of legal_current_documents); a due but blocked switch fails this job and alerts.
+  {name:'legal_activation',run:async()=>{const {runScheduledLegalActivation}=await import('./legalActivationService.js');return runScheduledLegalActivation();}}];
 }
 // Operational readiness is exercised by authenticated RPCs, durable leases and
 // each job's schema/storage/claim gates. Failure of one job never disables the
