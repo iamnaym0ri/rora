@@ -311,6 +311,20 @@ export function isAddingAccount(location, user, options) {
   return isAddAccountLocation(location) || Boolean(readAddAccountFlow(user, options));
 }
 
+// #2744 (owner, 24 Nov): Forgot password, opened from the flow's Log in, had no way back of its own on an iPhone (no
+// Back key; the arrow and the swipe were Log in's), so its "Back to log in" link was the only way out.
+const ADD_ACCOUNT_BACK_DETOURS = /^\/forgot-password\/?$/i;
+
+/**
+ * Where the flow's way back (the arrow, the swipe to the right, the screens' slide) shows: its screens while adding an
+ * account (`isAddingAccount`), and Forgot password while this tab's flow for the signed-in `user` is remembered.
+ */
+export function inAddAccountFlow(location, user, options) {
+  if (isAddingAccount(location, user, options)) return true;
+  if (!user?.id || !ADD_ACCOUNT_BACK_DETOURS.test(String(location?.pathname || ""))) return false;
+  return Boolean(readAddAccountFlow(user, options));
+}
+
 /**
  * A link between Log in, Create account and profile setup that keeps the add-account flow: `account=add`, and on
  * Log in the account being signed in again (`identifier`). `path` keeps its own query (`next`, `error`, `token`…).

@@ -22,7 +22,7 @@ import AuthAlert from "./auth/AuthAlert.jsx";
 import ErrorToast from "../platform/ErrorToast.jsx";
 import { withoutErrorQuery } from "./auth/authErrorQuery.js";
 import { addAccountIdentifier, isAddingAccount, withAddAccount } from "../platform/accountSwitch.js";
-import { cameFrom, fromScreen } from "../platform/addAccountGestures.js";
+import { cameFrom, fromScreen, stepBackTo } from "../platform/addAccountGestures.js";
 
 /**
  * OAuth debug findings snapshot (2026-03-11):
@@ -403,8 +403,9 @@ export default function Login() {
       // 2.2.19n addendum (owner, 20 Nov): while adding an account, Create account is opened with a note that it came from
       // here; if this Log in was itself opened from Create account, this link steps back to it instead. The screens
       // never pile up, so going back walks them in order: Create account › Log in › where the flow began.
-      if (addingAccount && cameFrom(location.state, "register")) navigate(-1);
-      else navigate(flowPath("/register"), addingAccount ? { state: fromScreen("login") } : undefined);
+      // #2744 (owner, 24 Nov): signed out too, so Back never alternates between the two (stepBackTo).
+      if (cameFrom(location.state, "register")) navigate(-1);
+      else navigate(flowPath("/register"), { state: fromScreen("login") });
     } finally {
       setSignupGateChecking(false);
     }
@@ -640,7 +641,14 @@ export default function Login() {
           <AuthAlert variant="is-error" role="alert" onDismiss={() => setErrors((previous) => ({ ...previous, form: "" }))}>
             <p>{errors.form}</p>
             {errors._suspended ? (
-              <Link to="/appeal" className="auth-entry-appeal-link">Submit an appeal</Link>
+              <Link
+                to="/appeal"
+                state={fromScreen("login")}
+                className="auth-entry-appeal-link"
+                onClick={(event) => { stepBackTo(event, location.state, "appeal", navigate); }}
+              >
+                Submit an appeal
+              </Link>
             ) : null}
           </AuthAlert>
         ) : null}
@@ -662,7 +670,12 @@ export default function Login() {
                 {`Continue with ${providerLabel(provider)}`}
               </button>
             ))}
-            <Link to="/forgot-password" className="auth-entry-secondary-btn">
+            <Link
+              to="/forgot-password"
+              state={fromScreen("login")}
+              className="auth-entry-secondary-btn"
+              onClick={(event) => { stepBackTo(event, location.state, "forgot", navigate); }}
+            >
               Set a password instead
             </Link>
           </div>
@@ -716,7 +729,12 @@ export default function Login() {
               </button>
             ) : null}
             {oauthNotice?.action === "waitlist" ? (
-              <Link className="auth-entry-secondary-btn" to={addingAccount ? flowPath("/register") : "/register"}>
+              <Link
+                className="auth-entry-secondary-btn"
+                to={addingAccount ? flowPath("/register") : "/register"}
+                state={fromScreen("login")}
+                onClick={(event) => { stepBackTo(event, location.state, "register", navigate); }}
+              >
                 Join the waitlist
               </Link>
             ) : null}
@@ -724,7 +742,7 @@ export default function Login() {
               <button
                 type="button"
                 className="auth-entry-secondary-btn"
-                onClick={() => navigate(flowPath(`/register/complete?token=${encodeURIComponent(oauthNotice?.token)}&via=${encodeURIComponent(oauthNotice?.via)}`))}
+                onClick={() => navigate(flowPath(`/register/complete?token=${encodeURIComponent(oauthNotice?.token)}&via=${encodeURIComponent(oauthNotice?.via)}`), { state: fromScreen("login") })}
               >
                 Continue signup
               </button>
@@ -846,7 +864,15 @@ export default function Login() {
             </div>
             {errors.password ? <p className="auth-entry-field-error" id="login-password-error" role="alert">{errors.password}</p> : null}
             <div className="auth-entry-password-footer">
-              <Link to="/forgot-password" className="auth-entry-link">Forgot password?</Link>
+              {/* #2744 (owner, 24 Nov): opened from Forgot password, this steps back to it instead of piling another on. */}
+              <Link
+                to="/forgot-password"
+                state={fromScreen("login")}
+                className="auth-entry-link"
+                onClick={(event) => { stepBackTo(event, location.state, "forgot", navigate); }}
+              >
+                Forgot password?
+              </Link>
             </div>
           </div>
 

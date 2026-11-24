@@ -166,10 +166,11 @@ export default function Register() {
   const loginPath = withAddAccount(withNextQuery("/login", nextPath), { adding: addingAccount });
   // 2.2.19n addendum (owner, 20 Nov): while adding an account, Log in opened before this screen is stepped back to
   // (never opened a second time), so going back walks Create account › Log in › where the flow began.
-  const backToLogin = addingAccount && cameFrom(location.state, "login");
+  // #2744 (owner, 24 Nov): signed out too, so Back never alternates between Create account and Log in.
+  const backToLogin = cameFrom(location.state, "login");
   const goToLogin = () => {
     if (backToLogin) navigate(-1);
-    else navigate(loginPath, addingAccount ? { state: fromScreen("register") } : undefined);
+    else navigate(loginPath, { state: fromScreen("register") });
   };
 
   const [initialDraft] = useState(readRegisterDraft);
@@ -1134,7 +1135,7 @@ export default function Register() {
           Already have an account?{" "}
           <Link
             to={loginPath}
-            state={addingAccount ? fromScreen("register") : undefined}
+            state={fromScreen("register")}
             onClick={(event) => {
               if (!backToLogin) return;
               event.preventDefault();

@@ -20,6 +20,7 @@ import { signupCountryUnavailable, signupGateFailure } from './auth/signupGates.
 import { loadSignupAvailability } from './auth/signupAvailability.js';
 import { nativeSessionBoundary } from '../platform/sessionBoundary.js';
 import { isAddingAccount, rememberDeviceLinkNotice, withAddAccount } from '../platform/accountSwitch.js';
+import { fromScreen, stepBackTo } from '../platform/addAccountGestures.js';
 import AuthAlert from "./auth/AuthAlert.jsx";
 
 const LEGAL_REQUIRED_MESSAGE = "Agree to the Terms of Service and acknowledge the Privacy Policy to create an account.";
@@ -469,7 +470,15 @@ export default function RegisterComplete() {
         </form>}
 
         <p className="auth-entry-footer-copy">
-          Changed your mind? <Link to={loginPath}>Log in</Link>
+          {/* #2744 (owner, 24 Nov): opened from Log in ("Continue signup"), this steps back to it, never piling another. */}
+          Changed your mind?{" "}
+          <Link
+            to={loginPath}
+            state={fromScreen("registerComplete")}
+            onClick={(event) => { stepBackTo(event, location.state, "login", navigate); }}
+          >
+            Log in
+          </Link>
         </p>
       </div>
     </SignupLayout>

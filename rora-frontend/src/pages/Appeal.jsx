@@ -1,9 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import axios from "../axios.jsx";
+import { fromScreen, stepBackTo } from "../platform/addAccountGestures.js";
 import roraLogo from "../assets/1.png";
 
 export default function Appeal() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  // #2744 (owner, 24 Nov): opened from Log in, the way back to it steps back instead of piling another Log in on top
+  // (Back then alternated between the two).
+  const backToLogin = (event) => { stepBackTo(event, location.state, "login", navigate); };
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [statement, setStatement] = useState("");
@@ -57,7 +63,7 @@ export default function Appeal() {
                   after the review period. This may take up to 48 hours.
                 </p>
                 <p style={{ marginTop: "1.5rem" }}>
-                  <Link to="/login">Return to login</Link>
+                  <Link to="/login" state={fromScreen("appeal")} onClick={backToLogin}>Return to login</Link>
                 </p>
               </section>
             </div>
@@ -118,7 +124,7 @@ export default function Appeal() {
                   <button type="submit" disabled={submitting || statement.trim().length < 20}>
                     {submitting ? "Submitting..." : "Submit Appeal"}
                   </button>
-                  <Link to="/login">Back to login</Link>
+                  <Link to="/login" state={fromScreen("appeal")} onClick={backToLogin}>Back to login</Link>
                 </div>
               </form>
             </div>
