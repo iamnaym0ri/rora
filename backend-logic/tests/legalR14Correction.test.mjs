@@ -142,9 +142,9 @@ describe("legal r14 / terms r11: the bases plus only the owner-directed learning
     // Release 2.2.19k: restated again, to r11 terms + r16 privacy (legalR16Correction.test.mjs).
     // Release 2.2.19q (List 01 S6): restated to the successor pair (r11 terms + r17 privacy; legalR17Correction.test.mjs).
     // Release 2.2.19u (List 03 part 4): restated to the successor pair (r11 terms + r18 privacy; legalR18Correction.test.mjs).
-    // Release 2.2.19z.3 (owner O7, 24 Nov): restated to the successor pair (r12 terms + r19 privacy; legalR19Correction.test.mjs).
-    const R16 = "privacy:2026-11-24.r19:4dc0b774ac8195d3";
-    const T12 = "terms:2026-11-24.r12:bcec3e71092667af";
+    // Release 2.2.19z.3 (owner O7, 24 Nov) and 2.2.19z.5 (#2780): restated to the successor pair (r13 terms + r20 privacy; legalR20Correction.test.mjs).
+    const R16 = "privacy:2026-11-24.r20:11fe6c6431bf82a6";
+    const T12 = "terms:2026-11-24.r13:83469c3a9122a890";
     expect(release.intendedSelection).toEqual({ terms: T12, privacy: R16 });
     expect(release.documentHashes).toEqual({ terms: catalog.documents[T12].sha256, privacy: catalog.documents[R16].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");

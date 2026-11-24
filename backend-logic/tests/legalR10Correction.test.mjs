@@ -83,8 +83,8 @@ describe("legal r10: r9 plus only the deletion correction", () => {
   // Release 2.2.19: restated. r14 privacy and r11 terms (r13 and r10 plus the owner-directed learning sentences,
   // legalR14Correction.test.mjs) superseded them as the selected upcoming pair, same 2 December date.
   test("the release selects the r11 terms (r10's successor; not activated), and the catalog announces them as upcoming", () => {
-    // Release 2.2.19z.3 (owner O7, 24 Nov): restated to the successor pair (r12 terms + r19 privacy; legalR19Correction.test.mjs).
-    const T11 = "terms:2026-11-24.r12:bcec3e71092667af";
+    // Release 2.2.19z.3 (owner O7, 24 Nov) and 2.2.19z.5 (#2780): restated to the successor pair (r13 terms + r20 privacy; legalR20Correction.test.mjs).
+    const T11 = "terms:2026-11-24.r13:83469c3a9122a890";
     expect(catalog.documents[R10.terms]).toBeTruthy();
     expect(release.intendedSelection.terms).toBe(T11);
     expect(release.documentHashes.terms).toBe(catalog.documents[T11].sha256);

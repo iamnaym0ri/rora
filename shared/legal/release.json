@@ -1,11 +1,11 @@
 {
   "intendedSelection": {
-    "terms": "terms:2026-11-24.r12:bcec3e71092667af",
-    "privacy": "privacy:2026-11-24.r19:4dc0b774ac8195d3"
+    "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+    "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6"
   },
   "documentHashes": {
-    "privacy": "4dc0b774ac8195d3133c5aa42699a00be449c62895c88f74c9b6eaab84c0bdc6",
-    "terms": "bcec3e71092667af2f1653d95b96f7f2c4f35ca3724f733ffd3242606a549375"
+    "privacy": "11fe6c6431bf82a69203467a494b215c83f29c137421ef77ed96a739faf648bd",
+    "terms": "83469c3a9122a8902c65425eeb5ba28ae8135b7b3e777e88400a40488983cce3"
   },
   "effectiveDate": "2026-12-02",
   "activationAllowed": false,
@@ -14,7 +14,7 @@
     "contact_and_market_scope": true,
     "liability_choice": true,
     "origin_and_cdn": true,
-    "retained_copies": false,
+    "retained_copies": true,
     "schema_and_workers": true,
     "deployed_scheduling": true,
     "provider_configuration": true,

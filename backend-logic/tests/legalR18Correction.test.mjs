@@ -87,8 +87,8 @@ describe("legal r18: r17 plus only the approved sentence on device copies", () =
   });
 
   test("the release selects the successor pair of r11 terms and r18 privacy (not activated); the catalog announces it as upcoming", () => {
-    // Release 2.2.19z.3 (owner O7, 24 Nov): restated to the successor pair (r12 terms + r19 privacy; legalR19Correction.test.mjs).
-    const T12 = "terms:2026-11-24.r12:bcec3e71092667af", R19 = "privacy:2026-11-24.r19:4dc0b774ac8195d3";
+    // Release 2.2.19z.3 (owner O7, 24 Nov) and 2.2.19z.5 (#2780): restated to the successor pair (r13 terms + r20 privacy; legalR20Correction.test.mjs).
+    const T12 = "terms:2026-11-24.r13:83469c3a9122a890", R19 = "privacy:2026-11-24.r20:11fe6c6431bf82a6";
     expect(release.intendedSelection).toEqual({ terms: T12, privacy: R19 });
     expect(release.documentHashes).toEqual({ terms: catalog.documents[T12].sha256, privacy: catalog.documents[R19].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
@@ -100,10 +100,10 @@ describe("legal r18: r17 plus only the approved sentence on device copies", () =
     for (const key of ["backups-interim", "provider-gifs-privacy", "cloudflare-edge-check"]) {
       const list = catalog.interimNotices[key].appliesTo;
       expect(list.indexOf(R18)).toBe(list.indexOf(R17.id) + 1);
-      // Release 2.2.19z.3: r19 follows r18 and terms r12 follows r11 (legalR19Correction.test.mjs).
-      expect(list.at(-1)).toBe("privacy:2026-11-24.r19:4dc0b774ac8195d3");
+      // Release 2.2.19z.3: r19 follows r18 and terms r12 follows r11; 2.2.19z.5: r20 and r13 follow them (legalR20Correction.test.mjs).
+      expect(list.at(-1)).toBe("privacy:2026-11-24.r20:11fe6c6431bf82a6");
     }
-    expect(catalog.interimNotices["provider-gifs-terms"].appliesTo.at(-1)).toBe("terms:2026-11-24.r12:bcec3e71092667af"); // Release 2.2.19z.3: r19 follows r18 and terms r12 follows r11 (legalR19Correction.test.mjs).
+    expect(catalog.interimNotices["provider-gifs-terms"].appliesTo.at(-1)).toBe("terms:2026-11-24.r13:83469c3a9122a890"); // Release 2.2.19z.3: r19 follows r18 and terms r12 follows r11; 2.2.19z.5: r20 and r13 follow them (legalR20Correction.test.mjs).
     for (const key of ["safety-checks-interim", "release-2-interim", "deletion-interim"]) {
       expect(catalog.interimNotices[key].appliesTo).toEqual([catalog.current.privacy]);
     }

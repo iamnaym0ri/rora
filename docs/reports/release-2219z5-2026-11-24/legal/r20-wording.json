@@ -1,0 +1,15 @@
+{
+  "base": "privacy:2026-11-24.r19:4dc0b774ac8195d3",
+  "version": "2026-11-24.r20",
+  "effectiveDate": "2026-12-02",
+  "approval": "Owner, 24 Nov 2026, through the coordinator (#2780): \"let's go with the recommendation for the three decisions\". Item 3 of #2774: adopt docs/reports/release-2219z4-2026-11-24/legal-text-diff.md as privacy r20 + terms r13: the two sentences, plus the changelog line, the same 2 December 2026 effective date and no notice (no email, no new acceptance, as r10-r19). Since 2.2.19z.4 an automatic check verifies each completed erasure; the operator is alerted only to what it finds or cannot confirm.",
+  "changes": [
+    {
+      "section": "p10",
+      "index": 5,
+      "sentenceBefore": "The account is then erased automatically, within 30 days after the deadline: the records that mention you are handled by fixed rules, and the operator is alerted to verify the completed erasure and to check copies held elsewhere.",
+      "sentenceAfter": "The account is then erased automatically, within 30 days after the deadline: the records that mention you are handled by fixed rules, and an automatic check then verifies the completed erasure and copies held elsewhere, alerting the operator to anything it finds or cannot confirm."
+    }
+  ],
+  "changelog": "24 November 2026: one change to the earlier version of 24 November 2026, with the same 2 December 2026 effective date. An automatic check now verifies each completed erasure and the copies held elsewhere; the operator is alerted only to what it finds or cannot confirm (see \"Retention, deletion and remaining copies\"). Nothing else changed."
+}

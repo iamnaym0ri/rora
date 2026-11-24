@@ -126,14 +126,16 @@ describe("legal r19 / terms r12: r18 and r11 plus only the approved passages (ow
     expect(read("embed-worker/media_assessment.py")).toMatch(/def apply_unchecked_rule\(/);
   });
 
-  test("the release selects r12 terms and r19 privacy (not activated); the catalog announces them as upcoming", () => {
-    expect(release.intendedSelection).toEqual({ terms: NEXT.terms, privacy: NEXT.privacy });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents[NEXT.terms].sha256, privacy: catalog.documents[NEXT.privacy].sha256 });
+  test("the release selects the successor pair of r12 terms and r19 privacy (not activated); the catalog announces it as upcoming", () => {
+    // Release 2.2.19z.5 (#2780): restated to the successor pair (r13 terms + r20 privacy; legalR20Correction.test.mjs).
+    const T13 = "terms:2026-11-24.r13:83469c3a9122a890", R20 = "privacy:2026-11-24.r20:11fe6c6431bf82a6";
+    expect(release.intendedSelection).toEqual({ terms: T13, privacy: R20 });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents[T13].sha256, privacy: catalog.documents[R20].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
-    expect(catalog.upcoming).toEqual({ terms: NEXT.terms, privacy: NEXT.privacy });
+    expect(catalog.upcoming).toEqual({ terms: T13, privacy: R20 });
   });
 
-  test("the owner's 24 Nov confirmations are recorded: 12 of 14, activation still off (O3, O8 remain)", () => {
+  test("the owner's 24 Nov confirmations are recorded (12 of 14 then; 13 since #2780, legalR20Correction), activation still off", () => {
     // O1 contact_and_market_scope, O4 provider_configuration, O6 absence_and_removal (with F1, #2749), O7 age_and_regions,
     // and reviewedFinalDocuments (the owner confirmed the r19/r12 wording): "Approve for the switch, no notice."
     // O5 mailbox_delivery (#2766/#2767): an outside address emailed rora-contact@, the owner replied from that inbox and
@@ -142,7 +144,7 @@ describe("legal r19 / terms r12: r18 and r11 plus only the approved passages (ow
       expect(release.requirements[key]).toBe(true);
     }
     expect(Object.entries(release.requirements).filter(([, v]) => v !== true).map(([k]) => k))
-      .toEqual(["retained_copies", "admin_data_handling"]);
+      .toEqual(["admin_data_handling"]); // Release 2.2.19z.5 (#2780): retained_copies closed on the system check.
     expect(release.activationAllowed).toBe(false);
   });
 
@@ -150,11 +152,11 @@ describe("legal r19 / terms r12: r18 and r11 plus only the approved passages (ow
     for (const key of ["backups-interim", "provider-gifs-privacy", "cloudflare-edge-check"]) {
       const list = catalog.interimNotices[key].appliesTo;
       expect(list.indexOf(NEXT.privacy)).toBe(list.indexOf(BASE.privacy.id) + 1);
-      expect(list.at(-1)).toBe(NEXT.privacy);
+      expect(list.at(-1)).toBe("privacy:2026-11-24.r20:11fe6c6431bf82a6"); // Release 2.2.19z.5: r20 follows r19 (legalR20Correction.test.mjs).
     }
     const terms = catalog.interimNotices["provider-gifs-terms"].appliesTo;
     expect(terms.indexOf(NEXT.terms)).toBe(terms.indexOf(BASE.terms.id) + 1);
-    expect(terms.at(-1)).toBe(NEXT.terms);
+    expect(terms.at(-1)).toBe("terms:2026-11-24.r13:83469c3a9122a890"); // Release 2.2.19z.5: terms r13 follows r12.
     for (const key of ["safety-checks-interim", "release-2-interim", "deletion-interim"]) {
       expect(catalog.interimNotices[key].appliesTo).toEqual([catalog.current.privacy]);
     }
