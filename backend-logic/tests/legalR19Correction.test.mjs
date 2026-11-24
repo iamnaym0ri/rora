@@ -135,7 +135,7 @@ describe("legal r19 / terms r12: r18 and r11 plus only the approved passages (ow
     expect(catalog.upcoming).toEqual({ terms: T13, privacy: R20 });
   });
 
-  test("the owner's 24 Nov confirmations are recorded (12 of 14 then; 13 since #2780, legalR20Correction), activation still off", () => {
+  test("the owner's 24 Nov confirmations are recorded (12 of 14 then; 13 since #2780, 14 since #2804, legalR20Correction), activation still off", () => {
     // O1 contact_and_market_scope, O4 provider_configuration, O6 absence_and_removal (with F1, #2749), O7 age_and_regions,
     // and reviewedFinalDocuments (the owner confirmed the r19/r12 wording): "Approve for the switch, no notice."
     // O5 mailbox_delivery (#2766/#2767): an outside address emailed rora-contact@, the owner replied from that inbox and
@@ -144,7 +144,7 @@ describe("legal r19 / terms r12: r18 and r11 plus only the approved passages (ow
       expect(release.requirements[key]).toBe(true);
     }
     expect(Object.entries(release.requirements).filter(([, v]) => v !== true).map(([k]) => k))
-      .toEqual(["admin_data_handling"]); // Release 2.2.19z.5 (#2780): retained_copies closed on the system check.
+      .toEqual([]); // 2.2.19z.5 (#2780): retained_copies closed on the system check; #2804: O8 admin_data_handling.
     expect(release.activationAllowed).toBe(false);
   });
 

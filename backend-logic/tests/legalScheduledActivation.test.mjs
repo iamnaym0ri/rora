@@ -58,10 +58,10 @@ function fakeDb({ notice = NOTICE, selected = row(OLD), updateRows } = {}) {
 }
 
 describe("the readiness rule: 00:00 UTC on the effective date, and only with every prerequisite recorded", () => {
-  it("today's release: only the recorded prerequisites block; the documents, hashes and dates all attest", () => {
+  it("today's release: 14 of 14 recorded (#2804), so only the arming switch blocks; the documents, hashes and dates all attest", () => {
     const r = inspectScheduledActivation(catalog, release, { notice: NOTICE, now: AT });
     expect(r).toMatchObject({ due: true, effectiveDate: "2026-12-02", selection: NEW });
-    expect(r.issues).toEqual(["release_prerequisites_unresolved", "release_evidence_incomplete"]);
+    expect(r.issues).toEqual(["release_prerequisites_unresolved"]);
   });
   it("armed: not due one millisecond before 00:00 UTC on 2 December, due at it, no issues", () => {
     expect(inspectScheduledActivation(catalog, armed, { notice: NOTICE, now: BEFORE })).toMatchObject({ due: false, issues: [] });
@@ -128,7 +128,7 @@ describe("the job (essential.legal_activation)", () => {
     const db = fakeDb(), l = log();
     await expect(runScheduledLegalActivation({ now: AT, db, release, log: l })).rejects.toMatchObject({ code: "legal_activation_blocked" });
     expect(db.state.updates).toEqual([]);
-    expect(l.error.mock.calls[0][0].issues).toEqual(["release_prerequisites_unresolved", "release_evidence_incomplete"]);
+    expect(l.error.mock.calls[0][0].issues).toEqual(["release_prerequisites_unresolved"]); // 14 of 14 since #2804; activationAllowed still false
   });
   it("a selection it did not expect is never overwritten; a lost race to the same pair is fine", async () => {
     const other = fakeDb({ selected: { terms_id: OLD.terms, privacy_id: "privacy:2026-09-08.r5:846bdf702679b580" } });

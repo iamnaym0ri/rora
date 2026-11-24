@@ -17,11 +17,14 @@ function simulatedReady() {
   for (const id of Object.values(catalog.current)) catalog.documents[id].effectiveDate = release.effectiveDate;
   return { catalog, release };
 }
-test('ordinary selected documents and unfinished evidence block the intended processing', () => {
+test('ordinary selected documents and the unarmed release block the intended processing', () => {
   const { catalog, release } = readLegalRelease();
   expect(inspectLegalRelease(catalog, release)).toEqual(expect.arrayContaining(['terms_selection_mismatch', 'privacy_selection_mismatch', 'release_prerequisites_unresolved']));
   expect(() => assertLegalReleaseReady()).toThrow(/not ready/);
-  expect(inspectLegalRelease(proposed, release)).toContain('release_evidence_incomplete');
+  // 14 of 14 recorded since #2804 (O8): the evidence is complete, so only activationAllowed (the arming release) blocks.
+  // Unfinished evidence is still refused: see the two tests below.
+  expect(inspectLegalRelease(proposed, release)).toContain('release_prerequisites_unresolved');
+  expect(inspectLegalRelease(proposed, release)).not.toContain('release_evidence_incomplete');
 });
 test('only a matching final pair and complete prerequisites pass a simulated release', () => {
   const { catalog, release } = simulatedReady();
