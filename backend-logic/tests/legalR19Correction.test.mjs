@@ -3,7 +3,7 @@
 // appended changelog line: Texas, Utah and Louisiana 18+ in the five paragraphs (O7 §4b) and the unchecked-image
 // sentence (O7 §4a). Like r10-r18 they keep the 2 December 2026 effective date, ask for no acceptance and send no
 // notice (step L19 repoints the record). This pins all of it mechanically, pins the claims to the code that makes them
-// true, and pins the owner-confirmed activation flags (11 of 14; activation stays off).
+// true, and pins the owner-confirmed activation flags (12 of 14 since O5, #2766; activation stays off).
 import fs from "node:fs";
 import crypto from "node:crypto";
 import { describe, expect, test } from "vitest";
@@ -133,14 +133,16 @@ describe("legal r19 / terms r12: r18 and r11 plus only the approved passages (ow
     expect(catalog.upcoming).toEqual({ terms: NEXT.terms, privacy: NEXT.privacy });
   });
 
-  test("the owner's 24 Nov confirmations are recorded: 11 of 14, activation still off (O3, O5, O8 remain)", () => {
+  test("the owner's 24 Nov confirmations are recorded: 12 of 14, activation still off (O3, O8 remain)", () => {
     // O1 contact_and_market_scope, O4 provider_configuration, O6 absence_and_removal (with F1, #2749), O7 age_and_regions,
     // and reviewedFinalDocuments (the owner confirmed the r19/r12 wording): "Approve for the switch, no notice."
-    for (const key of ["contact_and_market_scope", "provider_configuration", "absence_and_removal", "age_and_regions", "reviewedFinalDocuments"]) {
+    // O5 mailbox_delivery (#2766/#2767): an outside address emailed rora-contact@, the owner replied from that inbox and
+    // the reply arrived outside; reported by the owner at about 19:26Z on 24 Nov.
+    for (const key of ["contact_and_market_scope", "provider_configuration", "absence_and_removal", "age_and_regions", "reviewedFinalDocuments", "mailbox_delivery"]) {
       expect(release.requirements[key]).toBe(true);
     }
     expect(Object.entries(release.requirements).filter(([, v]) => v !== true).map(([k]) => k))
-      .toEqual(["retained_copies", "mailbox_delivery", "admin_data_handling"]);
+      .toEqual(["retained_copies", "admin_data_handling"]);
     expect(release.activationAllowed).toBe(false);
   });
 

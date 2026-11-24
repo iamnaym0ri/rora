@@ -18,7 +18,7 @@
     "schema_and_workers": true,
     "deployed_scheduling": true,
     "provider_configuration": true,
-    "mailbox_delivery": false,
+    "mailbox_delivery": true,
     "absence_and_removal": true,
     "age_and_regions": true,
     "advance_notice": true,
