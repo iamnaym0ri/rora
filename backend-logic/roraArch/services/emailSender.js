@@ -10,7 +10,25 @@
  */
 
 import { logger } from "../../shared/logger.js";
-import { resolveEmailSenderMode } from "../contracts/systemSettings.js";
+
+const ENV_EMAIL_SENDER_MODES = new Set(["log", "resend"]);
+
+/**
+ * The database-backed mode is loaded only when a database is configured.
+ * A static import pulled in shared/db.js, which refuses to load without
+ * SUPABASE_URL, so a sender with no database (the private legal-case deadline
+ * watch on the operator's server) failed before it could send anything. With
+ * no database the result is the same as an unset system setting:
+ * EMAIL_SENDER_MODE, else "log".
+ */
+async function resolveSenderMode() {
+  if (String(process.env.SUPABASE_URL || "").trim()) {
+    const { resolveEmailSenderMode } = await import("../contracts/systemSettings.js");
+    return resolveEmailSenderMode();
+  }
+  const envMode = String(process.env.EMAIL_SENDER_MODE || "").trim().toLowerCase();
+  return ENV_EMAIL_SENDER_MODES.has(envMode) ? envMode : "log";
+}
 
 /**
  * Send a verification email with a 6-digit code.
@@ -43,7 +61,7 @@ function purposeCopy(purpose, code) {
 }
 
 export async function sendVerificationEmail({ to, code, purpose }) {
-  const mode = await resolveEmailSenderMode();
+  const mode = await resolveSenderMode();
 
   if (mode === "log") {
     const domain = String(to || "").split("@")[1] || "unknown-domain";
@@ -155,7 +173,7 @@ export async function sendTransactionalEmail({ to, subject, text, html, purpose 
     );
   }
 
-  const mode = await resolveEmailSenderMode();
+  const mode = await resolveSenderMode();
 
   if (mode === "log") {
     const domain = String(to || "").split("@")[1] || "unknown-domain";
