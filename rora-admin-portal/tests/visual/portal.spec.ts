@@ -229,6 +229,23 @@ test("admin support services page lists detail and patches policy", async ({ pag
   });
 });
 
+test("admin sidebar shows Takedown requests and Held text under Today (#2797)", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("admin", ACTIONS.admin),
+  });
+  await gotoPortal(page, "/dashboard");
+
+  await expect(page.getByRole("tab", { name: "Today" })).toHaveAttribute("aria-selected", "true");
+  const nav = page.locator("#portal-nav");
+  const labels = await nav.getByRole("link").allTextContents();
+  const at = (name) => labels.findIndex((label) => label.includes(name));
+  for (const name of ["Takedown requests", "Held text"]) {
+    await expect(nav.getByRole("link", { name })).toBeVisible();
+    expect(at(name)).toBeGreaterThan(at("Reports"));
+  }
+  expect(at("Reports")).toBeGreaterThan(at("Review Queue"));
+});
+
 test("root navigation includes emergency controls", async ({ page }) => {
   await installPortalMock(page, {
     session: buildSession("root", ACTIONS.root),

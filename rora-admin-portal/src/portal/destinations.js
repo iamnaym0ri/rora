@@ -85,6 +85,27 @@ export const DESTINATIONS = [
     description: "What users reported, and what was decided.",
     actions: ["handle_reports"],
   },
+  // Takedown requests and Held text sat in a "moderation" workspace that
+  // WORKSPACES never had, so the sidebar dropped them (#2797). They are
+  // review work with deadlines, so they belong beside the queue and reports.
+  {
+    id: "takedown-requests",
+    workspace: "today",
+    label: "Takedown requests",
+    path: "/takedown-requests",
+    title: "Takedown requests",
+    description: "TAKE IT DOWN notices with their 48-hour removal deadlines.",
+    actions: ["view_takedown_requests"],
+  },
+  {
+    id: "held-texts",
+    workspace: "today",
+    label: "Held text",
+    path: "/held-texts",
+    title: "Held text",
+    description: "Text the filter held for review. Release sends it as the sender; Refuse keeps it from being sent.",
+    actions: ["view_held_texts"],
+  },
   {
     id: "safety",
     workspace: "today",
@@ -104,25 +125,7 @@ export const DESTINATIONS = [
     title: "Cloudflare CSAM notice",
     description: "A file Cloudflare's CSAM Scanning Tool matched: withhold, seal and handle it. Root only.",
     actions: ["record_cloudflare_csam_notice"],
-  },  {
-    id: "takedown-requests",
-    workspace: "moderation",
-    label: "Takedown requests",
-    path: "/takedown-requests",
-    title: "Takedown requests",
-    description: "TAKE IT DOWN notices with their 48-hour removal deadlines.",
-    actions: ["view_takedown_requests"],
   },
-  {
-    id: "held-texts",
-    workspace: "moderation",
-    label: "Held text",
-    path: "/held-texts",
-    title: "Held text",
-    description: "Text the filter held for review. Release sends it as the sender; Refuse keeps it from being sent.",
-    actions: ["view_held_texts"],
-  },
-
   {
     id: "appeals",
     workspace: "today",
