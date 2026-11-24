@@ -142,25 +142,36 @@ export async function readRecoveryListing(db = supabase) {
 
 /**
  * Check every open completed deletion that is due (never checked, or its window or recheck time has come), oldest
- * first, at most BATCH per run. Returns counts per outcome; no ids. A person's concurrent decision wins (the record
- * call refuses a changed item and it is skipped).
+ * first, at most BATCH per run. Then (2.2.19z.5, #2780) re-check every copies_found item whose copies were fixed and the
+ * fix recorded (record_deletion_remediation_v1 makes it due): the same evidence and the same classification, recorded
+ * by record_system_deletion_recheck_v1. Returns counts per outcome; no ids. A person's concurrent decision wins (the
+ * record call refuses a changed item and it is skipped).
  */
 export async function runSystemDeletionChecks({ db = supabase, now = Date.now, manifest = flattenManifest(), readListing = readRecoveryListing } = {}) {
-  const result = { checked: 0, waiting: 0, exception: 0, copies_found: 0, verified: 0, skipped: 0, unrecorded: 0 };
+  const result = { checked: 0, waiting: 0, exception: 0, copies_found: 0, verified: 0, skipped: 0, unrecorded: 0, rechecked: 0 };
+  const due = iso(now());
   const { data, error } = await db.from('account_deletion_verifications').select('request_id,revision,completed_at')
     .not('completed_at', 'is', null).eq('state', 'pending')
-    .or(`system_check_due_at.is.null,system_check_due_at.lte."${iso(now())}"`)
+    .or(`system_check_due_at.is.null,system_check_due_at.lte."${due}"`)
     .order('completed_at').limit(BATCH);
   if (error) throw Object.assign(new Error('Deletion verification check unavailable'), { code: 'deletion_verification_unavailable' });
-  if (!data?.length) return result;
+  // Only an item the system itself found copies on carries a due time while copies_found: the recorded fix set it.
+  const fixed = await db.from('account_deletion_verifications').select('request_id,revision,completed_at')
+    .not('completed_at', 'is', null).eq('state', 'copies_found').eq('system_outcome', 'copies_found')
+    .not('system_check_due_at', 'is', null).lte('system_check_due_at', due)
+    .order('completed_at').limit(BATCH);
+  if (fixed.error) throw Object.assign(new Error('Deletion verification check unavailable'), { code: 'deletion_verification_unavailable' });
+  const items = [...(data || []).map((item) => ({ item, record: 'record_system_deletion_verification_v1' })),
+    ...(fixed.data || []).map((item) => ({ item, record: 'record_system_deletion_recheck_v1' }))];
+  if (!items.length) return result;
   const listing = await readListing(db);
-  for (const item of data) {
+  for (const { item, record } of items) {
     // A failed read is retried on the next run (the job reports it), not recorded: a database hiccup is not an
     // exception for the owner. Evidence that arrives but cannot be read is an exception.
     const evidence = await db.rpc('deletion_system_evidence_v1', { p_request: item.request_id, p_manifest: manifest });
     if (evidence.error) { result.unrecorded += 1; continue; }
     const check = classifyDeletion({ completedAt: item.completed_at, evidence: evidence.data, listing, now: now() });
-    const recorded = await db.rpc('record_system_deletion_verification_v1', {
+    const recorded = await db.rpc(record, {
       p_request: item.request_id, p_revision: item.revision, p_outcome: check.outcome, p_check: check.record,
       p_due_at: check.dueAt, p_findings: check.findings,
     });
@@ -171,6 +182,7 @@ export async function runSystemDeletionChecks({ db = supabase, now = Date.now, m
     }
     result.checked += 1;
     result[check.outcome] += 1;
+    if (record === 'record_system_deletion_recheck_v1') result.rechecked += 1;
   }
   return result;
 }

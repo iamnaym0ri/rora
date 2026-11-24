@@ -119,6 +119,16 @@ function store(rows, evidence, { record } = {}) {
       if (args.p_outcome === 'verified' || args.p_outcome === 'copies_found') { row.state = args.p_outcome; row.revision += 1; }
       return row;
     },
+    // Migration 74's guards are proven on Postgres (deletionRecheck.pgproof.mjs); this records like it does.
+    record_system_deletion_recheck_v1: async (args, tables) => {
+      calls.push({ ...args, recheck: true });
+      const row = tables.account_deletion_verifications.find((r) => r.request_id === args.p_request);
+      if (args.p_outcome === 'copies_found') Object.assign(row, { copy_findings: args.p_findings, system_check_due_at: null });
+      else Object.assign(row, { state: args.p_outcome === 'verified' ? 'verified' : 'pending', copy_findings: {},
+        system_outcome: args.p_outcome, system_check: args.p_check, system_check_due_at: args.p_due_at });
+      row.revision += 1;
+      return row;
+    },
   } });
   return { db, calls };
 }
@@ -134,13 +144,46 @@ test('runner: due items only, one record per item, counts per outcome and no ids
   const evidence = (id) => (id === 5 ? { ...clean(), media: { ...clean().media, still_stored: 1 } } : clean());
   const { db, calls } = store(rows, evidence);
   const out = await runSystemDeletionChecks({ db: db.client, now: () => now });
-  expect(out).toEqual({ checked: 3, waiting: 1, exception: 0, copies_found: 1, verified: 1, skipped: 0, unrecorded: 0 });
+  expect(out).toEqual({ checked: 3, waiting: 1, exception: 0, copies_found: 1, verified: 1, skipped: 0, unrecorded: 0, rechecked: 0 });
   // Oldest completion first.
   expect(calls.map((c) => [c.p_request, c.p_outcome])).toEqual([[1, 'verified'], [5, 'copies_found'], [2, 'waiting']]);
   // The empty listing table means "not published yet": the window is the backups evidence.
   expect(calls[0].p_check.categories.backups).toMatchObject({ basis: 'retention_window', listing: 'not_published' });
   expect(calls[1].p_findings).toEqual({ managed_media: 1 });
   // Second run: the waiting item is not due again until its window ends.
+  expect(await runSystemDeletionChecks({ db: db.client, now: () => now })).toMatchObject({ checked: 0 });
+});
+
+test('runner (#2780): a copies_found item is re-checked only after its fix was recorded (due), then waits like any other', async () => {
+  const rows = [
+    // The system found copies; the fix was recorded (due now): re-checked, open again, waiting for its windows.
+    { request_id: 7, revision: 2, state: 'copies_found', system_outcome: 'copies_found', completed_at: new Date(now - 18 * DAY).toISOString(),
+      system_check_due_at: new Date(now - 1000).toISOString(), copy_findings: { staff_records: 3 } },
+    // The system found copies, nothing recorded yet: never touched.
+    { request_id: 8, revision: 2, state: 'copies_found', system_outcome: 'copies_found', completed_at: completedAt, system_check_due_at: null },
+    // A person reported copies (no system outcome): never touched by the system.
+    { request_id: 9, revision: 3, state: 'copies_found', system_outcome: null, completed_at: completedAt, system_check_due_at: new Date(now - 1000).toISOString() },
+  ];
+  const { db, calls } = store(rows, () => clean());
+  const out = await runSystemDeletionChecks({ db: db.client, now: () => now });
+  expect(out).toEqual({ checked: 1, waiting: 1, exception: 0, copies_found: 0, verified: 0, skipped: 0, unrecorded: 0, rechecked: 1 });
+  expect(calls).toHaveLength(1);
+  expect(calls[0]).toMatchObject({ p_request: 7, p_revision: 2, p_outcome: 'waiting', p_findings: null, recheck: true });
+  expect(calls[0].p_check.categories.staff_records.status).toBe('pass');
+  expect(db.tables.account_deletion_verifications[0]).toMatchObject({ state: 'pending', system_outcome: 'waiting', revision: 3 });
+  // Not due again until its provider window ends; the untouched items stay as they were.
+  expect(await runSystemDeletionChecks({ db: db.client, now: () => now })).toMatchObject({ checked: 0, rechecked: 0 });
+  expect(db.tables.account_deletion_verifications[1]).toMatchObject({ state: 'copies_found', revision: 2 });
+  expect(db.tables.account_deletion_verifications[2]).toMatchObject({ state: 'copies_found', revision: 3 });
+});
+
+test('runner (#2780): a re-check that still finds the copy keeps the item copies_found and not due again', async () => {
+  const rows = [{ request_id: 7, revision: 2, state: 'copies_found', system_outcome: 'copies_found', completed_at: completedAt,
+    system_check_due_at: new Date(now - 1000).toISOString(), copy_findings: { managed_media: 1 } }];
+  const { db, calls } = store(rows, () => ({ ...clean(), media: { ...clean().media, still_stored: 1 } }));
+  expect(await runSystemDeletionChecks({ db: db.client, now: () => now })).toMatchObject({ checked: 1, copies_found: 1, rechecked: 1 });
+  expect(calls[0]).toMatchObject({ p_outcome: 'copies_found', p_findings: { managed_media: 1 }, p_due_at: null });
+  expect(db.tables.account_deletion_verifications[0]).toMatchObject({ state: 'copies_found', system_check_due_at: null });
   expect(await runSystemDeletionChecks({ db: db.client, now: () => now })).toMatchObject({ checked: 0 });
 });
 
