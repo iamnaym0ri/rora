@@ -30,6 +30,24 @@ const RETENTION_PROCESS_PREFIX = "worker.retention_jobs";
 const EMBED_PROCESS_KEY = "worker.embed";
 
 /**
+ * #2729: is there nothing for the embed worker to do? True only when both of its queues read as empty: no embedding
+ * job `pending`/`locked` and no media screening job `pending`/`claimed`. A read error throws (the caller treats it as
+ * "not idle").
+ */
+export async function embedQueuesIdle({ db = supabase } = {}) {
+  const head = async (table, statuses) => {
+    const { count, error } = await db.from(table).select("id", { count: "exact", head: true }).in("status", statuses);
+    if (error) throw error;
+    return Number(count ?? NaN);
+  };
+  const [embedding, media] = await Promise.all([
+    head("verse_embedding_jobs", ["pending", "locked"]),
+    head("moderation_media_jobs", ["pending", "claimed"]),
+  ]);
+  return embedding === 0 && media === 0;
+}
+
+/**
  * The five retention jobs and the cadence each one claims.
  *
  * Declared here rather than read from the rows, because a job that has NEVER
@@ -129,8 +147,7 @@ export const embedWorkerHeartbeatCollector = Object.freeze({
     sourceId: "embed.worker_heartbeat",
     mechanism: COLLECTION_MECHANISM.HEARTBEAT,
   }],
-  async collect({ now = new Date(), db = supabase } = {}) {
-    const model = createProcessRunModel({ db });
+  async collect({ now = new Date(), db = supabase, model = createProcessRunModel({ db }), queuesIdle = embedQueuesIdle } = {}) {
     const { ok, summaries } = await model.summaries({ processKeys: [EMBED_PROCESS_KEY] });
     if (!ok) {
       throw Object.assign(new Error("worker heartbeat unreadable"), { code: "embed_heartbeat_read_failed" });
@@ -144,17 +161,28 @@ export const embedWorkerHeartbeatCollector = Object.freeze({
     // busy worker is never called dead and tight enough that a stopped one is
     // noticed within a sweep or two.
     const window = 300;
-    const state = entry === null ? HEALTH_STATE.NEVER_OBSERVED
+    let state = entry === null ? HEALTH_STATE.NEVER_OBSERVED
       : lastRunAge > window ? HEALTH_STATE.STALE
         : HEALTH_STATE.HEALTHY;
+
+    // #2729: the worker sleeps between requests (Railway App Sleeping) and the API wakes it when work arrives, so a
+    // quiet night leaves its last batch hours old. With nothing queued for it, that is idle, not dead: it counts as
+    // healthy, observed NOW (so the automation's evidence floor stays fresh and no "stale" anomaly is filed). Any
+    // waiting job, or a queue that can't be read, keeps the old verdict: stale.
+    let idle = false;
+    if (state === HEALTH_STATE.STALE && await queuesIdle({ db }).catch(() => false) === true) {
+      state = HEALTH_STATE.HEALTHY;
+      idle = true;
+    }
 
     return [observation({
       systemId: "worker.embed",
       sourceId: "embed.worker_heartbeat",
       mechanism: COLLECTION_MECHANISM.HEARTBEAT,
       kind: OBSERVATION_KIND.LIVENESS,
-      observedAt: entry?.lastRun?.started_at ? new Date(entry.lastRun.started_at) : now,
+      observedAt: idle ? new Date(now) : entry?.lastRun?.started_at ? new Date(entry.lastRun.started_at) : now,
       value: {
+        idleWithEmptyQueues: idle,
         lastRunAgeSeconds: lastRunAge,
         workerId: entry?.lastRun?.detail?.workerId ?? null,
         releaseId: entry?.lastRun?.release_id ?? null,
@@ -168,6 +196,7 @@ export const embedWorkerHeartbeatCollector = Object.freeze({
       detail: {
         claim: "This reports that the worker PROCESS ran. It says nothing about whether the jobs in that batch succeeded — "
           + "that is `embed.job_counts`, read separately.",
+        rule: "an idle worker (last batch older than the window) with both queues empty is healthy, observed now",
       },
     })];
   },
