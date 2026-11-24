@@ -250,7 +250,7 @@
     "docs/reports/legal-release-execution-2026-09-07/t19-candidate.json": "ab4353e6a0b3a07fe6c7f9011599591ec03c3509beb01daa8ae254ab1ef6f8af",
     "docs/reports/user-media-copyright-2026-09-10/migrations.json": "4f290fa9ca01620a47b2fa200054708972301d6a7168bfb829b0dbbdde27b657",
     "embed-worker/legal_release.py": "085941aeea8bd4ebd9009b21cedbd87756ac5a7ca1595707cecee9c73a9b857d",
-    "embed-worker/rora_embed_worker.py": "52644e61c1068bc89bebeaaeccf787c863ed8dc5a0660f87f3c46f9b9d59f681",
+    "embed-worker/rora_embed_worker.py": "51febd9685cf11f6aea3b1a42d7767c4ff643d1f8cd004169f9dbe835afd57e1",
     "infra/cloudflare/README.md": "e70abd75490e90fa6393f3f87dd3d257c17ffb7ef9aba5ef8f775b2ebc530058",
     "infra/cloudflare/cache-rules.json": "c6d69dc4ac66e2f2f0f3d15c2e1973bdc3d456f887cb23c04f81fefd76990229",
     "infra/cloudflare/purge-runbook.md": "c833b1d109eada4a4b0c578fa7ace0c8ce1a8c1e7d34ea2b2124efe3c331d815",

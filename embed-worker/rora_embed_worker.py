@@ -1839,6 +1839,17 @@ def screen_message_media(subject_type, subject_id, media_url, media_type,
             if active:
                 result["casePending"] = not bool(open_derived_child_safety_case(cur, subject_id, sorted(active),
                                                                                 subject_type=subject_type))
+        elif subject_type in ("user_profile", "verse_profile") and ":" not in str(subject_id) \
+                and action in ("manual", "review") \
+                and set(result.get("reasonCodes") or []) == {media_policy.SCREENING_UNAVAILABLE}:
+            # 2.2.19z (#2693, #2708): a whole profile (an account, or a Verse persona) is never held because a
+            # picture could not be screened (a legacy-host URL, or the canonical internal storage origin this
+            # per-URL path cannot resolve). That hold hides the whole profile and silences its pushes (28,
+            # 22 Nov; a persona 23 Nov, 20 s after its pictures passed admission). Each picture is screened as
+            # its own slot subject (profileMediaAdmission.js, verseProfileMediaAdmission.js). A finding (remove,
+            # or any other code) still holds as before.
+            result = {"action": "skipped", "reason": "profile_hold_not_applied", "reasonCodes": result.get("reasonCodes") or []}
+            logger.info("%s media job: screening unavailable, profile not held (rule profile_hold_not_applied)", subject_type)
         elif action != "pass":
             visibility = "removed" if action == "remove" else "quarantined"
             decision = "actioned" if action == "remove" else "pending_review"
