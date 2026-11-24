@@ -143,10 +143,10 @@ try {
   await check("a further run does nothing (already in force)", async () => {
     assert.deepEqual(await runScheduledLegalActivation({ now: new Date("2026-12-02T00:05:00Z"), release: armed, log: quiet }), { activated: 0 });
   });
-  await check("NOT armed (release.json as it is today): at 00:00 UTC the job fails legal_activation_blocked, alerts, and nothing switches", async () => {
+  await check("NOT armed (release.json before 2.2.19z.6): at 00:00 UTC the job fails legal_activation_blocked, alerts, and nothing switches", async () => {
     await db.query("UPDATE public.legal_current_documents SET terms_id=$1, privacy_id=$2 WHERE singleton", [OLD.terms, OLD.privacy]);
     await db.query("UPDATE public.essential_worker_state SET next_due_at=NULL WHERE name='essential.legal_activation'");
-    const blocked = { name: "legal_activation", run: () => runScheduledLegalActivation({ now: new Date("2026-12-02T00:00:00Z"), log: quiet }) };
+    const blocked = { name: "legal_activation", run: () => runScheduledLegalActivation({ now: new Date("2026-12-02T00:00:00Z"), release: { ...release, activationAllowed: false }, log: quiet }) };
     scheduler = startAccountLifecycleScheduler({ jobs: [blocked], intervalMs: 1000, log: quiet, attention });
     for (const until = Date.now() + 15_000; (await worker())?.error_code !== "legal_activation_blocked";) { if (Date.now() > until) throw new Error("no blocked run"); await sleep(250); }
     scheduler.stop(); scheduler = null;

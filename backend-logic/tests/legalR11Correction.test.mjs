@@ -102,7 +102,7 @@ describe("legal r11: r10 plus only the NCMEC-report correction", () => {
     expect(release.intendedSelection).toEqual({ terms: "terms:2026-11-24.r13:83469c3a9122a890", privacy: "privacy:2026-11-24.r20:11fe6c6431bf82a6" });
     expect(release.documentHashes).toEqual({ terms: catalog.documents["terms:2026-11-24.r13:83469c3a9122a890"].sha256, privacy: catalog.documents["privacy:2026-11-24.r20:11fe6c6431bf82a6"].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
-    expect(release.activationAllowed).toBe(false);
+    expect(release.activationAllowed).toBe(true); // armed by 2.2.19z.6 (#2807): the job switches at 00:00 UTC on 2 Dec, not before
     // The owner confirmed the full r11 text, changelog line included, on 10 Nov (coordinator note on server-assemble
     // server-mwa0b9dn-jfxnp), as the r10 confirmation did (16d75ba3). Activation itself stays off until the seal.
     expect(release.requirements.reviewedFinalDocuments).toBe(true);

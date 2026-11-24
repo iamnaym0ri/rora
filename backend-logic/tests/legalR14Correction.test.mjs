@@ -148,7 +148,7 @@ describe("legal r14 / terms r11: the bases plus only the owner-directed learning
     expect(release.intendedSelection).toEqual({ terms: T12, privacy: R16 });
     expect(release.documentHashes).toEqual({ terms: catalog.documents[T12].sha256, privacy: catalog.documents[R16].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
-    expect(release.activationAllowed).toBe(false);
+    expect(release.activationAllowed).toBe(true); // armed by 2.2.19z.6 (#2807): the job switches at 00:00 UTC on 2 Dec, not before
     expect(catalog.upcoming).toEqual({ terms: T12, privacy: R16 });
   });
 
