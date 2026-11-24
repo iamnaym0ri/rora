@@ -13,7 +13,7 @@
     "operator_identity": true,
     "contact_and_market_scope": false,
     "liability_choice": true,
-    "origin_and_cdn": false,
+    "origin_and_cdn": true,
     "retained_copies": false,
     "schema_and_workers": true,
     "deployed_scheduling": true,
