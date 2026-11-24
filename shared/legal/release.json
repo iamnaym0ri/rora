@@ -1,26 +1,26 @@
 {
   "intendedSelection": {
-    "terms": "terms:2026-11-14.r11:b2559880b4ee2b0c",
-    "privacy": "privacy:2026-11-22.r18:16df9baed99b52cd"
+    "terms": "terms:2026-11-24.r12:bcec3e71092667af",
+    "privacy": "privacy:2026-11-24.r19:4dc0b774ac8195d3"
   },
   "documentHashes": {
-    "privacy": "16df9baed99b52cd367af9c0c74b448855b4a2ddb1d3ec58c728f9db0cebb607",
-    "terms": "b2559880b4ee2b0cb2b61dcde7c056a51b571f0420f3f6be682164cc6389efc5"
+    "privacy": "4dc0b774ac8195d3133c5aa42699a00be449c62895c88f74c9b6eaab84c0bdc6",
+    "terms": "bcec3e71092667af2f1653d95b96f7f2c4f35ca3724f733ffd3242606a549375"
   },
   "effectiveDate": "2026-12-02",
   "activationAllowed": false,
   "requirements": {
     "operator_identity": true,
-    "contact_and_market_scope": false,
+    "contact_and_market_scope": true,
     "liability_choice": true,
     "origin_and_cdn": true,
     "retained_copies": false,
     "schema_and_workers": true,
     "deployed_scheduling": true,
-    "provider_configuration": false,
+    "provider_configuration": true,
     "mailbox_delivery": false,
-    "absence_and_removal": false,
-    "age_and_regions": false,
+    "absence_and_removal": true,
+    "age_and_regions": true,
     "advance_notice": true,
     "admin_data_handling": false,
     "reviewedFinalDocuments": true

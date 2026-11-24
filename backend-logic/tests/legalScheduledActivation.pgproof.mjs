@@ -8,6 +8,8 @@
 // supabase client as service_role (its runtime identity), startAccountLifecycleScheduler with its durable lease, and
 // runScheduledLegalActivation. Only the job's clock is shifted, so the boundary is crossed within a minute of real time.
 //   node tests/legalScheduledActivation.pgproof.mjs      (docker images postgres:17, postgrest/postgrest:v14.12)
+// Release 2.2.19z.3 (owner O7, 24 Nov): restated to the successor pair, privacy r19 + terms r12 (legalR19Correction.test.mjs;
+// step L19 repoints the notice record). The "r12 + r19" labels below were "r11 + r18".
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
@@ -22,7 +24,7 @@ const catalog = JSON.parse(read("shared/legal/catalog.json"));
 const release = JSON.parse(read("shared/legal/release.json"));
 const armed = { ...release, activationAllowed: true, requirements: Object.fromEntries(Object.keys(release.requirements).map((k) => [k, true])) };
 const OLD = { terms: "terms:2026-03-12:0fd2e027afe65b6a", privacy: "privacy:2026-09-05:067c5d437baa43d7" };
-const NEW = { terms: "terms:2026-11-14.r11:b2559880b4ee2b0c", privacy: "privacy:2026-11-22.r18:16df9baed99b52cd" };
+const NEW = { terms: "terms:2026-11-24.r12:bcec3e71092667af", privacy: "privacy:2026-11-24.r19:4dc0b774ac8195d3" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const b64 = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
 const jwt = (claims, secret) => { const body = `${b64({ alg: "HS256", typ: "JWT" })}.${b64(claims)}`; return `${body}.${createHmac("sha256", secret).update(body).digest("base64url")}`; };
@@ -46,13 +48,13 @@ try {
     CREATE TABLE public.rora (id bigint PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now());
     INSERT INTO public.rora(id, created_at) VALUES (28, '2026-01-01T00:00:00Z');`);
   for (const f of ["2026-09-06_legal_assent_authority.sql", "2026-09-06_legal_catalog_seed.sql", "2026-09-09_legal_upcoming_notice.sql"]) await db.query(sqlFile(f));
-  // The live notice state (steps L, L10-L18): r11 + r18, 31 days, the two 31 Oct events; the function derives the date.
+  // The live notice state (steps L, L10-L18): r12 + r19, 31 days, the two 31 Oct events; the function derives the date.
   for (const id of [NEW.terms, NEW.privacy]) await insertDoc(id);
   await db.query("UPDATE public.legal_upcoming_notice SET terms_id=$1, privacy_id=$2, notice_interval_days=31 WHERE singleton", [NEW.terms, NEW.privacy]);
   await db.query("SELECT public.record_legal_notice_v1('2026-10-31T15:47:40Z', '2026-10-31T15:49:18Z')");
   await db.query(essentialSql);
 
-  await check("the disposable notice record is the live one: r11 + r18, 31 days, derived effective date 2026-12-02; the old pair in force", async () => {
+  await check("the disposable notice record is the live one: r12 + r19, 31 days, derived effective date 2026-12-02; the old pair in force", async () => {
     const n = (await db.query("SELECT terms_id, privacy_id, notice_path, notice_interval_days, effective_date::text d FROM public.legal_upcoming_notice WHERE singleton")).rows[0];
     assert.deepEqual(n, { terms_id: NEW.terms, privacy_id: NEW.privacy, notice_path: "/legal/upcoming", notice_interval_days: 31, d: "2026-12-02" });
     assert.deepEqual(await selected(), { terms_id: OLD.terms, privacy_id: OLD.privacy });
@@ -106,7 +108,7 @@ try {
     assert.deepEqual(evidence.runs[0].result, { activated: 0 });
     assert.deepEqual(await selected(), { terms_id: OLD.terms, privacy_id: OLD.privacy });
   });
-  await check("run 2, by itself one lease interval later (after 00:00 UTC on 2 December): r11 + r18 are in force", async () => {
+  await check("run 2, by itself one lease interval later (after 00:00 UTC on 2 December): r12 + r19 are in force", async () => {
     for (const until = Date.now() + 90_000; evidence.runs.length < 2;) { if (Date.now() > until) throw new Error("no second run"); await sleep(250); }
     const run2 = evidence.runs[1];
     assert.ok(run2.jobClock >= "2026-12-02T00:00:00.000Z" && run2.jobClock < "2026-12-02T00:01:30.000Z", run2.jobClock);

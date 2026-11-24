@@ -3,6 +3,8 @@
 // may present before and after the boundary (contracts/legalCatalog.js), the job's compare-and-swap
 // (services/legalActivationService.js), the job's registration, and the two request paths that follow the database
 // selection (services/legalConsentService.js). The disposable-stack dry run is tests/legalScheduledActivation.pgproof.mjs.
+// Release 2.2.19z.3 (owner O7, 24 Nov): restated to the successor pair, privacy r19 + terms r12 (legalR19Correction.test.mjs;
+// step L19 repoints the notice record). The "r12 + r19" labels below were "r11 + r18".
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 
@@ -25,9 +27,9 @@ const release = read("shared/legal/release.json");
 // The release as it must read on 1 December: every recorded prerequisite true. Nothing else differs.
 const armed = { ...release, activationAllowed: true, requirements: Object.fromEntries(Object.keys(release.requirements).map((k) => [k, true])) };
 const OLD = { terms: "terms:2026-03-12:0fd2e027afe65b6a", privacy: "privacy:2026-09-05:067c5d437baa43d7" };
-const NEW = { terms: "terms:2026-11-14.r11:b2559880b4ee2b0c", privacy: "privacy:2026-11-22.r18:16df9baed99b52cd" };
+const NEW = { terms: "terms:2026-11-24.r12:bcec3e71092667af", privacy: "privacy:2026-11-24.r19:4dc0b774ac8195d3" };
 const row = (pair) => ({ terms_id: pair.terms, privacy_id: pair.privacy });
-// The live notice record (read 23 Nov): r11 + r18, /legal/upcoming, 31 days, the 31 Oct events, 2 December.
+// The live notice record (read 23 Nov): r12 + r19, /legal/upcoming, 31 days, the 31 Oct events, 2 December.
 const NOTICE = { ...row(NEW), effective_date: "2026-12-02" };
 const BEFORE = new Date("2026-12-01T23:59:59.999Z"), AT = new Date("2026-12-02T00:00:00.000Z");
 
@@ -108,7 +110,7 @@ describe("the job (essential.legal_activation)", () => {
     expect(await runScheduledLegalActivation({ now: BEFORE, db, release: armed, log: log() })).toEqual({ activated: 0 });
     expect(db.state.updates).toEqual([]);
   });
-  it("at 00:00 UTC, armed: one compare-and-swap from the bundled pair to r11 + r18", async () => {
+  it("at 00:00 UTC, armed: one compare-and-swap from the bundled pair to r12 + r19", async () => {
     const db = fakeDb(), l = log();
     expect(await runScheduledLegalActivation({ now: AT, db, release: armed, log: l })).toEqual({ activated: 1 });
     expect(db.state.updates).toEqual([{ table: "legal_current_documents", patch: row(NEW),
@@ -154,14 +156,14 @@ describe("request paths follow the database selection", () => {
     let body; const res = { set() { return this; }, json(b) { body = b; return this; } };
     await consent.getPublicLegalCatalog({}, res); return body;
   };
-  it("GET /legal/catalog before the switch: current = the bundled pair, upcoming = r11 + r18 on 2 December (unchanged answer)", async () => {
+  it("GET /legal/catalog before the switch: current = the bundled pair, upcoming = r12 + r19 on 2 December (unchanged answer)", async () => {
     h.armed = true; vi.useFakeTimers({ now: BEFORE, toFake: ["Date"] });
     h.tables = { legal_current_documents: row(OLD), legal_upcoming_notice: { ...NOTICE, notice_path: "/legal/upcoming" } };
     const body = await catalogResponse();
     expect(body.current).toEqual(OLD);
     expect(body.upcoming).toMatchObject({ terms: NEW.terms, privacy: NEW.privacy, effectiveDate: "2026-12-02" });
   });
-  it("after the switch: current = r11 + r18 and nothing is upcoming", async () => {
+  it("after the switch: current = r12 + r19 and nothing is upcoming", async () => {
     h.armed = true; vi.useFakeTimers({ now: new Date("2026-12-02T00:01:00Z"), toFake: ["Date"] });
     h.tables = { legal_current_documents: row(NEW), legal_upcoming_notice: NOTICE };
     const body = await catalogResponse();
@@ -174,11 +176,11 @@ describe("request paths follow the database selection", () => {
       rora: { created_at: "2026-01-01T00:00:00Z" } };
     consent = await import("../roraArch/services/legalConsentService.js");
     const status = await consent.getLegalStatusForUser(28);
-    expect(status).toMatchObject({ acceptedAll: false, requiredVersions: { terms: "2026-11-14.r11", privacy: "2026-11-22.r18" } });
+    expect(status).toMatchObject({ acceptedAll: false, requiredVersions: { terms: "2026-11-24.r12", privacy: "2026-11-24.r19" } });
     h.tables.legal_acceptance_events.unshift({ id: "e2", ...row(NEW), accepted_at: "2026-12-02T00:02:00Z", action: "existing_user" });
     expect((await consent.getLegalStatusForUser(28)).acceptedAll).toBe(true);
   });
-  it("not armed: a database naming r11 + r18 is refused as stale (the build cannot present it)", async () => {
+  it("not armed: a database naming r12 + r19 is refused as stale (the build cannot present it)", async () => {
     h.armed = false; vi.useFakeTimers({ now: new Date("2026-12-02T00:01:00Z"), toFake: ["Date"] });
     h.tables = { legal_current_documents: row(NEW), legal_acceptance_events: [], rora: { created_at: "2026-01-01T00:00:00Z" } };
     consent = await import("../roraArch/services/legalConsentService.js");
@@ -187,7 +189,7 @@ describe("request paths follow the database selection", () => {
 });
 
 describe("the birthday routes' shown-privacy header", () => {
-  it("accepts the bundled privacy always and r18 only once the scheduled pair is presentable", async () => {
+  it("accepts the bundled privacy always and r19 only once the scheduled pair is presentable", async () => {
     const { createLegalReleaseBoundary } = await import("../middlewares/legalReleaseBoundary.js");
     const call = (boundary, header) => { let status = 200; const res = { status(c) { status = c; return this; }, set() { return this; }, json() { return this; } };
       let passed = false; boundary({ method: "POST", path: "/rora/main/auth/complete-birthday", get: () => header }, res, () => { passed = true; }); return passed ? 200 : status; };

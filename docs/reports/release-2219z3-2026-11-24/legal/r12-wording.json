@@ -1,0 +1,21 @@
+{
+  "base": "terms:2026-11-14.r11:b2559880b4ee2b0c",
+  "version": "2026-11-24.r12",
+  "effectiveDate": "2026-12-02",
+  "approval": "Owner, 24 Nov 2026, through the coordinator (#2750): \"Approve for the switch, no notice.\" O7: both texts approved, §4b (Texas, Utah and Louisiana 18+ in the 5 paragraphs) and §4a (the unchecked-image sentence) of docs/reports/refine-2219z-legal-activation-server-2026-11-23.md, with the proposed changelog lines, the date filled in. The 2 December 2026 effective date stays and the notice is not restarted: no new notice, no email, no new acceptance (as r10-r18). Terms r12 = r11 with exactly the two approved passages changed and one changelog line.",
+  "changes": [
+    {
+      "section": "t2",
+      "index": 0,
+      "sentenceBefore": "In Mississippi and Tennessee, where state law requires parental consent for under-18 accounts, you must be at least 18.",
+      "sentenceAfter": "In Mississippi, Tennessee, Texas, Utah and Louisiana, where state law requires parental consent for under-18 accounts or app use, you must be at least 18."
+    },
+    {
+      "section": "t22",
+      "index": 1,
+      "sentenceBefore": "In Mississippi and Tennessee, Rora is available only to people aged 18 or older:",
+      "sentenceAfter": "In Mississippi, Tennessee, Texas, Utah and Louisiana, Rora is available only to people aged 18 or older:"
+    }
+  ],
+  "changelog": "24 November 2026: one change to the version of 14 November 2026, with the same 2 December 2026 effective date. In Texas, Utah and Louisiana, as in Mississippi and Tennessee, Rora is available only to people aged 18 or older. Nothing else changed."
+}

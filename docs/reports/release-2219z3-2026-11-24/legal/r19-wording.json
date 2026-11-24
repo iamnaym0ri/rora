@@ -1,0 +1,33 @@
+{
+  "base": "privacy:2026-11-22.r18:16df9baed99b52cd",
+  "version": "2026-11-24.r19",
+  "effectiveDate": "2026-12-02",
+  "approval": "Owner, 24 Nov 2026, through the coordinator (#2750): \"Approve for the switch, no notice.\" O7: both texts approved, §4b (Texas, Utah and Louisiana 18+ in the 5 paragraphs) and §4a (the unchecked-image sentence) of docs/reports/refine-2219z-legal-activation-server-2026-11-23.md, with the proposed changelog lines, the date filled in. The 2 December 2026 effective date stays and the notice is not restarted: no new notice, no email, no new acceptance (as r10-r18). Privacy Policy r19 = r18 with exactly the four approved passages changed and one changelog line.",
+  "changes": [
+    {
+      "section": "p1",
+      "index": 6,
+      "sentenceBefore": "and at least 18 in Mississippi and Tennessee.",
+      "sentenceAfter": "and at least 18 in Mississippi, Tennessee, Texas, Utah and Louisiana."
+    },
+    {
+      "section": "p13",
+      "index": 0,
+      "sentenceBefore": "and at least 18 in Mississippi and Tennessee (see \"Where Rora is available\").",
+      "sentenceAfter": "and at least 18 in Mississippi, Tennessee, Texas, Utah and Louisiana (see \"Where Rora is available\")."
+    },
+    {
+      "section": "p15",
+      "index": 8,
+      "sentenceBefore": "Posts and other uploads are shown to other people only after the checks have passed.",
+      "sentenceAfter": "Posts and other uploads are shown to other people only after the checks have passed. If Google gives no answer for an image or video, the nudity check counts as passed once the known-material check has passed, and the result is recorded as unchecked."
+    },
+    {
+      "section": "p19",
+      "index": 1,
+      "sentenceBefore": "US states. In Mississippi and Tennessee, state law requires parental consent for under-18 accounts, so Rora is available there only to people aged 18 or older.",
+      "sentenceAfter": "US states. In Mississippi, Tennessee, Texas, Utah and Louisiana, state law requires parental consent for under-18 accounts or app use, so Rora is available there only to people aged 18 or older."
+    }
+  ],
+  "changelog": "24 November 2026: one change to the version of 22 November 2026, with the same 2 December 2026 effective date. Sign-up in Texas, Utah and Louisiana is now for people aged 18 or older, as in Mississippi and Tennessee; and \"Safety checks on uploads and messages\" now says that an image or video Google gives no answer for is shown once the known-material check has passed. Nothing else changed."
+}

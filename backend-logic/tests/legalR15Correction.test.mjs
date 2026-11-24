@@ -157,12 +157,14 @@ describe("legal r15: r14 plus only the directed AI-setup provider passages (Anth
     // Release 2.2.19k: restated to the successor pair (r11 terms + r16 privacy; legalR16Correction.test.mjs).
     // Release 2.2.19q (List 01 S6): restated to the successor pair (r11 terms + r17 privacy; legalR17Correction.test.mjs).
     // Release 2.2.19u (List 03 part 4): restated to the successor pair (r11 terms + r18 privacy; legalR18Correction.test.mjs).
-    const R16 = "privacy:2026-11-22.r18:16df9baed99b52cd";
-    expect(release.intendedSelection).toEqual({ terms: T11, privacy: R16 });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R16].sha256 });
+    // Release 2.2.19z.3 (owner O7, 24 Nov): restated to the successor pair (r12 terms + r19 privacy; legalR19Correction.test.mjs).
+    const R16 = "privacy:2026-11-24.r19:4dc0b774ac8195d3";
+    const T12 = "terms:2026-11-24.r12:bcec3e71092667af";
+    expect(release.intendedSelection).toEqual({ terms: T12, privacy: R16 });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents[T12].sha256, privacy: catalog.documents[R16].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
-    expect(catalog.upcoming).toEqual({ terms: T11, privacy: R16 });
+    expect(catalog.upcoming).toEqual({ terms: T12, privacy: R16 });
   });
 
   test("the notices that cover r14 also cover r15; the Terms notice and the current-only notices are unchanged; PhotoDNA covers r15", () => {
@@ -172,9 +174,10 @@ describe("legal r15: r14 plus only the directed AI-setup provider passages (Anth
       // Release 2.2.19k: r16 follows r15 (legalR16Correction.test.mjs).
       // Release 2.2.19q: r17 follows r16 (legalR17Correction.test.mjs).
       // Release 2.2.19u: r18 follows r17 (legalR18Correction.test.mjs).
-      expect(list.at(-1)).toBe("privacy:2026-11-22.r18:16df9baed99b52cd");
+      // Release 2.2.19z.3: r19 follows r18 and terms r12 follows r11 (legalR19Correction.test.mjs).
+      expect(list.at(-1)).toBe("privacy:2026-11-24.r19:4dc0b774ac8195d3");
     }
-    expect(catalog.interimNotices["provider-gifs-terms"].appliesTo.at(-1)).toBe(T11);
+    expect(catalog.interimNotices["provider-gifs-terms"].appliesTo.at(-1)).toBe("terms:2026-11-24.r12:bcec3e71092667af"); // Release 2.2.19z.3: r19 follows r18 and terms r12 follows r11 (legalR19Correction.test.mjs).
     for (const key of ["safety-checks-interim", "release-2-interim", "deletion-interim"]) {
       expect(catalog.interimNotices[key].appliesTo).toEqual([catalog.current.privacy]);
     }

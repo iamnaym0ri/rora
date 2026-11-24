@@ -86,21 +86,24 @@ describe("legal r18: r17 plus only the approved sentence on device copies", () =
     expect(store).toMatch(/const FORGET_REASONS = new Set\(\['logout', 'account_missing', 'restricted'\]\);/);
   });
 
-  test("the release selects r11 terms and r18 privacy (not activated); the catalog announces them as upcoming", () => {
-    expect(release.intendedSelection).toEqual({ terms: T11, privacy: R18 });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents[T11].sha256, privacy: catalog.documents[R18].sha256 });
+  test("the release selects the successor pair of r11 terms and r18 privacy (not activated); the catalog announces it as upcoming", () => {
+    // Release 2.2.19z.3 (owner O7, 24 Nov): restated to the successor pair (r12 terms + r19 privacy; legalR19Correction.test.mjs).
+    const T12 = "terms:2026-11-24.r12:bcec3e71092667af", R19 = "privacy:2026-11-24.r19:4dc0b774ac8195d3";
+    expect(release.intendedSelection).toEqual({ terms: T12, privacy: R19 });
+    expect(release.documentHashes).toEqual({ terms: catalog.documents[T12].sha256, privacy: catalog.documents[R19].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
-    expect(catalog.upcoming).toEqual({ terms: T11, privacy: R18 });
+    expect(catalog.upcoming).toEqual({ terms: T12, privacy: R19 });
   });
 
   test("the notices that cover r17 also cover r18; the Terms notice and the current-only notices keep their lists; PhotoDNA covers r18", () => {
     for (const key of ["backups-interim", "provider-gifs-privacy", "cloudflare-edge-check"]) {
       const list = catalog.interimNotices[key].appliesTo;
       expect(list.indexOf(R18)).toBe(list.indexOf(R17.id) + 1);
-      expect(list.at(-1)).toBe(R18);
+      // Release 2.2.19z.3: r19 follows r18 and terms r12 follows r11 (legalR19Correction.test.mjs).
+      expect(list.at(-1)).toBe("privacy:2026-11-24.r19:4dc0b774ac8195d3");
     }
-    expect(catalog.interimNotices["provider-gifs-terms"].appliesTo.at(-1)).toBe(T11);
+    expect(catalog.interimNotices["provider-gifs-terms"].appliesTo.at(-1)).toBe("terms:2026-11-24.r12:bcec3e71092667af"); // Release 2.2.19z.3: r19 follows r18 and terms r12 follows r11 (legalR19Correction.test.mjs).
     for (const key of ["safety-checks-interim", "release-2-interim", "deletion-interim"]) {
       expect(catalog.interimNotices[key].appliesTo).toEqual([catalog.current.privacy]);
     }
