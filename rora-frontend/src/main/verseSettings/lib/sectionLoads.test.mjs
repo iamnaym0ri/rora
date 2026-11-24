@@ -1,7 +1,7 @@
 // Release 2.2.19 (owner item 19): "the settings can't even load". Verse Settings waited behind one serial gate and
 // read every section's data on mount (the whole Main cockpit included); one failure blanked all six sections.
 // These hold the replacement: each section loads its own reads when it opens, fails on its own with a Retry for
-// exactly what failed, and the cockpit is read only for a backer's Join Manager.
+// exactly what failed. Release 2.2.19z: the backer badge is gone, so no section reads the cockpit at all.
 //   node --test src/main/verseSettings/lib/sectionLoads.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -44,18 +44,12 @@ test("opening one section reads only what that section needs", async () => {
   assert.equal(p.states().owned.status, "idle");
 });
 
-test("the cockpit is not read until Join Manager opens, and never for a non-backer", async () => {
+test("2.2.19z: no section reads the cockpit (the backer badge is gone), for a backer or anyone else", async () => {
   const p = page({ verseSystem: ok({}), main: ok({}), owned: ok({}), joined: ok([]), cockpit: ok([]) });
-  await p.open(["data", "recommendations", "shortcuts", "verse-lifecycle", "owner-notifications", "support-access"], { backer: true });
-  assert.equal(p.calls.cockpit, 0, "no other section reads the cockpit");
-  await p.open(["joined-manager"], { backer: false });
-  assert.equal(p.calls.cockpit, 0, "a non-backer's Join Manager never reads it");
-  await p.open(["joined-manager"], { backer: true });
-  assert.equal(p.calls.cockpit, 1, "a backer's Join Manager reads it once");
-  await p.open(["joined-manager"], { backer: true });
-  assert.equal(p.calls.cockpit, 1, "and not again on reopening");
-  assert.equal(wantedResources(ALL(), { backer: false }).has("cockpit"), false);
-  assert.equal(wantedResources(ALL(), { backer: true }).has("cockpit"), true);
+  await p.open(ALL(), { backer: true });
+  assert.equal(p.calls.cockpit, 0, "Join Manager no longer reads it");
+  assert.equal(wantedResources(ALL()).has("cockpit"), false);
+  assert.equal(VERSE_SETTINGS_SECTIONS.some((section) => [...section.needs, ...section.optional].includes("cockpit")), false);
 });
 
 function ALL() {
@@ -79,7 +73,7 @@ test("one section's failure leaves the others loaded and puts Retry in that sect
   for (const key of ["verse-lifecycle", "support-access"]) {
     assert.deepEqual(sectionLoadState(key, states), { status: "error", error: "Failed to load your Verses.", retry: ["owned"] });
   }
-  // Owned and the cockpit are optional for Join Manager: their failure never fails it.
+  // Owned is optional for Join Manager: its failure never fails it.
   assert.equal(sectionLoadState("joined-manager", states).status, "ready");
 
   // Retry reloads exactly the failed read, and the section recovers.

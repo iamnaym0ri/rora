@@ -1,0 +1,59 @@
+{
+ "before": {
+  "label": "Star work, 0 stars",
+  "pressed": "false"
+ },
+ "after": {
+  "label": "Star work, 0 stars",
+  "pressed": "false"
+ },
+ "posts": [],
+ "events": [
+  {
+   "type": "pointerdown",
+   "ms": 0
+  },
+  {
+   "type": "touchstart",
+   "ms": 1
+  },
+  {
+   "type": "pointercancel",
+   "ms": 660
+  },
+  {
+   "type": "contextmenu",
+   "ms": 662
+  },
+  {
+   "type": "touchend",
+   "ms": 863
+  },
+  {
+   "type": "pointerdown",
+   "ms": 912
+  },
+  {
+   "type": "touchstart",
+   "ms": 913
+  },
+  {
+   "type": "pointerup",
+   "ms": 954
+  },
+  {
+   "type": "touchend",
+   "ms": 955
+  },
+  {
+   "type": "click",
+   "ms": 961
+  },
+  {
+   "type": "dblclick",
+   "ms": 961
+  }
+ ],
+ "holdMs": 954,
+ "gapMs": -42
+}

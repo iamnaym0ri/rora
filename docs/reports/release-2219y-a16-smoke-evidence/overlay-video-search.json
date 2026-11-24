@@ -1,0 +1,15 @@
+{
+ "before": {
+  "path": "/main/feed",
+  "overlay": false,
+  "dialogs": 0,
+  "feedHidden": false,
+  "shownVerses": [
+   "1"
+  ]
+ },
+ "steps": [],
+ "target0": null,
+ "skipped": "no Aesthetic card with a video in the loaded feed",
+ "net": []
+}

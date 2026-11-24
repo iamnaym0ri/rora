@@ -27,7 +27,7 @@ import { Pin, Star, Radio } from "lucide-react";
 import FoundingBadge from "../../../components/FoundingBadge.jsx";
 import { foundingAtOf } from "../../../components/foundingMarker.js";
 
-import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
+import { UsernameLabel } from "../../../components/UsernameLabel.jsx";
 import OverviewVerseBackground from "../OverviewVerseBackground.jsx";
 import {
   verseCardIdentity,
@@ -90,12 +90,7 @@ export default function VerseOrbitCard({
         <span className="main-orbit-card-who-copy">
           <strong>{identity.displayName}</strong>
           <span className="main-orbit-card-handle">
-            <UsernameWithBadge
-              username={identity.username || "subaccount"}
-              badgeState={slot}
-              badgeSize={17}
-              badgeBodyScale={1.06}
-            />
+            <UsernameLabel username={identity.username || "subaccount"} />
           </span>
         </span>
       </span>

@@ -29,7 +29,7 @@ import axios from "../../axios.jsx";
 import { useMain } from "../useMain.js";
 import { useAuth } from "../../useAuth.js";
 import LoadingState from "../../components/LoadingState.jsx";
-import { UsernameWithBadge } from "../../components/BackerBadge.jsx";
+import { UsernameLabel } from "../../components/UsernameLabel.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
 import { CrownI } from "../../assets/svg.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
@@ -979,7 +979,7 @@ export default function ProfileSection() {
   const navigate = useNavigate();
   const location = useLocation();
   const { username: routeUsernameParam = "" } = useParams();
-  const { user: authUser, refreshUser } = useAuth();
+  const { refreshUser } = useAuth();
   const { openBlock, openReport } = useUserModeration();
   const {
     user,
@@ -1369,21 +1369,6 @@ export default function ProfileSection() {
     if (!profile || isGuestProfileShareMode || !user?.id || !(shownId > 0) || shownId !== Number(targetUserId)) return;
     resourceCache.update(user.id, PROFILE_KEY(shownId), () => profile);
   }, [isGuestProfileShareMode, profile, targetUserId, user?.id]);
-  const profileHeaderBadgeState = useMemo(() => {
-    const core = profile?.core && typeof profile.core === "object" ? profile.core : null;
-    if (!isSelf) return core;
-
-    const sessionSource = authUser && typeof authUser === "object" ? authUser : null;
-    if (!core && !sessionSource) return null;
-
-    // The live profile API can lag behind the current session contract, so
-    // self-profile headers merge both sources and let session badge fields fill
-    // any missing entitlement state.
-    return {
-      ...(core || {}),
-      ...(sessionSource || {}),
-    };
-  }, [authUser, isSelf, profile?.core]);
   const likesStorageKey = useMemo(() => `rora.main.profile.likes.${Number(user?.id || 0)}`, [user?.id]);
   const viewerFriendIdSet = useMemo(
     () => new Set(
@@ -5815,13 +5800,7 @@ export default function ProfileSection() {
                 ) : null}
               </div>
               <h3 className="main-profile-username">
-                <UsernameWithBadge
-                  username={profile.core?.username}
-                  badgeState={profileHeaderBadgeState}
-                  badgeSize={26}
-                  badgeBodyScale={1.08}
-                  badgeYOffsetEm={0.02}
-                />
+                <UsernameLabel username={profile.core?.username} />
               </h3>
               {profileBio ? <p>{profileBio}</p> : null}
               <ErrorToast message={friendActionError} id="profile-friend-action-error" />

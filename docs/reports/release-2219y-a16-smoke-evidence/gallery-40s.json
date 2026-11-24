@@ -1,0 +1,121 @@
+{
+ "before": {
+  "path": "/main/feed",
+  "overlay": false,
+  "gallery": false,
+  "dialogs": 0,
+  "feedHidden": false,
+  "shownVerses": [
+   "1"
+  ]
+ },
+ "steps": [],
+ "target0": {
+  "post": "5440",
+  "top": 159,
+  "bottom": 719,
+  "x": 192,
+  "y": 309
+ },
+ "target": {
+  "post": "5440",
+  "top": 159,
+  "bottom": 719,
+  "x": 192,
+  "y": 309
+ },
+ "placed": {
+  "path": "/main/feed",
+  "overlay": false,
+  "gallery": false,
+  "dialogs": 0,
+  "feedHidden": false,
+  "shownVerses": [
+   "1"
+  ]
+ },
+ "tapPoint": {
+  "x": 192.0000114440918,
+  "y": 438.6000061035156,
+  "hit": "IMG.main-media-asset is-single rora-media-in"
+ },
+ "tapAt": "2026-11-23T10:28:29.342Z",
+ "open": {
+  "at": "2026-11-23T10:28:30.977Z",
+  "path": "/main/feed",
+  "overlay": false,
+  "gallery": true,
+  "dialogs": 0,
+  "feedHidden": true,
+  "shownVerses": []
+ },
+ "openLater": {
+  "at": "2026-11-23T10:29:10.993Z",
+  "path": "/main/feed",
+  "overlay": false,
+  "gallery": true,
+  "dialogs": 0,
+  "feedHidden": true,
+  "shownVerses": []
+ },
+ "closeAt": "2026-11-23T10:29:11.134Z",
+ "closed": {
+  "at": "2026-11-23T10:29:46.341Z",
+  "path": "/main/feed",
+  "overlay": false,
+  "gallery": false,
+  "dialogs": 0,
+  "feedHidden": false,
+  "shownVerses": [
+   "1"
+  ]
+ },
+ "net": [
+  {
+   "t": 1795429725805,
+   "kind": "write",
+   "method": "POST",
+   "path": "/rora/main/presence/heartbeat",
+   "at": "2026-11-23T10:28:45.805Z"
+  },
+  {
+   "t": 1795429726005,
+   "kind": "subscribe-sent",
+   "stats": [],
+   "all": 3,
+   "at": "2026-11-23T10:28:46.005Z"
+  },
+  {
+   "t": 1795429726251,
+   "kind": "subscribe-answer",
+   "accepted": [],
+   "refused": [],
+   "at": "2026-11-23T10:28:46.251Z"
+  },
+  {
+   "t": 1795429756001,
+   "kind": "subscribe-sent",
+   "stats": [
+    "verse.stats:1"
+   ],
+   "all": 4,
+   "at": "2026-11-23T10:29:16.001Z"
+  },
+  {
+   "t": 1795429756364,
+   "kind": "subscribe-answer",
+   "accepted": [
+    "verse.stats:1"
+   ],
+   "refused": [],
+   "at": "2026-11-23T10:29:16.364Z"
+  },
+  {
+   "t": 1795429785792,
+   "kind": "write",
+   "method": "POST",
+   "path": "/rora/main/presence/heartbeat",
+   "at": "2026-11-23T10:29:45.792Z"
+  }
+ ]
+}

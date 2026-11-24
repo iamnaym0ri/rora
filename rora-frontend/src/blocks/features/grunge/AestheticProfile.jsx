@@ -12,14 +12,13 @@ import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import { buildTrackerTagModel, readTrackerSnapshot } from "../../../verses/aestheticTrackerTag.js";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
-import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
+import { UsernameLabel } from "../../../components/UsernameLabel.jsx";
 import { normalizeAvatarSource } from "../../../main/utils/profileDefaults.js";
 import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import {
   buildAestheticSelfIdentity,
   pickBanner,
   pickPfp,
-  resolveCockpitBackerBadgeState,
 } from "./aestheticProfileSharedView.jsx";
 import "../../../verse.css";
 
@@ -111,7 +110,6 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
       ? String(userSubAccount.id).trim()
       : null;
   const isViewingSelf = !requestedSubAccId || (selfSubAccId != null && requestedSubAccId === selfSubAccId);
-  const [selfBadgeState, setSelfBadgeState] = useState(null);
 
   // Banner "core aesthetic" tag from the viewer's cached tracker snapshot.
   // Only the viewer's own snapshot is cached client-side, so the tag is gated
@@ -129,14 +127,12 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
       verseSettings,
       apiBase: API_BASE,
       data,
-      badgeState: selfBadgeState,
       subAccId: userSubAccount?.id ?? "me",
     });
   }, [
     API_BASE,
     authUser,
     data,
-    selfBadgeState,
     userSubAccount,
     verseSettings,
   ]);
@@ -144,30 +140,6 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
   const [remotePrivacy, setRemotePrivacy] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState("");
-
-  useEffect(() => {
-    const selfSubaccountId = userSubAccount?.id;
-    if (!isViewingSelf || selfSubaccountId == null) {
-      setSelfBadgeState(null);
-      return;
-    }
-
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const response = await axios.get("/rora/main/cockpit");
-        if (cancelled) return;
-        setSelfBadgeState(resolveCockpitBackerBadgeState(response?.data, selfSubaccountId));
-      } catch {
-        if (!cancelled) setSelfBadgeState(null);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isViewingSelf, userSubAccount?.id]);
 
   useEffect(() => {
     if (isViewingSelf || !requestedSubAccId) {
@@ -221,7 +193,6 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
           },
           followersCount: Number(acc?.followers_count ?? 0),
           followingCount: Number(acc?.following_count ?? 0),
-          ...resolveBackerBadgeState(res?.data),
         });
         setRemotePrivacy({
           accountPrivate: !!serverPrivacy?.accountPrivate,
@@ -738,12 +709,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
           <div className="aprof__names">
             <div className="aprof__display">{identity.displayName}</div>
             <div className="aprof__user">
-              <UsernameWithBadge
-                username={identity.username}
-                badgeState={identity}
-                badgeSize={22}
-                badgeYOffsetEm={0.02}
-              />
+              <UsernameLabel username={identity.username} />
             </div>
           </div>
 
@@ -986,7 +952,7 @@ function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = fal
           <div className="aprof__mediaShade" />
           <div className="aprof__mediaOverlay">
             <div className="aprof__mediaUser">
-              <UsernameWithBadge username={identity.username} badgeState={identity} />
+              <UsernameLabel username={identity.username} />
             </div>
             {caption ? <div className="aprof__mediaCaption">{caption}</div> : null}
           </div>
@@ -1020,7 +986,7 @@ function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = fal
     <button type="button" className="aprof__tweet" onClick={onOpen}>
       <div className="aprof__tweetTop">
         <span className="aprof__tweetUser">
-          <UsernameWithBadge username={identity.username} badgeState={identity} />
+          <UsernameLabel username={identity.username} />
         </span>
         <span className="aprof__tweetKind">{item?.kind === "tweet" ? "tweet" : "post"}</span>
       </div>

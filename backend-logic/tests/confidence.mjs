@@ -217,7 +217,7 @@ await asyncCheck("Main content delete flow is wired through controller, service,
   assert(profileSection.includes("Delete this"), "ProfileSection should expose tablet delete prompt");
 });
 
-await asyncCheck("Backer badge feature is wired through auth, cockpit, and shared UI", async () => {
+await asyncCheck("Backer badge: the server keeps its contracts and routes; the client no longer shows the badge (2.2.19z)", async () => {
   const backerContract = await readRepoFile("backend-logic", "roraArch", "contracts", "backerBadge.js");
   const sessionContract = await readRepoFile("backend-logic", "roraArch", "contracts", "sessionUser.js");
   const signupSchema = await readRepoFile("backend-logic", "roraArch", "schemas", "signupCompleteProfileSchema.js");
@@ -226,7 +226,7 @@ await asyncCheck("Backer badge feature is wired through auth, cockpit, and share
   const cockpitContract = await readRepoFile("backend-logic", "roraArch", "contracts", "subaccountCockpit.js");
   const registerPage = await readRepoFile("rora-frontend", "src", "pages", "Register.jsx");
   const registerCompletePage = await readRepoFile("rora-frontend", "src", "pages", "RegisterComplete.jsx");
-  const badgeComponent = await readRepoFile("rora-frontend", "src", "components", "BackerBadge.jsx");
+  const usernameLabel = await readRepoFile("rora-frontend", "src", "components", "UsernameLabel.jsx");
   const overviewSection = await readRepoFile("rora-frontend", "src", "main", "sections", "OverviewSection.jsx");
   const profileSection = await readRepoFile("rora-frontend", "src", "main", "sections", "ProfileSection.jsx");
   const verseSettingsPage = await readRepoFile("rora-frontend", "src", "main", "verseSettings", "VerseSettingsPage.jsx");
@@ -248,21 +248,17 @@ await asyncCheck("Backer badge feature is wired through auth, cockpit, and share
   assert(mainController.includes('const PROFILE_USER_SELECT = "id, username, name, is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source"'), "mainController should fetch main-profile badge columns");
   assert(mainController.includes('router.post("/cockpit/backer-badge"'), "mainController should expose the cockpit backer badge route");
   assert(cockpitContract.includes("setBackerBadgeVisibility"), "subaccountCockpit should update per-subaccount badge visibility");
-  assert(registerPage.includes("Backer key"), "Register page should render the renamed backer field");
-  assert(registerPage.includes("Thank you for your support :)"), "Register page should use the backer key placeholder");
-  assert(registerCompletePage.includes("Backer key"), "RegisterComplete page should render the renamed backer field");
-  assert(registerCompletePage.includes("Thank you for your support :)"), "RegisterComplete page should use the backer key placeholder");
-  assert(badgeComponent.includes("UsernameWithBadge"), "BackerBadge component should export UsernameWithBadge");
-  assert(!overviewSection.includes("Show Backer Badge"), "OverviewSection should no longer render the badge visibility toggle");
-  assert(profileSection.includes("<UsernameWithBadge"), "ProfileSection should render the badge in the main profile header");
-  assert(profileSection.includes("profileHeaderBadgeState"), "ProfileSection should merge self-profile badge state from the current session");
-  assert(verseSettingsPage.includes('axios.get("/rora/main/cockpit")'), "VerseSettingsPage should load joined subaccounts for backer badge controls");
-  assert(verseJoinedManager.includes("Backer badge visibility"), "VerseJoinedManager should render the verse badge manager");
-  assert(verseJoinedManager.includes("Verse subaccount"), "VerseJoinedManager should render the backer badge verse selector");
-  assert(verseJoinedManager.includes("UsernameWithBadge"), "VerseJoinedManager should preview the badge next to the verse username");
-  assert(rendererFamilies.includes("<UsernameWithBadge"), "RendererFamilies should show the badge on subaccount identity cards");
-  assert(aestheticProfile.includes("<UsernameWithBadge"), "AestheticProfile should show the badge on verse profiles");
-  assert(aestheticProfileExpanded.includes("<UsernameWithBadge"), "AestheticProfileExpandedBlock should show the badge on expanded verse profiles");
+  // Release 2.2.19z (owner: backer codes are useless now): sign-up asks for no backer key on any platform; the
+  // schemas above still accept the optional field, the client just never sends it.
+  for (const [name, page] of [["Register", registerPage], ["RegisterComplete", registerCompletePage]]) {
+    assert(!/backer|Backer/.test(page), `${name} page should ask for and send no backer key`);
+  }
+  // Release 2.2.19z (owner, 23 Nov: "Since backer codes are useless now, no need to have that badge there"): the
+  // client shows no backer badge anywhere and has no badge switch; the server's data and routes above stay.
+  assert(usernameLabel.includes("export function UsernameLabel") && !/BackerBadge|shouldShowBackerBadge/.test(usernameLabel), "UsernameLabel renders the username without a badge");
+  for (const [name, source] of Object.entries({ overviewSection, profileSection, verseSettingsPage, verseJoinedManager, rendererFamilies, aestheticProfile, aestheticProfileExpanded })) {
+    assert(!/BackerBadge|UsernameWithBadge|resolveBackerBadgeState|useBackerBadges|backer-badge/.test(source), `${name} no longer shows or toggles the backer badge`);
+  }
   assert(profilePrivacy.includes("shouldShowBackerBadge"), "Profile aggregation should expose badge visibility state");
   assert(authOnboardingService.includes("ensureStarterVerseMemberships"), "Auth onboarding should bootstrap starter verse memberships");
   assert(identityService.includes("ensureStarterVerseMemberships"), "Legacy register flow should bootstrap starter verse memberships");

@@ -326,22 +326,6 @@
   letter-spacing: .2em;
 }
 
-.signup-backer {
-  border-top: 1px solid #292929;
-  padding-top: 8px;
-}
-
-.signup-backer summary {
-  min-height: 28px;
-  font-size: .72rem;
-  color: #fff;
-  cursor: pointer;
-}
-
-.signup-backer[open] > .auth-entry-field {
-  margin-top: 8px;
-}
-
 .signup-page .auth-entry-legal-check {
   background: transparent;
   border: 0;
@@ -515,18 +499,6 @@
 .signup-page .auth-entry-alert.is-dismissible .auth-entry-alert-dismiss { top: -5px; right: -4px; }
 
 @media (max-height: 600px) {
-  .signup-page .signup-profile-form:has(.signup-backer[open]) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .signup-profile-form:has(.signup-backer[open]) > .auth-entry-field > label {
-    min-height: 32px;
-  }
-  .signup-profile-form:has(.signup-backer[open]) > :not(.auth-entry-field) {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-height: 600px) {
   .signup-page .auth-card.signup-card { padding-block: 10px; }
   .signup-page .auth-entry-card { gap: 5px; }
   .signup-page .auth-entry-form { gap: 6px; }
@@ -582,10 +554,6 @@
   .signup-page:has(.signup-account-form .auth-entry-field-error) .auth-card.signup-card { padding-block: 6px; }
   .signup-page:has(.signup-account-form .auth-entry-field-error) .auth-entry-card { gap: 2px; }
   .signup-page .signup-account-form:has(.auth-entry-field-error) { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 3px; }
-  .signup-page:has(.signup-backer[open]) .auth-entry-card { gap: 3px; }
-  .signup-page:has(.signup-backer[open]) .auth-card.signup-card { padding-block: 8px; }
-  .signup-page:has(.signup-backer[open]) .login-footer { padding-block: 1px max(1px, env(safe-area-inset-bottom)); }
-  .signup-backer:has(.auth-entry-field-error) .auth-entry-helper-copy { display: none; }
 }
 
 /* Keep the collection notice visible on short screens; omit decorative copy. */

@@ -10,7 +10,7 @@ import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { XI, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI } from "../../../assets/svg.jsx";
 import { getPacketLikedByMe, getPacketMetricCounts, getPacketPostText } from "../../../main/contracts/contentPacket.js";
-import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
+import { UsernameLabel } from "../../../components/UsernameLabel.jsx";
 import { normalizeAvatarSource } from "../../../main/utils/profileDefaults.js";
 import { useAestheticCarousel } from "./useAestheticCarousel.js";
 import "../../../verse.css";
@@ -144,7 +144,6 @@ export function buildAestheticSelfIdentity({
   verseSettings = null,
   apiBase,
   data = null,
-  badgeState = null,
   subAccId = null,
 }) {
   const pd = readSubaccountProfile(userSubAccount);
@@ -232,7 +231,6 @@ export function buildAestheticSelfIdentity({
     pfpStyle,
     followersCount,
     followingCount,
-    ...resolveBackerBadgeState(authUser, userSubAccount, badgeState),
   };
 }
 
@@ -341,20 +339,6 @@ export function sortBoardsPrivateFirst(list = []) {
       return a.index - b.index;
     })
     .map(({ board }) => board);
-}
-
-export function resolveCockpitBackerBadgeState(payload, subaccountId) {
-  const targetId = String(subaccountId || "").trim();
-  if (!targetId) return null;
-
-  const rows = [
-    ...(Array.isArray(payload?.visible) ? payload.visible : []),
-    ...(Array.isArray(payload?.overflow) ? payload.overflow : []),
-  ];
-  const match = rows.find((row) => String(row?.id || "").trim() === targetId);
-  if (!match) return null;
-
-  return resolveBackerBadgeState(match);
 }
 
 export function BoardFocusPane({
@@ -724,7 +708,7 @@ export function PostViewerPane({
           <div className="aprofX2__postAuthorMeta">
             <div className="aprofX2__postAuthorName">{identity?.displayName || "User"}</div>
             <div className="aprofX2__postAuthorUser">
-              <UsernameWithBadge username={identity?.username} badgeState={identity} />
+              <UsernameLabel username={identity?.username} />
             </div>
           </div>
         </div>

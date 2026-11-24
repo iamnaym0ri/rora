@@ -7,8 +7,8 @@
  * IT IS A MARKER, NOTHING ELSE. It says a Verse was one of the communities
  * Rora started with. It confers no capability, no role and no access, and no
  * code anywhere reads it to decide what somebody may do. It is also NOT the
- * user backer badge (`BackerBadge.jsx`), which is a paid entitlement belonging
- * to a person: the two are different facts and never share state.
+ * user backer badge (a person's Kickstarter entitlement, which the client stopped
+ * showing in release 2.2.19z): the two are different facts and never share state.
  *
  * It renders only when the server sent a date. With RORA_FOUNDING_ENABLED off
  * the field is never projected, so nothing here has to know about the flag.

@@ -5,7 +5,7 @@ import { useAuth } from "../../useAuth.js";
 import roraLogo from "../../assets/RoraSM.png";
 import InfoLink from "./InfoLink.jsx";
 import { infoFallback, infoOrigin } from "./infoNavigation.js";
-import { upcomingLegal } from "./upcomingLegal.js";
+import { legalSelectionPending, useLegalSelection } from "./currentLegal.js";
 import "./legal-document.css";
 
 export default function InfoPageFrame({ title, updated, policyKey, children, documentNotice, className = "" }) {
@@ -14,6 +14,9 @@ export default function InfoPageFrame({ title, updated, policyKey, children, doc
   const heading = useRef(null);
   const scrollBody = useRef(null);
   const { user, legalStatus, legalLoading, legalAccepting, legalError, acceptLegalPolicies } = useAuth();
+  // REFINEMENT 2.2.19z (#2700): the Upcoming tab follows the server's selection; this frame never asks for it.
+  const legalSelection = useLegalSelection({ read: false });
+  const upcomingTab = Boolean(legalSelection.upcoming) && !legalSelectionPending(legalSelection);
   const acceptance = legalStatus?.[policyKey === "terms" ? "acceptedTerms" : "acceptedPrivacy"];
   const accepted = acceptance?.isCurrent;
   const acceptedDate = acceptance?.acceptedAt ? new Date(acceptance.acceptedAt) : null;
@@ -36,7 +39,7 @@ export default function InfoPageFrame({ title, updated, policyKey, children, doc
         <img src={roraLogo} alt="Rora" className="info-logo" />
       </div>
       <nav className="info-page-links" aria-label="Policies and support">
-        {[['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy'], ...(upcomingLegal ? [['/legal/upcoming', 'Upcoming']] : []), ['/legal/history', 'History'], ['/contact', 'Contact us']].map(([to, label]) =>
+        {[['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy'], ...(upcomingTab ? [['/legal/upcoming', 'Upcoming']] : []), ['/legal/history', 'History'], ['/contact', 'Contact us']].map(([to, label]) =>
           <InfoLink key={to} to={to} aria-current={location.pathname === to ? "page" : undefined}>{label}</InfoLink>)}
       </nav>
     </header>

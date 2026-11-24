@@ -1,7 +1,7 @@
 import { createSessionRefresh } from "./platform/lifecycleRecovery.js";
 import useStoreAgeSignalSync from './platform/useStoreAgeSignalSync.js';
 import DeletionRecovery from "./components/DeletionRecovery.jsx";
-import { shownLegalSubmission } from "./pages/legal/currentLegal.js";
+import { loadLegalSelection, readShownLegal, reconcileLegalSelection } from "./pages/legal/currentLegal.js";
 import { isInfoPath } from "./pages/legal/infoNavigation.js";
 import { createIdempotencyKey } from "./main/utils/createIdempotencyKey.js";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -435,7 +435,9 @@ export default function AuthProvider({ children }) {
         setLegalError("");
         try {
             legalSubmissionKey.current ??= createIdempotencyKey();
-            const response = await axios.post("/rora/main/legal/accept", { acceptedTerms: true, acceptedPrivacy: true, shownLegal: shownLegalSubmission(legalSubmissionKey.current) }, { withCredentials: true });
+            // REFINEMENT 2.2.19z (#2700): the pair the server has in force (currentLegal.js), never only the bundle's.
+            const shownLegal = await readShownLegal(legalSubmissionKey.current);
+            const response = await axios.post("/rora/main/legal/accept", { acceptedTerms: true, acceptedPrivacy: true, shownLegal }, { withCredentials: true });
             const normalized = normalizeLegalStatusPayload(response?.data || {});
             setLegalStatus(normalized);
             return normalized;
@@ -443,6 +445,12 @@ export default function AuthProvider({ children }) {
             if (shouldInvalidateAuthedSession(err)) {
                 setAuthedUser(null, "session", { reason: sessionLossReason(err) });
                 return null;
+            }
+            // The pair changed since it was read (refused, nothing recorded): read it again, so /terms and /privacy
+            // show the new versions and the next Accept submits them.
+            if (err?.response?.data?.code === "legal_version_stale") {
+                legalSubmissionKey.current = null;
+                await loadLegalSelection({ refresh: true });
             }
             const message = serviceFailureText(err, String(err?.response?.data?.message || "Unable to record legal acceptance."));
             setLegalError(message);
@@ -488,6 +496,13 @@ export default function AuthProvider({ children }) {
     const shouldShowLegalError = legalStatusPending && Boolean(legalError);
     const shouldShowLegalGate = shouldCheckLegalAccess && legalStatusKnown && legalStatus.acceptedAll !== true;
     useEffect(() => { if (legalStatus?.pendingDeletion) closeRealtime(); }, [legalStatus?.pendingDeletion]);
+    // REFINEMENT 2.2.19z (#2700): a shown gate reads the pair in force now (before Terms or Privacy is opened), and
+    // again when the server requires versions other than the ones read.
+    const requiredTerms = legalStatus?.requiredVersions?.terms || null;
+    const requiredPrivacy = legalStatus?.requiredVersions?.privacy || null;
+    useEffect(() => {
+        if (shouldShowLegalGate) void reconcileLegalSelection({ terms: requiredTerms, privacy: requiredPrivacy });
+    }, [shouldShowLegalGate, requiredTerms, requiredPrivacy]);
     // Adopt the account's stored appearance theme once a session exists. The
     // device's own copy already painted before the first frame; this only
     // corrects a device that disagrees with the account.

@@ -5,7 +5,6 @@ export default function SettingsSectionCard({
   description,
   innerRef,
   variant,
-  eyebrow,
   children,
 }) {
   const variantClass = variant ? ` main-settings-card--${variant}` : "";
@@ -19,7 +18,6 @@ export default function SettingsSectionCard({
       aria-labelledby={`${id}-title`}
     >
       <div className="main-settings-card-head">
-        {eyebrow ? <span className="main-settings-card-eyebrow">{eyebrow}</span> : null}
         <h2 id={`${id}-title`} className="main-settings-card-title">
           {title}
         </h2>

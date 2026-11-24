@@ -66,16 +66,6 @@ const BLOCKED_USERS_SECTION = {
   label: "Blocked Users",
 };
 
-const BACKER_BADGE_SECTION = {
-  key: "backerBadge",
-  label: "Backer Badge",
-};
-
-const BACKER_PRIVILEGES_SECTION = {
-  key: "backerPrivileges",
-  label: "Backer Privileges",
-};
-
 const LEGAL_SECTION = {
   key: "legal",
   label: "Legal",
@@ -142,14 +132,15 @@ export default function SettingsPage() {
     reload,
   } = useMainSettings({ user });
 
+  // Release 2.2.19z (owner, 23 Nov: "Since backer codes are useless now, no need to have that badge there"): the
+  // Backer Badge section (Claim Code, Status) is gone on every platform, and so is Backer Privileges, which held only
+  // "Hide ads" (Rora shows no ads). The server's stored badge and ad preference are left as they are.
   const railSections = useMemo(
     () => [
       ...renderableSections.flatMap((section) => [
         { key: section.key, label: section.label },
         ...(section.key === "privacy" ? [BLOCKED_USERS_SECTION] : []),
       ]),
-      BACKER_BADGE_SECTION,
-      ...(user?.isBacker ? [BACKER_PRIVILEGES_SECTION] : []),
       { key: "parentLink", label: "Parent links" },
       SUPPORT_SECTION,
       LEGAL_SECTION,
@@ -157,16 +148,11 @@ export default function SettingsPage() {
       SESSION_SECTION,
       DANGER_SECTION,
     ],
-    [renderableSections, user?.isBacker]
+    [renderableSections]
   );
   const [activeSection, setActiveSection] = useState(railSections[0]?.key || "account");
   const [phoneSectionKey, setPhoneSectionKey] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
-  const [backerCode, setBackerCode] = useState("");
-  const [backerRedeemStatus, setBackerRedeemStatus] = useState(""); // "", "loading", "success", "error"
-  const [backerRedeemMessage, setBackerRedeemMessage] = useState("");
-  const [backerAdsSaving, setBackerAdsSaving] = useState(false);
-  const [backerAdsDisabled, setBackerAdsDisabled] = useState(Boolean(user?.backerAdsDisabled));
   const [connectingProvider, setConnectingProvider] = useState("");
   const [disconnectingProvider, setDisconnectingProvider] = useState("");
   // Set right after a successful link, so the visibility question is asked at
@@ -800,51 +786,6 @@ export default function SettingsPage() {
     );
   }, [saving, meta, setFieldValue, verseOptions, draftSettings, setVerseSelection, handleAccountSnapshotRefresh, user?.id]);
 
-  useEffect(() => {
-    setBackerAdsDisabled(Boolean(user?.backerAdsDisabled));
-  }, [user?.backerAdsDisabled]);
-
-  const handleToggleBackerAds = useCallback(async (nextValue) => {
-    if (backerAdsSaving) return;
-    const next = Boolean(nextValue);
-    setBackerAdsSaving(true);
-    setBackerAdsDisabled(next);
-    try {
-      await axios.post("/rora/main/ads/preference", { backerAdsDisabled: next });
-      if (typeof refreshUser === "function") {
-        await refreshUser({ clearOnError: false, source: "settings-ads" });
-      }
-      toast.success(next ? "Ads hidden for your account." : "Ads re-enabled.");
-    } catch (err) {
-      setBackerAdsDisabled(!next);
-      const msg = err?.response?.data?.message || "Failed to update ad preference.";
-      toast.error(msg);
-    } finally {
-      setBackerAdsSaving(false);
-    }
-  }, [backerAdsSaving, refreshUser]);
-
-  const handleRedeemBackerCode = useCallback(async () => {
-    const code = backerCode.trim();
-    if (!code) return;
-    setBackerRedeemStatus("loading");
-    setBackerRedeemMessage("");
-    try {
-      await axios.post("/rora/main/cockpit/backer-badge/redeem", { backerCode: code });
-      setBackerRedeemStatus("success");
-      setBackerRedeemMessage("Backer badge claimed successfully!");
-      setBackerCode("");
-      toast.success("Backer badge claimed!");
-      if (typeof refreshUser === "function") {
-        await refreshUser({ clearOnError: false, source: "settings" });
-      }
-    } catch (err) {
-      setBackerRedeemStatus("error");
-      const msg = err?.response?.data?.error || "Failed to redeem backer code.";
-      setBackerRedeemMessage(msg);
-    }
-  }, [backerCode, refreshUser]);
-
   const handleBackToPrevious = useCallback(() => {
     if (isPhone && phoneSectionKey) {
       setPhoneSectionKey("");
@@ -1032,94 +973,6 @@ export default function SettingsPage() {
             ) : null}
             </Fragment>
           ))}
-
-          {shouldRenderSection(BACKER_BADGE_SECTION.key) ? (
-            <SettingsSectionCard
-              id="settings-backer-badge"
-              sectionKey={BACKER_BADGE_SECTION.key}
-              title="Backer Badge"
-              description={user?.isBacker
-                ? "Your account has the early backer badge."
-                : "Redeem a backer code to claim the early supporter badge."}
-              innerRef={(node) => registerSectionRef(BACKER_BADGE_SECTION.key, node)}
-            >
-              {user?.isBacker ? (
-                <SettingsRow
-                  label="Status"
-                  description="Your backer badge is active and displayed across your profiles."
-                >
-                  <span className="main-settings-connected-status is-on">Active</span>
-                </SettingsRow>
-              ) : (
-                <SettingsRow
-                  label="Claim Code"
-                  description="Enter your unique backer code from your Kickstarter reward."
-                  error={backerRedeemStatus === "error" ? backerRedeemMessage : ""}
-                  helper={backerRedeemStatus === "success" ? backerRedeemMessage : ""}
-                >
-                  <div className="main-settings-connected-control">
-                    <input
-                      type="text"
-                      className="main-settings-text-input"
-                      placeholder="Enter backer code"
-                      aria-label="Backer code"
-                      value={backerCode}
-                      disabled={backerRedeemStatus === "loading"}
-                      onChange={(e) => {
-                        setBackerCode(e.target.value);
-                        if (backerRedeemStatus) {
-                          setBackerRedeemStatus("");
-                          setBackerRedeemMessage("");
-                        }
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleRedeemBackerCode();
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className="main-settings-connected-btn"
-                      disabled={!backerCode.trim() || backerRedeemStatus === "loading"}
-                      onClick={handleRedeemBackerCode}
-                    >
-                      {backerRedeemStatus === "loading" ? "Claiming..." : "Claim"}
-                    </button>
-                  </div>
-                </SettingsRow>
-              )}
-            </SettingsSectionCard>
-          ) : null}
-
-          {user?.isBacker && shouldRenderSection(BACKER_PRIVILEGES_SECTION.key) ? (
-            <SettingsSectionCard
-              id="settings-backer-privileges"
-              sectionKey={BACKER_PRIVILEGES_SECTION.key}
-              title="Backer Privileges"
-              description="Perks reserved for early Kickstarter backers. These privileges stay with your account permanently."
-              eyebrow="Founding Backer"
-              variant="premium"
-              innerRef={(node) => registerSectionRef(BACKER_PRIVILEGES_SECTION.key, node)}
-            >
-              <SettingsRow
-                label="Hide ads"
-                description="Turn off all ad surfaces across Rora. Available only to verified Kickstarter backers."
-                helper={backerAdsDisabled ? "Ad surfaces are suppressed account-wide." : "Ad surfaces render normally."}
-              >
-                <label className="main-settings-connected-control">
-                  <input
-                    type="checkbox"
-                    checked={backerAdsDisabled}
-                    disabled={backerAdsSaving}
-                    onChange={(event) => handleToggleBackerAds(event.target.checked)}
-                  />
-                  <span>{backerAdsDisabled ? "Ads hidden" : "Ads enabled"}</span>
-                </label>
-              </SettingsRow>
-            </SettingsSectionCard>
-          ) : null}
 
           {shouldRenderSection("parentLink") ? (
             <SettingsParentLink key={user?.id} accountId={user?.id}

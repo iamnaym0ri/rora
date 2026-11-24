@@ -10,7 +10,6 @@ import {
   firstMediaUrl,
   getBoardItemPostId,
   isBoardPrivate,
-  resolveCockpitBackerBadgeState,
   safeUrl,
 } from "./aestheticProfileSharedView.jsx";
 import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
@@ -61,7 +60,6 @@ export default function AestheticTabletBoardBlock() {
   const [boardDetail, setBoardDetail] = useState(selection);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
-  const [selfBadgeState, setSelfBadgeState] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -114,30 +112,6 @@ export default function AestheticTabletBoardBlock() {
   }, [selection]);
 
   useEffect(() => {
-    const selfSubaccountId = userSubAccount?.id;
-    if (selfSubaccountId == null) {
-      setSelfBadgeState(null);
-      return;
-    }
-
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const response = await axios.get("/rora/main/cockpit");
-        if (cancelled) return;
-        setSelfBadgeState(resolveCockpitBackerBadgeState(response?.data, selfSubaccountId));
-      } catch {
-        if (!cancelled) setSelfBadgeState(null);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [userSubAccount?.id]);
-
-  useEffect(() => {
     if (!selectedBoardId) {
       setDetailLoading(false);
       setDetailError("");
@@ -173,9 +147,8 @@ export default function AestheticTabletBoardBlock() {
       authUser,
       userSubAccount,
       apiBase,
-      badgeState: selfBadgeState,
     });
-  }, [apiBase, authUser, selfBadgeState, userSubAccount]);
+  }, [apiBase, authUser, userSubAccount]);
 
   const openBoard = useCallback((board) => {
     if (!board?.id) return;

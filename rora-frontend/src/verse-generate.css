@@ -929,6 +929,35 @@
 .vg-ai-setup-overlay .main-surface-modal-body { line-height: 1.6; }
 .vg-ai-setup-overlay .main-surface-modal-body p { margin: 0 0 12px; }
 .vg-ai-setup-overlay .main-surface-modal-body a { display: inline-flex; align-items: center; min-height: 48px; color: #fff; text-decoration: underline; }
+/* Release 2.2.19z: the one-time AI sheet before the first Assemble. It sits outside .vg-root, so its colours are
+   spelled out: the About AI setup link like the sheet's Privacy Policy link, Not now quiet, Continue the maroon of
+   Assemble my Verse. */
+.vg-ai-consent-overlay .main-surface-modal-body p { margin: 0; }
+/* "About AI setup" is a link inside the last sentence (#2678): white and underlined against the grey text. Scoped under
+   the overlay so `.main-shell-root button { color: inherit }` cannot win. Its touch target is 44 px tall without
+   changing the line: a transparent layer around the words takes the taps. */
+.vg-ai-consent-overlay .vg-ai-consent-about {
+  position: relative; display: inline; margin: 0; padding: 0;
+  background: none; border: 0; color: #fff; font: inherit;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.vg-ai-consent-overlay .vg-ai-consent-about::after {
+  content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%);
+}
+.vg-ai-consent-overlay .main-surface-modal-footer { align-items: center; padding-top: 4px; }
+.vg-ai-consent-overlay .vg-ai-consent-notNow,
+.vg-ai-consent-overlay .vg-ai-consent-continue {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+/* Not now's text starts where the sentence above starts. */
+.vg-ai-consent-overlay .vg-ai-consent-notNow { padding: 12px 12px 12px 0; background: none; border: 0; color: rgba(232,238,250,0.72); }
+.vg-ai-consent-overlay .vg-ai-consent-notNow:hover { color: #fff; }
+.vg-ai-consent-overlay .vg-ai-consent-continue { padding: 12px 28px; background: #5c1822; border: 1px solid #782535; color: #fff; }
+.vg-ai-consent-overlay .vg-ai-consent-continue:hover { opacity: 0.9; }
+.vg-ai-consent-overlay .vg-ai-consent-about:focus-visible,
+.vg-ai-consent-overlay .vg-ai-consent-notNow:focus-visible,
+.vg-ai-consent-overlay .vg-ai-consent-continue:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 .vg-primary {
   display: inline-flex;

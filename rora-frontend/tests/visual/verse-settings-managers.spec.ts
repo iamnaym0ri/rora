@@ -83,8 +83,9 @@ test("Your Verses and Join Manager use one selected-Verse action workspace", asy
   await expect(joinedSelect.locator("option")).toHaveCount(2);
   await expect(joined.locator(".main-verse-settings-choice-tags")).toContainText("Default");
   await expect(joined.locator(".main-verse-settings-choice-tags")).toContainText("Pinned");
-  await expect(joined.locator(".main-verse-settings-choice-tags")).toContainText("Backer badge visible");
-  await expect(joined.getByRole("button", { name: "Show Backer Badge in Tagged Joined Verse" })).toBeVisible();
+  // Release 2.2.19z: the backer badge is gone, so even a backer's row has no badge tag and no badge switch.
+  await expect(joined.locator(".main-verse-settings-choice-tags")).not.toContainText("Backer badge");
+  await expect(joined.getByRole("button", { name: /Show Backer Badge/ })).toHaveCount(0);
   await expect(joined.getByRole("button", { name: "Leave" })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("join-manager-workspace.png") });
 

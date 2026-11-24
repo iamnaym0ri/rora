@@ -14323,85 +14323,6 @@ body.main-shell-viewport-lock {
   line-height: 1.45;
 }
 
-.main-backer-badge-setting {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--rora-edge-a08);
-  border-radius: 12px;
-  background: linear-gradient(180deg, var(--rora-ink-a03), var(--rora-ink-a015)),
-    var(--rora-tone-090a0e-a88);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.main-backer-badge-setting__copy {
-  min-width: 0;
-}
-
-.main-backer-badge-setting__copy p {
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.main-backer-badge-setting__copy span {
-  display: block;
-  margin-top: 4px;
-  color: var(--main-muted);
-  font-size: 0.72rem;
-  line-height: 1.45;
-}
-
-.main-backer-badge-setting__toggle {
-  flex: 0 0 auto;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--rora-edge-a10);
-  background: var(--rora-ink-a04);
-  color: var(--rora-tonetype-f4f7fb-a1);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.74rem;
-  font-weight: 600;
-}
-
-.main-backer-badge-setting__toggle:disabled {
-  opacity: 0.7;
-  cursor: progress;
-}
-
-.main-backer-badge-setting__track {
-  width: 38px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--rora-ink-a14);
-  padding: 2px;
-  display: inline-flex;
-  align-items: center;
-  transition: background 160ms ease;
-}
-
-.main-backer-badge-setting__thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
-  transition: transform 160ms ease;
-}
-
-.main-backer-badge-setting__toggle.is-on .main-backer-badge-setting__track {
-  background: linear-gradient(135deg, rgba(255, 75, 135, 0.92), rgba(158, 48, 159, 0.92));
-}
-
-.main-backer-badge-setting__toggle.is-on .main-backer-badge-setting__thumb {
-  transform: translateX(16px);
-}
-
 .main-cockpit-viewer-surface {
   flex: 1;
   min-height: 0;
@@ -18909,35 +18830,6 @@ body.main-shell-viewport-lock {
   min-width: 0;
 }
 
-.main-settings-card--premium {
-  position: relative;
-  border-color: rgba(99, 184, 255, 0.28);
-  background: linear-gradient(135deg, rgba(99, 184, 255, 0.05), rgba(6, 6, 8, 0) 55%),
-    var(--rora-tone-060608-a96);
-  box-shadow: 0 0 0 1px rgba(99, 184, 255, 0.06) inset;
-}
-
-.main-settings-card--premium .main-settings-card-head {
-  border-bottom-color: rgba(99, 184, 255, 0.18);
-}
-
-.main-settings-card-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(99, 184, 255, 0.32);
-  background: rgba(99, 184, 255, 0.1);
-  color: var(--main-accent);
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  width: max-content;
-  margin-bottom: 6px;
-}
-
 .main-settings-row {
   border: 1px solid var(--rora-edge-a08);
   border-radius: 12px;
@@ -21383,11 +21275,6 @@ body.main-shell-viewport-lock {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.main-verse-settings-choice-action-status {
-  color: var(--main-muted);
-  font-size: .7rem;
 }
 
 .main-verse-settings-choice-error {
@@ -32730,16 +32617,6 @@ body.main-shell-viewport-lock {
     border-bottom: 0;
   }
 
-  .main-settings-shell.is-phone-settings .main-settings-card-eyebrow {
-    display: inline-block;
-    margin-bottom: 6px;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--rora-hue-ffc14e-a72);
-  }
-
   .main-settings-shell.is-phone-settings .main-settings-card-title {
     font-size: 12px;
     font-weight: 800;
@@ -32762,12 +32639,6 @@ body.main-shell-viewport-lock {
     border: 1px solid var(--rora-edge-a065);
     background: var(--rora-grouped-panel);
     overflow: hidden;
-  }
-
-  /* Premium / backer card keeps a warm tint so it reads as distinct. */
-  .main-settings-shell.is-phone-settings .main-settings-card--premium .main-settings-card-body {
-    border-color: rgba(255, 79, 154, .2);
-    background: linear-gradient(180deg, rgba(255, 79, 154, .08), var(--rora-grouped-panel));
   }
 
   /* Intro note that some cards render at the top of the panel, above rows. */
@@ -38908,7 +38779,6 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
   .main-verse-root-shell .main-settings-retry-btn,
   .main-verse-root-shell .main-settings-verse-picker-btn,
   .main-verse-root-shell .verse-support-btn,
-  .main-verse-root-shell .main-backer-badge-setting__toggle,
   .main-verse-settings-modal-btn,
   .main-verse-settings-modal-head button {
     min-height: 44px;

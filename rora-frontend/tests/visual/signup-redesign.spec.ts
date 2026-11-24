@@ -180,26 +180,16 @@ test("signup fits a narrow phone and passes accessibility checks", async ({ page
   expect(results.violations).toEqual([]);
 });
 
-test("backer-key errors leave the optional field open for correction", async ({ page }) => {
+// Release 2.2.19z (owner: backer codes are useless now): no backer key at sign-up on any platform.
+test("profile setup asks for no backer key", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await mockSignup(page);
-  await page.route("**/rora/main/auth/oauth/complete-profile", route => route.fulfill({
-    status: 400, json: { code: "invalid_backer_key", message: "That backer key is not valid." },
-  }));
   await page.goto("/register/complete?token=demo&via=discord");
-  await birthday(page);
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByLabel("Username", { exact: true }).fill("new_roran");
-  await page.getByText("Have a backer key?", { exact: true }).click();
-  const backer = page.getByLabel("Backer key (optional)");
-  await backer.fill("old-key");
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Create account and join Rora" }).click();
-  await expect(page.getByText("That backer key is not valid.")).toBeVisible();
-  await expectFits(page);
-  await backer.fill("corrected-key");
-  await expect(backer).toBeVisible();
-  await expect(backer).toHaveValue("corrected-key");
+  await expect(page.getByLabel("Username", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Display Name (optional)", { exact: true })).toBeVisible();
+  await expect(page.getByText("Have a backer key?")).toHaveCount(0);
+  await expect(page.getByLabel(/Backer key/)).toHaveCount(0);
+  await expect(page.locator(".signup-backer")).toHaveCount(0);
 });
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1440, height: 1000 }]) {

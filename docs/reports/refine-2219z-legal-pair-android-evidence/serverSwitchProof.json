@@ -1,0 +1,211 @@
+{
+  "serverRef": "13d1387829c1bd8deb700185b4c7e2134fa9734a",
+  "armedCopy": true,
+  "pass": true,
+  "rows": [
+    {
+      "bundle": "bundle-2219z (old current, r11/r18 upcoming)",
+      "side": "before",
+      "jobClock": "2026-12-01T23:59:35.000Z",
+      "database": {
+        "terms": "terms:2026-03-12",
+        "privacy": "privacy:2026-09-05"
+      },
+      "catalog": {
+        "current": {
+          "terms": "terms:2026-03-12",
+          "privacy": "privacy:2026-09-05"
+        },
+        "upcoming": "terms:2026-11-14.r11 + privacy:2026-11-22.r18 (2026-12-02)"
+      },
+      "client": {
+        "current": {
+          "terms": "terms:2026-03-12",
+          "privacy": "privacy:2026-09-05"
+        },
+        "upcoming": "terms:2026-11-14.r11 + privacy:2026-11-22.r18",
+        "verifiedFromServer": []
+      },
+      "shownLegal": {
+        "terms": "terms:2026-03-12",
+        "privacy": "privacy:2026-09-05"
+      },
+      "acceptAttempts": [
+        200
+      ],
+      "birthdayHeader": "next",
+      "oldBundledSubmission": "200"
+    },
+    {
+      "bundle": "bundle-2219z (old current, r11/r18 upcoming)",
+      "side": "after",
+      "jobClock": "2026-12-02T00:00:36.000Z",
+      "database": {
+        "terms": "terms:2026-11-14.r11",
+        "privacy": "privacy:2026-11-22.r18"
+      },
+      "catalog": {
+        "current": {
+          "terms": "terms:2026-11-14.r11",
+          "privacy": "privacy:2026-11-22.r18"
+        },
+        "upcoming": null
+      },
+      "client": {
+        "current": {
+          "terms": "terms:2026-11-14.r11",
+          "privacy": "privacy:2026-11-22.r18"
+        },
+        "upcoming": null,
+        "verifiedFromServer": []
+      },
+      "shownLegal": {
+        "terms": "terms:2026-11-14.r11",
+        "privacy": "privacy:2026-11-22.r18"
+      },
+      "acceptAttempts": [
+        200
+      ],
+      "birthdayHeader": "next",
+      "oldBundledSubmission": "409 legal_version_stale"
+    },
+    {
+      "bundle": "bundle carrying r11/r18 as current",
+      "side": "before",
+      "jobClock": "2026-12-01T23:59:35.000Z",
+      "database": {
+        "terms": "terms:2026-03-12",
+        "privacy": "privacy:2026-09-05"
+      },
+      "catalog": {
+        "current": {
+          "terms": "terms:2026-03-12",
+          "privacy": "privacy:2026-09-05"
+        },
+        "upcoming": "terms:2026-11-14.r11 + privacy:2026-11-22.r18 (2026-12-02)"
+      },
+      "client": {
+        "current": {
+          "terms": "terms:2026-03-12",
+          "privacy": "privacy:2026-09-05"
+        },
+        "upcoming": "terms:2026-11-14.r11 + privacy:2026-11-22.r18",
+        "verifiedFromServer": []
+      },
+      "shownLegal": {
+        "terms": "terms:2026-03-12",
+        "privacy": "privacy:2026-09-05"
+      },
+      "acceptAttempts": [
+        200
+      ],
+      "birthdayHeader": "next",
+      "oldBundledSubmission": "409 legal_version_stale"
+    },
+    {
+      "bundle": "bundle carrying r11/r18 as current",
+      "side": "after",
+      "jobClock": "2026-12-02T00:00:36.000Z",
+      "database": {
+        "terms": "terms:2026-11-14.r11",
+        "privacy": "privacy:2026-11-22.r18"
+      },
+      "catalog": {
+        "current": {
+          "terms": "terms:2026-11-14.r11",
+          "privacy": "privacy:2026-11-22.r18"
+        },
+        "upcoming": null
+      },
+      "client": {
+        "current": {
+          "terms": "terms:2026-11-14.r11",
+          "privacy": "privacy:2026-11-22.r18"
+        },
+        "upcoming": null,
+        "verifiedFromServer": []
+      },
+      "shownLegal": {
+        "terms": "terms:2026-11-14.r11",
+        "privacy": "privacy:2026-11-22.r18"
+      },
+      "acceptAttempts": [
+        200
+      ],
+      "birthdayHeader": "next",
+      "oldBundledSubmission": "200"
+    },
+    {
+      "bundle": "bundle without r11/r18",
+      "side": "before",
+      "jobClock": "2026-12-01T23:59:35.000Z",
+      "database": {
+        "terms": "terms:2026-03-12",
+        "privacy": "privacy:2026-09-05"
+      },
+      "catalog": {
+        "current": {
+          "terms": "terms:2026-03-12",
+          "privacy": "privacy:2026-09-05"
+        },
+        "upcoming": "terms:2026-11-14.r11 + privacy:2026-11-22.r18 (2026-12-02)"
+      },
+      "client": {
+        "current": {
+          "terms": "terms:2026-03-12",
+          "privacy": "privacy:2026-09-05"
+        },
+        "upcoming": "terms:2026-11-14.r11 + privacy:2026-11-22.r18",
+        "verifiedFromServer": [
+          "terms:2026-11-14.r11",
+          "privacy:2026-11-22.r18"
+        ]
+      },
+      "shownLegal": {
+        "terms": "terms:2026-03-12",
+        "privacy": "privacy:2026-09-05"
+      },
+      "acceptAttempts": [
+        200
+      ],
+      "birthdayHeader": "next",
+      "oldBundledSubmission": "200"
+    },
+    {
+      "bundle": "bundle without r11/r18",
+      "side": "after",
+      "jobClock": "2026-12-02T00:00:36.000Z",
+      "database": {
+        "terms": "terms:2026-11-14.r11",
+        "privacy": "privacy:2026-11-22.r18"
+      },
+      "catalog": {
+        "current": {
+          "terms": "terms:2026-11-14.r11",
+          "privacy": "privacy:2026-11-22.r18"
+        },
+        "upcoming": null
+      },
+      "client": {
+        "current": {
+          "terms": "terms:2026-11-14.r11",
+          "privacy": "privacy:2026-11-22.r18"
+        },
+        "upcoming": null,
+        "verifiedFromServer": [
+          "terms:2026-11-14.r11",
+          "privacy:2026-11-22.r18"
+        ]
+      },
+      "shownLegal": {
+        "terms": "terms:2026-11-14.r11",
+        "privacy": "privacy:2026-11-22.r18"
+      },
+      "acceptAttempts": [
+        200
+      ],
+      "birthdayHeader": "next",
+      "oldBundledSubmission": "409 legal_version_stale"
+    }
+  ]
+}

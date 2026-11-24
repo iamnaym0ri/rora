@@ -7,7 +7,7 @@ import { normalizeNextPath } from "../../main/utils/authNext.js";
 import SignupLayout from "./SignupLayout.jsx";
 import BirthdayFields from "./BirthdayFields.jsx";
 import { birthDateInputError } from "./birthdayPolicy.js";
-import { currentLegal } from '../legal/currentLegal.js';
+import { currentPrivacyDocumentId, loadLegalSelection } from '../legal/currentLegal.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { birthdayAlreadyCompleted } from './signupGates.js';
 import { syncStoreAgeSignal } from '../../platform/storeAgeSignals.js';
@@ -47,7 +47,10 @@ function BirthdayCompletionForm() {
       }
     };
     try {
-      const { data } = await axios.post("/rora/main/auth/complete-birthday", { birthDate }, { headers: { 'X-Rora-Privacy-Document': currentLegal.privacy.id } });
+      // REFINEMENT 2.2.19z (#2700): the Privacy Policy the server has in force (currentLegal.js).
+      const privacy = await currentPrivacyDocumentId();
+      if (!nativeSessionBoundary.current(generation)) return;
+      const { data } = await axios.post("/rora/main/auth/complete-birthday", { birthDate }, { headers: { 'X-Rora-Privacy-Document': privacy } });
       if (!nativeSessionBoundary.current(generation)) return;
       if (data?.birthdayRequired !== false) throw new Error("incomplete response");
       finish();
@@ -55,6 +58,7 @@ function BirthdayCompletionForm() {
       if (!nativeSessionBoundary.current(generation)) return;
       if (birthdayAlreadyCompleted(failure)) { finish(); return; }
       if (failure.response?.data?.code === "eligibility_review_required") setReviewRequired(true);
+      if (failure.response?.data?.code === "legal_version_stale") void loadLegalSelection({ refresh: true });
       setError(failure.response?.data?.details?.find(detail => detail.path === "birthDate")?.message
         || failure.response?.data?.message || "We couldn't save your birthday. Please try again.");
     } finally { setBusy(false); }

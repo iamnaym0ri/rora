@@ -21,7 +21,7 @@ import {
 import { formatShortDate, resolveCardAsset } from "../../utils/verseVisuals.js";
 import { packetShareAvailable } from "../../feed/recipeStats.js";
 import { DEFAULT_PFP_URL, normalizeAvatarSource } from "../../utils/profileDefaults.js";
-import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
+import { UsernameLabel } from "../../../components/UsernameLabel.jsx";
 
 function firstMedia(packet) {
   const media = packet?.payload?.mediaPresentation?.mediaItems || packet?.payload?.media;
@@ -412,12 +412,7 @@ export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", sele
         <div className="vf-cockpit-minimal-body">
           <div className="vf-cockpit-minimal-avatar">{String(slotVerseLabel(slot, meta) || "S").charAt(0).toUpperCase()}</div>
           <p>
-            <UsernameWithBadge
-              username={minimalUsername}
-              badgeState={slot}
-              badgeSize={19}
-              badgeBodyScale={1.08}
-            />
+            <UsernameLabel username={minimalUsername} />
           </p>
         </div>
       </button>
@@ -452,12 +447,7 @@ export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", sele
         <div className="vf-cockpit-copy">
           <strong>{displayName || slot?.verseName || "Subaccount"}</strong>
           <span>
-            <UsernameWithBadge
-              username={username || slot?.verseKey || "subaccount"}
-              badgeState={slot}
-              badgeSize={19}
-              badgeBodyScale={1.08}
-            />
+            <UsernameLabel username={username || slot?.verseKey || "subaccount"} />
           </span>
         </div>
       </div>
@@ -530,12 +520,7 @@ export function AestheticCockpitSlotWidget(props) {
         <div className="vf-cockpit-copy">
           <strong>{displayName}</strong>
           <span>
-            <UsernameWithBadge
-              username={username}
-              badgeState={slot}
-              badgeSize={19}
-              badgeBodyScale={1.08}
-            />
+            <UsernameLabel username={username} />
           </span>
           {followers != null || following != null ? (
             <small className="vf-cockpit-aesthetic-counts">

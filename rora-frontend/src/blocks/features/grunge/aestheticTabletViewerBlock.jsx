@@ -1,13 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Back } from "../../../assets/svg.jsx";
 import { useAuth } from "../../../useAuth.js";
 import { useVerse, useVerseRuntime } from "../../../verseContext.js";
-import axios from "../../../axios.jsx";
 import {
   PostViewerPane,
   buildAestheticSelfIdentity,
   getBoardItemPostId,
-  resolveCockpitBackerBadgeState,
 } from "./aestheticProfileSharedView.jsx";
 import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import "../../../verse.css";
@@ -30,38 +28,12 @@ export default function AestheticTabletViewerBlock() {
   const verseId = runtime.verseId;
   const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const [captionHiddenIds, setCaptionHiddenIds] = useState(() => new Set());
-  const [selfBadgeState, setSelfBadgeState] = useState(null);
-
-  useEffect(() => {
-    const selfSubaccountId = userSubAccount?.id;
-    if (selfSubaccountId == null) {
-      setSelfBadgeState(null);
-      return;
-    }
-
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const response = await axios.get("/rora/main/cockpit");
-        if (cancelled) return;
-        setSelfBadgeState(resolveCockpitBackerBadgeState(response?.data, selfSubaccountId));
-      } catch {
-        if (!cancelled) setSelfBadgeState(null);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [userSubAccount?.id]);
 
   const items = Array.isArray(viewer?.items) ? viewer.items : [];
   const selfIdentity = buildAestheticSelfIdentity({
     authUser,
     userSubAccount,
     apiBase,
-    badgeState: selfBadgeState,
   });
   const identity = viewer?.identity || selfIdentity;
   const title =
