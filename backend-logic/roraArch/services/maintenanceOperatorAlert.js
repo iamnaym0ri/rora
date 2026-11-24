@@ -77,8 +77,9 @@ export async function sendDeletionVerificationAlert({ count, env = process.env, 
   if (!to) { log.error({ context: "deletion.verification" }, "Operator notification route not configured"); return { sent: false }; }
   try {
     const result = await send({ to, purpose: "maintenance_attention",
-      subject: "Rora deletion verification awaits attention",
-      text: `${count} completed deletion(s) await verification. Open Deletion requests in the admin portal to inspect the automated copy inventory and record verification. This notice contains no account details.` });
+      subject: "Rora deletion verification needs attention",
+      // REFINEMENT #2752: only exceptions reach the owner; a deletion waiting for a copy window is never announced.
+      text: `${count} completed deletion(s) need attention: the automatic check found copies, or could not confirm that none remain (for example a legal hold or a check it could not read). Open Deletion requests in the admin portal to see the check's evidence and decide. Deletions only waiting for a copy window are not included. This notice contains no account details.` });
     if (result?.sent !== true) throw new Error("not accepted");
     return { sent: true };
   } catch { log.error({ context: "deletion.verification" }, "Operator notification delivery failed"); return { sent: false }; }

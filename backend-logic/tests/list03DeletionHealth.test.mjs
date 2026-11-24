@@ -34,3 +34,19 @@ test("review-pending deletions read awaiting_review on /health; the lease still 
     expect(status()).toBe("ok");
   } finally { scheduler.stop(); }
 });
+
+// REFINEMENT #2752: an open exception warns at most once a day, never every run (it was ~5,000 warnings a day).
+test("an open deletion exception warns once a day, not every run; the alerting path is not used", async () => {
+  const lease = vi.fn(async (_n, p) => (p.p_action === "claim" ? { token: "lease" } : {}));
+  const log = { info: vi.fn(), error: vi.fn(), warn: vi.fn() };
+  const attention = { succeeded: vi.fn(), failed: vi.fn() };
+  const scheduler = startAccountLifecycleScheduler({ enabled: true, intervalMs: 3600000, lease, log, attention,
+    jobs: [{ name: "account_deletion", run: async () => ({ due: 0, purged: 0, pending: 0, awaitingReview: 1 }) }] });
+  try {
+    await vi.waitFor(() => expect(log.warn).toHaveBeenCalledTimes(1));
+    await scheduler.tick(); await scheduler.tick();
+    expect(log.warn).toHaveBeenCalledTimes(1);
+    expect(log.error).not.toHaveBeenCalled();
+    expect(attention.failed).not.toHaveBeenCalled();
+  } finally { scheduler.stop(); }
+});

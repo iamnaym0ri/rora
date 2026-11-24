@@ -15,7 +15,7 @@ export function verificationDecision(body = {}) {
 
 export async function listDeletionVerifications({ db = supabase, after = null, state = 'open' } = {}) {
   let query = db.from('account_deletion_verifications')
-    .select('request_id,completed_at,inventory,state,copy_findings,revision,verified_by,verified_at')
+    .select('request_id,completed_at,inventory,state,copy_findings,revision,verified_by,verified_at,system_outcome,system_check,system_check_due_at')
     .not('completed_at', 'is', null).order('request_id').limit(101);
   if (state !== 'all') query = query.neq('state', 'verified');
   if (after != null) query = query.gt('request_id', after);

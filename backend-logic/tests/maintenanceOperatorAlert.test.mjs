@@ -133,7 +133,8 @@ test("review-waiting deletions keep the job failed (deletion_review_pending) wit
     expect(failed.every(([,p]) => p.p_summary.code === "deletion_review_pending")).toBe(true);
     expect(lease.mock.calls.some(([,p]) => p.p_action === "succeeded")).toBe(false);
     expect(h.sent).toHaveLength(0);
-    expect(warned.length).toBe(failed.length);
+    // REFINEMENT #2752: an open exception warns at most once a day, never every run.
+    expect(warned).toHaveLength(1);
     expect(warned.every((w) => w.code === "deletion_review_pending")).toBe(true);
     expect(errors).toHaveLength(0); // an expected wait never reaches the error tracker
     // A stuck purge at the same time is the stronger state: cleanup pending, and it does alert after its streak.

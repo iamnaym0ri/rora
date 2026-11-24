@@ -8,7 +8,9 @@ import { logger } from '../../shared/logger.js';
 import { recordWorkerStarted, recordWorkerSucceeded, recordWorkerFailed, recordWorkerAwaitingReview } from '../../verseArch/configCore/workerObservability.js';
 import { createMaintenanceOperatorAlert } from './maintenanceOperatorAlert.js';
 
-// PS-LEGAL-API-DEL-ALERT: completed deletions awaiting the operator's verification (counts only).
+// PS-LEGAL-API-DEL-ALERT: completed deletions awaiting the operator's verification (counts only). REFINEMENT #2752:
+// since the automatic check, only exceptions count (copies found, an unreadable check, a legal hold, a child-safety
+// record); a deletion waiting for a documented copy window is normal.
 export const REVIEW_PENDING = 'deletion_review_pending';
 const RETENTION = ['prune_legal_expired_records_v1', 'prune_signup_eligibility_v1',
  'prune_reviewed_admin_records_v1', 'prune_closed_rights_records_v1', 'prune_audience_snapshots_v1', 'prune_safety_media_holds_v1'];
@@ -65,7 +67,7 @@ export function essentialJobs(sweep=runDeletionSweep) {
 export function startAccountLifecycleScheduler({enabled=process.env.RORA_ACCOUNT_LIFECYCLE_SCHEDULER!=='false',
  sweep=runDeletionSweep, jobs=essentialJobs(sweep), lease=rpc, intervalMs=60_000, log=logger, attention=createMaintenanceOperatorAlert({log})}={}) {
  if(!enabled) return {enabled:false,stop(){}};
- let running=false, stopped=false;
+ let running=false, stopped=false, reviewWarnedDay=null;
  const tick=async()=>{
   if(running||stopped)return;running=true;
   try {for(const job of jobs) {
@@ -94,8 +96,10 @@ export function startAccountLifecycleScheduler({enabled=process.env.RORA_ACCOUNT
     // still records the failure code, so the durable state and the alerting rules are unchanged).
     if(code===REVIEW_PENDING)recordWorkerAwaitingReview(name,{error:new Error(code)});else recordWorkerFailed(name,{error:new Error(code)});
     if(claim) await lease('essential_worker_v1',{p_name:name,p_action:'failed',p_token:claim.token,p_summary:{code}}).catch(()=>{});
-    // An expected wait for the operator's review is a warning, so it does not reach the error tracker every minute.
-    if(code===REVIEW_PENDING&&typeof log.warn==='function')log.warn({worker:name,code},'Completed deletion awaits verification in the admin portal');
+    // An open exception was announced once by its own alert; it is a warning at most once a day (REFINEMENT #2752),
+    // so it never reaches the error tracker or fills the logs every minute.
+    if(code===REVIEW_PENDING){const day=new Date().toISOString().slice(0,10);
+     if(reviewWarnedDay!==day&&typeof log.warn==='function'){reviewWarnedDay=day;log.warn({worker:name,code},'Completed deletion needs attention in the admin portal');}}
     else log.error({worker:name,code},'Essential maintenance needs retry; inspect essential_worker_state and cleanup steps');
     // PS-LEGAL-API-041: a job that keeps failing reaches the operator inbox (never awaited here). A review-pending
     // deletion was already announced by its own durable alert; it neither repeats nor resets a failure streak.
