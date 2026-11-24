@@ -1,0 +1,35 @@
+{
+ "backs": [
+  {
+   "label": "upcoming privacy document",
+   "from": {
+    "p": "/legal/upcoming?document=privacy%3A2026-11-24.r19%3A4dc0b774ac8195d3",
+    "idx": 4
+   },
+   "to": {
+    "p": "/legal/upcoming?document=privacy%3A2026-11-24.r19%3A4dc0b774ac8195d3",
+    "idx": 4
+   }
+  },
+  {
+   "label": "again",
+   "from": {
+    "p": "/legal/upcoming?document=privacy%3A2026-11-24.r19%3A4dc0b774ac8195d3",
+    "idx": 4
+   },
+   "to": {
+    "p": "/settings",
+    "idx": 3
+   }
+  }
+ ],
+ "upcomingPrivacy": {
+  "path": "/legal/upcoming?document=privacy%3A2026-11-24.r19%3A4dc0b774ac8195d3",
+  "idx": 4,
+  "title": "Privacy Policy",
+  "updated": "Last updated 2026-11-24",
+  "notice": "Version 2026-11-24.r19. Not in effect. An updated Terms of Service and Privacy Policy take effect on 2026-12-02.\n\nReading this does not record agreement or acknowledgment.\n\nBack to the summary",
+  "sections": 25
+ },
+ "error": "Error: timeout waiting for !!([...document.querySelectorAll('button, a')].find(e => /^Open Privacy$/.test((e.getAttribute('aria-label') || e.textContent).trim()) && e.getBoundingClientRect().width))"
+}
