@@ -23,6 +23,7 @@
 import crypto from "node:crypto";
 import { photoDnaConfig } from "./matchers/photoDna.js";
 import { SERVED_INTERIM_NOTICES } from "../../roraArch/services/aiSetupNotice.js";
+import { PRIVATE_SPACES_NOTICES } from "../../roraArch/services/privateSpacesNotice.js";
 
 export const PHOTODNA_NOTICE_ID = "photodna-hash-check";
 
@@ -66,6 +67,7 @@ export function conditionalInterimNotices(env = process.env) {
  */
 export function publicInterimNotices(catalogNotices, env = process.env) {
   const own = catalogNotices && typeof catalogNotices === "object" ? catalogNotices : {};
-  const added = Object.entries({ ...conditionalInterimNotices(env), ...SERVED_INTERIM_NOTICES }).filter(([id]) => !Object.hasOwn(own, id));
+  const added = Object.entries({ ...conditionalInterimNotices(env), ...SERVED_INTERIM_NOTICES, ...PRIVATE_SPACES_NOTICES })
+    .filter(([id]) => !Object.hasOwn(own, id));
   return { ...own, ...Object.fromEntries(added) };
 }
