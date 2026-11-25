@@ -6,7 +6,6 @@ import { supabaseAdmin } from './supabaseAdmin.js';
 import { admissionClassFor, extensionForMime, mediaEntry, normalizeMime } from './mediaClasses.js';
 import { mediaError, storageDiagnostics, storageRefusal, typedUploadRefusal } from './mediaErrors.js';
 import { admitKnownContent, recordDerivedKnownContentClearance } from '../mediaArch/knownContent/admissionStage.js';
-import { enqueueMediaPrescreen } from '../mediaArch/prescreen/enqueuePrescreen.js';
 import { storeScanParts, SCAN_PART_CLASSES } from '../mediaArch/knownContent/parts/scanPartStore.js';
 import { verifiedProviderGifSource } from './externalMediaImport.js';
 import { recordProviderGifClearance } from '../mediaArch/knownContent/providerGifClearance.js';
@@ -58,11 +57,10 @@ export async function stageMediaUpload(args, client = supabaseAdmin) {
 // of these fields may be copied from untrusted multipart metadata.
 export async function stageMessageAttachmentUpload({ surface, ...args }, client = supabaseAdmin) {
   const staged = await stageUpload(args, client, file => prepareMessageAttachmentBytes(file, { surface }), file => inspectMessageAttachmentBytes(file, { surface }));
-  // CS6-PRESEND-1 part B (cs6-presend; migration 23): the Main DM and Look Into stages are stored before Send, and L1
-  // already cleared them (stageUpload throws otherwise): queue the L2 prescreen of the stored bytes for their owner.
-  // Never fails the upload.
-  await enqueueMediaPrescreen({ ownerId: args.ownerId, sha256: staged.sha256, bucket: staged.bucket, objectKey: staged.objectKey,
-    mime: staged.mime, mediaClass: staged.mediaClass, surface: 'message_stage', stageExpiresAt: staged.expiresAt }, { db: client });
+  // The Main DM and Look Into stages: L1 (known child-abuse material) already cleared them (stageUpload throws
+  // otherwise). Owner decision, 25 Nov 2026: a private message's media is not given to the general classifiers, so
+  // no L2 prescreen is queued for it (CS6-PRESEND-1 part B, migration 23, no longer applies to DMs). A conversation
+  // with a 16-17 account is screened by L2 at Send instead (embed worker, dm_suitability_skip).
   return staged;
 }
 

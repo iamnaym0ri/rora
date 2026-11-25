@@ -60,11 +60,22 @@ def _failed_all(required: Iterable[str], error: Dict[str, Any], attempt: int) ->
     return {cap: sp.capability_result("failed", provider=None, error=error, attempt=attempt) for cap in required}
 
 
+#: Owner decision, 25 Nov 2026: media in a private message between adults is matched against known child-abuse
+#: material only (pipeline L1, Arachnid Shield and PhotoDNA, in the API before anything is stored); the general
+#: suitability classifiers (Vision, Video Intelligence) do not look at it. The required suitability capability is
+#: recorded as a completed pass that says so (`notScreened`), as the unchecked rule records an image Vision could not
+#: check, so the database's release check and the stored result agree and stay truthful.
+NOT_SCREENED_PRIVATE_MESSAGE = "private_message_csam_only"
+
+
 def assess_object(obj: Mapping[str, Any], *, policy: Mapping[str, Any], owner: Optional[int], store,
-                  provider_set: Optional[sp.ProviderSet] = None, attempt: int = 1) -> Dict[str, Any]:
+                  provider_set: Optional[sp.ProviderSet] = None, attempt: int = 1,
+                  suitability_skip: Optional[str] = None) -> Dict[str, Any]:
     """One object → its class, its required capabilities and their results.
 
     `obj` = {objectId, sha256 (expected), mime, data, declaredClass, resolveError}.
+    `suitability_skip` (a reason, e.g. NOT_SCREENED_PRIVATE_MESSAGE): the suitability classifiers are not called;
+    their required capabilities are recorded as completed passes naming the reason. Specialists are unchanged.
     """
     current = provider_set or sp.providers()
     data: Optional[bytes] = obj.get("data")
@@ -97,7 +108,10 @@ def assess_object(obj: Mapping[str, Any], *, policy: Mapping[str, Any], owner: O
     sha = expected or actual
     results: Dict[str, Any] = {}
     for capability in out["required"]:
-        if capability == mp.CAP_IMAGE:
+        if suitability_skip and capability in mp.SUITABILITY_CAPABILITIES:
+            results[capability] = sp.capability_result("completed", provider=None, outcome="pass", attempt=attempt,
+                                                       mappingVersion=mapping, notScreened={"reason": suitability_skip})
+        elif capability == mp.CAP_IMAGE:
             results[capability] = current.vision.screen(data, sha256=sha, owner=owner, store=store,
                                                         attempt=attempt, mapping_version=mapping)
         elif capability == mp.CAP_VIDEO:
@@ -118,7 +132,7 @@ def assess_object(obj: Mapping[str, Any], *, policy: Mapping[str, Any], owner: O
             results[capability] = sp.capability_result(state["status"], provider=adapter.vendor, attempt=attempt,
                                                        reason=state["reason"])
     # The supplementary sampler runs once, after the required check finished.
-    if media_class == "video" and current.video_frames.enabled and \
+    if media_class == "video" and current.video_frames.enabled and not suitability_skip and \
             results.get(mp.CAP_VIDEO, {}).get("status") == "completed":
         duration = (results[mp.CAP_VIDEO].get("coverage") or {}).get("durationMs")
         results[mp.CAP_VIDEO_FRAMES] = current.video_frames.screen(data, duration_ms=duration, attempt=attempt,

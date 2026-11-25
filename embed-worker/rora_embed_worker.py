@@ -1561,6 +1561,47 @@ def provider_gif_objects(admission: Dict[str, Any]) -> Tuple[List[Dict[str, Any]
         return [], "provider_proof_unavailable"
 
 
+# Every participant of the message's conversation, and how many are known adults (is_minor stored false). A
+# participant with no account row, or an unknown age, is not a known adult.
+_DM_ADULTS_SQL = {
+    "main_dm_message": """
+        SELECT count(*), count(*) FILTER (WHERE u.is_minor IS FALSE)
+          FROM public.main_messages m
+          JOIN public.main_message_participants p ON p.thread_id = m.thread_id
+          LEFT JOIN public.rora u ON u.id = p.user_id
+         WHERE m.id::text = %s""",
+    "verse_dm_message": """
+        SELECT count(*), count(*) FILTER (WHERE u.is_minor IS FALSE)
+          FROM public.dm_messages m
+          JOIN public.dm_members d ON d.thread_id = m.thread_id
+          LEFT JOIN public.verse_sub_accounts s ON s.id = d.subaccount_id
+          LEFT JOIN public.rora u ON u.id = s.user_id
+         WHERE m.id::text = %s""",
+}
+
+
+def dm_suitability_skip(subject_type: Optional[str], subject_id: Any) -> Optional[str]:
+    """Owner decision, 25 Nov 2026: the reason to skip the suitability classifiers for this DM's media, or None.
+
+    A private message's media is matched for known child-abuse material only (L1, in the API) when EVERY participant
+    of its conversation is a known adult. A conversation with a 16-17 account (or an unknown age, or one this
+    connection cannot read) keeps Vision, pending the owner's confirmation of that exception.
+    """
+    sql = _DM_ADULTS_SQL.get(subject_type or "")
+    if not sql or subject_id is None:
+        return None
+    try:
+        with _connect(autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute(sql, (str(subject_id),))
+            row = cur.fetchone()
+    except Exception:  # noqa: BLE001 - unreadable: Vision stays on
+        logger.warning("DM participant ages unreadable; suitability screening kept",
+                       extra={"extra": {"subject_type": subject_type}})
+        return None
+    total, adults = (int(row[0] or 0), int(row[1] or 0)) if row else (0, 0)
+    return media_assessment.NOT_SCREENED_PRIVATE_MESSAGE if total >= 2 and adults == total else None
+
+
 def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = False) -> Dict[str, Any]:
     """One admission revision → one assessment → one call to the decision writer.
 
@@ -1585,10 +1626,12 @@ def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = Fa
         extra = [c for c in admission["required_capabilities"] if c in media_policy.KNOWN_CAPABILITIES]
         policy = {**policy, "required": sorted(set(policy["required"]) | set(extra))}
     provider_objects = []
+    suitability_skip = None
     if admission.get("subject_type") in ("main_dm_message", "verse_dm_message"):
         provider_objects, failure = provider_gif_objects(admission)
         if failure:
             return {"action": "retry", "reason": failure}
+        suitability_skip = dm_suitability_skip(admission.get("subject_type"), admission.get("subject_id"))
     assessed, fetch_ms = [], 0
     for obj in objects:
         item = obj if isinstance(obj, dict) else {}
@@ -1602,7 +1645,8 @@ def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = Fa
             continue
         resolved = resolve_admission_object(item, owner, use_database=not function_mode)
         fetch_ms += resolved.pop("fetchMs", 0) or 0
-        record = media_assessment.assess_object(resolved, policy=policy, owner=owner, store=store, attempt=attempts)
+        record = media_assessment.assess_object(resolved, policy=policy, owner=owner, store=store, attempt=attempts,
+                                                suitability_skip=suitability_skip)
         if item.get("partOf") is not None:
             record["partOf"] = str(item["partOf"])
         assessed.append(record)
@@ -1762,6 +1806,9 @@ def screen_message_media(subject_type, subject_id, media_url, media_type,
     address = MESSAGE_SOURCE_TABLES.get(subject_type)
     if not address:
         return {"action": "skipped", "reason": "unsupported_subject_requires_review"}
+    if subject_type in ("main_dm_message", "verse_dm_message") and dm_suitability_skip(subject_type, subject_id):
+        # Owner decision, 25 Nov 2026: an adults-only DM's media is not given to the general classifiers.
+        return {"action": "skipped", "reason": media_assessment.NOT_SCREENED_PRIVATE_MESSAGE}
     if human_approval_covers_job(subject_type, subject_id, job):
         return {"action": "skipped", "reason": "human_decision_preserved"}
     psycopg = _lazy_psycopg()

@@ -80,6 +80,10 @@ def aggregate_capabilities(objects: Iterable[Mapping[str, Any]]) -> Dict[str, An
         if unchecked:
             # sfw-2026-11-08.2: how many objects published without a (full) Vision answer, and the first reason.
             entry["unchecked"] = {**unchecked[0], "objects": len(unchecked)}
+        not_screened = [r.get("notScreened") for r in results if isinstance(r.get("notScreened"), dict)]
+        if not_screened:
+            # Owner decision 25 Nov 2026: how many objects of an adults-only DM the classifier was not given, and why.
+            entry["notScreened"] = {**not_screened[0], "objects": len(not_screened)}
         partial = [r.get("partial") for r in results if isinstance(r.get("partial"), dict)]
         if partial:
             # iMac #2269: how many objects were refused on a refusal Vision returned beside a failure.

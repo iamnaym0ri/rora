@@ -103,6 +103,8 @@ def worker(recorder, *, subject_type, source, target=None, provider=None, curren
             screen_media=screen_media, ACTION_PRIORITY={"pass": 0, "pending": 1, "retry": 2, "review": 3, "manual": 4, "remove": 5}),
         "media_assessment": types.SimpleNamespace(screening_context=lambda **_k: contextlib.nullcontext()),
         "human_approval_covers_job": lambda *_a: False,
+        # Owner decision 25 Nov 2026: a DM's participant ages (None keeps Vision, as this proof always ran it).
+        "dm_suitability_skip": lambda *_a: None,
         "_lazy_psycopg": lambda: types.SimpleNamespace(connect=connect),
         "extract_screenable_media": lambda attachments: [(a["url"], a.get("type") or "image") for a in attachments or []],
         "current_policy": lambda: {"active": True},
