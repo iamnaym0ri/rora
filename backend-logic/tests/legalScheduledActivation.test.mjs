@@ -27,6 +27,8 @@ const catalog = read("shared/legal/catalog.json");
 const release = read("shared/legal/release.json");
 // The release as it must read on 1 December: every recorded prerequisite true. Nothing else differs.
 const armed = { ...release, activationAllowed: true, requirements: Object.fromEntries(Object.keys(release.requirements).map((k) => [k, true])) };
+// Since 2.2.19z.6 (#2807) today's release IS armed; the fail-closed cases below use the release as it read before that.
+const unarmed = { ...release, activationAllowed: false };
 const OLD = { terms: "terms:2026-03-12:0fd2e027afe65b6a", privacy: "privacy:2026-09-05:067c5d437baa43d7" };
 const NEW = { terms: "terms:2026-11-24.r13:83469c3a9122a890", privacy: "privacy:2026-11-24.r20:11fe6c6431bf82a6" };
 const row = (pair) => ({ terms_id: pair.terms, privacy_id: pair.privacy });
@@ -58,10 +60,13 @@ function fakeDb({ notice = NOTICE, selected = row(OLD), updateRows } = {}) {
 }
 
 describe("the readiness rule: 00:00 UTC on the effective date, and only with every prerequisite recorded", () => {
-  it("today's release: only the recorded prerequisites block; the documents, hashes and dates all attest", () => {
+  it("today's release is armed (2.2.19z.6, #2807): not due before 00:00 UTC on 2 December, due at it with no issues", () => {
+    expect(release).toEqual(armed);
+    expect(inspectScheduledActivation(catalog, release, { notice: NOTICE, now: BEFORE })).toMatchObject({ due: false, issues: [] });
     const r = inspectScheduledActivation(catalog, release, { notice: NOTICE, now: AT });
-    expect(r).toMatchObject({ due: true, effectiveDate: "2026-12-02", selection: NEW });
-    expect(r.issues).toEqual(["release_prerequisites_unresolved", "release_evidence_incomplete"]);
+    expect(r).toMatchObject({ due: true, effectiveDate: "2026-12-02", selection: NEW, issues: [] });
+    // Unarmed, only the switch would block: every prerequisite is recorded (14 of 14, #2804).
+    expect(inspectScheduledActivation(catalog, unarmed, { notice: NOTICE, now: AT }).issues).toEqual(["release_prerequisites_unresolved"]);
   });
   it("armed: not due one millisecond before 00:00 UTC on 2 December, due at it, no issues", () => {
     expect(inspectScheduledActivation(catalog, armed, { notice: NOTICE, now: BEFORE })).toMatchObject({ due: false, issues: [] });
@@ -90,13 +95,16 @@ describe("which pairs the API may present", () => {
     expect(s.servedLegalPair(row(NEW), { now: AT })).toEqual(NEW);
     expect(s.servedLegalPair(row(OLD), { now: AT })).toEqual(OLD);
   });
-  it("today's release (not armed): the upcoming pair is never presentable, even after the date (fail closed)", () => {
-    const s = createLegalSelection(catalog, release);
+  it("an unarmed release: the upcoming pair is never presentable, even after the date (fail closed)", () => {
+    const s = createLegalSelection(catalog, unarmed);
     expect(s.presentableLegalPairs({ now: new Date("2027-01-01T00:00:00Z") })).toEqual([OLD]);
     const shown = (pair) => ({ shownLegal: { idempotencyKey: "0b7c6a2e-8f1d-4c3b-9a5e-1d2c3b4a5f60",
       terms: { id: pair.terms, sha256: catalog.documents[pair.terms].sha256 }, privacy: { id: pair.privacy, sha256: catalog.documents[pair.privacy].sha256 } } });
+    // The deployed module reads today's (armed, 2.2.19z.6) release: r13 + r20 is refused as stale before 00:00 UTC on
+    // 2 December and accepted from it; the bundled pair is accepted throughout.
     expect(validateShownLegal(shown(OLD), { now: AT }).terms.id).toBe(OLD.terms);
-    expect(() => validateShownLegal(shown(NEW), { now: AT })).toThrow(expect.objectContaining({ code: "legal_version_stale", status: 409 }));
+    expect(() => validateShownLegal(shown(NEW), { now: BEFORE })).toThrow(expect.objectContaining({ code: "legal_version_stale", status: 409 }));
+    expect(validateShownLegal(shown(NEW), { now: AT }).terms.id).toBe(NEW.terms);
   });
 });
 
@@ -124,11 +132,11 @@ describe("the job (essential.legal_activation)", () => {
     expect(await runScheduledLegalActivation({ now: AT, db, release: armed, log: log() })).toEqual({ activated: 0 });
     expect(db.state.updates).toEqual([]);
   });
-  it("due but not armed (today's release): fails with legal_activation_blocked, writes nothing, names the issues", async () => {
+  it("due but not armed: fails with legal_activation_blocked, writes nothing, names the issues", async () => {
     const db = fakeDb(), l = log();
-    await expect(runScheduledLegalActivation({ now: AT, db, release, log: l })).rejects.toMatchObject({ code: "legal_activation_blocked" });
+    await expect(runScheduledLegalActivation({ now: AT, db, release: unarmed, log: l })).rejects.toMatchObject({ code: "legal_activation_blocked" });
     expect(db.state.updates).toEqual([]);
-    expect(l.error.mock.calls[0][0].issues).toEqual(["release_prerequisites_unresolved", "release_evidence_incomplete"]);
+    expect(l.error.mock.calls[0][0].issues).toEqual(["release_prerequisites_unresolved"]); // 14 of 14 since #2804
   });
   it("a selection it did not expect is never overwritten; a lost race to the same pair is fine", async () => {
     const other = fakeDb({ selected: { terms_id: OLD.terms, privacy_id: "privacy:2026-09-08.r5:846bdf702679b580" } });
@@ -146,7 +154,7 @@ describe("request paths follow the database selection", () => {
     h.tables = {}; h.errors = {};
     vi.doMock("../roraArch/contracts/legalCatalog.js", async (importOriginal) => {
       const original = await importOriginal();
-      return { ...original, ...original.createLegalSelection(original.legalCatalog, h.armed ? armed : release) };
+      return { ...original, ...original.createLegalSelection(original.legalCatalog, h.armed ? armed : unarmed) };
     });
     vi.doMock("../roraArch/models/settingsModel.js", () => ({ getSettingsRow: async () => ({ settings: {} }) }));
     vi.doMock("../roraArch/models/lifecycleVisibility.js", () => ({ getAccountLifecycle: async () => null }));

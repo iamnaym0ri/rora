@@ -4,7 +4,8 @@
 // elsewhere, alerting the operator to anything it finds or cannot confirm; legal-text-diff.md of 2.2.19z.4) and ONE
 // appended changelog line. Like r10-r19 they keep the 2 December 2026 effective date, ask for no acceptance and send no
 // notice (step L20 repoints the record). This pins it mechanically, pins the claim to the code that makes it true, and
-// pins the activation flags (13 of 14: retained_copies closed on the system check, #2780 item 2; only O8 remains).
+// pins the activation flags (14 of 14 since O8, #2804: the owner decided TD-93R7XSP9EZ; armed by 2.2.19z.6, #2807: the job
+// switches at 00:00 UTC on 2 December 2026, not before).
 import fs from "node:fs";
 import crypto from "node:crypto";
 import { describe, expect, test } from "vitest";
@@ -125,10 +126,13 @@ describe("legal r20 / terms r13: r19 and r12 plus only the approved sentence (ow
     expect(catalog.upcoming).toEqual({ terms: NEXT.terms, privacy: NEXT.privacy });
   });
 
-  test("13 of 14 recorded: retained_copies closed on the system check (#2780 item 2), the wording reviewed; only O8 remains", () => {
-    for (const key of ["retained_copies", "mailbox_delivery", "reviewedFinalDocuments"]) expect(release.requirements[key]).toBe(true);
-    expect(Object.entries(release.requirements).filter(([, v]) => v !== true).map(([k]) => k)).toEqual(["admin_data_handling"]);
-    expect(release.activationAllowed).toBe(false);
+  test("14 of 14 recorded: retained_copies closed on the system check (#2780 item 2), O8 by the owner's TAKE IT DOWN decision (#2804); armed (2.2.19z.6, #2807)", () => {
+    // O8 admin_data_handling: TD-93R7XSP9EZ came in through the website intake (24 Nov 03:25:36Z, owner alerted at once) and
+    // the owner decided it in the admin portal at 23:11:32Z (removed; note recorded; removal record complete; audited).
+    for (const key of ["retained_copies", "mailbox_delivery", "reviewedFinalDocuments", "admin_data_handling"]) expect(release.requirements[key]).toBe(true);
+    expect(Object.entries(release.requirements).filter(([, v]) => v !== true).map(([k]) => k)).toEqual([]);
+    expect(release.activationAllowed).toBe(true); // the arming release 2.2.19z.6 (#2807)
+    expect(release.effectiveDate).toBe("2026-12-02"); // unchanged: nothing takes effect early
   });
 
   test("the notices that cover r19 also cover r20, the Terms notice covers r13 after r12; current-only notices keep their lists; PhotoDNA covers r20", () => {

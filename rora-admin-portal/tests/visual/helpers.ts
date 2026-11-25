@@ -138,6 +138,9 @@ const ADMIN_ONLY_ADDITIONS = [
   "run_ops_reap_embed_jobs",
   "run_ops_cleanup_auth_onboarding",
   "view_user_mod_record",
+  // Admin level in privilegePolicyGate.js (#2797 sidebar check).
+  "view_takedown_requests",
+  "view_held_texts",
 ];
 
 const ROOT_ONLY_ADDITIONS = [

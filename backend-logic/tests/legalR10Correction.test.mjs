@@ -89,7 +89,7 @@ describe("legal r10: r9 plus only the deletion correction", () => {
     expect(release.intendedSelection.terms).toBe(T11);
     expect(release.documentHashes.terms).toBe(catalog.documents[T11].sha256);
     expect(release.effectiveDate).toBe("2026-12-02");
-    expect(release.activationAllowed).toBe(false);
+    expect(release.activationAllowed).toBe(true); // armed by 2.2.19z.6 (#2807): the job switches at 00:00 UTC on 2 Dec, not before
     expect(catalog.upcoming.terms).toBe(T11);
     expect(catalog.documents[R10.privacy].sha256).toBe("d9d31006a4682a3df91cfb4901c726cbd1bb7f00582099f0becc8829cfe4b222");
   });

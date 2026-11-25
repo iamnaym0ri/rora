@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { callCaptureMessage, configureCallAudio, ensureCallPermissions, runCallCapture, setCallAudioActive, setIncomingRing } from '../lib/callDevice.js';
+import { callCaptureMessage, configureCallAudio, ensureCallPermissions, holdCallAudioSession, runCallCapture, setCallAudioActive, setIncomingRing } from '../lib/callDevice.js';
+import { callPermissionActivity } from '../../../../platform/callPermissionActivity.js';
 import { createIncomingRing } from '../lib/incomingRing.js';
 import { sourceFunction } from '../../../../../tests/contracts/cpSourceHarness.mjs';
 import { takeCallMediaLock } from '../lib/callMediaLock.js';
@@ -37,6 +38,31 @@ test('Android and iOS get identical ring/audio signatures; web and older shells 
   assert.equal(await setCallAudioActive(true, { platform: 'ios', device: {} }), null);
   assert.equal(await setCallAudioActive(true, { platform: 'ios', device: { setCallAudio() { throw { code: 'UNIMPLEMENTED' }; } } }), null);
   assert.deepEqual(await setCallAudioActive(true, { platform: 'android', device: { setCallAudio() { throw Error('unavailable'); } } }), { active: false });
+});
+test('iOS holds a play-and-record audio session for the call so WebKit keeps the remote voices playing in the background', async () => {
+  // A6, 24 Nov 2026: in the background the microphone kept sending but the remote voices (LiveKit webAudioMix
+  // AudioContext) went silent. WebKit only lets that context run in the background for playback/play-and-record.
+  const order = [], session = { type: 'auto' };
+  const device = { setCallAudio: async args => { order.push(['native', args.active, session.type]); return { route: 'speaker' }; } };
+  await configureCallAudio('before', { platform: 'ios', device, session });
+  assert.equal(session.type, 'play-and-record');
+  await setCallAudioActive(false, { platform: 'ios', device, session });
+  assert.equal(session.type, 'auto');
+  // Set before native activation and before capture (configureCallAudio('before') runs ahead of the microphone).
+  assert.deepEqual(order, [['native', true, 'play-and-record'], ['native', false, 'auto']]);
+  // Android plays plain <audio> (no webAudioMix) and the web is untouched; older WebKit without the API is a no-op.
+  for (const platform of ['android', 'web']) {
+    const other = { type: 'auto' };
+    await setCallAudioActive(true, { platform, device: {}, session: other }); assert.equal(other.type, 'auto');
+  }
+  assert.equal(holdCallAudioSession(true, { platform: 'ios', session: undefined }), false);
+  assert.equal(holdCallAudioSession(true, { platform: 'ios', session: { get type() { return 'auto'; }, set type(_) { throw Error('refused'); } } }), false);
+  // A refused admission (no permission activity) never takes the session.
+  const refused = { type: 'auto' };
+  callPermissionActivity.background();
+  try { assert.deepEqual(await setCallAudioActive(true, { platform: 'ios', device, session: refused }), { active: false }); }
+  finally { callPermissionActivity.setActive(true, 'ios'); }
+  assert.equal(refused.type, 'auto');
 });
 test('ring is bounded once per session; poll gaps, background and resume never restart it', () => {
   const calls = [], ring = createIncomingRing({ ring: (...args) => calls.push(args), now: () => 1000 });

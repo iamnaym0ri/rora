@@ -98,7 +98,7 @@ describe("legal r13: r12 plus only the store-verification sentence", () => {
     expect(release.intendedSelection).toEqual({ terms: "terms:2026-11-24.r13:83469c3a9122a890", privacy: "privacy:2026-11-24.r20:11fe6c6431bf82a6" });
     expect(release.documentHashes).toEqual({ terms: catalog.documents["terms:2026-11-24.r13:83469c3a9122a890"].sha256, privacy: catalog.documents["privacy:2026-11-24.r20:11fe6c6431bf82a6"].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
-    expect(release.activationAllowed).toBe(false);
+    expect(release.activationAllowed).toBe(true); // armed by 2.2.19z.6 (#2807): the job switches at 00:00 UTC on 2 Dec, not before
     expect(release.requirements.reviewedFinalDocuments).toBe(true);
     expect(catalog.upcoming).toEqual({ terms: "terms:2026-11-24.r13:83469c3a9122a890", privacy: "privacy:2026-11-24.r20:11fe6c6431bf82a6" });
   });

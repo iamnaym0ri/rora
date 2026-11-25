@@ -69,18 +69,29 @@ async function nativeCall(method, args, platform, device) {
   }
 }
 
+// iOS WebKit interrupts a WebAudio context when the app leaves the foreground (WebKit bug 237878) unless the page's
+// audio session type is 'playback' or 'play-and-record' (bug 261554, iOS 17.5+). On iOS the remote voices play through
+// LiveKit's webAudioMix context, so without this the microphone kept sending in the background while the speaker went
+// silent (owner's A6 test, 24 Nov 2026). Held only for the call: hang-up gives feed media WebKit's default back.
+export function holdCallAudioSession(active, { platform = Capacitor.getPlatform(), session = globalThis.navigator?.audioSession } = {}) {
+  if (platform !== 'ios' || typeof session?.type !== 'string') return false;
+  const type = active ? 'play-and-record' : 'auto';
+  try { if (session.type !== type) session.type = type; return session.type === type; } catch { return false; }
+}
+
 // Both native shells use the same signatures; older shells remain a no-op.
-export function setCallAudioActive(active, { platform = Capacitor.getPlatform(), device = RoraDevice } = {}) {
+export function setCallAudioActive(active, { platform = Capacitor.getPlatform(), device = RoraDevice, session } = {}) {
   if (active && ['android', 'ios'].includes(platform) && !callPermissionActivity.isActive()) return Promise.resolve({ active: false });
+  holdCallAudioSession(active, session === undefined ? { platform } : { platform, session });
   return nativeCall('setCallAudio', { active: Boolean(active) }, platform, device);
 }
 
 // iOS configures its AVAudioSession before capture so changing the category
 // cannot invalidate a newly captured microphone. Android's WebView selects its
 // route during capture, so the native device preference follows capture there.
-export function configureCallAudio(phase, { platform = Capacitor.getPlatform(), device = RoraDevice } = {}) {
+export function configureCallAudio(phase, { platform = Capacitor.getPlatform(), device = RoraDevice, session } = {}) {
   if ((phase === 'before') !== (platform === 'ios')) return Promise.resolve(null);
-  return setCallAudioActive(true, { platform, device });
+  return setCallAudioActive(true, { platform, device, session });
 }
 
 export function setIncomingRing(active, { platform = Capacitor.getPlatform(), device = RoraDevice, maxMs = 35000 } = {}) {
