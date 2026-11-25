@@ -1,0 +1,1108 @@
+[
+ {
+  "t": "2026-11-25T21:05:54.338Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] route /login account=add"
+ },
+ {
+  "t": "2026-11-25T21:05:54.356Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=false"
+ },
+ {
+  "t": "2026-11-25T21:05:54.371Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=true"
+ },
+ {
+  "t": "2026-11-25T21:05:54.376Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] browserFinished"
+ },
+ {
+  "t": "2026-11-25T21:05:54.411Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] settled {\"provider\":\"discord\",\"intent\":\"add_account\",\"outcome\":\"cancelled\"}"
+ },
+ {
+  "t": "2026-11-25T21:05:54.428Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=false"
+ },
+ {
+  "t": "2026-11-25T21:05:54.443Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=true"
+ },
+ {
+  "t": "2026-11-25T21:05:54.448Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] browserFinished"
+ },
+ {
+  "t": "2026-11-25T21:05:54.450Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] settled {\"provider\":\"apple\",\"intent\":\"add_account\",\"outcome\":\"cancelled\"}"
+ },
+ {
+  "t": "2026-11-25T21:05:54.467Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=false"
+ },
+ {
+  "t": "2026-11-25T21:05:54.470Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "dir",
+  "text": "{\"url\":\"roratrial://oauth/return?attempt=<tok43>&state=<tok43>&error=mobile_browser_step_required\"}"
+ },
+ {
+  "t": "2026-11-25T21:05:54.473Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "dir",
+  "text": "{\"url\":\"roratrial://oauth/return?attempt=<tok43>&state=<tok43>&error=mobile_browser_step_required\"}"
+ },
+ {
+  "t": "2026-11-25T21:05:54.474Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appUrlOpen roratrial://oauth/return?attempt=<43>&state=<43>&error=mobile_browser_step_required"
+ },
+ {
+  "t": "2026-11-25T21:05:54.488Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=true"
+ },
+ {
+  "t": "2026-11-25T21:05:54.543Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=false"
+ },
+ {
+  "t": "2026-11-25T21:05:54.562Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=true"
+ },
+ {
+  "t": "2026-11-25T21:05:54.750Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] route /profile/<u> "
+ },
+ {
+  "t": "2026-11-25T21:05:54.757Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] route /main/feed "
+ },
+ {
+  "t": "2026-11-25T21:06:00.534Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.4614",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/accounts",
+  "status": 200,
+  "tResp": "2026-11-25T21:06:01.609Z",
+  "resp": {
+   "ok": "true"
+  },
+  "respKeys": [
+   "ok",
+   "cap",
+   "accounts"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:06:09.433Z",
+  "src": "rora",
+  "kind": "tap",
+  "expr": "document.querySelector('button.main-dock-btn[aria-label^=Profile]')"
+ },
+ {
+  "t": "2026-11-25T21:06:09.435Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] route /profile/<u> "
+ },
+ {
+  "t": "2026-11-25T21:06:11.631Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.4692",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/accounts",
+  "status": 200,
+  "tResp": "2026-11-25T21:06:12.581Z",
+  "resp": {
+   "ok": "true"
+  },
+  "respKeys": [
+   "ok",
+   "cap",
+   "accounts"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:06:12.182Z",
+  "src": "rora",
+  "kind": "tap",
+  "expr": "document.querySelector('button.main-mobile-title-switch')"
+ },
+ {
+  "t": "2026-11-25T21:06:13.975Z",
+  "src": "rora",
+  "kind": "tap",
+  "expr": "document.querySelector('.main-account-switch-row.is-add')"
+ },
+ {
+  "t": "2026-11-25T21:06:13.982Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] route /login account=add"
+ },
+ {
+  "t": "2026-11-25T21:06:14.602Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.4720",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/oauth/link-context",
+  "status": 200,
+  "tResp": "2026-11-25T21:06:14.626Z",
+  "resp": {},
+  "respKeys": [
+   "link",
+   "twoFactorRequired"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:06:14.604Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.4721",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/signup/mode?_=<13>",
+  "status": 200,
+  "tResp": "2026-11-25T21:06:14.886Z",
+  "resp": {},
+  "respKeys": [
+   "mode",
+   "waitlistUrl",
+   "available"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:06:20.212Z",
+  "src": "op",
+  "kind": "mark",
+  "note": "RERUN GOOGLE tap Continue with Google"
+ },
+ {
+  "t": "2026-11-25T21:06:20.716Z",
+  "src": "rora",
+  "kind": "tap",
+  "expr": "document.querySelector('.auth-entry-oauth-btn.is-google')"
+ },
+ {
+  "t": "2026-11-25T21:06:20.718Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.4722",
+  "method": "POST",
+  "url": "https://api.rorasocial.com/rora/main/mobile-trial/attempt",
+  "status": 200,
+  "bodyKeys": [
+   "challenge",
+   "state",
+   "provider",
+   "intent",
+   "version"
+  ],
+  "provider": "google",
+  "intent": "add_account",
+  "version": 2,
+  "tResp": "2026-11-25T21:06:21.202Z",
+  "resp": {
+   "browserUrl": "https://api.rorasocial.com/rora/main/auth/google/start?intent=add_account&mobile_attempt=<43>"
+  },
+  "respKeys": [
+   "attempt",
+   "browserUrl",
+   "expiresIn"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:06:21.886Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "0A031E",
+  "url": "https://api.rorasocial.com/rora/main/auth/google/start?intent=add_account&mobile_attempt=<43>",
+  "title": ""
+ },
+ {
+  "t": "2026-11-25T21:06:22.523Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "0A031E",
+  "type": "Document",
+  "url": "https://accounts.google.com/o/oauth2/v2/auth?prompt=select_account&response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&scope=profile email&state=<24>&client_id=<72>",
+  "method": "GET",
+  "redirectFrom": "https://api.rorasocial.com/rora/main/auth/google/start?intent=add_account&mobile_attempt=<43>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:22.810Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "493",
+  "url": "https://api.rorasocial.com/rora/main/auth/google/start?intent=add_account&mobile_attempt=<43>",
+  "title": ""
+ },
+ {
+  "t": "2026-11-25T21:06:22.813Z",
+  "src": "chrome",
+  "kind": "tab-closed",
+  "tab": "0A031E"
+ },
+ {
+  "t": "2026-11-25T21:06:22.903Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "0A031E",
+  "type": "Document",
+  "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=<72>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&scope=profile email&state=<24>&dsh=<28>&o2v=<1>&service=<3>&flowName=GeneralOAuthFlow&opparams=<3>&continue=<745>&app_domain=<26>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/o/oauth2/v2/auth?prompt=select_account&response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&scope=profile email&state=<24>&client_id=<72>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:22.905Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "493",
+  "type": "Document",
+  "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=<72>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&scope=profile email&state=<24>&dsh=<28>&o2v=<1>&service=<3>&flowName=GeneralOAuthFlow&opparams=<3>&continue=<745>&app_domain=<26>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/o/oauth2/v2/auth?prompt=select_account&response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&scope=profile email&state=<24>&client_id=<72>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:23.179Z",
+  "src": "chrome",
+  "kind": "docResp",
+  "tab": "0A031E",
+  "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=<72>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&scope=profile email&state=<24>&dsh=<28>&o2v=<1>&service=<3>&flowName=GeneralOAuthFlow&opparams=<3>&continue=<745>&app_domain=<26>",
+  "status": 200
+ },
+ {
+  "t": "2026-11-25T21:06:23.180Z",
+  "src": "chrome",
+  "kind": "docResp",
+  "tab": "493",
+  "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=<72>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&scope=profile email&state=<24>&dsh=<28>&o2v=<1>&service=<3>&flowName=GeneralOAuthFlow&opparams=<3>&continue=<745>&app_domain=<26>",
+  "status": 200
+ },
+ {
+  "t": "2026-11-25T21:06:23.420Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=false"
+ },
+ {
+  "t": "2026-11-25T21:06:23.564Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "493",
+  "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=<72>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&scope=profile email&state=<24>&dsh=<28>&o2v=<1>&service=<3>&flowName=GeneralOAuthFlow&opparams=<3>&continue=<745>&app_domain=<26>",
+  "title": "<url-as-title>"
+ },
+ {
+  "t": "2026-11-25T21:06:23.939Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "493",
+  "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=<72>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&scope=profile email&state=<24>&dsh=<28>&o2v=<1>&service=<3>&flowName=GeneralOAuthFlow&opparams=<3>&continue=<745>&app_domain=<26>",
+  "title": "Sign in - Google Accounts"
+ },
+ {
+  "t": "2026-11-25T21:06:36.946Z",
+  "src": "op",
+  "kind": "mark",
+  "note": "RERUN GOOGLE pick account A (top)"
+ },
+ {
+  "t": "2026-11-25T21:06:37.843Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "0A031E",
+  "type": "Document",
+  "url": "https://accounts.google.com/ServiceLogin?app_domain=<26>&authuser=<1>&client_id=<72>&continue=<745>&dsh=<28>&flowName=GeneralOAuthFlow&o2v=<1>&opparams=<3>&passive=<4>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&sacu=<1>&scope=profile email&service=<3>&state=<24>",
+  "method": "GET"
+ },
+ {
+  "t": "2026-11-25T21:06:37.845Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "493",
+  "type": "Document",
+  "url": "https://accounts.google.com/ServiceLogin?app_domain=<26>&authuser=<1>&client_id=<72>&continue=<745>&dsh=<28>&flowName=GeneralOAuthFlow&o2v=<1>&opparams=<3>&passive=<4>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&sacu=<1>&scope=profile email&service=<3>&state=<24>",
+  "method": "GET"
+ },
+ {
+  "t": "2026-11-25T21:06:37.878Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "0A031E",
+  "type": "Document",
+  "url": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/ServiceLogin?app_domain=<26>&authuser=<1>&client_id=<72>&continue=<745>&dsh=<28>&flowName=GeneralOAuthFlow&o2v=<1>&opparams=<3>&passive=<4>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&sacu=<1>&scope=profile email&service=<3>&state=<24>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:37.880Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "493",
+  "type": "Document",
+  "url": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/ServiceLogin?app_domain=<26>&authuser=<1>&client_id=<72>&continue=<745>&dsh=<28>&flowName=GeneralOAuthFlow&o2v=<1>&opparams=<3>&passive=<4>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&sacu=<1>&scope=profile email&service=<3>&state=<24>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:38.545Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "0A031E",
+  "type": "Document",
+  "url": "https://accounts.google.com/ServiceLogin?rart=<119>&continue=<734>&authuser=<1>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:38.547Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "493",
+  "type": "Document",
+  "url": "https://accounts.google.com/ServiceLogin?rart=<119>&continue=<734>&authuser=<1>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:38.612Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "0A031E",
+  "type": "Document",
+  "url": "https://accounts.google.com/InteractiveLogin?authuser=<1>&continue=<734>&rart=<119>&dsh=<28>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/ServiceLogin?rart=<119>&continue=<734>&authuser=<1>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:38.614Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "493",
+  "type": "Document",
+  "url": "https://accounts.google.com/InteractiveLogin?authuser=<1>&continue=<734>&rart=<119>&dsh=<28>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/ServiceLogin?rart=<119>&continue=<734>&authuser=<1>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:39.263Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "493",
+  "type": "Document",
+  "url": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>&rapt=<119>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/InteractiveLogin?authuser=<1>&continue=<734>&rart=<119>&dsh=<28>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:39.265Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "0A031E",
+  "type": "Document",
+  "url": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>&rapt=<119>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/InteractiveLogin?authuser=<1>&continue=<734>&rart=<119>&dsh=<28>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:39.615Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "0A031E",
+  "type": "Document",
+  "url": "https://api.rorasocial.com/rora/main/auth/google/callback?state=<24>&iss=<27>&code=<73>&scope=email profile https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile openid&authuser=<1>&prompt=none",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>&rapt=<119>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:39.618Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "493",
+  "type": "Document",
+  "url": "https://api.rorasocial.com/rora/main/auth/google/callback?state=<24>&iss=<27>&code=<73>&scope=email profile https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile openid&authuser=<1>&prompt=none",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>&rapt=<119>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:06:40.762Z",
+  "src": "chrome",
+  "kind": "docFail",
+  "tab": "0A031E",
+  "error": "net::ERR_ABORTED",
+  "canceled": true
+ },
+ {
+  "t": "2026-11-25T21:06:40.763Z",
+  "src": "chrome",
+  "kind": "docFail",
+  "tab": "493",
+  "error": "net::ERR_ABORTED",
+  "canceled": true
+ },
+ {
+  "t": "2026-11-25T21:06:41.102Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "dir",
+  "text": "{\"url\":\"roratrial://oauth/return?attempt=<tok43>&state=<tok43>&code=<tok43>\"}"
+ },
+ {
+  "t": "2026-11-25T21:06:41.107Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.4724",
+  "method": "POST",
+  "url": "https://api.rorasocial.com/rora/main/mobile-trial/redeem",
+  "status": 200,
+  "bodyKeys": [
+   "attempt",
+   "state",
+   "code",
+   "verifier"
+  ],
+  "tResp": "2026-11-25T21:06:41.772Z",
+  "resp": {
+   "deviceLink": "linked"
+  },
+  "respKeys": [
+   "userId",
+   "deviceLink"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:06:41.112Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "dir",
+  "text": "{\"url\":\"roratrial://oauth/return?attempt=<tok43>&state=<tok43>&code=<tok43>\"}"
+ },
+ {
+  "t": "2026-11-25T21:06:41.115Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appUrlOpen roratrial://oauth/return?attempt=<43>&state=<43>&code=<43>"
+ },
+ {
+  "t": "2026-11-25T21:06:41.157Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=true"
+ },
+ {
+  "t": "2026-11-25T21:06:41.178Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] browserFinished"
+ },
+ {
+  "t": "2026-11-25T21:06:41.780Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] settled {\"provider\":\"google\",\"intent\":\"add_account\",\"outcome\":\"done\"}"
+ },
+ {
+  "t": "2026-11-25T21:06:41.983Z",
+  "src": "chrome",
+  "kind": "tab-closed",
+  "tab": "493"
+ },
+ {
+  "t": "2026-11-25T21:06:42.339Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] route /main/feed "
+ },
+ {
+  "t": "2026-11-25T21:06:54.258Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.4983",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/accounts",
+  "status": 200,
+  "tResp": "2026-11-25T21:06:55.251Z",
+  "resp": {
+   "ok": "true"
+  },
+  "respKeys": [
+   "ok",
+   "cap",
+   "accounts"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:07:12.316Z",
+  "src": "rora",
+  "kind": "tap",
+  "expr": "document.querySelector('button.main-dock-btn[aria-label^=Profile]')"
+ },
+ {
+  "t": "2026-11-25T21:07:12.321Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] route /profile/<u> "
+ },
+ {
+  "t": "2026-11-25T21:07:13.323Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.5065",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/accounts",
+  "status": 200,
+  "tResp": "2026-11-25T21:07:13.789Z",
+  "resp": {
+   "ok": "true"
+  },
+  "respKeys": [
+   "ok",
+   "cap",
+   "accounts"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:07:14.325Z",
+  "src": "rora",
+  "kind": "tap",
+  "expr": "document.querySelector('button.main-mobile-title-switch')"
+ },
+ {
+  "t": "2026-11-25T21:07:14.330Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.5071",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/accounts",
+  "status": 200,
+  "tResp": "2026-11-25T21:07:15.276Z",
+  "resp": {
+   "ok": "true"
+  },
+  "respKeys": [
+   "ok",
+   "cap",
+   "accounts"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:07:16.145Z",
+  "src": "rora",
+  "kind": "tap",
+  "expr": "document.querySelector('.main-account-switch-row.is-add')"
+ },
+ {
+  "t": "2026-11-25T21:07:16.155Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] route /login account=add"
+ },
+ {
+  "t": "2026-11-25T21:07:17.167Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.5090",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/oauth/link-context",
+  "status": 200,
+  "tResp": "2026-11-25T21:07:17.178Z",
+  "resp": {},
+  "respKeys": [
+   "link",
+   "twoFactorRequired"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:07:17.169Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.5091",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/signup/mode?_=<13>",
+  "status": 200,
+  "tResp": "2026-11-25T21:07:17.181Z",
+  "resp": {},
+  "respKeys": [
+   "mode",
+   "waitlistUrl",
+   "available"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:07:18.237Z",
+  "src": "op",
+  "kind": "mark",
+  "note": "STALE: app Discord attempt to abandon"
+ },
+ {
+  "t": "2026-11-25T21:07:18.716Z",
+  "src": "rora",
+  "kind": "tap",
+  "expr": "document.querySelector('.auth-entry-oauth-btn.is-discord')"
+ },
+ {
+  "t": "2026-11-25T21:07:18.718Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.5092",
+  "method": "POST",
+  "url": "https://api.rorasocial.com/rora/main/mobile-trial/attempt",
+  "status": 200,
+  "bodyKeys": [
+   "challenge",
+   "state",
+   "provider",
+   "intent",
+   "version"
+  ],
+  "provider": "discord",
+  "intent": "add_account",
+  "version": 2,
+  "tResp": "2026-11-25T21:07:19.042Z",
+  "resp": {
+   "browserUrl": "https://api.rorasocial.com/rora/main/auth/discord/start?intent=add_account&mobile_attempt=<43>"
+  },
+  "respKeys": [
+   "attempt",
+   "browserUrl",
+   "expiresIn"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:07:19.568Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "507E6A",
+  "url": "https://api.rorasocial.com/rora/main/auth/discord/start?intent=add_account&mobile_attempt=<43>",
+  "title": ""
+ },
+ {
+  "t": "2026-11-25T21:07:19.687Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "507E6A",
+  "type": "Document",
+  "url": "https://discord.com/api/oauth2/authorize?response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/discord/callback&scope=identify email&state=<64>&client_id=<19>",
+  "method": "GET",
+  "redirectFrom": "https://api.rorasocial.com/rora/main/auth/discord/start?intent=add_account&mobile_attempt=<43>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:07:19.997Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "494",
+  "url": "https://api.rorasocial.com/rora/main/auth/discord/start?intent=add_account&mobile_attempt=<43>",
+  "title": ""
+ },
+ {
+  "t": "2026-11-25T21:07:19.999Z",
+  "src": "chrome",
+  "kind": "tab-closed",
+  "tab": "507E6A"
+ },
+ {
+  "t": "2026-11-25T21:07:20.384Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=false"
+ },
+ {
+  "t": "2026-11-25T21:07:20.470Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "507E6A",
+  "type": "Document",
+  "url": "https://discord.com/oauth2/authorize?response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/discord/callback&scope=identify email&state=<64>&client_id=<19>",
+  "method": "GET",
+  "redirectFrom": "https://discord.com/api/oauth2/authorize?response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/discord/callback&scope=identify email&state=<64>&client_id=<19>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:07:20.473Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "494",
+  "type": "Document",
+  "url": "https://discord.com/oauth2/authorize?response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/discord/callback&scope=identify email&state=<64>&client_id=<19>",
+  "method": "GET",
+  "redirectFrom": "https://discord.com/api/oauth2/authorize?response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/discord/callback&scope=identify email&state=<64>&client_id=<19>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:07:20.752Z",
+  "src": "chrome",
+  "kind": "docResp",
+  "tab": "507E6A",
+  "url": "https://discord.com/oauth2/authorize?response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/discord/callback&scope=identify email&state=<64>&client_id=<19>",
+  "status": 200
+ },
+ {
+  "t": "2026-11-25T21:07:20.755Z",
+  "src": "chrome",
+  "kind": "docResp",
+  "tab": "494",
+  "url": "https://discord.com/oauth2/authorize?response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/discord/callback&scope=identify email&state=<64>&client_id=<19>",
+  "status": 200
+ },
+ {
+  "t": "2026-11-25T21:07:21.088Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "494",
+  "url": "https://discord.com/oauth2/authorize?response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/discord/callback&scope=identify email&state=<64>&client_id=<19>",
+  "title": "<url-as-title>"
+ },
+ {
+  "t": "2026-11-25T21:07:21.464Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "494",
+  "url": "https://discord.com/oauth2/authorize?response_type=code&redirect_uri=https://api.rorasocial.com/rora/main/auth/discord/callback&scope=identify email&state=<64>&client_id=<19>",
+  "title": "Discord"
+ },
+ {
+  "t": "2026-11-25T21:07:26.248Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "494",
+  "url": "https://discord.com/login?redirect_to=<248>",
+  "title": "Discord | Authorize access to your account"
+ },
+ {
+  "t": "2026-11-25T21:07:26.622Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "494",
+  "url": "https://discord.com/login?redirect_to=<248>",
+  "title": "Discord"
+ },
+ {
+  "t": "2026-11-25T21:07:38.943Z",
+  "src": "op",
+  "kind": "mark",
+  "note": "STALE: close Discord tab (X)"
+ },
+ {
+  "t": "2026-11-25T21:07:39.738Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=true"
+ },
+ {
+  "t": "2026-11-25T21:07:39.755Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] browserFinished"
+ },
+ {
+  "t": "2026-11-25T21:07:40.467Z",
+  "src": "chrome",
+  "kind": "tab-closed",
+  "tab": "494"
+ },
+ {
+  "t": "2026-11-25T21:07:41.182Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] settled {\"provider\":\"discord\",\"intent\":\"add_account\",\"outcome\":\"cancelled\"}"
+ },
+ {
+  "t": "2026-11-25T21:07:41.187Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.5097",
+  "method": "POST",
+  "url": "https://api.rorasocial.com/rora/main/mobile-trial/cancel",
+  "status": 204,
+  "bodyKeys": [
+   "attempt",
+   "state",
+   "verifier"
+  ],
+  "tResp": "2026-11-25T21:07:41.678Z"
+ },
+ {
+  "t": "2026-11-25T21:07:50.372Z",
+  "src": "op",
+  "kind": "mark",
+  "note": "WEB open https://rorasocial.com/login"
+ },
+ {
+  "t": "2026-11-25T21:07:52.069Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=false"
+ },
+ {
+  "t": "2026-11-25T21:08:17.476Z",
+  "src": "op",
+  "kind": "mark",
+  "note": "WEB tap Continue with Google"
+ },
+ {
+  "t": "2026-11-25T21:08:18.824Z",
+  "src": "chrome",
+  "kind": "tab",
+  "tab": "495",
+  "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=<72>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&scope=profile email&state=<24>&dsh=<28>&o2v=<1>&service=<3>&flowName=GeneralOAuthFlow&opparams=<3>&continue=<745>&app_domain=<26>",
+  "title": "Sign in - Google Accounts"
+ },
+ {
+  "t": "2026-11-25T21:08:39.240Z",
+  "src": "op",
+  "kind": "mark",
+  "note": "WEB pick account A (top)"
+ },
+ {
+  "t": "2026-11-25T21:08:39.732Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "495",
+  "type": "Document",
+  "url": "https://accounts.google.com/ServiceLogin?app_domain=<26>&authuser=<1>&client_id=<72>&continue=<745>&dsh=<28>&flowName=GeneralOAuthFlow&o2v=<1>&opparams=<3>&passive=<4>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&sacu=<1>&scope=profile email&service=<3>&state=<24>",
+  "method": "GET"
+ },
+ {
+  "t": "2026-11-25T21:08:39.826Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "495",
+  "type": "Document",
+  "url": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/ServiceLogin?app_domain=<26>&authuser=<1>&client_id=<72>&continue=<745>&dsh=<28>&flowName=GeneralOAuthFlow&o2v=<1>&opparams=<3>&passive=<4>&prompt=select_account&redirect_uri=https://api.rorasocial.com/rora/main/auth/google/callback&response_type=code&sacu=<1>&scope=profile email&service=<3>&state=<24>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:08:40.096Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "495",
+  "type": "Document",
+  "url": "https://accounts.google.com/ServiceLogin?rart=<119>&continue=<734>&authuser=<1>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:08:40.150Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "495",
+  "type": "Document",
+  "url": "https://accounts.google.com/InteractiveLogin?authuser=<1>&continue=<734>&rart=<119>&dsh=<28>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/ServiceLogin?rart=<119>&continue=<734>&authuser=<1>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:08:40.570Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "495",
+  "type": "Document",
+  "url": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>&rapt=<119>",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/InteractiveLogin?authuser=<1>&continue=<734>&rart=<119>&dsh=<28>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:08:40.880Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "495",
+  "type": "Document",
+  "url": "https://api.rorasocial.com/rora/main/auth/google/callback?state=<24>&iss=<27>&code=<73>&scope=email profile https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile openid&authuser=<1>&prompt=none",
+  "method": "GET",
+  "redirectFrom": "https://accounts.google.com/signin/oauth/v3/consent?authuser=<1>&part=<482>&flowName=GeneralOAuthFlow&as=<28>&client_id=<72>&requestPath=<24>&pli=<1>&rapt=<119>",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:08:41.994Z",
+  "src": "chrome",
+  "kind": "doc",
+  "tab": "495",
+  "type": "Document",
+  "url": "https://rorasocial.com/app?oauth_trace=<16>&oauth_bucket=<23>",
+  "method": "GET",
+  "redirectFrom": "https://api.rorasocial.com/rora/main/auth/google/callback?state=<24>&iss=<27>&code=<73>&scope=email profile https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile openid&authuser=<1>&prompt=none",
+  "redirectStatus": 302
+ },
+ {
+  "t": "2026-11-25T21:08:42.240Z",
+  "src": "chrome",
+  "kind": "docResp",
+  "tab": "495",
+  "url": "https://rorasocial.com/app?oauth_trace=<16>&oauth_bucket=<23>",
+  "status": 200
+ },
+ {
+  "t": "2026-11-25T21:08:42.243Z",
+  "src": "chrome",
+  "kind": "nav",
+  "tab": "495",
+  "url": "https://rorasocial.com/app?oauth_trace=<16>&oauth_bucket=<23>"
+ },
+ {
+  "t": "2026-11-25T21:09:05.346Z",
+  "src": "op",
+  "kind": "mark",
+  "note": "RETURN to Rora"
+ },
+ {
+  "t": "2026-11-25T21:09:06.239Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] appState active=true"
+ },
+ {
+  "t": "2026-11-25T21:09:16.978Z",
+  "src": "rora",
+  "kind": "tap",
+  "expr": "document.querySelector('[aria-label^=\"Back to\"]')"
+ },
+ {
+  "t": "2026-11-25T21:09:17.906Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.5153",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/accounts",
+  "status": 200,
+  "tResp": "2026-11-25T21:09:18.883Z",
+  "resp": {
+   "ok": "true"
+  },
+  "respKeys": [
+   "ok",
+   "cap",
+   "accounts"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:09:17.921Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] route /profile/<u> "
+ },
+ {
+  "t": "2026-11-25T21:09:19.308Z",
+  "src": "rora",
+  "kind": "tap",
+  "expr": "document.querySelector('button.main-dock-btn[aria-label^=Feed]')"
+ },
+ {
+  "t": "2026-11-25T21:09:20.202Z",
+  "src": "rora",
+  "kind": "console",
+  "level": "info",
+  "text": "[oa] route /main/feed "
+ },
+ {
+  "t": "2026-11-25T21:09:22.154Z",
+  "src": "rora",
+  "kind": "req",
+  "rid": "30995.5429",
+  "method": "GET",
+  "url": "https://api.rorasocial.com/rora/main/auth/accounts",
+  "status": 200,
+  "tResp": "2026-11-25T21:09:22.935Z",
+  "resp": {
+   "ok": "true"
+  },
+  "respKeys": [
+   "ok",
+   "cap",
+   "accounts"
+  ]
+ },
+ {
+  "t": "2026-11-25T21:09:25.581Z",
+  "src": "op",
+  "kind": "mark",
+  "note": "END"
+ }
+]

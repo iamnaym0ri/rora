@@ -1,0 +1,39 @@
+2026-11-25 21:06:10.505 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /profile/<u> 
+2026-11-25 21:06:15.169 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /login account=add
+2026-11-25 21:06:22.321 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266524, pluginId: Browser, methodName: open
+2026-11-25 21:06:22.321 +0000 30921 30921 V Capacitor: callback: 56266524, pluginId: Browser, methodName: open, methodData: {"url":"https:\/\/api.rorasocial.com\/rora\/main\/auth\/google\/start?intent=add_account&mobile_attempt=<redacted>"}
+2026-11-25 21:06:22.564 +0000  1241  1421 I ActivityTaskManager: START u0 {flg=0x14000000 xflg=0x4 cmp=com.rorasocial.app/com.capacitorjs.plugins.browser.BrowserControllerActivity} with LAUNCH_SINGLE_TASK from uid 10315 (com.rorasocial.app) (sr=28404291) (BAL_ALLOW_VISIBLE_WINDOW) result code=<redac
+2026-11-25 21:06:22.700 +0000  1241  4114 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://api.rorasocial.com/... xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher (has extras)} with LAUNCH_MULTIPLE from uid 10315 (com.r
+2026-11-25 21:06:23.056 +0000  1241  3586 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://api.rorasocial.com/... flg=0x2800000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity (has extras)} with LAUNCH_MULTIPL
+2026-11-25 21:06:24.593 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=false
+2026-11-25 21:06:41.943 +0000  1241  1259 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=roratrial://oauth/... flg=0x14000000 xflg=0x4 pkg=com.rorasocial.app cmp=com.rorasocial.app/com.rorasocial.trial.MainActivity (has extras)} with LAUNC
+2026-11-25 21:06:42.047 +0000 30921 30921 V Capacitor/AppPlugin: Notifying listeners for event appUrlOpen
+2026-11-25 21:06:42.062 +0000 30921 30921 V Capacitor/BrowserPlugin: Notifying listeners for event browserFinished
+2026-11-25 21:06:42.123 +0000 30921 30921 I Capacitor/Console: File:  - Line 333 - Msg: {"url":"roratrial://oauth/return?attempt=<redacted>&state=<redacted>&code=<redacted>"}
+2026-11-25 21:06:42.125 +0000 30921 30921 I Capacitor/Console: File:  - Line 333 - Msg: {"url":"roratrial://oauth/return?attempt=<redacted>&state=<redacted>&code=<redacted>"}
+2026-11-25 21:06:42.126 +0000 30921 30921 I Capacitor/Console: File:  - Line 8 - Msg: [oa] appUrlOpen roratrial://oauth/return?attempt=<43>&state=<43>&code=<43>
+2026-11-25 21:06:42.137 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=true
+2026-11-25 21:06:42.139 +0000 30921 30921 I Capacitor/Console: File:  - Line 9 - Msg: [oa] browserFinished
+2026-11-25 21:06:42.964 +0000 30921 30921 I Capacitor/Console: File:  - Line 6 - Msg: [oa] settled {"provider":"google","intent":"add_account","outcome":"done"}
+2026-11-25 21:06:42.975 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266537, pluginId: Browser, methodName: close
+2026-11-25 21:06:42.975 +0000 30921 30921 V Capacitor: callback: 56266537, pluginId: Browser, methodName: close, methodData: {}
+2026-11-25 21:06:43.450 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /main/feed 
+2026-11-25 21:07:13.507 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /profile/<u> 
+2026-11-25 21:07:17.343 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /login account=add
+2026-11-25 21:07:20.228 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266699, pluginId: Browser, methodName: open
+2026-11-25 21:07:20.228 +0000 30921 30921 V Capacitor: callback: 56266699, pluginId: Browser, methodName: open, methodData: {"url":"https:\/\/api.rorasocial.com\/rora\/main\/auth\/discord\/start?intent=add_account&mobile_attempt=<redacted>"}
+2026-11-25 21:07:20.324 +0000  1241  4114 I ActivityTaskManager: START u0 {flg=0x14000000 xflg=0x4 cmp=com.rorasocial.app/com.capacitorjs.plugins.browser.BrowserControllerActivity} with LAUNCH_SINGLE_TASK from uid 10315 (com.rorasocial.app) (sr=28404291) (BAL_ALLOW_VISIBLE_WINDOW) result code=<redac
+2026-11-25 21:07:20.397 +0000  1241  3586 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://api.rorasocial.com/... xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher (has extras)} with LAUNCH_MULTIPLE from uid 10315 (com.r
+2026-11-25 21:07:20.570 +0000  1241  1257 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://api.rorasocial.com/... flg=0x2800000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity (has extras)} with LAUNCH_MULTIPL
+2026-11-25 21:07:21.536 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=false
+2026-11-25 21:07:40.812 +0000 30921 30921 V Capacitor/BrowserPlugin: Notifying listeners for event browserFinished
+2026-11-25 21:07:40.894 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=true
+2026-11-25 21:07:40.900 +0000 30921 30921 I Capacitor/Console: File:  - Line 9 - Msg: [oa] browserFinished
+2026-11-25 21:07:42.368 +0000 30921 30921 I Capacitor/Console: File:  - Line 6 - Msg: [oa] settled {"provider":"discord","intent":"add_account","outcome":"cancelled"}
+2026-11-25 21:07:51.781 +0000  1241  7279 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://rorasocial.com/... flg=0x10000000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher} with LAUNCH_MULTIPLE from uid 2000 (com.andr
+2026-11-25 21:07:51.841 +0000  1241 19844 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://rorasocial.com/... flg=0x14002000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity (has extras)} with LAUNCH_SINGLE_INSTANCE_PE
+2026-11-25 21:07:53.133 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=false
+2026-11-25 21:09:06.816 +0000  1241  4454 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.rorasocial.app/com.rorasocial.trial.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=<redacted>
+2026-11-25 21:09:07.428 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=true
+2026-11-25 21:09:18.763 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /profile/<u> 
+2026-11-25 21:09:20.921 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /main/feed 

@@ -4,12 +4,18 @@ Request #2844 (owner-approved device test). Device: A16 `R5GL54K932P`, Rora 2.2.
 Live API: production `fb48dbb2d` (= `origin/main` `894552603` for the files cited below).
 All times are UTC from the laptop clock. Device logcat runs about 0.9 s ahead of the laptop (the same return is 20:09:10.66 in the recorder and 20:09:11.56 in logcat).
 
+## Correction (re-run turn #2855, 21:05Z): the A16's active account is user 54, not 28
+
+- `GET /rora/main/me` gives id **54** for the active account (`40a4e558`). `/profile/resolve/<username>` gives **28** for the inactive one (`45ef626d`).
+- In #2844 I called the active account "28" from an old note: 66 unread and a star picture. That was wrong. The active account must have changed between #2733 (28 active) and #2820.
+- So the Google account used here (top of the chooser) belongs to **user 54, a non-test account**, as the server said (#2851). Every "28" below that means the active account means user 54.
+
 ## Verdict
 
 | Provider | Path | How far it got | End screen / code |
 |---|---|---|---|
 | Google | App, add account (`intent=add_account`) | Google fully succeeded: chooser, consent, and a `code` delivered to `/auth/google/callback` at 20:09:09.36 | Rora's callback returned `roratrial://oauth/return?…&error=mobile_browser_step_required` with **no `reason`**. Rora shows **"Google sign-in failed. Something went wrong partway through. Try again — if it keeps happening, sign in with your email and password."** with "Try Google again" and "Sign in with password" |
-| Google | Website in Chrome (`rorasocial.com/login`) | **Works.** The same Google account signed in: callback, then 302 to `rorasocial.com/app?oauth_bucket=<23 chars>` (= `existing_identity_login`), then `/main/feed` (20:15:31.87) | Signed in (as account 28: that Google account is 28's) |
+| Google | Website in Chrome (`rorasocial.com/login`) | **Works.** The same Google account signed in: callback, then 302 to `rorasocial.com/app?oauth_bucket=<23 chars>` (= `existing_identity_login`), then `/main/feed` (20:15:31.87) | Signed in, as user 54 (non-test), **not** 28: see the correction below |
 | Google | Website, first try | Hijacked: the website callback (20:14:00.81) answered with the **app's** return `roratrial://…error=mobile_browser_step_required`. The phone switched to the Rora app (Log in, no message) and the website stayed signed out | See cause 2 |
 | Discord | App, add account | Authorize page loaded (200, no error), then went to Discord's own login ("Welcome back!"): there's no Discord session in Chrome. Stopped there | Closed with X: quiet cancel (`/mobile-trial/cancel` 204), Log in with no message |
 | Apple | App, add account (web flow) | `appleid.apple.com/auth/authorize` loaded cleanly (200, title "Sign in to Apple Account"). Text: **"Use your Apple Account to sign in to Rora Sign-In."** Stopped there | Closed with X: quiet cancel (204), Log in with no message |
@@ -42,13 +48,13 @@ Google never showed "Access blocked", "This app isn't verified" or an error 400/
 
 ## Is this the owner's failure?
 
-If the owner tried Google from the account sheet's "Create or log into existing account" (28 is active on their iPhone and on the A16), **cause 1 fails every time, for every provider**. That matches "failed each time". If they tried the website right after abandoning an app attempt in the same browser, cause 2 also applies. A signed-out app Log in uses `intent=login`, so cause 1 doesn't touch it. The server's log read (#2843) can tell which path the owner's attempts took (`intent` and bucket in the `oauth.*`/`mobile-trial` lines at their times).
+If the owner tried Google from the account sheet's "Create or log into existing account" (28 is active on their iPhone; on the A16 the active account is user 54, see the correction), **cause 1 fails every time, for every provider**. That matches "failed each time". If they tried the website right after abandoning an app attempt in the same browser, cause 2 also applies. A signed-out app Log in uses `intent=login`, so cause 1 doesn't touch it. The server's log read (#2843) can tell which path the owner's attempts took (`intent` and bucket in the `oauth.*`/`mobile-trial` lines at their times).
 
 ## Timeline (UTC)
 
 | Time | Event |
 |---|---|
-| 20:04:59 | Phone lock taken. Accounts: **2**, account 28 active (keys hashed `40a4e558` active, `45ef626d`) |
+| 20:04:59 | Phone lock taken. Accounts: **2**, `40a4e558` active (= user 54, mislabelled "28" at the time), `45ef626d` (= user 28) |
 | 20:08:35.87 | `POST /rora/main/mobile-trial/attempt` {provider google, intent add_account, version 2}: 200 (browserUrl `/auth/google/start?intent=add_account&mobile_attempt=<43>`) |
 | 20:08:37.56 | Custom Tab: start 302 to `accounts.google.com/o/oauth2/v2/auth` (prompt=select_account, scope profile email, redirect_uri `https://api.rorasocial.com/rora/main/auth/google/callback`), then accountchooser 200 |
 | 20:09:07.64 | Top account picked (account A) |
@@ -65,13 +71,13 @@ If the owner tried Google from the account sheet's "Create or log into existing 
 | 20:13:59.10 | Account A picked. 20:14:00.81 callback, 20:14:01.66 aborted, 20:14:01.73 **the app** receives `roratrial://…error=mobile_browser_step_required` (cause 2) |
 | 20:14:57 | Chrome: `rorasocial.com/login` again. 20:15:13 chooser. 20:15:28.94 account A |
 | 20:15:30.77 | callback, then 20:15:31.87 302 to `rorasocial.com/app?oauth_trace=<16>&oauth_bucket=<23>`, 200, `/main/feed` (signed in) |
-| 20:16:30 | App: back from Log in, Feed: Rora.JoinedFeed at the top. Accounts: 2, the same keys, 28 active |
+| 20:16:30 | App: back from Log in, Feed: Rora.JoinedFeed at the top. Accounts: 2, the same keys, user 54 active |
 
 ## End state (step 6)
 
-- The A16 shows Rora in front on Rora.JoinedFeed at the top, with no dialogs. The accounts list matches step 1: 2 accounts, the same hashed keys, 28 active, none needing sign-in.
+- The A16 shows Rora in front on Rora.JoinedFeed at the top, with no dialogs. The accounts list matches step 1: 2 accounts, the same hashed keys, user 54 active (not 28, see the correction), none needing sign-in.
 - Stay-awake `stay_on_while_plugged_in=2` (USB). Adb forwards removed. No install, no account added or removed, nothing typed.
-- **Left on purpose:** the A16's Chrome now holds a **website session for account 28** (step 5 signed in). Not signed out because of "never log out 28". The two Chrome tabs the test opened are closed.
+- **Left on purpose:** the A16's Chrome now holds a **website session for user 54** (step 5 signed in; labelled 28 at the time). Not signed out. The two Chrome tabs the test opened are closed.
 - Google account A had already granted Rora, so this test granted nothing new on Google.
 
 ## Evidence
@@ -98,3 +104,38 @@ Folder: `docs/reports/oauth-a16-repro-2026-11-25-evidence/`. The screenshots sho
 - **Deferred to the server/coordinator:** cause 1 (one-line predicate list and the test), cause 2 (clear or check the stale browser marker).
 - **Cosmetic, the owner's choice:** Apple's page names the app **"Rora Sign-In"**, which is the Services ID description in Apple Developer, not "Rora".
 - **Not tested:** the other two Google accounts in the chooser (the code path is the same for every identity), the iPhone, and a signed-out app Log in (that would need signing 28 out).
+
+---
+
+# Re-run after 2.2.19z.10 (#2855, 25 Nov 2026, 21:05-21:09Z)
+
+API live `85c63e692` (2.2.19z.10, API only). The A16 is still 2.2.19z.7 (no reinstall). Same rules: no typing, no sign-out, never 30.
+
+## Results
+
+| Step | Result |
+|---|---|
+| 1. Accounts | 2. `40a4e558` = **user 54 active** (non-test), `45ef626d` = user 28 (inactive). 21:06:02Z |
+| 2. Add account › Google, same account (top of the chooser, as at 20:09Z) | **FIXED.** attempt `add_account` 200 (21:06:20.7Z). Chooser, then account A (21:06:36.9Z), then Google consent chain, then `/auth/google/callback` (21:06:39.62Z). The return is **`roratrial://oauth/return?attempt=<43>&state=<43>&code=<43>`** (a code, no error) at 21:06:41.10Z. **`POST /mobile-trial/redeem` 200** `{userId, deviceLink: "linked"}` (21:06:41.77Z). settled `done`, then `/main/feed`. No "sign-in failed", no toast, no message: the app lands on Rora.JoinedFeed as **user 54**, which was already on the device and active |
+| Account identity | The Google account is **user 54's (non-test)**, as the server said. My #2850 "28's" was wrong (see the correction at the top) |
+| 3. New entry? | None. The list is identical: 2, the same keys, 54 active. Nothing removed |
+| 4. Cause 2 (website) | First I made the #2844 condition on purpose: an app Add-account **Discord attempt abandoned** at Discord's login page (attempt 21:07:18.7Z, closed 21:07:39Z, the app's cancel 204). Then Chrome `rorasocial.com/login` (signed out, `/me` 401 at 21:07:58Z), Continue with Google, account A (21:08:39Z), callback 21:08:40.88Z, then **302 `https://rorasocial.com/app?oauth_bucket=<23>`**, 200, `/main/feed`; `/me` = 54 (21:08:49Z). **Chrome stayed in front; no `roratrial://`, the app was not opened** (logcat: no `roratrial` intent after 21:06:41Z). **FIXED** |
+| 5. End | Rora in front, Rora.JoinedFeed at the top, no dialogs; the accounts list as step 1 (**54 active, as found**); stay-awake 2; lock released |
+
+## Notes for the coordinator
+
+- **The website session in Chrome was gone before step 4.** It was signed in as 54 at 20:15:55Z (#2844) and was 401 at 21:07:58Z. The likely cause is the app's add-account handoff at 21:06:39Z: it ran in the same Chrome cookie jar, and the handoff takes over the browser's signed-in session and caps it (`finish()` sets the cookie maxAge to CODE_TTL). This is not proven from the client. If so, any app provider sign-in on Android signs the website out in Chrome. That's server behaviour (the server noted something similar in #2854's deferred item). Step 4 signed the website back in as 54 and I left it signed in (not signed out).
+- **Step 5 said "end with 28 active".** That premise came from my mislabel; the device was found with 54 active. I left 54 active (as found) and made no account switch. If the coordinator wants 28 active on the A16 for future tests, that's one explicit switch request (the switch sheet, the 28 row).
+- When add account lands on the account that is already active, the app says nothing ("already on this device" isn't shown); it just returns to the feed. This is product behaviour, not a failure.
+
+## Evidence (same folder)
+
+- `11-rerun-app-google-chooser-redacted.png`
+- `12-rerun-app-landed-joined-feed-header.png`
+- `13-rerun-abandoned-app-discord-attempt.png`
+- `14-rerun-web-login-signed-out.png`
+- `15-rerun-web-google-signed-in-header.png`
+- `16-rerun-end-joined-feed-header.png`
+- `recorder-rerun.json` (120 events: `/mobile-trial/attempt|redeem|cancel` with response keys, the app's `[oa]` console, appUrlOpen, Chrome's document chain; codes, states and tokens reduced to their lengths)
+- `logcat-rerun.txt` (39 lines; intents, appUrlOpen, browserFinished)
+- `redact2.mjs`
