@@ -5,6 +5,7 @@ import { holdBlocker, holdRequest, heldResponse, HELD_TEXT_RELEASE, textDigestMa
 import { settingPathParts } from "../verseArch/shared/settingsPath.js";
 import { resolveTextPolicy, TEXT_POLICIES } from "../moderationArch/textSafety/textPolicy.js";
 import { checkPublicSpam } from "../moderationArch/textSafety/textSpamLimits.js";
+import { publicTextLevel } from "../moderationArch/textSafety/publicTextLevels.js";
 
 /**
  * PS-SAFE-API-011: the pre-delivery text gate. Mounted AFTER request
@@ -25,8 +26,15 @@ import { checkPublicSpam } from "../moderationArch/textSafety/textSpamLimits.js"
  * surface, but a DM or an invite-only Verse is not screened at all, and a public
  * write is screened against the extreme-only list (no hold-tier entries ship)
  * and then counted by the public spam limits (textSpamLimits.js):
- *   422 { ok:false, code:"duplicate_text", surface, error, message }
+ *   422 { ok:false, code:"content_refused", refusal:"duplicate_text", surface, error, message, guidelinesPath }
  *   429 { ok:false, code:"slow_down", surface, error, message, retryAfterSeconds } (Retry-After)
+ *
+ * #2836 (owner, 25 Nov): public text that passes the extreme list is checked
+ * for levels 2 and 3 (publicTextLevels.js), refused in place, never held:
+ *   422 { ok:false, code:"content_refused", refusal:"aimed_at_someone" | "less_swearing", surface, error, message, guidelinesPath }
+ * The code stays content_refused so every shipped client treats it as the
+ * definite refusal it is (draft kept, no retry); `error`/`message` carry the
+ * level's own wording and `refusal` names it, for a client that shows it.
  */
 export const COMMUNITY_GUIDELINES_PATH = "/community-guidelines";
 export const REFUSED_MESSAGE = "This message can't be sent";
@@ -55,21 +63,34 @@ export function collectTexts(body, fields) {
 
 const UNAVAILABLE_BODY = (surface) => ({ ok: false, code: TEXT_SCREENING_CODES.UNAVAILABLE, surface, error: "This can't be sent right now. Try again." });
 const REFUSED_BODY = (surface) => ({ ok: false, code: TEXT_SCREENING_CODES.REFUSED, surface, error: REFUSED_MESSAGE, guidelinesPath: COMMUNITY_GUIDELINES_PATH });
+const LEVEL_BODY = (surface, level) => ({ ok: false, code: TEXT_SCREENING_CODES.REFUSED, refusal: level.refusal, surface,
+  error: level.message, message: level.message, guidelinesPath: COMMUNITY_GUIDELINES_PATH });
 
 /**
  * The verdict for texts about to be written: null to proceed, otherwise the
  * exact response to send. Used by the gate and by services whose text is not
  * in the request (a forward copies the SOURCE message's text).
  */
-export function textVerdict(texts, surface, { screen = screenText, userId = null } = {}) {
+export function textVerdict(texts, surface, { screen = screenText, levels = publicTextLevel, userId = null } = {}) {
   const values = (texts || []).filter((t) => typeof t === "string" && t.trim());
   if (!values.length) return null;
   let result;
+  let level = null;
   try {
     result = screen(values);
+    // Levels 2 and 3 (#2836) only for text the extreme list allows. Callers
+    // reach here for public text only (a DM or an invite-only Verse returns
+    // before any screening).
+    if (result.decision === "allow" && levels) level = levels(values);
   } catch (err) {
     logger.error({ err, surface, context: "textScreeningGate" }, "Text screening unavailable; write refused (fail closed)");
     return { status: 503, body: UNAVAILABLE_BODY(surface) };
+  }
+  if (result.decision === "allow" && level) {
+    // The rule and the lexicon version only; never the text.
+    logger.info({ surface, refusal: level.refusal, rule: level.rule, version: level.version, userId, context: "textScreeningGate" },
+      "Public text refused before delivery");
+    return { status: 422, body: LEVEL_BODY(surface, level), decision: "refuse", refusal: level.refusal, matched: [], versions: [level.version] };
   }
   if (result.decision === "allow") return null;
   // Term ids and list versions only; never the text.
@@ -86,7 +107,7 @@ export function textVerdict(texts, surface, { screen = screenText, userId = null
  * refused (011-B). A receipt that can't be read fails closed (503); nothing new
  * is written either way.
  */
-export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null, hold = holdRequest, resolveHeld = resolveHeldOperation, supersede = supersedeHeld, policy = resolveTextPolicy, spam = checkPublicSpam } = {}) {
+export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null, hold = holdRequest, resolveHeld = resolveHeldOperation, supersede = supersedeHeld, policy = resolveTextPolicy, spam = checkPublicSpam, levels = publicTextLevel } = {}) {
   if (!surface || !Array.isArray(fields) || !fields.length) throw new Error("text gate needs a surface and fields");
   const receiptName = existingOperation?.receiptName || null;
   const heldDb = () => { const db = existingOperation?.db?.(); return db ? { db } : undefined; };
@@ -130,7 +151,7 @@ export function screenTextBeforeWrite(surface, fields, { screen = screenText, ex
     try { textPolicy = await policy(surface, req); }
     catch (err) { logger.warn({ err, surface, context: "textScreeningGate.policy" }, "Text policy unavailable; the public rule applies"); textPolicy = TEXT_POLICIES.EXTREME; }
     if (textPolicy === TEXT_POLICIES.NONE) return next();
-    const verdict = textVerdict(texts, surface, { screen, userId: req.user?.id ?? null });
+    const verdict = textVerdict(texts, surface, { screen, levels, userId: req.user?.id ?? null });
     if (!verdict) {
       if (!spam) return next();
       let limited;

@@ -1,0 +1,96 @@
+{
+  "_readme": [
+    "Public text levels 2 and 3 (owner, 25 Nov 2026, #2836, after #2834). Public text only: DMs and invite-only Verses are never checked (textPolicy.js). Level 1 is the extreme-only term list (terms/*.json), checked first.",
+    "Level 2 (refused, 'aimed_at_someone'): an insult aimed at a person (an 'aimed' phrase; a 'label' after a 'targets' word or an @mention with only 'bridge' or swear words between; a 'curses' verb before a target or possessive) or graphic sexual language (a 'sexual' phrase anywhere; a 'body' word after a target or possessive).",
+    "Level 3 (refused, 'less_swearing'): a text made mostly of swear words (thresholds in publicTextLevels.js). Everyday swearing that is not aimed at anyone passes.",
+    "Rules apply within one language (an English target never pairs with a French label). A trailing * matches the word's continuations. Japanese and Chinese entries must start where a word starts (Intl.Segmenter); katakana-only and one-character entries must also end where a word ends.",
+    "Kept small and precise on purpose. Real terms appear only here and in test fixtures. Not native-reviewed outside English."
+  ],
+  "version": "public-levels-2026-11-25.1",
+  "languages": {
+    "en": {
+      "targets": ["you", "u", "ya", "you're", "youre", "ur", "ure", "yourself", "yourselves", "y'all", "yall"],
+      "possessives": ["your", "yours"],
+      "bridge": ["a", "an", "the", "are", "r", "is", "such", "so", "total", "totally", "complete", "completely", "absolute", "absolutely", "utter", "real", "really", "stupid", "dumb", "little", "fat", "ugly", "big", "lazy", "worthless", "useless", "pathetic", "filthy", "dirty", "all", "guys", "both", "of", "just", "one", "nasty", "sorry"],
+      "swear": ["fuck*", "fck*", "fuk*", "motherfuck*", "clusterfuck*", "shit*", "bullshit*", "horseshit*", "damn*", "goddamn*", "dammit", "crap*", "piss*", "ass", "arse", "badass*", "bitch*", "bastard*", "cunt*", "dick", "dicks", "twat*", "wanker*", "bollocks", "bugger*", "wtf", "omfg", "slut*", "whore*", "cock", "cocks", "pussy", "tits", "titties", "boobs", "jizz*"],
+      "labels": ["asshole*", "arsehole*", "bitch", "bitches", "bastard*", "cunt*", "dick", "dickhead*", "dumbass*", "jackass*", "dipshit*", "shithead*", "shitbag*", "fuckface*", "fuckwit*", "fuckhead*", "fucker*", "motherfucker*", "twat*", "wanker*", "tosser*", "slut*", "whore*", "douche*", "cocksucker*", "pussy", "piece of shit", "piece of crap", "sack of shit", "son of a bitch", "little shit"],
+      "curses": ["fuck", "screw", "fuk", "fck"],
+      "curseNot": ["the"],
+      "aimed": ["fuck off", "stfu", "gtfo", "shut the fuck up", "kiss my ass", "eat shit", "eat a dick", "suck a dick", "piss off", "bugger off", "sod off"],
+      "sexual": ["blowjob*", "blow job", "blow jobs", "handjob*", "hand job", "hand jobs", "rimjob*", "deepthroat*", "gangbang*", "creampie*", "cumshot*", "cumslut*", "bukkake", "jizz*", "cum on my", "cum on your", "cum in my", "cum in your", "cum inside", "cum all over", "suck my dick", "suck my cock", "suck my balls", "suck dick", "suck cock", "sucking dick", "sucking cock", "eat my pussy", "eat pussy", "eating pussy", "sit on my face", "ride my dick", "ride my cock", "send nudes", "send me nudes", "dick pic", "dick pics", "titty fuck", "titfuck*", "jerk off", "jerking off", "jerked off", "jack off", "jacking off", "wanna fuck", "want to fuck", "lets fuck", "let's fuck", "fuck me daddy", "fuck me harder"],
+      "body": ["tits", "titties", "boobs", "boobies", "pussy", "dick", "cock", "cocks", "nipples"]
+    },
+    "es": {
+      "targets": ["tú", "te", "ti", "eres", "usted", "ustedes", "vos", "sos", "vosotros", "vosotras", "os"],
+      "possessives": ["tu", "tus"],
+      "bridge": ["un", "una", "es", "eres", "sos", "sois", "son", "muy", "tan", "gran", "pedazo", "de", "so", "puto", "puta", "maldito", "maldita", "jodido", "jodida", "pinche", "estúpido", "estúpida", "estupido", "estupida", "todos", "todas"],
+      "swear": ["mierda*", "joder", "jodido*", "jodida*", "jódete", "jodete", "coño", "puta", "putas", "puto", "putos", "putada*", "cabrón", "cabrona*", "cabrones", "cabron", "carajo", "hostia", "hostias", "chingar", "chinga*", "chingada*", "chingado*", "verga*", "pendejo*", "pendeja*", "gilipollas", "culero*", "cojones", "cojón", "pinche"],
+      "labels": ["cabrón", "cabrona", "cabron", "cabrones", "pendejo*", "pendeja*", "gilipollas", "hijo de puta", "hijos de puta", "hijoputa*", "hijo de perra", "puta", "puto", "zorra", "mamón", "mamon", "culero*", "pedazo de mierda", "mierda", "malparido*", "comemierda*"],
+      "curses": [],
+      "curseNot": [],
+      "aimed": ["vete a la mierda", "vete al carajo", "que te jodan", "jódete", "jodete", "chinga tu madre", "chingas tu madre", "tu puta madre", "la puta que te parió", "la puta que te pario", "me cago en tu madre", "cállate la puta boca", "callate la puta boca"],
+      "sexual": ["chúpamela", "chupamela", "mámamela", "mamamela", "chúpame la verga", "chupame la verga", "chupa mi verga", "mámame la verga", "mamame la verga", "hacerse una paja", "hacerte una paja", "manda nudes", "mándame nudes", "mandame nudes", "pasa nudes", "follarte", "te voy a follar"],
+      "body": ["tetas", "polla", "verga", "coño"]
+    },
+    "fr": {
+      "targets": ["tu", "toi", "t'es", "te", "vous", "espèce de", "espece de"],
+      "possessives": ["ton", "ta", "tes", "votre", "vos"],
+      "bridge": ["un", "une", "es", "est", "êtes", "etes", "qu'un", "qu'une", "sale", "gros", "grosse", "petit", "petite", "vraiment", "tellement", "vrai", "de", "d'", "espèce", "espece", "putain", "sacré", "sacrée", "sombre", "pauvre", "bande", "des"],
+      "swear": ["merde*", "putain*", "bordel*", "connard*", "connasse*", "conne", "connes", "salope*", "salaud*", "enculé*", "encule*", "pute", "putes", "chier", "chiant*", "foutre", "foutu*", "foutue*", "couille*", "nique*", "niquer", "emmerde*", "fdp", "ntm", "pétasse*", "petasse*", "bâtard*", "batard*"],
+      "labels": ["connard*", "connasse*", "conne", "connes", "salope*", "salaud*", "pute", "putes", "enculé*", "encule*", "fils de pute", "fdp", "bâtard*", "batard*", "trou du cul", "trou de cul", "sac à merde", "sac a merde", "merde", "pétasse*", "petasse*", "tête de con", "tete de con", "gros con", "pauvre con", "sale con"],
+      "curses": [],
+      "curseNot": [],
+      "aimed": ["va te faire foutre", "va te faire enculer", "ta gueule", "ferme ta gueule", "nique ta mère", "nique ta mere", "ntm", "je t'emmerde", "va chier"],
+      "sexual": ["suce ma bite", "suce moi", "sucer des bites", "branlette*", "baise moi", "je vais te baiser", "je veux te baiser", "envoie des nudes", "envoie tes nudes", "envoie moi des nudes", "tailler une pipe", "taille moi une pipe"],
+      "body": ["bite", "bites", "nichons"]
+    },
+    "de": {
+      "targets": ["du", "dich", "dir"],
+      "possessives": ["dein", "deine", "deinen", "deinem", "deiner", "deines"],
+      "bridge": ["bist", "ist", "seid", "ein", "eine", "einer", "eines", "so", "voll", "echt", "total", "richtig", "richtiger", "richtige", "verdammter", "verdammte", "verdammtes", "scheiß", "scheiss", "blöder", "blöde", "blödes", "bloeder", "dummer", "dumme", "dummes", "kleiner", "kleine", "kleines", "alter", "alte", "elender", "elende", "mieser", "miese", "fetter", "fette", "hässlicher", "hässliche"],
+      "swear": ["scheiß*", "scheiss*", "verdammt*", "arsch*", "fick*", "fotze*", "wichser*", "hure*", "schlampe*", "kacke*", "pisse*", "verfickt*", "drecksau*", "mistkerl*", "wixxer*", "wixer*"],
+      "labels": ["arschloch*", "arsch", "arschgeige*", "wichser*", "wixxer*", "wixer*", "fotze*", "hure", "huren", "schlampe*", "hurensohn*", "stück scheiße", "stück scheisse", "stueck scheisse", "bastard*", "drecksau*", "mistkerl*", "sackgesicht*"],
+      "curses": ["fick"],
+      "curseNot": [],
+      "aimed": ["fick dich", "fick deine mutter", "leck mich", "halt die fresse", "halts maul", "halt's maul", "halt dein maul", "verpiss dich", "fresse halten"],
+      "sexual": ["blas mir einen", "lutsch meinen schwanz", "fick mich", "ich will dich ficken", "schick nudes", "schick mir nudes", "schick mal nudes"],
+      "body": ["titten", "schwanz"]
+    },
+    "ja": {
+      "targets": ["お前", "おまえ", "お前ら", "おまえら", "てめえ", "てめー", "てめぇ", "テメエ", "テメー", "貴様", "きさま", "あんた", "あなた", "おめえ", "おめー"],
+      "possessives": [],
+      "bridge": ["は", "って", "が", "の", "も", "みたいな", "なんか", "本当", "本当に", "ほんと", "ほんとに", "マジ", "マジで", "まじで", "超", "めっちゃ", "最低", "この", "ただ", "ただの"],
+      "swear": ["くそ", "クソ", "糞", "ちくしょう", "チクショウ", "畜生", "くたばれ", "クタバレ", "ファック", "クソッタレ", "くそったれ", "ちんぽ", "ちんこ", "まんこ", "ビッチ", "クズ"],
+      "labels": ["クズ", "くず", "カス", "クソ野郎", "くそやろう", "ビッチ", "売女", "ヤリマン"],
+      "curses": [],
+      "curseNot": [],
+      "aimed": ["くたばれ", "クタバレ", "ファックユー", "ファッキュー", "ふぁっきゅー"],
+      "sexual": ["フェラチオ", "手コキ", "中出し", "ちんぽ", "まんこ", "おまんこ", "セックスしよう", "ヤらせて", "やらせろ", "エッチしよう"],
+      "body": ["おっぱい", "ちんこ"]
+    },
+    "ko": {
+      "targets": ["너", "넌", "너는", "너가", "너도", "너의", "너를", "널", "너한테", "니가", "네가", "니들", "너희", "너희들", "당신", "당신은", "당신이", "느그"],
+      "possessives": ["니", "네"],
+      "bridge": ["이", "진짜", "완전", "존나", "졸라", "이런", "저런", "그냥", "정말", "같은"],
+      "swear": ["씨발", "씨바", "씨팔", "ㅅㅂ", "존나", "졸라", "좆", "지랄", "개새끼", "개새기", "씹새끼", "병신", "ㅂㅅ", "미친놈", "미친년", "썅", "염병"],
+      "labels": ["개새끼", "개새기", "씹새끼", "병신", "미친놈", "미친년", "썅년", "창녀", "좆밥"],
+      "curses": [],
+      "curseNot": [],
+      "aimed": ["엿 먹어", "엿먹어", "좆까", "니애미", "느금마"],
+      "sexual": ["섹스하자", "딸딸이", "몸캠"],
+      "body": ["좆"]
+    },
+    "zh-Hant": {
+      "targets": ["你", "妳", "您", "你們", "妳們", "你们"],
+      "possessives": [],
+      "bridge": ["是", "真是", "就是", "都是", "根本", "根本就是", "這個", "这个", "這種", "个", "個", "死", "大", "超級", "的"],
+      "swear": ["他媽的", "他妈的", "媽的", "妈的", "靠北", "靠杯", "幹你娘", "干你娘", "狗屎", "肏", "雞掰", "機掰", "雞巴", "鸡巴", "婊子", "賤人", "混蛋", "王八蛋"],
+      "labels": ["混蛋", "王八蛋", "婊子", "賤人", "賤貨", "雜種", "杂种", "狗屎"],
+      "curses": [],
+      "curseNot": [],
+      "aimed": ["幹你娘", "干你娘", "操你媽", "操你妈", "去你媽的", "去你妈的", "肏你"],
+      "sexual": ["口交", "打手槍", "約砲", "约炮", "傳裸照"],
+      "body": ["奶子", "雞巴", "鸡巴"]
+    }
+  }
+}

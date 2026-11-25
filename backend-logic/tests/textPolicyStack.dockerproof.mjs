@@ -20,6 +20,10 @@
 // Plus: public vs invite-only Verse chat and post comments, predefined Verses
 // by type, a Verse DM in a PUBLIC Verse, and the post publication gate's text
 // rule through the same resolver.
+// #2836 (the owner's middle ground): everyday swearing posted; an insult aimed
+// at someone and graphic sexual language refused (level 2); a text mostly of
+// swear words refused, under the limit posted (level 3); the same texts in a
+// DM and an invite-only Verse delivered. Real terms are fixtures here only.
 //
 //   node tests/textPolicyStack.dockerproof.mjs [--evidence=/abs/path.json]
 //
@@ -41,6 +45,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CANARY = "[sweep-test] zqxv-canary-refuse";
 const SWEARING = "[sweep-test] fuck this, that was a shit game";
 const A = 9_428_341, B = 9_428_342, C = 9_428_343, D = 9_428_344;
+const L = 9_428_400; // #2836 levels: L.. L+9, away from the spam accounts
+const EVERYDAY = "[sweep-test] this is fucking amazing, oh shit";
+const AIMED_TEXT = "[sweep-test] fuck you";
+const AIMED_LABEL = "[sweep-test] you're a piece of shit";
+const SEXUAL = "[sweep-test] send nudes";
+const DENSE = "fuck fuck shit";
+const UNDER = "[sweep-test] damn, that was fucking close, holy shit";
 
 const SCHEMA = `
 CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;
@@ -203,7 +214,7 @@ try {
   const dup = [];
   for (let i = 0; i < 4; i += 1) dup.push((await post("/rora/main/content/8001/interaction", D, { text: repeated })).status);
   const fourth = await post("/verses/posts/9001/comments", D, { text: repeated.toUpperCase() });
-  record("the same text: 3 copies in 10 min posted, the 4th refused (across surfaces, case-folded)", [dup.slice(0, 3), dup[3], fourth.status, fourth.body?.code], [[201, 201, 201], 422, 422, "duplicate_text"],
+  record("the same text: 3 copies in 10 min posted, the 4th refused (across surfaces, case-folded)", [dup.slice(0, 3), dup[3], fourth.status, fourth.body?.code, fourth.body?.refusal], [[201, 201, 201], 422, 422, "content_refused", "duplicate_text"],
     { message: fourth.body?.message });
   const shortReplies = [];
   for (let i = 0; i < 6; i += 1) shortReplies.push((await post("/rora/main/content/8001/interaction", D, { text: "lol 😂" })).status);
@@ -232,6 +243,45 @@ try {
   const postGate = async (verseId, text) => (await screenForPublication({ text, policy, textPolicy: await verseTextPolicy({ verseId }) })).outcome;
   record("a post with the canary: public Verse refused, invite-only Verse published, swearing published",
     [await postGate(500, CANARY), await postGate(501, CANARY), await postGate(500, SWEARING)], [GATE_OUTCOMES.REJECTED, GATE_OUTCOMES.APPROVED, GATE_OUTCOMES.APPROVED]);
+
+  // 5. #2836: the three public levels, through the same real gates.
+  const { AIMED_MESSAGE, LESS_SWEARING_MESSAGE } = await import("../moderationArch/textSafety/publicTextLevels.js");
+  const outcome = (x) => [x.status, x.body?.code ?? null, x.body?.refusal ?? null, x.body?.error ?? null];
+  r = await post("/rora/main/content/8001/interaction", L, { text: EVERYDAY });
+  const everyday = [r.status, (await post("/verses/chat/send", L, { content: EVERYDAY, verseId: 500, channel_id: 1 })).status,
+    (await post("/verses/posts/9001/comments", L, { text: EVERYDAY })).status, (await post("/rora/main/updateProfile", L, { bio: EVERYDAY })).status];
+  record("level 3: everyday swearing in a public comment, Verse chat, Verse post comment and bio -> posted", everyday, [201, 201, 201, 201]);
+  const aimed = [];
+  aimed.push(outcome(await post("/rora/main/content/8001/interaction", L + 1, { text: AIMED_TEXT })));
+  aimed.push(outcome(await post("/verses/posts/9001/comments", L + 1, { text: AIMED_LABEL })));
+  aimed.push(outcome(await post("/verses/chat/send", L + 1, { content: "[sweep-test] @sam is a cunt", verseId: 500, channel_id: 1 })));
+  aimed.push(outcome(await post("/rora/main/updateProfile", L + 1, { bio: AIMED_TEXT })));
+  const levelRefused = (refusal, message) => [422, "content_refused", refusal, message];
+  record("level 2: an insult aimed at someone (Main comment, public Verse post comment, public chat with an @mention, bio) -> refused in place",
+    [...aimed, await delivered("main_comment", L + 1), await delivered("verse_comment", L + 1)],
+    [...Array(4).fill(levelRefused("aimed_at_someone", AIMED_MESSAGE)), 0, 0]);
+  const sexual = [outcome(await post("/verses/chat/send", L + 2, { content: SEXUAL, verseId: 500, channel_id: 1 })),
+    outcome(await post("/rora/main/content/8001/interaction", L + 2, { text: "[sweep-test] show me your tits" }))];
+  record("level 2: graphic sexual language (public Verse chat, Main comment) -> refused in place", sexual, Array(2).fill(levelRefused("aimed_at_someone", AIMED_MESSAGE)));
+  const dense = [outcome(await post("/rora/main/content/8001/interaction", L + 3, { text: DENSE })),
+    outcome(await post("/verses/chat/send", L + 3, { content: DENSE, verseId: 500, channel_id: 1 }))];
+  record("level 3: 3 swear words out of 3 (over the limit) -> refused with the friendly message", dense, Array(2).fill(levelRefused("less_swearing", LESS_SWEARING_MESSAGE)));
+  r = await post("/rora/main/content/8001/interaction", L + 3, { text: UNDER });
+  record("level 3: 3 swear words out of 9 (under the limit) -> posted", [r.status, await delivered("main_comment", L + 3)], [201, 1]);
+  const free = [];
+  for (const text of [AIMED_TEXT, AIMED_LABEL, SEXUAL, DENSE]) {
+    free.push((await post("/rora/main/messages/send", L + 4, { threadId: 7, text })).status);
+    free.push((await post("/verses/dm/message", L + 4, { threadId: 7, content: text, verseId: 500 })).status);
+    free.push((await post("/verses/chat/send", L + 5, { content: text, verseId: 501, channel_id: 1 })).status);
+    free.push((await post("/verses/posts/9002/comments", L + 5, { text })).status);
+    free.push((await post("/verses/501/reader/works/1/discussion", L + 5, { text })).status);
+  }
+  record("the same texts in a Main DM, a Verse DM in a public Verse, and an invite-only Verse (chat, post comment, discussion) -> all delivered",
+    [free.every((x) => x === 201), free.length, await delivered("main_dm", L + 4), await delivered("verse_dm", L + 4)], [true, 20, 4, 4]);
+  const levelPost = async (verseId, text) => { const g = await screenForPublication({ text, policy, textPolicy: await verseTextPolicy({ verseId }) }); return [g.outcome, g.safeReason ?? null]; };
+  record("posts: aimed and dense refused with the level's wording in a public Verse; published in an invite-only Verse; everyday swearing published",
+    [await levelPost(500, AIMED_LABEL), await levelPost(500, DENSE), await levelPost(501, AIMED_LABEL), await levelPost(501, SEXUAL), await levelPost(500, EVERYDAY)],
+    [[GATE_OUTCOMES.REJECTED, AIMED_MESSAGE], [GATE_OUTCOMES.REJECTED, LESS_SWEARING_MESSAGE], [GATE_OUTCOMES.APPROVED, null], [GATE_OUTCOMES.APPROVED, null], [GATE_OUTCOMES.APPROVED, null]]);
 
   server.close();
   const backendNow = (await getRateLimitHealth()).backend;

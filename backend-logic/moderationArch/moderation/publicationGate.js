@@ -50,6 +50,7 @@ import { logger } from "../../shared/logger.js";
 import { createHash } from "node:crypto";
 import * as policyService from "./policyService.js";
 import { screenText, TEXT_POLICIES } from "../textSafety/textScreening.js";
+import { publicTextLevel, PUBLIC_TEXT_REFUSALS } from "../textSafety/publicTextLevels.js";
 import { HARD_POLICY_REASONS, REASON_CODES, SYSTEM_REASON_CODES, MEDIA_CLASSES } from "../shared/contracts.js";
 
 export const GATE_OUTCOMES = Object.freeze({
@@ -272,6 +273,9 @@ export async function screenForPublication({
   textPolicy = TEXT_POLICIES.EXTREME,
   // The term-list screen (tests inject a list).
   screen = screenText,
+  // Public text levels 2 and 3 (#2836): an insult aimed at someone or graphic
+  // sexual language, and a text made mostly of swear words. Refused, never held.
+  levels = publicTextLevel,
 } = {}) {
   const checks = {};
   const textChecked = textPolicy !== TEXT_POLICIES.NONE;
@@ -338,6 +342,22 @@ export async function screenForPublication({
           outcome: GATE_OUTCOMES.REJECTED,
           reasonCodes: [REASON_CODES.TARGETED_HARASSMENT],
           safeReason: "This cannot be posted because it appears to break Rora's rules.",
+          checks,
+        };
+      }
+      // Levels 2 and 3 (#2836), for text the extreme list allows: refused
+      // with the level's own wording (the author sees why), never held.
+      const level = verdict.decision === "allow" && levels ? levels(texts) : null;
+      if (level) {
+        checks.text.level = level.refusal;
+        checks.text.levelRule = level.rule;
+        checks.text.levelVersion = level.version;
+        return {
+          outcome: GATE_OUTCOMES.REJECTED,
+          reasonCodes: [level.refusal === PUBLIC_TEXT_REFUSALS.LESS_SWEARING ? REASON_CODES.OTHER
+            : level.rule === "sexual" ? REASON_CODES.ADULT_POLICY_VIOLATION : REASON_CODES.TARGETED_HARASSMENT],
+          safeReason: level.message,
+          refusal: level.refusal,
           checks,
         };
       }

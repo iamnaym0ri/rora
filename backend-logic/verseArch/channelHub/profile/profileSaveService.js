@@ -282,6 +282,7 @@ export async function saveChannelHubMemberProfile(
         errorCode: verdict.body.code,
         // A refuse-only surface (android #1326): hold-tier text is refused here, never held.
         textScreening: { surface: verdict.body.surface, ...(verdict.body.guidelinesPath ? { guidelinesPath: verdict.body.guidelinesPath } : {}),
+          ...(verdict.refusal ? { refusal: verdict.refusal } : {}), // #2836 levels 2 and 3
           ...(verdict.decision === "hold" ? { reason: "hold_refuse_only_surface" } : {}) },
       });
     }
