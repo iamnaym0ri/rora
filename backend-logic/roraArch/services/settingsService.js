@@ -16,6 +16,7 @@ import { invalidateSnapshotCache } from "./recommendationService.js";
 import { settingsLocksFor, lockRefusal, imposeLocks } from "./parentLockReads.js";
 import { minorModeFor, clampSettings, settingLimits, minorModeRefusal } from "./minorModeRules.js";
 import { logger } from "../../shared/logger.js";
+import { displayNameRefusal } from "../../moderationArch/textSafety/identityText.js";
 import { resolveEmail } from "../contracts/protectedFields.js";
 
 // ─── The account address in settings ─────────────────────────────────
@@ -553,6 +554,17 @@ export async function updateSettings(req, res) {
 
     const nextAccountName = normalizeAccountName(merged.account?.name);
     const currentAccountName = normalizeAccountName(req.session?.user?.name ?? req.user?.name);
+    if (nextAccountName && nextAccountName !== currentAccountName) {
+      // #2840 (owner, 25 Nov): a Main display name is public identity text:
+      // the extreme list and level 2 (no density for a name). Refused before
+      // anything in this save is written.
+      const refusal = displayNameRefusal(nextAccountName, "main_display_name");
+      if (refusal) {
+        logger.info({ context: "settings.displayName", userId, refusal: refusal.hit?.refusal ?? null, rule: refusal.hit?.rule ?? null,
+          status: refusal.status }, "Display name refused before saving");
+        return res.status(refusal.status).json(refusal.body);
+      }
+    }
     if (nextAccountName !== currentAccountName) {
       const updatedUser = await identityModel.updateDisplayName(userId, nextAccountName);
       merged.account.name = normalizeAccountName(updatedUser?.name);

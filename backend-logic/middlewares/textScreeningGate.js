@@ -6,6 +6,7 @@ import { settingPathParts } from "../verseArch/shared/settingsPath.js";
 import { resolveTextPolicy, TEXT_POLICIES } from "../moderationArch/textSafety/textPolicy.js";
 import { checkPublicSpam } from "../moderationArch/textSafety/textSpamLimits.js";
 import { publicTextLevel } from "../moderationArch/textSafety/publicTextLevels.js";
+import { isNameField } from "../moderationArch/textSafety/identityText.js";
 
 /**
  * PS-SAFE-API-011: the pre-delivery text gate. Mounted AFTER request
@@ -151,7 +152,10 @@ export function screenTextBeforeWrite(surface, fields, { screen = screenText, ex
     try { textPolicy = await policy(surface, req); }
     catch (err) { logger.warn({ err, surface, context: "textScreeningGate.policy" }, "Text policy unavailable; the public rule applies"); textPolicy = TEXT_POLICIES.EXTREME; }
     if (textPolicy === TEXT_POLICIES.NONE) return next();
-    const verdict = textVerdict(texts, surface, { screen, levels, userId: req.user?.id ?? null });
+    // #2840: density never applies to a name (a display name or username field).
+    const names = levels ? namesOf(req.body, fields) : null;
+    const nameAware = levels && names?.size ? (values) => levels(values, { names }) : levels;
+    const verdict = textVerdict(texts, surface, { screen, levels: nameAware, userId: req.user?.id ?? null });
     if (!verdict) {
       if (!spam) return next();
       let limited;
@@ -193,6 +197,17 @@ export function screenTextBeforeWrite(surface, fields, { screen = screenText, ex
   gate.textScreeningFields = Object.freeze([...fields]);
   gate.textScreeningReceipt = existingOperation?.receiptName || null;
   return gate;
+}
+
+/** The strings of a write that are names (#2840): a name field path, or a function field's own `names`. */
+export function namesOf(body, fields) {
+  const names = new Set();
+  for (const field of fields || []) {
+    const values = typeof field === "function" ? (typeof field.names === "function" ? field.names(body) : [])
+      : isNameField(field) ? collectTexts(body, [field]) : [];
+    for (const value of values || []) if (typeof value === "string") names.add(value);
+  }
+  return names;
 }
 
 // ── Receipt probes: existence only, never the receipt's content ─────────────
@@ -279,3 +294,10 @@ export function profileSettingPathTexts(body) {
   if (typeof value === "string") return [value];
   return collectTexts({ v: Array.isArray(value) ? value : [value] }, ["v"]);
 }
+/** The names among them (#2840): the display name and username, written alone or inside "profile". */
+profileSettingPathTexts.names = (body) => {
+  const parts = settingPathParts(body?.path);
+  if (parts[0] !== "profile") return [];
+  if (parts.length === 1) return collectTexts({ profile: body?.value }, ["profile.displayName", "profile.username"]);
+  return ["displayName", "username"].includes(parts[1]) && typeof body?.value === "string" ? [body.value] : [];
+};

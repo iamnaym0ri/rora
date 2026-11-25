@@ -23,6 +23,7 @@ import { logger } from "../shared/logger.js";
 import { supabase } from "../shared/db.js";
 import { isVerseModerationAssistEnabled } from "../verseArch/verseGovernance.js";
 import { verseTextPolicy, TEXT_POLICIES } from "./textSafety/textPolicy.js";
+import { identityTextLevel, isNameField, identityBlocklistKeeps } from "./textSafety/identityText.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -360,6 +361,16 @@ export async function moderateVerseIdentityField({
     if (verseId != null && (await verseTextPolicy({ verseId })) === TEXT_POLICIES.NONE) {
       return { blocked: false, decision: { decision: DECISION_STATES.CLEAN, visibility: VISIBILITY_STATES.VISIBLE }, privateText: true };
     }
+    // #2840 (owner, 25 Nov): public identity text gets the public levels: the
+    // extreme list and level 2 always; level 3 (density) except for a name.
+    // Refused in place, nothing held. Fails closed (the catch below).
+    const level = identityTextLevel(text, { name: isNameField(field) });
+    if (level) {
+      logger.info({ context: "moderationHooks.moderateVerseIdentityField", field: String(field || "").slice(0, 60),
+        rule: level.rule, refusal: level.refusal, versions: level.versions }, "Identity text refused before saving");
+      return { blocked: true, refusal: level.refusal, message: level.message,
+        decision: { decision: DECISION_STATES.ACTIONED, visibility: VISIBILITY_STATES.REMOVED, reasonCodes: [] } };
+    }
 
     const stableKey =
       String(verseId || "").trim()
@@ -386,7 +397,9 @@ export async function moderateVerseIdentityField({
       created_at: new Date().toISOString(),
     };
 
-    const result = await runWriteModeration(subject);
+    // The policy's identity blocklist, only for the entries the levels above
+    // don't cover (#2840: doxxing and scam phrasings today).
+    const result = await runWriteModeration(subject, { blocklistFilter: identityBlocklistKeeps });
     return {
       ...result,
       blocked:

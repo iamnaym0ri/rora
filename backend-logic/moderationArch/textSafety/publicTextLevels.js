@@ -163,7 +163,7 @@ function swearMatches(all) {
  * Levels 2 and 3 for one string. Returns null (allowed) or
  * { refusal, rule, lang?, swears?, words? }; `rule` is insult, sexual or density.
  */
-export function publicTextLevelOf(raw, { levels = loadPublicTextLevels() } = {}) {
+export function publicTextLevelOf(raw, { levels = loadPublicTextLevels(), density = true } = {}) {
   const text = normalizeLevelText(raw);
   if (!text.trim()) return null;
   const words = wordsOf(text);
@@ -191,6 +191,7 @@ export function publicTextLevelOf(raw, { levels = loadPublicTextLevels() } = {})
     if (anyPair(liveCurses, owners, near(LEVEL_THRESHOLDS.CURSE_GAP))) return { refusal: PUBLIC_TEXT_REFUSALS.AIMED, rule: "insult", lang: lang.lang };
     if (anyPair(owners, body, near(LEVEL_THRESHOLDS.BODY_GAP))) return { refusal: PUBLIC_TEXT_REFUSALS.AIMED, rule: "sexual", lang: lang.lang };
   }
+  if (!density) return null; // a name (#2840): levels 1 and 2 only
   const swears = swearMatches(vulgar).length;
   if (swears >= DENSITY.MIN_SWEARS && swears > DENSITY.MIN_SHARE * words.length) {
     return { refusal: PUBLIC_TEXT_REFUSALS.LESS_SWEARING, rule: "density", swears, words: words.length };
@@ -201,12 +202,14 @@ export function publicTextLevelOf(raw, { levels = loadPublicTextLevels() } = {})
 /**
  * Levels 2 and 3 over every string a write carries: an aimed text anywhere
  * wins over a dense one. null, or { refusal, rule, message, version }.
+ * Density never applies to a name (#2840): `density: false` for every string,
+ * or `names` (a Set) for the strings that are names in a mixed write.
  */
-export function publicTextLevel(values, { levels = loadPublicTextLevels() } = {}) {
+export function publicTextLevel(values, { levels = loadPublicTextLevels(), density = true, names = null } = {}) {
   const texts = (Array.isArray(values) ? values : [values]).filter((v) => typeof v === "string" && v.trim());
   let dense = null;
   for (const text of texts) {
-    const hit = publicTextLevelOf(text, { levels });
+    const hit = publicTextLevelOf(text, { levels, density: density && !(names && names.has(text)) });
     if (!hit) continue;
     if (hit.refusal === PUBLIC_TEXT_REFUSALS.AIMED) return { ...hit, message: AIMED_MESSAGE, version: levels.version };
     dense ||= hit;

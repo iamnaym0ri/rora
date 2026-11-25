@@ -20,6 +20,7 @@ import { assertPersistedRecipeCompatibility } from "../../shared/recipeCompatibi
 import { logger } from "../../../shared/logger.js";
 import { textVerdict } from "../../../middlewares/textScreeningGate.js";
 import { screenText } from "../../../moderationArch/textSafety/textScreening.js";
+import { publicTextLevel } from "../../../moderationArch/textSafety/publicTextLevels.js";
 import { verseTextPolicy, TEXT_POLICIES } from "../../../moderationArch/textSafety/textPolicy.js";
 import { resolveChannelHubRuntimeIdentity } from "../../verseService.js";
 import { MEDIA_AVAILABILITY, PROFILE_DOCUMENT_KEYS, PROFILE_RELATIONSHIP } from "./profileContract.js";
@@ -276,7 +277,9 @@ export async function saveChannelHubMemberProfile(
     // as on every reliable route.
     // Owner decision, 25 Nov 2026: a profile in an invite-only Verse is not screened (textPolicy.js).
     const verdict = (await textPolicy({ verseId: numericVerseId })) === TEXT_POLICIES.NONE ? null
-      : textVerdict(profilePatchTexts(parsed.value), "verse_profile", { screen, userId: actorUserId });
+      : textVerdict(profilePatchTexts(parsed.value), "verse_profile", { screen, userId: actorUserId,
+        // #2840: density never applies to the display name.
+        levels: (values) => publicTextLevel(values, { names: new Set([parsed.value?.["identity.displayName"]].filter((v) => typeof v === "string")) }) });
     if (verdict) {
       return fail(verdict.status, verdict.body.error, {
         errorCode: verdict.body.code,
