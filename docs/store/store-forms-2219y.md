@@ -1,50 +1,61 @@
-# Store forms for 2.2.19z / 2.2.19z.2: Play Console and App Store Connect answers (copy from this file)
+# Store forms for 2.2.19z.7: Play Console and App Store Connect answers (copy from this file)
 
 **This is the file the owner copies from for the first store submission:** store builds 2.2.19 (2219) from
-**`release/2.2.19z`**, with the server as of 2.2.19z.2. It keeps its old file name (`store-forms-2219y.md`) because
-other documents link to it; every answer below is the 2.2.19z answer.
+**`release/2.2.19z.7`**, with the server as of 2.2.19z.6. It keeps its old file name (`store-forms-2219y.md`) because
+other documents link to it; every answer below is the 2.2.19z.7 answer.
 
-Server refresh, 24 Nov 2026 (request #2740):
-- the iMac's 10 corrections (`appstore-assets-2219z/forms-check-2219z.md`, #2734), all applied;
-- what release 2.2.19z.2 settled (§10);
-- the owner checklist below.
+Server refresh, 25 Nov 2026 (request #2821):
+- the store builds' source is now `release/2.2.19z.7` (both the AAB and the iOS archive);
+- legal: the 2 Dec switch is **armed** (14 of 14) and switches by itself at 2026-12-02 00:00Z (§10);
+- A6 / U7: **PASS** on 2.2.19z.7, so the background-audio sentences stay (§3.3, §5, §9);
+- the APNs production key is done; B1 (demo account 30, "Alex") is resolved; the owner enters 30's sign-in in the
+  consoles;
+- the owner checklist below now lists only what is still the owner's, and where an agent takes over.
 
-Earlier refreshes: 2.2.19y (23 Nov, #2651), which replaced `store-forms-2213.md`. Every answer not named here is
+Earlier refreshes: 24 Nov (#2740: the iMac's 10 corrections, `appstore-assets-2219z/forms-check-2219z.md`, and what
+2.2.19z.2 settled); 2.2.19y (23 Nov, #2651), which replaced `store-forms-2213.md`. Every answer not named here is
 carried word for word. The assessment behind it is `assessment-2219y-2026-11-23.md` (same folder).
 
 **These are proposed answers.** The owner fills the consoles and owns every answer. A fact no agent can read is marked
 **UNKNOWN (owner supplies)**. A decision only the owner can make is marked **OWNER QUESTION**.
 
 **Basis:**
-- **Phones:** tag **`release/2.2.19z` = `9fb0619a4`**; `main` `e4008d609` = the tag + the phone freeze record. Phone
-  freeze: app `63fb9c101c15e6c2`, phone entry **`index-DhS6XUMK.js`**. The store builds are version **2.2.19, build
-  2219**, built from that tag (checked in the iPhone and Simulator builds' `Info.plist`). The phones run the same bytes.
-- **Server:** 2.2.19z.1 (`795bf2e6e`) and 2.2.19z.2 (`cf8a789ba`, `main` `0cc2842b2`) are server-only, so the phone
-  bytes are unchanged. The API runs `cf8a789ba` (= `prod-pin`); the website is `dpl_D9oayb4FDSG7hQYKFqHzKf2ZoRPb`.
-- **R** below means `release/2.2.19z` = `9fb0619a4` (the store builds' source).
+- **Phones:** tag **`release/2.2.19z.7` = `8e4a50098`**; `main` `192b4315e` = the tag + the phone freeze record
+  (receipt `865fab0b6`). Phone freeze: app `59f3e3c688cdcc3b`, phone entry **`index-CD6VQJ1y.js`**. The store builds
+  are version **2.2.19, build 2219**, built from that tag, for **both the AAB and the iOS archive**. The A16 and the
+  iPhone run the same entry. Since `release/2.2.19z`, no native shell, privacy manifest, `Info.plist`,
+  `AndroidManifest.xml` or locked dependency changed (`git diff 9fb0619a4 8e4a50098` over `ios/`, `android/` and the
+  package files is empty).
+- **Server:** the API runs `cef38ab04` (2.2.19z.6, = `prod-pin`); the website is `dpl_FkKWxQdModWKrawFH26YjSy7EAkE`
+  (2.2.19z.7). Production all-clear 25 Nov: `docs/reports/refine-2821-store-allclear-server-2026-11-25.md` on
+  `server/refine`.
+- **R** below means `release/2.2.19z.7` = `8e4a50098` (the store builds' source). Native facts checked at an older
+  commit (`35235b601`, `e4008d609`) hold in R: the only native change since `35235b601` is 2.2.19z's Android
+  tablet-orientation property (no permission or data change), and nothing native changed after `release/2.2.19z`.
 - App id on both stores: **`com.rorasocial.app`**. The Play package name can never change after the first upload.
-- Privacy texts (live `GET /rora/main/legal/catalog`, 24 Nov):
+- Privacy texts (live `GET /rora/main/legal/catalog`, 25 Nov):
   - **Served today at `/privacy`:** `privacy:2026-09-05` plus eight notices: backups, Cloudflare's check, account
     deletion, PhotoDNA, picker GIFs (two), release-2 and safety checks. **It names no AI provider** (see §8, item 2).
-  - **Announced for 2 Dec** (readable at `/legal/upcoming`): privacy **r18**, `privacy:2026-11-22.r18:16df9baed99b52cd`,
-    and terms **r11**, `terms:2026-11-14.r11:b2559880b4ee2b0c`. r18 keeps the section ids p1–p20 of r11; the section
-    references below are to r18.
-  - **The 2 Dec switch is not armed yet:** 7 of 14 requirements were recorded after 2.2.19z.2 (§10). Until the arming
-    release ships, the served text above is what a reviewer reads.
+  - **Announced for 2 Dec** (readable at `/legal/upcoming`): privacy **r20**, `privacy:2026-11-24.r20:11fe6c6431bf82a6`,
+    and terms **r13**, `terms:2026-11-24.r13:83469c3a9122a890`. r20 keeps r18's section ids p1–p20, so the section
+    references below (written against r18) point to the same sections in r20; r20 p8 names Anthropic.
+  - **The 2 Dec switch is armed** (2.2.19z.6): 14 of 14 requirements, `activationAllowed: true`. At 2026-12-02 00:00Z
+    the server selects r20 + r13 by itself (§10). Until then the served text above is what a reviewer reads.
 
 ## Owner checklist (fill the consoles in this order)
 
-Each line is a console field and the section of this file that answers it. Every **UNKNOWN (owner supplies)** item
-appears once, as **U1–U9**, in the list at the end. Fields this file doesn't cover are named, with the console's
-default.
+Each line is a console field and the section of this file that answers it. **Everything here is still yours,
+except the lines marked → agent**, where you hand over and an agent does the step (the list at the end of this
+checklist). What is still unknown to agents appears once, as **U1–U9**. Fields this file doesn't cover are named, with
+the console's default.
 
 ### A. Google Play Console (Play first)
 
 1. **Create app:** app name **Rora**; default language English (United States); App; Free; tick the developer
-   program policy and US export declarations (owner).
+   program policy and US export declarations.
 2. **App content → Privacy policy:** `https://rorasocial.com/privacy` (§1).
-3. **App access:** "All or some functionality is restricted". Add the demo account **30** (user name and password,
-   **U3**) and the §5 instructions (§2.3, §5).
+3. **App access:** "All or some functionality is restricted". Add the demo account **30** and **type its sign-in
+   yourself** (user name and password, **U3**), with the §5 instructions (§2.3, §5).
 4. **Ads:** No ads (§2.3).
 5. **Content rating (IARC questionnaire):** §4.2.
 6. **Target audience and content:** 16–17 and 18+; "Appeals to children": No (§2.3).
@@ -63,11 +74,16 @@ default.
 16. **Main store listing:**
     - name Rora; short description and full description (§9);
     - icon `play-assets-2219z/play-icon-512.png` and feature graphic `play-assets-2219z/play-feature-1024x500.png`;
-    - at least 2 phone screenshots of account 30. They wait for 30 on the A16 (**U3**); see
-      `play-assets-2219z/README.md`.
+    - at least 2 phone screenshots of account 30 (`play-assets-2219z/README.md`). They need 30 signed in on the A16;
+      agents never switch accounts on the phones, so that sign-in is yours.
 17. **Countries / regions:** exactly the 12 (§2.3).
-18. **Production release:** the AAB 2.2.19 (2219) from `release/2.2.19z` (android), with Play App Signing (§2.3,
-    §7). Release notes, proposed: "First release of Rora."
+18. **Production release:** turn on Play App Signing (§2.3, §7), then upload the AAB 2.2.19 (2219).
+    **→ agent:** android builds the AAB from `release/2.2.19z.7` and signs it with the upload key (on the laptop);
+    you upload the file it hands over. Release notes, proposed: "First release of Rora."
+19. **Setup → App signing:** copy the **app signing key certificate SHA-256** and pass it to the coordinator.
+    **→ agent:** the server adds it to `https://rorasocial.com/.well-known/assetlinks.json` (a website deploy), so
+    Rora's links open the Play-installed app. Today's file has 3 fingerprints for `com.rorasocial.app`, none from
+    Play's signing key yet.
 
 ### B. App Store Connect
 
@@ -87,22 +103,32 @@ default.
    - **untick Apple silicon Mac and Apple Vision Pro** (§7).
 4. **App Privacy:** privacy policy URL (§1); data collection: the 15 types in §3.1; tracking: No.
 5. **Version 2.2.19 page:**
-   - 6.9-inch screenshots of account 30. They wait for 30's sign-in on the Simulator (**U3**); see
-     `appstore-assets-2219z/README.md`;
+   - 6.9-inch screenshots of account 30 (`appstore-assets-2219z/README.md`). They need 30 signed in on the
+     Simulator; that sign-in is yours;
    - promotional text, description and keywords (§9);
    - support URL `https://rorasocial.com/contact`; marketing URL `https://rorasocial.com`;
    - copyright: **U5**;
-   - build: the 2.2.19 (2219) archive from `release/2.2.19z` (iMac). Export compliance is exempt (§3.1; `Info.plist`
+   - build: the 2.2.19 (2219) archive. **→ agent:** the iMac archives `release/2.2.19z.7` and uploads it to App
+     Store Connect; you pick the build here once it has processed. Export compliance is exempt (§3.1; `Info.plist`
      answers it).
 6. **App Review Information:**
-   - sign-in required: demo account 30 (**U3**);
+   - sign-in required: demo account 30; **type its sign-in yourself (U3)**;
    - contact name, phone and email: **U6**;
    - notes: the §5 draft;
    - attachment: the §2.4 recording if you take that option (§5, OWNER QUESTION).
 7. **Version release:** your choice (manual release lets you pick the day).
-8. **Before "Submit for Review":**
-   - the Sign in with Apple proof (§3.1, **U8**) and the background-audio check (§3.3, **U7**);
-   - the **APNs Production key**: without it no TestFlight or App Store install gets a push (2.2.19z.1 receipt §5).
+8. **Before "Submit for Review":** the Sign in with Apple proof (§3.1, **U8**). **→ agent:** agents run it (sign up
+   with Apple, delete the account, the server confirms the token was revoked) and report PASS or FAIL; keep or drop
+   the Sign in with Apple sentence in §5 on that result.
+
+### Where an agent takes over
+
+| Step | You | Agent |
+|---|---|---|
+| Play upload key → the AAB (A.18) | turn on Play App Signing; upload the file | android builds `release/2.2.19z.7` and signs it with the upload key |
+| Play app-signing SHA-256 → assetlinks (A.19) | copy the SHA-256 from Setup → App signing to the coordinator | server adds it to `assetlinks.json` and deploys the website |
+| App Store "upload" → the build (B.5) | create the app record (B.1); pick the build | the iMac archives `release/2.2.19z.7` and uploads it |
+| Sign in with Apple proof (B.8, U8) | wait for PASS before Submit for Review | agents run the 703 proof and report |
 
 ### UNKNOWN (owner supplies): each once
 
@@ -110,23 +136,40 @@ default.
 |---|---|---|
 | U1 | Play child-safety point of contact (a named person and email; suggested: the operator, `rora-contact@rorasocial.com`) | Play: Child Safety Standards (§2.3) |
 | U2 | Play developer account (personal), identity verified | Play account (§7) |
-| U3 | Account 30's password | Play App access; App Review sign-in; it also unblocks the screenshots on the A16 and the Simulator |
+| U3 | Account 30's sign-in: **you type it in both consoles**; agents never see it | Play App access; App Review sign-in; the 30 screenshots on the A16 and the Simulator |
 | U4 | App Store SKU (any unique text, e.g. `rora-ios`) | App Store: New app |
 | U5 | Copyright line (e.g. "2026 " followed by the operator's name) | App Store: version page |
 | U6 | App Review contact: first and last name, phone, email | App Store: App Review Information |
-| U7 | The A6 result (call audio continues after Home and lock on the iPhone) | §3.3; decides the background-audio sentences in §5 and §9 |
-| U8 | The 703 proof (sign up with Apple, delete the account, the token is revoked) | §3.1; decides the Sign in with Apple sentence in §5 |
 | U9 | The foreground-service video (two test accounts, 30–60 s) | Play: Foreground service (§2.4); optional App Review attachment |
+
+**Closed or with an agent:**
+- **U7 (A6): PASS on 2.2.19z.7** (owner, 25 Nov: a call on the iPhone, then Home, then lock; the other side stayed
+  audible throughout). The background-audio sentences stay (§3.3, §5, §9).
+- **U8 (the 703 proof):** with the agents (table above).
+- **B1 (demo account 30, "Alex"): resolved** (§5). Its sign-in is U3.
 
 **OWNER QUESTIONs, each once:**
 - Pexels credit and rights (§3.2);
 - a second reviewer account for calls, or the recording (§5);
 - "unrestricted web access" on the store build (§4.1, §4.2);
-- the AI provider at `/privacy` before 2 Dec: an interim notice, or wait for the arming (§8 item 2, §10).
+- the AI provider at `/privacy` before 2 Dec: r20 names Anthropic from 2 Dec 00:00Z (armed). A review that runs
+  before then reads the 2026-09-05 policy; a website-only interim notice would cover that gap (§8 item 2, §10).
 
-**Outside the consoles:**
-- the APNs Production key (store blocker for iOS pushes);
-- the 2 Dec arming answers (O1, O3–O8, F1: `docs/reports/release-2219z2-2026-11-24.md` §8 on `main`).
+**Outside the consoles: nothing left for you.** The APNs production key is in (the old key revoked), and the 2 Dec
+switch is armed (14 of 14).
+
+## What changed in 2.2.19z.3 to 2.2.19z.7 (since the 24 Nov refresh)
+
+No form answer changes. In order:
+1. **The phones** (in R): Back no longer loops between Forgot password and Log in (2.2.19z.3); one Back leaves a legal
+   page opened from Settings (2.2.19z.5); the bundled legal catalog carries r20 and r13 (2.2.19z.5); **iPhone calls
+   keep their audio in the background** (2.2.19z.7, A6 PASS, §3.3).
+2. **Legal:** privacy r20 and terms r13 replace r18 and r11 as the 2 Dec texts, with no notice to users (2.2.19z.3 and
+   2.2.19z.5); **the switch is armed**, 14 of 14 (2.2.19z.6, §10).
+3. **Server:** an automatic check verifies each completed erasure and the copies held elsewhere (2.2.19z.4 and
+   2.2.19z.5); the admin portal's sidebar lists Takedown requests and Held text (2.2.19z.6).
+4. **Pushes:** the APNs production key is in (verified 24 Nov) and the old key is revoked, so TestFlight and App Store
+   installs can get pushes.
 
 ## What changed in 2.2.19z, 2.2.19z.1 and 2.2.19z.2 (since the 2.2.19y refresh)
 
@@ -140,10 +183,10 @@ default.
 4. **The backer badge and code are gone.** "No ads and no purchases" holds (§5, §9).
 5. **The demo account 30 cleanup is done** (24 Nov, §5).
 6. **Pushes:** allowing notifications on the phone turns Rora's push switch on once, at device registration, and
-   notifies nobody. The APNs host is learned per install. The APNs key is still sandbox-only: an owner step before
-   any TestFlight or App Store build gets a push.
-7. **Legal (2.2.19z.2):** 7 of 14 requirements; no notices to dormant users; what returning users see after 2 Dec
-   (§10).
+   notifies nobody. The APNs host is learned per install. (The APNs key was sandbox-only then; the production key is
+   in since 24 Nov.)
+7. **Legal (2.2.19z.2):** 7 of 14 requirements then (14 of 14 and armed since 2.2.19z.6); no notices to dormant
+   users; what returning users see after 2 Dec (§10).
 
 ## What changed since 2.2.13
 
@@ -196,7 +239,7 @@ All are served by the web app on `rorasocial.com` (also `app.` and `www.`). Ever
 |---|---|
 | Privacy policy (both stores) | `https://rorasocial.com/privacy` |
 | Terms | `https://rorasocial.com/terms` |
-| Updated documents (announced for 2 Dec: privacy r18, terms r11) | `https://rorasocial.com/legal/upcoming` (earlier versions: `/legal/history`) |
+| Updated documents (in force from 2 Dec, armed: privacy r20, terms r13) | `https://rorasocial.com/legal/upcoming` (earlier versions: `/legal/history`) |
 | Account deletion, web (Play's "delete account URL") | `https://rorasocial.com/delete-account` (in the app: Settings → Account Lifecycle → Delete account) |
 | Child safety standards | `https://rorasocial.com/child-safety` (names the operator, prohibitions, reporting, automatic NCMEC reporting, contact) |
 | Community guidelines | `https://rorasocial.com/community-guidelines` |
@@ -332,7 +375,7 @@ Apple's rules:
 - "Collected" means stored beyond real-time serving. So the country header and live call audio are **not collected**.
 - **Tracking: No.** `NSPrivacyTracking = false`, no tracking domains, no ads.
 
-`PrivacyInfo.xcprivacy` at `35235b601`, and still at `e4008d609` (2.2.19z, sha256 `2d81a646…`; unchanged since
+`PrivacyInfo.xcprivacy` at `35235b601`, and still at `e4008d609` (2.2.19z) and at R `8e4a50098` (sha256 `2d81a646…`; unchanged since
 2.2.13), declares **exactly 15 types**. Every one is **linked to the user** and **not used for tracking**. The labels must match:
 
 | ASC category / type | Purposes | Manifest key |
@@ -362,7 +405,7 @@ NCMEC reporting and the Anthropic Verse setup add no new type: the data involved
 
 **Export compliance:** "Uses only exempt encryption" (`ITSAppUsesNonExemptEncryption = false`: platform TLS and WebRTC transport, no custom cryptography). This changes only when the app ships its own end-to-end encryption.
 
-**Sign in with Apple (4.8):** live in R, together with Google, Discord and email. Erasure revokes the Apple authorization before the identity row is deleted, and a failed revocation blocks the purge (`accountDeletionService.js:287-288`; r18 p10; terms r11 t16). **The end-to-end proof (703 / O-16: sign up with Apple, delete the account, check the token is revoked) has still not been run (assessment F4): run it before submitting.**
+**Sign in with Apple (4.8):** live in R, together with Google, Discord and email. Erasure revokes the Apple authorization before the identity row is deleted, and a failed revocation blocks the purge (`accountDeletionService.js:287-288`; r18 p10; terms r11 t16). **The end-to-end proof (703 / O-16: sign up with Apple, delete the account, check the token is revoked) has still not been run (assessment F4): agents run it before you submit (owner checklist B.8).**
 
 ### 3.2 Content Rights (third-party content)
 
@@ -379,11 +422,12 @@ NCMEC reporting and the Anthropic Verse setup add no new type: the data involved
 
 ### 3.3 Background audio (2.5.4)
 
-`UIBackgroundModes = [audio]` is in the build for calls (no VoIP push, no PushKit).
-- **If A6 passes** (audio continues after Home and lock): keep it, and say so in the review notes (§5).
-- **If A6 fails:** fix it (CallKit) or drop the background mode before submitting.
-
-**UNKNOWN (owner supplies):** the A6 result.
+`UIBackgroundModes = [audio]` is in the build for calls (no VoIP push, no PushKit; `voip` isn't needed).
+- **A6 PASS on 2.2.19z.7** (owner, 25 Nov): a call on the iPhone, then Home, then lock; the other side stayed audible
+  throughout. 2.2.19z.7 holds the page's audio session as play-and-record while a call is active (iOS only), so WebKit
+  keeps the call audio running in the background; hang-up returns it to automatic. On 2.2.19z.5 the far side went
+  silent in the background.
+- **Keep the background mode**, and say so in the review notes (§5). Background audio is used only for live calls.
 
 ## 4. Age ratings
 
@@ -421,7 +465,8 @@ NCMEC reporting and the Anthropic Verse setup add no new type: the data involved
 
 ## 5. Review notes and the reviewer account
 
-**The demo account (O-18): account 30** (owner, 23 Nov, #2668). Its cleanup was **done 24 Nov** (server #2731):
+**The demo account (O-18): account 30** (owner, 23 Nov, #2668). **B1 is resolved:** its cleanup was **done 24 Nov**
+(server #2731):
 - display name Alex, generated picture and banner;
 - 2 Aesthetic posts with generated pictures, and 1 Verse (Aesthetic);
 - Messages: 1 muted group; 0 unread notifications.
@@ -429,7 +474,8 @@ NCMEC reporting and the Anthropic Verse setup add no new type: the data involved
 The Tech and Car joins were refused (both are invite-only, and the owner's choice is pending), so the notes don't
 promise those Verses. Report: `docs/reports/refine-2219z1-demo30-cleanup-server-2026-11-24.md` on `main`.
 - an adult account (18–24 band), no second factor; after the cleanup it shows only generated content;
-- the password goes only into each Console's app-access field;
+- **you type its sign-in yourself** in each Console (Play: App access; App Store: App Review Information); it goes
+  nowhere else, and agents never see it;
 - never account 28; while a store review runs, no agent uses 30 for tests.
 
 **OWNER QUESTION: a second reviewer account for calls.** A reviewer can't test a call alone.
@@ -438,7 +484,7 @@ promise those Verses. Report: `docs/reports/refine-2219z1-demo30-cleanup-server-
 
 The recording is the lighter path.
 
-**Draft text for both stores.** Finalize after the 703 proof and A6.
+**Draft text for both stores.** Finalize after the 703 proof (A6 passed on 2.2.19z.7).
 
 > Rora is a 16+ community social app. Sign-up asks for a birthday, checked with the app store's age signal; accounts aged 16–17 are in a protected minor mode. Sign-in options: email, Google, Discord and Sign in with Apple.
 >
@@ -456,10 +502,11 @@ The recording is the lighter path.
 >
 > Direct messages are stored encrypted and can be reviewed by the operator for safety reports. Rora has no ads and no purchases.
 
-Keep the "Sign in with Apple" mention only once 703 passes. Keep the "background audio" sentence only once A6 passes.
+Keep the "Sign in with Apple" mention only once 703 passes. **The "background audio" sentence stays:** A6 passed on
+2.2.19z.7 (§3.3).
 
-**Only if the 2 Dec arming release ships before or during review,** add: "From 2 December 2026 the updated Terms and
-Privacy Policy apply; on the first open after that date the app asks once to agree to them." (§10)
+**The 2 Dec switch is armed (2.2.19z.6), so add:** "From 2 December 2026 the updated Terms and Privacy Policy apply; on
+the first open after that date the app asks once to agree to them." (§10)
 
 ## 6. UGC and child-safety answers (Apple 1.2, Play UGC and Child Safety)
 
@@ -477,21 +524,24 @@ Privacy Policy apply; on the first open after that date the app asks once to agr
 |---|---|
 | Play developer account (personal), identity verified | owner, UNKNOWN |
 | App Store Connect record `com.rorasocial.app`. App name **"Rora"**; if it's taken, e.g. "Rora Social" (≤30 characters) | owner |
-| Store builds 2.2.19 (2219) from `release/2.2.19z` | android (AAB), iMac (archive) |
+| Store builds 2.2.19 (2219) from `release/2.2.19z.7` = `8e4a50098` | android (AAB, signed with the upload key), iMac (archive and upload) |
+| Play app signing key SHA-256 into `assetlinks.json` | owner copies it from the Console; server adds it and deploys the website |
 | Play: 512×512 icon (android exports it), 1024×500 feature graphic, at least 2 phone screenshots | android / coordinator / owner |
 | Apple: iPhone 6.9-inch screenshots (1320×2868 or 1290×2796). iPhone only, no iPad set | iMac / owner |
 | **Phones only** (owner #2671): App Store Connect → Pricing and Availability: untick **Apple silicon Mac** ("iPhone and iPad Apps on Apple Silicon Macs") and **Apple Vision Pro** availability; both are on by default for iPhone apps. iPads can still install it in iPhone compatibility mode, and Apple may review on an iPad (2.4.1). Excluding iPads would need a native device-capability requirement, which is a phone change (`Info.plist`: `UIDeviceFamily` [1], `UIRequiredDeviceCapabilities` [arm64] only) | owner |
 | Screenshots show only the demo account (30, after its cleanup) and generated content, never account 28 | everyone |
 | FGS video (§2.4) | owner, with two test accounts |
-| A6, 703 proof, demo account | owner |
+| A6 | done: PASS on 2.2.19z.7 (25 Nov) |
+| 703 proof (Sign in with Apple) | agents, before Submit for Review |
+| Demo account 30 (B1) | done (24 Nov); its sign-in in the consoles: owner |
 
 ## 8. Open items and review risks (none blocks building)
 
 | Item | Note |
 |---|---|
 | **1. Apple 5.1.2(i)** (third-party AI): **closed in 2.2.19z** | A one-time consent sheet before the first Assemble, per account (§5, "Creating a Verse"): it names Anthropic, and "Not now" sends nothing |
-| **2. The policy at `/privacy` doesn't name the AI provider** (assessment F2): **still open, 24 Nov** | Live 24 Nov: `/privacy` = `privacy:2026-09-05` + 8 served notices (backups, Cloudflare check, deletion, PhotoDNA, picker GIFs ×2, release-2, safety checks); none names Anthropic. r18 (p8 names Anthropic) takes effect on 2 Dec **only if the switch is armed**: 2.2.19z shipped it unarmed, and after 2.2.19z.2 it records 7 of 14 requirements (§10). Until then a reviewer finds Anthropic in the app's sheet but not in `/privacy`. **Options:** the owner's 2 Dec arming answers, or a website-only interim notice "AI-assisted Verse setup" on the current policy (the r18 p8 wording), like `backups-interim`. Play's form doesn't ask for provider names |
-| r18 p15 (like r11) says uploads are shown "only after the checks have passed" | Since 8 Nov, an image Vision couldn't check is published once the known-CSAM check passed. That is close to the text, but not exact. Not a store-form answer; noted for the next policy revision |
+| **2. The policy at `/privacy` doesn't name the AI provider until 2 Dec** (assessment F2) | Live 25 Nov: `/privacy` = `privacy:2026-09-05` + 8 served notices (backups, Cloudflare check, deletion, PhotoDNA, picker GIFs ×2, release-2, safety checks); none names Anthropic. **The switch is armed** (2.2.19z.6, 14 of 14): at 2026-12-02 00:00Z r20 takes effect by itself, and r20 p8 names Anthropic. A review that runs before then finds Anthropic in the app's sheet but not in `/privacy`. **Option:** a website-only interim notice "AI-assisted Verse setup" on the current policy (the r20 p8 wording), like `backups-interim`. Play's form doesn't ask for provider names |
+| r18 p15 (like r11) says uploads are shown "only after the checks have passed" | Since 8 Nov, an image Vision couldn't check is published once the known-CSAM check passed. **r20 p15 (from 2 Dec) states exactly that:** if Google gives no answer, the nudity check counts as passed once the known-material check has passed, and the result is recorded as unchecked. Not a store-form answer |
 | Pexels credit and rights | §3.2 |
 | Second reviewer account vs the call recording | §5 |
 | Advertising ID | Android confirms from the AAB's merged manifest |
@@ -544,36 +594,36 @@ Privacy policy: https://rorasocial.com/privacy
 Contact: rora-contact@rorasocial.com
 ```
 
-If the A6 check fails and background audio is dropped on the iPhone, remove "A call keeps going if you switch to another app" from the App Store copy.
+A6 passed on 2.2.19z.7 (§3.3), so "A call keeps going if you switch to another app" stays in both stores' copy.
 
-## 10. Legal state and notices after 2.2.19z.2 (24 Nov 2026)
+## 10. Legal state and notices: armed (2.2.19z.6; checked 25 Nov 2026)
 
-Source: `docs/reports/release-2219z2-2026-11-24.md` on `main` (§5–§8). **No form answer changes.**
+Sources: `docs/reports/release-2219z6-2026-11-24.md` on `main` (the arming) and
+`docs/reports/refine-2821-store-allclear-server-2026-11-25.md` on `server/refine` (the 25 Nov check). **No form answer
+changes.**
 
-- **The 2 Dec switch:** privacy r18 and terms r11 take effect at 00:00 UTC on 2 Dec **only if** the arming release
-  ships by 1 Dec, after the owner's answers (O1, O3–O8, F1).
-  - Now: **7 of 14** requirements recorded, `activationAllowed: false`.
-  - Unarmed, the switch changes nothing and alerts the operator, and `/privacy` stays the 2026-09-05 text with its
-    notices (§8 item 2).
+- **The 2 Dec switch is armed:** privacy **r20** and terms **r13** take effect **by themselves at 00:00 UTC on
+  2 December 2026**.
+  - **14 of 14** requirements recorded, `activationAllowed: true`, effective date 2026-12-02 (API `cef38ab04`).
+  - The job `essential.legal_activation` runs every minute with no error. Its inspection on 25 Nov: not due now; due at
+    2026-12-02 00:00Z, selecting r13 + r20, **no issues**.
+  - Until then `/privacy` stays the 2026-09-05 text with its 8 notices (§8 item 2).
 - **No notices to dormant users (checked in code):**
   - the switch is one database update. It sends **no email and no push** to anyone;
   - the push switch that follows the phone's permission changes a setting only when a phone registers, and sends
     nothing;
-  - nothing in 2.2.19z, z.1 or z.2 emails or pushes users beyond normal activity. The new alerts (uptime, database
-    outage) go to the operator only.
-- **What returning users see after 2 Dec (once armed):** a one-time "agree to the updated Terms and Privacy Policy"
-  screen at their next open. The server answers `legal_acceptance_required` until they agree; the app shows its legal
-  consent screen. Someone who never opens Rora sees and receives nothing.
+  - nothing in 2.2.19z to 2.2.19z.7 emails or pushes users beyond normal activity. The new alerts (uptime, database
+    outage, deletion verification) go to the operator only.
+- **What returning users see after 2 Dec:** a one-time "agree to the updated Terms and Privacy Policy" screen at their
+  next open. The server answers `legal_acceptance_required` until they agree; the app shows its legal consent screen.
+  Someone who never opens Rora sees and receives nothing.
 - **O2 closed (`origin_and_cdn`)**, live on 24 Nov with test account 28:
   - a public picture was served from Cloudflare's cache (MISS, then HIT);
   - after the post was deleted and the cache purged: 404, no-store, cache bypass, never an old copy or a 304.
   - This backs the §6 and Child Safety answers on removal.
-- **O8 (`admin_data_handling`): the intake is proven, the decision is the owner's.**
-  - A TAKE IT DOWN test notice (`TD-93R7XSP9EZ`, account 28) went through the website form on 24 Nov. It was recorded
-    with its 48-hour deadline, alerted to the operator, and listed in the portal.
-  - Deciding it is the owner's one portal click (Takedown requests → Open → "Content not found on Rora" + a note →
-    Record decision), before 26 Nov 03:25 UTC. That closes O8.
-  - The §6 answer "TAKE IT DOWN with a 48-hour clock" is now proven live.
+- **O8 closed (`admin_data_handling`):** the TAKE IT DOWN test notice (`TD-93R7XSP9EZ`, account 28) came in through the
+  website form on 24 Nov. It was recorded with its 48-hour deadline, alerted to the operator, listed in the portal, and
+  decided there by the owner (24 Nov, 23:11Z). The §6 answer "TAKE IT DOWN with a 48-hour clock" is proven live.
 
 **Sources (at `35235b601` unless stated; carried from the 2.2.13 list, plus the 2.2.19y checks):**
 - `shared/legal/catalog.json` and `shared/legal/release.json`; live `GET /rora/main/legal/catalog` (23 Nov);
