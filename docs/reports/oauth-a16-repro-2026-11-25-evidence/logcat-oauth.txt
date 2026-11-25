@@ -1,0 +1,108 @@
+2026-11-25 20:08:27.346 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /login account=add
+2026-11-25 20:08:37.330 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266050, pluginId: Browser, methodName: open
+2026-11-25 20:08:37.330 +0000 30921 30921 V Capacitor: callback: 56266050, pluginId: Browser, methodName: open, methodData: {"url":"https:\/\/api.rorasocial.com\/rora\/main\/auth\/google\/start?intent=add_account&mobile_attempt=<redacted>"}
+2026-11-25 20:08:37.529 +0000  1241  1630 I ActivityTaskManager: START u0 {flg=0x14000000 xflg=0x4 cmp=com.rorasocial.app/com.capacitorjs.plugins.browser.BrowserControllerActivity} with LAUNCH_SINGLE_TASK from uid 10315 (com.rorasocial.app) (sr=28404291) (BAL_ALLOW_VISIBLE_WINDOW) result code=<redac
+2026-11-25 20:08:37.641 +0000  1241  4070 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://api.rorasocial.com/... xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher (has extras)} with LAUNCH_MULTIPLE from uid 10315 (com.r
+2026-11-25 20:08:38.129 +0000  1241  4070 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://api.rorasocial.com/... flg=0x2800000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity (has extras)} with LAUNCH_MULTIPL
+2026-11-25 20:08:39.609 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=false
+2026-11-25 20:08:39.611 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266051, pluginId: RoraDevice, methodName: setCallAudio
+2026-11-25 20:08:39.611 +0000 30921 30921 V Capacitor: callback: 56266051, pluginId: RoraDevice, methodName: setCallAudio, methodData: {"active":false}
+2026-11-25 20:08:41.111 +0000 16783 16783 I cr_CustomTab: To create AuxiliarySearchController on deferred startup.
+2026-11-25 20:09:11.555 +0000  1241  1630 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=roratrial://oauth/... flg=0x14000000 xflg=0x4 pkg=com.rorasocial.app cmp=com.rorasocial.app/com.rorasocial.trial.MainActivity (has extras)} with LAUNC
+2026-11-25 20:09:11.626 +0000 30921 30921 V Capacitor/AppPlugin: Notifying listeners for event appUrlOpen
+2026-11-25 20:09:11.642 +0000 30921 30921 V Capacitor/BrowserPlugin: Notifying listeners for event browserFinished
+2026-11-25 20:09:11.645 +0000 30921 30921 I Capacitor/Console: File:  - Line 333 - Msg: {"url":"roratrial://oauth/return?attempt=<redacted>&state=<redacted>&error=mobile_browser_step_required"}
+2026-11-25 20:09:11.707 +0000 30921 30921 I Capacitor/Console: File:  - Line 6 - Msg: [oa] settled {"provider":"google","intent":"add_account","outcome":"cancelled"}
+2026-11-25 20:09:11.708 +0000 30921 30921 I Capacitor/Console: File:  - Line 333 - Msg: {"url":"roratrial://oauth/return?attempt=<redacted>&state=<redacted>&error=mobile_browser_step_required"}
+2026-11-25 20:09:11.708 +0000 30921 30921 I Capacitor/Console: File:  - Line 8 - Msg: [oa] appUrlOpen roratrial://oauth/return?attempt=<43>&state=<43>&error=mobile_browser_step_required
+2026-11-25 20:09:11.719 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266052, pluginId: RoraDevice, methodName: reconcileNotifications
+2026-11-25 20:09:11.719 +0000 30921 30921 V Capacitor: callback: 56266052, pluginId: RoraDevice, methodName: reconcileNotifications, methodData: {}
+2026-11-25 20:09:11.725 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=true
+2026-11-25 20:09:11.727 +0000 30921 30921 I Capacitor/Console: File:  - Line 9 - Msg: [oa] browserFinished
+2026-11-25 20:09:12.150 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266053, pluginId: Browser, methodName: close
+2026-11-25 20:09:12.150 +0000 30921 30921 V Capacitor: callback: 56266053, pluginId: Browser, methodName: close, methodData: {}
+2026-11-25 20:09:12.191 +0000 30921 30921 V Capacitor: callback: 56266058, pluginId: PushNotifications, methodName: createChannel, methodData: {"id":"rora_notifications","name":"Rora notifications","description":"Messages, friend requests, Verse activity and account notices.","importance":4,"visibil
+2026-11-25 20:09:12.380 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /login next=<4>
+2026-11-25 20:09:12.562 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266063, pluginId: RoraDevice, methodName: notificationCapabilities
+2026-11-25 20:09:12.562 +0000 30921 30921 V Capacitor: callback: 56266063, pluginId: RoraDevice, methodName: notificationCapabilities, methodData: {}
+2026-11-25 20:09:13.269 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266064, pluginId: RoraDevice, methodName: setNotificationCredential
+2026-11-25 20:09:13.269 +0000 30921 30921 V Capacitor: callback: 56266064, pluginId: RoraDevice, methodName: setNotificationCredential, methodData: {"credential":null}
+2026-11-25 20:11:17.463 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /profile/<28> 
+2026-11-25 20:11:21.567 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /login account=add
+2026-11-25 20:11:30.071 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266195, pluginId: Browser, methodName: open
+2026-11-25 20:11:30.071 +0000 30921 30921 V Capacitor: callback: 56266195, pluginId: Browser, methodName: open, methodData: {"url":"https:\/\/api.rorasocial.com\/rora\/main\/auth\/discord\/start?intent=add_account&mobile_attempt=<redacted>"}
+2026-11-25 20:11:30.250 +0000  1241  3710 I ActivityTaskManager: START u0 {flg=0x14000000 xflg=0x4 cmp=com.rorasocial.app/com.capacitorjs.plugins.browser.BrowserControllerActivity} with LAUNCH_SINGLE_TASK from uid 10315 (com.rorasocial.app) (sr=28404291) (BAL_ALLOW_VISIBLE_WINDOW) result code=<redac
+2026-11-25 20:11:30.349 +0000  1241 19516 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://api.rorasocial.com/... xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher (has extras)} with LAUNCH_MULTIPLE from uid 10315 (com.r
+2026-11-25 20:11:30.495 +0000  1241  3710 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://api.rorasocial.com/... flg=0x2800000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity (has extras)} with LAUNCH_MULTIPL
+2026-11-25 20:11:31.464 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=false
+2026-11-25 20:11:31.478 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266196, pluginId: RoraDevice, methodName: setCallAudio
+2026-11-25 20:11:31.478 +0000 30921 30921 V Capacitor: callback: 56266196, pluginId: RoraDevice, methodName: setCallAudio, methodData: {"active":false}
+2026-11-25 20:11:34.792 +0000 16783 16783 I cr_CustomTab: To create AuxiliarySearchController on deferred startup.
+2026-11-25 20:12:02.364 +0000 30921 30921 V Capacitor/BrowserPlugin: Notifying listeners for event browserFinished
+2026-11-25 20:12:02.436 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266197, pluginId: RoraDevice, methodName: reconcileNotifications
+2026-11-25 20:12:02.436 +0000 30921 30921 V Capacitor: callback: 56266197, pluginId: RoraDevice, methodName: reconcileNotifications, methodData: {}
+2026-11-25 20:12:02.860 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=true
+2026-11-25 20:12:02.861 +0000 30921 30921 I Capacitor/Console: File:  - Line 9 - Msg: [oa] browserFinished
+2026-11-25 20:12:02.964 +0000 30921 30921 V Capacitor: callback: 56266202, pluginId: PushNotifications, methodName: createChannel, methodData: {"id":"rora_notifications","name":"Rora notifications","description":"Messages, friend requests, Verse activity and account notices.","importance":4,"visibil
+2026-11-25 20:12:03.011 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266207, pluginId: RoraDevice, methodName: notificationCapabilities
+2026-11-25 20:12:03.011 +0000 30921 30921 V Capacitor: callback: 56266207, pluginId: RoraDevice, methodName: notificationCapabilities, methodData: {}
+2026-11-25 20:12:03.668 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266208, pluginId: RoraDevice, methodName: setNotificationCredential
+2026-11-25 20:12:03.669 +0000 30921 30921 V Capacitor: callback: 56266208, pluginId: RoraDevice, methodName: setNotificationCredential, methodData: {"credential":null}
+2026-11-25 20:12:04.083 +0000 30921 30921 I Capacitor/Console: File:  - Line 6 - Msg: [oa] settled {"provider":"discord","intent":"add_account","outcome":"cancelled"}
+2026-11-25 20:12:21.226 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266209, pluginId: Browser, methodName: open
+2026-11-25 20:12:21.226 +0000 30921 30921 V Capacitor: callback: 56266209, pluginId: Browser, methodName: open, methodData: {"url":"https:\/\/api.rorasocial.com\/rora\/main\/auth\/apple\/start?intent=add_account&mobile_attempt=<redacted>"}
+2026-11-25 20:12:21.249 +0000  1241  7279 I ActivityTaskManager: START u0 {flg=0x14000000 xflg=0x4 cmp=com.rorasocial.app/com.capacitorjs.plugins.browser.BrowserControllerActivity} with LAUNCH_SINGLE_TASK from uid 10315 (com.rorasocial.app) (sr=28404291) (BAL_ALLOW_VISIBLE_WINDOW) result code=<redac
+2026-11-25 20:12:21.317 +0000  1241  3710 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://api.rorasocial.com/... xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher (has extras)} with LAUNCH_MULTIPLE from uid 10315 (com.r
+2026-11-25 20:12:21.396 +0000  1241 19856 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://api.rorasocial.com/... flg=0x2800000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity (has extras)} with LAUNCH_MULTIPL
+2026-11-25 20:12:22.173 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=false
+2026-11-25 20:12:22.188 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266210, pluginId: RoraDevice, methodName: setCallAudio
+2026-11-25 20:12:22.189 +0000 30921 30921 V Capacitor: callback: 56266210, pluginId: RoraDevice, methodName: setCallAudio, methodData: {"active":false}
+2026-11-25 20:12:24.521 +0000 16783 16783 I cr_CustomTab: To create AuxiliarySearchController on deferred startup.
+2026-11-25 20:12:39.535 +0000 30921 30921 V Capacitor/BrowserPlugin: Notifying listeners for event browserFinished
+2026-11-25 20:12:39.563 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=true
+2026-11-25 20:12:39.565 +0000 30921 30921 I Capacitor/Console: File:  - Line 9 - Msg: [oa] browserFinished
+2026-11-25 20:12:39.598 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266211, pluginId: RoraDevice, methodName: reconcileNotifications
+2026-11-25 20:12:39.598 +0000 30921 30921 V Capacitor: callback: 56266211, pluginId: RoraDevice, methodName: reconcileNotifications, methodData: {}
+2026-11-25 20:12:41.055 +0000 30921 30921 I Capacitor/Console: File:  - Line 6 - Msg: [oa] settled {"provider":"apple","intent":"add_account","outcome":"cancelled"}
+2026-11-25 20:13:25.615 +0000  1241  3958 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://rorasocial.com/... flg=0x10000000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher} with LAUNCH_MULTIPLE from uid 2000 (com.andr
+2026-11-25 20:13:25.685 +0000  1241 19856 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://rorasocial.com/... flg=0x14002000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity (has extras)} with LAUNCH_SINGLE_INSTANCE_PE
+2026-11-25 20:13:26.760 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=false
+2026-11-25 20:13:26.773 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266212, pluginId: RoraDevice, methodName: setCallAudio
+2026-11-25 20:13:26.773 +0000 30921 30921 V Capacitor: callback: 56266212, pluginId: RoraDevice, methodName: setCallAudio, methodData: {"active":false}
+2026-11-25 20:14:02.762 +0000  1241  1269 I ChimeraSystemEventListener: Not an effective intent: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=roratrial://oauth/... flg=0x14000000 xflg=0x4 (has extras) }
+2026-11-25 20:14:02.777 +0000  1241  4454 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=roratrial://oauth/... flg=0x14000000 xflg=0x4 cmp=com.rorasocial.app/com.rorasocial.trial.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 
+2026-11-25 20:14:02.828 +0000 30921 30921 V Capacitor/AppPlugin: Notifying listeners for event appUrlOpen
+2026-11-25 20:14:02.848 +0000 30921 30921 I Capacitor/Console: File:  - Line 333 - Msg: {"url":"roratrial://oauth/return?attempt=<redacted>&state=<redacted>&error=mobile_browser_step_required"}
+2026-11-25 20:14:02.922 +0000 30921 30921 I Capacitor/Console: File:  - Line 333 - Msg: {"url":"roratrial://oauth/return?attempt=<redacted>&state=<redacted>&error=mobile_browser_step_required"}
+2026-11-25 20:14:02.923 +0000 30921 30921 I Capacitor/Console: File:  - Line 8 - Msg: [oa] appUrlOpen roratrial://oauth/return?attempt=<43>&state=<43>&error=mobile_browser_step_required
+2026-11-25 20:14:02.928 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=true
+2026-11-25 20:14:02.929 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266213, pluginId: RoraDevice, methodName: reconcileNotifications
+2026-11-25 20:14:02.929 +0000 30921 30921 V Capacitor: callback: 56266213, pluginId: RoraDevice, methodName: reconcileNotifications, methodData: {}
+2026-11-25 20:14:03.433 +0000 30921 30921 D RoraLaunch: launch screen held over the app
+2026-11-25 20:14:03.453 +0000 30921 30921 V Capacitor: callback: 56266218, pluginId: PushNotifications, methodName: createChannel, methodData: {"id":"rora_notifications","name":"Rora notifications","description":"Messages, friend requests, Verse activity and account notices.","importance":4,"visibil
+2026-11-25 20:14:03.519 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266223, pluginId: RoraDevice, methodName: notificationCapabilities
+2026-11-25 20:14:03.520 +0000 30921 30921 V Capacitor: callback: 56266223, pluginId: RoraDevice, methodName: notificationCapabilities, methodData: {}
+2026-11-25 20:14:04.023 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266224, pluginId: RoraDevice, methodName: setNotificationCredential
+2026-11-25 20:14:04.023 +0000 30921 30921 V Capacitor: callback: 56266224, pluginId: RoraDevice, methodName: setNotificationCredential, methodData: {"credential":null}
+2026-11-25 20:14:52.194 +0000  1241  5420 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://rorasocial.com/... flg=0x10000000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher} with LAUNCH_MULTIPLE from uid 2000 (com.andr
+2026-11-25 20:14:52.240 +0000  1241  3987 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://rorasocial.com/... flg=0x14002000 xflg=0x4 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity (has extras)} with LAUNCH_SINGLE_INSTANCE_PE
+2026-11-25 20:14:53.328 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=false
+2026-11-25 20:14:53.335 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266225, pluginId: RoraDevice, methodName: setCallAudio
+2026-11-25 20:14:53.336 +0000 30921 30921 V Capacitor: callback: 56266225, pluginId: RoraDevice, methodName: setCallAudio, methodData: {"active":false}
+2026-11-25 20:16:16.147 +0000  1241 19866 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.rorasocial.app/com.rorasocial.trial.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=<redacted>
+2026-11-25 20:16:16.406 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266226, pluginId: RoraDevice, methodName: reconcileNotifications
+2026-11-25 20:16:16.406 +0000 30921 30921 V Capacitor: callback: 56266226, pluginId: RoraDevice, methodName: reconcileNotifications, methodData: {}
+2026-11-25 20:16:16.438 +0000 30921 30921 D RoraLaunch: launch screen held over the app
+2026-11-25 20:16:16.513 +0000 30921 30921 I Capacitor/Console: File:  - Line 10 - Msg: [oa] appState active=true
+2026-11-25 20:16:16.991 +0000 30921 30921 V Capacitor: callback: 56266231, pluginId: PushNotifications, methodName: createChannel, methodData: {"id":"rora_notifications","name":"Rora notifications","description":"Messages, friend requests, Verse activity and account notices.","importance":4,"visibil
+2026-11-25 20:16:17.055 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266236, pluginId: RoraDevice, methodName: notificationCapabilities
+2026-11-25 20:16:17.056 +0000 30921 30921 V Capacitor: callback: 56266236, pluginId: RoraDevice, methodName: notificationCapabilities, methodData: {}
+2026-11-25 20:16:17.670 +0000 30921 30921 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 56266237, pluginId: RoraDevice, methodName: setNotificationCredential
+2026-11-25 20:16:17.670 +0000 30921 30921 V Capacitor: callback: 56266237, pluginId: RoraDevice, methodName: setNotificationCredential, methodData: {"credential":null}
+2026-11-25 20:16:26.898 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /profile/<28> 
+2026-11-25 20:16:27.414 +0000   504   515 I lowmemorykiller: Process 12161 was reaped in 24ms
+2026-11-25 20:16:27.649 +0000   504   514 I lowmemorykiller: Process 23356 was reaped in 12ms
+2026-11-25 20:16:27.761 +0000   504   515 I lowmemorykiller: Process 23736 was reaped in 32ms
+2026-11-25 20:16:28.333 +0000 30921 30921 I Capacitor/Console: File:  - Line 5 - Msg: [oa] route /main/feed 
+2026-11-25 20:16:28.335 +0000   504   514 I lowmemorykiller: Process 23799 was reaped in 40ms
+2026-11-25 20:16:29.635 +0000   504   515 I lowmemorykiller: Process 26833 was reaped in 24ms
