@@ -13,7 +13,9 @@ import { normalizeText } from "./textScreening.js";
  *
  *   duplicate - the same text (after the screening's own normalisation: NFKC,
  *               case, spacing) at least DUPLICATE_MIN_CHARS long: DUPLICATE_LIMIT
- *               copies per DUPLICATE_WINDOW_SEC; the next one is refused (422).
+ *               copies per DUPLICATE_WINDOW_SEC; the next one is refused (422
+ *               content_refused, refusal "duplicate_text": the code every shipped
+ *               client already treats as a definite refusal; #2836).
  *               Short replies ("lol", "nice", an emoji) are never counted.
  *   flood     - more than FLOOD_LIMIT writes in FLOOD_WINDOW_SEC: a slow-down
  *               until that window ends (429 with Retry-After).
@@ -68,7 +70,8 @@ export async function checkPublicSpam({ surface, req, texts }, { limit = rateLim
   if ([...text].length < SPAM_LIMITS.DUPLICATE_MIN_CHARS) return null;
   const repeat = await limit({ key: `spam-dup:${userId}:${digest(text)}`, windowSec: SPAM_LIMITS.DUPLICATE_WINDOW_SEC, limit: SPAM_LIMITS.DUPLICATE_LIMIT });
   if (!repeat.allowed) {
-    return { status: 422, body: { ok: false, code: "duplicate_text", surface, error: DUPLICATE_MESSAGE, message: DUPLICATE_MESSAGE } };
+    return { status: 422, body: { ok: false, code: "content_refused", refusal: "duplicate_text", surface, error: DUPLICATE_MESSAGE,
+      message: DUPLICATE_MESSAGE, guidelinesPath: "/community-guidelines" } };
   }
   return null;
 }

@@ -197,7 +197,7 @@ describe("public spam limits (the existing rate-limit store; thresholds proposed
     const surfaces = ["main_comment", "verse_comment", "verse_chat", "reader_comment"];
     for (let i = 0; i < 3; i += 1) expect(await checkPublicSpam({ surface: surfaces[i], req: req(), texts: [text] })).toBeNull();
     const out = await checkPublicSpam({ surface: "showcase_comment", req: req(), texts: ["  CHECK out my channel   for free stuff "] });
-    expect(out).toEqual({ status: 422, body: { ok: false, code: "duplicate_text", surface: "showcase_comment", error: DUPLICATE_MESSAGE, message: DUPLICATE_MESSAGE } });
+    expect(out).toEqual({ status: 422, body: { ok: false, code: "content_refused", refusal: "duplicate_text", surface: "showcase_comment", error: DUPLICATE_MESSAGE, message: DUPLICATE_MESSAGE, guidelinesPath: "/community-guidelines" } });
     expect(await checkPublicSpam({ surface: "main_comment", req: req(), texts: ["Something entirely different"] })).toBeNull();
   });
   test("short replies are never counted as duplicates", async () => {
