@@ -103,7 +103,8 @@ function buildApp() {
     res.sendStatus(204);
   });
   app.use("/rora/main/mobile-trial", mobileTrialRouter);
-  const provider = "google";
+  // 2.2.19z.10 (#2852): two providers, so a callback for another provider than the app attempt's can be shown.
+  for (const provider of ["google", "discord"]) {
   // #2843: the start stashes the query intent and the callback records it in its marker, exactly as the real
   // stashOAuthIntent/handleOAuthCallback do (a hard-coded "login" marker hid that add_account never completed).
   app.get(`/rora/main/auth/${provider}/start`, prepareMobileTrialOAuth(provider), (req, res) => {
@@ -133,6 +134,7 @@ function buildApp() {
     }
     return res.redirect("https://rorasocial.com/login?error=oauth_failed");
   });
+  }
   return app;
 }
 const token = () => crypto.randomBytes(32).toString("base64url");
@@ -259,5 +261,52 @@ describe("Add account through the mobile handoff, signed in", () => {
     expect(redeemed.body).toMatchObject({ signupToken: leg.signupToken });
     expect((await appAgent.get("/test/who")).body.user).toEqual({ id: 7 });
     expect(hooks.linked).toEqual([]);
+  }));
+});
+
+// 2.2.19z.10 (#2852, the A16 in #2850): an app attempt abandoned in the system browser (the person closed the tab
+// before the provider answered) left its context in that browser's API session, and the next WEBSITE sign-in in the
+// same browser was captured for the app (roratrial://...mobile_browser_step_required) instead of signing in.
+describe("a stale app attempt in the browser does not capture a website sign-in", () => {
+  async function abandonedAttempt(app, browser) {
+    const appAgent = request.agent(app);
+    const created = await appAgent.post("/rora/main/mobile-trial/attempt").send({ challenge: challengeOf(token()), state: token(), provider: "google", intent: "add_account" });
+    expect(created.status).toBe(200);
+    const browserUrl = new URL(created.body.browserUrl);
+    expect((await browser.get(`${browserUrl.pathname}${browserUrl.search}`)).status).toBe(302); // never comes back
+  }
+
+  test("a web start clears it: the website callback in the same browser is an ordinary web sign-in", () => withEnv(PROD, async () => {
+    const app = buildApp();
+    const browser = request.agent(app);
+    await abandonedAttempt(app, browser);
+    expect((await browser.get("/rora/main/auth/google/start").query({ intent: "login" })).status).toBe(302);
+    const back = await browser.get("/rora/main/auth/google/callback").query({ outcome: "login" });
+    expect(back.headers.location).toBe("https://rorasocial.com/main/feed");
+    expect((await browser.get("/test/who")).body.user).toEqual({ id: 42 });
+  }));
+
+  test("a callback for another provider than the attempt's is not captured (no web start in between)", () => withEnv(PROD, async () => {
+    const app = buildApp();
+    const browser = request.agent(app);
+    await abandonedAttempt(app, browser);
+    const back = await browser.get("/rora/main/auth/discord/callback").query({ outcome: "login" });
+    expect(back.headers.location).toBe("https://rorasocial.com/main/feed");
+  }));
+
+  test("a context older than the attempt's lifetime is not captured; a live one still is (the app path is unchanged)", () => withEnv(PROD, async () => {
+    const app = buildApp();
+    const browser = request.agent(app);
+    await abandonedAttempt(app, browser);
+    const realNow = Date.now;
+    const spy = vi.spyOn(Date, "now").mockImplementation(() => realNow() + 301_000);
+    try {
+      const back = await browser.get("/rora/main/auth/google/callback").query({ outcome: "login" });
+      expect(back.headers.location).toBe("https://rorasocial.com/main/feed");
+    } finally { spy.mockRestore(); }
+    const appAgent = request.agent(app);
+    await appAgent.post("/test/sign-in").send({ id: 7 });
+    const leg = await browserLeg(app, appAgent, { intent: "add_account", outcome: "login" });
+    expect(leg.code).toBeTruthy();
   }));
 });

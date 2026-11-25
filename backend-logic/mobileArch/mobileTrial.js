@@ -9,7 +9,7 @@ import { rateLimitKeyed } from '../shared/rateLimit.js';
 import { validateSessionUser } from '../roraArch/contracts/sessionGuard.js';
 import { stampSessionDevice } from '../roraArch/contracts/sessionDevice.js';
 import { linkSignedInAccount, prepareSessionDevice } from '../roraArch/services/accountDevices.js';
-import { createHandoffStore, digest, HandoffError, validToken, CODE_TTL, INTENTS, OUTCOMES } from './handoffStore.js';
+import { createHandoffStore, digest, HandoffError, validToken, ATTEMPT_TTL, CODE_TTL, INTENTS, OUTCOMES } from './handoffStore.js';
 import { mobileHandoffConfig } from './trialConfig.js';
 import { registerPushProof, removePushProof } from './pushProof.js';
 import { eligibilityKey as signupEligibilityKey } from '../roraArch/services/signupEligibilityService.js';
@@ -281,7 +281,16 @@ mobileTrialRouter.post('/cancel', async (req, res) => {
 
 export function prepareMobileTrialOAuth(provider) {
   return async (req, res, next) => {
-    if (!req.query?.mobile_attempt) return next();
+    if (!req.query?.mobile_attempt) {
+      // 2.2.19z.10 (#2852): a WEB start in a browser that still holds an abandoned app attempt (the person closed the
+      // app's browser tab before the provider answered) must not inherit it: the next callback in this browser would
+      // otherwise be captured for the app, and the website sign-in would come back as an app return.
+      if (req.session?.mobileTrialOAuth) {
+        delete req.session.mobileTrialOAuth;
+        try { await sessionCall(req.session, 'save'); } catch { /* the ordinary start saves the session again */ }
+      }
+      return next();
+    }
     try {
       const { store } = await ready();
       const requested = req.query.intent;
@@ -324,10 +333,20 @@ export function prepareMobileTrialOAuth(provider) {
   };
 }
 
+const CALLBACK_PROVIDER = /\/auth\/([a-z]+)\/callback\/?$/;
 export function captureMobileTrialCallback(req, res, next) {
   const context = req.session?.mobileTrialOAuth;
   if (!context) return next();
   delete req.session.mobileTrialOAuth;
+  // 2.2.19z.10 (#2852): only THIS provider's callback, within the attempt's lifetime, belongs to the app. A context
+  // for another provider, or one older than its attempt can live (it can never complete), is an abandoned app
+  // attempt: the callback is the ordinary web callback it looks like.
+  const routeProvider = CALLBACK_PROVIDER.exec(String(req.path || ''))?.[1] || '';
+  const startedAt = Number(context.startedAt);
+  if (context.provider !== routeProvider || !Number.isFinite(startedAt) || Date.now() - startedAt > ATTEMPT_TTL * 1000) {
+    logger.info({ context: 'mobileTrial', check: 'stale_attempt' }, 'Mobile handoff context ignored on a web callback');
+    return next();
+  }
   // Request-scoped, so handleOAuthCallback can fork a link WITHOUT the intent
   // ever being readable from the query string or surviving the request.
   req.mobileTrialContext = context;
