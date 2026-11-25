@@ -35,6 +35,7 @@ import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../../moderat
 import { recordVersePostOutcome } from "../services/versePostOutcomeLog.js";
 import { publicationReviewForHeldBlock } from "../../moderationArch/moderation/publicationReview.js";
 import { EDIT_DECISIONS, screenPostEdit } from "../../moderationArch/moderation/publicationEditGate.js";
+import { verseTextPolicy } from "../../moderationArch/textSafety/textPolicy.js";
 import crypto from "node:crypto";
 
 import { supabase } from "../../shared/db.js";
@@ -1304,6 +1305,8 @@ export async function createShowcaseWork({ verseId, userId, body }) {
     metadata: { showcase },
     surface: "showcase_work",
     ownerUserId: context.userId,
+    // Owner decision, 25 Nov 2026: an invite-only Verse's works are not text-screened (textPolicy.js).
+    textPolicy: await verseTextPolicy({ verseId: context.verseId }),
     resources: [
       { id: String(showcase.coverResourceId), moderationStatus: validated.moderationStatuses?.[0] || "clean" },
       ...(Array.isArray(showcase.resourceIds) ? showcase.resourceIds : []).map((id) => ({ id: String(id), moderationStatus: "clean" })),

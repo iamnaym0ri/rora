@@ -30,7 +30,7 @@ const mocks = vi.hoisted(() => {
   process.env.RORA_VERIFIER_KEY_TEST1 = Buffer.alloc(32, 7).toString("base64");
   delete process.env.RORA_PUBLICATION_GATE;
 
-  const policy = { active: true, autoRemove: ["edit-gate-refused-fixture"], blocklist: ["edit-gate-held-fixture"], media: true, text: true };
+  const policy = { active: true, autoRemove: ["edit-gate-refused-fixture"], blocklist: ["zqxv-canary-hold"], media: true, text: true };
   return {
     policy,
     recipeKey: "reader",
@@ -257,7 +257,7 @@ beforeEach(() => {
 
 describe("Verse post update (also Collection Atlas and Discovery Loop entries)", () => {
   test("an allowed published post edited into review-required text is held, not published", async () => {
-    const caption = "A harmless caption, now with edit-gate-held-fixture";
+    const caption = "A harmless caption, now with zqxv-canary-hold";
     const response = await updateVersePost({ meta: { caption, mediaMeta: [ORIGINAL] } });
     expect(response.statusCode).toBe(200);
     const update = lastUpdate();
@@ -347,7 +347,7 @@ describe("Verse post update (also Collection Atlas and Discovery Loop entries)",
 
   test("in observe mode the edit's verdict is recorded and the edit is published", async () => {
     process.env.RORA_PUBLICATION_GATE = "observe";
-    const response = await updateVersePost({ meta: { caption: "Now with edit-gate-held-fixture", mediaMeta: [ORIGINAL] } });
+    const response = await updateVersePost({ meta: { caption: "Now with zqxv-canary-hold", mediaMeta: [ORIGINAL] } });
     expect(response.statusCode).toBe(200);
     expect(lastUpdate().metadata.moderationGate).toMatchObject({ hold: false, gateMode: "observe", wouldHold: true });
     expect(response.body.review).toBeUndefined();
@@ -380,7 +380,7 @@ describe("Collection Atlas entry update (keeps the stored metadata, so a stale b
   });
 
   test("a changed note is screened and the stored block is replaced, not carried", async () => {
-    const response = await atlasUpdate({ caption: `An atlas note with ${"edit-gate-held-fixture"}`, mediaMeta: [], collectionAtlas: { title: "Entry" } });
+    const response = await atlasUpdate({ caption: `An atlas note with ${"zqxv-canary-hold"}`, mediaMeta: [], collectionAtlas: { title: "Entry" } });
     expect(response.statusCode).toBe(200);
     const update = lastUpdate();
     expect(update.metadata.collectionAtlas).toMatchObject({ title: "Entry" });
@@ -395,7 +395,7 @@ describe("Collection Atlas entry update (keeps the stored metadata, so a stale b
   });
 
   test("a label-only partial edit is held, and existing title/note are preserved", async () => {
-    const response = await atlasUpdate({ caption: "An atlas note", mediaMeta: [], collectionAtlas: { sectionLabel: "edit-gate-held-fixture" } });
+    const response = await atlasUpdate({ caption: "An atlas note", mediaMeta: [], collectionAtlas: { sectionLabel: "zqxv-canary-hold" } });
     expect(response.statusCode).toBe(200);
     expect(lastUpdate().metadata.collectionAtlas).toMatchObject({ title: "Entry", note: "An atlas note" });
     expect(lastUpdate().metadata.moderationGate).toMatchObject({ hold: true });
@@ -451,9 +451,9 @@ describe("Reader work edit (typed route)", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
       vi.setSystemTime(new Date("2026-10-03T12:00:05.000Z"));
-      const first = await edit("A harmless body, now with edit-gate-held-fixture");
+      const first = await edit("A harmless body, now with zqxv-canary-hold");
       vi.setSystemTime(new Date("2026-10-03T12:00:09.000Z"));
-      await edit("A harmless body, now with edit-gate-held-fixture");
+      await edit("A harmless body, now with zqxv-canary-hold");
       const [a, b] = mocks.rpcCalls;
       expect(a.args.p_patch.moderationGate).toMatchObject({ hold: true, holdReason: "awaiting_human_review", reasonCodes: ["targeted_harassment"] });
       expect(a.args.p_patch.moderationGate.checks.sourceRevision)
@@ -511,7 +511,7 @@ describe("Legacy Main upload route (/rora/upload)", () => {
   });
 
   test("review-required content is written with the gate block the insert trigger holds", async () => {
-    const response = await post({ type: "tweet", tweet: "Words with edit-gate-held-fixture" });
+    const response = await post({ type: "tweet", tweet: "Words with zqxv-canary-hold" });
     expect(response.statusCode).toBe(200);
     expect(mocks.legacyUploads[0].metadata.moderationGate).toMatchObject({ hold: true, holdReason: "awaiting_human_review" });
   });
@@ -535,7 +535,7 @@ describe("Public recipe creates and Discovery Loop partial edits", () => {
     expect(mocks.creates).toHaveLength(0);
   });
   test("a Reader create with review-required excerpt writes its hold atomically", async () => {
-    const response = await create("reader", { title: "Harmless title", excerpt: "edit-gate-held-fixture" });
+    const response = await create("reader", { title: "Harmless title", excerpt: "zqxv-canary-hold" });
     expect(response.statusCode).toBe(200);
     expect(mocks.creates[0].metadata.moderationGate).toMatchObject({ hold: true });
     expect(response.body.review.status).toBe("in_review");
@@ -616,7 +616,7 @@ describe("Showcase typed writer", () => {
   test("held create stores gate block and returns in-review feedback", async () => {
     mocks.workRow = null;
     const response = await showcase.createShowcaseWork({ verseId: 41, userId: USER, body: {
-      idempotencyKey: "00000000-0000-4000-8000-0000000000a1", showcase: { title: "edit-gate-held-fixture", coverResourceId: COVER },
+      idempotencyKey: "00000000-0000-4000-8000-0000000000a1", showcase: { title: "zqxv-canary-hold", coverResourceId: COVER },
     } });
     expect(mocks.creates[0].metadata.moderationGate.hold).toBe(true);
     expect(response.review.status).toBe("in_review");
@@ -629,7 +629,7 @@ describe("Showcase typed writer", () => {
     expect(mocks.rpcCalls).toHaveLength(0);
   });
   test("held series partial edit preserves title and carries gate in the single CAS write", async () => {
-    const response = await mutate({ series: "edit-gate-held-fixture" });
+    const response = await mutate({ series: "zqxv-canary-hold" });
     expect(mocks.rpcCalls[0].name).toBe("mutate_showcase_work_v1");
     expect(mocks.rpcCalls[0].args.p_patch.showcase.title).toBe("Harmless title");
     expect(mocks.rpcCalls[0].args.p_patch.moderationGate).toMatchObject({ hold: true });
@@ -685,7 +685,7 @@ describe("PS-FUNC-API-065: a held create answers the stage and the owner admissi
     await agreesWithLaterRead(response.body.review);
   });
   test("Aesthetic/Reader create: a person's queue stays human / awaiting_review, with the owner-safe reason", async () => {
-    const response = await createReader("edit-gate-held-fixture");
+    const response = await createReader("zqxv-canary-hold");
     expect(response.statusCode).toBe(200);
     expect(stored()).toMatchObject({ hold: true, holdReason: "awaiting_human_review", reasonCodes: ["targeted_harassment"] });
     expect(response.body.review).toEqual({ status: "in_review", reason: "awaiting_human_review", stage: "human",
@@ -743,7 +743,7 @@ describe("PS-FUNC-API-065: a held create answers the stage and the owner admissi
     mocks.creates.length = 0;
     mocks.workRow = null;
     mocks.gateOverride = null;
-    const human = await createShowcase("edit-gate-held-fixture");
+    const human = await createShowcase("zqxv-canary-hold");
     expect(human.review).toEqual({ status: "in_review", reason: "awaiting_human_review", stage: "human",
       admission: { state: "awaiting_review", since: stored().heldAt, reasonCode: "targeted_harassment" } });
     await agreesWithLaterRead(human.review);
@@ -898,7 +898,7 @@ describe("R222-READER-RESOURCE-STAGE: Reader create and edit claim the owner's w
     response = res();
     await verseService.createAestheticPost({
       headers: {}, user: { id: USER }, params: {}, query: {}, files: [],
-      body: { meta: JSON.stringify({ caption: "A harmless body", reader: { title: "Harmless title", excerpt: "edit-gate-held-fixture", resourceIds: [STAGE] } }) },
+      body: { meta: JSON.stringify({ caption: "A harmless body", reader: { title: "Harmless title", excerpt: "zqxv-canary-hold", resourceIds: [STAGE] } }) },
       verseCtx: { userId: USER, verseId: 41, verseType: "aesthetic_club", subaccount: { id: 9101, user_id: USER }, manifest: { recipe: { key: "reader" } } },
     }, response);
     expect(response.statusCode).toBe(200);

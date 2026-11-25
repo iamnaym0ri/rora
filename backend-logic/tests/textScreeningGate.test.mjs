@@ -67,12 +67,17 @@ describe("matching", () => {
 
   test("the shipped term files load (operator first) and refuse the canary", () => {
     const loaded = engine.loadTermList();
-    expect(loaded.versions[0]).toBe("operator-2026-10-30.2");
+    expect(loaded.versions[0]).toBe("operator-2026-11-25.1");
     expect(loaded.versions).toHaveLength(8); // operator + seven curated languages (textScreeningTermLists.test.mjs)
     expect(engine.screenText(`[sweep-test] hello ${CANARY}`).decision).toBe("refuse");
     expect(engine.screenText("[sweep-test] hello there").decision).toBe("allow");
   });
 });
+
+// The refusal contract below is proven on the main_dm surface it was written for. Owner decision, 25 Nov 2026
+// (#2834): DMs are no longer screened by default, so these gates pin the policy to the public rule; the default
+// routing (DMs and invite-only Verses free, public screened, spam limits) is proven in textPolicyScope.test.mjs.
+const SCREENED = Object.freeze({ policy: async () => "extreme", spam: null });
 
 async function run(gate, body, req = {}) {
   const res = { statusCode: 200, body: null, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
@@ -84,7 +89,7 @@ async function run(gate, body, req = {}) {
 describe("the gate", () => {
   test("refuses before the handler with the stable contract, and logs no text", async () => {
     logged.length = 0;
-    const { res, nexted } = await run(screenTextBeforeWrite("main_dm", ["text"]), { threadId: 1, text: `[sweep-test] ${CANARY}` });
+    const { res, nexted } = await run(screenTextBeforeWrite("main_dm", ["text"], SCREENED), { threadId: 1, text: `[sweep-test] ${CANARY}` });
     expect(nexted).toBe(false);
     expect(res.statusCode).toBe(422);
     expect(res.body).toEqual({ ok: false, code: "content_refused", surface: "main_dm", error: "This message can't be sent", guidelinesPath: "/community-guidelines" });
@@ -114,31 +119,31 @@ describe("the gate", () => {
 
   test("the client fixtures are exactly what the gate sends", async () => {
     const fixtures = JSON.parse(readFileSync(new URL("../../docs/reports/platform-sweep-2026-10/server/contracts/text-screening-fixtures.json", import.meta.url), "utf8"));
-    const refused = await run(screenTextBeforeWrite("main_dm", ["text"]), fixtures.cases.refused.request.body);
+    const refused = await run(screenTextBeforeWrite("main_dm", ["text"], SCREENED), fixtures.cases.refused.request.body);
     expect({ status: refused.res.statusCode, body: refused.res.body }).toEqual(fixtures.cases.refused.response);
-    const failed = await run(screenTextBeforeWrite("main_dm", ["text"], { screen: () => { throw new Error("x"); } }), fixtures.cases.unavailable.request.body);
+    const failed = await run(screenTextBeforeWrite("main_dm", ["text"], { ...SCREENED, screen: () => { throw new Error("x"); } }), fixtures.cases.unavailable.request.body);
     expect({ status: failed.res.statusCode, body: failed.res.body }).toEqual(fixtures.cases.unavailable.response);
-    expect((await run(screenTextBeforeWrite("main_dm", ["text"]), fixtures.cases.allowed.request.body)).nexted).toBe(true);
+    expect((await run(screenTextBeforeWrite("main_dm", ["text"], SCREENED), fixtures.cases.allowed.request.body)).nexted).toBe(true);
   });
 });
 
 describe("011-B: a retry of an operation that already has a receipt is answered by the handler, never refused", () => {
   const probe = (answer) => Object.assign(async () => { if (answer instanceof Error) throw answer; return answer; }, { receiptName: "fixture" });
   test("existing receipt: the handler answers (committed, conflict or expired), even for refused text", async () => {
-    const { nexted, res } = await run(screenTextBeforeWrite("main_dm", ["text"], { existingOperation: probe(true) }), { text: CANARY });
+    const { nexted, res } = await run(screenTextBeforeWrite("main_dm", ["text"], { ...SCREENED, existingOperation: probe(true) }), { text: CANARY });
     expect(nexted).toBe(true); expect(res.statusCode).toBe(200);
   });
   test("no receipt: a new write is screened and refused", async () => {
-    const { nexted, res } = await run(screenTextBeforeWrite("main_dm", ["text"], { existingOperation: probe(false) }), { text: CANARY });
+    const { nexted, res } = await run(screenTextBeforeWrite("main_dm", ["text"], { ...SCREENED, existingOperation: probe(false) }), { text: CANARY });
     expect(nexted).toBe(false); expect(res.statusCode).toBe(422);
   });
   test("unreadable receipt: fail closed with 503 and no write, also for ordinary text", async () => {
-    const { nexted, res } = await run(screenTextBeforeWrite("main_dm", ["text"], { existingOperation: probe(new Error("db down")) }), { text: "[sweep-test] hello" });
+    const { nexted, res } = await run(screenTextBeforeWrite("main_dm", ["text"], { ...SCREENED, existingOperation: probe(new Error("db down")) }), { text: "[sweep-test] hello" });
     expect(nexted).toBe(false); expect(res.statusCode).toBe(503); expect(res.body.code).toBe("text_screening_unavailable");
   });
   test("a request without text never reads the receipt", async () => {
     let read = false;
-    const gate = screenTextBeforeWrite("main_dm", ["text"], { existingOperation: Object.assign(async () => { read = true; return false; }, { receiptName: "x" }) });
+    const gate = screenTextBeforeWrite("main_dm", ["text"], { ...SCREENED, existingOperation: Object.assign(async () => { read = true; return false; }, { receiptName: "x" }) });
     expect((await run(gate, { attachments: [] })).nexted).toBe(true); expect(read).toBe(false);
   });
 });
@@ -149,7 +154,7 @@ describe("011-C: a term without an id never puts its text in a log", () => {
     expect(t[0].id).toMatch(/^term:[a-f0-9]{16}$/);
     logged.length = 0;
     const termList = { terms: t, versions: ["fixture"] };
-    const { res } = await run(screenTextBeforeWrite("main_dm", ["text"], { screen: (v) => engine.screenText(v, { termList }) }), { text: "say zqxvnoidterm now" });
+    const { res } = await run(screenTextBeforeWrite("main_dm", ["text"], { ...SCREENED, screen: (v) => engine.screenText(v, { termList }) }), { text: "say zqxvnoidterm now" });
     expect(res.statusCode).toBe(422);
     expect(JSON.stringify(logged)).not.toContain("zqxvnoidterm");
     expect(logged.at(-1).obj.terms).toEqual([t[0].id]);

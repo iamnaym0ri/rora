@@ -22,6 +22,7 @@ import * as normalizer from "./moderation/subjectNormalizer.js";
 import { logger } from "../shared/logger.js";
 import { supabase } from "../shared/db.js";
 import { isVerseModerationAssistEnabled } from "../verseArch/verseGovernance.js";
+import { verseTextPolicy, TEXT_POLICIES } from "./textSafety/textPolicy.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -43,6 +44,14 @@ function buildWriteModerationResult(decision, extra = {}) {
     decision,
     ...extra,
   };
+}
+
+/** A DM's text is not matched and a DM is not rate-flagged (owner decision, 25 Nov 2026). */
+const DM_OPTIONS = Object.freeze({ privateText: true, skipRateChecks: true });
+
+/** `{ privateText: true }` for content of an invite-only Verse (textSafety/textPolicy.js), else {}. */
+async function verseTextOptions({ verseId = null, verseType = null } = {}) {
+  return (await verseTextPolicy({ verseId, verseType })) === TEXT_POLICIES.NONE ? { privateText: true } : {};
 }
 
 async function runWriteModeration(subject, options = {}) {
@@ -146,11 +155,16 @@ export async function moderateVerseInternalContent(contentKind, row, opts = {}) 
     const gate = await getVerseInternalModerationGate({
       verseId: opts.verseId ?? row?.verse_id ?? row?.verseId ?? null,
     });
+    const textOptions = await verseTextOptions({
+      verseId: opts.verseId ?? row?.verse_id ?? row?.verseId ?? null,
+      verseType: opts.verseType ?? row?.verse_type ?? null,
+    });
 
     if (!gate.shouldModerate) {
       const floorResult = await runWriteModeration(subject, {
         platformFloorOnly: true,
         skipCleanBaseline: true,
+        ...textOptions,
       });
       return {
         ...floorResult,
@@ -160,7 +174,7 @@ export async function moderateVerseInternalContent(contentKind, row, opts = {}) 
       };
     }
 
-    return await runWriteModeration(subject);
+    return await runWriteModeration(subject, textOptions);
   } catch (err) {
     logger.error({ err, context: "moderationHooks.moderateVerseInternalContent", contentKind }, "Moderation hook failed");
     return { blocked: false, decision: null };
@@ -215,7 +229,7 @@ export async function moderateComment(row, originArch = "main") {
 export async function moderateMainDm(row) {
   try {
     const subject = normalizer.normalizeMainDm(row);
-    return await runWriteModeration(subject);
+    return await runWriteModeration(subject, DM_OPTIONS);
   } catch (err) {
     logger.error({ err, context: "moderationHooks.moderateMainDm" }, "Moderation hook failed");
     return { blocked: false, decision: null };
@@ -238,7 +252,7 @@ export async function moderateVerseDm(row, verseType) {
       const owner = Number(data?.user_id);
       if (Number.isSafeInteger(owner) && owner > 0) subject.user_id = owner;
     }
-    return await runWriteModeration(subject);
+    return await runWriteModeration(subject, DM_OPTIONS);
   } catch (err) {
     logger.error({ err, context: "moderationHooks.moderateVerseDm" }, "Moderation hook failed");
     return { blocked: false, decision: null };
@@ -304,7 +318,7 @@ export async function moderateUserProfile({ userId, textPayload, mediaPayload, m
 /**
  * Moderate a verse subaccount profile update.
  */
-export async function moderateVerseProfile({ userId, subaccountId, verseType, textPayload, mediaPayload, metadataSnapshot }) {
+export async function moderateVerseProfile({ userId, subaccountId, verseType, verseId = null, textPayload, mediaPayload, metadataSnapshot }) {
   try {
     const subject = normalizer.normalizeVerseProfile({
       user_id: userId,
@@ -314,7 +328,7 @@ export async function moderateVerseProfile({ userId, subaccountId, verseType, te
       _textPayload: textPayload,
       _mediaPayload: mediaPayload,
     });
-    return await runWriteModeration(subject);
+    return await runWriteModeration(subject, await verseTextOptions({ verseId, verseType }));
   } catch (err) {
     logger.error({ err, context: "moderationHooks.moderateVerseProfile" }, "Moderation hook failed");
     return { blocked: false, decision: null };
@@ -339,6 +353,12 @@ export async function moderateVerseIdentityField({
     const text = String(value || "").trim();
     if (!text) {
       return { blocked: false, decision: { decision: DECISION_STATES.CLEAN, visibility: VISIBILITY_STATES.VISIBLE } };
+    }
+    // Owner decision, 25 Nov 2026: an invite-only Verse's own text (its notes,
+    // its identity fields) is not screened. A Verse not yet created, or one that
+    // cannot be read, keeps the check (textPolicy.js).
+    if (verseId != null && (await verseTextPolicy({ verseId })) === TEXT_POLICIES.NONE) {
+      return { blocked: false, decision: { decision: DECISION_STATES.CLEAN, visibility: VISIBILITY_STATES.VISIBLE }, privateText: true };
     }
 
     const stableKey =

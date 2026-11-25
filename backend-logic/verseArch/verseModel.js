@@ -669,6 +669,7 @@ export async function updateProfileDataForSubAccId(
     userId: data.user_id,
     subaccountId: data.id,
     verseType: data.versetype,
+    verseId: data.verse_id ?? null,
     textPayload: textParts.length ? textParts.join(" ") : "",
     mediaPayload: mediaPayload.length ? mediaPayload : null,
     metadataSnapshot: pd,

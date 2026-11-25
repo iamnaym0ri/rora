@@ -25,12 +25,13 @@ for (const [namespace, fields] of Object.entries(RECIPE_PUBLIC_TEXT_FIELDS)) {
   }
 }
 for (const field of ['tags', 'moodTags', 'interestTags']) {
-  assert.equal((await screenForPublication({ metadata: { discoveryLoop: { [field]: ['benign', 'held-fixture'] } }, policy })).outcome, 'held');
+  assert.equal((await screenForPublication({ metadata: { discoveryLoop: { [field]: ['benign', 'zqxv-canary-hold'] } }, policy })).outcome, 'held');
   assertions++;
 }
 assert.equal((await screenForPublication({ metadata: { reader: { title: 'Allowed', resourceIds: ['refused-fixture'], topicKey: 'refused-fixture' },
   recipe: { key: 'refused-fixture' }, style: { code: 'refused-fixture' }, showcaseIntake: { key: 'refused-fixture' } }, policy })).outcome, 'approved');
-assert.equal((await screenForPublication({ metadata: { reader: { title: 'Allowed' } }, policy: { ...policy, getTextBlocklist: async () => { throw new Error('unavailable'); } } })).outcome, 'held');
+// An unusable term list holds the submission (the gate never fails open).
+assert.equal((await screenForPublication({ metadata: { reader: { title: 'Allowed' } }, policy, screen: () => { throw new Error('unavailable'); } })).outcome, 'held');
 assertions += 2;
 
 assert.equal((await screenForPublication({ metadata: { vibeTags: ['refused-fixture'] }, policy })).outcome, 'rejected');

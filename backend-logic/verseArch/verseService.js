@@ -214,6 +214,7 @@ import { publicationReviewForHeldBlock } from "../moderationArch/moderation/publ
 import { composerStageConsumedError, parseComposerStagedMedia, resolveComposerMedia } from "../shared/composerStagedMedia.js";
 import { composerVerseType } from "./media/composerStageAuthority.js";
 import { EDIT_DECISIONS, metadataWithEditGate, screenPostEdit } from "../moderationArch/moderation/publicationEditGate.js";
+import { verseTextPolicy } from "../moderationArch/textSafety/textPolicy.js";
 import { logger } from "../shared/logger.js";
 import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
 import { parseSeedRef, SEED_KINDS } from "./shared/seedIdentity.js";
@@ -15214,6 +15215,8 @@ export async function createAestheticPost(req, res) {
         vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [] },
       surface: "verse_post",
       ownerUserId: userId,
+      // Owner decision, 25 Nov 2026: an invite-only Verse's posts are not text-screened (textPolicy.js).
+      textPolicy: await verseTextPolicy({ verseId: numericVerseId, verseType }),
       // A claimed work-file stage still being checked is gated media in its own admission ("pending").
       resources: [...new Set(referencedResourceIds)].map((id) => ({ id,
         moderationStatus: readerStageClaims?.statuses?.get(String(id).toLowerCase()) || "clean" })),

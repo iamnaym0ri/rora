@@ -3,6 +3,8 @@ import { supabase } from "../shared/db.js";
 import { screenText, TEXT_SCREENING_CODES } from "../moderationArch/textSafety/textScreening.js";
 import { holdBlocker, holdRequest, heldResponse, HELD_TEXT_RELEASE, textDigestMatches, heldOperation, resolveHeldOperation, supersedeHeld } from "../moderationArch/textSafety/heldTextService.js";
 import { settingPathParts } from "../verseArch/shared/settingsPath.js";
+import { resolveTextPolicy, TEXT_POLICIES } from "../moderationArch/textSafety/textPolicy.js";
+import { checkPublicSpam } from "../moderationArch/textSafety/textSpamLimits.js";
 
 /**
  * PS-SAFE-API-011: the pre-delivery text gate. Mounted AFTER request
@@ -18,6 +20,13 @@ import { settingPathParts } from "../verseArch/shared/settingsPath.js";
  * On a reliable route the gate first asks whether the request's operation
  * already has a receipt; if so the handler answers from it, unscreened, as
  * before (see screenTextBeforeWrite).
+ *
+ * Owner decision, 25 Nov 2026 (textPolicy.js): the gate stays mounted on every
+ * surface, but a DM or an invite-only Verse is not screened at all, and a public
+ * write is screened against the extreme-only list (no hold-tier entries ship)
+ * and then counted by the public spam limits (textSpamLimits.js):
+ *   422 { ok:false, code:"duplicate_text", surface, error, message }
+ *   429 { ok:false, code:"slow_down", surface, error, message, retryAfterSeconds } (Retry-After)
  */
 export const COMMUNITY_GUIDELINES_PATH = "/community-guidelines";
 export const REFUSED_MESSAGE = "This message can't be sent";
@@ -77,7 +86,7 @@ export function textVerdict(texts, surface, { screen = screenText, userId = null
  * refused (011-B). A receipt that can't be read fails closed (503); nothing new
  * is written either way.
  */
-export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null, hold = holdRequest, resolveHeld = resolveHeldOperation, supersede = supersedeHeld } = {}) {
+export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null, hold = holdRequest, resolveHeld = resolveHeldOperation, supersede = supersedeHeld, policy = resolveTextPolicy, spam = checkPublicSpam } = {}) {
   if (!surface || !Array.isArray(fields) || !fields.length) throw new Error("text gate needs a surface and fields");
   const receiptName = existingOperation?.receiptName || null;
   const heldDb = () => { const db = existingOperation?.db?.(); return db ? { db } : undefined; };
@@ -115,8 +124,22 @@ export function screenTextBeforeWrite(surface, fields, { screen = screenText, ex
       if (prior) return res.status(prior.status).json(prior.body);
     }
     if (!texts.length) return next();
+    // Private spaces are not screened (a DM, an invite-only Verse). A policy that
+    // cannot be read is the public rule (textPolicy.js), never a skip.
+    let textPolicy;
+    try { textPolicy = await policy(surface, req); }
+    catch (err) { logger.warn({ err, surface, context: "textScreeningGate.policy" }, "Text policy unavailable; the public rule applies"); textPolicy = TEXT_POLICIES.EXTREME; }
+    if (textPolicy === TEXT_POLICIES.NONE) return next();
     const verdict = textVerdict(texts, surface, { screen, userId: req.user?.id ?? null });
-    if (!verdict) return next();
+    if (!verdict) {
+      if (!spam) return next();
+      let limited;
+      try { limited = await spam({ surface, req, texts: values }); }
+      catch (err) { logger.warn({ err, surface, context: "textScreeningGate.spam" }, "Spam limits unavailable; write allowed"); limited = null; }
+      if (!limited) return next();
+      if (limited.headers) res.set(limited.headers);
+      return res.status(limited.status).json(limited.body);
+    }
     // PS-SAFE-API-011 hold tier: borderline text (and no refuse-tier term) is
     // kept for review instead of written. A request that cannot be held (media
     // in any form, a full settings replacement, other changes in the same save,

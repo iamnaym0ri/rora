@@ -72,14 +72,16 @@ const stageChat = (client, bytes) => stageMessageAttachmentUpload({ surface: "ch
 const enqueues = (client) => client.calls.filter(([name]) => name === "enqueue_media_prescreen_v1").map(([, args]) => args);
 
 describe("CS6-PRESEND-1 part B: the prescreen is queued when a pre-send stage is stored", () => {
-  test("a stored, L1-cleared Main DM / Look Into stage queues one prescreen of the STORED bytes for its owner", async () => {
+  // Owner decision, 25 Nov 2026 (#2834): a DM's media is matched for known child-abuse material only (L1, here at
+  // stage); the general classifiers never see it, so a Main DM / Look Into stage queues NO prescreen. A conversation
+  // with a 16-17 account is screened at Send by the worker (dm_suitability_skip). Channel Hub stages are unchanged.
+  test("a stored, L1-cleared Main DM / Look Into stage queues NO prescreen (L1 only for DMs)", async () => {
     __setKnownContentStageForTests(knownStage());
     try {
       const client = storageClient();
       const out = await stageChat(client, await files.square({ r: 20, g: 120, b: 200 }));
       const finish = client.calls.find(([name]) => name === "finish_media_upload_v1")[1];
-      expect(enqueues(client)).toEqual([{ p_owner: OWNER, p_sha256: finish.p_sha256, p_bucket: "rora-media", p_object_key: out.objectKey,
-        p_mime: out.mime, p_class: "image", p_surface: "message_stage", p_stage_expires_at: EXPIRES }]);
+      expect(enqueues(client)).toEqual([]);
       expect(out.sha256).toBe(finish.p_sha256);
       expect(out.expiresAt).toBe(EXPIRES);
     } finally { __setKnownContentStageForTests(null); }
@@ -103,7 +105,7 @@ describe("CS6-PRESEND-1 part B: the prescreen is queued when a pre-send stage is
         const client = storageClient({ prescreen });
         const out = await stageChat(client, await files.square({ r: 9, g: 99, b: 199 }));
         expect(out.objectKey).toBeTruthy();
-        expect(enqueues(client)).toHaveLength(1);
+        expect(enqueues(client)).toHaveLength(0);
       }
     } finally { __setKnownContentStageForTests(null); }
   });

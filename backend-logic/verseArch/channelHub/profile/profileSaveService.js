@@ -20,6 +20,7 @@ import { assertPersistedRecipeCompatibility } from "../../shared/recipeCompatibi
 import { logger } from "../../../shared/logger.js";
 import { textVerdict } from "../../../middlewares/textScreeningGate.js";
 import { screenText } from "../../../moderationArch/textSafety/textScreening.js";
+import { verseTextPolicy, TEXT_POLICIES } from "../../../moderationArch/textSafety/textPolicy.js";
 import { resolveChannelHubRuntimeIdentity } from "../../verseService.js";
 import { MEDIA_AVAILABILITY, PROFILE_DOCUMENT_KEYS, PROFILE_RELATIONSHIP } from "./profileContract.js";
 import { computeProfileMutationFingerprint } from "./profileFingerprint.js";
@@ -194,7 +195,7 @@ export async function resolveChannelHubProfileActor({ verseId, actorUserId }, mo
 
 export async function saveChannelHubMemberProfile(
   { verseId, actorUserId, patch, expectedRevision, idempotencyKey, traceId = null },
-  { model = channelHubProfileModel, resourceAuthority = profileResourceAuthority, screen = screenText } = {},
+  { model = channelHubProfileModel, resourceAuthority = profileResourceAuthority, screen = screenText, textPolicy = verseTextPolicy } = {},
 ) {
   const actor = await resolveChannelHubProfileActor({ verseId, actorUserId }, model);
   if (!actor.ok) return actor;
@@ -273,7 +274,9 @@ export async function saveChannelHubMemberProfile(
     // field authority and normalization, before anything is written. A
     // retained key goes to the DB authority unscreened (replay or mismatch),
     // as on every reliable route.
-    const verdict = textVerdict(profilePatchTexts(parsed.value), "verse_profile", { screen, userId: actorUserId });
+    // Owner decision, 25 Nov 2026: a profile in an invite-only Verse is not screened (textPolicy.js).
+    const verdict = (await textPolicy({ verseId: numericVerseId })) === TEXT_POLICIES.NONE ? null
+      : textVerdict(profilePatchTexts(parsed.value), "verse_profile", { screen, userId: actorUserId });
     if (verdict) {
       return fail(verdict.status, verdict.body.error, {
         errorCode: verdict.body.code,
