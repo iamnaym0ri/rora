@@ -10,7 +10,10 @@ import { isHandoffProvider } from './handoffProviders.js';
 // trip STARTED with, and a signup round trip reaches them exactly as on the web
 // ("Sign up with Google" for a linked Google account signs the person in). Both
 // sign-in intents are therefore accepted; what each predicate proves is unchanged.
-const SIGN_IN_INTENTS = Object.freeze(['login', 'signup']);
+// #2843 (25 Nov): 2.2.19n S3's add_account ("Create or log into existing account") is a sign-in intent too. The
+// callback records the intent the round trip STARTED with, so without it every app Add account return (a sign-in,
+// a new identity, a second factor or an email match) ended as mobile_browser_step_required: "sign-in failed".
+const SIGN_IN_INTENTS = Object.freeze(['login', 'signup', 'add_account']);
 const signInIntent = value => SIGN_IN_INTENTS.includes(value);
 export function completedExistingLogin(session, { provider, startedAt = 0 } = {}) {
   const marker = session?.oauthLast;

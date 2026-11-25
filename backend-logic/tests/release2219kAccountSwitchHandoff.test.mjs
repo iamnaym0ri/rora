@@ -104,24 +104,31 @@ function buildApp() {
   });
   app.use("/rora/main/mobile-trial", mobileTrialRouter);
   const provider = "google";
-  app.get(`/rora/main/auth/${provider}/start`, prepareMobileTrialOAuth(provider), (req, res) => res.redirect(`https://provider.example.invalid/${provider}/authorize`));
+  // #2843: the start stashes the query intent and the callback records it in its marker, exactly as the real
+  // stashOAuthIntent/handleOAuthCallback do (a hard-coded "login" marker hid that add_account never completed).
+  app.get(`/rora/main/auth/${provider}/start`, prepareMobileTrialOAuth(provider), (req, res) => {
+    req.session.oauthIntent = { intent: String(req.query.intent || "") };
+    req.session.save(() => res.redirect(`https://provider.example.invalid/${provider}/authorize`));
+  });
   app.get(`/rora/main/auth/${provider}/callback`, captureMobileTrialCallback, (req, res) => {
     const outcome = req.query.outcome;
     const at = Date.now();
+    const intent = req.session.oauthIntent?.intent || "";
+    delete req.session.oauthIntent;
     if (outcome === "login") {
       return req.session.regenerate(() => {
         req.session.user = { id: 42 };
-        req.session.oauthLast = { bucket: "existing_identity_login", intent: "login", matchedBy: "oauth_identity", userId: 42, provider, at };
+        req.session.oauthLast = { bucket: "existing_identity_login", intent, matchedBy: "oauth_identity", userId: 42, provider, at };
         req.session.save(() => res.redirect("https://rorasocial.com/main/feed"));
       });
     }
     if (outcome === "two_factor") {
       req.session.pendingTwoFactor = { userId: 42, email: "person@example.test", expiresAt: new Date(Date.now() + 600_000).toISOString() };
-      req.session.oauthLast = { bucket: "existing_identity_two_factor", intent: "login", matchedBy: "oauth_identity", userId: 42, provider, at };
+      req.session.oauthLast = { bucket: "existing_identity_two_factor", intent, matchedBy: "oauth_identity", userId: 42, provider, at };
       return req.session.save(() => res.redirect("https://rorasocial.com/login?error=oauth_two_factor_required"));
     }
     if (outcome === "signup") {
-      req.session.oauthLast = { bucket: "pending_signup_created", intent: "signup", provider, at };
+      req.session.oauthLast = { bucket: "pending_signup_created", intent, provider, at };
       return req.session.save(() => res.redirect(`https://rorasocial.com/register/complete?token=${req.query.token}`));
     }
     return res.redirect("https://rorasocial.com/login?error=oauth_failed");
@@ -138,6 +145,8 @@ async function browserLeg(app, appAgent, { intent, outcome, verifier = token(), 
   expect((await browser.get(`${browserUrl.pathname}${browserUrl.search}`)).status).toBe(302);
   const back = await browser.get("/rora/main/auth/google/callback").query({ outcome, token: signupToken });
   const ret = new URL(back.headers.location);
+  // #2843: a completed browser leg hands the app a code, never the generic "step required" stop.
+  if (outcome !== "failed") expect(ret.searchParams.get("error"), back.headers.location).toBeNull();
   return { attempt: created.body.attempt, state, verifier, code: ret.searchParams.get("code"), signupToken };
 }
 
@@ -225,6 +234,17 @@ describe("Add account through the mobile handoff, signed in", () => {
     const full = await appAgent.post("/rora/main/mobile-trial/redeem").send({ attempt: second.attempt, state: second.state, code: second.code, verifier: second.verifier });
     expect(full.body).toEqual({ userId: 42, deviceLink: "full" });
     hooks.deviceLink = null;
+  }));
+
+  test("add_account: a second factor is carried into the signed-in app, as for a login (#2843)", () => withEnv(PROD, async () => {
+    const app = buildApp();
+    const appAgent = request.agent(app);
+    await appAgent.post("/test/sign-in").send({ id: 7 });
+    const before = (await appAgent.get("/test/who")).body;
+    const leg = await browserLeg(app, appAgent, { intent: "add_account", outcome: "two_factor" });
+    const redeemed = await appAgent.post("/rora/main/mobile-trial/redeem").send({ attempt: leg.attempt, state: leg.state, code: leg.code, verifier: leg.verifier });
+    expect(redeemed.status, JSON.stringify(redeemed.body)).toBe(200);
+    expect((await appAgent.get("/test/who")).body).toMatchObject({ user: { id: 7 }, pendingTwoFactor: 42, sid: before.sid });
   }));
 
   test("add_account: a new identity comes back as the pending signup (profile setup creates and links the account)", () => withEnv(PROD, async () => {
