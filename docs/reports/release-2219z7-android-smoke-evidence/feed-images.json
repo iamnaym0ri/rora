@@ -1,0 +1,62 @@
+[
+ {
+  "screen": 0,
+  "top": 0,
+  "visible": 4,
+  "loaded": 4,
+  "broken": 0,
+  "pending": 0,
+  "lazyNotLoadedAnywhere": 41
+ },
+ {
+  "screen": 1,
+  "top": 665.95556640625,
+  "visible": 5,
+  "loaded": 5,
+  "broken": 0,
+  "pending": 0,
+  "lazyNotLoadedAnywhere": 41
+ },
+ {
+  "screen": 2,
+  "top": 1331.9111328125,
+  "visible": 7,
+  "loaded": 7,
+  "broken": 0,
+  "pending": 0,
+  "lazyNotLoadedAnywhere": 41
+ },
+ {
+  "screen": 3,
+  "top": 1997.86669921875,
+  "visible": 4,
+  "loaded": 4,
+  "broken": 0,
+  "pending": 0,
+  "lazyNotLoadedAnywhere": 41
+ },
+ {
+  "screen": 4,
+  "top": 2663.822265625,
+  "visible": 4,
+  "loaded": 4,
+  "broken": 0,
+  "pending": 0,
+  "lazyNotLoadedAnywhere": 41
+ },
+ {
+  "screen": 5,
+  "top": 3329.77783203125,
+  "visible": 4,
+  "loaded": 4,
+  "broken": 0,
+  "pending": 0,
+  "lazyNotLoadedAnywhere": 41
+ },
+ {
+  "end": {
+   "path": "/main/feed",
+   "top": 0
+  }
+ }
+]

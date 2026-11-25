@@ -1,0 +1,66 @@
+{
+ "accounts": {
+  "n": 2,
+  "activeIndex": 0
+ },
+ "ownProfileShowsSmoke2219z": true,
+ "feedTitle": null,
+ "feedTop": {
+  "loaded": 15,
+  "broken": 0,
+  "pending": 42
+ },
+ "feedImages": {
+  "loaded": 16,
+  "broken": 0,
+  "pending": 41
+ },
+ "feedPosts": 74,
+ "mediaErrors": [],
+ "push": {
+  "status": 200,
+  "keys": [
+   "available",
+   "environment",
+   "enabled",
+   "devices"
+  ],
+  "available": {
+   "ios": true,
+   "android": true
+  },
+  "enabled": true
+ },
+ "threadRows": 4,
+ "dm": {
+  "open": true,
+  "messages": 6,
+  "notThread2": true
+ },
+ "dmClosed": true,
+ "upcoming": {
+  "path": "/legal/upcoming",
+  "versions": [
+   "Terms of Service — version 2026-11-24.r13",
+   "Privacy Policy — version 2026-11-24.r20"
+  ],
+  "takeEffect": "2026-12-02",
+  "current": "The documents that apply to you right now are Terms of Service (version 2026-03-12) and Privacy Policy (version 2026-09-05). Every version Rora has recorded is listed in the legal history."
+ },
+ "afterBack1": {
+  "path": "/settings",
+  "settings": "Legal"
+ },
+ "end": {
+  "path": "/main/feed",
+  "title": null,
+  "top": 0,
+  "dialogs": 0
+ },
+ "all409": [],
+ "errors4xx5xx": [
+  "GET /rora/main/messages/threads/<thread>/messages/<message>/shared-post 404",
+  "GET /rora/main/messages/threads/<thread>/messages/<message>/shared-post 404"
+ ],
+ "requests": 140
+}
