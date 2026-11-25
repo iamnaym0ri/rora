@@ -12,6 +12,9 @@ Server refresh, 25 Nov 2026 (request #2821):
   consoles;
 - the owner checklist below now lists only what is still the owner's, and where an agent takes over.
 
+Server refresh, 25 Nov 2026 (#2828): `/privacy` now names the AI provider (2.2.19z.8, the "AI-assisted Verse setup"
+notice); §8 item 2 is closed and left the OWNER QUESTIONs.
+
 Earlier refreshes: 24 Nov (#2740: the iMac's 10 corrections, `appstore-assets-2219z/forms-check-2219z.md`, and what
 2.2.19z.2 settled); 2.2.19y (23 Nov, #2651), which replaced `store-forms-2213.md`. Every answer not named here is
 carried word for word. The assessment behind it is `assessment-2219y-2026-11-23.md` (same folder).
@@ -26,16 +29,17 @@ carried word for word. The assessment behind it is `assessment-2219y-2026-11-23.
   iPhone run the same entry. Since `release/2.2.19z`, no native shell, privacy manifest, `Info.plist`,
   `AndroidManifest.xml` or locked dependency changed (`git diff 9fb0619a4 8e4a50098` over `ios/`, `android/` and the
   package files is empty).
-- **Server:** the API runs `cef38ab04` (2.2.19z.6, = `prod-pin`); the website is `dpl_FkKWxQdModWKrawFH26YjSy7EAkE`
-  (2.2.19z.7). Production all-clear 25 Nov: `docs/reports/refine-2821-store-allclear-server-2026-11-25.md` on
+- **Server:** the API runs `bc89cedac` (2.2.19z.8, = `prod-pin`; the 2.2.19z.6 arming unchanged); the website is
+  `dpl_FkKWxQdModWKrawFH26YjSy7EAkE` (2.2.19z.7). Production all-clear 25 Nov: `docs/reports/refine-2821-store-allclear-server-2026-11-25.md` on
   `server/refine`.
 - **R** below means `release/2.2.19z.7` = `8e4a50098` (the store builds' source). Native facts checked at an older
   commit (`35235b601`, `e4008d609`) hold in R: the only native change since `35235b601` is 2.2.19z's Android
   tablet-orientation property (no permission or data change), and nothing native changed after `release/2.2.19z`.
 - App id on both stores: **`com.rorasocial.app`**. The Play package name can never change after the first upload.
 - Privacy texts (live `GET /rora/main/legal/catalog`, 25 Nov):
-  - **Served today at `/privacy`:** `privacy:2026-09-05` plus eight notices: backups, Cloudflare's check, account
-    deletion, PhotoDNA, picker GIFs (two), release-2 and safety checks. **It names no AI provider** (see §8, item 2).
+  - **Served today at `/privacy`:** `privacy:2026-09-05` plus nine notices: backups, Cloudflare's check, account
+    deletion, PhotoDNA, picker GIFs (two), release-2, safety checks and, since 2.2.19z.8, **"AI-assisted Verse
+    setup"** (r20 p8's own sentences: it names Anthropic, and OpenAI until November 2026; §8 item 2, closed).
   - **Announced for 2 Dec** (readable at `/legal/upcoming`): privacy **r20**, `privacy:2026-11-24.r20:11fe6c6431bf82a6`,
     and terms **r13**, `terms:2026-11-24.r13:83469c3a9122a890`. r20 keeps r18's section ids p1–p20, so the section
     references below (written against r18) point to the same sections in r20; r20 p8 names Anthropic.
@@ -151,14 +155,12 @@ the console's default.
 **OWNER QUESTIONs, each once:**
 - Pexels credit and rights (§3.2);
 - a second reviewer account for calls, or the recording (§5);
-- "unrestricted web access" on the store build (§4.1, §4.2);
-- the AI provider at `/privacy` before 2 Dec: r20 names Anthropic from 2 Dec 00:00Z (armed). A review that runs
-  before then reads the 2026-09-05 policy; a website-only interim notice would cover that gap (§8 item 2, §10).
+- "unrestricted web access" on the store build (§4.1, §4.2).
 
 **Outside the consoles: nothing left for you.** The APNs production key is in (the old key revoked), and the 2 Dec
 switch is armed (14 of 14).
 
-## What changed in 2.2.19z.3 to 2.2.19z.7 (since the 24 Nov refresh)
+## What changed in 2.2.19z.3 to 2.2.19z.8 (since the 24 Nov refresh)
 
 No form answer changes. In order:
 1. **The phones** (in R): Back no longer loops between Forgot password and Log in (2.2.19z.3); one Back leaves a legal
@@ -170,6 +172,9 @@ No form answer changes. In order:
    2.2.19z.5); the admin portal's sidebar lists Takedown requests and Held text (2.2.19z.6).
 4. **Pushes:** the APNs production key is in (verified 24 Nov) and the old key is revoked, so TestFlight and App Store
    installs can get pushes.
+5. **`/privacy` names the AI provider now** (2.2.19z.8, owner 25 Nov): the interim notice "AI-assisted Verse setup",
+   r20 p8's own sentences, on the policy in force only. Served by the API, so no build changed; it retires itself at
+   the 2 Dec switch (§8 item 2, closed).
 
 ## What changed in 2.2.19z, 2.2.19z.1 and 2.2.19z.2 (since the 2.2.19y refresh)
 
@@ -540,7 +545,7 @@ the first open after that date the app asks once to agree to them." (§10)
 | Item | Note |
 |---|---|
 | **1. Apple 5.1.2(i)** (third-party AI): **closed in 2.2.19z** | A one-time consent sheet before the first Assemble, per account (§5, "Creating a Verse"): it names Anthropic, and "Not now" sends nothing |
-| **2. The policy at `/privacy` doesn't name the AI provider until 2 Dec** (assessment F2) | Live 25 Nov: `/privacy` = `privacy:2026-09-05` + 8 served notices (backups, Cloudflare check, deletion, PhotoDNA, picker GIFs ×2, release-2, safety checks); none names Anthropic. **The switch is armed** (2.2.19z.6, 14 of 14): at 2026-12-02 00:00Z r20 takes effect by itself, and r20 p8 names Anthropic. A review that runs before then finds Anthropic in the app's sheet but not in `/privacy`. **Option:** a website-only interim notice "AI-assisted Verse setup" on the current policy (the r20 p8 wording), like `backups-interim`. Play's form doesn't ask for provider names |
+| **2. The policy at `/privacy` names the AI provider: closed in 2.2.19z.8** (assessment F2; owner 25 Nov) | Live 25 Nov 06:47Z: `/privacy` = `privacy:2026-09-05` + 9 served notices, the new one "AI-assisted Verse setup" (`ai-setup-interim`): r20 p8's Anthropic bullet, OpenAI bullet and "AI-assisted Verse setup." paragraph, word for word. It lists only the policy in force, so it retires itself at 2026-12-02 00:00Z, when r20 (p8, the same sentences) takes effect. Seen on rorasocial.com/privacy at phone width and on desktop (section 09 of 20). No acceptance, email or push. Play's form doesn't ask for provider names |
 | r18 p15 (like r11) says uploads are shown "only after the checks have passed" | Since 8 Nov, an image Vision couldn't check is published once the known-CSAM check passed. **r20 p15 (from 2 Dec) states exactly that:** if Google gives no answer, the nudity check counts as passed once the known-material check has passed, and the result is recorded as unchecked. Not a store-form answer |
 | Pexels credit and rights | §3.2 |
 | Second reviewer account vs the call recording | §5 |
@@ -607,7 +612,8 @@ changes.**
   - **14 of 14** requirements recorded, `activationAllowed: true`, effective date 2026-12-02 (API `cef38ab04`).
   - The job `essential.legal_activation` runs every minute with no error. Its inspection on 25 Nov: not due now; due at
     2026-12-02 00:00Z, selecting r13 + r20, **no issues**.
-  - Until then `/privacy` stays the 2026-09-05 text with its 8 notices (§8 item 2).
+  - Until then `/privacy` stays the 2026-09-05 text with its 9 notices, including "AI-assisted Verse setup"
+    (2.2.19z.8, §8 item 2).
 - **No notices to dormant users (checked in code):**
   - the switch is one database update. It sends **no email and no push** to anyone;
   - the push switch that follows the phone's permission changes a setting only when a phone registers, and sends
