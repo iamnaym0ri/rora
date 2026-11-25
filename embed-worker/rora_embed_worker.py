@@ -1585,7 +1585,8 @@ def dm_suitability_skip(subject_type: Optional[str], subject_id: Any) -> Optiona
 
     A private message's media is matched for known child-abuse material only (L1, in the API) when EVERY participant
     of its conversation is a known adult. A conversation with a 16-17 account (or an unknown age, or one this
-    connection cannot read) keeps Vision, pending the owner's confirmation of that exception.
+    connection cannot read) keeps the Vision NUDITY check only (owner directives #416/#417; the caller screens it
+    under media_policy.dm_nudity_policy: no violence screening in any DM).
     """
     sql = _DM_ADULTS_SQL.get(subject_type or "")
     if not sql or subject_id is None:
@@ -1632,6 +1633,10 @@ def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = Fa
         if failure:
             return {"action": "retry", "reason": failure}
         suitability_skip = dm_suitability_skip(admission.get("subject_type"), admission.get("subject_id"))
+        if not suitability_skip:
+            # #416/#417: a 16-17 or unknown-age participant: Vision NUDITY only (VERY_LIKELY adult refuses delivery,
+            # nothing else), never violence. The stored result records the mapping that decided.
+            policy = media_policy.dm_nudity_policy(policy)
     assessed, fetch_ms = [], 0
     for obj in objects:
         item = obj if isinstance(obj, dict) else {}
@@ -1835,6 +1840,8 @@ def screen_message_media(subject_type, subject_id, media_url, media_type,
     if media_url not in actual:
         return {"action": "skipped", "reason": "attachment_obsolete"}
     policy = current_policy()
+    if subject_type in ("main_dm_message", "verse_dm_message"):
+        policy = media_policy.dm_nudity_policy(policy)  # #416/#417: no violence screening in any DM
     attempts = int(job[1]) if job else 1
     target = resolve_screening_target(media_url, user_id)
     t0 = time.monotonic()

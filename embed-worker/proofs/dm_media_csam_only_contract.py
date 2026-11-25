@@ -15,6 +15,19 @@ Proved with the real media_policy, media_assessment, media_result and safety_pro
   * dm_suitability_skip (compiled from rora_embed_worker.py with its real SQL): skip only when EVERY participant of
     the conversation is a known adult; a 16-17 participant, an unknown age, a missing account row, a missing
     message or an unreadable database keeps Vision. Main DMs (1:1 and group) and Verse DMs.
+
+Owner directives #416/#417 (25 Nov 2026; release 2.2.19z.9):
+
+  * A conversation with a 16-17 or unknown-age participant is screened under the DM nudity-only mapping
+    (media_policy.MAPPING_VERSION_DM_NUDITY): VERY_LIKELY adult refuses; violence and racy are never screened, in any
+    DM. Proved on the mapping, through the REAL Vision adapter's evaluation, and end to end through the real
+    screen_admission (compiled from rora_embed_worker.py): the mapping Vision receives, the decision and the result
+    the database writer is given.
+  * A Vision refusal only refuses delivery: the decision is `refuse` with the adult code alone; childSafety stays
+    not_screened with no restricted review and no case reference; screen_admission never reaches the case opener
+    (open_derived_child_safety_case is not referenced by it, and a spy is never called). The database side (the live
+    media_safety_apply_automated_decision_v1 refuse branch: admission refused, subject removed, one moderation event;
+    no case, report, hold or suspension) is recorded in the 2.2.19z.9 report.
 """
 
 import ast
@@ -240,6 +253,117 @@ class ParticipantAges(unittest.TestCase):
             for (subject_type, subject_id), expected in cases.items():
                 with self.subTest(subject_type=subject_type, subject_id=subject_id[-2:]):
                     self.assertEqual(skip(subject_type, subject_id), expected)
+
+
+# ---------------- #416/#417: 16-17 / unknown-age conversations: Vision nudity only, no violence ----------------
+
+DM_MAPPING = mp.MAPPING_VERSION_DM_NUDITY
+CERTAIN = {"adult": "VERY_UNLIKELY", "racy": "VERY_UNLIKELY", "violence": "VERY_UNLIKELY"}
+
+
+def vision_verdict(frame, mapping):
+    """The real VisionSafeSearchAdapter evaluation of one image's SafeSearch answer under `mapping`."""
+    adapter = sp.VisionSafeSearchAdapter(api_key="proof")
+    common = dict(provider=adapter.provider, model=adapter.model, started_at=0, attempt=1)
+    return adapter._evaluate({"frames": [{"index": 0, **frame}]}, {"kind": "image", "framesTotal": 1, "complete": True},
+                             mapping, common, reused=False, timings={})
+
+
+class NudityOnlyMapping(unittest.TestCase):
+    def test_the_mapping_refuses_certain_nudity_and_nothing_else(self):
+        self.assertTrue(mp.known_mapping(DM_MAPPING))
+        cases = [({"adult": "VERY_LIKELY"}, "refuse", [mp.ADULT_POLICY_VIOLATION]),
+                 ({"violence": "VERY_LIKELY"}, "pass", []), ({"racy": "VERY_LIKELY"}, "pass", []),
+                 ({"adult": "LIKELY", "violence": "VERY_LIKELY", "racy": "VERY_LIKELY"}, "pass", []),
+                 ({"violence": "UNKNOWN", "racy": "UNKNOWN"}, "pass", [])]
+        for change, verdict, codes in cases:
+            with self.subTest(change):
+                got = mp.decide_suitability({"modality": "image", **CERTAIN, **change}, DM_MAPPING)
+                self.assertEqual((got["verdict"], got["reasonCodes"]), (verdict, codes))
+                self.assertNotIn("unchecked", got)  # violence and racy are not required, so never "incomplete"
+        self.assertEqual(mp.decide_suitability({"modality": "video", "adult": "VERY_LIKELY"}, DM_MAPPING)["verdict"], "refuse")
+        # The default mapping (public media) still refuses certain violence: only DMs change.
+        self.assertEqual(mp.decide_suitability({"modality": "image", **CERTAIN, "violence": "VERY_LIKELY"})["verdict"], "refuse")
+        self.assertEqual(mp.dm_nudity_policy({"versionId": "p", "mappingVersion": mp.MAPPING_VERSION}),
+                         {"versionId": "p", "mappingVersion": DM_MAPPING})
+
+    def test_through_the_real_vision_adapter(self):
+        violent = vision_verdict({**CERTAIN, "violence": "VERY_LIKELY"}, DM_MAPPING)
+        self.assertEqual((violent["status"], violent["outcome"], violent["reasonCodes"]), ("completed", "pass", []))
+        self.assertEqual(violent["mappingVersion"], DM_MAPPING)
+        nude = vision_verdict({**CERTAIN, "adult": "VERY_LIKELY"}, DM_MAPPING)
+        self.assertEqual((nude["outcome"], nude["reasonCodes"]), ("refuse", [mp.ADULT_POLICY_VIOLATION]))
+        self.assertNotIn("childSafety", nude)
+        control = vision_verdict({**CERTAIN, "violence": "VERY_LIKELY"}, mp.MAPPING_VERSION)
+        self.assertEqual((control["outcome"], control["reasonCodes"]), ("refuse", [mp.VIOLENT_IMAGERY]))
+
+
+class TeenConversationEndToEnd(unittest.TestCase):
+    """The real screen_admission for a Main DM, with the participant-age answer, Vision and the writer recorded."""
+
+    def run_dm(self, frame, *, skip=None):
+        import scan_parts_contract as harness  # the compiled-worker harness (resolve_admission_object, screen_admission)
+        recorder = {"bytes": {"dm/28/photo.jpg": IMAGE}, "dm_skip": skip}
+        fns = harness.worker_functions(recorder)
+        cases_opened = []
+        fns["provider_gif_objects"] = lambda _admission: ([], None)
+        fns["open_derived_child_safety_case"] = lambda *a, **k: cases_opened.append(a) or "CASE"
+        seen = {"mappings": []}
+
+        class FrameVision:
+            def screen(self, data, *, sha256, owner, store, attempt=1, mapping_version=mp.MAPPING_VERSION):
+                seen["mappings"].append(mapping_version)
+                return vision_verdict(frame, mapping_version)
+
+        calls = Calls()
+        previous = sp.providers()
+        sp.configure_providers(sp.ProviderSet(vision=FrameVision(), video=Video(calls), video_frames=Frames(calls),
+                                              specialists={}))
+        try:
+            admission = {"id": "22222222-2222-4222-8222-222222222222", "subject_type": "main_dm_message",
+                         "subject_id": "00000000-0000-4000-8000-000000000002", "revision": "d" * 64,
+                         "owner_user_id": 28, "state": "checking", "human_decision": None,
+                         "required_capabilities": [mp.CAP_IMAGE],
+                         "objects": [{"objectId": None, "bucket": "private-media", "objectKey": "dm/28/photo.jpg",
+                                      "sha256": SHA, "mime": "image/jpeg", "class": "image", "bytes": len(IMAGE)}]}
+            answer = fns["screen_admission"]((1, 1), admission, function_mode=True)
+        finally:
+            sp.configure_providers(previous)
+        return answer, recorder, seen, cases_opened
+
+    def test_certain_violence_in_a_teen_dm_is_delivered(self):
+        _answer, rec, seen, cases = self.run_dm({**CERTAIN, "violence": "VERY_LIKELY"})
+        self.assertEqual(seen["mappings"], [DM_MAPPING])
+        applied = rec["applied"]
+        self.assertEqual(applied["decision"]["action"], "release")
+        self.assertEqual(applied["policy"]["mappingVersion"], DM_MAPPING)
+        self.assertEqual(mres.validate_result(applied), [])
+        self.assertTrue(releasable(applied, [mp.CAP_IMAGE]))
+        self.assertEqual(cases, [])
+
+    def test_certain_nudity_in_a_teen_dm_only_refuses_delivery(self):
+        _answer, rec, seen, cases = self.run_dm({**CERTAIN, "adult": "VERY_LIKELY"})
+        self.assertEqual(seen["mappings"], [DM_MAPPING])
+        decision = rec["applied"]["decision"]
+        self.assertEqual(decision["action"], "refuse")
+        self.assertEqual(sorted(decision["reasonCodes"]), [mp.ADULT_POLICY_VIOLATION])
+        self.assertEqual(rec["applied"]["suitability"], {"verdict": "refuse", "reasonCodes": [mp.ADULT_POLICY_VIOLATION]})
+        self.assertEqual(rec["applied"]["childSafety"], {"status": "not_screened", "restrictedReview": False,
+                                                         "caseReference": None})
+        self.assertFalse(set(decision["reasonCodes"]) & mp.CHILD_SAFETY_RESTRICTED_CODES)
+        self.assertEqual(mres.validate_result(rec["applied"]), [])
+        self.assertEqual(cases, [], "no child-safety case is opened")
+        with open(os.path.join(HERE, "rora_embed_worker.py"), encoding="utf-8") as handle:
+            tree = ast.parse(handle.read())
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "screen_admission")
+        names = {n.id for n in ast.walk(fn) if isinstance(n, ast.Name)} | {n.attr for n in ast.walk(fn) if isinstance(n, ast.Attribute)}
+        self.assertNotIn("open_derived_child_safety_case", names)
+
+    def test_an_adults_only_dm_is_never_given_to_vision(self):
+        _answer, rec, seen, _cases = self.run_dm({**CERTAIN, "adult": "VERY_LIKELY"}, skip=REASON)
+        self.assertEqual(seen["mappings"], [])
+        self.assertEqual(rec["applied"]["decision"]["action"], "release")
+        self.assertEqual(rec["applied"]["policy"]["mappingVersion"], mp.MAPPING_VERSION)
 
 
 if __name__ == "__main__":

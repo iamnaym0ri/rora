@@ -122,7 +122,8 @@ class UncheckedPasses(unittest.TestCase):
         for pinned in (LAUNCH, CERTAIN):
             self.assertEqual(mp.resolve_policy(("id", "2", {"mediaSafety": {"mappingVersion": pinned}}))["mappingVersion"],
                              pinned)
-        self.assertEqual([v for v in mp.MAPPINGS if mp.unchecked_image_passes(v)], ["sfw-2026-11-08.2"])
+        # #416/#417: the DM nudity-only mapping publishes an unchecked image the same way.
+        self.assertEqual([v for v in mp.MAPPINGS if mp.unchecked_image_passes(v)], ["sfw-2026-11-25.dm-nudity", "sfw-2026-11-08.2"])
         self.assertFalse(mp.unchecked_image_passes("sfw-2099-01-01.9"))
         self.assertFalse(mp.unchecked_image_passes(None))
 
@@ -149,7 +150,7 @@ class UncheckedPasses(unittest.TestCase):
     def test_every_video_combination_follows_the_image_rule(self):
         # Owner decision V-1 (8 Nov 2026): a certain result refuses; an uncertain one (UNKNOWN, missing, unrecognised,
         # LIKELY or lower) publishes, an incomplete answer recorded unchecked. .1 keeps its review for incomplete.
-        self.assertEqual([v for v in mp.MAPPINGS if mp.unchecked_passes(v, "video")], ["sfw-2026-11-08.2"])
+        self.assertEqual([v for v in mp.MAPPINGS if mp.unchecked_passes(v, "video")], ["sfw-2026-11-25.dm-nudity", "sfw-2026-11-08.2"])
         for adult in VALUES:
             got = mp.decide_suitability({"modality": "video", "adult": adult})
             verdict, codes, unchecked = unchecked_oracle(adult, None, None, "video")
