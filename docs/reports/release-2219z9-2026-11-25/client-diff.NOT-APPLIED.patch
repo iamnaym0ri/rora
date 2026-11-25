@@ -1,0 +1,47 @@
+diff -ru a/rora-frontend/src/pages/CommunityGuidelines.jsx b/rora-frontend/src/pages/CommunityGuidelines.jsx
+--- a/rora-frontend/src/pages/CommunityGuidelines.jsx	2026-11-25 01:28:25.073867964 -0800
++++ b/rora-frontend/src/pages/CommunityGuidelines.jsx	2026-11-25 01:28:25.092094219 -0800
+@@ -1,12 +1,18 @@
+ import LegalDocument from './legal/LegalDocument.jsx';
+ import InfoLink from './legal/InfoLink.jsx';
+ import { useLegalSelection } from './legal/currentLegal.js';
++import { useServedInterimNotices } from './legal/CurrentPolicy.jsx';
+ 
+ export default function CommunityGuidelines() {
+   // Keep the published conduct rules tied to the Terms actually being served,
+   // rather than copying a future legal revision into today's standards.
+-  const rules = useLegalSelection().current.terms.content.sections.find(section => section.id === 'community-rules-and-prohibited-conduct');
++  const terms = useLegalSelection().current.terms;
++  const rules = terms.content.sections.find(section => section.id === 'community-rules-and-prohibited-conduct');
+   if (!rules) throw new Error('The current Terms must include community rules.');
++  // 2.2.19z.9: a served Terms notice on the Terms in force (private-spaces-terms on r13 from 2 December) narrows what
++  // the rules say about checks, so it is shown right after them, as /terms shows it.
++  const notices = useServedInterimNotices().filter(item => item.kind === 'terms' && item.appliesTo.includes(terms.id))
++    .map(({ id, title, paragraphs }) => ({ id, title, body: <>{paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</> }));
+   return <LegalDocument title="Community guidelines" sections={[{
+     id: 'scope', title: 'Everywhere on Rora', body: <>
+       <p>These guidelines apply to posts, comments, direct messages, profiles, Verses and uploaded media. Private conversations and private Verses are covered too.</p>
+@@ -15,7 +21,7 @@
+     </>,
+   }, {
+     ...rules, body: <>{rules.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</>,
+-  }, {
++  }, ...notices, {
+     id: 'child-safety', title: 'Protect children', body: <>
+       <p>Child sexual abuse and exploitation, grooming, sextortion and sexualising minors are prohibited without exception. This includes computer-generated material.</p>
+       <p>Do not download, screenshot, forward or email this material. Report its location on Rora instead. Read the <InfoLink to="/child-safety">child safety standards</InfoLink> for reporting instructions.</p>
+diff -ru a/rora-frontend/src/platform/textScreeningOutcome.js b/rora-frontend/src/platform/textScreeningOutcome.js
+--- a/rora-frontend/src/platform/textScreeningOutcome.js	2026-11-25 01:28:25.072149338 -0800
++++ b/rora-frontend/src/platform/textScreeningOutcome.js	2026-11-25 01:28:25.091971732 -0800
+@@ -4,7 +4,10 @@
+   const { status, data } = error?.response || {};
+   // A released item is sent, including a superseded held copy (.6).
+   if (data?.state === 'released' || data?.reason === 'operation_committed' || data?.committed === true) return null;
+-  if (status === 422 && data?.code === 'content_refused') return { refused: true, message: "This message can't be sent", guidelinesPath: '/community-guidelines' };
++  // 2.2.19z.9 (#2836/#2840): a public-text level names itself (`refusal`) and carries its own wording in `error`.
++  if (status === 422 && data?.code === 'content_refused') return { refused: true,
++    message: data.refusal && typeof data.error === 'string' && data.error.trim() ? data.error : "This message can't be sent",
++    guidelinesPath: '/community-guidelines' };
+   if (status === 503 && data?.code === 'text_screening_unavailable') return { refused: false, message: "This can't be sent right now. Try again." };
+   return null;
+ }

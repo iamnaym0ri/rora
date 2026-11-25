@@ -1,0 +1,16 @@
+SET
+now|2026-11-25T10:00:27Z
+push_deliveries|42|0|2026-11-24T01:36:29Z
+push_by_state|accepted=20 failed=1 suppressed=21
+dm_notification_jobs|0|0|-
+dm_jobs_by_state|-
+notifications|58|2026-11-21T19:30:42
+inbox_events|512|2026-11-24T01:36:28Z
+legal_upcoming_notice|terms:2026-11-24.r13:83469c3a9122a890|privacy:2026-11-24.r20:11fe6c6431bf82a6|/legal/upcoming|31|2026-10-31T15:47:40Z|2026-10-31T15:49:18Z|2026-12-02
+legal_current_documents|terms:2026-03-12:0fd2e027afe65b6a|privacy:2026-09-05:067c5d437baa43d7
+legal_documents|23|2
+deletion_verifications|pending/waiting=7
+recovery_point_listing|2026-11-25T04:20:03Z|7|listed|8
+email_verification_codes|0|-
+legal_acceptance_events|11|0|2026-11-15T10:23:04Z
+essential_legal_activation|2026-11-25T10:00:17Z|-|2026-11-25T10:01:17Z|986

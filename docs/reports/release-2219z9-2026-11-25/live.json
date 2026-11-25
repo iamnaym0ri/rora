@@ -1,0 +1,226 @@
+{
+ "before": {
+  "at": "2026-11-25T09:33:07.795Z",
+  "deployedSha": "bc89cedace7d",
+  "bytes": {
+   "shared/legal/release.json": "f117d9f2bbfdbd04",
+   "shared/legal/catalog.json": "cebfa659e57cb87b",
+   "backend-logic/roraArch/services/privateSpacesNotice.js": null,
+   "backend-logic/roraArch/services/aiSetupNotice.js": "54686d593f60ad53",
+   "backend-logic/mediaArch/knownContent/photoDnaNotice.js": "eb80ea49aa429eb0",
+   "backend-logic/roraArch/services/legalConsentService.js": "e68f5d4adfaa48fe",
+   "backend-logic/middlewares/textScreeningGate.js": "be19c6efb8e3af10",
+   "backend-logic/moderationArch/textSafety/publicTextLevels.js": null,
+   "backend-logic/moderationArch/textSafety/levels/public-levels.json": null,
+   "backend-logic/moderationArch/textSafety/identityText.js": null,
+   "backend-logic/moderationArch/textSafety/textPolicy.js": null
+  },
+  "legalFlags": {
+   "requirementsTrue": 14,
+   "of": 14,
+   "activationAllowed": true,
+   "effectiveDate": "2026-12-02",
+   "intended": {
+    "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+    "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+   },
+   "armingDigest": "83ef00cb0f67eddf"
+  },
+  "health": {
+   "http": 200,
+   "status": "ok",
+   "deployedSha": "bc89cedace7dac3bbdf03daa7dab613b3c947eda"
+  },
+  "legalCatalog": {
+   "http": 200,
+   "current": {
+    "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+   },
+   "upcoming": {
+    "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+    "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6",
+    "effectiveDate": "2026-12-02"
+   },
+   "interimNotices": [
+    "safety-checks-interim",
+    "release-2-interim",
+    "backups-interim",
+    "provider-gifs-privacy",
+    "provider-gifs-terms",
+    "deletion-interim",
+    "cloudflare-edge-check",
+    "photodna-hash-check",
+    "ai-setup-interim"
+   ],
+   "documentsDigest": "144429d0015e12a2",
+   "served": {
+    "private-spaces-interim": null,
+    "private-spaces-terms": null,
+    "ai-setup-interim": {
+     "kind": "privacy",
+     "appliesTo": [
+      "privacy:2026-09-05:067c5d437baa43d7"
+     ],
+     "title": "AI-assisted Verse setup",
+     "paragraphs": 3,
+     "sha256": "8c06742d14f8593e",
+     "firstWords": "\u2022 Anthropic receives the description"
+    }
+   }
+  },
+  "me": {
+   "status": 200,
+   "is28": true
+  },
+  "consentStatus": {
+   "status": 200,
+   "acceptedAll": true,
+   "requiredVersions": {
+    "terms": "2026-03-12",
+    "privacy": "2026-09-05"
+   },
+   "termsIsCurrent": true,
+   "privacyIsCurrent": true,
+   "evidence": "presented_document_event",
+   "code": null,
+   "keys": [
+    "acceptedAll",
+    "acceptedPrivacy",
+    "acceptedTerms",
+    "evidence",
+    "history",
+    "pendingDeletion",
+    "requiredVersions"
+   ]
+  },
+  "cleanup": 1
+ },
+ "after": {
+  "at": "2026-11-25T10:00:13.155Z",
+  "deployedSha": "fb48dbb2d5be",
+  "bytes": {
+   "shared/legal/release.json": "c422a44c8b7a6426",
+   "shared/legal/catalog.json": "cebfa659e57cb87b",
+   "backend-logic/roraArch/services/privateSpacesNotice.js": "ee138582e0d06334",
+   "backend-logic/roraArch/services/aiSetupNotice.js": "54686d593f60ad53",
+   "backend-logic/mediaArch/knownContent/photoDnaNotice.js": "1e42625b34c0d518",
+   "backend-logic/roraArch/services/legalConsentService.js": "e68f5d4adfaa48fe",
+   "backend-logic/middlewares/textScreeningGate.js": "4c7eda7df54a0fc2",
+   "backend-logic/moderationArch/textSafety/publicTextLevels.js": "0fe91ed4afc01180",
+   "backend-logic/moderationArch/textSafety/levels/public-levels.json": "a3fd8d478422b75b",
+   "backend-logic/moderationArch/textSafety/identityText.js": "ef99078d93edd5df",
+   "backend-logic/moderationArch/textSafety/textPolicy.js": "4cd39f23098abe83"
+  },
+  "legalFlags": {
+   "requirementsTrue": 14,
+   "of": 14,
+   "activationAllowed": true,
+   "effectiveDate": "2026-12-02",
+   "intended": {
+    "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+    "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+   },
+   "armingDigest": "83ef00cb0f67eddf"
+  },
+  "health": {
+   "http": 200,
+   "status": "ok",
+   "deployedSha": "fb48dbb2d5be06ced0e83b6b250b8b2bf18aebb9"
+  },
+  "legalCatalog": {
+   "http": 200,
+   "current": {
+    "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+   },
+   "upcoming": {
+    "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+    "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6",
+    "effectiveDate": "2026-12-02"
+   },
+   "interimNotices": [
+    "safety-checks-interim",
+    "release-2-interim",
+    "backups-interim",
+    "provider-gifs-privacy",
+    "provider-gifs-terms",
+    "deletion-interim",
+    "cloudflare-edge-check",
+    "photodna-hash-check",
+    "ai-setup-interim",
+    "private-spaces-interim",
+    "private-spaces-terms"
+   ],
+   "documentsDigest": "144429d0015e12a2",
+   "served": {
+    "private-spaces-interim": {
+     "kind": "privacy",
+     "appliesTo": [
+      "privacy:2026-09-05:067c5d437baa43d7",
+      "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+     ],
+     "title": "Changes to safety checks",
+     "paragraphs": 5,
+     "sha256": "73ca5e0609df65fd",
+     "firstWords": "From 25 November 2026, Rora"
+    },
+    "private-spaces-terms": {
+     "kind": "terms",
+     "appliesTo": [
+      "terms:2026-11-24.r13:83469c3a9122a890"
+     ],
+     "title": "Changes to safety checks",
+     "paragraphs": 3,
+     "sha256": "fa788e0f3412a82c",
+     "firstWords": "From 25 November 2026, what"
+    },
+    "ai-setup-interim": {
+     "kind": "privacy",
+     "appliesTo": [
+      "privacy:2026-09-05:067c5d437baa43d7"
+     ],
+     "title": "AI-assisted Verse setup",
+     "paragraphs": 3,
+     "sha256": "8c06742d14f8593e",
+     "firstWords": "\u2022 Anthropic receives the description"
+    }
+   }
+  },
+  "me": {
+   "status": 200,
+   "is28": true
+  },
+  "consentStatus": {
+   "status": 200,
+   "acceptedAll": true,
+   "requiredVersions": {
+    "terms": "2026-03-12",
+    "privacy": "2026-09-05"
+   },
+   "termsIsCurrent": true,
+   "privacyIsCurrent": true,
+   "evidence": "presented_document_event",
+   "code": null,
+   "keys": [
+    "acceptedAll",
+    "acceptedPrivacy",
+    "acceptedTerms",
+    "evidence",
+    "history",
+    "pendingDeletion",
+    "requiredVersions"
+   ]
+  },
+  "canaryComment": {
+   "status": 422,
+   "code": "content_refused",
+   "error": "This message can't be sent",
+   "refusal": null,
+   "surface": "main_comment",
+   "commentsOf28Before": 46,
+   "commentsOf28After": 46
+  },
+  "cleanup": 1
+ }
+}
