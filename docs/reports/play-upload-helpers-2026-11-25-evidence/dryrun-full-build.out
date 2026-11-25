@@ -1,0 +1,22 @@
+
+===== aab: full build
+  [dry-run answers Read-Host 'Upload key password for rora-upload-test.jks' (SecureString: True)]
+Upload certificate SHA-256: 54:54:1E:54:89:4E:FB:D9:A7:AE:78:7C:0E:4C:31:D7:9D:7E:62:73:DF:3F:D4:63:0F:CD:E6:8A:56:83:CC:9A
+Building 2.2.19 (2219) from C:\rw\play-2219. This takes about 5-10 minutes; the log is C:\rw\play-dry\out\build-2.2.19-2219.log
+  PASS  Phone freeze check  PHONE UI FREEZE: PASS against release/2.2.19z.7 (8e4a50098b8c).
+  PASS  Signed by the upload key  jarsigner verified: True; signer SHA-256 matches the keystore
+  PASS  Package and version  package com.rorasocial.app, versionCode 2219, versionName 2.2.19
+  PASS  SDK levels  minSdk 24, targetSdk 36
+  PASS  No advertising ID permission  AD_ID absent: True (13 permissions)
+  PASS  FOREGROUND_SERVICE_MICROPHONE present  
+  PASS  Phone entry  packaged index-CD6VQJ1y.js (expected index-CD6VQJ1y.js)
+  PASS  Artifact inspector  4 native libraries 16 KB aligned: True; issues: 0
+
+Ready for Play: C:\rw\play-dry\out\rora-2.2.19-2219.aab
+Size:          15944115 bytes
+SHA-256:       47FEE0F8DFADD5620E5586668DCB48CFEE68C6274BE26E1F8A4BA14551FA20EB
+All 8 checks PASS.
+----- aab: full build -> exit 0; Read-Host calls 1; signing/password env vars left: 0 
+
+DRYRUN-DONE build
+EXIT 0
