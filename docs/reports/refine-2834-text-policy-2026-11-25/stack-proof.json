@@ -1,0 +1,321 @@
+{
+ "proof": "textPolicyStack.dockerproof.mjs",
+ "at": "2026-11-25T08:44:05.404Z",
+ "provenance": {
+  "serverCommit": "b15b984a5b995de470710a479710da1918e46935",
+  "uncommittedFiles": 0
+ },
+ "stack": {
+  "postgres": "postgres:17 (disposable)",
+  "postgrest": "postgrest/postgrest:v14.12",
+  "redis": "redis:7.4-alpine",
+  "rateLimitBackend": "redis"
+ },
+ "cases": 24,
+ "passed": 24,
+ "results": [
+  {
+   "case": "canary in a Main DM -> delivered",
+   "got": [
+    201,
+    1
+   ],
+   "expected": [
+    201,
+    1
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in a Verse DM inside a PUBLIC Verse -> delivered (DMs are free everywhere)",
+   "got": [
+    201,
+    1
+   ],
+   "expected": [
+    201,
+    1
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in a Look Into send -> delivered",
+   "got": [
+    201,
+    2
+   ],
+   "expected": [
+    201,
+    2
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in a public Main comment -> refused (existing message)",
+   "got": [
+    422,
+    "content_refused",
+    "This message can't be sent",
+    0
+   ],
+   "expected": [
+    422,
+    "content_refused",
+    "This message can't be sent",
+    0
+   ],
+   "pass": true
+  },
+  {
+   "case": "swearing in a public Main comment -> posted",
+   "got": [
+    201,
+    1
+   ],
+   "expected": [
+    201,
+    1
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in a Main bio -> refused",
+   "got": [
+    422,
+    "content_refused"
+   ],
+   "expected": [
+    422,
+    "content_refused"
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in an INVITE-ONLY Verse chat -> posted",
+   "got": [
+    201,
+    1
+   ],
+   "expected": [
+    201,
+    1
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in an INVITE-ONLY Verse post comment -> posted (the post's Verse decides)",
+   "got": [
+    201,
+    1
+   ],
+   "expected": [
+    201,
+    1
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in an INVITE-ONLY Verse discussion -> posted",
+   "got": [
+    201,
+    1
+   ],
+   "expected": [
+    201,
+    1
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary on an INVITE-ONLY Verse card -> posted",
+   "got": [
+    201,
+    1
+   ],
+   "expected": [
+    201,
+    1
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in a predefined invite-only Verse (Tech, by type) -> posted",
+   "got": [
+    201
+   ],
+   "expected": [
+    201
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in a PUBLIC Verse chat -> refused",
+   "got": [
+    422,
+    "content_refused"
+   ],
+   "expected": [
+    422,
+    "content_refused"
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in a PUBLIC Verse post comment -> refused (the post's Verse decides)",
+   "got": [
+    422,
+    "content_refused"
+   ],
+   "expected": [
+    422,
+    "content_refused"
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in an UNLISTED Verse discussion -> refused (public rule)",
+   "got": [
+    422
+   ],
+   "expected": [
+    422
+   ],
+   "pass": true
+  },
+  {
+   "case": "canary in the predefined public Verse (Aesthetic, by type) -> refused",
+   "got": [
+    422
+   ],
+   "expected": [
+    422
+   ],
+   "pass": true
+  },
+  {
+   "case": "swearing in a PUBLIC Verse chat -> posted",
+   "got": [
+    201
+   ],
+   "expected": [
+    201
+   ],
+   "pass": true
+  },
+  {
+   "case": "the same text: 3 copies in 10 min posted, the 4th refused (across surfaces, case-folded)",
+   "got": [
+    [
+     201,
+     201,
+     201
+    ],
+    422,
+    422,
+    "duplicate_text"
+   ],
+   "expected": [
+    [
+     201,
+     201,
+     201
+    ],
+    422,
+    422,
+    "duplicate_text"
+   ],
+   "pass": true,
+   "message": "You've already posted this a few times. Write something new, or try again in a few minutes."
+  },
+  {
+   "case": "short replies are never duplicates",
+   "got": [
+    201,
+    201,
+    201,
+    201,
+    201,
+    201
+   ],
+   "expected": [
+    201,
+    201,
+    201,
+    201,
+    201,
+    201
+   ],
+   "pass": true
+  },
+  {
+   "case": "a flood: 20 public writes in 30 s posted, the 21st slowed down with Retry-After",
+   "got": [
+    true,
+    429,
+    "slow_down",
+    true
+   ],
+   "expected": [
+    true,
+    429,
+    "slow_down",
+    true
+   ],
+   "pass": true,
+   "message": "You're posting very fast. Wait a few seconds, then try again.",
+   "retryAfterSeconds": 30
+  },
+  {
+   "case": "DMs: 30 identical messages in a burst, all delivered (no spam limit, no screening)",
+   "got": [
+    true,
+    30
+   ],
+   "expected": [
+    true,
+    30
+   ],
+   "pass": true
+  },
+  {
+   "case": "an invite-only Verse: 25 identical messages in a burst, all posted",
+   "got": true,
+   "expected": true,
+   "pass": true
+  },
+  {
+   "case": "the counters live in Redis (production's store), per account",
+   "got": [
+    true,
+    true,
+    false
+   ],
+   "expected": [
+    true,
+    true,
+    false
+   ],
+   "pass": true
+  },
+  {
+   "case": "a post with the canary: public Verse refused, invite-only Verse published, swearing published",
+   "got": [
+    "rejected",
+    "approved",
+    "approved"
+   ],
+   "expected": [
+    "rejected",
+    "approved",
+    "approved"
+   ],
+   "pass": true
+  },
+  {
+   "case": "the rate-limit store answering is Redis, not the memory fallback",
+   "got": "redis",
+   "expected": "redis",
+   "pass": true
+  }
+ ]
+}
