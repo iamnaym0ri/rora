@@ -2,6 +2,7 @@
 
 iMac agent, exec imac-mwvcugf3-dc565, 24-25 Nov 2026 (UTC). Lane: iOS native + the shared call client parts
 named in the request. Branch `imac/refine` (fast-forwarded to main `cef38ab04`, then the fix).
+Updated 25 Nov, exec imac-mwvlz2uu-se7wn (#2819): **A6 PASS on 2.2.19z.7** (section 9).
 
 ## Summary
 
@@ -9,10 +10,10 @@ named in the request. Branch `imac/refine` (fast-forwarded to main `cef38ab04`, 
 |---|---|
 | Root cause | **Found.** On iOS, the remote voices play through LiveKit's WebAudio mix (`webAudioMix: true`). WebKit on iOS **interrupts every WebAudio context when the app enters the background**, unless the page's `navigator.audioSession.type` is `playback` or `play-and-record`. Rora leaves it at `auto`. Microphone capture isn't subject to that rule, so the mic kept sending. Android plays plain `<audio>` (since 9 Nov), which has no such rule. |
 | Proof | WebKit source and WebKit's own layout test (below), plus a **reproduction in Rora's own shell** on the iOS Simulator with LiveKit's exact playback path: with `auto`, the playback context rendered **0 s in 13.2 s** in the background; with `play-and-record` it rendered **14.2 s in 14.2 s**. |
-| Fix | **Implemented, not released, not device-verified:** `imac/refine` **`45afb0452`**. On iOS, `setCallAudioActive()` holds `navigator.audioSession.type = 'play-and-record'` while the call's audio is held and returns it to `auto` at hang-up. 17 lines in `callDevice.js` plus 1 test. |
-| Phone | Read-only only: iOS **27.0** (24A437); Rora's WebView has `navigator.audioSession` (type `auto`). No tap, no Home, no install. |
-| 2.5.4 | Today: **real rejection risk** if a reviewer locks during a call (the call becomes one-way). With the fix, the use is the textbook one (a call's audio in the background). |
-| Needed from the owner | Approval of the phone change, and one A6 retest on a build with the fix (section 7). |
+| Fix | **Released in 2.2.19z.7 and passed on the iPhone (owner's A6, 25 Nov):** `imac/refine` **`45afb0452`**, in `release/2.2.19z.7` `8e4a50098` (entry `index-CD6VQJ1y.js`). On iOS, `setCallAudioActive()` holds `navigator.audioSession.type = 'play-and-record'` while the call's audio is held and returns it to `auto` at hang-up. 17 lines in `callDevice.js` plus 1 test. |
+| Phone | iOS **27.0** (24A437). 2.2.19z.7 installed in place 25 Nov 01:15:14Z. **A6 PASS** (owner): call on account 28, Home, then lock: the other side stayed audible throughout. The in-page recorder was lost to an app restart (04:10:17Z) before it could be read, so there are no device readings (section 9). |
+| 2.5.4 | **Answer: Rora uses background `audio` for live calls (two-way voice that continues in the background, A6 PASS). Keep `UIBackgroundModes = [audio]`.** F3 is closed. Before 2.2.19z.7 a locked call went one-way: a real rejection risk. |
+| Needed from the owner | Nothing more for A6. Both steps of section 7 are done: the change was approved and released in 2.2.19z.7, and the retest passed. |
 
 ## 1. What the owner saw
 
@@ -158,7 +159,7 @@ Notes:
 **Recommendation: A.** It is WebKit's designed mechanism for exactly this (bug 261554), keeps the sliders, needs no
 native change, and is easy to undo.
 
-## 5. The fix (`imac/refine` `45afb0452`, pushed; not released)
+## 5. The fix (`imac/refine` `45afb0452`; released in 2.2.19z.7)
 
 - `rora-frontend/src/main/messages/vc/lib/callDevice.js`:
   - new `holdCallAudioSession(active)`: iOS only; feature-detected; never throws.
@@ -191,8 +192,14 @@ native change, and is easy to undo.
   - **Risk: medium-high** if the review notes mention calls, as they do. F3 stays FIX-BEFORE-SUBMIT.
 - **With the fix:** a two-way call that continues in the background is the textbook use of `audio`; the WebRTC apps
   on the Store do this. The `voip` mode isn't needed: it is for PushKit VoIP pushes, which also require CallKit.
+- **The 2.5.4 answer (25 Nov, after A6 PASS on 2.2.19z.7):** background `audio` is used for live calls. The
+  microphone and the other side's voice both continue after Home and lock. **Keep `UIBackgroundModes = [audio]`;**
+  `voip` isn't needed. A one-line note for App Review: "Calls continue in the background (audio mode): the call's
+  microphone and the other participants' voices keep playing after Home or lock." F3 (store assessment) is closed.
 
 ## 7. What I need from the owner
+
+**Done, 25 Nov:** items 1 and 2 (approved, released in 2.2.19z.7, A6 PASS; section 9). Item 3 was not needed.
 
 1. **Approve the phone change** (fix A), to ride the next phone release.
 2. **The A6 retest on that build**, about 5 minutes, with a second party: the owner's own account on the website or
@@ -217,7 +224,34 @@ native change, and is easy to undo.
 - **The iOS interruption handler** (`RoraCallDevice.swift:26-31`): on an AVAudioSession interruption (phone call,
   Siri, alarm) it releases the session without telling the page. Android sends `rora:call-audio-interrupted`
   (`RoraDevicePlugin.java:81`), which `useLiveKitRoom.js:443-446` handles. Pre-existing, not part of A6, not changed.
-- Lock-screen Now Playing during calls (risk A2) can only be seen on a device.
+- **Lock-screen Now Playing during calls** (risk A(2)): not observed. The recorder was lost before it could be read,
+  and the owner didn't mention one. Worth a glance on the lock screen in the next call; don't press its Pause if
+  one shows.
+- **Speaker route after a background stay** (risk A(1)): the owner heard the other side throughout; the route itself
+  wasn't recorded.
+
+## 9. A6 retest on 2.2.19z.7: PASS (owner, 25 Nov)
+
+- **The owner, 25 Nov: "it works now."** On the iPhone with 2.2.19z.7 (account 28), the owner made a call, pressed
+  Home, then locked the phone, and could hear the other side throughout. The mic already worked before the fix.
+- **Build:** `release/2.2.19z.7` = `8e4a50098` (main `865fab0b6`), entry `index-CD6VQJ1y.js`, installed in place
+  01:15:14Z (receipt below). Fix A is in the built entry (`play-and-record`).
+- **The recorder couldn't be read.** Read-only through Web Inspector at 04:14Z (no tap, no WDA, no restart):
+  - `window.__rcw` was gone: `hooked false`, `AudioContext` no longer wrapped;
+  - the page loaded at **04:10:17.714Z** (`performance.timeOrigin`), navigation type `navigate` (a fresh load,
+    most likely an app relaunch, not a WebView reload);
+  - the entry was still `index-CD6VQJ1y.js`; the page was visible; `navigator.audioSession.type` was `auto`, with
+    no call;
+  - the request reached the iMac at 04:13:22Z, after that restart.
+- **So there are no device readings for the passing call:** not the type during the call or after hang-up, not the
+  AudioContext states through Home and lock, not interruption events, and not whether a Now Playing player showed.
+  The watcher's last saved poll (02:01:12Z) had no call. The syslog capture had stopped at 02:01Z.
+- **The owner's result stands.** What it shows is the A6 outcome itself. The mechanism behind it (section 3) was
+  proven in Rora's own shell on the Simulator: `play-and-record` keeps the playback context running in the
+  background.
+- The watcher removed itself with the restart. Nothing of it is left in the app.
+- Evidence: `/Users/josh/Projects/rora-2219z7-release-evidence/a6pass/` (`peek.js`, `nav.js`, `nav-read.json`);
+  install receipt `/Users/josh/Projects/rora-2219z7-release-evidence/report/iphone-install-calltest-2219z7.md`.
 
 ## Evidence
 
