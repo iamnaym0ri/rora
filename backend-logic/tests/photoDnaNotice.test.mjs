@@ -42,7 +42,8 @@ test("served only while PhotoDNA is configured: off, partial and malformed confi
   expect(JSON.stringify(notice.conditionalInterimNotices(ON))).not.toContain(ON.PHOTODNA_SUBSCRIPTION_KEY);
 });
 
-test("GET /rora/main/legal/catalog: the catalog's own notices always, the PhotoDNA notice only while configured", async () => {
+test("GET /rora/main/legal/catalog: the catalog's own notices and the AI setup notice always, the PhotoDNA notice only while configured", async () => {
+  const { AI_SETUP_NOTICE } = await import("../roraArch/services/aiSetupNotice.js");
   vi.resetModules();
   vi.doMock("../shared/db.js", () => ({ supabase: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }) } }));
   const { getPublicLegalCatalog } = await import("../roraArch/services/legalConsentService.js");
@@ -55,10 +56,11 @@ test("GET /rora/main/legal/catalog: the catalog's own notices always, the PhotoD
     return body;
   };
   const off = await call({});
-  expect(off.interimNotices).toEqual(catalog.interimNotices);
+  // Release 2.2.19z.8 (#2828): the AI setup notice is always served (aiSetupNotice.js).
+  expect(off.interimNotices).toEqual({ ...catalog.interimNotices, "ai-setup-interim": AI_SETUP_NOTICE });
   expect(off.documents).toEqual(catalog.documents);
   const on = await call(ON);
-  expect(on.interimNotices).toEqual({ ...catalog.interimNotices, "photodna-hash-check": notice.PHOTODNA_NOTICE });
+  expect(on.interimNotices).toEqual({ ...catalog.interimNotices, "photodna-hash-check": notice.PHOTODNA_NOTICE, "ai-setup-interim": AI_SETUP_NOTICE });
   expect(on.documents).toEqual(catalog.documents);
   expect(on.current).toEqual(catalog.current);
   expect(JSON.stringify(on)).not.toContain(ON.PHOTODNA_SUBSCRIPTION_KEY);

@@ -22,6 +22,7 @@
 // itself is unchanged.
 import crypto from "node:crypto";
 import { photoDnaConfig } from "./matchers/photoDna.js";
+import { SERVED_INTERIM_NOTICES } from "../../roraArch/services/aiSetupNotice.js";
 
 export const PHOTODNA_NOTICE_ID = "photodna-hash-check";
 
@@ -59,9 +60,12 @@ export function conditionalInterimNotices(env = process.env) {
   return photoDnaConfig(env).state === "configured" ? { [PHOTODNA_NOTICE_ID]: PHOTODNA_NOTICE } : {};
 }
 
-/** The catalog's own notices, plus the conditional ones (which never replace a catalog notice). */
+/**
+ * The catalog's own notices, plus the conditional ones and the always-served ones (release 2.2.19z.8: the AI setup
+ * notice, aiSetupNotice.js). An added notice never replaces a catalog notice.
+ */
 export function publicInterimNotices(catalogNotices, env = process.env) {
   const own = catalogNotices && typeof catalogNotices === "object" ? catalogNotices : {};
-  const added = Object.entries(conditionalInterimNotices(env)).filter(([id]) => !Object.hasOwn(own, id));
+  const added = Object.entries({ ...conditionalInterimNotices(env), ...SERVED_INTERIM_NOTICES }).filter(([id]) => !Object.hasOwn(own, id));
   return { ...own, ...Object.fromEntries(added) };
 }
