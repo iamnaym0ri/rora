@@ -1,8 +1,8 @@
 {
  "proof": "textPolicyStack.dockerproof.mjs",
- "at": "2026-11-25T08:44:05.404Z",
+ "at": "2026-11-25T09:05:29.053Z",
  "provenance": {
-  "serverCommit": "b15b984a5b995de470710a479710da1918e46935",
+  "serverCommit": "a0287472a8901448d4612c1b919f510f746dab23",
   "uncommittedFiles": 0
  },
  "stack": {
@@ -11,8 +11,8 @@
   "redis": "redis:7.4-alpine",
   "rateLimitBackend": "redis"
  },
- "cases": 24,
- "passed": 24,
+ "cases": 31,
+ "passed": 31,
  "results": [
   {
    "case": "canary in a Main DM -> delivered",
@@ -212,6 +212,7 @@
     ],
     422,
     422,
+    "content_refused",
     "duplicate_text"
    ],
    "expected": [
@@ -222,6 +223,7 @@
     ],
     422,
     422,
+    "content_refused",
     "duplicate_text"
    ],
    "pass": true,
@@ -308,6 +310,222 @@
     "rejected",
     "approved",
     "approved"
+   ],
+   "pass": true
+  },
+  {
+   "case": "level 3: everyday swearing in a public comment, Verse chat, Verse post comment and bio -> posted",
+   "got": [
+    201,
+    201,
+    201,
+    201
+   ],
+   "expected": [
+    201,
+    201,
+    201,
+    201
+   ],
+   "pass": true
+  },
+  {
+   "case": "level 2: an insult aimed at someone (Main comment, public Verse post comment, public chat with an @mention, bio) -> refused in place",
+   "got": [
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    0,
+    0
+   ],
+   "expected": [
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    0,
+    0
+   ],
+   "pass": true
+  },
+  {
+   "case": "level 2: graphic sexual language (public Verse chat, Main comment) -> refused in place",
+   "got": [
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ]
+   ],
+   "expected": [
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    [
+     422,
+     "content_refused",
+     "aimed_at_someone",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ]
+   ],
+   "pass": true
+  },
+  {
+   "case": "level 3: 3 swear words out of 3 (over the limit) -> refused with the friendly message",
+   "got": [
+    [
+     422,
+     "content_refused",
+     "less_swearing",
+     "Try that with a little less swearing."
+    ],
+    [
+     422,
+     "content_refused",
+     "less_swearing",
+     "Try that with a little less swearing."
+    ]
+   ],
+   "expected": [
+    [
+     422,
+     "content_refused",
+     "less_swearing",
+     "Try that with a little less swearing."
+    ],
+    [
+     422,
+     "content_refused",
+     "less_swearing",
+     "Try that with a little less swearing."
+    ]
+   ],
+   "pass": true
+  },
+  {
+   "case": "level 3: 3 swear words out of 9 (under the limit) -> posted",
+   "got": [
+    201,
+    1
+   ],
+   "expected": [
+    201,
+    1
+   ],
+   "pass": true
+  },
+  {
+   "case": "the same texts in a Main DM, a Verse DM in a public Verse, and an invite-only Verse (chat, post comment, discussion) -> all delivered",
+   "got": [
+    true,
+    20,
+    4,
+    4
+   ],
+   "expected": [
+    true,
+    20,
+    4,
+    4
+   ],
+   "pass": true
+  },
+  {
+   "case": "posts: aimed and dense refused with the level's wording in a public Verse; published in an invite-only Verse; everyday swearing published",
+   "got": [
+    [
+     "rejected",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    [
+     "rejected",
+     "Try that with a little less swearing."
+    ],
+    [
+     "approved",
+     null
+    ],
+    [
+     "approved",
+     null
+    ],
+    [
+     "approved",
+     null
+    ]
+   ],
+   "expected": [
+    [
+     "rejected",
+     "This looks aimed at someone. Rora doesn't allow insults or sexual comments directed at people."
+    ],
+    [
+     "rejected",
+     "Try that with a little less swearing."
+    ],
+    [
+     "approved",
+     null
+    ],
+    [
+     "approved",
+     null
+    ],
+    [
+     "approved",
+     null
+    ]
    ],
    "pass": true
   },

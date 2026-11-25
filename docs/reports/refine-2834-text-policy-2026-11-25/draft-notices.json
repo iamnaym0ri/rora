@@ -1,5 +1,5 @@
 {
- "_status": "DRAFT for the owner's approval (#2834). Not wired, not served, not published. On a yes, the release adds them as API-served notices (the ai-setup-interim pattern: backend-logic/roraArch/services/*Notice.js + publicInterimNotices), never in shared/legal/catalog.json (bundled by every client: phone freeze). [release date] is filled with the release's date.",
+ "_status": "DRAFT for the owner's approval (#2834, revised for #2836: three levels for public text). Not wired, not served, not published. On a yes, the release adds them as API-served notices (the ai-setup-interim pattern: backend-logic/roraArch/services/*Notice.js + publicInterimNotices), never in shared/legal/catalog.json (bundled by every client: phone freeze). [release date] is filled with the release's date.",
  "notices": [
   {
    "id": "private-spaces-interim",
@@ -10,10 +10,10 @@
    ],
    "title": "Changes to safety checks",
    "paragraphs": [
-    "From [release date], Rora checks less of what you write and send. This notice replaces what this policy and its other added notices say about text checks, held messages and nudity checks in direct messages. Everything else they say about safety checks still applies.",
+    "From [release date], Rora changes what it checks in what you write and send: direct messages and invite-only Verses are checked less, and public text is checked as described below. This notice replaces what this policy and its other added notices say about text checks, held messages and nudity checks in direct messages. Everything else they say about safety checks still applies.",
     "Direct messages. The text of direct messages is not checked at all: nothing you write in a direct message, a group conversation, a Look Into message or a Verse direct message is refused, held for review or matched against a word list. Images and videos you send in direct messages are still checked against known child sexual abuse material before they are stored. They are not sent to Google Cloud Vision for a nudity check, unless someone in the conversation is 16 or 17 or their age isn't known.",
     "Invite-only Verses. The text in an invite-only Verse (posts, comments, chat, Channel Hub, discussions and profiles) is not checked. Images and videos there are checked as before.",
-    "Public spaces. In public Verses, in Main comments and posts, and in profile bios and Verse profiles, text is checked only for the most serious abuse: slurs, hate speech against a protected group, violent or terrorist threats, harassment that urges someone to harm themselves, and requests for sexual material involving children. That text is refused, and you see \"This message can't be sent\". Ordinary swearing and insults are not refused, and nothing is held for review. Posting the same text several times in a few minutes, or posting very fast, is limited for a short time.",
+    "Public spaces. In public Verses, in Main comments and posts, and in profile bios and Verse profiles, text is checked automatically before it is posted, on Rora's own servers. It is refused if it contains the most serious abuse (slurs, hate speech against a protected group, violent or terrorist threats, harassment that urges someone to harm themselves, and requests for sexual material involving children), swearing used as an insult aimed at someone, or graphic sexual language. Everyday swearing is allowed, but a short text made mostly of swear words is refused. Nothing is held for review. Posting the same text several times in a few minutes, or posting very fast, is limited for a short time.",
     "Reports and blocks work everywhere, including in direct messages and invite-only Verses. The operator can still read a direct message when reviewing a report, when preserving a conversation linked to a child-safety report or match, or when answering a lawful request."
    ],
    "acceptance": "none"
@@ -26,8 +26,8 @@
    ],
    "title": "Changes to safety checks",
    "paragraphs": [
-    "From [release date], what \"Community standards\", \"Mature subjects and explicit content\", \"Safety checks on what you share\" and \"Messages and calls\" say about text checks, held messages and nudity checks is narrowed as follows. Everything else in them still applies.",
-    "The text of direct messages and of invite-only Verses is not checked, and nothing is held for review. In public spaces, only slurs, hate speech, threats, harassment that urges self-harm and requests for sexual material involving children are refused before they are posted, and repeated or very fast posting is limited for a short time. Every image and video is still checked against known child sexual abuse material before it is stored; images and videos in direct messages are checked for nudity only when someone in the conversation is 16 or 17 or their age isn't known.",
+    "From [release date], what \"Community standards\", \"Mature subjects and explicit content\", \"Safety checks on what you share\" and \"Messages and calls\" say about text checks, held messages and nudity checks is replaced as follows. Everything else in them still applies.",
+    "The text of direct messages and of invite-only Verses is not checked, and nothing is held for review. In public spaces, text is refused before it is posted when it contains slurs, hate speech, threats, harassment that urges self-harm or requests for sexual material involving children, when it uses swearing as an insult aimed at someone, when it is graphic sexual language, or when it is mostly swear words. Everyday swearing is allowed, and repeated or very fast posting is limited for a short time. Every image and video is still checked against known child sexual abuse material before it is stored; images and videos in direct messages are checked for nudity only when someone in the conversation is 16 or 17 or their age isn't known.",
     "These Terms and the community standards still apply everywhere, including in direct messages and invite-only Verses, and you can report or block anyone there."
    ],
    "acceptance": "none"

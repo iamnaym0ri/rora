@@ -2,6 +2,8 @@
 
 Owner decision, 25 Nov 2026; it replaces the scope of PS-SAFE-API-011 (29 Oct). Server role, `server/refine`.
 
+> **Revised by #2836 (same build):** public text now has three levels (extreme refused; insults aimed at someone and graphic sexual language refused; everyday swearing allowed under a density limit), the duplicate-text refusal answers `content_refused` with `refusal: "duplicate_text"`, and the §6 wording below is superseded by the revised `draft-notices.json`. The note in §3 that clients show a 422's `data.message` was wrong for Verse post comments and Channel Hub. See `refine-2836-public-text-levels-2026-11-25.md`.
+
 - **Built:** code `f35d63dab` (term lists), `5baf43ad7` (policy, gate, spam limits, post-write pass, post gate, legal re-hash), `b15b984a5` (DM media). Report commit on top.
 - **Not done, by instruction:** no deploy, no migration, nothing published. It ships as one server release after the owner's yes.
 - **No client change.** `rora-frontend` is untouched, so the store AAB (`release/2.2.19z.7`) is unaffected.
