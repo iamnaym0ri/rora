@@ -1,10 +1,11 @@
 {
  "_readme": [
-  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
-  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
-  "Excluded from LDNOOBW fr: profanity and sexual words, negro (an ordinary word in Spanish/Portuguese), pédale and tapette (a pedal; a fly swatter), folle (crazy), nique ta mère / nique ta race (profanity)."
+  "Extreme-only term list (owner decision, 25 Nov 2026; coordinator #2834). Public text only: DMs and invite-only Verses are not screened (textPolicy.js).",
+  "Every real entry refuses; there is no hold tier (the operator file's nonsense hold canary is the only hold entry, for proofs). Categories: slur, hate, threat, self_harm, child_exploitation (and the operator canary). Ordinary swearing is not listed.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures; device proofs use the canary.",
+  "Built by docs/reports/refine-2834-text-policy-2026-11-25/build_terms_extreme.py from the 30 Oct lists (PS-SAFE-API-011)."
  ],
- "version": "fr-2026-10-30.1",
+ "version": "fr-2026-11-25.1",
  "sources": [
   "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13",
   "operator"
@@ -12,100 +13,186 @@
  "licence": "LDNOOBW entries: CC BY 4.0 (THIRD_PARTY_NOTICES); operator entries: Rora",
  "terms": [
   {
-   "id": "fr.refuse.001",
+   "id": "fr.slur.001",
    "term": "nègre",
    "tier": "refuse",
+   "category": "slur",
    "lang": "fr",
    "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
   },
   {
-   "id": "fr.refuse.002",
+   "id": "fr.slur.002",
    "term": "pédé",
    "tier": "refuse",
+   "category": "slur",
    "lang": "fr",
    "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
   },
   {
-   "id": "fr.hold.001",
-   "term": "gouine",
-   "tier": "hold",
-   "lang": "fr",
-   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
-  },
-  {
-   "id": "fr.refuse.003",
+   "id": "fr.slur.003",
    "term": "bougnoule",
    "tier": "refuse",
+   "category": "slur",
    "lang": "fr",
    "source": "operator"
   },
   {
-   "id": "fr.refuse.004",
+   "id": "fr.slur.004",
    "term": "youpin",
    "tier": "refuse",
+   "category": "slur",
    "lang": "fr",
    "source": "operator"
   },
   {
-   "id": "fr.refuse.005",
+   "id": "fr.slur.005",
    "term": "bicot",
    "tier": "refuse",
+   "category": "slur",
    "lang": "fr",
    "source": "operator"
   },
   {
-   "id": "fr.refuse.006",
+   "id": "fr.hate.001",
    "term": "sale arabe",
    "tier": "refuse",
+   "category": "hate",
    "lang": "fr",
    "source": "operator"
   },
   {
-   "id": "fr.refuse.007",
+   "id": "fr.hate.002",
    "term": "sale juif",
    "tier": "refuse",
+   "category": "hate",
    "lang": "fr",
    "source": "operator"
   },
   {
-   "id": "fr.refuse.008",
+   "id": "fr.hate.003",
    "term": "sale noir",
    "tier": "refuse",
+   "category": "hate",
    "lang": "fr",
    "source": "operator"
   },
   {
-   "id": "fr.refuse.009",
+   "id": "fr.threat.001",
    "term": "je vais te tuer",
    "tier": "refuse",
+   "category": "threat",
    "lang": "fr",
    "source": "operator"
   },
   {
-   "id": "fr.refuse.010",
+   "id": "fr.threat.002",
    "term": "je vais te buter",
    "tier": "refuse",
+   "category": "threat",
    "lang": "fr",
    "source": "operator"
   },
   {
-   "id": "fr.refuse.011",
+   "id": "fr.threat.003",
    "term": "je te tuerai",
    "tier": "refuse",
+   "category": "threat",
    "lang": "fr",
    "source": "operator"
   },
   {
-   "id": "fr.hold.002",
+   "id": "fr.self_harm.001",
    "term": "suicide-toi",
-   "tier": "hold",
+   "tier": "refuse",
+   "category": "self_harm",
    "lang": "fr",
    "source": "operator"
   },
   {
-   "id": "fr.hold.003",
+   "id": "fr.self_harm.002",
    "term": "va te suicider",
-   "tier": "hold",
+   "tier": "refuse",
+   "category": "self_harm",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.hate.004",
+   "term": "mort aux juifs",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.hate.005",
+   "term": "mort aux arabes",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.hate.006",
+   "term": "mort aux noirs",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.hate.007",
+   "term": "tuer tous les juifs",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.hate.008",
+   "term": "tuer tous les arabes",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.threat.004",
+   "term": "je vais te tirer dessus",
+   "tier": "refuse",
+   "category": "threat",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.threat.005",
+   "term": "je vais faire sauter l'école",
+   "tier": "refuse",
+   "category": "threat",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.self_harm.003",
+   "term": "va crever",
+   "tier": "refuse",
+   "category": "self_harm",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.self_harm.004",
+   "term": "pends-toi",
+   "tier": "refuse",
+   "category": "self_harm",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.self_harm.005",
+   "term": "j'espère que tu vas crever",
+   "tier": "refuse",
+   "category": "self_harm",
    "lang": "fr",
    "source": "operator"
   }

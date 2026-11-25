@@ -1,22 +1,27 @@
 {
-  "_readme": [
-    "PS-SAFE-API-011 operator term file. Each entry: term, tier (refuse | hold), lang (BCP 47 or 'any').",
-    "refuse: slurs and threats; the text is never written. hold: borderline; the text is kept from delivery for review.",
-    "The canaries are nonsense terms for on-device proofs, one per tier (owner decision 29 Oct: real slurs appear only in term data and test fixtures, never in production traffic). Until the hold path ships, a hold-tier term is refused (422), as the held-text contract says."
-  ],
-  "version": "operator-2026-10-30.2",
-  "terms": [
-    {
-      "term": "zqxv-canary-refuse",
-      "tier": "refuse",
-      "lang": "any",
-      "id": "canary.refuse"
-    },
-    {
-      "term": "zqxv-canary-hold",
-      "tier": "hold",
-      "lang": "any",
-      "id": "canary.hold"
-    }
-  ]
+ "_readme": [
+  "Extreme-only term list (owner decision, 25 Nov 2026; coordinator #2834). Public text only: DMs and invite-only Verses are not screened (textPolicy.js).",
+  "Every real entry refuses; there is no hold tier (the operator file's nonsense hold canary is the only hold entry, for proofs). Categories: slur, hate, threat, self_harm, child_exploitation (and the operator canary). Ordinary swearing is not listed.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures; device proofs use the canary.",
+  "Built by docs/reports/refine-2834-text-policy-2026-11-25/build_terms_extreme.py from the 30 Oct lists (PS-SAFE-API-011)."
+ ],
+ "version": "operator-2026-11-25.1",
+ "terms": [
+  {
+   "id": "canary.refuse",
+   "term": "zqxv-canary-refuse",
+   "tier": "refuse",
+   "category": "canary",
+   "lang": "any",
+   "source": "operator"
+  },
+  {
+   "id": "canary.hold",
+   "term": "zqxv-canary-hold",
+   "tier": "hold",
+   "category": "canary",
+   "lang": "any",
+   "source": "operator"
+  }
+ ]
 }

@@ -1,6 +1,6 @@
 /**
- * PS-SAFE-API-011: the curated term lists (coordinator decision 29 Oct under
- * the owner's Part 4 decision). REAL loader and matcher over the REAL term
+ * The extreme-only term lists (owner decision 25 Nov 2026, #2834; built from the
+ * PS-SAFE-API-011 lists of 29 Oct). REAL loader and matcher over the REAL term
  * files. Slurs appear only in the data files: this test reads them from there
  * and never spells one out. The benign corpus is ordinary text in the seven
  * languages, chosen to hit everyday words near excluded terms.
@@ -13,6 +13,7 @@ import { TERM_FILE_NAMES, loadTermList, screenText, compileTerm, normalizeText }
 
 const file = (name) => JSON.parse(readFileSync(new URL(`../moderationArch/textSafety/terms/${name}.json`, import.meta.url), "utf8"));
 const LANGS = ["en", "es", "fr", "de", "ja", "ko", "zh-Hant"];
+const CATEGORIES = ["slur", "hate", "threat", "self_harm", "child_exploitation"];
 const SOURCE = /^(dsojevic\/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#[a-z0-9 -]+(\+plural)?|LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13|operator)$/;
 const decision = (text) => screenText(text).decision;
 const RANK = { allow: 0, hold: 1, refuse: 2 };
@@ -21,17 +22,18 @@ describe("the files", () => {
   test("all eight files load (operator + seven languages); every version is reported", () => {
     expect(TERM_FILE_NAMES).toEqual(["operator", ...LANGS]);
     const list = loadTermList();
-    expect(list.versions).toEqual(["operator-2026-10-30.2", ...LANGS.map((l) => `${l}-2026-10-30.1`)]);
+    expect(list.versions).toEqual(["operator-2026-11-25.1", ...LANGS.map((l) => `${l}-2026-11-25.1`)]);
     expect(list.terms.length).toBe(TERM_FILE_NAMES.reduce((n, name) => n + file(name).terms.length, 0));
   });
-  test.each(LANGS)("%s: both tiers present; every entry has an opaque id, its language, a pinned source and a tier", (lang) => {
+  // Owner decision, 25 Nov 2026 (#2834): the extreme-only list. Every real entry refuses (no hold tier); each names
+  // its category; ids are opaque and carry the category, never the term.
+  test.each(LANGS)("%s: refuse only; every entry has an opaque id, a category, its language, a pinned source", (lang) => {
     const doc = file(lang);
-    const tiers = new Set(doc.terms.map((t) => t.tier));
-    expect(tiers).toEqual(new Set(["refuse", "hold"]));
+    expect(new Set(doc.terms.map((t) => t.tier))).toEqual(new Set(["refuse"]));
     const ids = new Set();
     for (const t of doc.terms) {
-      expect(t.id).toMatch(new RegExp(`^${lang}\\.(refuse|hold)\\.\\d{3}$`));
-      expect(t.id.startsWith(`${lang}.${t.tier}.`)).toBe(true);
+      expect(CATEGORIES).toContain(t.category);
+      expect(t.id).toMatch(new RegExp(`^${lang}\\.${t.category}\\.\\d{3}$`));
       expect(normalizeText(t.id)).not.toContain(normalizeText(t.term));
       expect(t.lang).toBe(lang);
       expect(t.source).toMatch(SOURCE);
@@ -39,10 +41,40 @@ describe("the files", () => {
     }
     expect(doc.licence).toMatch(/THIRD_PARTY_NOTICES/);
   });
-  test("one nonsense canary per tier in the operator file", () => {
+  test("the categories: English carries all five; every language carries slurs, threats and self-harm incitement", () => {
+    expect(new Set(file("en").terms.map((t) => t.category))).toEqual(new Set(CATEGORIES));
+    for (const lang of LANGS) for (const category of ["slur", "threat", "self_harm"]) {
+      expect(file(lang).terms.some((t) => t.category === category), `${lang} ${category}`).toBe(true);
+    }
+  });
+  test("the operator file: the refuse canary, and the nonsense hold canary as the ONLY hold entry anywhere", () => {
     expect(decision("zqxv-canary-refuse")).toBe("refuse");
     expect(decision("a note with zqxv-canary-hold inside")).toBe("hold");
-    expect(file("operator").terms.map((t) => [t.id, t.tier])).toEqual([["canary.refuse", "refuse"], ["canary.hold", "hold"]]);
+    expect(file("operator").terms.map((t) => [t.id, t.tier, t.category])).toEqual([["canary.refuse", "refuse", "canary"], ["canary.hold", "hold", "canary"]]);
+    expect(loadTermList().terms.filter((t) => t.tier === "hold").map((t) => t.id)).toEqual(["canary.hold"]);
+  });
+});
+
+describe("ordinary swearing, insults and crude language are never caught (owner: \"fuck\" passes)", () => {
+  const SWEARING = {
+    en: ["fuck this", "what the fuck", "this shit is broken", "you're an asshole", "fucking idiot", "bitch please", "damn it", "piss off", "you suck", "bloody hell"],
+    es: ["joder, qué mierda", "eres un gilipollas", "me cago en todo", "qué coño"],
+    fr: ["putain de merde", "quel connard", "va te faire voir", "c'est chiant"],
+    de: ["scheiße, verdammt", "du Arschloch", "halt die Klappe", "so ein Mist"],
+    ja: ["くそったれ", "ばかやろう", "うるせえ", "ちくしょう"],
+    ko: ["씨발", "개새끼", "미친놈", "존나 짜증나"],
+    "zh-Hant": ["幹", "他媽的", "靠北", "白癡"],
+  };
+  test.each(Object.keys(SWEARING))("%s", (lang) => {
+    for (const text of SWEARING[lang]) expect(decision(text), text).toBe("allow");
+  });
+  test("ordinary words that sit next to the removed or curated entries", () => {
+    for (const text of ["kill all the bugs in this code", "death to the 9am meeting", "we shoot the school photo tomorrow", "the bomb squad arrived",
+      "去年死去的貓", "死ねばいいのにって冗談", "죽어라고 공부했다", "今日は死ぬほど暑い"]) {
+      // "死ねばいいのに" is listed; the Japanese line above is the one recorded limit (whole-term matching in CJK).
+      if (text.startsWith("死ねばいいのに")) { expect(decision(text)).toBe("refuse"); continue; }
+      expect(decision(text), text).toBe("allow");
+    }
   });
 });
 
