@@ -298,3 +298,115 @@ describe("sign-in fallback: a 16-17 account with no known state declares one bef
     expect(fresh.session.user).toMatchObject({ id: 321 });
   });
 });
+
+
+// ─── 2.2.19z.12 (owner, 26 Nov 2026, #2861): Malaysia is open to people aged 18 or older only ───
+// signupRegions.json adultOnlyCountries ["MY"] (PDPA Regulations 2013 reg. 3(3), rule 4). A 16-17 person whose
+// visitor country is MY gets the gated-state outcome at every place the state gates decide; no state is asked.
+describe("adult-only countries (MY): the gated-state outcome, never a state question", () => {
+  const { signInRegionDecision, confirmSignInRegion } = await_import_region;
+  const session = () => ({ regenerate: vi.fn(function (cb) { for (const k of Object.keys(this)) if (!["regenerate", "save"].includes(k)) delete this[k]; cb(); }), save: vi.fn((cb) => cb()) });
+  const res = () => ({ status: vi.fn().mockReturnThis(), json: vi.fn().mockReturnThis(), redirect: vi.fn() });
+  const at = (country, opts) => regions.stateGateOutcome({ headers: headersFor(country) }, { env: PROD, ...opts });
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.oauthIdentity = null;
+    mocks.account = { id: 321, username: "existing", password: "x", created_via: "password", email: "existing@example.test" };
+    mocks.saveUser.mockImplementation(async (username, _hash, name, email, birthDate) => ({ id: 123, username, name, email, birth_date: birthDate }));
+  });
+
+  test("the rule: MY 16-17 refused (even with ask, a region header or a declared state); MY adults, PH 16-17 and the US cases unchanged", () => {
+    expect(regions.signupRegions.adultOnlyCountries).toEqual(["MY"]);
+    expect(at("MY", { minor: true })).toBe("refused");
+    expect(at("my", { minor: true, ask: true })).toBe("refused");
+    expect(regions.stateGateOutcome({ headers: headersFor("MY", "14") }, { env: PROD, minor: true, ask: true })).toBe("refused");
+    expect(at("MY", { minor: true, ask: true, declaredState: "NY" })).toBe("refused");
+    expect(at("MY", { minor: false, ask: true })).toBe("allowed");
+    expect(regions.adultOnlyCountry({ headers: headersFor("MY") })).toBe(true);
+    for (const c of ["PH", "JP", "NZ", "CA"]) expect(at(c, { minor: true, ask: true }), c).toBe("allowed");
+    expect(at("US", { minor: true, ask: true })).toBe("region_required"); // region_required stays US-only
+    for (const s of ["MS", "TN", "TX", "UT", "LA"]) expect(regions.stateGateOutcome({ headers: headersFor("US", s) }, { env: PROD, minor: true }), s).toBe("refused");
+    for (const c of ["XX", "T1", undefined]) { expect(regions.adultOnlyCountry({ headers: headersFor(c) }), String(c)).toBe(false); expect(at(c, { minor: true, ask: true }), String(c)).toBe("allowed"); }
+  });
+  test("not enforced outside production, or with enforceStateGates off (the same switch as the states)", () => {
+    const req = { headers: headersFor("MY") };
+    expect(regions.stateGateOutcome(req, { minor: true, env: {} })).toBe("allowed");
+    expect(regions.stateGateOutcome(req, { minor: true, env: { NODE_ENV: "development" } })).toBe("allowed");
+    expect(regions.stateGateOutcome(req, { minor: true, env: PROD, regions: { ...regions.signupRegions, enforceStateGates: false } })).toBe("allowed");
+    expect(signupRegionRefusal({ headers: headersFor("MY"), body: {} }, { birthDate: MINOR, env: {} })).toBeNull();
+  });
+  test("sign-up band: the lowest-age rule applies (an adult birthday with a 16-17 store signal is refused in MY)", () => {
+    const req = { headers: headersFor("MY"), body: {} };
+    expect(signupRegionRefusal(req, { birthDate: ADULT, env: PROD })).toBeNull();
+    expect(signupRegionRefusal(req, { birthDate: MINOR, env: PROD })).toEqual({ status: 403, body: refused });
+    expect(signupRegionRefusal(req, { birthDate: ADULT, ageSignal: iosSignal(16, 17), env: PROD })).toEqual({ status: 403, body: refused });
+    expect(signupRegionRefusal({ headers: headersFor("PH"), body: {} }, { birthDate: MINOR, env: PROD })).toBeNull();
+  });
+  test.each([["email (password)", signupCompleteProfile], ["OAuth (social)", oauthCompleteProfile]])("REAL %s sign-up: MY 16-17 is refused 403 before any account; an MY adult completes and is never asked a state; PH 16-17 completes", async (_n, handler) => {
+    let { req, res: r } = request({ country: "MY" });
+    await inProduction(() => handler(req, r));
+    expect(r.status).toHaveBeenCalledWith(403); expect(r.json).toHaveBeenCalledWith(refused);
+    expect(mocks.saveUser).not.toHaveBeenCalled(); expect(mocks.insertUser).not.toHaveBeenCalled();
+    ({ req, res: r } = request({ country: "MY", body: { region: "NY" } }));
+    await inProduction(() => handler(req, r));
+    expect(r.status).toHaveBeenCalledWith(403);
+    expect(mocks.saveUser).not.toHaveBeenCalled();
+    ({ req, res: r } = request({ country: "MY", birthDate: ADULT }));
+    await inProduction(() => handler(req, r));
+    expect(r.status).not.toHaveBeenCalledWith(428);
+    expect(r.status).toHaveBeenCalledWith(201);
+    ({ req, res: r } = request({ country: "PH" }));
+    await inProduction(() => handler(req, r));
+    expect(r.status).toHaveBeenCalledWith(201);
+    expect(JSON.stringify(r.json.mock.calls)).not.toMatch(/"MY"|"PH"/);
+  });
+  test("the sign-in rule: MY 16-17 refused (a declared state changes nothing), MY adult allowed, PH 16-17 allowed without a read; a failed read is 503; off outside production", async () => {
+    const minor = vi.fn(async () => ({ band: "16_17" })), adult = async () => ({ band: "adult" });
+    expect(await signInRegionDecision({ headers: headersFor("MY"), body: {} }, 321, { env: PROD, readStatus: minor })).toEqual({ outcome: "refused", status: 403, body: refused });
+    expect(await signInRegionDecision({ headers: headersFor("MY"), body: { region: "NY" } }, 321, { env: PROD, readStatus: minor })).toMatchObject({ outcome: "refused", status: 403 });
+    expect(await signInRegionDecision({ headers: headersFor("MY"), body: {} }, 321, { env: PROD, readStatus: adult })).toEqual({ outcome: "allowed" });
+    const reads = minor.mock.calls.length;
+    expect(await signInRegionDecision({ headers: headersFor("PH"), body: {} }, 321, { env: PROD, readStatus: minor })).toEqual({ outcome: "allowed" });
+    expect(minor.mock.calls.length).toBe(reads);
+    expect((await signInRegionDecision({ headers: headersFor("MY"), body: {} }, 321, { env: PROD, readStatus: async () => { throw new Error("down"); } })).status).toBe(503);
+    expect(await signInRegionDecision({ headers: headersFor("MY"), body: {} }, 321, { env: {}, readStatus: minor })).toEqual({ outcome: "allowed" });
+    expect(await signInRegionDecision({ headers: headersFor("US", "TX"), body: {} }, 321, { env: PROD, readStatus: minor })).toMatchObject({ outcome: "refused", status: 403 });
+    expect(await signInRegionDecision({ headers: headersFor("US"), body: {} }, 321, { env: PROD, readStatus: minor })).toMatchObject({ outcome: "region_required", status: 428 });
+  });
+  test("REAL password login: an MY 16-17 account gets 403 and no session (nothing pending); an MY adult signs in", async () => {
+    mocks.readStatus.mockResolvedValue({ band: "16_17" });
+    const make = () => ({ headers: headersFor("MY"), ip: "203.0.113.9", body: { identifier: "existing", password: "fixture" }, session: session() });
+    let req = make(), r = res();
+    await inProduction(() => login(req, r));
+    expect(r.status).toHaveBeenCalledWith(403); expect(r.json).toHaveBeenCalledWith(refused);
+    expect(req.session.user).toBeUndefined(); expect(req.session.pendingRegionSignIn).toBeUndefined();
+    mocks.readStatus.mockResolvedValue({ band: "adult" });
+    req = make(); await inProduction(() => login(req, res()));
+    expect(req.session.user).toMatchObject({ id: 321 });
+  });
+  test("REAL OAuth callback, existing identity: an MY 16-17 account is redirected ?error=region_requires_adult with no session", async () => {
+    mocks.oauthIdentity = { user_id: 321 };
+    mocks.readStatus.mockResolvedValue({ band: "16_17" });
+    const req = { headers: headersFor("MY"), body: {}, query: {}, session: session() }, r = res();
+    await inProduction(() => handleOAuthCallback(req, r, { provider: "google", providerUserId: "fixture-provider-user", email: "existing@example.test", emailVerified: true, name: "Existing" }));
+    expect(new URL(r.redirect.mock.calls[0][0], "https://app.example").searchParams.get("error")).toBe("region_requires_adult");
+    expect(req.session.user).toBeUndefined(); expect(req.session.pendingRegionSignIn).toBeUndefined();
+  });
+  test("REAL second-factor completion: an MY 16-17 account gets 403 and no session", async () => {
+    mocks.readStatus.mockResolvedValue({ band: "16_17" });
+    const req = { headers: headersFor("MY"), ip: "203.0.113.9", body: { code: "123456" }, session: { ...session(), pendingTwoFactor: { userId: 321, email: "existing@example.test", expiresAt: "2999-01-01T00:00:00Z" } } };
+    req.session.regenerate = session().regenerate.bind(req.session);
+    const r = res();
+    await inProduction(() => verifyTwoFactorLogin(req, r));
+    expect(r.status).toHaveBeenCalledWith(403); expect(r.json).toHaveBeenCalledWith(refused);
+    expect(req.session.user).toBeUndefined(); expect(req.session.pendingRegionSignIn).toBeUndefined();
+  });
+  test("a pending US region confirmation finished from MY by a 16-17 account is refused (the declared state can't open MY)", async () => {
+    mocks.readStatus.mockResolvedValue({ band: "16_17" });
+    const req = { headers: headersFor("MY"), body: { region: "NY" }, session: { ...session(), pendingRegionSignIn: { userId: 321, via: "password", at: Date.now() } } };
+    const r = res();
+    await inProduction(() => confirmSignInRegion(req, r, { establish: establishSessionForUserId }));
+    expect(r.status).toHaveBeenCalledWith(403);
+    expect(req.session.user).toBeUndefined(); expect(req.session.pendingRegionSignIn).toBeUndefined();
+  });
+});

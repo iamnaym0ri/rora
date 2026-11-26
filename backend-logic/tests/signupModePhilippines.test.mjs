@@ -41,6 +41,12 @@ describe("GET /auth/signup/mode with the country gate on (production)", () => {
     expect(res.body).toEqual({ mode: "public", waitlistUrl: "https://join.rorasocial.com", available: true });
     expect(JSON.stringify(res.body)).not.toMatch(/PH/);
   });
+  test("MY (2.2.19z.12, owner 26 Nov: 18+ only, decided at sign-up completion): available true, not echoed", async () => {
+    const res = await signupMode("MY");
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual({ mode: "public", waitlistUrl: "https://join.rorasocial.com", available: true });
+    expect(JSON.stringify(res.body)).not.toMatch(/MY/);
+  });
   test("XX, T1 and an absent header still fail closed: available false + country_not_available", async () => {
     for (const country of ["XX", "T1", undefined]) {
       const res = await signupMode(country);
