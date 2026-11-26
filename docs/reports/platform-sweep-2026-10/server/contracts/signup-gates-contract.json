@@ -4,7 +4,7 @@
   "status": "902, 905 and 901 IMPLEMENTED on source (server-work; phase3-round2.md sections 17, 19 and 20). Both gates depend on G-0 (shared/originLock.js, inert until the owner sets RORA_ORIGIN_LOCK_SECRET and the Cloudflare rule): until then the location headers can be forged.",
   "countryGate_905": {
     "signal": "Cloudflare's visitor-country header (CF-IPCountry, ISO 3166-1 alpha-2). XX (unknown), T1 (Tor) or an absent header count as NOT approved while the gate is enforced (fail closed).",
-    "list": "backend-logic/roraArch/contracts/signupRegions.json countries: US, CA, AR, CL, CR, TT, JP, KR, HK, SG, NZ, CH (coordinator 16-16 data, 29 Oct). enforceCountryGate true; enforced in production only (NODE_ENV=production). Prerequisite: Cloudflare IP Geolocation ON for the zone, UNKNOWN (owner supplies; the sweep token cannot read it): without it every new sign-up is refused.",
+    "list": "backend-logic/roraArch/contracts/signupRegions.json countries: US, CA, AR, CL, CR, TT, JP, KR, HK, SG, NZ, CH (coordinator 16-16 data, 29 Oct), plus PH (owner, 25 Nov, the Google Play closed test; data signup-regions-2026-11-25.1; re-check before the production launch). enforceCountryGate true; enforced in production only (NODE_ENV=production). Prerequisite: Cloudflare IP Geolocation ON for the zone, UNKNOWN (owner supplies; the sweep token cannot read it): without it every new sign-up is refused.",
     "where": "new accounts only: POST /rora/main/auth/signup/eligibility (the birthday screen) and /auth/signup/start (email), the OAuth new-account branch (Google, Discord, Apple), and authoritatively both complete-profile routes. Sign-in of an existing account is never affected.",
     "refused": {
       "status": 403,

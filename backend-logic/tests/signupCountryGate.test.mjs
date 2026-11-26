@@ -50,7 +50,8 @@ const { screenSignupBirthday } = await import("../roraArch/services/signupEligib
 const eligibilityModel = await import("../roraArch/models/signupEligibilityModel.js");
 const regions = await import("../roraArch/contracts/signupRegions.js");
 
-const APPROVED = ["US", "CA", "AR", "CL", "CR", "TT", "JP", "KR", "HK", "SG", "NZ", "CH"];
+// 2.2.19z.11 (owner, 25 Nov): PH added for the Google Play closed test (data signup-regions-2026-11-25.1).
+const APPROVED = ["US", "CA", "AR", "CL", "CR", "TT", "JP", "KR", "HK", "SG", "NZ", "CH", "PH"];
 function request(country, body = {}) {
   const req = {
     sessionID: "fixture-session", headers: country === undefined ? {} : { "cf-ipcountry": country },
@@ -69,8 +70,11 @@ async function inProduction(run) {
 const refusedBody = { ok: false, code: "country_not_available", message: "Rora isn't available in your country yet." };
 
 describe("the data and the decision", () => {
-  test("signupRegions.json carries exactly the 12 approved countries and the gated states (data only)", () => {
+  test("signupRegions.json carries exactly the 13 approved countries (PH since 25 Nov) and the gated states (data only)", () => {
     expect([...regions.signupRegions.countries].sort()).toEqual([...APPROVED].sort());
+    expect(regions.signupRegions.countries).toHaveLength(13);
+    expect(regions.signupRegions.countries).toContain("PH");
+    expect(regions.signupRegions.version).toBe("signup-regions-2026-11-25.1");
     expect(regions.signupRegions.gatedUsStates).toEqual(["MS", "TN", "TX", "UT", "LA"]);
     expect(Object.keys(regions.signupRegions.gatedUsStatesBasis).sort()).toEqual([...regions.signupRegions.gatedUsStates].sort());
     expect(regions.signupRegions.enforceCountryGate).toBe(true);
@@ -81,6 +85,13 @@ describe("the data and the decision", () => {
     for (const c of APPROVED) expect(at(c), c).toEqual({ enforced: true, allowed: true });
     expect(at(" jp ")).toEqual({ enforced: true, allowed: true });
     for (const c of ["GB", "DE", "FR", "BR", "IN", "AU", "ID", "VN", "CN", "RU", "XX", "T1", "U", "USA", "", undefined]) expect(at(c).allowed, String(c)).toBe(false);
+  });
+  test("PH (owner, 25 Nov, the Play closed test): allowed in production; XX, T1 and an absent header still fail closed", () => {
+    const prod = { NODE_ENV: "production" };
+    const at = (v) => regions.countryGateDecision({ headers: v === undefined ? {} : { "cf-ipcountry": v } }, { env: prod });
+    expect(at("PH")).toEqual({ enforced: true, allowed: true });
+    expect(at(" ph ")).toEqual({ enforced: true, allowed: true });
+    for (const c of ["XX", "T1", undefined]) expect(at(c), String(c)).toEqual({ enforced: true, allowed: false });
   });
   test("not enforced outside production, or when the data switches it off", () => {
     const req = { headers: { "cf-ipcountry": "GB" } };

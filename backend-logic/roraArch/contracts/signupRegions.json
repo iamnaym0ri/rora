@@ -1,9 +1,9 @@
 {
-  "version": "signup-regions-2026-11-23.1",
-  "source": "Owner triage 29 Oct (Part 4 §5 G-1, §4 16-11); lists from the coordinator's 16-16 check of 29 Oct (the sourced record is kept by the coordinator). TX, UT and LA added by the owner on 23 Nov (#2668: the app-store accountability laws; Rora does not yet use the stores' parental-consent tools). Data only: a re-check changes this file, never code.",
+  "version": "signup-regions-2026-11-25.1",
+  "source": "Owner triage 29 Oct (Part 4 §5 G-1, §4 16-11); lists from the coordinator's 16-16 check of 29 Oct (the sourced record is kept by the coordinator). TX, UT and LA added by the owner on 23 Nov (#2668: the app-store accountability laws; Rora does not yet use the stores' parental-consent tools). Data only: a re-check changes this file, never code. PH added by the owner on 25 Nov for the Google Play closed test. The 29 Oct register excluded PH because of the pending Child Online Safety and Protection Act: Senate SB 2424 passed third reading on 8 Oct 2026, House HB 11566 passed on 12 Oct 2026, the bicameral conference is pending, and it is not law. Re-check before the production launch, and remove PH when an age-verification law for social media takes effect there.",
   "enforceCountryGate": true,
   "enforceStateGates": true,
-  "countries": ["US", "CA", "AR", "CL", "CR", "TT", "JP", "KR", "HK", "SG", "NZ", "CH"],
+  "countries": ["US", "CA", "AR", "CL", "CR", "TT", "JP", "KR", "HK", "SG", "NZ", "CH", "PH"],
   "gatedUsStates": ["MS", "TN", "TX", "UT", "LA"],
   "gatedUsStatesBasis": {
     "MS": "HB 1126: under 18, enforceable",
