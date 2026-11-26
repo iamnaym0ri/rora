@@ -1,0 +1,89 @@
+{
+ "nodeEnvProduction": true,
+ "mode": [
+  {
+   "header": "MY",
+   "status": 200,
+   "available": true,
+   "code": null
+  },
+  {
+   "header": "PH",
+   "status": 200,
+   "available": true,
+   "code": null
+  },
+  {
+   "header": "NZ",
+   "status": 200,
+   "available": true,
+   "code": null
+  },
+  {
+   "header": "GB",
+   "status": 200,
+   "available": false,
+   "code": "country_not_available"
+  },
+  {
+   "header": "XX",
+   "status": 200,
+   "available": false,
+   "code": "country_not_available"
+  },
+  {
+   "header": "T1",
+   "status": 200,
+   "available": false,
+   "code": "country_not_available"
+  },
+  {
+   "header": "(absent)",
+   "status": 200,
+   "available": false,
+   "code": "country_not_available"
+  }
+ ],
+ "data": {
+  "version": "signup-regions-2026-11-26.1",
+  "countries": 14,
+  "hasMY": true,
+  "hasPH": true,
+  "adultOnlyCountries": [
+   "MY"
+  ],
+  "basisKeys": [
+   "MY"
+  ],
+  "gatedUsStates": [
+   "MS",
+   "TN",
+   "TX",
+   "UT",
+   "LA"
+  ],
+  "parentLinkRegions": [
+   "US-TX"
+  ],
+  "enforceStateGates": true,
+  "enforceCountryGate": true
+ },
+ "signUp": {
+  "MY 16-17": "403 region_requires_adult",
+  "MY 16-17 declaring NY": "403 region_requires_adult",
+  "MY adult": "allowed",
+  "PH 16-17": "allowed",
+  "US-TX 16-17": "403 region_requires_adult",
+  "US-MS 16-17": "403 region_requires_adult",
+  "US-NY 16-17": "allowed",
+  "US (no state) 16-17": "428 region_required",
+  "US-TX adult": "allowed"
+ },
+ "signIn": {
+  "MY 16-17": "refused 403 region_requires_adult",
+  "MY adult": "allowed",
+  "PH 16-17": "allowed",
+  "US-TX 16-17": "refused 403 region_requires_adult",
+  "US-TX adult": "allowed"
+ }
+}

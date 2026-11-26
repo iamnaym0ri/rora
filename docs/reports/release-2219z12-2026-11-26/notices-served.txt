@@ -1,0 +1,4 @@
+countries-terms terms ["terms:2026-11-24.r13:83469c3a9122a890"] "Where Rora is available" exact: true
+countries-privacy privacy ["privacy:2026-11-24.r20:11fe6c6431bf82a6"] "Where Rora is available" exact: true
+upcoming {"terms":"terms:2026-11-24.r13:83469c3a9122a890","privacy":"privacy:2026-11-24.r20:11fe6c6431bf82a6","path":"/legal/upcoming","noticeIntervalDays":31,"publishedAt":"2026-10-31T15:47:40+00:00","notifiedAt":"2026-10-31T15:49:18+00:00","effectiveDate":"2026-12-02"} current {"terms":"terms:2026-03-12:0fd2e027afe65b6a","privacy":"privacy:2026-09-05:067c5d437baa43d7"}
+served notice ids safety-checks-interim,release-2-interim,backups-interim,provider-gifs-privacy,provider-gifs-terms,deletion-interim,cloudflare-edge-check,photodna-hash-check,ai-setup-interim,private-spaces-interim,private-spaces-terms,countries-terms,countries-privacy
