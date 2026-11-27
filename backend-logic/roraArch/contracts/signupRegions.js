@@ -67,7 +67,7 @@ export function visitorUsState(req) {
 
 /**
  * 2.2.19z.12 (owner, 26 Nov 2026): countries open to adults only
- * (signupRegions.json adultOnlyCountries: MY, basis in adultOnlyCountriesBasis).
+ * (signupRegions.json adultOnlyCountries: MY, and KE since 2.2.19z.13; basis in adultOnlyCountriesBasis).
  * A 16-17 person whose visitor country is listed gets the gated-state outcome
  * ("refused", region_requires_adult) at sign-up and at sign-in; no state is
  * asked. Enforced with the state gates (enforceStateGates, production only).

@@ -52,7 +52,8 @@ const regions = await import("../roraArch/contracts/signupRegions.js");
 
 // 2.2.19z.11 (owner, 25 Nov): PH added for the Google Play closed test (data signup-regions-2026-11-25.1).
 // 2.2.19z.12 (owner, 26 Nov): MY added, for people aged 18 or older only (adultOnlyCountries; signup-regions-2026-11-26.1).
-const APPROVED = ["US", "CA", "AR", "CL", "CR", "TT", "JP", "KR", "HK", "SG", "NZ", "CH", "PH", "MY"];
+// 2.2.19z.13 (owner, 27 Nov): KE added, 18 or older only, as MY (signup-regions-2026-11-27.1).
+const APPROVED = ["US", "CA", "AR", "CL", "CR", "TT", "JP", "KR", "HK", "SG", "NZ", "CH", "PH", "MY", "KE"];
 function request(country, body = {}) {
   const req = {
     sessionID: "fixture-session", headers: country === undefined ? {} : { "cf-ipcountry": country },
@@ -71,16 +72,20 @@ async function inProduction(run) {
 const refusedBody = { ok: false, code: "country_not_available", message: "Rora isn't available in your country yet." };
 
 describe("the data and the decision", () => {
-  test("signupRegions.json carries exactly the 14 approved countries (PH since 25 Nov, MY since 26 Nov) and the gated states (data only)", () => {
+  test("signupRegions.json carries exactly the 15 approved countries (PH since 25 Nov, MY since 26 Nov, KE since 27 Nov) and the gated states (data only)", () => {
     expect([...regions.signupRegions.countries].sort()).toEqual([...APPROVED].sort());
-    expect(regions.signupRegions.countries).toHaveLength(14);
+    expect(regions.signupRegions.countries).toHaveLength(15);
     expect(regions.signupRegions.countries).toContain("PH");
     expect(regions.signupRegions.countries).toContain("MY");
-    expect(regions.signupRegions.version).toBe("signup-regions-2026-11-26.1");
-    // MY is adult-only (owner, 26 Nov): PDPA Regulations 2013 reg. 3(3), rule 4. Every adult-only country is approved.
-    expect(regions.signupRegions.adultOnlyCountries).toEqual(["MY"]);
-    expect(Object.keys(regions.signupRegions.adultOnlyCountriesBasis)).toEqual(["MY"]);
+    expect(regions.signupRegions.countries).toContain("KE");
+    expect(regions.signupRegions.version).toBe("signup-regions-2026-11-27.1");
+    // MY (owner, 26 Nov: PDPA Regulations 2013 reg. 3(3)) and KE (owner, 27 Nov: Data Protection Act 2019 s.33) are
+    // adult-only, rule 4. Every adult-only country is approved.
+    expect(regions.signupRegions.adultOnlyCountries).toEqual(["MY", "KE"]);
+    expect(Object.keys(regions.signupRegions.adultOnlyCountriesBasis)).toEqual(["MY", "KE"]);
     expect(regions.signupRegions.adultOnlyCountriesBasis.MY).toMatch(/reg\. 3\(3\)/);
+    expect(regions.signupRegions.adultOnlyCountriesBasis.KE).toMatch(/Data Protection Act 2019 s\.33/);
+    expect(regions.signupRegions.adultOnlyCountriesBasis.KE).toMatch(/Online Safety Bill 2026/);
     for (const c of regions.signupRegions.adultOnlyCountries) expect(regions.signupRegions.countries, c).toContain(c);
     expect(regions.signupRegions.parentLinkRegions).toEqual(["US-TX"]);
     expect(regions.signupRegions.gatedUsStates).toEqual(["MS", "TN", "TX", "UT", "LA"]);
@@ -101,6 +106,8 @@ describe("the data and the decision", () => {
     expect(at(" ph ")).toEqual({ enforced: true, allowed: true });
     expect(at("MY")).toEqual({ enforced: true, allowed: true });
     expect(at(" my ")).toEqual({ enforced: true, allowed: true });
+    expect(at("KE")).toEqual({ enforced: true, allowed: true });
+    expect(at(" ke ")).toEqual({ enforced: true, allowed: true });
     for (const c of ["XX", "T1", undefined]) expect(at(c), String(c)).toEqual({ enforced: true, allowed: false });
   });
   test("not enforced outside production, or when the data switches it off", () => {

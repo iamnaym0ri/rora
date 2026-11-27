@@ -13,11 +13,13 @@ const read = (rel) => JSON.parse(fs.readFileSync(new URL(rel, import.meta.url), 
 const catalog = read("../../shared/legal/catalog.json");
 const release = read("../../shared/legal/release.json");
 const WORDING = "Since 26 November 2026, new accounts can also be created from the Philippines, and from Malaysia by people aged 18 or older.";
+// 2.2.19z.13 (owner, 27 Nov 2026, #2870): the approved Kenya sentence, after the PH/MY one.
+const WORDING_KE = "Since 27 November 2026, new accounts can also be created from Kenya by people aged 18 or older.";
 const T13 = "terms:2026-11-24.r13:83469c3a9122a890", R20 = "privacy:2026-11-24.r20:11fe6c6431bf82a6";
 
-test("the owner's sentence, word for word, titled \"Where Rora is available\"", () => {
+test("the owner's two sentences, word for word and in order (PH/MY, then KE), titled \"Where Rora is available\"", () => {
   for (const n of [T, P]) {
-    expect([...n.paragraphs]).toEqual([WORDING]);
+    expect([...n.paragraphs]).toEqual([WORDING, WORDING_KE]);
     expect(n.title).toBe("Where Rora is available");
     expect(n.acceptance).toBe("none");
     expect(n.sha256).toBe(crypto.createHash("sha256").update(n.paragraphs.join("\n\n"), "utf8").digest("hex"));
@@ -36,8 +38,8 @@ test("on Terms r13 and Privacy r20 only (the upcoming pair, in force from 2 Dece
   expect(section(R20, "p19")).toMatch(/only from these 12 countries/);
   expect(section(R20, "p1")).toMatch(/only from 12 countries/);
   // The sentence matches the data: PH open, MY open to adults only.
-  expect(signupRegions.countries).toEqual(expect.arrayContaining(["PH", "MY"]));
-  expect(signupRegions.adultOnlyCountries).toEqual(["MY"]);
+  expect(signupRegions.countries).toEqual(expect.arrayContaining(["PH", "MY", "KE"]));
+  expect(signupRegions.adultOnlyCountries).toEqual(["MY", "KE"]);
 });
 
 test("served by the API, never bundled, never replacing a catalog notice; the frozen reader accepts them", () => {
@@ -53,7 +55,7 @@ test("served by the API, never bundled, never replacing a catalog notice; the fr
   for (const n of [T, P]) {
     expect(n.id).toMatch(/^[a-z0-9][a-z0-9-]{0,79}$/);
     expect(n.title.length).toBeLessThanOrEqual(200);
-    expect(n.paragraphs.length).toBe(1);
+    expect(n.paragraphs.length).toBe(2);
   }
 });
 

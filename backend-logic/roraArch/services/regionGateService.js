@@ -1,6 +1,6 @@
 /**
  * PS-AGE-LEGAL-901 (owner Part 4 §4 16-11): the US state gates at sign-up and
- * at each sign-in, and (2.2.19z.12) the adult-only countries (MY). Rules and data: roraArch/contracts/signupRegions.{js,json};
+ * at each sign-in, and (2.2.19z.12) the adult-only countries (MY; KE since 2.2.19z.13). Rules and data: roraArch/contracts/signupRegions.{js,json};
  * contract: docs/reports/platform-sweep-2026-10/server/contracts/
  * signup-gates-contract.json. Only a 16-17 person (the effective band under
  * the lowest-age rule) is ever gated; the state is never stored or logged.
