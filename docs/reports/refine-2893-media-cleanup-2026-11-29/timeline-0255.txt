@@ -1,0 +1,25 @@
+# API deployment ceeadf55, 02:55:00Z-02:58:35Z (UTC). The scheduler's sweep result, the CDN purges and the settings saves
+# (changed keys only; no account, id or URL). time | level | message | fields
+02:55:02.961Z info Media cleanup heartbeat {'completed': 0, 'pending': 0, 'invalidationPending': False, 'invalidationState': 'complete'}
+02:55:22.970Z info Media cleanup heartbeat {'completed': 0, 'pending': 0, 'invalidationPending': False, 'invalidationState': 'complete'}
+02:55:23.529Z info Settings updated {'changedKeys': ['notifications.push']}
+02:55:26.764Z info Settings updated {'changedKeys': ['notifications.push']}
+02:55:31.715Z info Settings updated {'changedKeys': ['notifications.push']}
+02:55:32.996Z info CDN purge request accepted {'context': 'mediaInvalidation', 'prefixCount': 1}
+02:55:33.135Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:55:45.275Z info Settings updated {'changedKeys': ['notifications.push']}
+02:55:48.002Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:56:03.303Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:56:17.962Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:56:37.977Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:56:48.149Z info CDN purge request accepted {'context': 'mediaInvalidation', 'prefixCount': 1}
+02:56:48.149Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:57:08.081Z info CDN purge request accepted {'context': 'mediaInvalidation', 'prefixCount': 1}
+02:57:08.081Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:57:18.018Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:57:33.005Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:57:52.942Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:58:03.069Z warn Media cleanup retry required {'completed': 0, 'pending': 0, 'invalidationPending': True, 'invalidationState': 'revoking'}
+02:58:23.312Z info CDN purge request accepted {'context': 'mediaInvalidation', 'prefixCount': 1}
+02:58:23.312Z info Media cleanup heartbeat {'completed': 0, 'pending': 0, 'invalidationPending': False, 'invalidationState': 'complete'}
+02:58:33.101Z info Media cleanup heartbeat {'completed': 0, 'pending': 0, 'invalidationPending': False, 'invalidationState': 'complete'}

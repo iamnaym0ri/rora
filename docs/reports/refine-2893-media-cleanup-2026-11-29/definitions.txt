@@ -1,0 +1,72 @@
+# Live catalog definitions (read-only), 29 Nov 2026.
+trigdef|CREATE TRIGGER media_eligibility_invalidation AFTER UPDATE OF eligibility_review_required ON public.rora FOR EACH STATEMENT EXECUTE FUNCTION media_invalidation_trigger_v1()
+trigdef|CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.rora_main_settings FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()
+fn|CREATE OR REPLACE FUNCTION public.media_authority_change_v2()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE ignore_fields text[]:=ARRAY['updated_at','last_active_at','last_accessed_at','like_count','comment_count','share_count','view_count','save_count','last_read_at'];
+BEGIN
+ IF TG_OP='UPDATE' AND public.protected_representation_only_v1(TG_TABLE_NAME,to_jsonb(OLD),to_jsonb(NEW)) THEN RETURN NULL; END IF;
+ IF TG_OP='UPDATE' AND (to_jsonb(NEW)-ignore_fields) IS NOT DISTINCT FROM (to_jsonb(OLD)-ignore_fields) THEN RETURN NULL; END IF;
+ IF TG_OP='INSERT' AND TG_TABLE_NAME NOT IN ('moderation_subject_state','account_deactivation_requests','account_deletion_requests',
+  'account_erasure_ledger','media_erasure_ledger','user_profiles','rora_main_settings','verse_user_settings','media_delivery_reviews',
+  'media_content_restrictions','verse_platform_containment') THEN RETURN NULL; END IF;
+ PERFORM enqueue_media_invalidation_v1();RETURN NULL;
+END $function$
+
+fn2|CREATE OR REPLACE FUNCTION public.enqueue_media_invalidation_v1()
+ RETURNS bigint
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE g bigint; rid text;
+BEGIN
+ UPDATE media_cache_invalidation SET generation=generation+1,updated_at=clock_timestamp()
+ WHERE scope='media' RETURNING generation INTO g;
+ -- Attribution is a courtesy to the receipt and must never fail the write
+ -- that is being invalidated: any problem here is swallowed.
+ BEGIN
+  rid := nullif(current_setting('request.headers', true), '')::json->>'x-rora-request-id';
+  IF g IS NOT NULL AND rid ~ '^[A-Za-z0-9_-]{16,64}$' THEN
+   INSERT INTO media_invalidation_requests(request_id, generation) VALUES (rid, g)
+   ON CONFLICT (request_id) DO UPDATE
+     SET generation = greatest(media_invalidation_requests.generation, excluded.generation),
+         recorded_at = clock_timestamp();
+  END IF;
+ EXCEPTION WHEN OTHERS THEN NULL;
+ END;
+ RETURN g;
+END $function$
+
+
+finish_media_invalidation_v1|CREATE OR REPLACE FUNCTION public.finish_media_invalidation_v1(p_token uuid, p_error text DEFAULT NULL::text)
+ RETURNS text
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE r media_cache_invalidation;
+BEGIN
+ SELECT * INTO r FROM media_cache_invalidation WHERE scope='media' AND claim_token=p_token AND claimed_until>clock_timestamp() FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'media_claim_expired'; END IF;
+ IF p_error IS NOT NULL THEN
+  UPDATE media_cache_invalidation SET claim_token=NULL,claimed_until=NULL,last_error_code=CASE WHEN p_error='skipped_unconfigured' THEN p_error ELSE 'purge_failed' END,
+   next_attempt_at=clock_timestamp()+interval '1 minute' WHERE scope='media'; RETURN 'retry_required';
+ END IF;
+ IF r.first_pass_at IS NULL THEN
+  -- Cacheable origin streams are bounded to 30 seconds. A second purge after
+  -- 60 seconds catches any fill already in flight at the first accepted purge.
+  UPDATE media_cache_invalidation SET first_pass_at=clock_timestamp(),claim_token=NULL,claimed_until=NULL,last_error_code=NULL,
+   next_attempt_at=clock_timestamp()+interval '60 seconds' WHERE scope='media'; RETURN 'draining';
+ END IF;
+ IF r.first_pass_at>clock_timestamp()-interval '60 seconds' THEN RAISE EXCEPTION 'media_drain_pending'; END IF;
+ UPDATE media_cache_invalidation SET processed_generation=r.claim_generation,claim_generation=NULL,first_pass_at=NULL,
+  claim_token=NULL,claimed_until=NULL,last_error_code=NULL,next_attempt_at=clock_timestamp() WHERE scope='media';
+ RETURN 'purge_requests_accepted';
+END $function$
+
+tables with the media_authority_change_v2 row trigger: 32

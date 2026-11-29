@@ -1,0 +1,16 @@
+# 'Media cleanup retry required' episodes on API deployment ceeadf55 since 2026-11-27T08:50Z (lines <=60 s apart = one episode).
+# start (UTC) | end | warn lines | ~duration s | invalidationState | max pending removal/cleanup items | purges accepted in the episode
+2026-11-28T00:07:50Z 00:08:45Z 5 70 revoking 0 2
+2026-11-28T00:15:45Z 00:16:45Z 5 74 revoking 0 1
+2026-11-28T00:17:45Z 00:18:45Z 5 74 revoking 0 1
+2026-11-28T00:20:50Z 00:30:21Z 32 585 revoking 0 12
+2026-11-28T00:32:21Z 00:39:45Z 27 459 revoking 0 9
+2026-11-28T00:42:00Z 00:54:15Z 44 749 revoking 0 15
+2026-11-28T00:56:55Z 00:59:22Z 11 161 revoking 0 4
+2026-11-28T01:01:46Z 01:04:15Z 11 164 revoking 0 4
+2026-11-28T01:07:50Z 01:08:45Z 5 70 revoking 0 1
+2026-11-29T00:04:07Z 00:23:57Z 74 1205 revoking 0 26
+2026-11-29T00:28:32Z 00:44:22Z 53 964 revoking 0 20
+2026-11-29T00:47:53Z 00:48:52Z 5 74 revoking 0 2
+2026-11-29T02:55:33Z 02:58:03Z 11 164 revoking 0 3
+# total: episodes 13 | warn lines 288 | CDN purges accepted 106 | error-level lines since 27 Nov 08:50Z: 13, none media (no media_cleanup_sweep_failed, no 'Media operator notification failed', no purge failure)
