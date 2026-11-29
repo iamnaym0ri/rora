@@ -1,0 +1,6 @@
+SET
+owner_accounts|1
+owner_installs|ios|apns|development|production|t|t|t|2026-11-29T02:55:39.491Z|03:20:10Z|02:55:39Z|t|2|f
+installs_touched_since_0230|ios|production|1
+deliveries_since_0230|0
+now|2026-11-29T03:22:31Z
