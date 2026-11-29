@@ -1,0 +1,39 @@
+# API deployment ceeadf55, 02:30Z-02:57:04Z (UTC). iPhone requests (iOS user agent) to push, settings, /me and
+# version-policy only (messages calls left out too); uptime probes, ids, names and media tokens left out. Status 201 = install created.
+02:52:17.878Z GET /me 200
+02:52:17.920Z GET /app/version-policy 304
+02:52:18.122Z GET /settings 304
+02:52:18.458Z GET /push/badge 200
+02:52:19.850Z GET /me 200
+02:52:21.311Z GET /settings 304
+02:52:23.223Z GET /push/state 200
+02:52:30.410Z GET /push/state 200
+02:55:15.057Z GET /me 200
+02:55:15.214Z GET /settings 304
+02:55:15.588Z GET /push/badge 200
+02:55:16.774Z GET /settings 304
+02:55:17.670Z GET /push/state 200
+02:55:21.672Z GET /push/state 200
+02:55:23.545Z PATCH /settings 200
+02:55:26.740Z PATCH /settings 200
+02:55:31.740Z PATCH /settings 200
+02:55:33.927Z GET /push/state 200
+02:55:39.359Z GET /me 200
+02:55:39.699Z GET /settings 200
+02:55:39.743Z GET /settings 200
+02:55:39.796Z POST /push/installations 201
+02:55:39.796Z GET /push/badge 200
+02:55:40.043Z GET /push/state 200
+02:55:40.252Z GET /settings 304
+02:55:45.292Z PATCH /settings 200
+02:55:51.257Z GET /settings 200
+02:55:51.260Z GET /settings 200
+02:55:53.097Z GET /push/state 200
+02:56:34.974Z GET /me 200
+02:56:35.056Z GET /settings 304
+02:56:35.343Z GET /push/badge 200
+02:56:42.089Z GET /me 200
+02:57:01.983Z GET /settings 304
+02:57:02.865Z GET /push/badge 200
+# totals in the window: iPhone requests 235 | uptime probes 56 | HTTP 5xx 0
+# first iPhone request after 02:30Z: 02:52:17Z (none 02:30Z-02:52Z)
