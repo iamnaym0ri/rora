@@ -1,0 +1,6 @@
+Read-only (u8b.sql), 2026-11-29 ~02:27Z. No id, email, name or token.
+apple identities whose account signed in since 02:00Z: 1
+that identity: is_28=false, is_30=false (the owner's account), sealed refresh token present=true,
+  identity created 2026-11-15T09:50:09Z (existing identity: sign-in, not sign-up), last_login_at 2026-11-29T02:22:13.324Z,
+  identities on the account=1, iOS push installs=0, Android push installs=0
+accounts with last_login_at since 02:00Z (any provider): 1
