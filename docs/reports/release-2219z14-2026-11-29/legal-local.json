@@ -1,0 +1,51 @@
+{
+ "integrity": "PASS",
+ "requirements": "14/14",
+ "activationAllowed": true,
+ "nowBefore": {
+  "due": false,
+  "effectiveDate": "2026-12-02",
+  "selection": {
+   "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+   "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+  },
+  "issues": []
+ },
+ "nowAfter": {
+  "due": false,
+  "effectiveDate": "2026-12-02",
+  "selection": {
+   "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+   "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+  },
+  "issues": []
+ },
+ "dueBefore": {
+  "due": true,
+  "effectiveDate": "2026-12-02",
+  "selection": {
+   "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+   "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+  },
+  "issues": []
+ },
+ "dueAfter": {
+  "due": true,
+  "effectiveDate": "2026-12-02",
+  "selection": {
+   "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+   "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+  },
+  "issues": []
+ },
+ "inspectionIdentical": true,
+ "nonBindingFieldsIdentical": true,
+ "sourceBindingsChanged": [
+  "backend-logic/mediaArch/mediaOperatorAlert.js",
+  "backend-logic/mediaArch/mediaRuntime.js"
+ ],
+ "sourceBindingsCount": [
+  358,
+  358
+ ]
+}
