@@ -1,0 +1,2 @@
+PHONE UI FREEZE: FAIL. This change reaches the phones (reference release/2.2.19z.7, 8e4a50098b8c):
+  - app: native shell changed: rora-frontend/android/app/src/main/AndroidManifest.xml

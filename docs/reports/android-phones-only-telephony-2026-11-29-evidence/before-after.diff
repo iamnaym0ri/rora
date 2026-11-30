@@ -1,0 +1,15 @@
+1c1
+< <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" android:versionCode="2220" android:versionName="1.0.0" package="com.rorasocial.app" platformBuildVersionCode="36" platformBuildVersionName="16">
+---
+> <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" android:versionCode="2221" android:versionName="1.0.0" package="com.rorasocial.app" platformBuildVersionCode="36" platformBuildVersionName="16">
+57a58,60
+>       
+>     
+>   <uses-feature android:name="android.hardware.telephony" android:required="true"/>
+--- badging
+1c1
+< package: name='com.rorasocial.app' versionCode='2220' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+---
+> package: name='com.rorasocial.app' versionCode='2221' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+114a115
+>   uses-feature: name='android.hardware.telephony'

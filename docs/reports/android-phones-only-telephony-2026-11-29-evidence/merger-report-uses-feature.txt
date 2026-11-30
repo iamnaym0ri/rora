@@ -1,0 +1,21 @@
+		ADDED from C:\rw\refine\rora-frontend\android\app\src\main\AndroidManifest.xml:174:22-63
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from C:\rw\refine\rora-frontend\android\app\src\main\AndroidManifest.xml:182:5-77
+MERGED from [com.google.firebase:firebase-messaging:25.0.1] %USERPROFILE%\.gradle\caches\8.14.3\transforms\fee7827030cf30b9c64fc7d59fae02bb\transformed\firebase-messaging-25.0.1\AndroidManifest.xml:23:5-77
+MERGED from [com.google.firebase:firebase-messaging:25.0.1] %USERPROFILE%\.gradle\caches\8.14.3\transforms\fee7827030cf30b9c64fc7d59fae02bb\transformed\firebase-messaging-25.0.1\AndroidManifest.xml:23:5-77
+	android:name
+		ADDED from C:\rw\refine\rora-frontend\android\app\src\main\AndroidManifest.xml:182:22-74
+uses-feature#android.hardware.camera
+ADDED from C:\rw\refine\rora-frontend\android\app\src\main\AndroidManifest.xml:183:5-85
+	android:required
+		ADDED from C:\rw\refine\rora-frontend\android\app\src\main\AndroidManifest.xml:183:58-82
+	android:name
+		ADDED from C:\rw\refine\rora-frontend\android\app\src\main\AndroidManifest.xml:183:19-57
+uses-feature#android.hardware.telephony
+ADDED from C:\rw\refine\rora-frontend\android\app\src\main\AndroidManifest.xml:185:5-87
+	android:required
+		ADDED from C:\rw\refine\rora-frontend\android\app\src\main\AndroidManifest.xml:185:61-84
+	android:name
+		ADDED from C:\rw\refine\rora-frontend\android\app\src\main\AndroidManifest.xml:185:19-60
+meta-data#android.support.FILE_PROVIDER_PATHS
+ADDED from C:\rw\refine\rora-frontend\android\app\src\main\AndroidManifest.xml:133:13-135:64

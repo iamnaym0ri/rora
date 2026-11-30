@@ -1,0 +1,8 @@
+{
+ "note": "Follow-up reads after telsmoke.mjs (web eval, GET only). The auth/accounts entries carry no ids (accountKey, username, displayName, pfp, active, signInRequired, unread), so smoke.json's has28/activeIs28 = false is a field-name miss; each username was resolved with GET /rora/main/profile/resolve/<username> and only booleans kept.",
+ "accounts": { "active": { "is28": true, "is30": false, "signInRequired": false }, "inactive": { "is28": false, "is30": false, "signInRequired": false } },
+ "threads": { "total": 7, "participantKeys": ["userId", "joinedAt", "role"], "withAccount30": 2, "safeNoUnreadNo30": 5, "scriptSafeCount": 5, "openedThreadExcludes30": true },
+ "installedApk": { "sha256": "eb2b939dafa2c1ff4747c805b1f84b0302272f33603d122af759a47db4714985", "equalsBuiltApk": true, "versionCode": 2219, "usesFeatureTelephonyRequired": true },
+ "deviceFeature": "pm list features: feature:android.hardware.telephony present (plus .calling, .data, .gsm, .ims, .messaging, .radio.access, .subscription, ...)",
+ "end": { "path": "/main/feed", "scrollTop": 0, "dialogs": 0, "lock": "released" }
+}

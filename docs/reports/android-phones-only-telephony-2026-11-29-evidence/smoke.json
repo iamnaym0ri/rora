@@ -1,0 +1,71 @@
+{
+ "pidBefore": null,
+ "coldStartAt": "2026-11-30T02:53:00.015Z",
+ "amStart": {
+  "Status": "ok",
+  "LaunchState": "COLD",
+  "TotalTime": "1247",
+  "WaitTime": "1298"
+ },
+ "mainLoadedMs": 3474,
+ "feed": {
+  "path": "/main/feed",
+  "title": null,
+  "posts": 30,
+  "dock": 5
+ },
+ "accounts": {
+  "n": 2,
+  "activeIndex": 0,
+  "has28": false,
+  "activeIs28": false
+ },
+ "threadsApi": {
+  "n": 7,
+  "keys": [
+   "id",
+   "kind",
+   "title",
+   "meta",
+   "updatedAt",
+   "createdAt",
+   "closedAt",
+   "mutedUntil",
+   "viewerRole",
+   "participants",
+   "lastMessage",
+   "unreadCount",
+   "counterpart",
+   "participantProfiles"
+  ],
+  "safe": 5
+ },
+ "rowFound": true,
+ "dm": {
+  "open": true,
+  "messages": 45
+ },
+ "dmClosed": true,
+ "end": {
+  "path": "/main/feed",
+  "title": null,
+  "top": 0,
+  "dialogs": 0
+ },
+ "writes": [
+  "POST /rora/main/usage/heartbeat 200",
+  "POST /rora/main/account/age-signal 200",
+  "POST /rora/main/presence/heartbeat 200",
+  "POST /rora/main/push/installations 200",
+  "POST /rora/realtime/v1/subscriptions 200",
+  "POST /rora/realtime/v1/subscriptions 200",
+  "POST /rora/realtime/v1/subscriptions 200",
+  "POST /rora/realtime/v1/subscriptions 200",
+  "POST /rora/main/messages/threads/<n>/read 200",
+  "POST /rora/realtime/v1/subscriptions 200",
+  "POST /rora/realtime/v1/subscriptions 200",
+  "POST /rora/realtime/v1/subscriptions 200"
+ ],
+ "errors4xx5xx": [],
+ "requests": 97
+}

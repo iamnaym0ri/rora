@@ -1,0 +1,34 @@
+diff --git a/rora-frontend/phone-freeze.json b/rora-frontend/phone-freeze.json
+index d0a386b2e..d2d441fff 100644
+--- a/rora-frontend/phone-freeze.json
++++ b/rora-frontend/phone-freeze.json
+@@ -1,13 +1,13 @@
+ {
+   "note": "Phone UI freeze (owner, 10 Nov 2026): phone apps AND the website on phones/tablets. Re-record ONLY for an owner-approved phone release. See PHONE-FREEZE.md.",
+   "reference": {
+-    "ref": "release/2.2.19z.7",
+-    "commit": "8e4a50098b8c72ff884042d754752deaed85f698"
++    "ref": "91c7899f51c88b5d48357dfc90d49a9ba9ec9009",
++    "commit": "91c7899f51c88b5d48357dfc90d49a9ba9ec9009"
+   },
+   "desktopQuery": "neither (max-width: 599.98px) nor MAIN_TABLET_MEDIA_QUERY (src/main/utils/tabletMedia.js)",
+   "recordedWith": {
+-    "node": "v24.14.1",
+-    "platform": "linux"
++    "node": "v24.21.0",
++    "platform": "win32"
+   },
+   "targets": {
+     "app": {
+@@ -184,11 +184,6 @@
+         "VITE_API_BASE_URL": "https://api.rorasocial.com",
+         "VITE_RORA_DESKTOP": "0"
+       },
+-      "approvedChange": {
+-        "note": "owner #2909 (29 Nov 2026): assetlinks.json adds Google Play's app-signing SHA-256 C5:33...37:D4 (4th fingerprint; static association file, no UI change); app unchanged",
+-        "baseCommit": "025e2582a8a1f7ca769cc0283c7f5abc34b82551",
+-        "workingTreeDirty": false
+-      },
+       "bundle": {
+         "files": {
+           ".well-known/aasa/main.json": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
