@@ -62,6 +62,7 @@ test('#2930: robots.txt allows all and names the sitemap; sitemap.xml lists /lan
     const rule = config.rewrites.find((row) => !row.has && !row.missing && row.source === p);
     assert.ok(rule && rule.destination !== '/index.html', p);
   }
+  assert.deepEqual(config.headers.find((row) => row.source === '/sitemap.xml')?.headers, [{ key: 'Content-Type', value: 'text/xml; charset=utf-8' }]);
   // Not in public/: the phone app build copies public/ into the app (vite.mobile.config.mjs closeBundle).
   for (const file of ['robots.txt', 'sitemap.xml']) assert.ok(!readdirSync(new URL('../public', import.meta.url)).includes(file), file);
 });
