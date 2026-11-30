@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Icon, Media, Star } from "./Primitives.jsx";
 import { LINKS } from "../../lib/experienceContent.js";
-import { rectOf, transitionView } from "../../lib/transitionView.js";
+import { transitionView } from "../../lib/transitionView.js";
+// The three phone views: screens from the Rora app (the official account), except Explore, kept from September.
+const SCREENS = {
+  feed: "store-aesthetic-feed",
+  explore: "phone-explore",
+  profile: "store-aesthetic-you",
+};
 const VIEWS = [
   {
     id: "feed",
@@ -16,10 +22,10 @@ const VIEWS = [
   {
     id: "profile",
     label: "Make a corner of it yours",
-    caption: "Your profile, your posts, your boards.",
+    caption: "Your subaccount, your posts, your boards.",
   },
 ];
-export default function Aesthetic({ motion = true, onInspect }) {
+export default function Aesthetic({ motion = true }) {
   const [view, setView] = useState("explore");
   const choose = (id) => transitionView(motion, () => setView(id));
   return (
@@ -31,7 +37,7 @@ export default function Aesthetic({ motion = true, onInspect }) {
     >
       <div className="aesthetic-copy">
         <p className="eyebrow">
-          <Star /> A RORA-MADE VERSE · BETA
+          <Star /> A VERSE MADE BY RORA
         </p>
         <h2>
           Follow
@@ -43,30 +49,28 @@ export default function Aesthetic({ motion = true, onInspect }) {
           <br />A whole lot of “that’s so me.”
         </p>
         <p className="aesthetic-description">
-          Explore the Aesthetic Verse’s seeded image library, save to boards,
-          and watch your taste take shape.
+          Browse pictures and moods, save what you love to boards, follow
+          people, and watch a taste profile learn your style.
         </p>
         <ul className="beta-facts" aria-label="What the Aesthetic Verse holds">
-          <li>Thousands of licensed images</li>
-          <li>124 named aesthetics</li>
-          <li>Boards, and a taste tracker that says when it’s still forming</li>
+          <li>Named aesthetics to explore</li>
+          <li>Boards for what you save</li>
+          <li>A taste tracker that tells you when it’s still forming</li>
         </ul>
         <a className="button" href={LINKS.aesthetics}>
-          Explore the Aesthetic Verse <Icon name="diagonal" size={17} />
+          Open the Aesthetic Verse <Icon name="diagonal" size={17} />
         </a>
-        <span className="aesthetic-entry-note">Log in to enter</span>
+        <span className="aesthetic-entry-note">Sign in to enter</span>
       </div>
       <div className="aesthetic-visual">
-        <div className="aesthetic-backdrop" aria-hidden="true">
-          <Media name="aesthetics" alt="" />
-          <Media name="explore" alt="" />
-        </div>
+        <div className="aesthetic-backdrop" aria-hidden="true" />
         <div className="aesthetic-phone">
           <span className="phone-notch" aria-hidden="true" />
           <Media
             key={view}
-            name={`phone-${view}`}
-            alt={`Real Aesthetic Verse mobile ${view} screen`}
+            name={SCREENS[view]}
+            className={`aesthetic-screen aesthetic-screen-${view}`}
+            alt={`The Aesthetic Verse’s ${view === "profile" ? "subaccount" : view} screen in the Rora app`}
             style={{ viewTransitionName: "beta-screen" }}
           />
         </div>
@@ -98,13 +102,11 @@ export default function Aesthetic({ motion = true, onInspect }) {
           ))}
         </div>
         <p aria-live="polite">{VIEWS.find((v) => v.id === view).caption}</p>
-        <button
-          className="text-link"
-          onClick={(event) => onInspect("explore", rectOf(event.currentTarget))}
-        >
-          See the desktop view <Icon name="diagonal" size={15} />
-        </button>
       </div>
+      <p className="verse-hub-line">
+        Find more in the Verse Hub. Look inside any public Verse before you
+        join, or ask to join an invite-only one.
+      </p>
     </section>
   );
 }

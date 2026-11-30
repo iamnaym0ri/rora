@@ -8,9 +8,10 @@ export function Header({ motionControl }) {
         <Logo />
       </a>
       <nav aria-label="Main navigation">
-        <a href="#places">Look around</a>
-        <a href="#make">Make a place</a>
-        <a href="#connected">Your Rora</a>
+        <a href="#places">Verses</a>
+        <a href="#make">Build one</a>
+        <a href="#messages">Messages &amp; calls</a>
+        <a href="#safety">Safety</a>
       </nav>
       <div className="header-actions">
         <button
@@ -34,11 +35,11 @@ export function Header({ motionControl }) {
           <Icon name={motionControl.paused ? "play" : "pause"} size={16} />
           <span>Motion</span>
         </button>
-        <a className="login-link" href={LINKS.home}>
-          Log in
+        <a className="login-link" href={LINKS.login}>
+          Sign in
         </a>
-        <a className="button button-small" href={LINKS.start}>
-          Get started <Icon name="diagonal" size={16} />
+        <a className="button button-small" href="#get">
+          Get Rora <Icon name="down" size={16} />
         </a>
       </div>
     </header>
@@ -51,43 +52,46 @@ export default function Opening({ onInspect }) {
     <section className="opening" id="top" data-motion-scene data-scroll-scene>
       <div className="opening-copy">
         <p className="eyebrow">
-          <span className="pink-dot" /> A SOCIAL WORLD, A LITTLE MORE YOURS
+          <span className="pink-dot" aria-hidden="true" /> COMMUNITIES, CHATS
+          AND CALLS
         </p>
         <h1>
-          Your people.
-          <br />
-          Your place.
+          Create a world
           <br />
           <em>
-            Your kind of
-            <br className="mobile-break" /> <span>different.</span>
+            for your <span>world.</span>
           </em>
         </h1>
         <p className="opening-description">
-          A social home for your people, your words, and your work. Find a
-          place—or make one.
+          Rora is a social app made of Verses: communities that each look and
+          work their own way. Join the ones that feel like you, build your own,
+          and stay close to friends with messages and calls.
         </p>
         <div className="opening-actions">
-          <a className="button button-pink" href={LINKS.home}>
-            Find your place <Icon name="diagonal" />
+          <a className="button button-pink" href="#get">
+            Get Rora <Icon name="down" />
           </a>
-          <a href="#places" className="text-link">
-            Take a look <Icon name="down" size={18} />
+          <a href={LINKS.web} className="text-link">
+            Use Rora on the web <Icon name="diagonal" size={18} />
           </a>
         </div>
-        <ul className="opening-facts" aria-label="What a place on Rora comes with">
-          <li>Your own address</li>
-          <li>Choose who can enter</li>
-          <li>Your joined Verses, together</li>
+        <ul className="opening-facts" aria-label="Good to know">
+          <li>No ads. No purchases.</li>
+          <li>For ages 16 and up.</li>
+          <li>iPhone and web · Android in testing</li>
         </ul>
       </div>
-      <div className="opening-universe" aria-label="A glimpse inside Rora">
+      <div
+        className="opening-universe"
+        role="group"
+        aria-label="A glimpse inside Rora"
+      >
         <div className="universe-orbit" aria-hidden="true" />
         <Star className="universe-star" />
         <button
           className="floating-piece piece-photo"
-          onClick={inspect("aesthetics")}
-          aria-label="Look inside the Aesthetic Verse"
+          onClick={inspect("profile")}
+          aria-label="See a subaccount in the Aesthetic Verse"
         >
           <Media
             name="portrait-blue"
@@ -105,45 +109,45 @@ export default function Opening({ onInspect }) {
         <button
           className="floating-piece piece-reader"
           onClick={inspect("reader")}
-          aria-label="Inspect Rora’s Reader"
+          aria-label="Look inside a Reader Verse"
         >
           <span className="snapshot-label">
             <span className="script">Rora.Reader</span>
             <Icon name="diagonal" size={14} />
           </span>
           <Media
-            name="reader-mast"
-            alt="Quiet Machines, a real Reader archive in Rora"
+            name="piece-reader"
+            alt="Paper Lanterns, a Reader Verse in the Rora app"
             eager
           />
         </button>
         <button
           className="floating-piece piece-main"
-          onClick={inspect("main")}
-          aria-label="Inspect the real Rora Main feed"
+          onClick={inspect("feed")}
+          aria-label="Look at your feed in Rora"
         >
           <span className="snapshot-label">
             <span className="script">Rora.Feed</span>
-            <span>YOUR PLACES, TOGETHER</span>
+            <span>YOUR VERSES, TOGETHER</span>
           </span>
           <Media
-            name="main-detail"
-            alt="Rora Main showing image posts from a joined Verse"
+            name="piece-feed"
+            alt="The Rora feed showing new work from a joined Showcase Wall"
             eager
           />
         </button>
         <button
           className="floating-piece piece-phone"
-          onClick={inspect("profile")}
-          aria-label="Inspect Rora’s Aesthetic profile on a phone"
+          onClick={inspect("aesthetic")}
+          aria-label="Look inside the Aesthetic Verse"
         >
           <Media
-            name="phone-profile"
-            alt="A personal Aesthetic Verse profile on mobile"
+            name="piece-phone"
+            alt="The Aesthetic Verse’s For you feed in the Rora app"
             eager
           />
           <span className="piece-tag">
-            Aesthetic · your profile <Icon name="diagonal" size={12} />
+            Aesthetic · For you <Icon name="diagonal" size={12} />
           </span>
         </button>
         <span className="universe-note">
@@ -155,7 +159,7 @@ export default function Opening({ onInspect }) {
       </div>
       <div className="opening-bottom">
         <a href="#places">
-          <span className="scroll-circle">
+          <span className="scroll-circle" aria-hidden="true">
             <Icon name="down" size={20} />
           </span>{" "}
           A few places to start

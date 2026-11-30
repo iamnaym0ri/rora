@@ -1,11 +1,17 @@
 export const APP_ORIGIN = "https://rorasocial.com";
+export const APP_STORE_ID = "6839752537";
 export const LINKS = Object.freeze({
-  home: `${APP_ORIGIN}/`,
+  web: APP_ORIGIN,
   start: `${APP_ORIGIN}/register?next=%2Fmain%2Fverses`,
-  login: `${APP_ORIGIN}/login?next=%2Fmain%2Fverses`,
+  login: `${APP_ORIGIN}/login`,
+  appStore: `https://apps.apple.com/app/id${APP_STORE_ID}`,
+  waitlist: "/waitlist/",
   aesthetics: `${APP_ORIGIN}/login?next=%2Fverse%2Faesthetics%2Ffeed`,
   terms: `${APP_ORIGIN}/terms`,
   privacy: `${APP_ORIGIN}/privacy`,
+  guidelines: `${APP_ORIGIN}/community-guidelines`,
+  childSafety: `${APP_ORIGIN}/child-safety`,
+  contact: `${APP_ORIGIN}/contact`,
 });
 // Illustrative people and works. These demonstrations never call product APIs.
 export const WORKS = [
@@ -42,7 +48,7 @@ export const PLACES = [
   {
     id: "room",
     name: "After Hours",
-    kind: "Room Network",
+    kind: "Channel Hub",
     verb: "Stay for the conversation.",
     icon: "chat",
     number: "01",
@@ -93,7 +99,7 @@ export const ESSAYS = [
 ];
 export const readingMinutes = (essay) =>
   Math.max(1, Math.round(essay.text.join(" ").split(/\s+/).length / 180));
-// The After Hours example: three rooms in one common room, and a conversation in each.
+// The After Hours example (a Channel Hub): three rooms in one common room, and a conversation in each.
 export const ROOMS = [
   {
     id: "late-night-thoughts",
@@ -164,10 +170,10 @@ export const CONVERSATIONS = {
   },
 };
 export const HELLO = "Hi everyone. Glad I found this little corner.";
-// One account, a different presentation in each place. Nothing here is anonymous.
+// One account, a subaccount in each Verse: the name, picture and bio change; the @handle stays the same.
 export const CONTEXTS = [
   {
-    label: "On Main",
+    label: "Your profile",
     name: "Jules",
     handle: "@jules",
     note: "One Rora account",
@@ -176,17 +182,17 @@ export const CONTEXTS = [
   },
   {
     label: "In Soft Focus",
-    name: "Jules / Studio",
-    handle: "@jules.studio",
-    note: "Your artist persona",
+    name: "Jules, studio",
+    handle: "@jules",
+    note: "Your subaccount in Soft Focus",
     bio: "Portraits, and the light between.",
     tone: "blue",
   },
   {
     label: "In After Hours",
-    name: "jules.afterdark",
-    handle: "@jules.afterdark",
-    note: "Your community persona",
+    name: "jules after dark",
+    handle: "@jules",
+    note: "Your subaccount in After Hours",
     bio: "Night owl. Song recommendations welcome.",
     tone: "lime",
   },

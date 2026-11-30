@@ -1,0 +1,54 @@
+{
+  "phone-explore": [
+    650,
+    1409
+  ],
+  "piece-feed": [
+    824,
+    620
+  ],
+  "piece-phone": [
+    484,
+    768
+  ],
+  "piece-reader": [
+    508,
+    508
+  ],
+  "portrait-alley": [
+    780,
+    990
+  ],
+  "portrait-blue": [
+    788,
+    982
+  ],
+  "portrait-light": [
+    700,
+    715
+  ],
+  "store-aesthetic-feed": [
+    720,
+    1493
+  ],
+  "store-aesthetic-you": [
+    720,
+    874
+  ],
+  "store-command-panel": [
+    720,
+    1416
+  ],
+  "store-joined-feed": [
+    720,
+    1409
+  ],
+  "store-overview": [
+    720,
+    1475
+  ],
+  "store-reader": [
+    720,
+    1435
+  ]
+}

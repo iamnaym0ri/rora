@@ -5,46 +5,42 @@ import { Dialog, Media } from "./components/experience/Primitives.jsx";
 import MakeSpace from "./components/experience/MakeSpace.jsx";
 import Connected from "./components/experience/Connected.jsx";
 import Aesthetic from "./components/experience/Aesthetic.jsx";
-import Closing from "./components/experience/Closing.jsx";
+import Messages from "./components/experience/Messages.jsx";
+import Safety from "./components/experience/Safety.jsx";
+import Closing, { SiteFooter } from "./components/experience/Closing.jsx";
 import usePageMotion from "./hooks/usePageMotion.js";
+import { imageUrl } from "./lib/asset.js";
+// Screens from the Rora app, as the official Rora account (the App Store screenshot set, 26-27 Nov 2026).
 const CAPTURES = {
-  studio: {
-    name: "studio",
-    title: "Rora’s Design Studio",
-    caption: "The actual owner editor over a Reader Verse · Product capture",
-  },
-  overview: {
-    name: "overview",
-    title: "Your Overview on Main",
-    caption:
-      "Your contextual profiles and Verse entry points · Product capture",
-  },
-  explore: {
-    name: "explore",
-    title: "Aesthetic Verse · Explore",
-    caption: "Rora-made beta · A seeded visual library · Product capture",
-  },
-  aesthetics: {
-    name: "aesthetics",
-    title: "Inside the Aesthetic Verse",
-    caption: "Rora-made beta Verse · Real product capture",
-  },
-  reader: {
-    name: "reader",
-    title: "Quiet Machines · Reader",
-    caption: "A real Reader archive · Product capture",
-  },
-  main: {
-    name: "main",
-    title: "Your places, together on Main",
-    caption:
-      "Main-native posts and content from the Verses you join · Product capture",
+  aesthetic: {
+    name: "store-aesthetic-feed",
+    title: "The Aesthetic Verse · For you",
+    caption: "Rora’s own Verse: pictures and moods, shaped by your taste.",
   },
   profile: {
-    name: "phone-profile",
-    title: "Aesthetic Verse · Your profile",
-    caption:
-      "A contextual profile in Rora’s beta Aesthetic Verse · Product capture",
+    name: "store-aesthetic-you",
+    title: "A subaccount in the Aesthetic Verse",
+    caption: "The official Rora account’s subaccount, with its own name and look.",
+  },
+  reader: {
+    name: "store-reader",
+    title: "Paper Lanterns · Reader",
+    caption: "A Reader Verse: a reading room for poems and stories.",
+  },
+  feed: {
+    name: "store-joined-feed",
+    title: "Your feed",
+    caption: "New work from the Verses you’ve joined, each in its own style.",
+  },
+  overview: {
+    name: "store-overview",
+    title: "Overview",
+    caption: "Every subaccount, side by side.",
+  },
+  panel: {
+    name: "store-command-panel",
+    title: "The Command Panel",
+    caption: "Where an owner runs a Verse: members, moderation, design and more.",
   },
 };
 export default function App() {
@@ -56,13 +52,14 @@ export default function App() {
   const inspected = capture ? CAPTURES[capture.name] : null;
   return (
     <div className="landing" ref={root} data-motion={motionControl.motion}>
-      <a className="skip-link" href="#places">
-        Skip to the examples
+      <a className="skip-link" href="#content">
+        Skip to content
       </a>
       <Header motionControl={motionControl} />
-      <main>
+      <main id="content" tabIndex={-1}>
         <Opening onInspect={inspect} />
         <Places onEnter={(p, origin) => setPlace({ ...p, origin })} />
+        <Aesthetic motion={motionControl.motion} onInspect={inspect} />
         <MakeSpace motion={motionControl.motion} onInspect={inspect} />
         <Connected
           motion={motionControl.motion}
@@ -71,9 +68,11 @@ export default function App() {
           }
           onInspect={inspect}
         />
-        <Aesthetic motion={motionControl.motion} onInspect={inspect} />
+        <Messages />
+        <Safety />
         <Closing />
       </main>
+      <SiteFooter />
       {place && (
         <PlaceDialog
           place={place}
@@ -88,14 +87,14 @@ export default function App() {
           motion={motionControl.motion}
           origin={capture.origin}
           backLabel="Back to the page"
-          className="capture-dialog"
+          className="capture-dialog capture-portrait"
         >
           <Media name={inspected.name} alt={inspected.title} />
-          <p>{inspected.caption}</p>
+          <p>{inspected.caption} Screen from the Rora app.</p>
           <p>
             <a
               className="text-link"
-              href={`${import.meta.env.BASE_URL}images/${inspected.name}.webp`}
+              href={imageUrl(inspected.name)}
               target="_blank"
               rel="noreferrer"
             >

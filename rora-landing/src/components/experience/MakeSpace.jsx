@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Gallery, WorkDetail } from "./Places.jsx";
 import { Dialog, Icon, Media, Star } from "./Primitives.jsx";
 import { WORKS } from "../../lib/experienceContent.js";
+import { rectOf } from "../../lib/transitionView.js";
 import { transitionView } from "../../lib/transitionView.js";
 const LAYOUTS = [
   {
@@ -154,7 +155,7 @@ export default function MakeSpace({ motion, onInspect }) {
           <p className="lead">
             Describe what you have in mind.{" "}
             <br />
-            Rora sets up the space.{" "}
+            Rora builds the space.{" "}
             <br />
             <span>You bring it to life.</span>
           </p>
@@ -171,35 +172,40 @@ export default function MakeSpace({ motion, onInspect }) {
           <span className="how-step">01</span>
           <strong>Describe it.</strong>
           <p>
-            A name, an address, who can enter, and a line or two about the
-            place you have in mind.
+            A name, an address, who can come in, and a few lines about what
+            it’s for. Add a cover, background and banner if you like.
           </p>
         </li>
         <li>
           <span className="how-step">02</span>
-          <strong>Rora sets it up.</strong>
+          <strong>Rora builds it.</strong>
           <p>
-            It works out what kind of place you mean, picks a layout and a
-            finish, and names the empty rooms, topics, or series. About half a
-            minute.
+            Rora’s AI picks the kind of Verse (Reader, Showcase Wall or Channel
+            Hub), the layout and the look, then tells you what it chose and why.
+            It usually takes under a minute.
           </p>
         </li>
         <li>
           <span className="how-step">03</span>
           <strong>You bring it to life.</strong>
           <p>
-            Post, write, or hang your work, invite your people, and change the
-            look whenever you like. Nothing appears under your name that you
-            didn’t make.
+            Post, write or hang your work, invite your people, and change the
+            look whenever you like. Rora sets up the space; what you post is
+            yours.
           </p>
         </li>
       </ol>
+      <p className="ai-line">
+        Rora asks before it uses AI for the first time. It uses an AI tool from
+        Anthropic, and only what you describe is shared: your name, messages and
+        photos aren’t sent, and Anthropic doesn’t use your words to train its
+        AI.
+      </p>
       <div className="creation-lab" data-phase={phase}>
         <header className="lab-topbar">
           <span>
             <Star /> THE START OF SOFT FOCUS
           </span>
-          <span className="example-badge">INTERACTIVE EXAMPLE</span>
           <button className="text-button" onClick={reset}>
             <Icon name="reset" size={14} /> Reset
           </button>
@@ -248,8 +254,8 @@ export default function MakeSpace({ motion, onInspect }) {
                 {access === "invite_only"
                   ? "Only people you invite."
                   : access === "unlisted"
-                    ? "Reachable by address. Not listed in the Library."
-                    : "Listed in the Library and open to join."}
+                    ? "Anyone with the link. Not listed in the Library."
+                    : "Listed in the Library and open to everyone."}
               </p>
               <button
                 className="cover-input"
@@ -294,9 +300,6 @@ export default function MakeSpace({ motion, onInspect }) {
                 </span>
               </div>
             )}
-            <p className="demo-note">
-              Prepared example. No account or live generation.
-            </p>
           </aside>
           <div className="lab-preview" ref={stageRef}>
             <div className="preview-label">
@@ -496,27 +499,32 @@ export default function MakeSpace({ motion, onInspect }) {
         <li>
           <Icon name="tune" size={18} />
           <span>
-            Rearrange or restyle whenever you like. Every change is checked, so
-            your place can’t break.
+            Restyle it whenever you like, and undo what you don’t love.
           </span>
         </li>
         <li>
           <Icon name="users" size={18} />
           <span>
-            Choose who can enter, invite your people, and keep the room kind,
-            all from one owner’s panel.
+            Run it from the Command Panel: invites, join requests, roles and
+            moderators, reports and bans, design and insights.
           </span>
         </li>
         <li>
           <Icon name="clock" size={18} />
-          <span>Take a break: archive a Verse and bring it back later.</span>
+          <span>Need a break? Archive a Verse and bring it back later.</span>
         </li>
       </ul>
       <div className="make-afterword">
         <p>Pick a layout. Find your finish. Keep your point of view.</p>
-        <button className="text-link" onClick={() => onInspect("studio")}>
-          Inside the real Design Studio <Icon name="diagonal" size={16} />
+        <button
+          className="text-link"
+          onClick={(event) => onInspect("panel", rectOf(event.currentTarget))}
+        >
+          See the Command Panel <Icon name="diagonal" size={16} />
         </button>
+        <a className="button button-pink" href="#get">
+          Make your Verse <Icon name="down" size={17} />
+        </a>
       </div>
       {focusWork && (
         <Dialog

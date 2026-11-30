@@ -10,6 +10,7 @@ import {
   readingMinutes,
 } from "../../lib/experienceContent.js";
 import { rectOf, transitionView } from "../../lib/transitionView.js";
+import { imageUrl } from "../../lib/asset.js";
 export function Gallery({
   works = WORKS,
   layout = "rail",
@@ -71,7 +72,7 @@ export function Gallery({
           <span>
             Jules
             <br />
-            <small>{owner ? "You · Owner" : "Artist · Example"}</small>
+            <small>{owner ? "You · Owner" : "Artist"}</small>
           </span>
         </div>
       </aside>
@@ -164,10 +165,10 @@ function ReaderExample({ motion }) {
       <header>
         <span className="mini-label">A SMALL ARCHIVE OF PAYING ATTENTION</span>
         <h3>
-          Side Notes<span>✳</span>
+          Side Notes<span aria-hidden="true">✳</span>
         </h3>
         <div>
-          WORDS BY ELLIS <span>READER · EXAMPLE VERSE</span>
+          WORDS BY ELLIS <span>READER</span>
         </div>
       </header>
       {work ? (
@@ -184,7 +185,9 @@ function ReaderExample({ motion }) {
           {work.text.map((p) => (
             <p key={p}>{p}</p>
           ))}
-          <span className="article-end">✳</span>
+          <span className="article-end" aria-hidden="true">
+            ✳
+          </span>
           <div className="reader-next">
             <span className="mini-label">NEXT IN THE ARCHIVE</span>
             <button onClick={() => open(nextIndex)}>
@@ -209,7 +212,7 @@ function ReaderExample({ motion }) {
             <button className="ink-button" onClick={() => open(0)}>
               Read the story <Icon name="arrow" />
             </button>
-            <span className="reader-stamp">
+            <span className="reader-stamp" aria-hidden="true">
               Side
               <br />
               Notes
@@ -255,7 +258,7 @@ function RoomExample({ motion }) {
   return (
     <div className="room-example">
       <aside>
-        <span className="mini-label">ROOM NETWORK</span>
+        <span className="mini-label">CHANNEL HUB</span>
         <h3>
           After
           <br />
@@ -300,7 +303,6 @@ function RoomExample({ motion }) {
             <h4>{room.name}</h4>
             <p>{room.about}</p>
           </div>
-          <span>EXAMPLE CONVERSATION</span>
         </header>
         <div className="conversation-body">
           <p className="day-label">{thread.label}</p>
@@ -365,7 +367,6 @@ function RoomExample({ motion }) {
               </button>
             </div>
           )}
-          <small>Local example · nothing is posted to Rora</small>
         </div>
       </div>
     </div>
@@ -423,7 +424,6 @@ export function WorkDetail({
               <dd>Rora’s Pexels library</dd>
             </div>
           </dl>
-          <p className="fine-print">Illustrative work in an example Verse.</p>
           {onSelect && (previous || next) && (
             <div className="work-detail-nav">
               {previous ? (
@@ -451,9 +451,18 @@ export function WorkDetail({
 export function PlaceDialog({ place, onClose, motion }) {
   const [work, setWork] = useState(place.initialWork || null);
   const [showProduct, setShowProduct] = useState(false);
-  const capture = { room: "rooms", reader: "publisher", showcase: "showcase" }[
-    place.id
-  ];
+  const capture = {
+    reader: {
+      name: "store-reader",
+      alt: "Paper Lanterns, a Reader Verse in the Rora app",
+      caption: "A Reader Verse in the Rora app",
+    },
+    showcase: {
+      name: "store-joined-feed",
+      alt: "A Showcase Wall work in the Rora feed",
+      caption: "A Showcase Wall work in the Rora feed",
+    },
+  }[place.id];
   const toggleProduct = () =>
     transitionView(motion, () => setShowProduct((value) => !value));
   const openWork = (next) => transitionView(motion, () => setWork(next));
@@ -465,13 +474,13 @@ export function PlaceDialog({ place, onClose, motion }) {
       origin={place.origin}
       className={`place-dialog place-dialog-${place.id}`}
     >
-      {showProduct && (
+      {showProduct && capture && (
         <div className="place-product-capture">
-          <Media name={capture} alt={`An actual ${place.kind} in Rora`} />
-          <p>Actual Rora product capture · September 2026</p>
+          <Media name={capture.name} alt={capture.alt} />
+          <p>{capture.caption} · Screen from the Rora app</p>
           <a
             className="text-link"
-            href={`${import.meta.env.BASE_URL}images/${capture}.webp`}
+            href={imageUrl(capture.name)}
             target="_blank"
             rel="noreferrer"
           >
@@ -497,13 +506,15 @@ export function PlaceDialog({ place, onClose, motion }) {
       </div>
       <div className="example-footnote">
         <span>
-          {place.kind} ·{" "}
-          {showProduct ? "Product capture" : "Interactive example"}
+          {place.kind}
+          {showProduct ? " · Screen from the Rora app" : ""}
         </span>
-        <button className="text-button" onClick={toggleProduct}>
-          {showProduct ? "Back to the example" : "See a real Verse"}
-          <Icon name={showProduct ? "back" : "diagonal"} size={15} />
-        </button>
+        {capture && (
+          <button className="text-button" onClick={toggleProduct}>
+            {showProduct ? "Back to the example" : "See it in the app"}
+            <Icon name={showProduct ? "back" : "diagonal"} size={15} />
+          </button>
+        )}
       </div>
     </Dialog>
   );
@@ -525,11 +536,11 @@ export default function Places({ onEnter }) {
           </h2>
         </div>
         <p className="lead">
-          A Verse is your own place on Rora, with its own address, look,
-          members, and rules.{" "}
+          A Verse is a community with its own look, people and rules.{" "}
           <span>
-            Three kinds so far: a Room Network for talking, a Reader for
-            writing, a Showcase Wall for showing.
+            A photo community can be a gallery wall. A writing group, a reading
+            room. A friend group, a set of chat rooms. One app, many kinds of
+            place.
           </span>
         </p>
       </div>
@@ -585,10 +596,16 @@ export default function Places({ onEnter }) {
                   <br />
                   <em>Hours</em>
                 </span>
-                <span className="cover-message cover-message-one">
+                <span
+                  className="cover-message cover-message-one"
+                  aria-hidden="true"
+                >
                   <span className="avatar">E</span>you still up?
                 </span>
-                <span className="cover-message cover-message-two">
+                <span
+                  className="cover-message cover-message-two"
+                  aria-hidden="true"
+                >
                   always got time for this.<span className="avatar">J</span>
                 </span>
                 <span className="cover-typing" aria-hidden="true">
@@ -607,8 +624,25 @@ export default function Places({ onEnter }) {
           </button>
         ))}
       </div>
+      <ul className="place-kinds" aria-label="The kinds of Verse you can build">
+        <li>
+          <strong>Channel Hub</strong>
+          <span>A community home with rooms and chat channels, including private ones.</span>
+        </li>
+        <li>
+          <strong>Reader</strong>
+          <span>A calm reading room for stories, essays and series. Save works to finish later.</span>
+        </li>
+        <li>
+          <strong>Showcase Wall</strong>
+          <span>A gallery for finished work, with the story behind each piece. Star the ones you love.</span>
+        </li>
+      </ul>
       <div className="places-caption">
-        <span>Three example Verses. A different feeling in each.</span>
+        <span>
+          Every place and person you can try on this page is an example.
+          Nothing you do here is posted to Rora or sent to AI.
+        </span>
         <span>
           OPEN ONE. STAY A WHILE. <Icon name="diagonal" size={14} />
         </span>

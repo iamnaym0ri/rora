@@ -55,7 +55,7 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
       requestAnimationFrame(() =>
         (arrived ? bridgeRef.current : mainRef.current)?.scrollIntoView({
           block: arrived ? "start" : "center",
-          behavior: "instant",
+          behavior: motion ? "smooth" : "auto",
         }),
       );
     }
@@ -94,9 +94,9 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
           One <em>way home.</em>
         </h2>
         <p className="lead">
-          Main keeps your people and places close.
-          <br />
-          <span>Your posts, the work you joined for, and a way back in.</span>
+          Your feed brings you a little of every Verse you’ve joined, plus a
+          Friends Corner with what your friends post.{" "}
+          <span>One tap takes you back inside.</span>
         </p>
       </div>
       <div
@@ -109,7 +109,7 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
           <div
             className="bridge-options"
             role="group"
-            aria-label="Explore connections to Main"
+            aria-label="Choose what’s new"
           >
             <button
               aria-pressed={kind === "photo"}
@@ -135,7 +135,7 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
             <strong>{origin}</strong>
             <Icon name="arrow" size={30} />
             <span>TO</span>
-            <strong>{room ? "Main Messages" : "Main Feed"}</strong>
+            <strong>{room ? "Messages" : "Your feed"}</strong>
           </div>
           {arrived ? (
             <button className="bridge-action" onClick={enterOrigin}>
@@ -144,7 +144,7 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
             </button>
           ) : (
             <button className="bridge-action" onClick={carry}>
-              {room ? "Find it in Messages" : "See it on Main"}
+              {room ? "Find it in Messages" : "See it in your feed"}
               <Icon name="arrow" />
             </button>
           )}
@@ -154,12 +154,12 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
                 ? "One tap from your messages, straight back into the room."
                 : kind === "photo"
                   ? "Same work, its own shape, the Verse still attached. Open it and you’re back inside."
-                  : "A story arrives as a story. Open it and you’re back in the archive."
+                  : "A story arrives as a story. Open it and you’re back in Side Notes."
               : room
-                ? "Rooms don’t post to the feed. Main Messages keeps a door into every room you’re in."
+                ? "Chat rooms don’t post to the feed. Look Into brings your Verse conversations into Messages, so you can answer without opening each Verse."
                 : kind === "photo"
-                  ? "You’re in Soft Focus, so what’s new there shows up on Main by itself. No reposting."
-                  : "You’re in Side Notes. New writing shows up on Main as writing, not as a scrap of text."}
+                  ? "You’re in Soft Focus, so what’s new there shows up in your feed by itself. No reposting."
+                  : "You’re in Side Notes, so new writing there shows up in your feed too."}
           </p>
           {arrived && (
             <button className="text-button bridge-replay" onClick={carry}>
@@ -184,24 +184,17 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
                 <Icon name="chat" size={24} />
                 <div>
                   <strong>Your conversations</strong>
-                  <p>Your messages and a way into your Room Networks.</p>
+                  <p>Your chats, and Look Into for your Verse conversations.</p>
                 </div>
               </div>
             ) : (
-              <div className="native-post">
-                <span className="avatar avatar-pink">J</span>
+              <div className="friends-corner">
+                <span className="avatar avatar-blue">E</span>
                 <div>
                   <strong>
-                    Jules <small>MAIN POST · TODAY</small>
+                    Friends Corner <small>FROM YOUR FRIENDS</small>
                   </strong>
-                  <p>
-                    Found a little corner of the internet that feels like home.
-                  </p>
-                  <span className="post-actions" aria-hidden="true">
-                    <Icon name="heart" size={15} />
-                    <Icon name="chat" size={15} />
-                    <Icon name="bookmark" size={15} />
-                  </span>
+                  <p>Ellis posted in Side Notes.</p>
                 </div>
               </div>
             )}
@@ -213,7 +206,7 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
                 <strong>{origin}</strong>
                 <span>
                   {room
-                    ? "Room Network · 3 rooms"
+                    ? "Channel Hub · 3 rooms"
                     : kind === "photo"
                       ? "Showcase Wall · Photography"
                       : "Reader · Writing"}
@@ -273,14 +266,17 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
             >
               <Media
                 name="portrait-blue"
-                alt="Blue hour, carried from Soft Focus into the example Main feed"
+                alt="Blue hour, carried from Soft Focus into the example feed"
               />
               <span>
                 <small>SOFT FOCUS · PHOTOGRAPHY</small>
                 <strong>
                   Blue hour <Icon name="diagonal" size={17} />
                 </strong>
-                <span className="verse-pill">✦ Soft Focus ✦</span>
+                <span className="verse-pill">
+                  <span aria-hidden="true">✦</span> Soft Focus{" "}
+                  <span aria-hidden="true">✦</span>
+                </span>
               </span>
             </button>
           ) : kind === "story" ? (
@@ -304,7 +300,7 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
                 onEnter(PLACES[0], null, rectOf(event.currentTarget))
               }
             >
-              <span className="mini-label">ROOM NETWORK</span>
+              <span className="mini-label">CHANNEL HUB</span>
               <strong>
                 After
                 <br />
@@ -320,19 +316,16 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
             </button>
           )}
         </div>
-        <span className="bridge-example-label">
-          ILLUSTRATIVE MAIN EXPERIENCE
-        </span>
       </div>
-      <ul className="main-map" aria-label="What Main is made of">
+      <ul className="main-map" aria-label="Rora’s five tabs">
         <li>
           <span className="map-icon">
             <Icon name="grid" />
           </span>
           <strong>Feed</strong>
           <p>
-            Published work from your joined Verses, each in its own style.
-            Discovery can use your preferences and activity.
+            New posts from every Verse you’ve joined, each in its own style,
+            plus Friends Corner.
           </p>
         </li>
         <li>
@@ -340,23 +333,37 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
             <Icon name="chat" />
           </span>
           <strong>Messages</strong>
-          <p>Your people, and a doorway into your Room Networks.</p>
+          <p>
+            Chats one to one or in groups, voice and video calls, and Look Into
+            for your Verse conversations.
+          </p>
         </li>
         <li>
           <span className="map-icon map-icon-star">
             <Star />
           </span>
-          <strong>Verses</strong>
+          <strong>Verse Hub</strong>
           <p>
-            The ones you made, the ones you joined, and a Library to browse.
+            The Verses you made, the ones you joined, and the Library to find
+            more.
           </p>
+        </li>
+        <li>
+          <span className="map-icon">
+            <Icon name="tune" />
+          </span>
+          <strong>Overview</strong>
+          <p>Every subaccount, side by side.</p>
         </li>
         <li>
           <span className="map-icon">
             <Icon name="person" />
           </span>
-          <strong>Overview</strong>
-          <p>Every version of you, at a glance.</p>
+          <strong>Profile</strong>
+          <p>
+            You across Rora: your subaccounts, your Verses and what you’ve
+            posted in them.
+          </p>
         </li>
       </ul>
       <div className="persona-story">
@@ -367,9 +374,9 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
             <em>In your own way.</em>
           </h3>
           <p>
-            One account, a profile for each place.
-            <br />
-            Choose the name, image, and bio that fit.
+            One Rora account, and a subaccount in every Verse you join, each
+            with its own name, picture, banner and bio. Be a photographer in one
+            Verse and a gamer in the next. Overview keeps them side by side.
           </p>
         </div>
         <div className="persona-switcher">
@@ -390,7 +397,7 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
           <div
             className="persona-options"
             role="group"
-            aria-label="Example profile context"
+            aria-label="Example subaccount"
           >
             {CONTEXTS.map((c, i) => (
               <button
@@ -402,15 +409,15 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
               </button>
             ))}
           </div>
-          <p>Example profiles for the same person.</p>
+          <p>One person, three subaccounts. The @handle stays the same.</p>
         </div>
       </div>
       <div className="connected-proof">
         <button
           className="text-link"
-          onClick={(event) => onInspect("main", rectOf(event.currentTarget))}
+          onClick={(event) => onInspect("feed", rectOf(event.currentTarget))}
         >
-          See Main in Rora <Icon name="diagonal" size={15} />
+          See your feed in the app <Icon name="diagonal" size={15} />
         </button>
         <button
           className="text-link"
@@ -418,7 +425,7 @@ export default function Connected({ motion = true, onEnter, onInspect }) {
             onInspect("overview", rectOf(event.currentTarget))
           }
         >
-          A look at your Overview <Icon name="diagonal" size={15} />
+          See Overview in the app <Icon name="diagonal" size={15} />
         </button>
       </div>
     </section>
