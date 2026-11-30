@@ -95,7 +95,7 @@ export default function App() {
           <p>
             <a
               className="text-link"
-              href={`/images/${inspected.name}.webp`}
+              href={`${import.meta.env.BASE_URL}images/${inspected.name}.webp`}
               target="_blank"
               rel="noreferrer"
             >

@@ -1,5 +1,13 @@
 {
   "git": {
     "deploymentEnabled": false
-  }
+  },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "landing\\.rorasocial\\.com" }],
+      "destination": "https://rorasocial.com/landing/:path*",
+      "permanent": true
+    }
+  ]
 }

@@ -471,7 +471,7 @@ export function PlaceDialog({ place, onClose, motion }) {
           <p>Actual Rora product capture · September 2026</p>
           <a
             className="text-link"
-            href={`/images/${capture}.webp`}
+            href={`${import.meta.env.BASE_URL}images/${capture}.webp`}
             target="_blank"
             rel="noreferrer"
           >
