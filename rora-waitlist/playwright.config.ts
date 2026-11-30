@@ -8,7 +8,7 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:4176",
+    baseURL: "http://127.0.0.1:4176/waitlist/", // the base the site is built for (vite.config.js)
     headless: true,
     trace: "retain-on-failure",
   },

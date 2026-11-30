@@ -10,7 +10,10 @@ export default function LandingHero({ content }) {
         <p className="hero-panel__eyebrow">Rora waitlist</p>
         <h1 className="hero-panel__headline">{content.headline}</h1>
         <p className="hero-panel__lede">{content.subheadline}</p>
-        <p className="hero-panel__support">{content.supportLine}</p>
+        <p className="hero-panel__support">
+          {content.supportLine}{" "}
+          <a href={content.signInUrl}>{content.signInLabel}</a>
+        </p>
         <div className="hero-panel__rule" aria-hidden="true" />
         <p className="hero-panel__note">{content.heroNote}</p>
       </div>

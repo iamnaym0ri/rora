@@ -6,9 +6,11 @@ test.describe("Rora waitlist landing page", () => {
   });
 
   test("renders mobile-first without horizontal overflow and keeps email above the fold", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
 
-    await expect(page.getByRole("heading", { name: "Rora is coming." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Can’t join Rora yet?" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "https://rorasocial.com/login");
+    await expect(page.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "https://rorasocial.com/privacy");
     await expect(page.getByLabel("Email")).toBeVisible();
 
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -18,13 +20,13 @@ test.describe("Rora waitlist landing page", () => {
   });
 
   test("keeps optional details collapsed by default and reveals them on demand", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
 
     await expect(page.getByLabel("Name")).toBeHidden();
     await page.getByTestId("optional-toggle").click();
     await expect(page.getByLabel("Name")).toBeVisible();
     await expect(page.getByLabel("Instagram handle")).toBeVisible();
-    await expect(page.getByLabel("What do u want from Rora the most!")).toBeVisible();
+    await expect(page.getByLabel("What would you most like to do on Rora?")).toBeVisible();
   });
 
   test("shows success state after a 201 submission", async ({ page }) => {
@@ -36,7 +38,7 @@ test.describe("Rora waitlist landing page", () => {
       });
     });
 
-    await page.goto("/");
+    await page.goto("./");
     await page.getByLabel("Email").fill("person@example.com");
     await page.getByTestId("submit-button").click();
 
@@ -53,7 +55,7 @@ test.describe("Rora waitlist landing page", () => {
       });
     });
 
-    await page.goto("/");
+    await page.goto("./");
     await page.getByLabel("Email").fill("person@example.com");
     await page.getByTestId("submit-button").click();
 
@@ -69,7 +71,7 @@ test.describe("Rora waitlist landing page", () => {
       });
     });
 
-    await page.goto("/");
+    await page.goto("./");
     await page.getByLabel("Email").fill("person@mailinator.com");
     await page.getByTestId("submit-button").click();
 
@@ -82,7 +84,7 @@ test.describe("Rora waitlist landing page", () => {
       await route.abort("failed");
     });
 
-    await page.goto("/");
+    await page.goto("./");
     await page.getByLabel("Email").fill("person@example.com");
     await page.getByTestId("submit-button").click();
 
@@ -104,7 +106,7 @@ test.describe("Rora waitlist landing page", () => {
       });
     });
 
-    await page.goto("/");
+    await page.goto("./");
     await page.getByLabel("Email").fill("person@example.com");
     await page.getByTestId("optional-toggle").click();
     await page.getByLabel("Instagram handle").fill("@roraofficial");
@@ -123,7 +125,7 @@ test.describe("Rora waitlist landing page", () => {
       });
     });
 
-    await page.goto("/");
+    await page.goto("./");
     await page.getByLabel("Email").fill("person@example.com");
     await page.getByLabel("Email").press("Enter");
 

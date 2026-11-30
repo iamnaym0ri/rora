@@ -55,7 +55,7 @@ export default function OptionalFields({
           </div>
 
           <div className="field">
-            <label htmlFor="waitlist-reason">What do u want from Rora the most!</label>
+            <label htmlFor="waitlist-reason">What would you most like to do on Rora?</label>
             <textarea
               id="waitlist-reason"
               name="reason"

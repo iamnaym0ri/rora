@@ -666,3 +666,13 @@ code {
     scroll-behavior: auto !important;
   }
 }
+
+/* Waitlist copy refresh (30 Nov 2026): the sign-in and privacy links read as links, and the privacy line is 13px. */
+.hero-panel__support a,
+.waitlist-card__meta a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.waitlist-card__meta {
+  font-size: 0.8125rem;
+}
