@@ -1,0 +1,36 @@
+===== key: create (throwaway)
+Choose a password for the upload key (at least 8 characters; a long passphrase is best).
+Nothing shows while you type.
+  [dry-run answers Read-Host 'New upload key password' (SecureString: True)]
+  [dry-run answers Read-Host 'Type it again' (SecureString: True)]
+Upload keystore:            C:\rw\play-dry-2221\keys\rora-upload-test.jks
+Alias:                      rora-upload
+Upload certificate SHA-256: 58:6F:60:DA:DF:A1:FF:C8:CC:B0:70:87:DC:98:DE:08:41:84:DC:A3:B9:2D:E4:53:F3:70:E7:7D:26:1F:C9:9A
+Back up this file and its password (USB or a password manager).
+----- key: create (throwaway) -> exit 0; Read-Host calls 2; signing/password env vars left: 4 RORA_ANDROID_KEY_ALIAS,RORA_ANDROID_KEY_PASSWORD,RORA_ANDROID_KEYSTORE,RORA_ANDROID_KEYSTORE_PASSWORD
+  keystore exists: True
+===== aab: wrong password
+  [dry-run answers Read-Host 'Upload key password for rora-upload-test.jks' (SecureString: True)]
+That password doesn't open C:\rw\play-dry-2221\keys\rora-upload-test.jks (alias rora-upload). Nothing was built.
+----- aab: wrong password -> exit 4; Read-Host calls 1; signing/password env vars left: 0 
+===== aab: full build (defaults except -KeyStore/-OutDir)
+  [dry-run answers Read-Host 'Upload key password for rora-upload-test.jks' (SecureString: True)]
+Upload certificate SHA-256: 58:6F:60:DA:DF:A1:FF:C8:CC:B0:70:87:DC:98:DE:08:41:84:DC:A3:B9:2D:E4:53:F3:70:E7:7D:26:1F:C9:9A
+Building 1.0.0 (2221) from C:\rw\play-2219. This takes about 5-10 minutes; the log is C:\rw\play-dry-2221\out\build-1.0.0-2221.log
+  PASS  Phone freeze check  PHONE UI FREEZE: PASS against 91c7899f51c88b5d48357dfc90d49a9ba9ec9009 (91c7899f51c8).
+  PASS  Signed by the upload key  jarsigner verified: True; signer SHA-256 matches the keystore
+  PASS  Package and version  package com.rorasocial.app, versionCode 2221, versionName 1.0.0
+  PASS  SDK levels  minSdk 24, targetSdk 36
+  PASS  No advertising ID permission  AD_ID absent: True (13 permissions)
+  PASS  FOREGROUND_SERVICE_MICROPHONE present  
+  PASS  Phones only: android.hardware.telephony required  uses-feature telephony: 1, required=true
+  PASS  Phone entry  packaged index-CAyH5qIR.js (expected index-CAyH5qIR.js)
+  PASS  Artifact inspector  4 native libraries 16 KB aligned: True; issues: 0
+Ready for Play: C:\rw\play-dry-2221\out\rora-1.0.0-2221.aab
+Size:          15944125 bytes
+SHA-256:       2550866E0A975A113C5CC7122512F1489F1E920AD76FCE66B80ED767A3DE807B
+All 9 checks PASS.
+----- aab: full build (defaults except -KeyStore/-OutDir) -> exit 0; Read-Host calls 1; signing/password env vars left: 0 
+PASSWORD SWEEP: 1306 files under C:\rw\play-2219\rora-frontend\android, C:\rw\play-dry-2221\out, %USERPROFILE%\.gradle\daemon; hits: 0 
+DRYRUN-DONE
+EXIT 0

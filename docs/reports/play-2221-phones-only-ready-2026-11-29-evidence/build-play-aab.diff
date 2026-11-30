@@ -1,0 +1,29 @@
+--- C:/rw/refine/docs/reports/play-2221-phones-only-ready-2026-11-29-evidence/build-play-aab.before-d59aff55.ps1	2026-11-29 21:05:45.157378000 -0600
++++ C:/rw/refine/docs/reports/play-2221-phones-only-ready-2026-11-29-evidence/build-play-aab.after-ab6de8ea.ps1	2026-11-29 21:05:45.203890100 -0600
+@@ -11,10 +11,10 @@
+   [string]$Alias = 'rora-upload',
+   [string]$OutDir = (Join-Path $env:USERPROFILE 'rora-keys\play-upload'),
+   [string]$Version = '1.0.0',
+-  [string]$Build = '2220',
+-  [string]$ExpectCommit = '865fab0b6e33a8e6bc8c93da72a8bc7dc50540bb',  # main = release/2.2.19z.7 (8e4a50098) + its freeze record
+-  [string]$ExpectFreeze = 'release/2.2.19z.7',
+-  [string]$ExpectEntry = 'index-BVByNAE5.js'  # 1.0.0 (2220); 2.2.19 (2219) was index-CD6VQJ1y.js
++  [string]$Build = '2221',
++  [string]$ExpectCommit = 'be1e6211feb7d443891c09ba38aa9addb20904b4',  # android/refine: main 6c0ea6a9b (2.2.19z.15) + phones only (telephony, 91c7899f5) + its freeze record (f57dae3cc) + receipt
++  [string]$ExpectFreeze = '91c7899f51c88b5d48357dfc90d49a9ba9ec9009',  # the freeze reference recorded for the telephony change (2220 was release/2.2.19z.7)
++  [string]$ExpectEntry = 'index-CAyH5qIR.js'  # 1.0.0 (2221); 1.0.0 (2220) was index-BVByNAE5.js; 2.2.19 (2219) was index-CD6VQJ1y.js
+ )
+ $ErrorActionPreference = 'Continue'
+ $signingVars = @('RORA_ANDROID_KEYSTORE', 'RORA_ANDROID_KEYSTORE_PASSWORD', 'RORA_ANDROID_KEY_ALIAS', 'RORA_ANDROID_KEY_PASSWORD', 'RORA_REQUIRE_SIGNING')
+@@ -167,6 +167,11 @@
+     Add-Check 'SDK levels' ($minSdk -eq '24' -and $targetSdk -eq '36') "minSdk $minSdk, targetSdk $targetSdk"
+     Add-Check 'No advertising ID permission' (-not ($permissions -contains 'com.google.android.gms.permission.AD_ID')) "AD_ID absent: $(-not ($permissions -contains 'com.google.android.gms.permission.AD_ID')) ($($permissions.Count) permissions)"
+     Add-Check 'FOREGROUND_SERVICE_MICROPHONE present' ($permissions -contains 'android.permission.FOREGROUND_SERVICE_MICROPHONE') ''
++    # Phones only (owner, 29 Nov 2026): Play hides Rora from devices without telephony (Wi-Fi tablets, Chromebooks).
++    $telephony = @($root.SelectNodes('uses-feature') | Where-Object { $_.GetAttribute('name', $ns) -eq 'android.hardware.telephony' })
++    $telephonyRequired = ''
++    if ($telephony.Count -eq 1) { $telephonyRequired = $telephony[0].GetAttribute('required', $ns) }
++    Add-Check 'Phones only: android.hardware.telephony required' ($telephony.Count -eq 1 -and $telephonyRequired -eq 'true') "uses-feature telephony: $($telephony.Count), required=$telephonyRequired"
+   }
+ 
+   Add-Type -AssemblyName System.IO.Compression.FileSystem

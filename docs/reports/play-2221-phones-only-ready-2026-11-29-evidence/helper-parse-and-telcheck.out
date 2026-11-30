@@ -1,0 +1,8 @@
+PowerShell 7.6.10 parse errors: 0
+defaults: Tree='C:\rw\play-2219'; KeyStore=(Join-Path $env:USERPROFILE 'rora-keys\rora-upload.jks'); Alias='rora-upload'; OutDir=(Join-Path $env:USERPROFILE 'rora-keys\play-upload'); Version='1.0.0'; Build='2221'; ExpectCommit='be1e6211feb7d443891c09ba38aa9addb20904b4'; ExpectFreeze='91c7899f51c88b5d48357dfc90d49a9ba9ec9009'; ExpectEntry='index-CAyH5qIR.js'
+manifest-before-2220-uploaded.xml: FAIL  uses-feature telephony: 0, required=
+manifest-after-2221-local.xml: PASS  uses-feature telephony: 1, required=true
+PowerShell 5.1.26100.10068 parse errors: 0
+defaults: Tree='C:\rw\play-2219'; KeyStore=(Join-Path $env:USERPROFILE 'rora-keys\rora-upload.jks'); Alias='rora-upload'; OutDir=(Join-Path $env:USERPROFILE 'rora-keys\play-upload'); Version='1.0.0'; Build='2221'; ExpectCommit='be1e6211feb7d443891c09ba38aa9addb20904b4'; ExpectFreeze='91c7899f51c88b5d48357dfc90d49a9ba9ec9009'; ExpectEntry='index-CAyH5qIR.js'
+manifest-before-2220-uploaded.xml: FAIL  uses-feature telephony: 0, required=
+manifest-after-2221-local.xml: PASS  uses-feature telephony: 1, required=true
