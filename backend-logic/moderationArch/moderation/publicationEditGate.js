@@ -44,6 +44,7 @@
  * conservative reading of "changed content receives the required checks".
  */
 
+import { verseTextPolicy } from "../textSafety/textPolicy.js";
 import { recipePublicationText } from "./recipePublicationText.js";
 import { GATE_OUTCOMES, gateBlockFor, holdStageOf, screenForPublication, sourceRevisionFor } from "./publicationGate.js";
 import * as policyService from "./policyService.js";
@@ -155,6 +156,10 @@ export async function screenPostEdit({
   ownerUserId = null,
   mediaObjects = null,
   resolveMedia = undefined,
+  // The text rule of the post's own Verse (textSafety/textPolicy.js); resolved
+  // from `postId` when not given. A Main post is public.
+  textPolicy = undefined,
+  resolveTextPolicy = verseTextPolicy,
 } = {}) {
   const nextText = String(next?.text ?? "");
   const nextMedia = mediaItemsOf(next?.media);
@@ -172,8 +177,10 @@ export async function screenPostEdit({
     }
   }
 
+  const rule = textPolicy ?? (postId != null ? await resolveTextPolicy({ postId }) : undefined);
   const gate = await screenForPublication({
     text: nextText, mediaUrls: nextMedia, metadata: nextMetadata, surface, policy, ownerUserId, mediaObjects,
+    ...(rule ? { textPolicy: rule } : {}),
     ...(resolveMedia ? { resolveMedia } : {}),
   });
   if (gate.outcome === GATE_OUTCOMES.REJECTED) {

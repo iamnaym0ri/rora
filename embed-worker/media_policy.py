@@ -95,6 +95,10 @@ MAPPING_VERSION_LAUNCH = "sfw-2026-10-06.1"
 MAPPING_VERSION_CERTAIN_ONLY = "sfw-2026-11-08.1"
 #: The default: certain-only, and an image Vision could not check publishes (owner decisions 8 Nov 2026).
 MAPPING_VERSION = "sfw-2026-11-08.2"
+#: Owner directives #416/#417 (25 Nov 2026): the media of a direct message whose conversation has a 16-17 (or an
+#: unknown-age) participant gets the Vision NUDITY check only: VERY_LIKELY adult is refused; violence and racy are
+#: never screened in any DM. (A DM between adults gets no general classifier at all: CSAM matching only.)
+MAPPING_VERSION_DM_NUDITY = "sfw-2026-11-25.dm-nudity"
 WRITER = "system:media-worker"
 
 LIKELIHOOD_SCORE = {
@@ -216,6 +220,16 @@ def class_for_kind(kind: Optional[str]) -> str:
 #: so deciding per frame and taking the strongest is the same as deciding on
 #: the per-dimension peak — except that an UNKNOWN frame stays visible.
 MAPPINGS: Dict[str, Dict[str, Any]] = {
+    MAPPING_VERSION_DM_NUDITY: {
+        # Owner directives #416/#417: nudity only (the certain answer, as everywhere); no violence or racy rule, and
+        # the only required dimension is `adult`. A refusal only refuses delivery: the mapping cannot express a
+        # child-safety code, a hold or a review.
+        "rules": (
+            ("adult", "VERY_LIKELY", "refuse", ADULT_POLICY_VIOLATION),
+        ),
+        "required_dimensions": {"image": ("adult",), "video": ("adult",)},
+        "unchecked_passes": ("image", "video"),
+    },
     MAPPING_VERSION: {
         # Owner decisions 8 Nov 2026: refuse only a certain answer; nothing is held for review on a likelihood;
         # an image Vision could not check publishes (`unchecked_passes`).
@@ -251,6 +265,12 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {
 }
 
 VERDICT_RANK = {"pass": 0, "review": 1, "refuse": 2}
+
+
+def dm_nudity_policy(policy: Mapping[str, Any]) -> Dict[str, Any]:
+    """The policy a DM with a 16-17 or unknown-age participant is screened under (#416/#417): the same policy with
+    the nudity-only mapping, so every capability result and the stored admission record which mapping decided."""
+    return {**(policy or {}), "mappingVersion": MAPPING_VERSION_DM_NUDITY}
 
 
 def known_mapping(mapping_version: Optional[str]) -> bool:

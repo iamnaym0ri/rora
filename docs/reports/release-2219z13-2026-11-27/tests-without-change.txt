@@ -1,0 +1,22 @@
+== WITHOUT the data change (signupRegions.json at 6f150af1f) ==
+   × on Terms r13 and Privacy r20 only (the upcoming pair, in force from 2 December), which carry the 12-country list 14ms
+     × signupRegions.json carries exactly the 15 approved countries (PH since 25 Nov, MY since 26 Nov, KE since 27 Nov) and the gated states (data only) 9ms
+     × the header: trimmed and upper-cased; XX, T1, malformed and absent are not approved while enforced 3ms
+     × PH (owner, 25 Nov, the Play closed test) and MY (26 Nov): allowed in production; XX, T1 and an absent header still fail closed 1ms
+     × the rule: MY 16-17 refused (even with ask, a region header or a declared state); MY adults, PH 16-17 and the US cases unchanged 8ms
+     × the rule: KE 16-17 refused (even with ask or a declared state); KE adults allowed; MY still refused, PH allowed, US unchanged; off outside production 2ms
+     × REAL email (password) sign-up: KE 16-17 is refused 403 before any account; a KE adult completes and is never asked a state; MY 16-17 still refused 3ms
+     × REAL OAuth (social) sign-up: KE 16-17 is refused 403 before any account; a KE adult completes and is never asked a state; MY 16-17 still refused 1ms
+     × the sign-in rule: KE 16-17 refused, KE adult allowed, a failed read is 503, off outside production 2ms
+     × REAL password login: a KE 16-17 account gets 403 and no session; a KE adult signs in 2ms
+     × REAL OAuth callback and second factor: a KE 16-17 account gets region_requires_adult and no session 2ms
+     × KE (2.2.19z.13, owner 27 Nov: 18+ only, decided at sign-up completion): available true, not echoed 7ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  4 failed | 1 passed (5)
+      Tests  12 failed | 48 passed (60)
+== WITHOUT the notice change (countriesNotice.js at 6f150af1f) ==
+   × the owner's two sentences, word for word and in order (PH/MY, then KE), titled "Where Rora is available" 13ms
+   × served by the API, never bundled, never replacing a catalog notice; the frozen reader accepts them 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 4 passed (5)
+      Tests  2 failed | 58 passed (60)

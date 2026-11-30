@@ -3,7 +3,7 @@
 //
 //   SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=x npx vitest run tests/textScreeningReplay.test.mjs
 //
-// 011-A  the REAL forward service screens the source message's text after the
+// 011-A  (retired 25 Nov 2026: DMs are not screened) the REAL forward service screened the source message's text after the
 //        source is authorized and before anything is written (no DM thread,
 //        no staged attachment, no message); the staged Look Into send carries
 //        the gate before its commit.
@@ -17,6 +17,11 @@
 //        Verse, and the operation id.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
+// Owner decision, 25 Nov 2026 (#2834): DMs and invite-only Verses are not screened (textPolicy.js; proven in
+// textPolicyScope.test.mjs). This file proves the hold machinery itself on the same routes as before, so every
+// surface is screened here and the public spam limits are off.
+vi.mock("../moderationArch/textSafety/textPolicy.js", async (importOriginal) => ({ ...(await importOriginal()), resolveTextPolicy: async () => "extreme" }));
+vi.mock("../moderationArch/textSafety/textSpamLimits.js", async (importOriginal) => ({ ...(await importOriginal()), checkPublicSpam: async () => null }));
 
 const h = vi.hoisted(() => {
   const state = { receipts: { client_operation_receipts: [], verse_dm_operation_receipts: [], channel_hub_send_receipts: [] },
@@ -77,27 +82,21 @@ beforeEach(() => {
   Object.assign(h.state, { receiptError: false, queries: [], writes: [], source: null });
 });
 
-describe("011-A: the forward screens the source message's text before any write", () => {
+describe("011-A, retired (owner decision 25 Nov 2026, #2834): a forward copies a DM's text unscreened", () => {
   const forward = async (destination) => {
     const res = response();
     await messaging.forwardMessage({ user: { id: 30 }, body: { sourceThreadId: 5, messageId: 9, ...destination }, headers: {}, params: {} }, res);
     return res;
   };
-  test("a canary source is refused 422 with the decided contract; no DM thread, staging or message", async () => {
-    h.state.source = { id: 9, threadId: 5, senderId: 28, body: `[sweep-test] ${CANARY}`, visibleAt: "2026-10-29T00:00:00Z", attachments: [], meta: {} };
-    for (const destination of [{ targetUserId: 28 }, { targetThreadId: 12 }]) {
+  test("a canary source is NOT refused: the forward proceeds to the destination exactly as an ordinary one", async () => {
+    for (const body of [`[sweep-test] ${CANARY}`, "[sweep-test] hello"]) {
+      h.state.source = { id: 9, threadId: 5, senderId: 28, body, visibleAt: "2026-10-29T00:00:00Z", attachments: [], meta: {} };
       h.state.writes = [];
-      const res = await forward(destination);
-      expect(res.statusCode).toBe(422);
-      expect(res.body).toMatchObject({ code: "content_refused", surface: "main_dm", guidelinesPath: "/community-guidelines" });
-      expect(h.state.writes, "nothing resolved, created, staged or inserted").toEqual([]);
+      const res = await forward({ targetThreadId: 12 });
+      expect(h.state.writes).toEqual(["getThreadForUser"]);
+      expect(res.statusCode).toBe(404); // the fixture group does not exist; the point is it got past any screen
+      expect(res.body?.code).not.toBe("content_refused");
     }
-  });
-  test("an ordinary source passes the screen and proceeds to the destination", async () => {
-    h.state.source = { id: 9, threadId: 5, senderId: 28, body: "[sweep-test] hello", visibleAt: "2026-10-29T00:00:00Z", attachments: [], meta: {} };
-    const res = await forward({ targetThreadId: 12 });
-    expect(h.state.writes).toEqual(["getThreadForUser"]);
-    expect(res.statusCode).toBe(404); // the fixture group does not exist; the point is it got past the screen
   });
 });
 

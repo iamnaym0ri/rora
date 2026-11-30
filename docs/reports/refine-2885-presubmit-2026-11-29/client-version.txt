@@ -1,0 +1,1 @@
+age_signal|ios|1.0.0|apple_declared_age_range|shared|received 2026-11-29T02:22:17Z (the native app_version; the build number is not stored server-side; X-Rora-Client is not logged)

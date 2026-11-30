@@ -1,10 +1,11 @@
 {
  "_readme": [
-  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
-  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
-  "Excluded from LDNOOBW es: everything not a slur (profanity, sexual words), travesti (an identity term), Nazi."
+  "Extreme-only term list (owner decision, 25 Nov 2026; coordinator #2834). Public text only: DMs and invite-only Verses are not screened (textPolicy.js).",
+  "Every real entry refuses; there is no hold tier (the operator file's nonsense hold canary is the only hold entry, for proofs). Categories: slur, hate, threat, self_harm, child_exploitation (and the operator canary). Ordinary swearing is not listed.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures; device proofs use the canary.",
+  "Built by docs/reports/refine-2834-text-policy-2026-11-25/build_terms_extreme.py from the 30 Oct lists (PS-SAFE-API-011)."
  ],
- "version": "es-2026-10-30.1",
+ "version": "es-2026-11-25.1",
  "sources": [
   "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13",
   "operator"
@@ -12,93 +13,170 @@
  "licence": "LDNOOBW entries: CC BY 4.0 (THIRD_PARTY_NOTICES); operator entries: Rora",
  "terms": [
   {
-   "id": "es.refuse.001",
+   "id": "es.slur.001",
    "term": "maricón",
    "tier": "refuse",
+   "category": "slur",
    "lang": "es",
    "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
   },
   {
-   "id": "es.refuse.002",
+   "id": "es.slur.002",
    "term": "maricon",
    "tier": "refuse",
+   "category": "slur",
    "lang": "es",
    "source": "operator"
   },
   {
-   "id": "es.refuse.003",
+   "id": "es.slur.003",
    "term": "mariconazo",
    "tier": "refuse",
+   "category": "slur",
    "lang": "es",
    "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
   },
   {
-   "id": "es.hold.001",
-   "term": "marica",
-   "tier": "hold",
-   "lang": "es",
-   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
-  },
-  {
-   "id": "es.hold.002",
-   "term": "bollera",
-   "tier": "hold",
-   "lang": "es",
-   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
-  },
-  {
-   "id": "es.refuse.004",
+   "id": "es.slur.004",
    "term": "sudaca",
    "tier": "refuse",
+   "category": "slur",
    "lang": "es",
    "source": "operator"
   },
   {
-   "id": "es.refuse.005",
+   "id": "es.slur.005",
    "term": "negrata",
    "tier": "refuse",
+   "category": "slur",
    "lang": "es",
    "source": "operator"
   },
   {
-   "id": "es.refuse.006",
+   "id": "es.slur.006",
    "term": "sidoso",
    "tier": "refuse",
+   "category": "slur",
    "lang": "es",
    "source": "operator"
   },
   {
-   "id": "es.refuse.007",
+   "id": "es.threat.001",
    "term": "te voy a matar",
    "tier": "refuse",
+   "category": "threat",
    "lang": "es",
    "source": "operator"
   },
   {
-   "id": "es.refuse.008",
+   "id": "es.threat.002",
    "term": "voy a matarte",
    "tier": "refuse",
+   "category": "threat",
    "lang": "es",
    "source": "operator"
   },
   {
-   "id": "es.refuse.009",
+   "id": "es.threat.003",
    "term": "te mataré",
    "tier": "refuse",
+   "category": "threat",
    "lang": "es",
    "source": "operator"
   },
   {
-   "id": "es.hold.003",
+   "id": "es.self_harm.001",
    "term": "mátate",
-   "tier": "hold",
+   "tier": "refuse",
+   "category": "self_harm",
    "lang": "es",
    "source": "operator"
   },
   {
-   "id": "es.hold.004",
+   "id": "es.self_harm.002",
    "term": "suicídate",
-   "tier": "hold",
+   "tier": "refuse",
+   "category": "self_harm",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.hate.001",
+   "term": "muerte a los judíos",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.hate.002",
+   "term": "matar a todos los judíos",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.hate.003",
+   "term": "matar a todos los musulmanes",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.hate.004",
+   "term": "matar a todos los negros",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.hate.005",
+   "term": "matar a todos los gays",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.threat.004",
+   "term": "te voy a disparar",
+   "tier": "refuse",
+   "category": "threat",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.threat.005",
+   "term": "voy a poner una bomba",
+   "tier": "refuse",
+   "category": "threat",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.self_harm.003",
+   "term": "ojalá te mueras",
+   "tier": "refuse",
+   "category": "self_harm",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.self_harm.004",
+   "term": "deberías suicidarte",
+   "tier": "refuse",
+   "category": "self_harm",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.self_harm.005",
+   "term": "ahórcate",
+   "tier": "refuse",
+   "category": "self_harm",
    "lang": "es",
    "source": "operator"
   }

@@ -1,0 +1,41 @@
+{
+ "readError": null,
+ "noticePair": [
+  "terms:2026-11-24.r13:83469c3a9122a890",
+  "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+ ],
+ "selectedNow": {
+  "terms_id": "terms:2026-03-12:0fd2e027afe65b6a",
+  "privacy_id": "privacy:2026-09-05:067c5d437baa43d7"
+ },
+ "requirementsTrue": 14,
+ "of": 14,
+ "activationAllowed": true,
+ "now": {
+  "due": false,
+  "effectiveDate": "2026-12-02",
+  "selection": {
+   "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+   "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+  },
+  "issues": []
+ },
+ "at0000Z2Dec": {
+  "due": true,
+  "effectiveDate": "2026-12-02",
+  "selection": {
+   "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+   "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+  },
+  "issues": []
+ },
+ "ifArmed0000Z2Dec": {
+  "due": true,
+  "effectiveDate": "2026-12-02",
+  "selection": {
+   "terms": "terms:2026-11-24.r13:83469c3a9122a890",
+   "privacy": "privacy:2026-11-24.r20:11fe6c6431bf82a6"
+  },
+  "issues": []
+ }
+}

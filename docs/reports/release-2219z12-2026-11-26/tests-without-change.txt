@@ -1,0 +1,32 @@
+   × GET /rora/main/legal/catalog: the catalog's own notices and the AI setup notice always, the PhotoDNA notice only while configured 12ms
+     × signupRegions.json carries exactly the 14 approved countries (PH since 25 Nov, MY since 26 Nov) and the gated states (data only) 9ms
+     × the header: trimmed and upper-cased; XX, T1, malformed and absent are not approved while enforced 3ms
+     × PH (owner, 25 Nov, the Play closed test) and MY (26 Nov): allowed in production; XX, T1 and an absent header still fail closed 1ms
+     × the rule: MY 16-17 refused (even with ask, a region header or a declared state); MY adults, PH 16-17 and the US cases unchanged 6ms
+     × sign-up band: the lowest-age rule applies (an adult birthday with a 16-17 store signal is refused in MY) 1ms
+     × REAL email (password) sign-up: MY 16-17 is refused 403 before any account; an MY adult completes and is never asked a state; PH 16-17 completes 3ms
+     × REAL OAuth (social) sign-up: MY 16-17 is refused 403 before any account; an MY adult completes and is never asked a state; PH 16-17 completes 1ms
+     × the sign-in rule: MY 16-17 refused (a declared state changes nothing), MY adult allowed, PH 16-17 allowed without a read; a failed read is 503; off outside production 1ms
+     × REAL password login: an MY 16-17 account gets 403 and no session (nothing pending); an MY adult signs in 1ms
+     × REAL OAuth callback, existing identity: an MY 16-17 account is redirected ?error=region_requires_adult with no session 1ms
+     × REAL second-factor completion: an MY 16-17 account gets 403 and no session 1ms
+     × a pending US region confirmation finished from MY by a 16-17 account is refused (the declared state can't open MY) 1ms
+     × MY (2.2.19z.12, owner 26 Nov: 18+ only, decided at sign-up completion): available true, not echoed 7ms
+ FAIL  tests/countriesNotice.test.mjs [ tests/countriesNotice.test.mjs ]
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/photoDnaNotice.test.mjs > GET /rora/main/legal/catalog: the catalog's own notices and the AI setup notice always, the PhotoDNA notice only while configured
+ FAIL  tests/signupCountryGate.test.mjs > the data and the decision > signupRegions.json carries exactly the 14 approved countries (PH since 25 Nov, MY since 26 Nov) and the gated states (data only)
+ FAIL  tests/signupCountryGate.test.mjs > the data and the decision > the header: trimmed and upper-cased; XX, T1, malformed and absent are not approved while enforced
+ FAIL  tests/signupCountryGate.test.mjs > the data and the decision > PH (owner, 25 Nov, the Play closed test) and MY (26 Nov): allowed in production; XX, T1 and an absent header still fail closed
+ FAIL  tests/signupModePhilippines.test.mjs > GET /auth/signup/mode with the country gate on (production) > MY (2.2.19z.12, owner 26 Nov: 18+ only, decided at sign-up completion): available true, not echoed
+ FAIL  tests/signupStateGate.test.mjs > adult-only countries (MY): the gated-state outcome, never a state question > the rule: MY 16-17 refused (even with ask, a region header or a declared state); MY adults, PH 16-17 an
+ FAIL  tests/signupStateGate.test.mjs > adult-only countries (MY): the gated-state outcome, never a state question > sign-up band: the lowest-age rule applies (an adult birthday with a 16-17 store signal is refused in MY
+ FAIL  tests/signupStateGate.test.mjs > adult-only countries (MY): the gated-state outcome, never a state question > REAL email (password) sign-up: MY 16-17 is refused 403 before any account; an MY adult completes and is
+ FAIL  tests/signupStateGate.test.mjs > adult-only countries (MY): the gated-state outcome, never a state question > REAL OAuth (social) sign-up: MY 16-17 is refused 403 before any account; an MY adult completes and is n
+ FAIL  tests/signupStateGate.test.mjs > adult-only countries (MY): the gated-state outcome, never a state question > the sign-in rule: MY 16-17 refused (a declared state changes nothing), MY adult allowed, PH 16-17 allow
+ FAIL  tests/signupStateGate.test.mjs > adult-only countries (MY): the gated-state outcome, never a state question > REAL password login: an MY 16-17 account gets 403 and no session (nothing pending); an MY adult signs i
+ FAIL  tests/signupStateGate.test.mjs > adult-only countries (MY): the gated-state outcome, never a state question > REAL OAuth callback, existing identity: an MY 16-17 account is redirected ?error=region_requires_adult 
+ FAIL  tests/signupStateGate.test.mjs > adult-only countries (MY): the gated-state outcome, never a state question > REAL second-factor completion: an MY 16-17 account gets 403 and no session
+ FAIL  tests/signupStateGate.test.mjs > adult-only countries (MY): the gated-state outcome, never a state question > a pending US region confirmation finished from MY by a 16-17 account is refused (the declared state can
+ Test Files  5 failed (5)
+      Tests  14 failed | 35 passed (49)

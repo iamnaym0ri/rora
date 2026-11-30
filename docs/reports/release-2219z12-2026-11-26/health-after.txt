@@ -1,0 +1,1 @@
+{"status":"ok","deployedSha":"d962e021ceebae5d1ea3f1d0eb1453de794ea67c","checks":{"supabase":"healthy","sessionStore":"healthy","redis":"healthy"}}

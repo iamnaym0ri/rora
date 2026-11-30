@@ -1,20 +1,21 @@
 /**
  * PS-AGE-LEGAL-901 (owner Part 4 §4 16-11): the US state gates at sign-up and
- * at each sign-in. Rules and data: roraArch/contracts/signupRegions.{js,json};
+ * at each sign-in, and (2.2.19z.12) the adult-only countries (MY; KE since 2.2.19z.13). Rules and data: roraArch/contracts/signupRegions.{js,json};
  * contract: docs/reports/platform-sweep-2026-10/server/contracts/
  * signup-gates-contract.json. Only a 16-17 person (the effective band under
  * the lowest-age rule) is ever gated; the state is never stored or logged.
  */
 import { AGE_BANDS, effectiveAgeStatus } from "../contracts/storeAgeSignal.js";
 import { readAgeStatus } from "../contracts/ageRepresentation.js";
-import { REGION_REFUSED_BODY, REGION_REQUIRED_BODY, signupRegions, stateGateOutcome, stateGatesEnforced, visitorCountry, visitorUsState } from "../contracts/signupRegions.js";
+import { REGION_REFUSED_BODY, REGION_REQUIRED_BODY, adultOnlyCountry, signupRegions, stateGateOutcome, stateGatesEnforced, visitorCountry, visitorUsState } from "../contracts/signupRegions.js";
 import { readEffectiveAgeStatus } from "./accountAgeSignalService.js";
 
 /**
  * Sign-up (both completions): the person's band from the submitted birthday
  * and store signal. Returns null, or { status, body } to answer with:
- * 403 region_requires_adult, or 428 region_required when a 16-17 US visitor
- * has no state header and declared none.
+ * 403 region_requires_adult (a gated state, or an adult-only country such as
+ * MY), or 428 region_required when a 16-17 US visitor has no state header
+ * and declared none.
  */
 export function signupRegionRefusal(req, { birthDate, ageSignal = null, env = process.env } = {}) {
   const { band } = effectiveAgeStatus({ birthdayStatus: readAgeStatus({ birth_date: birthDate }), signals: ageSignal ? [ageSignal] : [] });
@@ -26,24 +27,31 @@ export function signupRegionRefusal(req, { birthDate, ageSignal = null, env = pr
 
 /**
  * Sign-in (password, second factor, OAuth): ONE decision for an existing
- * account (the iMac's review of 2c34e54a, S). Only US visitors are considered.
+ * account (the iMac's review of 2c34e54a, S). Only US visitors and visitors
+ * from an adult-only country (2.2.19z.12: MY) are considered.
  *   - a state is known (the region header, or a self-declared `region` when
  *     the header is absent) and not gated: allowed, without an age read;
  *   - otherwise the account's band is read: an adult is allowed; a 16-17
- *     account in a gated state is REFUSED; a 16-17 account with NO known
- *     state must declare it first: "region_required" (no session yet);
+ *     account in a gated state or an adult-only country is REFUSED; a 16-17
+ *     US account with NO known state must declare it first:
+ *     "region_required" (no session yet). No state is asked outside the US;
  *   - a failed age read is "unavailable" (503), never a session.
  */
 export async function signInRegionDecision(req, userId, { env = process.env, readStatus = null, declaredState = req?.body?.region ?? null } = {}) {
   if (!stateGatesEnforced(env)) return { outcome: "allowed" };
-  if (visitorCountry(req) !== "US") return { outcome: "allowed" };
-  const declared = typeof declaredState === "string" && /^[A-Za-z]{2}$/.test(declaredState.trim()) ? declaredState.trim().toUpperCase() : null;
-  const state = visitorUsState(req) || declared;
-  if (state && !signupRegions.gatedUsStates.includes(state)) return { outcome: "allowed" };
+  const adultOnly = adultOnlyCountry(req);
+  if (!adultOnly && visitorCountry(req) !== "US") return { outcome: "allowed" };
+  let state = null;
+  if (!adultOnly) {
+    const declared = typeof declaredState === "string" && /^[A-Za-z]{2}$/.test(declaredState.trim()) ? declaredState.trim().toUpperCase() : null;
+    state = visitorUsState(req) || declared;
+    if (state && !signupRegions.gatedUsStates.includes(state)) return { outcome: "allowed" };
+  }
   let status;
   try { status = await (readStatus || readEffectiveAgeStatus)(userId); }
   catch { return { outcome: "unavailable", status: 503, body: { ok: false, code: "age_status_unavailable", message: "We couldn't finish signing you in. Try again shortly." } }; }
   if (status?.band !== AGE_BANDS.MINOR) return { outcome: "allowed" };
+  if (adultOnly) return { outcome: "refused", status: 403, body: REGION_REFUSED_BODY };
   if (!state) return { outcome: "region_required", status: 428, body: { ...REGION_REQUIRED_BODY, confirmPath: REGION_CONFIRM_PATH } };
   return { outcome: "refused", status: 403, body: REGION_REFUSED_BODY };
 }

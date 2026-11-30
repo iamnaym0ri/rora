@@ -3,6 +3,10 @@ import { supabase } from "../shared/db.js";
 import { screenText, TEXT_SCREENING_CODES } from "../moderationArch/textSafety/textScreening.js";
 import { holdBlocker, holdRequest, heldResponse, HELD_TEXT_RELEASE, textDigestMatches, heldOperation, resolveHeldOperation, supersedeHeld } from "../moderationArch/textSafety/heldTextService.js";
 import { settingPathParts } from "../verseArch/shared/settingsPath.js";
+import { resolveTextPolicy, TEXT_POLICIES } from "../moderationArch/textSafety/textPolicy.js";
+import { checkPublicSpam } from "../moderationArch/textSafety/textSpamLimits.js";
+import { publicTextLevel } from "../moderationArch/textSafety/publicTextLevels.js";
+import { isNameField } from "../moderationArch/textSafety/identityText.js";
 
 /**
  * PS-SAFE-API-011: the pre-delivery text gate. Mounted AFTER request
@@ -18,6 +22,20 @@ import { settingPathParts } from "../verseArch/shared/settingsPath.js";
  * On a reliable route the gate first asks whether the request's operation
  * already has a receipt; if so the handler answers from it, unscreened, as
  * before (see screenTextBeforeWrite).
+ *
+ * Owner decision, 25 Nov 2026 (textPolicy.js): the gate stays mounted on every
+ * surface, but a DM or an invite-only Verse is not screened at all, and a public
+ * write is screened against the extreme-only list (no hold-tier entries ship)
+ * and then counted by the public spam limits (textSpamLimits.js):
+ *   422 { ok:false, code:"content_refused", refusal:"duplicate_text", surface, error, message, guidelinesPath }
+ *   429 { ok:false, code:"slow_down", surface, error, message, retryAfterSeconds } (Retry-After)
+ *
+ * #2836 (owner, 25 Nov): public text that passes the extreme list is checked
+ * for levels 2 and 3 (publicTextLevels.js), refused in place, never held:
+ *   422 { ok:false, code:"content_refused", refusal:"aimed_at_someone" | "less_swearing", surface, error, message, guidelinesPath }
+ * The code stays content_refused so every shipped client treats it as the
+ * definite refusal it is (draft kept, no retry); `error`/`message` carry the
+ * level's own wording and `refusal` names it, for a client that shows it.
  */
 export const COMMUNITY_GUIDELINES_PATH = "/community-guidelines";
 export const REFUSED_MESSAGE = "This message can't be sent";
@@ -46,21 +64,34 @@ export function collectTexts(body, fields) {
 
 const UNAVAILABLE_BODY = (surface) => ({ ok: false, code: TEXT_SCREENING_CODES.UNAVAILABLE, surface, error: "This can't be sent right now. Try again." });
 const REFUSED_BODY = (surface) => ({ ok: false, code: TEXT_SCREENING_CODES.REFUSED, surface, error: REFUSED_MESSAGE, guidelinesPath: COMMUNITY_GUIDELINES_PATH });
+const LEVEL_BODY = (surface, level) => ({ ok: false, code: TEXT_SCREENING_CODES.REFUSED, refusal: level.refusal, surface,
+  error: level.message, message: level.message, guidelinesPath: COMMUNITY_GUIDELINES_PATH });
 
 /**
  * The verdict for texts about to be written: null to proceed, otherwise the
  * exact response to send. Used by the gate and by services whose text is not
  * in the request (a forward copies the SOURCE message's text).
  */
-export function textVerdict(texts, surface, { screen = screenText, userId = null } = {}) {
+export function textVerdict(texts, surface, { screen = screenText, levels = publicTextLevel, userId = null } = {}) {
   const values = (texts || []).filter((t) => typeof t === "string" && t.trim());
   if (!values.length) return null;
   let result;
+  let level = null;
   try {
     result = screen(values);
+    // Levels 2 and 3 (#2836) only for text the extreme list allows. Callers
+    // reach here for public text only (a DM or an invite-only Verse returns
+    // before any screening).
+    if (result.decision === "allow" && levels) level = levels(values);
   } catch (err) {
     logger.error({ err, surface, context: "textScreeningGate" }, "Text screening unavailable; write refused (fail closed)");
     return { status: 503, body: UNAVAILABLE_BODY(surface) };
+  }
+  if (result.decision === "allow" && level) {
+    // The rule and the lexicon version only; never the text.
+    logger.info({ surface, refusal: level.refusal, rule: level.rule, version: level.version, userId, context: "textScreeningGate" },
+      "Public text refused before delivery");
+    return { status: 422, body: LEVEL_BODY(surface, level), decision: "refuse", refusal: level.refusal, matched: [], versions: [level.version] };
   }
   if (result.decision === "allow") return null;
   // Term ids and list versions only; never the text.
@@ -77,7 +108,7 @@ export function textVerdict(texts, surface, { screen = screenText, userId = null
  * refused (011-B). A receipt that can't be read fails closed (503); nothing new
  * is written either way.
  */
-export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null, hold = holdRequest, resolveHeld = resolveHeldOperation, supersede = supersedeHeld } = {}) {
+export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null, hold = holdRequest, resolveHeld = resolveHeldOperation, supersede = supersedeHeld, policy = resolveTextPolicy, spam = checkPublicSpam, levels = publicTextLevel } = {}) {
   if (!surface || !Array.isArray(fields) || !fields.length) throw new Error("text gate needs a surface and fields");
   const receiptName = existingOperation?.receiptName || null;
   const heldDb = () => { const db = existingOperation?.db?.(); return db ? { db } : undefined; };
@@ -115,8 +146,25 @@ export function screenTextBeforeWrite(surface, fields, { screen = screenText, ex
       if (prior) return res.status(prior.status).json(prior.body);
     }
     if (!texts.length) return next();
-    const verdict = textVerdict(texts, surface, { screen, userId: req.user?.id ?? null });
-    if (!verdict) return next();
+    // Private spaces are not screened (a DM, an invite-only Verse). A policy that
+    // cannot be read is the public rule (textPolicy.js), never a skip.
+    let textPolicy;
+    try { textPolicy = await policy(surface, req); }
+    catch (err) { logger.warn({ err, surface, context: "textScreeningGate.policy" }, "Text policy unavailable; the public rule applies"); textPolicy = TEXT_POLICIES.EXTREME; }
+    if (textPolicy === TEXT_POLICIES.NONE) return next();
+    // #2840: density never applies to a name (a display name or username field).
+    const names = levels ? namesOf(req.body, fields) : null;
+    const nameAware = levels && names?.size ? (values) => levels(values, { names }) : levels;
+    const verdict = textVerdict(texts, surface, { screen, levels: nameAware, userId: req.user?.id ?? null });
+    if (!verdict) {
+      if (!spam) return next();
+      let limited;
+      try { limited = await spam({ surface, req, texts: values }); }
+      catch (err) { logger.warn({ err, surface, context: "textScreeningGate.spam" }, "Spam limits unavailable; write allowed"); limited = null; }
+      if (!limited) return next();
+      if (limited.headers) res.set(limited.headers);
+      return res.status(limited.status).json(limited.body);
+    }
     // PS-SAFE-API-011 hold tier: borderline text (and no refuse-tier term) is
     // kept for review instead of written. A request that cannot be held (media
     // in any form, a full settings replacement, other changes in the same save,
@@ -149,6 +197,17 @@ export function screenTextBeforeWrite(surface, fields, { screen = screenText, ex
   gate.textScreeningFields = Object.freeze([...fields]);
   gate.textScreeningReceipt = existingOperation?.receiptName || null;
   return gate;
+}
+
+/** The strings of a write that are names (#2840): a name field path, or a function field's own `names`. */
+export function namesOf(body, fields) {
+  const names = new Set();
+  for (const field of fields || []) {
+    const values = typeof field === "function" ? (typeof field.names === "function" ? field.names(body) : [])
+      : isNameField(field) ? collectTexts(body, [field]) : [];
+    for (const value of values || []) if (typeof value === "string") names.add(value);
+  }
+  return names;
 }
 
 // ── Receipt probes: existence only, never the receipt's content ─────────────
@@ -235,3 +294,10 @@ export function profileSettingPathTexts(body) {
   if (typeof value === "string") return [value];
   return collectTexts({ v: Array.isArray(value) ? value : [value] }, ["v"]);
 }
+/** The names among them (#2840): the display name and username, written alone or inside "profile". */
+profileSettingPathTexts.names = (body) => {
+  const parts = settingPathParts(body?.path);
+  if (parts[0] !== "profile") return [];
+  if (parts.length === 1) return collectTexts({ profile: body?.value }, ["profile.displayName", "profile.username"]);
+  return ["displayName", "username"].includes(parts[1]) && typeof body?.value === "string" ? [body.value] : [];
+};

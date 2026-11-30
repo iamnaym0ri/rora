@@ -1,10 +1,11 @@
 {
  "_readme": [
-  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
-  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
-  "Excluded from LDNOOBW ko: general profanity (병신, 씨발 and the like), 애자 (also an insulator), 고자."
+  "Extreme-only term list (owner decision, 25 Nov 2026; coordinator #2834). Public text only: DMs and invite-only Verses are not screened (textPolicy.js).",
+  "Every real entry refuses; there is no hold tier (the operator file's nonsense hold canary is the only hold entry, for proofs). Categories: slur, hate, threat, self_harm, child_exploitation (and the operator canary). Ordinary swearing is not listed.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures; device proofs use the canary.",
+  "Built by docs/reports/refine-2834-text-policy-2026-11-25/build_terms_extreme.py from the 30 Oct lists (PS-SAFE-API-011)."
  ],
- "version": "ko-2026-10-30.1",
+ "version": "ko-2026-11-25.1",
  "sources": [
   "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13",
   "operator"
@@ -12,72 +13,90 @@
  "licence": "LDNOOBW entries: CC BY 4.0 (THIRD_PARTY_NOTICES); operator entries: Rora",
  "terms": [
   {
-   "id": "ko.refuse.001",
+   "id": "ko.slur.001",
    "term": "짱깨",
    "tier": "refuse",
+   "category": "slur",
    "lang": "ko",
    "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
   },
   {
-   "id": "ko.refuse.002",
+   "id": "ko.slur.002",
    "term": "쪽바리",
    "tier": "refuse",
+   "category": "slur",
    "lang": "ko",
    "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
   },
   {
-   "id": "ko.refuse.003",
+   "id": "ko.slur.003",
    "term": "뙤놈",
    "tier": "refuse",
+   "category": "slur",
    "lang": "ko",
    "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
   },
   {
-   "id": "ko.hold.001",
-   "term": "화냥년",
-   "tier": "hold",
-   "lang": "ko",
-   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
-  },
-  {
-   "id": "ko.refuse.004",
+   "id": "ko.slur.004",
    "term": "깜둥이",
    "tier": "refuse",
+   "category": "slur",
    "lang": "ko",
    "source": "operator"
   },
   {
-   "id": "ko.refuse.005",
+   "id": "ko.slur.005",
    "term": "똥꼬충",
    "tier": "refuse",
+   "category": "slur",
    "lang": "ko",
    "source": "operator"
   },
   {
-   "id": "ko.refuse.006",
+   "id": "ko.threat.001",
    "term": "죽여버린다",
    "tier": "refuse",
+   "category": "threat",
    "lang": "ko",
    "source": "operator"
   },
   {
-   "id": "ko.refuse.007",
+   "id": "ko.threat.002",
    "term": "죽여버릴거야",
    "tier": "refuse",
+   "category": "threat",
    "lang": "ko",
    "source": "operator"
   },
   {
-   "id": "ko.refuse.008",
+   "id": "ko.threat.003",
    "term": "죽일거야",
    "tier": "refuse",
+   "category": "threat",
    "lang": "ko",
    "source": "operator"
   },
   {
-   "id": "ko.hold.002",
-   "term": "죽어라",
-   "tier": "hold",
+   "id": "ko.threat.004",
+   "term": "죽여버릴게",
+   "tier": "refuse",
+   "category": "threat",
+   "lang": "ko",
+   "source": "operator"
+  },
+  {
+   "id": "ko.self_harm.001",
+   "term": "자살해라",
+   "tier": "refuse",
+   "category": "self_harm",
+   "lang": "ko",
+   "source": "operator"
+  },
+  {
+   "id": "ko.self_harm.002",
+   "term": "죽어버려라",
+   "tier": "refuse",
+   "category": "self_harm",
    "lang": "ko",
    "source": "operator"
   }

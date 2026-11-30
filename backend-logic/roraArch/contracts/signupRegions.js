@@ -66,12 +66,29 @@ export function visitorUsState(req) {
 }
 
 /**
- * For one person: "allowed", "refused" (a 16-17 in a gated state) or
- * "region_required" (a 16-17 US visitor without a state, when asking is
- * possible). `declaredState` is used only when the header is absent.
+ * 2.2.19z.12 (owner, 26 Nov 2026): countries open to adults only
+ * (signupRegions.json adultOnlyCountries: MY, and KE since 2.2.19z.13; basis in adultOnlyCountriesBasis).
+ * A 16-17 person whose visitor country is listed gets the gated-state outcome
+ * ("refused", region_requires_adult) at sign-up and at sign-in; no state is
+ * asked. Enforced with the state gates (enforceStateGates, production only).
+ */
+const ADULT_ONLY_COUNTRIES = new Set(signupRegions.adultOnlyCountries || []);
+
+export function adultOnlyCountry(req, regions = signupRegions) {
+  const country = visitorCountry(req);
+  const listed = regions === signupRegions ? ADULT_ONLY_COUNTRIES : new Set(regions.adultOnlyCountries || []);
+  return Boolean(country) && listed.has(country);
+}
+
+/**
+ * For one person: "allowed", "refused" (a 16-17 in a gated state or an
+ * adult-only country) or "region_required" (a 16-17 US visitor without a
+ * state, when asking is possible). `declaredState` is used only when the
+ * header is absent.
  */
 export function stateGateOutcome(req, { minor, declaredState = null, ask = false, env = process.env, regions = signupRegions } = {}) {
   if (!stateGatesEnforced(env, regions) || minor !== true) return "allowed";
+  if (adultOnlyCountry(req, regions)) return "refused";
   if (visitorCountry(req) !== "US") return "allowed";
   const declared = typeof declaredState === "string" && /^[A-Za-z]{2}$/.test(declaredState.trim()) ? declaredState.trim().toUpperCase() : null;
   const state = visitorUsState(req) || declared;

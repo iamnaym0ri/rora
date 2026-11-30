@@ -1,0 +1,4 @@
+# Scheduler lines on API deployment 76f1c831 (2.2.19z.14), 03:45Z-03:57Z UTC: 39
+# first 2026-11-29T03:47:29.597 last 2026-11-29T03:56:58.786
+39 ('info', 'Media cleanup heartbeat', 'complete')
+# no "Media cleanup draining" and no "Media cleanup retry required": no drain happened in the window

@@ -25,6 +25,11 @@ import request from "supertest";
 import { z } from "zod";
 import { generateKeyMaterial } from "../shared/protectedData.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+// Owner decision, 25 Nov 2026 (#2834): DMs and invite-only Verses are not screened (textPolicy.js; proven in
+// textPolicyScope.test.mjs). This file proves the hold machinery itself on the same routes as before, so every
+// surface is screened here and the public spam limits are off.
+vi.mock("../moderationArch/textSafety/textPolicy.js", async (importOriginal) => ({ ...(await importOriginal()), resolveTextPolicy: async () => "extreme" }));
+vi.mock("../moderationArch/textSafety/textSpamLimits.js", async (importOriginal) => ({ ...(await importOriginal()), checkPublicSpam: async () => null }));
 process.env.RORA_VERIFIER_KEY_ACTIVE = "k1";
 process.env.RORA_VERIFIER_KEY_K1 ||= generateKeyMaterial();
 

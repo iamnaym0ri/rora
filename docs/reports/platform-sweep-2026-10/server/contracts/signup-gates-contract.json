@@ -4,7 +4,7 @@
   "status": "902, 905 and 901 IMPLEMENTED on source (server-work; phase3-round2.md sections 17, 19 and 20). Both gates depend on G-0 (shared/originLock.js, inert until the owner sets RORA_ORIGIN_LOCK_SECRET and the Cloudflare rule): until then the location headers can be forged.",
   "countryGate_905": {
     "signal": "Cloudflare's visitor-country header (CF-IPCountry, ISO 3166-1 alpha-2). XX (unknown), T1 (Tor) or an absent header count as NOT approved while the gate is enforced (fail closed).",
-    "list": "backend-logic/roraArch/contracts/signupRegions.json countries: US, CA, AR, CL, CR, TT, JP, KR, HK, SG, NZ, CH (coordinator 16-16 data, 29 Oct). enforceCountryGate true; enforced in production only (NODE_ENV=production). Prerequisite: Cloudflare IP Geolocation ON for the zone, UNKNOWN (owner supplies; the sweep token cannot read it): without it every new sign-up is refused.",
+    "list": "backend-logic/roraArch/contracts/signupRegions.json countries: US, CA, AR, CL, CR, TT, JP, KR, HK, SG, NZ, CH (coordinator 16-16 data, 29 Oct), plus PH (owner, 25 Nov, the Google Play closed test; data signup-regions-2026-11-25.1; re-check before the production launch), plus MY (owner, 26 Nov, for people aged 18 or older only: adultOnlyCountries below; data signup-regions-2026-11-26.1), plus KE (owner, 27 Nov, 18 or older only, as MY; data signup-regions-2026-11-27.1). enforceCountryGate true; enforced in production only (NODE_ENV=production). Prerequisite: Cloudflare IP Geolocation ON for the zone, UNKNOWN (owner supplies; the sweep token cannot read it): without it every new sign-up is refused.",
     "where": "new accounts only: POST /rora/main/auth/signup/eligibility (the birthday screen) and /auth/signup/start (email), the OAuth new-account branch (Google, Discord, Apple), and authoritatively both complete-profile routes. Sign-in of an existing account is never affected.",
     "refused": {
       "status": 403,
@@ -54,6 +54,17 @@
       "client": "ask for the US state and resend the same complete-profile body with region: '<two letters>'. The header wins when present; the self-declared value is used only without it."
     },
     "storage": "none: the region decides at that request and is not stored."
+  },
+  "adultOnlyCountries_z12": {
+    "list": "signupRegions.json adultOnlyCountries: MY (owner, 26 Nov 2026, #2861; basis in adultOnlyCountriesBasis: the PDPA's Personal Data Protection Regulations 2013 reg. 3(3), parent or guardian consent under 18, rule 4) and KE (owner, 27 Nov 2026, #2870, release 2.2.19z.13; basis: Data Protection Act 2019 s.33, parent or guardian consent for a child under 18, rule 4; watch items in the basis). Every adult-only country is also in countries.",
+    "rule": "a 16-17 person (effective band 16_17 under the lowest-age rule) whose visitor country (CF-IPCountry) is listed gets the gated-state outcome everywhere the state gates decide: both complete-profile routes (email and OAuth) 403 region_requires_adult before any account; sign-in of an existing 16-17 account (password, second factor, OAuth, add account, the region confirmation) 403 region_requires_adult or OAuth ?error=region_requires_adult, no session. Adults are never asked or gated. No state question: region_required stays US-only, and a declared region is ignored for these countries.",
+    "body": {
+      "ok": false,
+      "code": "region_requires_adult",
+      "message": "Rora isn't available to people under 18 in your state yet."
+    },
+    "switch": "enforceStateGates (the same data switch as the US states); production only (NODE_ENV=production).",
+    "client": "none: the existing region_requires_adult handling and copy apply unchanged (phone freeze)."
   },
   "birthdayLock_902": {
     "rule": "a birthday can't be changed after it is set. POST /rora/main/auth/complete-birthday only fills a MISSING birthday (unchanged).",

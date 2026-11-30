@@ -48,6 +48,7 @@ import { persistLegalAcceptanceForUser } from "./legalConsentService.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
+import { displayNameRefusal } from "../../moderationArch/textSafety/identityText.js";
 import { validateBirthDate } from "../contracts/birthdayPolicy.js";
 import { recordAgeSignal, UNRECORDED_SIGNAL_REASON } from "./accountAgeSignalService.js";
 import { signalAddsProtection } from "../contracts/storeAgeSignal.js";
@@ -684,6 +685,17 @@ async function finishSignupAfterAgeSignal(req, res, result, holdReason, complete
  * POST /rora/main/auth/signup/complete-profile
  * Body: { signupToken, username, name?, birthDate, acceptedTerms, acceptedPrivacy }
  */
+/** A sign-up's display name (#2840): null to proceed, or the refusal to send. */
+export function signupNameRefusal(name) {
+  if (typeof name !== "string" || !name.trim()) return null;
+  const refused = displayNameRefusal(name.trim(), "main_display_name");
+  if (refused) {
+    logger.info({ context: "authOnboarding.signupName", refusal: refused.hit?.refusal ?? null, rule: refused.hit?.rule ?? null,
+      status: refused.status }, "Display name refused at sign-up");
+  }
+  return refused;
+}
+
 export async function signupCompleteProfile(req, res) {
   try { await assertSignupEligibility(req, { token: req.body?.signupToken }); }
   catch (error) { return sendEligibilityError(error, res); }
@@ -699,6 +711,11 @@ export async function signupCompleteProfile(req, res) {
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
   }
+  // #2840 (owner, 25 Nov): the display name is public identity text: the
+  // extreme list and level 2 (no density for a name), before anything is read
+  // or written. The username keeps its own validation.
+  const nameRefused = signupNameRefusal(name);
+  if (nameRefused) return res.status(nameRefused.status).json(nameRefused.body);
   if (acceptedTerms !== true || acceptedPrivacy !== true) {
     return res.status(400).json({
       message: "Agree to the Terms of Service and acknowledge the Privacy Policy.",
@@ -1337,6 +1354,11 @@ export async function oauthCompleteProfile(req, res) {
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
   }
+  // #2840 (owner, 25 Nov): the display name is public identity text: the
+  // extreme list and level 2 (no density for a name), before anything is read
+  // or written. The username keeps its own validation.
+  const nameRefused = signupNameRefusal(name);
+  if (nameRefused) return res.status(nameRefused.status).json(nameRefused.body);
   if (acceptedTerms !== true || acceptedPrivacy !== true) {
     return res.status(400).json({
       message: "Agree to the Terms of Service and acknowledge the Privacy Policy.",

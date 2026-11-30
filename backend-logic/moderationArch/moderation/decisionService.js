@@ -34,6 +34,12 @@ import {
  */
 export async function evaluate(subject, options = {}) {
   const platformFloorOnly = options && options.platformFloorOnly === true;
+  // Owner decision, 25 Nov 2026 (textSafety/textPolicy.js): the text of a DM or
+  // of an invite-only Verse is not matched at all (no hard-policy pattern, no
+  // blocklist); a DM is not rate-flagged either. Media review is queued by the
+  // caller as before.
+  const privateText = options && options.privateText === true;
+  const skipRateChecks = options && options.skipRateChecks === true;
   const policyVersionId = await policyService.getActivePolicyId();
   const result = {
     decision: DECISION_STATES.CLEAN,
@@ -44,7 +50,7 @@ export async function evaluate(subject, options = {}) {
   };
 
   // ── 1. Hard policy checks (immediate removal) ──────────────────
-  const hardResult = await checkHardPolicies(subject);
+  const hardResult = privateText ? { triggered: false } : await checkHardPolicies(subject);
   if (hardResult.triggered) {
     result.decision = DECISION_STATES.ACTIONED;
     result.visibility = VISIBILITY_STATES.REMOVED;
@@ -55,15 +61,18 @@ export async function evaluate(subject, options = {}) {
 
   // ── 2. Text pattern matching ───────────────────────────────────
   const textEnabled = await policyService.isClassifierEnabled("textPatternMatching");
-  if (!platformFloorOnly && textEnabled && subject.text_payload) {
-    const textResult = await checkTextPatterns(subject.text_payload);
+  if (!platformFloorOnly && !privateText && textEnabled && subject.text_payload) {
+    // #2840: identity text passes a filter, so the blocklist applies only to
+    // the entries its levels don't cover (textSafety/identityText.js).
+    const filter = typeof options?.blocklistFilter === "function" ? options.blocklistFilter : null;
+    const textResult = await checkTextPatterns(subject.text_payload, filter);
     if (textResult.flagged) {
       mergeInto(result, textResult);
     }
   }
 
   // ── 3. Rate / abuse heuristics ─────────────────────────────────
-  const rateEnabled = await policyService.isClassifierEnabled("rateLimitChecks");
+  const rateEnabled = !skipRateChecks && await policyService.isClassifierEnabled("rateLimitChecks");
   if (rateEnabled) {
     const rateResult = await checkRateAbuse(subject);
     if (rateResult.flagged) {
@@ -304,11 +313,12 @@ async function checkHardPolicies(subject) {
 /**
  * Text pattern matching against blocklist.
  */
-async function checkTextPatterns(textPayload) {
+async function checkTextPatterns(textPayload, filter = null) {
   const result = { flagged: false, reasonCodes: [], confidenceScores: {} };
   const text = textPayload.toLowerCase();
 
-  const blocklist = await policyService.getTextBlocklist();
+  const listed = await policyService.getTextBlocklist();
+  const blocklist = filter ? (listed || []).filter(filter) : listed;
 
   for (const entry of blocklist) {
     const term = typeof entry === "string" ? entry : entry.term;

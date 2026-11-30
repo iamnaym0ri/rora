@@ -1,0 +1,6 @@
+03:12:57Z google start: 302 -> accounts.google.com (state 24 chars; response_mode/redirect_uri: - https://api.rorasocial.com/rora/main/auth/google/callback)
+03:12:58Z google callback: 302 -> rorasocial.com/login {'error': 'oauth_token_exchange_failed', 'provider': 'google'}
+03:13:00Z discord start: 302 -> discord.com (state 64 chars; response_mode/redirect_uri: - https://api.rorasocial.com/rora/main/auth/discord/callback)
+03:13:01Z discord callback: 302 -> rorasocial.com/login {'error': 'oauth_token_exchange_failed', 'provider': 'discord'}
+03:13:03Z apple start: 302 -> appleid.apple.com (state 64 chars; response_mode/redirect_uri: form_post https://api.rorasocial.com/rora/main/auth/apple/callback)
+03:13:04Z apple callback: 303 -> rorasocial.com/login {'error': 'oauth_token_exchange_failed', 'provider': 'apple'}

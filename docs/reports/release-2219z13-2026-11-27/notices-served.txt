@@ -1,0 +1,3 @@
+countries-terms terms ["terms:2026-11-24.r13:83469c3a9122a890"] "Where Rora is available" exact two sentences: true
+countries-privacy privacy ["privacy:2026-11-24.r20:11fe6c6431bf82a6"] "Where Rora is available" exact two sentences: true
+current {"terms":"terms:2026-03-12:0fd2e027afe65b6a","privacy":"privacy:2026-09-05:067c5d437baa43d7"} upcoming terms:2026-11-24.r13:83469c3a9122a890 privacy:2026-11-24.r20:11fe6c6431bf82a6 2026-12-02

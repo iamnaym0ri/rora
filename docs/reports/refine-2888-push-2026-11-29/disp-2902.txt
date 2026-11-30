@@ -1,0 +1,8 @@
+dispatcher deployment (in-container RAILWAY_DEPLOYMENT_ID / RAILWAY_GIT_COMMIT_SHA prefixes): dep=2673b605 sha=02bef6e46
+Railway dispatcher service, latest deployments (read 04:02Z):
+2673b605 SUCCESS 2026-11-24T20:47:08.019Z 02bef6e46 main
+5943d997 REMOVED 2026-11-24T19:24:19.616Z 02bef6e46 main
+963fa4ae REMOVED 2026-11-24T02:20:08.331Z 02bef6e46 main
+9bca72dd REMOVED 2026-11-24T01:20:14.885Z 74fec2bb8 main
+pushArch/*.js in the dispatcher container vs origin/main 0aea3d813: 17/17 sha256 identical
+git diff 02bef6e46..0aea3d813 -- backend-logic/pushArch: empty

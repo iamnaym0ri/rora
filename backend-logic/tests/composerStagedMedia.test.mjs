@@ -206,11 +206,11 @@ describe("pins: routes, schemas and Look Into (#290)", () => {
     expect(main).toMatch(/stagedMedia: z\.any\(\)\.optional\(\),/);
     expect(main).toMatch(/stagedMedia: value\.stagedMedia,/);
   });
-  test("Look Into stages through the shared message staging (L1 at stage, then the prescreen) and sends from the stage's object", () => {
+  test("Look Into stages through the shared message staging (L1 at stage; no prescreen for DMs, owner 25 Nov) and sends from the stage's object", () => {
     expect(read("roraArch/services/lookIntoMessageAttachments.js")).toMatch(/await stageMessageAttachmentUpload\(\{ file, surface: 'chat'/);
     const shared = read("shared/stagedMediaUpload.js");
     expect(shared).toMatch(/const known = await admitKnownContent\(\{/);
-    expect(shared).toMatch(/await enqueueMediaPrescreen\(\{ ownerId: args\.ownerId, sha256: staged\.sha256[\s\S]{0,200}surface: 'message_stage'/);
+    expect(shared).not.toMatch(/enqueueMediaPrescreen\(/);
     expect(read("roraArch/services/stagedLookIntoMessage.js")).toMatch(/objects\.push\(admissionObjectFromUpload\(uploaded\)\)/);
   });
   test("the composer stage prescreens on the same surface and the upload step is the multipart path's", () => {

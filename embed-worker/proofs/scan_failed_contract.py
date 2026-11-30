@@ -71,6 +71,7 @@ def worker_functions(recorder):
                                             "mappingVersion": mp.MAPPING_VERSION, "required": [mp.CAP_IMAGE]},
                  "screening_store_for": lambda job_id: None,
                  "provider_gif_objects": lambda admission: ([], None),
+                 "dm_suitability_skip": lambda subject_type, subject_id: recorder.get("dm_skip"),
                  "resolve_admission_object": lambda item, owner, use_database=True: dict(item),
                  "_call_apply": lambda job_id, attempts, admission, policy, result: (
                      recorder.__setitem__("applied", result) or {"outcome": recorder.get("writer", "held_for_review")}, None, 1),

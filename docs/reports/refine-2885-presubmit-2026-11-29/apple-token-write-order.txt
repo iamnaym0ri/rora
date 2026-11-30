@@ -1,0 +1,7 @@
+Read-only transaction ordering (track_commit_timestamp is off; oauth_identities has no update time). Values from bracket.sql / bracket2.sql, 2026-11-29 ~02:29Z:
+oauth_identities (apple) row xid  - login row xid (last_login_at 02:22:13.324Z)  = -2   (written 2 transactions before the login write, same request: keepAppleRevocationToken -> session -> updateLastLogin)
+ios age-signal row xid (received 02:22:17Z)     - oauth_identities row xid       = +14
+oauth_identities row xid - xid of the previous login by any other account (25 Nov 21:23:06Z) = +286310
+transactions since the oauth_identities write at read time = 569
+sealed provider_refresh_token_enc present: true (value never read, decrypted or printed)
+log lines 01:20Z-02:31Z: 0 warn/error (no "Apple refresh token could not be stored")

@@ -1,5 +1,4 @@
 import { requestOperation, readOperationResult, operationError, operationTombstoned } from "../reliability/operationIdentity.js";
-import { textVerdict } from "../../middlewares/textScreeningGate.js";
 import { resolveMainMessageAttachments } from './mainMessageAttachments.js';
 import { refreshSharedPostMessages, sharedPostId, accessiblePostReference } from "./mainPostAccess.js";
 import { requireMediaPurgeCheckpoint, runMediaRemovalTask, removeFencedMediaObject } from '../../mediaArch/mediaInvalidation.js';
@@ -1220,12 +1219,9 @@ export async function forwardMessage(req, res) {
 
     const postId = sharedPostId(source);
     if (postId && !(await accessiblePostReference(postId, userId))) return res.status(404).json({ message: 'Content not found' });
-    // PS-SAFE-API-011 (011-A): a forward carries no text of its own; it copies
-    // the SOURCE message's text. Screen that text as soon as the source is
-    // authorized: before the destination is resolved (a DM thread may be
-    // created there), before any attachment is staged and before any row.
-    const textRefusal = textVerdict([source.body], "main_dm", { userId });
-    if (textRefusal) return res.status(textRefusal.status).json(textRefusal.body);
+    // Owner decision, 25 Nov 2026 (textPolicy.js): a DM's text is not screened,
+    // so a forward (into a DM or a group conversation) copies the source text
+    // unscreened, as every other DM send now does.
     const recipientIds = targetThreadId
       ? await messageSignalModel.directRecipients(targetThreadId, userId)
       : [Number(req.body.targetUserId)];

@@ -64,7 +64,8 @@ describe("cs6-presend contract pins", () => {
 
   test("part B (.2): the prescreen is queued from both stage writers, on the two surfaces migration 23 accepts; Showcase starts its own L2 at selection", () => {
     expect(contract.partB_prescreen.state).toMatch(/^BUILT /);
-    expect(read("shared/stagedMediaUpload.js")).toMatch(/await enqueueMediaPrescreen\(\{[^}]*surface: 'message_stage', stageExpiresAt: staged\.expiresAt \}, \{ db: client \}\)/);
+    // Owner decision, 25 Nov 2026 (#2834): DM stages (message_stage) are L1-only and queue no prescreen.
+    expect(read("shared/stagedMediaUpload.js")).not.toMatch(/enqueueMediaPrescreen\(/);
     expect(read("verseArch/channelHub/attachments/attachmentService.js")).toMatch(/surface: "channel_hub", stageExpiresAt: stage\.expiresAt/);
     const migration = read("scripts/sql/PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql");
     expect(migration).toMatch(/CHECK \(surface IN \('message_stage', 'channel_hub'\)\)/);

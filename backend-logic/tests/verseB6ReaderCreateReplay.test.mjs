@@ -27,7 +27,7 @@ const mocks = vi.hoisted(() => {
   process.env.RORA_VERIFIER_KEY_TEST1 = Buffer.alloc(32, 7).toString("base64");
   delete process.env.RORA_PUBLICATION_GATE;
   return {
-    policy: { active: true, autoRemove: ["b6-refused-fixture"], blocklist: ["b6-held-fixture"], media: false, text: true },
+    policy: { active: true, autoRemove: ["b6-refused-fixture"], blocklist: ["zqxv-canary-hold"], media: false, text: true },
     memory: null, uploads: [], subjectState: null, subjectStateFails: false,
     removedIds: new Set(), resources: [], pause: null, failures: {},
     // SR6-06: the staged upload layer, modelled: one byte slot per request key.
@@ -410,20 +410,20 @@ describe("SR6-06: permanent upload outcomes stay typed; a racing committed winne
 
 describe("SR6-02: a replay reports the CURRENT publication truth", () => {
   test("still held: in review", async () => {
-    const first = await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
+    const first = await create({ ...work({ excerpt: "zqxv-canary-hold" }), idempotencyKey: KEY });
     expect(first.body.review?.status).toBe("in_review");
     expect(first.body.post.metadata).not.toHaveProperty("moderationGate");
     mocks.subjectState = { decision_state: "pending_review", visibility_state: "soft_hidden", metadata: {} };
-    const retry = await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
+    const retry = await create({ ...work({ excerpt: "zqxv-canary-hold" }), idempotencyKey: KEY });
     expect(retry.body).toMatchObject({ replayed: true, review: { status: "in_review" } });
     expect(retry.body.post.metadata).not.toHaveProperty("moderationGate");
     expect(rows()[0].metadata.moderationGate.hold).toBe(true);
   });
   test("approved since: no stale review is resurrected from the stored hold", async () => {
-    await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
+    await create({ ...work({ excerpt: "zqxv-canary-hold" }), idempotencyKey: KEY });
     expect(rows()[0].metadata.moderationGate?.hold).toBe(true);
     mocks.subjectState = { decision_state: "approved", visibility_state: "visible", metadata: {} };
-    const retry = await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
+    const retry = await create({ ...work({ excerpt: "zqxv-canary-hold" }), idempotencyKey: KEY });
     expect(retry.statusCode).toBe(200);
     expect(retry.body.replayed).toBe(true);
     expect(retry.body.review).toBeUndefined();

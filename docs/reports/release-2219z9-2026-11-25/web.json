@@ -1,0 +1,110 @@
+[
+ {
+  "form": "phone-390",
+  "page": "privacy",
+  "entry": "index-CCiykoBM.js",
+  "expected": true,
+  "titleShown": true,
+  "paragraphsShown": 5,
+  "of": 5,
+  "sectionHeader": "01/21",
+  "consentPrompt": false,
+  "ok": true
+ },
+ {
+  "form": "phone-390",
+  "page": "privacy-app-host",
+  "entry": "index-CCiykoBM.js",
+  "expected": true,
+  "titleShown": true,
+  "paragraphsShown": 5,
+  "of": 5,
+  "sectionHeader": "01/21",
+  "consentPrompt": false,
+  "ok": true
+ },
+ {
+  "form": "phone-390",
+  "page": "terms-in-force",
+  "entry": "index-CCiykoBM.js",
+  "expected": false,
+  "titleShown": false,
+  "paragraphsShown": 0,
+  "of": 3,
+  "sectionHeader": "01/14",
+  "consentPrompt": false,
+  "ok": true
+ },
+ {
+  "form": "phone-390",
+  "page": "terms-r13-upcoming",
+  "entry": "index-CCiykoBM.js",
+  "expected": true,
+  "titleShown": true,
+  "paragraphsShown": 3,
+  "of": 3,
+  "sectionHeader": "01/28",
+  "consentPrompt": false,
+  "ok": true
+ },
+ {
+  "form": "phone-390",
+  "page": "privacy-r20-upcoming",
+  "entry": "index-CCiykoBM.js",
+  "expected": true,
+  "titleShown": true,
+  "paragraphsShown": 5,
+  "of": 5,
+  "sectionHeader": "01/26",
+  "consentPrompt": false,
+  "ok": true
+ },
+ {
+  "form": "desktop-1440",
+  "page": "privacy",
+  "entry": "index-CCiykoBM.js",
+  "expected": true,
+  "titleShown": true,
+  "paragraphsShown": 5,
+  "of": 5,
+  "sectionHeader": "10/21",
+  "consentPrompt": false,
+  "ok": true
+ },
+ {
+  "form": "desktop-1440",
+  "page": "terms-in-force",
+  "entry": "index-CCiykoBM.js",
+  "expected": false,
+  "titleShown": false,
+  "paragraphsShown": 0,
+  "of": 3,
+  "sectionHeader": "01/14",
+  "consentPrompt": false,
+  "ok": true
+ },
+ {
+  "form": "desktop-1440",
+  "page": "terms-r13-upcoming",
+  "entry": "index-CCiykoBM.js",
+  "expected": true,
+  "titleShown": true,
+  "paragraphsShown": 3,
+  "of": 3,
+  "sectionHeader": "02/28",
+  "consentPrompt": false,
+  "ok": true
+ },
+ {
+  "form": "desktop-1440",
+  "page": "privacy-r20-upcoming",
+  "entry": "index-CCiykoBM.js",
+  "expected": true,
+  "titleShown": true,
+  "paragraphsShown": 5,
+  "of": 5,
+  "sectionHeader": "05/26",
+  "consentPrompt": false,
+  "ok": true
+ }
+]

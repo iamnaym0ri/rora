@@ -103,29 +103,38 @@ function buildApp() {
     res.sendStatus(204);
   });
   app.use("/rora/main/mobile-trial", mobileTrialRouter);
-  const provider = "google";
-  app.get(`/rora/main/auth/${provider}/start`, prepareMobileTrialOAuth(provider), (req, res) => res.redirect(`https://provider.example.invalid/${provider}/authorize`));
+  // 2.2.19z.10 (#2852): two providers, so a callback for another provider than the app attempt's can be shown.
+  for (const provider of ["google", "discord"]) {
+  // #2843: the start stashes the query intent and the callback records it in its marker, exactly as the real
+  // stashOAuthIntent/handleOAuthCallback do (a hard-coded "login" marker hid that add_account never completed).
+  app.get(`/rora/main/auth/${provider}/start`, prepareMobileTrialOAuth(provider), (req, res) => {
+    req.session.oauthIntent = { intent: String(req.query.intent || "") };
+    req.session.save(() => res.redirect(`https://provider.example.invalid/${provider}/authorize`));
+  });
   app.get(`/rora/main/auth/${provider}/callback`, captureMobileTrialCallback, (req, res) => {
     const outcome = req.query.outcome;
     const at = Date.now();
+    const intent = req.session.oauthIntent?.intent || "";
+    delete req.session.oauthIntent;
     if (outcome === "login") {
       return req.session.regenerate(() => {
         req.session.user = { id: 42 };
-        req.session.oauthLast = { bucket: "existing_identity_login", intent: "login", matchedBy: "oauth_identity", userId: 42, provider, at };
+        req.session.oauthLast = { bucket: "existing_identity_login", intent, matchedBy: "oauth_identity", userId: 42, provider, at };
         req.session.save(() => res.redirect("https://rorasocial.com/main/feed"));
       });
     }
     if (outcome === "two_factor") {
       req.session.pendingTwoFactor = { userId: 42, email: "person@example.test", expiresAt: new Date(Date.now() + 600_000).toISOString() };
-      req.session.oauthLast = { bucket: "existing_identity_two_factor", intent: "login", matchedBy: "oauth_identity", userId: 42, provider, at };
+      req.session.oauthLast = { bucket: "existing_identity_two_factor", intent, matchedBy: "oauth_identity", userId: 42, provider, at };
       return req.session.save(() => res.redirect("https://rorasocial.com/login?error=oauth_two_factor_required"));
     }
     if (outcome === "signup") {
-      req.session.oauthLast = { bucket: "pending_signup_created", intent: "signup", provider, at };
+      req.session.oauthLast = { bucket: "pending_signup_created", intent, provider, at };
       return req.session.save(() => res.redirect(`https://rorasocial.com/register/complete?token=${req.query.token}`));
     }
     return res.redirect("https://rorasocial.com/login?error=oauth_failed");
   });
+  }
   return app;
 }
 const token = () => crypto.randomBytes(32).toString("base64url");
@@ -138,6 +147,8 @@ async function browserLeg(app, appAgent, { intent, outcome, verifier = token(), 
   expect((await browser.get(`${browserUrl.pathname}${browserUrl.search}`)).status).toBe(302);
   const back = await browser.get("/rora/main/auth/google/callback").query({ outcome, token: signupToken });
   const ret = new URL(back.headers.location);
+  // #2843: a completed browser leg hands the app a code, never the generic "step required" stop.
+  if (outcome !== "failed") expect(ret.searchParams.get("error"), back.headers.location).toBeNull();
   return { attempt: created.body.attempt, state, verifier, code: ret.searchParams.get("code"), signupToken };
 }
 
@@ -227,6 +238,17 @@ describe("Add account through the mobile handoff, signed in", () => {
     hooks.deviceLink = null;
   }));
 
+  test("add_account: a second factor is carried into the signed-in app, as for a login (#2843)", () => withEnv(PROD, async () => {
+    const app = buildApp();
+    const appAgent = request.agent(app);
+    await appAgent.post("/test/sign-in").send({ id: 7 });
+    const before = (await appAgent.get("/test/who")).body;
+    const leg = await browserLeg(app, appAgent, { intent: "add_account", outcome: "two_factor" });
+    const redeemed = await appAgent.post("/rora/main/mobile-trial/redeem").send({ attempt: leg.attempt, state: leg.state, code: leg.code, verifier: leg.verifier });
+    expect(redeemed.status, JSON.stringify(redeemed.body)).toBe(200);
+    expect((await appAgent.get("/test/who")).body).toMatchObject({ user: { id: 7 }, pendingTwoFactor: 42, sid: before.sid });
+  }));
+
   test("add_account: a new identity comes back as the pending signup (profile setup creates and links the account)", () => withEnv(PROD, async () => {
     const app = buildApp();
     const appAgent = request.agent(app);
@@ -239,5 +261,52 @@ describe("Add account through the mobile handoff, signed in", () => {
     expect(redeemed.body).toMatchObject({ signupToken: leg.signupToken });
     expect((await appAgent.get("/test/who")).body.user).toEqual({ id: 7 });
     expect(hooks.linked).toEqual([]);
+  }));
+});
+
+// 2.2.19z.10 (#2852, the A16 in #2850): an app attempt abandoned in the system browser (the person closed the tab
+// before the provider answered) left its context in that browser's API session, and the next WEBSITE sign-in in the
+// same browser was captured for the app (roratrial://...mobile_browser_step_required) instead of signing in.
+describe("a stale app attempt in the browser does not capture a website sign-in", () => {
+  async function abandonedAttempt(app, browser) {
+    const appAgent = request.agent(app);
+    const created = await appAgent.post("/rora/main/mobile-trial/attempt").send({ challenge: challengeOf(token()), state: token(), provider: "google", intent: "add_account" });
+    expect(created.status).toBe(200);
+    const browserUrl = new URL(created.body.browserUrl);
+    expect((await browser.get(`${browserUrl.pathname}${browserUrl.search}`)).status).toBe(302); // never comes back
+  }
+
+  test("a web start clears it: the website callback in the same browser is an ordinary web sign-in", () => withEnv(PROD, async () => {
+    const app = buildApp();
+    const browser = request.agent(app);
+    await abandonedAttempt(app, browser);
+    expect((await browser.get("/rora/main/auth/google/start").query({ intent: "login" })).status).toBe(302);
+    const back = await browser.get("/rora/main/auth/google/callback").query({ outcome: "login" });
+    expect(back.headers.location).toBe("https://rorasocial.com/main/feed");
+    expect((await browser.get("/test/who")).body.user).toEqual({ id: 42 });
+  }));
+
+  test("a callback for another provider than the attempt's is not captured (no web start in between)", () => withEnv(PROD, async () => {
+    const app = buildApp();
+    const browser = request.agent(app);
+    await abandonedAttempt(app, browser);
+    const back = await browser.get("/rora/main/auth/discord/callback").query({ outcome: "login" });
+    expect(back.headers.location).toBe("https://rorasocial.com/main/feed");
+  }));
+
+  test("a context older than the attempt's lifetime is not captured; a live one still is (the app path is unchanged)", () => withEnv(PROD, async () => {
+    const app = buildApp();
+    const browser = request.agent(app);
+    await abandonedAttempt(app, browser);
+    const realNow = Date.now;
+    const spy = vi.spyOn(Date, "now").mockImplementation(() => realNow() + 301_000);
+    try {
+      const back = await browser.get("/rora/main/auth/google/callback").query({ outcome: "login" });
+      expect(back.headers.location).toBe("https://rorasocial.com/main/feed");
+    } finally { spy.mockRestore(); }
+    const appAgent = request.agent(app);
+    await appAgent.post("/test/sign-in").send({ id: 7 });
+    const leg = await browserLeg(app, appAgent, { intent: "add_account", outcome: "login" });
+    expect(leg.code).toBeTruthy();
   }));
 });

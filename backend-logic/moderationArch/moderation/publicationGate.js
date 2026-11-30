@@ -49,6 +49,8 @@ import { recipePublicationText } from "./recipePublicationText.js";
 import { logger } from "../../shared/logger.js";
 import { createHash } from "node:crypto";
 import * as policyService from "./policyService.js";
+import { screenText, TEXT_POLICIES } from "../textSafety/textScreening.js";
+import { publicTextLevel, PUBLIC_TEXT_REFUSALS } from "../textSafety/publicTextLevels.js";
 import { HARD_POLICY_REASONS, REASON_CODES, SYSTEM_REASON_CODES, MEDIA_CLASSES } from "../shared/contracts.js";
 
 export const GATE_OUTCOMES = Object.freeze({
@@ -263,8 +265,20 @@ export async function screenForPublication({
   // `clean`); the gate records them as gated media and holds a submission
   // that names a refused or removed one.
   resources = null,
+  // The text rule of the place the post is published in (owner decision,
+  // 25 Nov 2026; textSafety/textPolicy.js): "extreme" (Main, a public Verse)
+  // screens the text against the extreme-only term list and REFUSES a match,
+  // with no text hold; "none" (an invite-only Verse) runs no text check.
+  // Media is screened the same way in both.
+  textPolicy = TEXT_POLICIES.EXTREME,
+  // The term-list screen (tests inject a list).
+  screen = screenText,
+  // Public text levels 2 and 3 (#2836): an insult aimed at someone or graphic
+  // sexual language, and a text made mostly of swear words. Refused, never held.
+  levels = publicTextLevel,
 } = {}) {
   const checks = {};
+  const textChecked = textPolicy !== TEXT_POLICIES.NONE;
   try {
     const texts = [String(text || ""), ...recipePublicationText(metadata)];
     const payload = texts.join("\n");
@@ -293,8 +307,8 @@ export async function screenForPublication({
     // ── 1. Hard policy. Prohibited material is refused outright ────────────
     // These are the reasons that carry no review threshold anywhere else in
     // the system either — a first report quarantines on them.
-    const patterns = await policy.getAutoRemovePatterns();
-    checks.hardPolicy = { ran: true, patterns: patterns.length };
+    const patterns = textChecked ? await policy.getAutoRemovePatterns() : [];
+    checks.hardPolicy = textChecked ? { ran: true, patterns: patterns.length } : { ran: false, textPolicy };
     for (const pattern of patterns) {
       let matched = false;
       try { const expression = new RegExp(pattern, "i"); matched = texts.some((value) => expression.test(value)); }
@@ -311,27 +325,51 @@ export async function screenForPublication({
       }
     }
 
-    // ── 2. Text rules ──────────────────────────────────────────────────────
-    const textEnabled = await policy.isClassifierEnabled("textPatternMatching");
-    const blocklist = await policy.getTextBlocklist();
-    checks.text = { ran: Boolean(textEnabled && payload), terms: blocklist.length, enabled: Boolean(textEnabled) };
-    if (textEnabled && payload && blocklist.length) {
-      const lowered = payload.toLowerCase();
-      const hits = blocklist.filter((term) => term && lowered.includes(String(term).toLowerCase()));
-      if (hits.length) {
-        checks.text.hits = hits.length;
+    // ── 2. Text rules ──────────────────────────────────────────────────
+    // The extreme-only list (identity slurs, hate speech aimed at a protected
+    // group, violent or terroristic threats, harassment urging self-harm,
+    // child-exploitation solicitation): a match is refused. Ordinary
+    // swearing is not on it. The policy's `textBlocklist` no longer holds a
+    // post; it remains a post-write review signal (decisionService.js).
+    if (!textChecked) {
+      checks.text = { ran: false, textPolicy };
+    } else {
+      const verdict = payload.trim() ? screen(texts) : { decision: "allow", matched: [], versions: [] };
+      checks.text = { ran: Boolean(payload.trim()), textPolicy, lists: verdict.versions || [] };
+      if (verdict.decision === "refuse") {
+        checks.text.hits = verdict.matched.length;
         return {
-          outcome: GATE_OUTCOMES.HELD,
-          holdReason: HOLD_REASONS.AWAITING_HUMAN_REVIEW,
+          outcome: GATE_OUTCOMES.REJECTED,
           reasonCodes: [REASON_CODES.TARGETED_HARASSMENT],
+          safeReason: "This cannot be posted because it appears to break Rora's rules.",
           checks,
         };
       }
+      // Levels 2 and 3 (#2836), for text the extreme list allows: refused
+      // with the level's own wording (the author sees why), never held.
+      const level = verdict.decision === "allow" && levels ? levels(texts) : null;
+      if (level) {
+        checks.text.level = level.refusal;
+        checks.text.levelRule = level.rule;
+        checks.text.levelVersion = level.version;
+        return {
+          outcome: GATE_OUTCOMES.REJECTED,
+          reasonCodes: [level.refusal === PUBLIC_TEXT_REFUSALS.LESS_SWEARING ? REASON_CODES.OTHER
+            : level.rule === "sexual" ? REASON_CODES.ADULT_POLICY_VIOLATION : REASON_CODES.TARGETED_HARASSMENT],
+          safeReason: level.message,
+          refusal: level.refusal,
+          checks,
+        };
+      }
+      // A hold-tier entry means the same here as on every other surface: held
+      // for a person. The only one left is the operator's nonsense hold canary
+      // (terms/operator.json), so no real text is ever held.
+      if (verdict.decision === "hold") {
+        checks.text.hits = verdict.matched.length;
+        return { outcome: GATE_OUTCOMES.HELD, holdReason: HOLD_REASONS.AWAITING_HUMAN_REVIEW,
+          reasonCodes: [REASON_CODES.TARGETED_HARASSMENT], checks };
+      }
     }
-    // A classifier that is enabled with nothing to match is recorded as such.
-    // This is the live default — `textBlocklist: []` — and it is the difference
-    // between "screened" and "a screening step ran".
-    if (checks.text.ran && !blocklist.length) checks.text.vacuous = true;
 
     // ── 3. Media ───────────────────────────────────────────────────────────
     const media = await describeMedia(mediaUrls, { mediaObjects, ownerUserId, resolveMedia });

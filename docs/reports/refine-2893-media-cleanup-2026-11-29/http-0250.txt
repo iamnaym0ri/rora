@@ -1,0 +1,6 @@
+# API deployment ceeadf55 HTTP, 02:50:01Z-03:04:01Z: 280 requests
+# status counts: {200: 222, 201: 1, 204: 26, 304: 28, 499: 3}
+# 5xx: 0
+# GET /media/delivery-status/<receipt>: 20, statuses {200: 20}, first 02:55:24Z last 02:57:02Z
+# other /media/* (bytes through the origin): 0
+# 499 = the client closed the request (messages list); no 4xx/5xx from the server on media

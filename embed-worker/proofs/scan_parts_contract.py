@@ -47,7 +47,10 @@ def worker_functions(recorder):
     namespace = {"Any": Any, "Dict": Dict, "List": List, "Optional": Optional, "Tuple": Tuple,
                  "media_policy": mp, "media_assessment": ma, "media_result": mres, "json": __import__("json"),
                  "time": __import__("time"), "logger": logging.getLogger("proof"), "FUNCTION_MAX_ATTEMPTS": 8,
-                 "WORKER_ID": "media-worker:proof", "WORKER_BOOT_AT": None}
+                 "WORKER_ID": "media-worker:proof", "WORKER_BOOT_AT": None,
+                 # Owner decision 25 Nov 2026 (dm_media_csam_only_contract.py): a DM's participant ages; None keeps
+                 # Vision, as these proofs always ran it.
+                 "dm_suitability_skip": lambda subject_type, subject_id: recorder.get("dm_skip")}
 
     def fetch(out, bucket, key):
         recorder.setdefault("fetched", []).append((bucket, key))

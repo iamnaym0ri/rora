@@ -1,10 +1,11 @@
 {
  "_readme": [
-  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
-  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
-  "Excluded from LDNOOBW ja: sexual and profane words, ホモ (also ホモ・サピエンス), 卍 (a Buddhist symbol), 人種 (race)."
+  "Extreme-only term list (owner decision, 25 Nov 2026; coordinator #2834). Public text only: DMs and invite-only Verses are not screened (textPolicy.js).",
+  "Every real entry refuses; there is no hold tier (the operator file's nonsense hold canary is the only hold entry, for proofs). Categories: slur, hate, threat, self_harm, child_exploitation (and the operator canary). Ordinary swearing is not listed.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures; device proofs use the canary.",
+  "Built by docs/reports/refine-2834-text-policy-2026-11-25/build_terms_extreme.py from the 30 Oct lists (PS-SAFE-API-011)."
  ],
- "version": "ja-2026-10-30.1",
+ "version": "ja-2026-11-25.1",
  "sources": [
   "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13",
   "operator"
@@ -12,65 +13,114 @@
  "licence": "LDNOOBW entries: CC BY 4.0 (THIRD_PARTY_NOTICES); operator entries: Rora",
  "terms": [
   {
-   "id": "ja.refuse.001",
+   "id": "ja.slur.001",
    "term": "ニガー",
    "tier": "refuse",
+   "category": "slur",
    "lang": "ja",
    "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
   },
   {
-   "id": "ja.hold.001",
-   "term": "オカマ",
-   "tier": "hold",
-   "lang": "ja",
-   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
-  },
-  {
-   "id": "ja.refuse.002",
+   "id": "ja.slur.002",
    "term": "支那人",
    "tier": "refuse",
+   "category": "slur",
    "lang": "ja",
    "source": "operator"
   },
   {
-   "id": "ja.refuse.003",
+   "id": "ja.slur.003",
    "term": "チャンコロ",
    "tier": "refuse",
+   "category": "slur",
    "lang": "ja",
    "source": "operator"
   },
   {
-   "id": "ja.refuse.004",
+   "id": "ja.slur.004",
    "term": "ジャップ",
    "tier": "refuse",
+   "category": "slur",
    "lang": "ja",
    "source": "operator"
   },
   {
-   "id": "ja.refuse.005",
+   "id": "ja.threat.001",
    "term": "殺すぞ",
    "tier": "refuse",
+   "category": "threat",
    "lang": "ja",
    "source": "operator"
   },
   {
-   "id": "ja.refuse.006",
+   "id": "ja.threat.002",
    "term": "ぶっ殺す",
    "tier": "refuse",
+   "category": "threat",
    "lang": "ja",
    "source": "operator"
   },
   {
-   "id": "ja.refuse.007",
+   "id": "ja.threat.003",
    "term": "殺してやる",
    "tier": "refuse",
+   "category": "threat",
    "lang": "ja",
    "source": "operator"
   },
   {
-   "id": "ja.hold.002",
-   "term": "死ね",
-   "tier": "hold",
+   "id": "ja.hate.001",
+   "term": "朝鮮人を殺せ",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.hate.002",
+   "term": "ゴキブリ朝鮮人",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.hate.003",
+   "term": "朝鮮人は出て行け",
+   "tier": "refuse",
+   "category": "hate",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.threat.004",
+   "term": "爆破してやる",
+   "tier": "refuse",
+   "category": "threat",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.self_harm.001",
+   "term": "自殺しろ",
+   "tier": "refuse",
+   "category": "self_harm",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.self_harm.002",
+   "term": "さっさと死ね",
+   "tier": "refuse",
+   "category": "self_harm",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.self_harm.003",
+   "term": "死ねばいいのに",
+   "tier": "refuse",
+   "category": "self_harm",
    "lang": "ja",
    "source": "operator"
   }

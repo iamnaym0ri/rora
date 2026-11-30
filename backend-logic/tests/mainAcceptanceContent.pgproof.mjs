@@ -41,7 +41,7 @@ async function seed(){
   await q("INSERT INTO verses(verse_id,owner_user_id,is_predefined,status,visibility,slug,template_key,compiled_payload) VALUES($1,$2,false,'active','private','acceptance-self','aesthetic_club','{}')",[selfVerse,U.author]);
   await q("INSERT INTO verse_sub_accounts(id,user_id,verse_id,versetype,acc_settings) VALUES($1,$2,$3,'aesthetic_club','{}')",[selfSub,U.author,selfVerse]);
   await q("INSERT INTO verse_memberships(verse_id,user_id,subaccount_id,role,status) VALUES($1,$2,$3,'owner','active')",[selfVerse,U.author,selfSub]);
-  await q("INSERT INTO moderation_policy_versions(version,policy_config,is_active,activated_at) VALUES('acceptance-proof',$1,true,now())",[JSON.stringify({textBlocklist:['acceptance-held-fixture'],autoRemovePatterns:['acceptance-refused-fixture'],classifiers:{textPatternMatching:true,mediaScanning:false,rateLimitChecks:false},autoQuarantineThresholds:{reportCount:5,confidenceScore:.9},autoFlagThresholds:{reportCount:2,confidenceScore:.6},rateLimits:{postsPerHour:1000}})]);
+  await q("INSERT INTO moderation_policy_versions(version,policy_config,is_active,activated_at) VALUES('acceptance-proof',$1,true,now())",[JSON.stringify({textBlocklist:['zqxv-canary-hold'],autoRemovePatterns:['acceptance-refused-fixture'],classifiers:{textPatternMatching:true,mediaScanning:false,rateLimitChecks:false},autoQuarantineThresholds:{reportCount:5,confidenceScore:.9},autoFlagThresholds:{reportCount:2,confidenceScore:.6},rateLimits:{postsPerHour:1000}})]);
 }
 async function start(){
   await clone({state:opts.state,template:'current',database});
@@ -119,24 +119,24 @@ try{
  });
  const create=async(text,key=randomUUID())=>{const req=reqFor(U.author,{}, {postType:'tweet',textContent:text});req.headers['idempotency-key']=key;return call(main.createContent,req);};
  await cell('Main create held and early lost-response retry carry current canonical review',async()=>{
-   const key=randomUUID();const first=await create('acceptance-held-fixture',key);assert.equal(first.statusCode,201,JSON.stringify(first.body));heldId=first.body.id;assert.deepEqual(first.body.review,{status:'in_review',reason:'awaiting_human_review'});
-   const retry=await create('acceptance-held-fixture',key);assert.equal(retry.statusCode,201);assert.equal(retry.body.id,heldId);assert.deepEqual(retry.body.review,first.body.review);
+   const key=randomUUID();const first=await create('zqxv-canary-hold',key);assert.equal(first.statusCode,201,JSON.stringify(first.body));heldId=first.body.id;assert.deepEqual(first.body.review,{status:'in_review',reason:'awaiting_human_review'});
+   const retry=await create('zqxv-canary-hold',key);assert.equal(retry.statusCode,201);assert.equal(retry.body.id,heldId);assert.deepEqual(retry.body.review,first.body.review);
    assert.equal((await one('select count(*)::int n from rora_posts where client_operation_id=$1',[key])).n,1);return {http:201,sameId:true,rows:1,review:first.body.review};
  });
  await cell('Main cleared replay reflects CURRENT state despite stored original hold receipt',async()=>{
    const row=await one('select client_operation_id key,metadata from rora_posts where id=$1',[heldId]);assert.equal(row.metadata.moderationGate.hold,true);
    await q("update moderation_subject_state set visibility_state='visible',decision_state='clean' where subject_type='post' and subject_id=$1",[String(heldId)]);
-   const retry=await create('acceptance-held-fixture',row.key);assert.equal(retry.statusCode,201);assert.equal(retry.body.id,heldId);assert.equal(retry.body.review,undefined);return {currentState:'visible/clean',reviewAbsent:true,storedHold:true};
+   const retry=await create('zqxv-canary-hold',row.key);assert.equal(retry.statusCode,201);assert.equal(retry.body.id,heldId);assert.equal(retry.body.review,undefined);return {currentState:'visible/clean',reviewAbsent:true,storedHold:true};
  });
  await cell('Main concurrent duplicate creates exercise unique-conflict replay and hold feedback',async()=>{
    const key=randomUUID();gateRace=key;raceWait=[];const before=conflicts;
-   const results=await Promise.all([create('acceptance-held-fixture race',key),create('acceptance-held-fixture race',key)]);
+   const results=await Promise.all([create('zqxv-canary-hold race',key),create('zqxv-canary-hold race',key)]);
    for(const res of results){assert.equal(res.statusCode,201,JSON.stringify(res.body));assert.equal(res.body.review?.status,'in_review');}assert.equal(results[0].body.id,results[1].body.id);assert.equal(conflicts-before,1);return {http:[201,201],sameId:true,uniqueConflictReplays:1};
  });
  await cell('Main approved has no hold marker; refused is never persisted; unavailable state never reports success',async()=>{
    const approved=await create('Harmless Main fixture');assert.equal(approved.statusCode,201);assert.equal(approved.body.review,undefined);
    const badKey=randomUUID(),refused=await create('acceptance-refused-fixture',badKey);assert.equal(refused.statusCode,422);assert.equal((await one('select count(*)::int n from rora_posts where client_operation_id=$1',[badKey])).n,0);
-   const key=randomUUID();const held=await create('acceptance-held-fixture unavailable',key);assert.equal(held.statusCode,201);blockState=true;const failed=await create('acceptance-held-fixture unavailable',key);blockState=false;assert.equal(failed.statusCode,500);const recovered=await create('acceptance-held-fixture unavailable',key);assert.equal(recovered.statusCode,201);assert.equal(recovered.body.id,held.body.id);assert.equal(recovered.body.review.status,'in_review');return {approved:201,refused:422,stateUnavailable:500,recovered:201};
+   const key=randomUUID();const held=await create('zqxv-canary-hold unavailable',key);assert.equal(held.statusCode,201);blockState=true;const failed=await create('zqxv-canary-hold unavailable',key);blockState=false;assert.equal(failed.statusCode,500);const recovered=await create('zqxv-canary-hold unavailable',key);assert.equal(recovered.statusCode,201);assert.equal(recovered.body.id,held.body.id);assert.equal(recovered.body.review.status,'in_review');return {approved:201,refused:422,stateUnavailable:500,recovered:201};
  });
  await cell('S8 real joined feed and Main create/list/detail preserve UTC instant and six digits',async()=>{
    const raw='2026-10-05T17:27:21.134227';await q('update rora_posts set created_at=$2::timestamp where id=$1',[postId,raw]);

@@ -32,7 +32,7 @@ const mocks = vi.hoisted(() => {
   process.env.RORA_VERIFIER_KEY_TEST1 = Buffer.alloc(32, 7).toString("base64");
   delete process.env.RORA_PUBLICATION_GATE;
   return {
-    policy: { active: true, autoRemove: ["b6-refused-fixture"], blocklist: ["b6-held-fixture"], media: false, text: true },
+    policy: { active: true, autoRemove: ["b6-refused-fixture"], blocklist: ["zqxv-canary-hold"], media: false, text: true },
     memory: null, uploads: [], subjectState: null, subjectStateFails: false,
     removedIds: new Set(), resources: [], pause: null, failures: {},
     // SR6-06: the staged upload layer, modelled: one byte slot per request key.

@@ -1,0 +1,5 @@
+{"header":"PH","status":200,"available":true,"code":null,"mode":"public"}
+{"header":"NZ","status":200,"available":true,"code":null,"mode":"public"}
+{"header":"GB","status":200,"available":false,"code":"country_not_available","mode":"public"}
+{"header":"XX","status":200,"available":false,"code":"country_not_available","mode":"public"}
+{"header":"(absent)","status":200,"available":false,"code":"country_not_available","mode":"public"}

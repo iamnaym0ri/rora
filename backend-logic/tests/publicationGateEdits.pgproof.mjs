@@ -124,7 +124,7 @@ const U = { AUTHOR: 99801, VIEWER: 99802 };
 const SUB = 99811;
 const READER = { VERSE: 99821, SUB: 99822, WORK: 99831 };
 const STORAGE = "https://storage.edit-gate.invalid";
-const HELD_TERM = "edit-gate-held-fixture";
+const HELD_TERM = "zqxv-canary-hold";
 const REFUSED_TERM = "edit-gate-refused-fixture";
 let MOD; // privileged_accounts id (a person)
 const MOD_SESSION = randomUUID();

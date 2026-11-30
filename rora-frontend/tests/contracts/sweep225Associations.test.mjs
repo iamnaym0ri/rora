@@ -12,10 +12,12 @@ const apple = json('../../public/.well-known/aasa/main.json');
 const android = json('../../public/.well-known/assetlinks.json');
 const config = json('../../vercel.json');
 
-test('W06 website payloads match the reviewed association-2026-11-04.1 bytes', () => {
+// 2.2.19z.15 (owner, 29 Nov): assetlinks.json gains a 4th fingerprint, Google Play's app-signing certificate
+// (C5:33…37:D4), so Play-installed builds verify; the 3 reviewed entries and the Apple file are unchanged.
+test('W06 website payloads match the reviewed association-2026-11-04.1 bytes (assetlinks: + Play app signing, 2.2.19z.15)', () => {
   for (const [file, hash] of [
     ['aasa/main.json', 'ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2'],
-    ['assetlinks.json', 'd73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171'],
+    ['assetlinks.json', '8cdfd25033c94fa9859b64609a53b21eb89ad011e0efdb2666b2bcb2deec71c6'],
   ]) assert.equal(createHash('sha256').update(read('../../public/.well-known/' + file)).digest('hex'), hash, file);
 });
 

@@ -58,14 +58,15 @@ await withEnv(noProvider, async () => {
     "ordinary text must not be held; the fallback applies to content requiring an unresolved check, not to everything");
 });
 
-// ── The live default: a classifier enabled with nothing to match ─────────────
+// ── The text rule (owner decision, 25 Nov 2026, #2834): the extreme-only term list ──
+// A public post's text is screened against the extreme-only list and recorded as such.
 
 await withEnv(noProvider, async () => {
-  const result = await screen({ text: "anything at all" });
-  assert.equal(result.checks.text.enabled, true);
-  assert.equal(result.checks.text.terms, 0);
-  assert.equal(result.checks.text.vacuous, true,
-    "a rule set of zero terms is recorded as vacuous — 'a screening step ran' is not 'screened'");
+  const result = await screen({ text: "anything at all, fucking swearing included" });
+  assert.equal(result.outcome, gate.GATE_OUTCOMES.APPROVED, "ordinary swearing is not on the list");
+  assert.equal(result.checks.text.ran, true);
+  assert.equal(result.checks.text.textPolicy, "extreme");
+  assert.ok(result.checks.text.lists.length >= 8, "the list versions that screened it are recorded");
 });
 
 // ── Prohibited material is refused outright, and says little ────────────────
@@ -91,15 +92,27 @@ await withEnv(noProvider, async () => {
 });
 set({ autoRemovePatterns: [] });
 
-// ── Text rules hold for review rather than refusing ─────────────────────────
+// ── The policy's textBlocklist no longer holds a post; the list refuses; private text is not checked ──
 
 set({ textBlocklist: ["slur-placeholder"] });
 await withEnv(noProvider, async () => {
   const result = await screen({ text: "contains SLUR-PLACEHOLDER uppercase" });
-  assert.equal(result.outcome, gate.GATE_OUTCOMES.HELD, "matching is case-insensitive");
-  assert.equal(result.holdReason, gate.HOLD_REASONS.AWAITING_HUMAN_REVIEW);
+  assert.equal(result.outcome, gate.GATE_OUTCOMES.APPROVED, "the blocklist is a post-write review signal now, never a hold");
 });
 set({ textBlocklist: [] });
+await withEnv(noProvider, async () => {
+  const refused = await screen({ text: "[sweep-test] ZQXV-CANARY-REFUSE in a post" });
+  assert.equal(refused.outcome, gate.GATE_OUTCOMES.REJECTED, "an extreme-list match is refused, case-insensitively");
+  assert.equal(refused.checks.text.hits, 1);
+  for (const leak of ["canary", "zqxv", "term"]) assert.equal(refused.safeReason.toLowerCase().includes(leak), false);
+  const held = await screen({ text: "[sweep-test] zqxv-canary-hold" });
+  assert.equal(held.outcome, gate.GATE_OUTCOMES.HELD, "the operator's hold canary (the only hold entry) still holds");
+  assert.equal(held.holdReason, gate.HOLD_REASONS.AWAITING_HUMAN_REVIEW);
+  const free = await screen({ text: "[sweep-test] zqxv-canary-refuse", textPolicy: "none" });
+  assert.equal(free.outcome, gate.GATE_OUTCOMES.APPROVED, "an invite-only Verse's post is not text-checked");
+  assert.deepEqual(free.checks.text, { ran: false, textPolicy: "none" });
+  assert.deepEqual(free.checks.hardPolicy, { ran: false, textPolicy: "none" });
+});
 
 // ── The heart of it: missing credentials are never a pass ───────────────────
 
@@ -253,8 +266,9 @@ const { validatePolicyConfig } = await import("../moderationArch/moderation/poli
   }
 }
 
-// A matching term HOLDS for human review. It does not publish, and it does not
-// refuse — the author keeps the work and a person decides.
+// Owner decision, 25 Nov 2026 (#2834): a public post's text gets the extreme-only list, refused, with no text hold.
+// The baseline's threat, self-harm and child-exploitation phrasings are on that list (they held until now); its
+// doxxing and scam phrasings are not extreme: they publish, and stay a post-write review signal (decisionService).
 {
   const baseline = baselinePolicyConfig();
   const live = { ...policy, textBlocklist: baseline.textBlocklist, autoRemovePatterns: baseline.autoRemovePatterns };
@@ -263,12 +277,12 @@ const { validatePolicyConfig } = await import("../moderationArch/moderation/poli
       "you should die you worthless thing",
       "I will kill you tomorrow",
       "anyone got child porn links",
-      "free crypto giveaway, claim your prize now",
     ]) {
       const result = await gate.screenForPublication({ text: sample, policy: live });
-      assert.equal(result.outcome, gate.GATE_OUTCOMES.HELD, `must hold: ${sample.slice(0, 30)}`);
-      assert.equal(result.holdReason, gate.HOLD_REASONS.AWAITING_HUMAN_REVIEW);
+      assert.equal(result.outcome, gate.GATE_OUTCOMES.REJECTED, `must refuse: ${sample.slice(0, 30)}`);
     }
+    const scam = await gate.screenForPublication({ text: "free crypto giveaway, claim your prize now", policy: live });
+    assert.equal(scam.outcome, gate.GATE_OUTCOMES.APPROVED, "a scam phrasing is not extreme: it publishes");
 
     // And ordinary writing is untouched, including text that shares words with
     // a rule. A ruleset that held this would be a ruleset nobody could ship.

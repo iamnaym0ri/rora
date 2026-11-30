@@ -1,0 +1,24 @@
+# Read-only, data VPS, default_transaction_read_only=on. 29 Nov 2026 UTC.
+## media_cache_invalidation at 03:02:58Z: scope|generation|processed|claim_generation|claimed|attempts (cumulative)|last_error|first_pass|next_attempt|updated_at
+inval|media|12751|12751|-|f|4800|-||11-29 02:58:17|11-29 02:55:45.254
+## open removal steps / object cleanups: none (0 rows); none requested since 02:50Z; media_invalidation_requests: 0 rows
+## at 03:05:32Z (account 30 = the store reviewer demo account; allowed in reports)
+posts30|2|2|public|2026-11-24 02:58
+mod30|visible|clean|2
+owned30|owner|f|39
+owned30|owner|t|27
+owned30|profile|f|2
+owned30|profile|t|2
+refs30|rora_posts|t|2
+refs30|user_profiles|t|2
+refs30|main_messages|t|22
+refs30|verse_sub_accounts|t|1
+withheld30|0
+restricted30|0
+storage30|29|29
+runtime_ready|t
+inval_now|t|-|02:55:45
+cleanup_open|0|0
+cleanup_errors_7d|0|0
+now|03:05:32
+## media_upload_stages created since 02:00Z: 0 rows

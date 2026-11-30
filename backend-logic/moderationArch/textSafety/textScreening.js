@@ -25,6 +25,8 @@ export const TEXT_SCREENING_CODES = Object.freeze({
   UNAVAILABLE: "text_screening_unavailable",
 });
 export const TEXT_SCREENING_TIERS = Object.freeze({ REFUSE: "refuse", HOLD: "hold" });
+/** Where text is screened (owner decision, 25 Nov 2026; resolved per write by textPolicy.js). */
+export const TEXT_POLICIES = Object.freeze({ NONE: "none", EXTREME: "extreme" });
 
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 // Korean is written with spaces, but particles attach to the word (짱깨가,
