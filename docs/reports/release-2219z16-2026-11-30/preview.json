@@ -1,0 +1,36 @@
+{
+ "deployment": "dpl_6qeVNoFZRdxRHs5z8Y1zxmt19tKP",
+ "url": "rora-o713mp8ss-joshua-nyamoris-projects.vercel.app",
+ "state": "READY",
+ "target": null,
+ "source": "376e94e82bd2afba63443fdc9405cce92f41fa54",
+ "ref": "server/refine",
+ "productionUnchanged": "dpl_B6BHv7JAw53nGJRC7YnagrpyCTdg",
+ "buildLog": [
+  "static site /landing/: 31 files, sha256 f66718fc8bd4c467b1b13b2a9c456e5d382aca1374974f69683426d88304c3f3",
+  "static site /waitlist/: 7 files, sha256 0c2eb4385883376dc6932ff612d3cb072dc72c939f46a525cfd6279f725c97b7",
+  "Private-data-plane bundle assertion passed: 128 text assets, 13730226 bytes, 0 forbidden findings.",
+  "Build Completed in /vercel/output [34s]"
+ ],
+ "probe (vercel curl)": [
+  "/landing 200 text/html csp=1 <title>Rora \u2014 Your people. Your place.</title>",
+  "/landing/ 200 text/html csp=1 <title>Rora \u2014 Your people. Your place.</title>",
+  "/waitlist 200 text/html csp=1 <title>Rora Waitlist | Rora</title>",
+  "/waitlist/ 200 text/html csp=1 <title>Rora Waitlist | Rora</title>",
+  "/landing/favicon.png 200 image/png csp=1",
+  "/landing/fonts/spectral-latin.woff2 200 font/woff2 csp=1",
+  "/landing/assets/index-sD3_z-c-.js 200 application/javascript csp=1",
+  "/landing/assets/index-CxRy-vNo.css 200 text/css csp=1",
+  "/landing/images/main.webp 200 image/webp csp=1",
+  "/waitlist/assets/index-BN2hj_z6.js 200 application/javascript csp=1",
+  "/waitlist/assets/index-LBzC2ZS8.css 200 text/css csp=1",
+  "/waitlist/fonts/domine-latin.woff2 200 font/woff2 csp=1",
+  "/waitlist/rora-iconn.png 200 image/png csp=1",
+  "/waitlist/assets/rora-logo-C5gXzlRd.png 200 image/png csp=1",
+  "/.well-known/assetlinks.json 200 application/json csp=1 =live",
+  "/.well-known/apple-app-site-association 200 application/json csp=1 =live",
+  "/privacy 200 text/html csp=1 <title>Privacy Policy \u00b7 Rora</title> differs-from-live (preview env by design)",
+  "/ 200 text/html csp=1 <title>Rora</title> differs-from-live (preview env by design)"
+ ],
+ "indexBytes": "landing and waitlist index.html served = committed dist byte for byte"
+}

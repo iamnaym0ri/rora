@@ -1,0 +1,59 @@
+{
+ "readAt": "2026-11-30T22:00Z (Vercel API GET; env var NAMES only, never values)",
+ "rora": {
+  "id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+  "rootDirectory": "rora-frontend",
+  "buildCommand": null,
+  "outputDirectory": null,
+  "sourceFilesOutsideRootDirectory": true,
+  "production": {
+   "id": "dpl_B6BHv7JAw53nGJRC7YnagrpyCTdg",
+   "createdAt": "2026-11-30T02:46:04.099Z",
+   "sha": "6c0ea6a9bc8c3ddb73d20cb87649809d735dfd82"
+  },
+  "domains": [
+   "profile.rorasocial.com",
+   "invite.rorasocial.com",
+   "post.rorasocial.com",
+   "app.rorasocial.com",
+   "rorasocial.com",
+   "www.rorasocial.com",
+   "rora-iota.vercel.app"
+  ],
+  "rollback": "promote dpl_B6BHv7JAw53nGJRC7YnagrpyCTdg (2.2.19z.15) if the 2.2.19z.16 website must be undone"
+ },
+ "rora-landing-page": {
+  "id": "prj_8S4ELbZqjsTkOpL9S1gDLmtrMkA5",
+  "rootDirectory": "rora-landing",
+  "buildCommand": null,
+  "outputDirectory": null,
+  "sourceFilesOutsideRootDirectory": true,
+  "production": {
+   "id": "dpl_A8g1sENtyP8cy4mX4J8xj5dHaZX2",
+   "createdAt": "2026-10-05T21:55:30.462Z",
+   "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+  },
+  "domains": [
+   "landing.rorasocial.com",
+   "rora-landing-page.vercel.app"
+  ],
+  "envVarNames": []
+ },
+ "rora-waitlist": {
+  "id": "prj_IGIU03GjYxdsStlsnzaRfM8A6x1N",
+  "rootDirectory": "rora-waitlist",
+  "buildCommand": "vite build",
+  "outputDirectory": "dist",
+  "sourceFilesOutsideRootDirectory": true,
+  "production": {
+   "id": "dpl_8kfbzERU3aFdz3uZWK9HM4uy5HfF",
+   "createdAt": "2026-10-05T21:55:30.405Z",
+   "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+  },
+  "domains": [
+   "join.rorasocial.com",
+   "rora-waitlist.vercel.app"
+  ],
+  "envVarNames": []
+ }
+}

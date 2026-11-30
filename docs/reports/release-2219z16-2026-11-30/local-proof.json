@@ -1,0 +1,194 @@
+{
+ "note": "Headless Chromium (Playwright), reducedMotion, DPR 1. local = rora-frontend/dist from 376e94e82 served with vercel.json global headers (CSP) and its filesystem/rewrite order; live = the old hosts today. Pixel diff: every local screenshot vs the live one.",
+ "pages": {
+  "live-landing": [
+   {
+    "width": 390,
+    "url": "https://landing.rorasocial.com/",
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "fonts": [
+     "Cormorant:loaded",
+     "Pacifico:loaded",
+     "Space:loaded",
+     "Spectral:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 12,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "url": "https://landing.rorasocial.com/",
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "fonts": [
+     "Cormorant:loaded",
+     "Pacifico:loaded",
+     "Space:loaded",
+     "Spectral:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 12,
+    "non200": []
+   }
+  ],
+  "live-waitlist": [
+   {
+    "width": 390,
+    "url": "https://join.rorasocial.com/",
+    "status": 200,
+    "title": "Rora Waitlist | Rora",
+    "fonts": [
+     "Domine:loaded",
+     "Domine:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 6,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "url": "https://join.rorasocial.com/",
+    "status": 200,
+    "title": "Rora Waitlist | Rora",
+    "fonts": [
+     "Domine:loaded",
+     "Domine:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 6,
+    "non200": []
+   }
+  ],
+  "local-landing-slash": [
+   {
+    "width": 390,
+    "url": "http://127.0.0.1:4198/landing/",
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "fonts": [
+     "Cormorant:loaded",
+     "Pacifico:loaded",
+     "Space:loaded",
+     "Spectral:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 12,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "url": "http://127.0.0.1:4198/landing/",
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "fonts": [
+     "Cormorant:loaded",
+     "Pacifico:loaded",
+     "Space:loaded",
+     "Spectral:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 12,
+    "non200": []
+   }
+  ],
+  "local-landing": [
+   {
+    "width": 390,
+    "url": "http://127.0.0.1:4198/landing",
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "fonts": [
+     "Cormorant:loaded",
+     "Pacifico:loaded",
+     "Space:loaded",
+     "Spectral:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 12,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "url": "http://127.0.0.1:4198/landing",
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "fonts": [
+     "Cormorant:loaded",
+     "Pacifico:loaded",
+     "Space:loaded",
+     "Spectral:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 12,
+    "non200": []
+   }
+  ],
+  "local-waitlist-slash": [
+   {
+    "width": 390,
+    "url": "http://127.0.0.1:4198/waitlist/",
+    "status": 200,
+    "title": "Rora Waitlist | Rora",
+    "fonts": [
+     "Domine:loaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "url": "http://127.0.0.1:4198/waitlist/",
+    "status": 200,
+    "title": "Rora Waitlist | Rora",
+    "fonts": [
+     "Domine:loaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   }
+  ],
+  "local-waitlist": [
+   {
+    "width": 390,
+    "url": "http://127.0.0.1:4198/waitlist",
+    "status": 200,
+    "title": "Rora Waitlist | Rora",
+    "fonts": [
+     "Domine:loaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "url": "http://127.0.0.1:4198/waitlist",
+    "status": 200,
+    "title": "Rora Waitlist | Rora",
+    "fonts": [
+     "Domine:loaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   }
+  ]
+ },
+ "pixelDiff": "0 changed pixels (maxChannelDelta 0) for local-{landing,landing-slash} vs live-landing and local-{waitlist,waitlist-slash} vs live-waitlist at 390 and 1440, viewport and full page (16 comparisons)"
+}
