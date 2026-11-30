@@ -432,6 +432,18 @@
       "destination": "https://api.rorasocial.com/s/:path*?card=1"
     },
     {
+      "source": "/landing",
+      "destination": "https://rora-landing-page.vercel.app/"
+    },
+    {
+      "source": "/landing/",
+      "destination": "https://rora-landing-page.vercel.app/"
+    },
+    {
+      "source": "/landing/:path*",
+      "destination": "https://rora-landing-page.vercel.app/:path*"
+    },
+    {
       "source": "/((?!\\.well-known(?:/|$)|apple-app-site-association$).*)",
       "destination": "/index.html"
     }

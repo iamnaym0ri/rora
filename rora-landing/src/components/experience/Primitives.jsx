@@ -222,7 +222,7 @@ export function Media({
       ) : (
         <img
           ref={attach}
-          src={`/images/${name}.webp`}
+          src={`${import.meta.env.BASE_URL}images/${name}.webp`}
           alt={alt}
           loading={eager ? "eager" : "lazy"}
           decoding="async"

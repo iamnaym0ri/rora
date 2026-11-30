@@ -52,3 +52,17 @@ test('association content types and legal/share routing retain their existing re
   assert.equal(config.rewrites.filter(row => row.source === '/s/:path*').length, 3);
   assert.equal(config.rewrites.at(-1).destination, '/index.html');
 });
+
+test('2.2.19z.16: /landing proxies the landing project\'s public production alias, just before the SPA catch-all', () => {
+  // The landing (rora-landing, built with base /landing/) is served at rorasocial.com/landing; only these rules were
+  // added, and the global CSP above is unchanged (the page needs nothing beyond 'self'). `/landing/:path*` does not match
+  // the bare trailing slash on Vercel (measured on a preview), and landing.rorasocial.com/ redirects to /landing/.
+  const landing = config.rewrites.filter(row => /^\/landing(?:\/|$)/.test(row.source));
+  assert.deepEqual(landing, [
+    { source: '/landing', destination: 'https://rora-landing-page.vercel.app/' },
+    { source: '/landing/', destination: 'https://rora-landing-page.vercel.app/' },
+    { source: '/landing/:path*', destination: 'https://rora-landing-page.vercel.app/:path*' },
+  ]);
+  assert.deepEqual(config.rewrites.slice(-4, -1), landing);
+  assert.ok(!config.redirects.some(row => /landing/.test(JSON.stringify(row))));
+});
