@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-30T02:48:31.084Z",
+  "list": {
+    "http": 200,
+    "statements": 4,
+    "packages": [
+      "com.rorasocial.app"
+    ],
+    "fingerprints": [
+      "4B:7C:F5:6F…4C:A6",
+      "28:83:AC:87…15:56",
+      "8A:CE:A3:D4…23:72",
+      "C5:33:FE:4E…37:D4"
+    ],
+    "listsPlayAppSigning": true,
+    "maxAge": "3599.998673239s",
+    "errorCode": null,
+    "debug": ""
+  },
+  "check": {
+    "http": 200,
+    "linked": true,
+    "maxAge": "3599.875372157s",
+    "errorCode": null
+  }
+}

@@ -1,0 +1,29 @@
+{
+ "at": "2026-11-30T02:45:42.065671Z",
+ "ci": {
+  "ok": true,
+  "sha": "6c0ea6a9bc8c3ddb73d20cb87649809d735dfd82",
+  "workflows": [
+   {
+    "workflow": "Secret Scan",
+    "run": 46342050624,
+    "status": "completed",
+    "conclusion": "success"
+   },
+   {
+    "workflow": "Rora Baseline Checks",
+    "run": 46342050623,
+    "status": "completed",
+    "conclusion": "success"
+   },
+   {
+    "workflow": "Rora Backend Suites",
+    "run": 46342050788,
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ],
+  "reasons": [],
+  "note": "main push runs (mainci.mjs); release head runs in checks.releaseHeadCI"
+ }
+}

@@ -1,0 +1,221 @@
+{
+  "at": "2026-11-30T02:48:16.441Z",
+  "assetlinks": [
+    {
+      "host": "rorasocial.com",
+      "status": 200,
+      "redirect": null,
+      "contentType": "application/json; charset=utf-8",
+      "nosniff": "nosniff",
+      "validJson": true,
+      "statements": 1,
+      "relation": [
+        "delegate_permission/common.handle_all_urls"
+      ],
+      "namespace": "android_app",
+      "package": "com.rorasocial.app",
+      "fingerprints": 4,
+      "oldThreeFirstUnchanged": true,
+      "hasPlayAppSigning": true,
+      "sameAsRepo": true,
+      "sha256": "8cdfd25033c9",
+      "age": "0",
+      "cache": "MISS"
+    },
+    {
+      "host": "www.rorasocial.com",
+      "status": 200,
+      "redirect": null,
+      "contentType": "application/json; charset=utf-8",
+      "nosniff": "nosniff",
+      "validJson": true,
+      "statements": 1,
+      "relation": [
+        "delegate_permission/common.handle_all_urls"
+      ],
+      "namespace": "android_app",
+      "package": "com.rorasocial.app",
+      "fingerprints": 4,
+      "oldThreeFirstUnchanged": true,
+      "hasPlayAppSigning": true,
+      "sameAsRepo": true,
+      "sha256": "8cdfd25033c9",
+      "age": "0",
+      "cache": "HIT"
+    },
+    {
+      "host": "app.rorasocial.com",
+      "status": 200,
+      "redirect": null,
+      "contentType": "application/json; charset=utf-8",
+      "nosniff": "nosniff",
+      "validJson": true,
+      "statements": 1,
+      "relation": [
+        "delegate_permission/common.handle_all_urls"
+      ],
+      "namespace": "android_app",
+      "package": "com.rorasocial.app",
+      "fingerprints": 4,
+      "oldThreeFirstUnchanged": true,
+      "hasPlayAppSigning": true,
+      "sameAsRepo": true,
+      "sha256": "8cdfd25033c9",
+      "age": "0",
+      "cache": "HIT"
+    },
+    {
+      "host": "post.rorasocial.com",
+      "status": 200,
+      "redirect": null,
+      "contentType": "application/json; charset=utf-8",
+      "nosniff": "nosniff",
+      "validJson": true,
+      "statements": 1,
+      "relation": [
+        "delegate_permission/common.handle_all_urls"
+      ],
+      "namespace": "android_app",
+      "package": "com.rorasocial.app",
+      "fingerprints": 4,
+      "oldThreeFirstUnchanged": true,
+      "hasPlayAppSigning": true,
+      "sameAsRepo": true,
+      "sha256": "8cdfd25033c9",
+      "age": "1",
+      "cache": "HIT"
+    },
+    {
+      "host": "invite.rorasocial.com",
+      "status": 200,
+      "redirect": null,
+      "contentType": "application/json; charset=utf-8",
+      "nosniff": "nosniff",
+      "validJson": true,
+      "statements": 1,
+      "relation": [
+        "delegate_permission/common.handle_all_urls"
+      ],
+      "namespace": "android_app",
+      "package": "com.rorasocial.app",
+      "fingerprints": 4,
+      "oldThreeFirstUnchanged": true,
+      "hasPlayAppSigning": true,
+      "sameAsRepo": true,
+      "sha256": "8cdfd25033c9",
+      "age": "1",
+      "cache": "HIT"
+    },
+    {
+      "host": "profile.rorasocial.com",
+      "status": 200,
+      "redirect": null,
+      "contentType": "application/json; charset=utf-8",
+      "nosniff": "nosniff",
+      "validJson": true,
+      "statements": 1,
+      "relation": [
+        "delegate_permission/common.handle_all_urls"
+      ],
+      "namespace": "android_app",
+      "package": "com.rorasocial.app",
+      "fingerprints": 4,
+      "oldThreeFirstUnchanged": true,
+      "hasPlayAppSigning": true,
+      "sameAsRepo": true,
+      "sha256": "8cdfd25033c9",
+      "age": "1",
+      "cache": "HIT"
+    }
+  ],
+  "apple": [
+    {
+      "host": "rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "sameAsBefore": true
+    },
+    {
+      "host": "rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "sameAsBefore": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "sameAsBefore": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "sameAsBefore": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "sameAsBefore": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "sameAsBefore": true
+    }
+  ],
+  "pages": [
+    {
+      "host": "rorasocial.com",
+      "login": 200,
+      "entry": "assets/index-CCiykoBM.js",
+      "entryUnchanged": true,
+      "cspSame": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "login": 200,
+      "entry": "assets/index-CCiykoBM.js",
+      "entryUnchanged": true,
+      "cspSame": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "login": 200,
+      "entry": "assets/index-CCiykoBM.js",
+      "entryUnchanged": true,
+      "cspSame": true
+    }
+  ],
+  "shortHosts": [
+    {
+      "host": "post.rorasocial.com",
+      "status": 308,
+      "location": "https://rorasocial.com/",
+      "aasa": 200,
+      "aasaIsRepoShort": true
+    },
+    {
+      "host": "invite.rorasocial.com",
+      "status": 308,
+      "location": "https://rorasocial.com/",
+      "aasa": 200,
+      "aasaIsRepoShort": true
+    },
+    {
+      "host": "profile.rorasocial.com",
+      "status": 308,
+      "location": "https://rorasocial.com/",
+      "aasa": 200,
+      "aasaIsRepoShort": true
+    }
+  ]
+}

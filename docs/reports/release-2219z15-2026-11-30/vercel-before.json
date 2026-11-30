@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-30T02:35:42.893Z",
+  "project": {
+    "id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "rootDirectory": "rora-frontend",
+    "repoId": 1120928789
+  },
+  "production": {
+    "id": "dpl_FkKWxQdModWKrawFH26YjSy7EAkE",
+    "readyState": "READY",
+    "sha": "192b4315e5d629e4cfb6cd97988531bfaec23d52"
+  },
+  "aliases": [
+    {
+      "host": "rorasocial.com",
+      "deploymentId": "dpl_FkKWxQdModWKrawFH26YjSy7EAkE",
+      "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0"
+    },
+    {
+      "host": "www.rorasocial.com",
+      "deploymentId": "dpl_FkKWxQdModWKrawFH26YjSy7EAkE",
+      "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0"
+    },
+    {
+      "host": "app.rorasocial.com",
+      "deploymentId": "dpl_FkKWxQdModWKrawFH26YjSy7EAkE",
+      "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0"
+    }
+  ]
+}
