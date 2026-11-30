@@ -505,8 +505,8 @@ export default function MakeSpace({ motion, onInspect }) {
         <li>
           <Icon name="users" size={18} />
           <span>
-            Run it from the Command Panel: invites, join requests, roles and
-            moderators, reports and bans, design and insights.
+            Run it from the Command Panel: invites, roles and moderators,
+            reports and bans, design and insights.
           </span>
         </li>
         <li>

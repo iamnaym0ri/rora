@@ -1,0 +1,48 @@
+{
+ "small390": [],
+ "overflow390": 0,
+ "contrast": {
+  "390": [],
+  "1440": []
+ },
+ "collision": {
+  "1280": {
+   "hits": 0,
+   "h1Right": 582,
+   "firstPieceLeft": 602,
+   "factsBottom": 663,
+   "overflow": 0
+  },
+  "1366": {
+   "hits": 0,
+   "h1Right": 622,
+   "firstPieceLeft": 644,
+   "factsBottom": 672,
+   "overflow": 0
+  },
+  "1440": {
+   "hits": 0,
+   "h1Right": 655,
+   "firstPieceLeft": 680,
+   "factsBottom": 639,
+   "overflow": 0
+  },
+  "1536": {
+   "hits": 0,
+   "h1Right": 699,
+   "firstPieceLeft": 727,
+   "factsBottom": 648,
+   "overflow": 0
+  }
+ },
+ "axe": {
+  "390": {
+   "violations": [],
+   "incomplete": 1
+  },
+  "1440": {
+   "violations": [],
+   "incomplete": 1
+  }
+ }
+}

@@ -1,0 +1,15 @@
+HTTP/1.1 200 OK
+Server: Apple
+Date: Mon, 30 Nov 2026 22:18:44 GMT
+Content-Type: image/svg+xml
+Transfer-Encoding: chunked
+Connection: keep-alive
+Content-Security-Policy: default-src 'self';  script-src 'self' 'unsafe-inline';  style-src 'self' 'unsafe-inline' https://www.apple.com;  connect-src 'self';  img-src 'self' blob: data: https://toolbox.marketingtools.apple.com https://tools.applemediaservices.com https://*.mzstatic.com;  font-src 'self' https://www.apple.com;  object-src 'none';  base-uri 'self';  form-action 'self';  frame-ancestors 'self';  upgrade-insecure-requests;  frame-src 'self' https://embed.podcasts.apple.com https://embed.music.apple.com https://embed.tv.apple.com;  media-src 'self' https://audio-ssl.itunes.apple.com;
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+cache-control: public, max-age=604800
+Strict-Transport-Security: max-age=31536000; includeSubdomains
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 1; mode=block
+X-Cache: HIT
+
