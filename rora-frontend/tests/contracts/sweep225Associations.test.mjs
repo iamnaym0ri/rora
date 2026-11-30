@@ -35,9 +35,10 @@ test('W06 generator preserves the reviewed app paths and ordered browser escape'
 test('W06 website routing retains JSON headers, no redirect on Rora\'s own hosts, SPA exclusions and deploy guard', () => {
   assert.equal(config.git.deploymentEnabled, false);
   // 2.2.19k S7: redirects exist only for the short hosts; rorasocial.com, app. and www. are never redirected.
+  // 2.2.19z.16: plus the retired sub-site hosts landing. and join. (whole host -> rorasocial.com/landing|waitlist).
   for (const row of config.redirects || []) {
     const host = (row.has || []).find((item) => item.type === 'host');
-    assert.ok(host && /^(post|invite|profile)\\\.rorasocial\\\.com$/.test(host.value), row.source);
+    assert.ok(host && /^(post|invite|profile|landing|join)\\\.rorasocial\\\.com$/.test(host.value), row.source);
   }
   for (const host of ['rorasocial.com', 'app.rorasocial.com', 'www.rorasocial.com']) {
     const apple = config.rewrites.find((row) => row.source === '/.well-known/apple-app-site-association'

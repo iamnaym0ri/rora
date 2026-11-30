@@ -50,3 +50,11 @@ In the header, "Get started" opens account creation (`/register?next=/main/verse
 The header and footer marks are the Rora logo rendered as vector (`Logo` in `Primitives.jsx`): the wordmark in Pacifico and the original star's geometry and gradient traced from `src/assets/rora-logo.png`, so the mark stays crisp at any size; the 400 × 200 PNG remains the favicon and the reference.
 
 Design rationale, source evidence, screenshot map, verification results, and before/after captures: `../docs/reports/rora-landing-redesign-2026-09-05.md` (the approved composition) and `../docs/reports/rora-landing-refinement-2026-09-06.md` (this refinement pass).
+
+## Deployment
+
+Since 2.2.19z.16 (owner, 30 Nov 2026) the rora website serves this page at `https://rorasocial.com/landing`, and
+`landing.rorasocial.com` redirects there permanently (308); the separate `rora-landing-page` Vercel project is retired.
+Vite builds with `base: "/landing/"` (image paths use `import.meta.env.BASE_URL`). `dist/` is committed: after a change,
+run `npm ci && npx vite build` here and commit `dist/`. The website build copies it into its output
+(`rora-frontend/scripts/staticSites.mjs`, run by `postbuild`) under the website's CSP (`'self'` only).

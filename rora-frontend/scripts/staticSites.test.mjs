@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { copyStaticSites, hashSite, rootPathsOutsideBase, staticSites } from './staticSites.mjs';
+
+const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8');
+
+test('2.2.19z.16: the website output carries /landing and /waitlist exactly as each site\'s committed dist', () => {
+  const out = mkdtempSync(path.join(os.tmpdir(), 'rora-static-sites-'));
+  try {
+    const copied = copyStaticSites(out);
+    assert.deepEqual(copied.map((site) => site.name), ['landing', 'waitlist']);
+    for (const site of staticSites) {
+      const source = hashSite(site.source);
+      const target = hashSite(path.join(out, site.name));
+      assert.deepEqual(target.files, source.files, site.name);
+      assert.ok(target.files['index.html'], site.name);
+    }
+    // A second copy would overwrite: refused, so public/ or the app can never silently shadow a site (or the reverse).
+    assert.throws(() => copyStaticSites(out), /already exists/);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('each site is built for its base and names no same-origin path outside it; no third-party font or script', () => {
+  for (const site of staticSites) {
+    assert.deepEqual(rootPathsOutsideBase(site), [], site.name);
+    const html = readFileSync(path.join(site.source, 'index.html'), 'utf8');
+    assert.match(html, new RegExp(`src="${site.base}assets/index-[A-Za-z0-9_-]+\\.js"`), site.name);
+    assert.ok(!/fonts\.googleapis|fonts\.gstatic|<script(?![^>]*\bsrc=")/.test(html), site.name);
+  }
+  assert.match(read('../../rora-landing/vite.config.js'), /base: "\/landing\/"/);
+  assert.match(read('../../rora-waitlist/vite.config.js'), /base: "\/waitlist\/"/);
+});
+
+test('only the website build copies them: postbuild runs before the bundle guard; the phone build and freeze never do', () => {
+  const pkg = JSON.parse(read('../package.json'));
+  assert.equal(pkg.scripts.postbuild, 'node scripts/staticSites.mjs && node scripts/assertPrivateDataPlaneBundle.mjs');
+  for (const file of ['./mobile/build.mjs', './mobile/phoneFreeze.mjs', '../vite.mobile.config.mjs', '../vite.config.js']) {
+    assert.ok(!read(file).includes('staticSites'), file);
+  }
+});

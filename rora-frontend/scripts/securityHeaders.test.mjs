@@ -53,16 +53,23 @@ test('association content types and legal/share routing retain their existing re
   assert.equal(config.rewrites.at(-1).destination, '/index.html');
 });
 
-test('2.2.19z.16: /landing proxies the landing project\'s public production alias, just before the SPA catch-all', () => {
-  // The landing (rora-landing, built with base /landing/) is served at rorasocial.com/landing; only these rules were
-  // added, and the global CSP above is unchanged (the page needs nothing beyond 'self'). `/landing/:path*` does not match
-  // the bare trailing slash on Vercel (measured on a preview), and landing.rorasocial.com/ redirects to /landing/.
-  const landing = config.rewrites.filter(row => /^\/landing(?:\/|$)/.test(row.source));
-  assert.deepEqual(landing, [
-    { source: '/landing', destination: 'https://rora-landing-page.vercel.app/' },
-    { source: '/landing/', destination: 'https://rora-landing-page.vercel.app/' },
-    { source: '/landing/:path*', destination: 'https://rora-landing-page.vercel.app/:path*' },
+test('2.2.19z.16: /landing and /waitlist are the website\'s own static sites; landing. and join. redirect there', () => {
+  // Owner, 30 Nov (#2923 amended by #2925): rora-landing and rora-waitlist are built with base /landing/ and /waitlist/
+  // and copied into the website output (scripts/staticSites.mjs); the separate Vercel projects go away, so no proxy.
+  // Only these rules were added, and the global CSP above is unchanged (both pages need nothing beyond 'self').
+  const sites = config.rewrites.filter(row => /^\/(?:landing|waitlist)(?:\/|$)/.test(row.source));
+  assert.deepEqual(sites, [
+    { source: '/landing', destination: '/landing/index.html' },
+    { source: '/landing/', destination: '/landing/index.html' },
+    { source: '/waitlist', destination: '/waitlist/index.html' },
+    { source: '/waitlist/', destination: '/waitlist/index.html' },
   ]);
-  assert.deepEqual(config.rewrites.slice(-4, -1), landing);
-  assert.ok(!config.redirects.some(row => /landing/.test(JSON.stringify(row))));
+  assert.deepEqual(config.rewrites.slice(-5, -1), sites);
+  assert.ok(!JSON.stringify(config).includes('vercel.app'));
+  // The old hosts redirect permanently, whole path kept (join.rorasocial.com is the API's and the apps' waitlist URL).
+  assert.deepEqual(config.redirects.slice(-2), [
+    { source: '/:path*', has: [{ type: 'host', value: 'landing\\.rorasocial\\.com' }], destination: 'https://rorasocial.com/landing/:path*', permanent: true },
+    { source: '/:path*', has: [{ type: 'host', value: 'join\\.rorasocial\\.com' }], destination: 'https://rorasocial.com/waitlist/:path*', permanent: true },
+  ]);
+  assert.equal(config.redirects.filter(row => /landing|waitlist|join\\/.test(JSON.stringify(row))).length, 2);
 });

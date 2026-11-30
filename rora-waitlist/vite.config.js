@@ -6,10 +6,14 @@ export default defineConfig(({ mode }) => {
   const proxyTarget = String(env.VITE_BACKEND_PROXY_TARGET || "http://127.0.0.1:5000").trim();
 
   return {
+    // Served by the rora website at https://rorasocial.com/waitlist/ (copied into its build output by
+    // rora-frontend/scripts/staticSites.mjs); join.rorasocial.com redirects there.
+    base: "/waitlist/",
     plugins: [react()],
     server: {
       proxy: {
-        "/waitlist": {
+        // Exact path only: the page itself is served under /waitlist/ (base).
+        "^/waitlist$": {
           target: proxyTarget,
           changeOrigin: true,
           secure: false,

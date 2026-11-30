@@ -1,3 +1,11 @@
+/* Domine (SIL OFL 1.1, public/fonts/Domine-OFL.txt), self-hosted: rorasocial.com's CSP allows fonts from 'self' only. */
+@font-face {
+  font-family: "Domine";
+  src: url("/fonts/domine-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   font-synthesis: none;

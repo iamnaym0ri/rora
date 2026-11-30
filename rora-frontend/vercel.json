@@ -190,6 +190,28 @@
       ],
       "destination": "https://rorasocial.com",
       "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "landing\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "https://rorasocial.com/landing/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "join\\.rorasocial\\.com"
+        }
+      ],
+      "destination": "https://rorasocial.com/waitlist/:path*",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -433,15 +455,19 @@
     },
     {
       "source": "/landing",
-      "destination": "https://rora-landing-page.vercel.app/"
+      "destination": "/landing/index.html"
     },
     {
       "source": "/landing/",
-      "destination": "https://rora-landing-page.vercel.app/"
+      "destination": "/landing/index.html"
     },
     {
-      "source": "/landing/:path*",
-      "destination": "https://rora-landing-page.vercel.app/:path*"
+      "source": "/waitlist",
+      "destination": "/waitlist/index.html"
+    },
+    {
+      "source": "/waitlist/",
+      "destination": "/waitlist/index.html"
     },
     {
       "source": "/((?!\\.well-known(?:/|$)|apple-app-site-association$).*)",
