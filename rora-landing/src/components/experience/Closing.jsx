@@ -49,7 +49,7 @@ const QUESTIONS = [
   ],
   [
     "Are messages and calls private?",
-    "Direct messages are encrypted in transit and stored encrypted, but Rora can read them for moderation, child safety and lawful requests. Calls are encrypted in transit and not recorded.",
+    "Direct messages are encrypted in transit and stored encrypted. Rora reads one only when reviewing a report, keeping a conversation linked to a child-safety report, or answering a lawful request. Calls are encrypted in transit and not recorded.",
   ],
   [
     "Can I delete my account?",
