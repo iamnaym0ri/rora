@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rorasocial.com/sitemap.xml

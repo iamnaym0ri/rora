@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { copyStaticSites, hashSite, rootPathsOutsideBase, staticSites } from './staticSites.mjs';
+import { copyStaticSites, hashSite, rootPathsOutsideBase, staticSites, websiteRoot } from './staticSites.mjs';
+import { publicDocumentPaths } from './publicDocumentsPlugin.mjs';
 
 const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8');
 
@@ -11,7 +12,10 @@ test('2.2.19z.16: the website output carries /landing and /waitlist exactly as e
   const out = mkdtempSync(path.join(os.tmpdir(), 'rora-static-sites-'));
   try {
     const copied = copyStaticSites(out);
-    assert.deepEqual(copied.map((site) => site.name), ['landing', 'waitlist']);
+    assert.deepEqual(copied.map((site) => site.name), ['landing', 'waitlist', 'root']);
+    for (const file of ['robots.txt', 'sitemap.xml']) {
+      assert.equal(readFileSync(path.join(out, file), 'utf8'), readFileSync(path.join(websiteRoot, file), 'utf8'), file);
+    }
     for (const site of staticSites) {
       const source = hashSite(site.source);
       const target = hashSite(path.join(out, site.name));
@@ -42,4 +46,22 @@ test('only the website build copies them: postbuild runs before the bundle guard
   for (const file of ['./mobile/build.mjs', './mobile/phoneFreeze.mjs', '../vite.mobile.config.mjs', '../vite.config.js']) {
     assert.ok(!read(file).includes('staticSites'), file);
   }
+});
+
+test('#2930: robots.txt allows all and names the sitemap; sitemap.xml lists /landing, /waitlist and the legal pages', () => {
+  assert.deepEqual(Object.keys(hashSite(websiteRoot).files), ['robots.txt', 'sitemap.xml']);
+  assert.equal(readFileSync(path.join(websiteRoot, 'robots.txt'), 'utf8'),
+    'User-agent: *\nAllow: /\n\nSitemap: https://rorasocial.com/sitemap.xml\n');
+  const sitemap = readFileSync(path.join(websiteRoot, 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\n/);
+  const paths = [...sitemap.matchAll(/<loc>https:\/\/rorasocial\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(paths, ['/landing', '/waitlist', ...publicDocumentPaths]);
+  // Each listed page has its own rewrite (never the SPA); both files are real files, which Vercel serves before rewrites.
+  const config = JSON.parse(read('../vercel.json'));
+  for (const p of paths) {
+    const rule = config.rewrites.find((row) => !row.has && !row.missing && row.source === p);
+    assert.ok(rule && rule.destination !== '/index.html', p);
+  }
+  // Not in public/: the phone app build copies public/ into the app (vite.mobile.config.mjs closeBundle).
+  for (const file of ['robots.txt', 'sitemap.xml']) assert.ok(!readdirSync(new URL('../public', import.meta.url)).includes(file), file);
 });

@@ -6,8 +6,10 @@
 // byte). This runs only in the website build (package.json postbuild, before the bundle guard). The phone app build
 // (scripts/mobile/build.mjs) and the phone freeze (scripts/mobile/phoneFreeze.mjs) call Vite directly and never run it.
 // vercel.json rewrites /landing(/) and /waitlist(/) to each index.html; every other file is served as a static file.
+// website-root/ (robots.txt, sitemap.xml; #2930) is copied to the output root the same way: never via public/, which the
+// phone app build also copies into the app.
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, readdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,6 +18,8 @@ export const staticSites = [
   { name: 'landing', base: '/landing/', source: path.join(frontend, '..', 'rora-landing', 'dist') },
   { name: 'waitlist', base: '/waitlist/', source: path.join(frontend, '..', 'rora-waitlist', 'dist') },
 ];
+
+export const websiteRoot = path.join(frontend, 'website-root');
 
 export function hashSite(dir) {
   const files = {};
@@ -58,11 +62,20 @@ export function copyStaticSites(outDir) {
     if (after.combined !== before.combined) throw new Error(`${site.name}: the copy differs from ${site.source}`);
     copied.push({ name: site.name, files: Object.keys(after.files).length, sha256: after.combined });
   }
+  const rootFiles = hashSite(websiteRoot);
+  for (const file of Object.keys(rootFiles.files)) {
+    if (file.includes('/')) throw new Error(`website-root: ${file}: only top-level files`);
+    const target = path.join(outDir, file);
+    if (existsSync(target)) throw new Error(`website-root: ${target} already exists in the website output`);
+    copyFileSync(path.join(websiteRoot, file), target);
+  }
+  copied.push({ name: 'root', files: Object.keys(rootFiles.files).length, sha256: rootFiles.combined });
   return copied;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   for (const site of copyStaticSites(path.resolve(process.cwd(), 'dist'))) {
-    console.log(`static site /${site.name}/: ${site.files} files, sha256 ${site.sha256}`);
+    console.log(site.name === 'root' ? `website root files (robots.txt, sitemap.xml): ${site.files}, sha256 ${site.sha256}`
+      : `static site /${site.name}/: ${site.files} files, sha256 ${site.sha256}`);
   }
 }
