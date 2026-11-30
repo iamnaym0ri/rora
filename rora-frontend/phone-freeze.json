@@ -184,11 +184,16 @@
         "VITE_API_BASE_URL": "https://api.rorasocial.com",
         "VITE_RORA_DESKTOP": "0"
       },
+      "approvedChange": {
+        "note": "owner #2909 (29 Nov 2026): assetlinks.json adds Google Play's app-signing SHA-256 C5:33...37:D4 (4th fingerprint; static association file, no UI change); app unchanged",
+        "baseCommit": "025e2582a8a1f7ca769cc0283c7f5abc34b82551",
+        "workingTreeDirty": false
+      },
       "bundle": {
         "files": {
           ".well-known/aasa/main.json": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
           ".well-known/aasa/short.json": "6661ebccdb947221ea4a55289e62ce3f9f3a83d19bb6efb14a7443a7f6a1581d",
-          ".well-known/assetlinks.json": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+          ".well-known/assetlinks.json": "8cdfd25033c94fa9859b64609a53b21eb89ad011e0efdb2666b2bcb2deec71c6",
           "_postponed_avatars/bases/base_female.vrm": "1995f174f6c8f2211f3c56c9e5fe4f9daf27ee5e648f129479582a259238149b",
           "_postponed_avatars/bases/base_female_N.vrm": "17a9ca564d35592fdc756b5ab751156ef6314bfd4208c9718df3ef008556a991",
           "_postponed_avatars/bases/base_male.vrm": "ab9af434a229283c192546486f9e6eb9cd855bf7d8d45b5037ac211938cb903c",
@@ -393,7 +398,7 @@
           "share-card-redirect.js": "df88005798e332c56a3c07f353bbfcd77c03aef336369f7e4a9b2bae23c67727",
           "vite.svg": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb"
         },
-        "combined": "7cf95ae16f837dfb01efcc394b5680ac23f142ddd1b6ff4b1908d19045444c7d"
+        "combined": "4a546cf3fda02ed4b96e86319d71d3081993e31be183a33e72d34a48a9ba2749"
       }
     }
   }
