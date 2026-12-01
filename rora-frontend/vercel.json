@@ -201,25 +201,25 @@
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/:path(.*)",
       "has": [
         {
           "type": "host",
           "value": "landing\\.rorasocial\\.com"
         }
       ],
-      "destination": "https://rorasocial.com/landing/:path*",
+      "destination": "https://rorasocial.com/landing/:path",
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/:path(.*)",
       "has": [
         {
           "type": "host",
           "value": "join\\.rorasocial\\.com"
         }
       ],
-      "destination": "https://rorasocial.com/waitlist/:path*",
+      "destination": "https://rorasocial.com/waitlist/:path",
       "permanent": true
     }
   ],

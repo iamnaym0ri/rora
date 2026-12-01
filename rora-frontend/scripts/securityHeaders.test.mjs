@@ -67,9 +67,16 @@ test('2.2.19z.16: /landing and /waitlist are the website\'s own static sites; la
   assert.deepEqual(config.rewrites.slice(-5, -1), sites);
   assert.ok(!JSON.stringify(config).includes('vercel.app'));
   // The old hosts redirect permanently, whole path kept (join.rorasocial.com is the API's and the apps' waitlist URL).
+  // #2944 (1 Dec): '/:path(.*)', not '/:path*'. Vercel compiles sources with path-to-regexp strict mode, where '/:path*'
+  // is ^(?:\/((?:[^\/]+?)(?:\/(?:[^\/]+?))*))?$ and never matches the bare '/': with landing. moved onto rora, its root
+  // served the SPA (200) while deep paths 308'd. '/:path(.*)' is ^(?:\/(.*))$ and matches '/' too.
   assert.deepEqual(config.redirects.slice(-2), [
-    { source: '/:path*', has: [{ type: 'host', value: 'landing\\.rorasocial\\.com' }], destination: 'https://rorasocial.com/landing/:path*', permanent: true },
-    { source: '/:path*', has: [{ type: 'host', value: 'join\\.rorasocial\\.com' }], destination: 'https://rorasocial.com/waitlist/:path*', permanent: true },
+    { source: '/:path(.*)', has: [{ type: 'host', value: 'landing\\.rorasocial\\.com' }], destination: 'https://rorasocial.com/landing/:path', permanent: true },
+    { source: '/:path(.*)', has: [{ type: 'host', value: 'join\\.rorasocial\\.com' }], destination: 'https://rorasocial.com/waitlist/:path', permanent: true },
   ]);
   assert.equal(config.redirects.filter(row => /landing|waitlist|join\\/.test(JSON.stringify(row))).length, 2);
+  // No whole-host redirect may use a source that skips the host's root.
+  const hostRedirects = config.redirects.filter(row => row.has?.some(item => item.type === 'host'));
+  assert.ok(hostRedirects.length >= 2);
+  for (const row of hostRedirects) assert.ok(!/^\/:[A-Za-z]+\*$/.test(row.source), row.source);
 });
