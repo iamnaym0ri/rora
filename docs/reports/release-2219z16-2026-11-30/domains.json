@@ -1,0 +1,72 @@
+{
+ "checkGo": {
+  "web-deploy": "go (standing release approval)",
+  "web-domain-move": "DENIED: not in task server-task.allowed_side_effects",
+  "web-project-delete": "DENIED: not in task server-task.allowed_side_effects"
+ },
+ "dns": {
+  "rorasocial.com": "external (Cloudflare nameservers)",
+  "landing.rorasocial.com": "CNAME 3b1b8265d0a8f26f.vercel-dns-017.com (old project target), misconfigured false",
+  "join.rorasocial.com": "CNAME ceca79666aeb8817.vercel-dns-017.com (old project target), misconfigured false",
+  "rora hosts app/www/post/invite": "CNAME 6d0df3247e854f9a.vercel-dns-017.com; Vercel recommends it for landing./join. on rora (rank 1)"
+ },
+ "beforeMove": {
+  "at": "2026-12-01T02:01:49.501Z",
+  "redirects": [
+   {
+    "from": "https://landing.rorasocial.com/",
+    "status": 200,
+    "location": null,
+    "ok": false,
+    "final": null
+   },
+   {
+    "from": "https://landing.rorasocial.com/favicon.png",
+    "status": 200,
+    "location": null,
+    "ok": false,
+    "final": null
+   },
+   {
+    "from": "https://landing.rorasocial.com/fonts/pacifico-latin.woff2?v=1",
+    "status": 200,
+    "location": null,
+    "ok": false,
+    "final": null
+   },
+   {
+    "from": "https://join.rorasocial.com/",
+    "status": 200,
+    "location": null,
+    "ok": false,
+    "final": null
+   },
+   {
+    "from": "https://join.rorasocial.com/rora-iconn.png?v=20260322-1",
+    "status": 404,
+    "location": null,
+    "ok": false,
+    "final": null
+   },
+   {
+    "from": "https://join.rorasocial.com/fonts/domine-latin.woff2",
+    "status": 404,
+    "location": null,
+    "ok": false,
+    "final": null
+   }
+  ],
+  "domains": {
+   "landing.rorasocial.com": {
+    "onRora": 404
+   },
+   "join.rorasocial.com": {
+    "onRora": 404
+   }
+  },
+  "oldProjects": {
+   "rora-landing-page": 200,
+   "rora-waitlist": 200
+  }
+ }
+}

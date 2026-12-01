@@ -1,0 +1,142 @@
+{
+ "at": "2026-12-01T02:00Z",
+ "deployment": "dpl_CEVPi6dxKq4mrq5CmtDpJAHgeUvf",
+ "files": [
+  "200 image/png /landing/apple-touch-icon.png",
+  "200 image/png /landing/og-image.png",
+  "200 text/html; charset=utf-8 /landing/index.html",
+  "200 image/png /landing/favicon-32.png",
+  "200 font/woff2 /landing/fonts/spectral-latin.woff2",
+  "200 font/woff2 /landing/fonts/cormorant-italic-latin.woff2",
+  "200 text/plain; charset=utf-8 /landing/fonts/Pacifico-OFL.txt",
+  "200 font/woff2 /landing/fonts/cormorant-latin.woff2",
+  "200 text/plain; charset=utf-8 /landing/fonts/SpaceGrotesk-OFL.txt",
+  "200 text/plain; charset=utf-8 /landing/fonts/Spectral-OFL.txt",
+  "200 font/woff2 /landing/fonts/space-grotesk-latin.woff2",
+  "200 font/woff2 /landing/fonts/spectral-italic-latin.woff2",
+  "200 text/plain; charset=utf-8 /landing/fonts/CormorantGaramond-OFL.txt",
+  "200 font/woff2 /landing/fonts/pacifico-subset.woff2",
+  "200 image/webp /landing/images/portrait-blue.webp",
+  "200 image/webp /landing/images/portrait-alley.webp",
+  "200 image/webp /landing/images/store-command-panel.webp",
+  "200 image/webp /landing/images/piece-phone.webp",
+  "200 image/webp /landing/images/store-aesthetic-you.webp",
+  "200 image/webp /landing/images/piece-feed.webp",
+  "200 image/webp /landing/images/store-joined-feed.webp",
+  "200 image/webp /landing/images/store-reader.webp",
+  "200 image/webp /landing/images/store-overview.webp",
+  "200 image/webp /landing/images/portrait-light.webp",
+  "200 image/webp /landing/images/piece-reader.webp",
+  "200 image/webp /landing/images/phone-explore.webp",
+  "200 image/webp /landing/images/store-aesthetic-feed.webp",
+  "200 image/svg+xml /landing/badges/app-store-qr.svg",
+  "200 image/svg+xml /landing/badges/app-store-badge-black-en-us.svg",
+  "200 application/javascript; charset=utf-8 /landing/assets/index-DNdLWTX0.js",
+  "200 text/css; charset=utf-8 /landing/assets/index-DbFXU8nK.css",
+  "200 image/png /waitlist/rora-iconn.png",
+  "200 text/html; charset=utf-8 /waitlist/index.html",
+  "200 text/plain; charset=utf-8 /waitlist/fonts/Domine-OFL.txt",
+  "200 font/woff2 /waitlist/fonts/domine-latin.woff2",
+  "200 application/javascript; charset=utf-8 /waitlist/assets/index-DvxhYUbI.js",
+  "200 text/css; charset=utf-8 /waitlist/assets/index-DSRX-JC_.css",
+  "200 image/png /waitlist/assets/rora-logo-C5gXzlRd.png"
+ ],
+ "headless": {
+  "live-landing-slash": [
+   {
+    "width": 390,
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 14,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 15,
+    "non200": []
+   }
+  ],
+  "live-landing": [
+   {
+    "width": 390,
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 14,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 15,
+    "non200": []
+   }
+  ],
+  "live-waitlist-slash": [
+   {
+    "width": 390,
+    "status": 200,
+    "title": "Join the waitlist \u00b7 Rora",
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "status": 200,
+    "title": "Join the waitlist \u00b7 Rora",
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   }
+  ],
+  "live-waitlist": [
+   {
+    "width": 390,
+    "status": 200,
+    "title": "Join the waitlist \u00b7 Rora",
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "status": 200,
+    "title": "Join the waitlist \u00b7 Rora",
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   }
+  ]
+ },
+ "pixelDiffVsMerged30Nov": "0 changed pixels: landing and waitlist, 390 and 1440, viewport and full page (8 comparisons vs proof3 local3-*)",
+ "invalidWaitlistPost": {
+  "at": "2026-12-01T01:59:43.334Z",
+  "page": "https://rorasocial.com/waitlist/",
+  "origin": "https://rorasocial.com",
+  "status": 400,
+  "acao": null,
+  "body": "{\"code\":\"validation_error\",\"error\":\"Invalid request body\",\"message\":\"Invalid request body\",\"details\":[{\"path\":\"email\",\"message\":\"Invalid email address\"}]}",
+  "network": [
+   {
+    "method": "POST",
+    "status": 400,
+    "acao": "https://rorasocial.com"
+   }
+  ]
+ }
+}
