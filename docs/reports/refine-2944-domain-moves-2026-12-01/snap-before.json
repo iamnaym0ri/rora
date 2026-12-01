@@ -1,0 +1,532 @@
+{
+ "at": "2026-12-01T02:07:49.125Z",
+ "label": "before",
+ "projects": {
+  "rora": {
+   "id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+   "name": "rora",
+   "link": {
+    "type": "github",
+    "repo": "rora",
+    "productionBranch": "main",
+    "deployHooks": 0
+   },
+   "production": {
+    "id": "dpl_CEVPi6dxKq4mrq5CmtDpJAHgeUvf",
+    "createdAt": "2026-12-01T01:57:05.818Z",
+    "sha": "7ddf436e1420ad5bbefd7205f324c87c1a583778",
+    "alias": [
+     "rorasocial.com",
+     "app.rorasocial.com",
+     "www.rorasocial.com",
+     "post.rorasocial.com",
+     "rora-iota.vercel.app",
+     "invite.rorasocial.com",
+     "profile.rorasocial.com",
+     "rora-<team>.vercel.app",
+     "rora-git-main-<team>.vercel.app"
+    ]
+   },
+   "lastProdDeployments": [
+    {
+     "uid": "dpl_CEVPi6dxKq4mrq5CmtDpJAHgeUvf",
+     "state": "READY",
+     "created": "2026-12-01T01:57:05.818Z",
+     "sha": "7ddf436e1420ad5bbefd7205f324c87c1a583778"
+    },
+    {
+     "uid": "dpl_B6BHv7JAw53nGJRC7YnagrpyCTdg",
+     "state": "READY",
+     "created": "2026-11-30T02:46:04.099Z",
+     "sha": "6c0ea6a9bc8c3ddb73d20cb87649809d735dfd82"
+    },
+    {
+     "uid": "dpl_FkKWxQdModWKrawFH26YjSy7EAkE",
+     "state": "READY",
+     "created": "2026-11-25T00:47:55.654Z",
+     "sha": "192b4315e5d629e4cfb6cd97988531bfaec23d52"
+    }
+   ],
+   "domains": [
+    {
+     "name": "profile.rorasocial.com",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    },
+    {
+     "name": "invite.rorasocial.com",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    },
+    {
+     "name": "post.rorasocial.com",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    },
+    {
+     "name": "app.rorasocial.com",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    },
+    {
+     "name": "rorasocial.com",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    },
+    {
+     "name": "www.rorasocial.com",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    },
+    {
+     "name": "rora-iota.vercel.app",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    }
+   ],
+   "envNames": [
+    {
+     "key": "VITE_RORA_REALTIME",
+     "type": "encrypted",
+     "target": [
+      "production"
+     ]
+    },
+    {
+     "key": "VITE_VARIANT_CONFIG_CORE_ROUTES",
+     "type": "sensitive",
+     "target": [
+      "preview",
+      "production"
+     ]
+    },
+    {
+     "key": "VITE_VARIANT_CONFIG_INVALIDATION",
+     "type": "sensitive",
+     "target": [
+      "preview",
+      "production"
+     ]
+    },
+    {
+     "key": "VITE_WAITLIST_URL",
+     "type": "encrypted",
+     "target": [
+      "development",
+      "preview",
+      "production"
+     ]
+    },
+    {
+     "key": "VITE_MAIN_MESSAGES_SHOW_REALTIME_LABEL",
+     "type": "encrypted",
+     "target": [
+      "production",
+      "preview",
+      "development"
+     ]
+    },
+    {
+     "key": "VITE_MAIN_MESSAGES_ENABLE_REALTIME",
+     "type": "encrypted",
+     "target": [
+      "development",
+      "preview",
+      "production"
+     ]
+    },
+    {
+     "key": "VITE_DEFAULT_PFP_URL",
+     "type": "encrypted",
+     "target": [
+      "development",
+      "preview",
+      "production"
+     ]
+    },
+    {
+     "key": "VITE_DEFAULT_BANNER_URL",
+     "type": "encrypted",
+     "target": [
+      "development",
+      "preview",
+      "production"
+     ]
+    },
+    {
+     "key": "VITE_API_BASE_URL",
+     "type": "encrypted",
+     "target": [
+      "production",
+      "preview",
+      "development"
+     ]
+    },
+    {
+     "key": "VITE_BACKEND_URL",
+     "type": "encrypted",
+     "target": [
+      "production",
+      "preview",
+      "development"
+     ]
+    }
+   ],
+   "crons": {
+    "enabledAt": 1766810621993,
+    "disabledAt": null,
+    "definitions": 0
+   },
+   "customEnvironments": 0,
+   "connectConfigurations": 0,
+   "hasEdgeConfig": false,
+   "trustedIps": false,
+   "passwordProtection": null,
+   "ssoProtection": {
+    "deploymentType": "all_except_custom_domains"
+   }
+  },
+  "rora-landing-page": {
+   "id": "prj_8S4ELbZqjsTkOpL9S1gDLmtrMkA5",
+   "name": "rora-landing-page",
+   "link": {
+    "type": "github",
+    "repo": "rora",
+    "productionBranch": "main",
+    "deployHooks": 0
+   },
+   "production": {
+    "id": "dpl_A8g1sENtyP8cy4mX4J8xj5dHaZX2",
+    "createdAt": "2026-10-05T21:55:30.462Z",
+    "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+    "alias": [
+     "landing.rorasocial.com",
+     "rora-landing-page.vercel.app",
+     "rora-landing-page-<team>.vercel.app",
+     "rora-landing-page-git-main-<team>.vercel.app"
+    ]
+   },
+   "lastProdDeployments": [
+    {
+     "uid": "dpl_A8g1sENtyP8cy4mX4J8xj5dHaZX2",
+     "state": "READY",
+     "created": "2026-10-05T21:55:30.462Z",
+     "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+    },
+    {
+     "uid": "dpl_8ipBLiYQmKCx54NZ228z6UfxiREo",
+     "state": "READY",
+     "created": "2026-10-05T21:45:08.867Z",
+     "sha": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+    },
+    {
+     "uid": "dpl_GWgeHD5AN4bk2kQkEy8EQnfR3Yo3",
+     "state": "READY",
+     "created": "2026-10-05T20:37:32.350Z",
+     "sha": "66690b371198ac3ed6909ab6fc5e839458e9c1b3"
+    }
+   ],
+   "domains": [
+    {
+     "name": "landing.rorasocial.com",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    },
+    {
+     "name": "rora-landing-page.vercel.app",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    }
+   ],
+   "envNames": [],
+   "crons": {
+    "enabledAt": 1774999313635,
+    "disabledAt": null,
+    "definitions": 0
+   },
+   "customEnvironments": 0,
+   "connectConfigurations": 0,
+   "hasEdgeConfig": false,
+   "trustedIps": false,
+   "passwordProtection": null,
+   "ssoProtection": {
+    "deploymentType": "all_except_custom_domains"
+   }
+  },
+  "rora-waitlist": {
+   "id": "prj_IGIU03GjYxdsStlsnzaRfM8A6x1N",
+   "name": "rora-waitlist",
+   "link": {
+    "type": "github",
+    "repo": "rora",
+    "productionBranch": "main",
+    "deployHooks": 0
+   },
+   "production": {
+    "id": "dpl_8kfbzERU3aFdz3uZWK9HM4uy5HfF",
+    "createdAt": "2026-10-05T21:55:30.405Z",
+    "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+    "alias": [
+     "join.rorasocial.com",
+     "rora-waitlist.vercel.app",
+     "rora-waitlist-<team>.vercel.app",
+     "rora-waitlist-git-main-<team>.vercel.app"
+    ]
+   },
+   "lastProdDeployments": [
+    {
+     "uid": "dpl_8kfbzERU3aFdz3uZWK9HM4uy5HfF",
+     "state": "READY",
+     "created": "2026-10-05T21:55:30.405Z",
+     "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+    },
+    {
+     "uid": "dpl_7sMC3pZwdHvv9WfPLMaGe4S4rKj3",
+     "state": "READY",
+     "created": "2026-10-05T21:45:08.882Z",
+     "sha": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+    },
+    {
+     "uid": "dpl_CirkytBeZgDnZVYEVhaT28RYAhFL",
+     "state": "READY",
+     "created": "2026-10-05T20:37:32.353Z",
+     "sha": "66690b371198ac3ed6909ab6fc5e839458e9c1b3"
+    }
+   ],
+   "domains": [
+    {
+     "name": "join.rorasocial.com",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    },
+    {
+     "name": "rora-waitlist.vercel.app",
+     "redirect": null,
+     "redirectStatusCode": null,
+     "gitBranch": null,
+     "customEnvironmentId": null,
+     "verified": true
+    }
+   ],
+   "envNames": [],
+   "crons": {
+    "enabledAt": 1773737055362,
+    "disabledAt": null,
+    "definitions": 0
+   },
+   "customEnvironments": 0,
+   "connectConfigurations": 0,
+   "hasEdgeConfig": false,
+   "trustedIps": false,
+   "passwordProtection": null,
+   "ssoProtection": {
+    "deploymentType": "all_except_custom_domains"
+   }
+  }
+ },
+ "domainConfig": {
+  "landing.rorasocial.com": {
+   "configuredBy": "A",
+   "misconfigured": false,
+   "cnames": [
+    "3b1b8265d0a8f26f.vercel-dns-017.com."
+   ],
+   "aValues": [
+    "216.198.79.65",
+    "64.29.17.65"
+   ],
+   "recommendedCNAME": [
+    {
+     "rank": 1,
+     "value": "6d0df3247e854f9a.vercel-dns-017.com."
+    },
+    {
+     "rank": 2,
+     "value": "cname.vercel-dns.com."
+    }
+   ],
+   "recommendedIPv4": [
+    {
+     "rank": 1,
+     "value": [
+      "216.198.79.1",
+      "64.29.17.1"
+     ]
+    },
+    {
+     "rank": 2,
+     "value": [
+      "76.76.21.21"
+     ]
+    }
+   ],
+   "acceptedChallenges": [
+    "http-01"
+   ],
+   "conflicts": []
+  },
+  "join.rorasocial.com": {
+   "configuredBy": "A",
+   "misconfigured": false,
+   "cnames": [
+    "ceca79666aeb8817.vercel-dns-017.com."
+   ],
+   "aValues": [
+    "216.198.79.65",
+    "64.29.17.65"
+   ],
+   "recommendedCNAME": [
+    {
+     "rank": 1,
+     "value": "6d0df3247e854f9a.vercel-dns-017.com."
+    },
+    {
+     "rank": 2,
+     "value": "cname.vercel-dns.com."
+    }
+   ],
+   "recommendedIPv4": [
+    {
+     "rank": 1,
+     "value": [
+      "216.198.79.1",
+      "64.29.17.1"
+     ]
+    },
+    {
+     "rank": 2,
+     "value": [
+      "76.76.21.21"
+     ]
+    }
+   ],
+   "acceptedChallenges": [
+    "http-01"
+   ],
+   "conflicts": []
+  },
+  "app.rorasocial.com": {
+   "configuredBy": "CNAME",
+   "misconfigured": false,
+   "cnames": [
+    "6d0df3247e854f9a.vercel-dns-017.com."
+   ],
+   "aValues": [
+    "216.198.79.1",
+    "64.29.17.1"
+   ],
+   "recommendedCNAME": [
+    {
+     "rank": 1,
+     "value": "6d0df3247e854f9a.vercel-dns-017.com."
+    },
+    {
+     "rank": 2,
+     "value": "cname.vercel-dns.com."
+    }
+   ],
+   "recommendedIPv4": [
+    {
+     "rank": 1,
+     "value": [
+      "216.198.79.1",
+      "64.29.17.1"
+     ]
+    },
+    {
+     "rank": 2,
+     "value": [
+      "76.76.21.21"
+     ]
+    }
+   ],
+   "acceptedChallenges": [
+    "http-01"
+   ],
+   "conflicts": []
+  }
+ },
+ "dns": {
+  "landing.rorasocial.com": {
+   "cname": [
+    "3b1b8265d0a8f26f.vercel-dns-017.com"
+   ],
+   "a": [
+    "216.198.79.65",
+    "64.29.17.65"
+   ]
+  },
+  "join.rorasocial.com": {
+   "cname": [
+    "ceca79666aeb8817.vercel-dns-017.com"
+   ],
+   "a": [
+    "216.198.79.65",
+    "64.29.17.65"
+   ]
+  },
+  "app.rorasocial.com": {
+   "cname": [
+    "6d0df3247e854f9a.vercel-dns-017.com"
+   ],
+   "a": [
+    "216.198.79.65",
+    "64.29.17.65"
+   ]
+  },
+  "3b1b8265d0a8f26f.vercel-dns-017.com": {
+   "a": [
+    "216.198.79.65",
+    "64.29.17.65"
+   ]
+  },
+  "ceca79666aeb8817.vercel-dns-017.com": {
+   "a": [
+    "64.29.17.1",
+    "216.198.79.1"
+   ]
+  },
+  "6d0df3247e854f9a.vercel-dns-017.com": {
+   "a": [
+    "216.198.79.65",
+    "64.29.17.65"
+   ]
+  },
+  "0123456789abcdef.vercel-dns-017.com": {
+   "a": [
+    "216.198.79.1",
+    "64.29.17.1"
+   ]
+  }
+ }
+}

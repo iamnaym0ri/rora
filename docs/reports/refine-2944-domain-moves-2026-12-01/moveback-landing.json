@@ -1,0 +1,20 @@
+{
+ "at": "2026-12-01T02:10:49.904Z",
+ "domain": "landing.rorasocial.com",
+ "from": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+ "to": "prj_8S4ELbZqjsTkOpL9S1gDLmtrMkA5",
+ "move": {
+  "status": 200,
+  "projectId": "prj_8S4ELbZqjsTkOpL9S1gDLmtrMkA5",
+  "verified": true,
+  "redirect": null
+ },
+ "onOldAfter": 200,
+ "onRoraAfter": 404,
+ "oldProdAlias": [
+  "landing.rorasocial.com",
+  "rora-landing-page.vercel.app",
+  "rora-landing-page-<team>.vercel.app",
+  "rora-landing-page-git-main-<team>.vercel.app"
+ ]
+}

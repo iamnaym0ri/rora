@@ -1,0 +1,65 @@
+{
+ "at": "2026-12-01T02:08:44.599Z",
+ "label": "landing-moved",
+ "hosts": {
+  "landing": {
+   "redirects": [
+    {
+     "from": "https://landing.rorasocial.com/",
+     "ok": false,
+     "hops": [
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 server=Vercel"
+    },
+    {
+     "from": "https://landing.rorasocial.com/favicon.png",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/landing/favicon.png",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 server=Vercel"
+    },
+    {
+     "from": "https://landing.rorasocial.com/fonts/pacifico-latin.woff2?v=1",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/landing/fonts/pacifico-latin.woff2?v=1",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 server=Vercel"
+    },
+    {
+     "from": "http://landing.rorasocial.com/?utm_source=x",
+     "ok": true,
+     "hops": [
+      "308 -> https://landing.rorasocial.com/?utm_source=x",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 server=Vercel"
+    }
+   ],
+   "onRora": {
+    "verified": true,
+    "redirect": null,
+    "gitBranch": null
+   },
+   "config": {
+    "configuredBy": "A",
+    "misconfigured": false,
+    "cnames": [
+     "3b1b8265d0a8f26f.vercel-dns-017.com."
+    ],
+    "aValues": [
+     "64.29.17.65",
+     "216.198.79.65"
+    ],
+    "recommendedCNAME": "6d0df3247e854f9a.vercel-dns-017.com."
+   },
+   "onOld": 404,
+   "oldProject": 200
+  }
+ },
+ "allOk": false
+}

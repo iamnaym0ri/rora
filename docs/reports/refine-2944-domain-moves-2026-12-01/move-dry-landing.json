@@ -1,0 +1,12 @@
+{
+ "at": "2026-12-01T02:08:33.745Z",
+ "mode": "dry",
+ "domain": "landing.rorasocial.com",
+ "from": "prj_8S4ELbZqjsTkOpL9S1gDLmtrMkA5",
+ "onOld": {
+  "verified": true,
+  "redirect": null,
+  "gitBranch": null
+ },
+ "onRoraBefore": 404
+}
