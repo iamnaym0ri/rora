@@ -1,57 +1,65 @@
 {
-  "note": "sha256 of every file the website serves under /landing/ and /waitlist/ (= the committed dist; Vercel preview dpl_6qeVNoFZ and the local build printed the same combined hashes). Each dist rebuilds byte for byte from its committed source (vite 6.4.1, npm ci).",
+  "note": "sha256 of every file the website serves under /landing/ and /waitlist/ and at its root (robots.txt, sitemap.xml) = the committed files at 0a6fbfadf (landing refresh merged, waitlist theme-color #000000). Local build and Vercel preview dpl_FAjBNcgu agree; both dists rebuild byte for byte from their committed source (vite 6.4.1).",
   "sites": {
     "landing": {
       "base": "/landing/",
       "source": "rora-landing/dist",
       "files": {
-        "assets/index-CxRy-vNo.css": "9a28ca7d69e944243944d60a30cf297acbc805424ac183d9e5b7749abeb6dcb7",
-        "assets/index-sD3_z-c-.js": "0bc90cbb6279deb77964ab777f59f69813bc7f7f40e3a2b82bb3cd0a62ccd0f6",
-        "favicon.png": "50e00a1fbfb81bf032f85692d1788bd3e55e633cbc08c1f0710c9b6186937e1f",
+        "apple-touch-icon.png": "83e77f9089bcbfe2aa7fd587b07d4b76228f0f50b519ce30901869e4e735d4c4",
+        "assets/index-DNdLWTX0.js": "8ff9135c6ae77e675feb13edea18594095ae5a8e6ba61d0325c4b6cae4cc540e",
+        "assets/index-DbFXU8nK.css": "15fda12d512917ae77805c4b2ec030a55e3e1608b30828fbd5827c72d8ece72e",
+        "badges/app-store-badge-black-en-us.svg": "a26fc5b38380272c92e9019a2eb8b45542a66814b3e2b203772db8904b9fb99f",
+        "badges/app-store-qr.svg": "c749872b54c1a66c1da46d9a3b571485718c05fcce81f1729fa9978bf46591c2",
+        "favicon-32.png": "65c73229d1484f44d63ea44f891596bc16814f7bb35623f34475741b02cdf6ca",
         "fonts/CormorantGaramond-OFL.txt": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
         "fonts/Pacifico-OFL.txt": "a47e5daeda73568969395c656823102678f2eefb0d7d7ecb47aac4cc17e42204",
         "fonts/SpaceGrotesk-OFL.txt": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
         "fonts/Spectral-OFL.txt": "501d6ceca8e552630fe3aa9442b9a818565680a1a2f79f3fb8c13d6f309a9e98",
         "fonts/cormorant-italic-latin.woff2": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55",
         "fonts/cormorant-latin.woff2": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235",
-        "fonts/pacifico-latin.woff2": "99ec044ad9040a708e38f90ebd5984ca03fc46afeee26d5c77c4769c66ed89e2",
+        "fonts/pacifico-subset.woff2": "c180fe6bfe6f773f239c687a207e11234624d4dc78835f6ad8b24ea7348dd8d6",
         "fonts/space-grotesk-latin.woff2": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
         "fonts/spectral-italic-latin.woff2": "db397149a9f73fd6a41dd2fdf3314cf8a9daf0485134465cc268cac578766b71",
         "fonts/spectral-latin.woff2": "cf8daee3b83c1e662196c6e34e444bc41344d54bfeb4fb5351e197de6ce94539",
-        "images/aesthetics.webp": "66f434aa849deb932f2b43d8cd64a44be20e30d90f82ef0ad56f5f1a46938b57",
-        "images/explore.webp": "51dbaf8f674d83720635dd1cad711f24878373f8fab1f65cb1bb7db981e504f8",
-        "images/main-detail.webp": "4d79ce5edffa3bb479aba160ea0bb2288f60320876f72f5713566249b7445fc4",
-        "images/main.webp": "a9733b62cbb28763fb939d12e5fc63fdbc7ff986691510878b0973313c5adf19",
-        "images/overview.webp": "c39ab63bad59249b61a7dbfa572a685b7fc414b4a91bf62da87c89a8cfe1794b",
         "images/phone-explore.webp": "b3154dba339431d4f8f8fc09cfd3d9af77a16212823cbd7daf8e006c836fac35",
-        "images/phone-feed.webp": "0da2b7da6bf3cb818fc70bb4a0faf5bc9e33f79e5f4c8f58fb4d5f49ce4d323b",
-        "images/phone-profile.webp": "b71167eba18b52754ca01878bcbd70e7a7b8f00bfe907a64d9767de7d445595c",
+        "images/piece-feed.webp": "8ecda2c8f5bfe0bb8e0a8217f543a7ec5ade9166ad1c6523781d39df2f3df6d8",
+        "images/piece-phone.webp": "2a44a39d0358e311f63765bfe1d11375134773929574400a39385933d54eb479",
+        "images/piece-reader.webp": "9c0f456d478e7cd2a1b7da4c531e5f1c32b7455409b310d5fa02a2f2613393fb",
         "images/portrait-alley.webp": "057073b8a94b653efd0675331095614209e03e626f2a2c100ddfff7718936650",
         "images/portrait-blue.webp": "ac925e59d0fa0f372e694faea47193fc8b25735044782f0dd1bdbaa708273486",
         "images/portrait-light.webp": "6f26d4b5aa38ccab8302edbe041936c6986945be58b9fb7c36d3f5d30524ee69",
-        "images/publisher.webp": "7e6409efa7f14bb4f5c03b446a6f16320ccecbc0e46b50961b1e3747e30e92d1",
-        "images/reader-mast.webp": "304f0ad18937619699747ebd313fbd5bc8ef15cb6c308c940e60c4af69815832",
-        "images/reader.webp": "be5007454ec08746ea6b5279922710a4d8b9ffccaeec108936e04f0ac3c2c595",
-        "images/rooms.webp": "2f207b1bdb6d64e25d950f4e34a17238b9c08c7b90745f125a97d25e93a3b325",
-        "images/showcase.webp": "a0d71de330571505b2547e7ece46c6b283b5c4fc29514d2a3e3e6e0d1d8c28f2",
-        "images/studio.webp": "4524d1661401591c04f8a323f430f57122820713a908b818109356e70e1dbc0c",
-        "index.html": "049576e0abfca7294efb3d4bb54222839617078ce9ce28cb9598f5d782625c40"
+        "images/store-aesthetic-feed.webp": "27f7e2f761c36f992a8626f15d6cb195c15c93adb7485dc2294e6f740e2b4cdc",
+        "images/store-aesthetic-you.webp": "eb868b6929c751543792638790dbfeb9d6a9d13b5183533c62472c447fa0030b",
+        "images/store-command-panel.webp": "9a78538bf76f87328d19085bbec1de6542b839efff12a3c0c8d07e3b97022d64",
+        "images/store-joined-feed.webp": "b6cea9d9a498ad397a892926af3582283432fd2e1b3887cc974cd7de7e140165",
+        "images/store-overview.webp": "5c8d85384d08cca9ad217d52534d9648825d9f9f39d86c17a243ff7749bcd809",
+        "images/store-reader.webp": "4bf85316e7d5d5b47809521b04b8716c2ab6a5f9eed6957030ca31274c258062",
+        "index.html": "85dfdf0b509b5c3ce46c23e06fbb3d6d1b125c498f98e9303267e15c8338b983",
+        "og-image.png": "6b7acb27fb0e263908ed25944b1ab78a9f5e8037780c91729cdb229948c4f22e"
       },
-      "combined": "f66718fc8bd4c467b1b13b2a9c456e5d382aca1374974f69683426d88304c3f3"
+      "combined": "c208caf046e99cecc8f24570cebeaff8c3a676dc52a89417b1ac3216e31370a6"
     },
     "waitlist": {
       "base": "/waitlist/",
       "source": "rora-waitlist/dist",
       "files": {
-        "assets/index-BN2hj_z6.js": "19c10c4eed2a9e7bd3e825e171cd427fb4925a2ad53f42c97f2eeba3413b010d",
-        "assets/index-LBzC2ZS8.css": "1952b548de04dc55b44862ae844148e405245329ed427c4af0b60cf7e7f15cd7",
+        "assets/index-DSRX-JC_.css": "6d0208b109ef15e9d6bf9f756b8064018c0ba2c39da991025d3d417355c4b1cd",
+        "assets/index-DvxhYUbI.js": "cdc5cbf640644ac52cab1a5d39bdf4dd4a5e2b4c4baff5df9e1383549936a893",
         "assets/rora-logo-C5gXzlRd.png": "50e00a1fbfb81bf032f85692d1788bd3e55e633cbc08c1f0710c9b6186937e1f",
         "fonts/Domine-OFL.txt": "4931b601cf50f9e6ee749ae76778a067fb2e0df4296f08d095ef38afc526a5e4",
         "fonts/domine-latin.woff2": "d0531fda200ea312e58435464c89a12f50ce52fff1961d8967df2db515f460cf",
-        "index.html": "caa3a168b128c5980a8794a52d616d54090c443791a3aeb5c989852aa8d54eae",
+        "index.html": "f0461668410d0ba64449bbe14ebfbc9ed514d3a1f023479d130a38f1263918cb",
         "rora-iconn.png": "7ca3447321ea2e75ffdfd5ff5f69aa078b28fc4d2242a1c8fd234f4b01a88f1e"
       },
-      "combined": "0c2eb4385883376dc6932ff612d3cb072dc72c939f46a525cfd6279f725c97b7"
+      "combined": "92d5f3691684aa67a12b2beff5f12987622f638012ee3650a078a39a0d28572c"
+    },
+    "root": {
+      "source": "rora-frontend/website-root",
+      "files": {
+        "robots.txt": "f725400ecb9e054175da50a5145e08ac85857b75d10c245a86ed4a2d005c9dc3",
+        "sitemap.xml": "2c5ec5af58acc93224fe0373d577f6caf844b329c5a5034c7c598a83d5f03628"
+      },
+      "combined": "8d7737f57746fa152bfe45e2e795f983b9dd1c3b8173bf2267c2167d1d37069d"
     }
   },
   "waitlist": {
@@ -82,6 +90,13 @@
       "from": "https://fonts.gstatic.com/s/domine/v25/L0x8DFMnlVwD4h3hu_qn.woff2 (the latin file Google served for wght 400/500/600)",
       "sha256": "d0531fda200ea312e58435464c89a12f50ce52fff1961d8967df2db515f460cf",
       "license": "public/fonts/Domine-OFL.txt from github.com/google/fonts ofl/domine/OFL.txt, sha256 4931b601cf50f9e6ee749ae76778a067fb2e0df4296f08d095ef38afc526a5e4"
+    },
+    "refresh": "android #2929/#2936 (coordinator PASS #2937): copy, title and description changed; the form still sends exactly email, name, instagram_handle, reason (waitlistApi.js unchanged); theme-color #000000 (#2937)"
+  },
+  "previous": {
+    "376e94e82 (old content)": {
+      "landing": "f66718fc8bd4c467b1b13b2a9c456e5d382aca1374974f69683426d88304c3f3",
+      "waitlist": "0c2eb4385883376dc6932ff612d3cb072dc72c939f46a525cfd6279f725c97b7"
     }
   }
 }

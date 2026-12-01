@@ -1,0 +1,181 @@
+{
+ "note": "Merged head 0a6fbfadf (landing refresh + theme-color). local = rora-frontend/dist served with vercel.json CSP and Vercel order; headless Chromium, reducedMotion. The content is the approved refresh, so no pixel comparison with the old live pages (by design).",
+ "pages": {
+  "local3-landing-slash": [
+   {
+    "width": 390,
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "fonts": [
+     "Cormorant:loaded",
+     "Pacifico:loaded",
+     "Space:loaded",
+     "Spectral:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 14,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "fonts": [
+     "Cormorant:loaded",
+     "Pacifico:loaded",
+     "Space:loaded",
+     "Spectral:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 15,
+    "non200": []
+   }
+  ],
+  "local3-landing": [
+   {
+    "width": 390,
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "fonts": [
+     "Cormorant:loaded",
+     "Pacifico:loaded",
+     "Space:loaded",
+     "Spectral:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 14,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "status": 200,
+    "title": "Rora \u2014 Your people. Your place.",
+    "fonts": [
+     "Cormorant:loaded",
+     "Pacifico:loaded",
+     "Space:loaded",
+     "Spectral:unloaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 15,
+    "non200": []
+   }
+  ],
+  "local3-waitlist-slash": [
+   {
+    "width": 390,
+    "status": 200,
+    "title": "Join the waitlist \u00b7 Rora",
+    "fonts": [
+     "Domine:loaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "status": 200,
+    "title": "Join the waitlist \u00b7 Rora",
+    "fonts": [
+     "Domine:loaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   }
+  ],
+  "local3-waitlist": [
+   {
+    "width": 390,
+    "status": 200,
+    "title": "Join the waitlist \u00b7 Rora",
+    "fonts": [
+     "Domine:loaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   },
+   {
+    "width": 1440,
+    "status": 200,
+    "title": "Join the waitlist \u00b7 Rora",
+    "fonts": [
+     "Domine:loaded"
+    ],
+    "cspViolations": 0,
+    "consoleErrors": 0,
+    "responses": 5,
+    "non200": []
+   }
+  ]
+ },
+ "previewProbe": {
+  "deployment": "dpl_FAjBNcguaBp1uK2WJhhFacckwjjB",
+  "source": "0a6fbfadff37be3e2288693e7ce94ebcbf4902aa",
+  "lines": [
+   "/landing 200 text/html csp=1  <title>Rora \u2014 Your people. Your place.</title> ",
+   "/landing/ 200 text/html csp=1  <title>Rora \u2014 Your people. Your place.</title> ",
+   "/waitlist 200 text/html csp=1  <title>Join the waitlist \u00b7 Rora</title> ",
+   "/waitlist/ 200 text/html csp=1  <title>Join the waitlist \u00b7 Rora</title> ",
+   "/robots.txt 200 text/plain csp=1   ",
+   "/sitemap.xml 200 text/xml csp=1   ",
+   "/.well-known/assetlinks.json 200 application/json csp=1   =live",
+   "/.well-known/apple-app-site-association 200 application/json csp=1   =live",
+   "/landing/apple-touch-icon.png 200 image/png csp=1   ",
+   "/landing/og-image.png 200 image/png csp=1   ",
+   "/landing/index.html 200 text/html csp=1  <title>Rora \u2014 Your people. Your place.</title> ",
+   "/landing/favicon-32.png 200 image/png csp=1   ",
+   "/landing/fonts/spectral-latin.woff2 200 font/woff2 csp=1   ",
+   "/landing/fonts/cormorant-italic-latin.woff2 200 font/woff2 csp=1   ",
+   "/landing/fonts/Pacifico-OFL.txt 200 text/plain csp=1   ",
+   "/landing/fonts/cormorant-latin.woff2 200 font/woff2 csp=1   ",
+   "/landing/fonts/SpaceGrotesk-OFL.txt 200 text/plain csp=1   ",
+   "/landing/fonts/Spectral-OFL.txt 200 text/plain csp=1   ",
+   "/landing/fonts/space-grotesk-latin.woff2 200 font/woff2 csp=1   ",
+   "/landing/fonts/spectral-italic-latin.woff2 200 font/woff2 csp=1   ",
+   "/landing/fonts/CormorantGaramond-OFL.txt 200 text/plain csp=1   ",
+   "/landing/fonts/pacifico-subset.woff2 200 font/woff2 csp=1   ",
+   "/landing/images/portrait-blue.webp 200 image/webp csp=1   ",
+   "/landing/images/portrait-alley.webp 200 image/webp csp=1   ",
+   "/landing/images/store-command-panel.webp 200 image/webp csp=1   ",
+   "/landing/images/piece-phone.webp 200 image/webp csp=1   ",
+   "/landing/images/store-aesthetic-you.webp 200 image/webp csp=1   ",
+   "/landing/images/piece-feed.webp 200 image/webp csp=1   ",
+   "/landing/images/store-joined-feed.webp 200 image/webp csp=1   ",
+   "/landing/images/store-reader.webp 200 image/webp csp=1   ",
+   "/landing/images/store-overview.webp 200 image/webp csp=1   ",
+   "/landing/images/portrait-light.webp 200 image/webp csp=1   ",
+   "/landing/images/piece-reader.webp 200 image/webp csp=1   ",
+   "/landing/images/phone-explore.webp 200 image/webp csp=1   ",
+   "/landing/images/store-aesthetic-feed.webp 200 image/webp csp=1   ",
+   "/landing/badges/app-store-qr.svg 200 image/svg+xml csp=1   ",
+   "/landing/badges/app-store-badge-black-en-us.svg 200 image/svg+xml csp=1  <title>Download_on_the_App_Store_Badge_US-UK_RGB_blk_4SVG_092917</title> ",
+   "/landing/assets/index-DNdLWTX0.js 200 application/javascript csp=1   ",
+   "/landing/assets/index-DbFXU8nK.css 200 text/css csp=1   ",
+   "/waitlist/rora-iconn.png 200 image/png csp=1   ",
+   "/waitlist/index.html 200 text/html csp=1  <title>Join the waitlist \u00b7 Rora</title> ",
+   "/waitlist/fonts/Domine-OFL.txt 200 text/plain csp=1   ",
+   "/waitlist/fonts/domine-latin.woff2 200 font/woff2 csp=1   ",
+   "/waitlist/assets/index-DvxhYUbI.js 200 application/javascript csp=1   ",
+   "/waitlist/assets/index-DSRX-JC_.css 200 text/css csp=1   ",
+   "/waitlist/assets/rora-logo-C5gXzlRd.png 200 image/png csp=1"
+  ]
+ },
+ "invalidWaitlistPost": {
+  "at": "2026-12-01T00:13:43.110Z",
+  "page": "https://rorasocial.com/privacy",
+  "origin": "https://rorasocial.com",
+  "status": 400,
+  "acao": null,
+  "body": "{\"code\":\"validation_error\",\"error\":\"Invalid request body\",\"message\":\"Invalid request body\",\"details\":[{\"path\":\"email\",\"message\":\"Invalid email address\"}]}"
+ }
+}
