@@ -1,0 +1,20 @@
+{
+ "sha": "18f08d1e4fdbdf642072103b852a3977bad7e2d0",
+ "passed": true,
+ "checks": {
+  "tests": "node --test staticSites + securityHeaders + sweep225Associations + publicDocuments + mobile/config 21/21",
+  "legalIntegrity": "PASS (verifySources); shared/, backend-logic/, rora-frontend/src unchanged vs 7ddf436e1 (0 diff lines)",
+  "phoneFreezeCheck": "PASS at release/2.2.19z.7 (app 59f3e3c688cdcc3b, web-phone 4a546cf3fda02ed4 unchanged; no record)",
+  "phoneFreezeGate": "PASS (also in the main pre-push hook)",
+  "releaseHeadCI": [
+   46559948057,
+   46559947966,
+   46559948065
+  ],
+  "mainCI": [
+   46561258425,
+   46561258422,
+   46561258421
+  ]
+ }
+}

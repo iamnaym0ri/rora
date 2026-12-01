@@ -1,0 +1,163 @@
+{
+ "at": "2026-12-01T02:38:19.485Z",
+ "label": "z17-both-moved",
+ "hosts": {
+  "landing": {
+   "redirects": [
+    {
+     "from": "https://landing.rorasocial.com/",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/landing/",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Rora — Your people. Your place.\""
+    },
+    {
+     "from": "https://landing.rorasocial.com/favicon-32.png",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/landing/favicon-32.png",
+      "200"
+     ],
+     "final": "200 image/png"
+    },
+    {
+     "from": "https://landing.rorasocial.com/fonts/pacifico-subset.woff2?v=1",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/landing/fonts/pacifico-subset.woff2?v=1",
+      "200"
+     ],
+     "final": "200 font/woff2"
+    },
+    {
+     "from": "https://landing.rorasocial.com/?utm_source=x",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/landing/?utm_source=x",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Rora — Your people. Your place.\""
+    },
+    {
+     "from": "https://landing.rorasocial.com/no-such-page?x=1",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/landing/no-such-page?x=1",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Rora\""
+    },
+    {
+     "from": "http://landing.rorasocial.com/?utm_source=x",
+     "ok": true,
+     "hops": [
+      "308 -> https://landing.rorasocial.com/?utm_source=x",
+      "308 -> https://rorasocial.com/landing/?utm_source=x",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Rora — Your people. Your place.\""
+    }
+   ],
+   "onRora": {
+    "verified": true,
+    "redirect": null,
+    "gitBranch": null
+   },
+   "config": {
+    "configuredBy": "A",
+    "misconfigured": false,
+    "cnames": [
+     "3b1b8265d0a8f26f.vercel-dns-017.com."
+    ],
+    "aValues": [
+     "64.29.17.65",
+     "216.198.79.65"
+    ],
+    "recommendedCNAME": "6d0df3247e854f9a.vercel-dns-017.com."
+   },
+   "onOld": 404,
+   "oldProject": 200
+  },
+  "join": {
+   "redirects": [
+    {
+     "from": "https://join.rorasocial.com/",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/waitlist/",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Join the waitlist · Rora\""
+    },
+    {
+     "from": "https://join.rorasocial.com/rora-iconn.png?v=20260322-1",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/waitlist/rora-iconn.png?v=20260322-1",
+      "200"
+     ],
+     "final": "200 image/png"
+    },
+    {
+     "from": "https://join.rorasocial.com/fonts/domine-latin.woff2",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/waitlist/fonts/domine-latin.woff2",
+      "200"
+     ],
+     "final": "200 font/woff2"
+    },
+    {
+     "from": "https://join.rorasocial.com/?ref=y",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/waitlist/?ref=y",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Join the waitlist · Rora\""
+    },
+    {
+     "from": "https://join.rorasocial.com/no-such-page?x=1",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/waitlist/no-such-page?x=1",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Rora\""
+    },
+    {
+     "from": "http://join.rorasocial.com/?ref=y",
+     "ok": true,
+     "hops": [
+      "308 -> https://join.rorasocial.com/?ref=y",
+      "308 -> https://rorasocial.com/waitlist/?ref=y",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Join the waitlist · Rora\""
+    }
+   ],
+   "onRora": {
+    "verified": true,
+    "redirect": null,
+    "gitBranch": null
+   },
+   "config": {
+    "configuredBy": "A",
+    "misconfigured": false,
+    "cnames": [
+     "ceca79666aeb8817.vercel-dns-017.com."
+    ],
+    "aValues": [
+     "64.29.17.1",
+     "216.198.79.1"
+    ],
+    "recommendedCNAME": "6d0df3247e854f9a.vercel-dns-017.com."
+   },
+   "onOld": 404,
+   "oldProject": 200
+  }
+ },
+ "allOk": true
+}

@@ -1,0 +1,40 @@
+{
+ "at": "2026-12-01T02:38:43.145Z",
+ "mode": "dry",
+ "projects": [
+  {
+   "name": "rora-landing-page",
+   "id": "prj_8S4ELbZqjsTkOpL9S1gDLmtrMkA5",
+   "lastProduction": {
+    "id": "dpl_A8g1sENtyP8cy4mX4J8xj5dHaZX2",
+    "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+    "createdAt": "2026-10-05T21:55:30.462Z"
+   },
+   "domains": [
+    "rora-landing-page.vercel.app"
+   ],
+   "envNames": [],
+   "cronDefinitions": 0,
+   "deployHooks": 0,
+   "hostOnRora": true,
+   "clean": true
+  },
+  {
+   "name": "rora-waitlist",
+   "id": "prj_IGIU03GjYxdsStlsnzaRfM8A6x1N",
+   "lastProduction": {
+    "id": "dpl_8kfbzERU3aFdz3uZWK9HM4uy5HfF",
+    "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+    "createdAt": "2026-10-05T21:55:30.405Z"
+   },
+   "domains": [
+    "rora-waitlist.vercel.app"
+   ],
+   "envNames": [],
+   "cronDefinitions": 0,
+   "deployHooks": 0,
+   "hostOnRora": true,
+   "clean": true
+  }
+ ]
+}

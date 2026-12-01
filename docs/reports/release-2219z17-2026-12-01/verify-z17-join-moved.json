@@ -1,0 +1,85 @@
+{
+ "at": "2026-12-01T02:38:16.298Z",
+ "label": "z17-join-moved",
+ "hosts": {
+  "join": {
+   "redirects": [
+    {
+     "from": "https://join.rorasocial.com/",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/waitlist/",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Join the waitlist · Rora\""
+    },
+    {
+     "from": "https://join.rorasocial.com/rora-iconn.png?v=20260322-1",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/waitlist/rora-iconn.png?v=20260322-1",
+      "200"
+     ],
+     "final": "200 image/png"
+    },
+    {
+     "from": "https://join.rorasocial.com/fonts/domine-latin.woff2",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/waitlist/fonts/domine-latin.woff2",
+      "200"
+     ],
+     "final": "200 font/woff2"
+    },
+    {
+     "from": "https://join.rorasocial.com/?ref=y",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/waitlist/?ref=y",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Join the waitlist · Rora\""
+    },
+    {
+     "from": "https://join.rorasocial.com/no-such-page?x=1",
+     "ok": true,
+     "hops": [
+      "308 -> https://rorasocial.com/waitlist/no-such-page?x=1",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Rora\""
+    },
+    {
+     "from": "http://join.rorasocial.com/?ref=y",
+     "ok": true,
+     "hops": [
+      "308 -> https://join.rorasocial.com/?ref=y",
+      "308 -> https://rorasocial.com/waitlist/?ref=y",
+      "200"
+     ],
+     "final": "200 text/html; charset=utf-8 \"Join the waitlist · Rora\""
+    }
+   ],
+   "onRora": {
+    "verified": true,
+    "redirect": null,
+    "gitBranch": null
+   },
+   "config": {
+    "configuredBy": "A",
+    "misconfigured": false,
+    "cnames": [
+     "ceca79666aeb8817.vercel-dns-017.com."
+    ],
+    "aValues": [
+     "216.198.79.1",
+     "64.29.17.1"
+    ],
+    "recommendedCNAME": "6d0df3247e854f9a.vercel-dns-017.com."
+   },
+   "onOld": 404,
+   "oldProject": 200
+  }
+ },
+ "allOk": true
+}

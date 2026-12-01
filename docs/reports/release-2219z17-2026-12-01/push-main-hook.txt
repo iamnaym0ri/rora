@@ -1,0 +1,2 @@
+PHONE UI FREEZE: PASS against release/2.2.19z.7 (8e4a50098b8c).
+PHONE UI GATE: PASS. 5 desktop file(s): none requested at phone or tablet sizes; loaded at desktop size.

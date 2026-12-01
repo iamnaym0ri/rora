@@ -1,0 +1,28 @@
+{
+ "at": "2026-12-01T02:38:12.233Z",
+ "mode": "run",
+ "domain": "join.rorasocial.com",
+ "from": "prj_IGIU03GjYxdsStlsnzaRfM8A6x1N",
+ "onOld": {
+  "verified": true,
+  "redirect": null,
+  "gitBranch": null
+ },
+ "onRoraBefore": 404,
+ "move": {
+  "status": 200,
+  "name": "join.rorasocial.com",
+  "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+  "verified": true,
+  "redirect": null,
+  "gitBranch": null
+ },
+ "onRoraAfter": {
+  "verified": true,
+  "redirect": null,
+  "gitBranch": null,
+  "customEnvironmentId": null
+ },
+ "onOldAfter": 404,
+ "prodAliasIncludes": false
+}

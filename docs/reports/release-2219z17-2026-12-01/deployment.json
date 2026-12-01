@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-01T02:37:10.267Z",
+  "id": "dpl_2hrZMtF7YnVn53PXpvrmqrsAR6AY",
+  "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+  "state": "READY",
+  "target": "production",
+  "url": "rora-czrfxy136-<team>.vercel.app",
+  "aliases": [
+    "rorasocial.com",
+    "app.rorasocial.com",
+    "www.rorasocial.com",
+    "post.rorasocial.com",
+    "rora-iota.vercel.app",
+    "invite.rorasocial.com",
+    "profile.rorasocial.com",
+    "rora-<team>.vercel.app",
+    "rora-git-main-<team>.vercel.app"
+  ],
+  "source": "18f08d1e4fdbdf642072103b852a3977bad7e2d0",
+  "ref": "main"
+}

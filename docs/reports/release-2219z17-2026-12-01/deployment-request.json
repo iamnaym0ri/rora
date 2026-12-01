@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-01T02:35:32.653Z",
+  "body": {
+    "name": "rora",
+    "project": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "target": "production",
+    "gitSource": {
+      "type": "github",
+      "repoId": 1120928789,
+      "ref": "main",
+      "sha": "18f08d1e4fdbdf642072103b852a3977bad7e2d0"
+    }
+  },
+  "rollback": "dpl_CEVPi6dxKq4mrq5CmtDpJAHgeUvf"
+}

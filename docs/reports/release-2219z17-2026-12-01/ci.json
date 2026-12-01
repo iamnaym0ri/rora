@@ -1,0 +1,53 @@
+{
+ "at": "2026-12-01T02:35:26.947Z",
+ "ci": {
+  "ok": true,
+  "sha": "18f08d1e4fdbdf642072103b852a3977bad7e2d0",
+  "workflows": [
+   {
+    "workflow": "Secret Scan",
+    "branch": "main",
+    "run": 46561258425,
+    "status": "completed",
+    "conclusion": "success"
+   },
+   {
+    "workflow": "Rora Baseline Checks",
+    "branch": "main",
+    "run": 46561258422,
+    "status": "completed",
+    "conclusion": "success"
+   },
+   {
+    "workflow": "Rora Backend Suites",
+    "branch": "main",
+    "run": 46561258421,
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ],
+  "releaseHead": [
+   {
+    "name": "Rora Backend Suites",
+    "branch": "server/release-2.2.19z.17-r",
+    "id": 46559948057,
+    "status": "completed",
+    "conclusion": "success"
+   },
+   {
+    "name": "Secret Scan",
+    "branch": "server/release-2.2.19z.17-r",
+    "id": 46559947966,
+    "status": "completed",
+    "conclusion": "success"
+   },
+   {
+    "name": "Rora Baseline Checks",
+    "branch": "server/release-2.2.19z.17-r",
+    "id": 46559948065,
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ]
+ }
+}
