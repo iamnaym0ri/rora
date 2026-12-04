@@ -1,0 +1,6 @@
+# read-only, 2026-12-04T03:27Z: retention.logs anomalies (status|severity|created|updated) and latest sweeps
+resolved|moderate|2026-12-04 03:16:12.265386+00|2026-12-04 03:26:12.267+00
+resolved|low|2026-12-01 13:42:29.675412+00|2026-12-01 13:52:29.665+00
+2026-12-04 03:26:11.015+00|healthy
+2026-12-04 03:21:11.019+00|healthy
+2026-12-04 03:16:11.009+00|degraded
