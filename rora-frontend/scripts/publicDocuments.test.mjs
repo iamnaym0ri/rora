@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { renderPublicDocuments, publicDocumentRoutes, assertPublicDocumentsPinCurrent, PUBLIC_DOCUMENTS_AS_OF, PUBLIC_DOCUMENTS_PINNED_FOR }
+import { renderPublicDocuments, publicDocumentRoutes, publicDocumentsLogLine, PUBLIC_DOCUMENTS_FORBIDDEN }
   from './publicDocumentsPlugin.mjs';
 import { isInfoPath, infoOrigin } from '../src/pages/legal/infoNavigation.js';
 
@@ -24,8 +24,10 @@ test('public documents render every section without account state or a network r
       assert.match(page.html, /href="\/public-documents.css"/);
       assert.match(page.html, /src="\/assets\/app.js"/);
     }
+    // #2962 (option B): /terms and /privacy carry the pair in effect today (the server's selection since 2 Dec).
     for (const kind of ['terms', 'privacy']) {
-      const doc = catalog.documents[catalog.current[kind]];
+      const doc = catalog.documents[pages.pair.current[kind]];
+      assert.ok(pages.find(page => page.url === `/${kind}`).html.includes(`Version ${escape(doc.version)}. Effective ${doc.effectiveDate}.`));
       const page = pages.find(page => page.url === `/${kind}`);
       for (const section of doc.content.sections) {
         assert.ok(page.html.includes(`id="${section.id}"`));
@@ -86,24 +88,41 @@ test('hosting resolves every generated document before the SPA fallback and reta
   }
 });
 
-// #2956 (option A): the prerender is pinned to 2026-12-01; the pin must fail loudly the moment the catalog carries a
-// revision that takes effect after it, so the static pages can never silently keep serving an older revision.
-test('the prerender pin (2026-12-01) still covers every revision in the catalog', async () => {
+// #2962 (owner, 4 Dec 2026, option B): the static pages render the pair in effect at build time, worked out from the
+// bundled catalog and the day alone (the server switches at 00:00 UTC on the effective date).
+const shiftedClock = async (iso, run) => {
+  const RealDate = Date;
+  const at = RealDate.parse(iso);
+  globalThis.Date = class extends RealDate {
+    constructor(...args) { if (args.length) super(...args); else super(at); }
+    static now() { return at; }
+  };
+  try { return await run(); } finally { globalThis.Date = RealDate; }
+};
+
+test('the pair in effect follows the catalog: the bundled pair before the switch, the upcoming pair from 00:00 UTC that day', async () => {
   const catalog = JSON.parse(await readFile(new URL('../shared/legal/catalog.json', root), 'utf8'));
-  assert.equal(PUBLIC_DOCUMENTS_AS_OF, '2026-12-01T12:00:00Z');
-  assert.doesNotThrow(() => assertPublicDocumentsPinCurrent(catalog),
-    'A legal revision takes effect after the public-documents pin (#2956): re-decide the pin before shipping this catalog');
-  const later = structuredClone(catalog);
-  later.documents['privacy:2027-01-15.r21:0000000000000000'] = { id: 'privacy:2027-01-15.r21:0000000000000000', effectiveDate: '2027-01-15' };
-  assert.throws(() => assertPublicDocumentsPinCurrent(later),
-    /prerendered as of 2026-12-01 \(pinned, #2956\), but privacy:2027-01-15\.r21:0000000000000000 takes effect 2027-01-15/);
-  // The pair the pin was set for (2 Dec) and anything already in effect at the pin pass.
-  assert.equal(PUBLIC_DOCUMENTS_PINNED_FOR, '2026-12-02');
+  const pages = await renderPublicDocuments(root, template);
+  assert.deepEqual(pages.pair, { switched: true, effectiveDate: '2026-12-02', current: { ...catalog.upcoming }, upcoming: null });
+  assert.equal(publicDocumentsLogLine(pages.pair),
+    `public documents prerendered with the pair in effect: ${catalog.upcoming.terms}, ${catalog.upcoming.privacy} (in effect since 2026-12-02)`);
+  const upcoming = pages.find(page => page.url === '/legal/upcoming');
+  assert.match(upcoming.html, /No update is pending\./);
+  // One second before the switch the bundled pair is in effect, and the readers never wait for a server.
+  const before = await shiftedClock('2026-12-01T23:59:59Z', () => renderPublicDocuments(root, template));
+  assert.equal(before.pair.switched, false);
+  assert.deepEqual(before.pair.current, { ...catalog.current });
+  assert.ok(before.find(page => page.url === '/privacy').html.includes(`Last updated ${catalog.documents[catalog.current.privacy].version}`));
 });
 
-test('the pin covers only the render: the build clock is untouched afterwards', async () => {
-  const before = Date.now();
-  await renderPublicDocuments(root, template);
-  assert.ok(Date.now() >= before && Date.now() - before < 120_000);
-  assert.notEqual(Date.now(), Date.parse(PUBLIC_DOCUMENTS_AS_OF));
+test('the same catalog prerenders the same bytes on any later day: 1 January changes nothing (no clock year)', async () => {
+  const today = await renderPublicDocuments(root, template);
+  for (const day of ['2027-01-01T00:00:01Z', '2031-06-15T12:00:00Z']) {
+    const later = await shiftedClock(day, () => renderPublicDocuments(root, template));
+    assert.deepEqual(later.map(page => [page.fileName, page.html]), today.map(page => [page.fileName, page.html]), day);
+  }
+  for (const page of today) for (const pattern of PUBLIC_DOCUMENTS_FORBIDDEN) assert.doesNotMatch(page.html, pattern, page.fileName);
+  // The app frame's footer and its waiting state are what the guard refuses.
+  assert.ok(PUBLIC_DOCUMENTS_FORBIDDEN.some(pattern => pattern.test('<footer class="info-footer"><p>© 2027 rorasocial</p>')));
+  assert.ok(PUBLIC_DOCUMENTS_FORBIDDEN.some(pattern => pattern.test('Loading the version in effect…')));
 });
