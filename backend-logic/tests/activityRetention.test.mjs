@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import { describe, expect, test, vi } from "vitest";
 import { createMemoryTables } from "./helpers/memoryTables.mjs";
-import { ACTIVITY_RETENTION_TABLES, ACTIVITY_RETENTION_FIRST_RUN_MS, ACTIVITY_RETENTION_INTERVAL_MS, pruneActivityRetention }
+import { ACTIVITY_RETENTION_TABLES, ACTIVITY_RETENTION_FIRST_RUN_MS, ACTIVITY_RETENTION_INTERVAL_MS, RETAIN_UNTIL_PASSES, pruneActivityRetention }
   from "../roraArch/services/activityRetention.js";
 import { retentionJobsCollector } from "../observerArch/collectors/closureCollector.js";
 
@@ -22,6 +22,9 @@ function seed() {
     verse_feed_score_tripwire: [],
     verse_tracker_tripwire: [{ id: "d", timestamp: ago(93) }, { id: "e", timestamp: ago(2) }],
     verse_explore_engagement_tripwire: [],
+    // #2956: their own retain_until (cutoff = now).
+    platform_process_runs: [{ run_id: "old", retain_until: ago(1) }, { run_id: "new", retain_until: ago(-29) }],
+    platform_probe_observations: [{ probe_key: "old", retain_until: ago(0.5) }, { probe_key: "new", retain_until: ago(-89) }],
   };
 }
 
@@ -45,7 +48,10 @@ describe("activity retention", () => {
     expect(ids("verse_classification_tripwire")).toEqual(["b"]);
     expect(ids("verse_taste_update_tripwire")).toEqual([]);
     expect(ids("verse_tracker_tripwire")).toEqual(["e"]);
-    expect(out.rowsAffected).toBe(8);
+    expect(memory.tables.platform_process_runs.map((row) => row.run_id)).toEqual(["new"]);
+    expect(memory.tables.platform_probe_observations.map((row) => row.probe_key)).toEqual(["new"]);
+    expect(out.tables.find((row) => row.table === "platform_process_runs")).toEqual({ table: "platform_process_runs", days: null, cutoff: ago(0), deleted: 1 });
+    expect(out.rowsAffected).toBe(10);
     expect(out.tables.find((row) => row.table === "friend_activity_events")).toEqual({ table: "friend_activity_events", days: 14, cutoff: ago(14), deleted: 2 });
     // batchSize 1: each delete removed exactly one row.
     expect(memory.writes.filter((write) => write.op === "delete").every((write) => write.rows.length === 1)).toBe(true);
@@ -53,8 +59,8 @@ describe("activity retention", () => {
     expect(log.warn).not.toHaveBeenCalled();
     const [fields, message] = log.info.mock.calls[0];
     expect(message).toBe("Activity retention run completed");
-    expect(fields.deleted).toBe(8);
-    expect(fields.tables.map((row) => Object.keys(row).sort().join(","))).toEqual(Array(8).fill("cutoff,days,deleted,table"));
+    expect(fields.deleted).toBe(10);
+    expect(fields.tables.map((row) => Object.keys(row).sort().join(","))).toEqual(Array(10).fill("cutoff,days,deleted,table"));
   });
 
   test("a second run deletes nothing", async () => {
@@ -74,6 +80,17 @@ describe("activity retention", () => {
     expect(log.info).not.toHaveBeenCalled();
     expect(log.warn).toHaveBeenCalledTimes(1);
     expect(log.warn.mock.calls[0][0].tables.find((row) => row.table === "user_verse_activity_events").failed).toBe("42501");
+  });
+
+  test("the retain_until prunes that had no caller run from this job; a failing one fails the run like a table", async () => {
+    expect(RETAIN_UNTIL_PASSES.map((pass) => pass.table)).toEqual(["platform_process_runs", "platform_probe_observations"]);
+    const memory = createMemoryTables(seed(), { failures: { "platform_probe_observations:delete": { code: "57014", message: "timeout" } } });
+    const log = quietLog();
+    const error = await pruneActivityRetention({ db: memory.client, now: NOW, log }).catch((err) => err);
+    expect(error.code).toBe("activity_retention_failed");
+    expect(memory.tables.platform_process_runs.map((row) => row.run_id)).toEqual(["new"]);
+    expect(memory.tables.friend_activity_events.map((row) => row.id)).toEqual([3, 4]);
+    expect(log.warn.mock.calls[0][0].tables.find((row) => row.table === "platform_probe_observations").failed).toBe("PROBE_PRUNE_FAILED");
   });
 
   test("the observer's retention.logs signal: a failed last run is degraded, and a missing job shows as never observed", async () => {

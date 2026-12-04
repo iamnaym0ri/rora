@@ -12,11 +12,14 @@
  * every start so a redeploy can never postpone it.
  *
  * The windows are the ones the code already stated; nothing here widens or
- * shortens them. Tables with no stated window are deliberately absent.
+ * shortens them. Tables with no stated window are deliberately absent. The two
+ * `retain_until` tables below keep their own per-row expiry.
  */
 
 import { supabase } from "../../shared/db.js";
 import { logger as defaultLogger } from "../../shared/logger.js";
+import { createProcessRunModel } from "../../observerArch/processRunModel.js";
+import { createPlatformProbeModel } from "../../verseArch/platformProbe/platformProbeModel.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -31,6 +34,23 @@ export const ACTIVITY_RETENTION_TABLES = Object.freeze([
   Object.freeze({ table: "verse_feed_score_tripwire", column: "timestamp", days: 60 }),
   Object.freeze({ table: "verse_tracker_tripwire", column: "timestamp", days: 60 }),
   Object.freeze({ table: "verse_explore_engagement_tripwire", column: "timestamp", days: 60 }),
+]);
+
+/**
+ * Tables that carry their own `retain_until` and whose existing prune was never called (#2956): it runs from this
+ * job, with its own model. Cutoff = now (each row's own retain_until).
+ */
+export const RETAIN_UNTIL_PASSES = Object.freeze([
+  Object.freeze({ table: "platform_process_runs", run: async (db, now) => {
+    const result = await createProcessRunModel({ db }).pruneExpired({ now: new Date(now) });
+    if (!result?.ok) throw Object.assign(new Error("process run prune failed"), { code: "process_run_prune_failed" });
+    return result.runsDeleted;
+  } }),
+  Object.freeze({ table: "platform_probe_observations", run: async (db, now) => {
+    const result = await createPlatformProbeModel({ db }).pruneExpired({ now: new Date(now) });
+    if (!result?.ok) throw Object.assign(new Error("probe prune failed"), { code: result?.code || "probe_prune_failed" });
+    return result.observationsDeleted;
+  } }),
 ]);
 
 export const ACTIVITY_RETENTION_INTERVAL_MS = DAY_MS;
@@ -63,7 +83,7 @@ async function pruneTable(db, { table, column }, cutoff, batchSize, maxBatches) 
  */
 export async function pruneActivityRetention({
   db = supabase, now = Date.now(), batchSize = 1000, maxBatches = 50,
-  tables = ACTIVITY_RETENTION_TABLES, log = defaultLogger,
+  tables = ACTIVITY_RETENTION_TABLES, retainUntilPasses = RETAIN_UNTIL_PASSES, log = defaultLogger,
 } = {}) {
   const size = bounded(batchSize, 1, 5000, 1000);
   const batches = bounded(maxBatches, 1, 500, 50);
@@ -75,6 +95,15 @@ export async function pruneActivityRetention({
     } catch (error) {
       const code = /^[A-Za-z0-9_]{1,40}$/.test(String(error?.code || "")) ? String(error.code) : "delete_failed";
       results.push({ table: spec.table, days: spec.days, cutoff, deleted: 0, failed: code });
+    }
+  }
+  for (const pass of retainUntilPasses) {
+    const cutoff = new Date(now).toISOString();
+    try {
+      results.push({ table: pass.table, days: null, cutoff, deleted: Number(await pass.run(db, now)) || 0 });
+    } catch (error) {
+      const code = /^[A-Za-z0-9_]{1,40}$/.test(String(error?.code || "")) ? String(error.code) : "delete_failed";
+      results.push({ table: pass.table, days: null, cutoff, deleted: 0, failed: code });
     }
   }
   const deleted = results.reduce((sum, row) => sum + row.deleted, 0);

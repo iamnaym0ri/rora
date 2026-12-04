@@ -166,10 +166,11 @@ export function createProcessRunModel({ db = supabase, logger = defaultLogger } 
     return { ok: true, summaries: [...byKey.values()] };
   }
 
+  // #2956: called by the daily activity_retention job (it had no caller); answers how many runs it removed.
   async function pruneExpired({ now = new Date() } = {}) {
-    const { error } = await db.from(PROCESS_RUN_TABLE).delete().lt("retain_until", new Date(now).toISOString());
+    const { data, error } = await db.from(PROCESS_RUN_TABLE).delete().lt("retain_until", new Date(now).toISOString()).select("run_id");
     if (error) logger.warn({ err: error, context: "processRun" }, "process run prune failed");
-    return { ok: !error };
+    return { ok: !error, runsDeleted: error ? 0 : (data || []).length };
   }
 
   return Object.freeze({ begin, finish, record, summaries, pruneExpired });
