@@ -59,7 +59,7 @@
     "backend-logic/package.json": "47562ed54e0329f3c3a7f15940c916c4a6d17587bfdd22786f40df5f5b041ee1",
     "backend-logic/realtimeArch/realtimeEmit.js": "11d999bd478079253d53eb59bad9ba912b5b0539ef85b21350b3c7e492eccb30",
     "backend-logic/realtimeArch/realtimeRoutes.js": "4a2a9dcf57193ef4eabb428c66a0b8b979c4da2a989e259c57246e0f85fb07d2",
-    "backend-logic/roraArch/contracts/accountDeletion.js": "16b647806a3ee2d5b0e46e0fcb59b026b405d5157ed8494020a233c1dc786b37",
+    "backend-logic/roraArch/contracts/accountDeletion.js": "7ab722c88f77504b0a633a43547bf01b8e11c7e91350edfe130a5f5c45a56d6d",
     "backend-logic/roraArch/contracts/agePrivacyDefaults.js": "4a6b58a67922bc64261e81c14a3de86e6d7e80112a11d28fab5897facb58bc10",
     "backend-logic/roraArch/contracts/audienceMetrics.js": "1edfd2023d88722c01011d6ec25df8190df821de55e584e3733dee806528e893",
     "backend-logic/roraArch/contracts/audiencePrivacy.js": "2ecc83ee451d7024410981fdf2784c00aac0618e57ba91e3468917dca863764c",

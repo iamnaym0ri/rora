@@ -299,6 +299,18 @@ export const DELETION_MANIFEST = Object.freeze([
 ]);
 
 /**
+ * #2962 (owner, 4 Dec 2026): tables keyed on the account's Verse personas (`verse_sub_accounts`), not on the account.
+ * They are deliberately NOT manifest entries: the purge and the deletion system check run every manifest entry as
+ * `<column> = <user id>`, which a persona key would turn into another persona's rows. purge_account_database_v2
+ * deletes them by the account's persona set before the account row goes (so does the account's delete trigger), and
+ * a cascading key to `verse_sub_accounts` means no row outlives its persona. `learningReset`: "Start my taste over"
+ * clears the reset Verse's rows too. Proven in tests/verseFeedEventsErasure.pgproof.mjs.
+ */
+export const PERSONA_KEYED_PURGE = Object.freeze([
+  Object.freeze({ table: "verse_feed_events", column: "subaccount_id", disposition: DISPOSITION.PURGE, learningReset: true }),
+]);
+
+/**
  * Choices worth a second opinion before this ships widely. Documented rather
  * than buried so they can be changed deliberately.
  */
