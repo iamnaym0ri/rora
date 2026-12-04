@@ -179,7 +179,7 @@
     "backend-logic/scripts/verifyBackendProductionLayout.mjs": "96aaf16f1b7495107dce5c46ae946996b8c4e6b379e8a222f0b30a59ce8c2388",
     "backend-logic/scripts/verifyRiskRollout.mjs": "65484c438a7c063752f53a02878c0c68d2d8a8b1d9c331a1f83e82cd4de3e9fa",
     "backend-logic/scripts/watchLegalCases.mjs": "3b641229d69dc600816d025df84ecc2d4f467f672b89215ead6467e11020c4e5",
-    "backend-logic/server.js": "c506c92c68ab67ab35db27a7b5738d8dc27f7fb92a9aebd4fe5c4b026a5be9ee",
+    "backend-logic/server.js": "a433ac6a6a0eb142549c492e2774079cc2a1ab6831d8f04f6e495ead59f7803f",
     "backend-logic/shared/copyrightCaseWorkflow.js": "a406cc4cd21e84520f5c52bef45e29146e9403913445ad88c3abc79bcdbeec9a",
     "backend-logic/shared/imageUploadWorker.mjs": "24be8e5427941a7946a8718034b9a2aeb3722563e19af9d2d85c18697e047134",
     "backend-logic/shared/legalCaseAlerts.js": "47d9f1bca62cc816a8eb4a5f6909ea0132175c0774c1673d870edb11b3095212",

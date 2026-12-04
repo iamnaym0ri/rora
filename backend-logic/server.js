@@ -2,6 +2,7 @@ import { startCallLifecycleScheduler } from './roraArch/services/callLifecycle.j
 import { runCallLifecycleMaintenance } from './roraArch/services/callService.js';
 import { assertMobileSchemaReady } from "./pushArch/mobileReleasePrerequisites.js";
 import { startAccountLifecycleScheduler } from "./roraArch/services/accountLifecycleScheduler.js";
+import { pruneActivityRetention, ACTIVITY_RETENTION_INTERVAL_MS, ACTIVITY_RETENTION_FIRST_RUN_MS } from "./roraArch/services/activityRetention.js";
 import { startMediaReleaseDrainer } from "./roraArch/services/mediaReleaseDrainer.js";
 import { startPostPublicationEvents } from "./roraArch/services/postPublicationEvents.js";
 import {createMediaRuntimeBoundary,startMediaCleanupScheduler} from './mediaArch/mediaRuntime.js';
@@ -801,16 +802,21 @@ setInterval(() => {
   });
 }, TASTE_CHECKPOINT_CLEANUP_INTERVAL_MS);
 
-// Tripwire table cleanup — prune diagnostic data older than 60 days (runs weekly)
-const TRIPWIRE_CLEANUP_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
-setInterval(() => {
-  retentionJob("tripwire_cleanup", TRIPWIRE_CLEANUP_INTERVAL_MS / 1000, async () => {
-    const verseModel = await import("./verseArch/verseModel.js");
-    await verseModel.cleanupTripwireTables();
-    logger.info("Tripwire cleanup completed");
-    return { rowsAffected: null };
-  });
-}, TRIPWIRE_CLEANUP_INTERVAL_MS);
+// Activity retention — daily (REFINEMENT #2956). The 14-day activity tables, connector activity (30 days) and the
+// diagnostic tripwires (60 days, formerly a weekly interval that never fired). The first pass runs ten minutes after
+// start, then every day: like the age recheck, a long interval alone never fires on a service redeployed more often.
+// One log line per run; a failed table fails the run (warn line + failed process run = the observer's signal).
+const runActivityRetention = () => retentionJob("activity_retention", ACTIVITY_RETENTION_INTERVAL_MS / 1000, async () => {
+  const startedAt = Date.now();
+  const result = await pruneActivityRetention({ now: startedAt });
+  return { rowsAffected: result.rowsAffected, detail: {
+    ...Object.fromEntries(result.tables.map((row) => [row.table, row.deleted])),
+    nextRunAt: new Date(startedAt + ACTIVITY_RETENTION_INTERVAL_MS).toISOString() } };
+});
+setTimeout(() => {
+  void runActivityRetention();
+  setInterval(runActivityRetention, ACTIVITY_RETENTION_INTERVAL_MS).unref?.();
+}, ACTIVITY_RETENTION_FIRST_RUN_MS).unref?.();
 
 if (isProduction) await assertMobileSchemaReady();
 

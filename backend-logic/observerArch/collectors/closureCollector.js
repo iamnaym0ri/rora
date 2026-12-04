@@ -61,7 +61,9 @@ const RETENTION_JOBS = Object.freeze({
   impression_cleanup: 86_400,
   message_signal_cleanup: 86_400,
   taste_checkpoint_cleanup: 86_400,
-  tripwire_cleanup: 604_800,
+  // REFINEMENT #2956: the activity tables and the diagnostic tripwires (the weekly `tripwire_cleanup` that never ran
+  // is folded into this daily job).
+  activity_retention: 86_400,
 });
 
 /** Three missed cadences before a process is stale. One late pass is not an outage. */
@@ -99,8 +101,9 @@ export const retentionJobsCollector = Object.freeze({
       // §14: "Do not infer success merely from scheduler liveness." The state
       // is derived from the last SUCCESS, not the last run — a job running
       // every five minutes and failing every time is unhealthy, not alive.
+      // REFINEMENT #2956: a job whose LAST run failed is degraded at once (an earlier success does not hide it).
       const state = entry === null ? HEALTH_STATE.NEVER_OBSERVED
-        : lastSuccessAge === null ? HEALTH_STATE.DEGRADED
+        : lastSuccessAge === null || entry.lastRun?.outcome === "failed" ? HEALTH_STATE.DEGRADED
           : lastSuccessAge > window ? HEALTH_STATE.STALE
             : HEALTH_STATE.HEALTHY;
 

@@ -1,0 +1,89 @@
+/**
+ * Activity retention (REFINEMENT #2956): the one place that states how long the
+ * activity and diagnostic event tables keep a row, and the daily job that
+ * enforces it.
+ *
+ * WHY THIS EXISTS. `scripts/cleanupActivityRetention.js` was written for a
+ * Railway cron service that was never created, so the 14-day activity tables
+ * were never pruned (rows reached back to March 2026). The weekly tripwire pass
+ * in `server.js` had the opposite problem: a 7-day `setInterval` that the
+ * service never lived long enough to fire. Both now run here, scheduled inside
+ * the API the way the other retention jobs are, with a first pass shortly after
+ * every start so a redeploy can never postpone it.
+ *
+ * The windows are the ones the code already stated; nothing here widens or
+ * shortens them. Tables with no stated window are deliberately absent.
+ */
+
+import { supabase } from "../../shared/db.js";
+import { logger as defaultLogger } from "../../shared/logger.js";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** table, timestamp column, window in days. Every table keys on `id`. */
+export const ACTIVITY_RETENTION_TABLES = Object.freeze([
+  Object.freeze({ table: "friend_activity_events", column: "created_at", days: 14 }),
+  Object.freeze({ table: "user_verse_activity_events", column: "created_at", days: 14 }),
+  Object.freeze({ table: "connector_activity", column: "created_at", days: 30 }),
+  // Diagnostic tripwires: 60 days (was `cleanupTripwireTables`, weekly, never ran).
+  Object.freeze({ table: "verse_classification_tripwire", column: "timestamp", days: 60 }),
+  Object.freeze({ table: "verse_taste_update_tripwire", column: "timestamp", days: 60 }),
+  Object.freeze({ table: "verse_feed_score_tripwire", column: "timestamp", days: 60 }),
+  Object.freeze({ table: "verse_tracker_tripwire", column: "timestamp", days: 60 }),
+  Object.freeze({ table: "verse_explore_engagement_tripwire", column: "timestamp", days: 60 }),
+]);
+
+export const ACTIVITY_RETENTION_INTERVAL_MS = DAY_MS;
+/** The first pass after a start: late enough to stay out of boot, early enough that a redeploy never skips it. */
+export const ACTIVITY_RETENTION_FIRST_RUN_MS = 10 * 60 * 1000;
+
+const bounded = (value, floor, ceiling, fallback) => Math.min(ceiling, Math.max(floor, Number(value) || fallback));
+
+async function pruneTable(db, { table, column }, cutoff, batchSize, maxBatches) {
+  let deleted = 0;
+  for (let batch = 0; batch < maxBatches; batch += 1) {
+    const read = await db.from(table).select("id").lt(column, cutoff).order(column, { ascending: true }).limit(batchSize);
+    if (read.error) throw read.error;
+    const ids = (read.data || []).map((row) => row.id);
+    if (ids.length === 0) break;
+    // The cutoff is repeated on the delete: a row is only ever removed while it is past its window.
+    const gone = await db.from(table).delete().in("id", ids).lt(column, cutoff).select("id");
+    if (gone.error) throw gone.error;
+    deleted += (gone.data || []).length;
+    if (ids.length < batchSize) break;
+  }
+  return deleted;
+}
+
+/**
+ * One pass over every table. A failing table never stops the others. Logs ONE
+ * line per run (table, rows deleted, cutoff); a failure is a warn-level line and
+ * a thrown `activity_retention_failed`, which the caller's process-run record
+ * turns into the observer's `retention.logs` signal.
+ */
+export async function pruneActivityRetention({
+  db = supabase, now = Date.now(), batchSize = 1000, maxBatches = 50,
+  tables = ACTIVITY_RETENTION_TABLES, log = defaultLogger,
+} = {}) {
+  const size = bounded(batchSize, 1, 5000, 1000);
+  const batches = bounded(maxBatches, 1, 500, 50);
+  const results = [];
+  for (const spec of tables) {
+    const cutoff = new Date(now - spec.days * DAY_MS).toISOString();
+    try {
+      results.push({ table: spec.table, days: spec.days, cutoff, deleted: await pruneTable(db, spec, cutoff, size, batches) });
+    } catch (error) {
+      const code = /^[A-Za-z0-9_]{1,40}$/.test(String(error?.code || "")) ? String(error.code) : "delete_failed";
+      results.push({ table: spec.table, days: spec.days, cutoff, deleted: 0, failed: code });
+    }
+  }
+  const deleted = results.reduce((sum, row) => sum + row.deleted, 0);
+  const failed = results.filter((row) => row.failed);
+  if (failed.length) {
+    log.warn({ context: "activityRetention", deleted, tables: results }, "Activity retention run failed");
+    throw Object.assign(new Error(`Activity retention failed for ${failed.map((row) => row.table).join(", ")}`),
+      { code: "activity_retention_failed", results });
+  }
+  log.info({ context: "activityRetention", deleted, tables: results }, "Activity retention run completed");
+  return { rowsAffected: deleted, tables: results };
+}
