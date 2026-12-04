@@ -1,0 +1,39 @@
+SET
+2026-12-04 10:29:06.285938+00
+row28|{"resetAt": "2026-12-04T10:17:21.717263+00:00", "tracking": false}|2026-12-04 10:17:21.712925+00
+==account_learning_allowed
+CREATE OR REPLACE FUNCTION public.account_learning_allowed(p_user_id bigint, p_verse_type text DEFAULT NULL::text)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+ SELECT NOT account_is_hidden(p_user_id)
+ AND NOT EXISTS(SELECT 1 FROM rora_main_settings WHERE user_id=p_user_id AND
+   (settings #>> '{verseSystem,data,allowPersonalization}'='false' OR settings #>> '{verseSystem,data,allowTasteLearning}'='false'))
+ AND NOT EXISTS(SELECT 1 FROM verse_user_settings WHERE user_id=p_user_id AND (p_verse_type IS NULL OR verse_type=p_verse_type)
+   AND settings #>> '{taste,tracking}'='false')
+ AND NOT EXISTS(SELECT 1 FROM verse_sub_accounts WHERE user_id=p_user_id AND acc_settings #>> '{verse_settings,taste,tracking}'='false')
+ AND EXISTS(SELECT 1 FROM rora WHERE id=p_user_id);
+$function$
+
+==guard triggers using guard_learning_write
+self_verse_interest_profiles|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.self_verse_interest_profiles FOR EACH ROW EXECUTE FUNCTION guard_learning_write('user', 'viewer_user_id')
+self_verse_signal_events|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.self_verse_signal_events FOR EACH ROW EXECUTE FUNCTION guard_learning_write('user', 'viewer_user_id')
+verse_feed_events|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.verse_feed_events FOR EACH ROW EXECUTE FUNCTION guard_learning_write('persona', 'subaccount_id')
+verse_feed_user_profiles|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.verse_feed_user_profiles FOR EACH ROW EXECUTE FUNCTION guard_learning_write('persona', 'subaccount_id')
+verse_hub_events|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.verse_hub_events FOR EACH ROW EXECUTE FUNCTION guard_learning_write('user', 'user_id')
+verse_search_history|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.verse_search_history FOR EACH ROW EXECUTE FUNCTION guard_learning_write('persona', 'sub_acc_id')
+verse_tracker_snapshots|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.verse_tracker_snapshots FOR EACH ROW EXECUTE FUNCTION guard_learning_write('persona', 'subaccount_id')
+verse_user_tag_weights|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.verse_user_tag_weights FOR EACH ROW EXECUTE FUNCTION guard_learning_write('user', 'user_id')
+verse_user_taste_checkpoints|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.verse_user_taste_checkpoints FOR EACH ROW EXECUTE FUNCTION guard_learning_write('user', 'user_id')
+verse_user_taste_profiles|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.verse_user_taste_profiles FOR EACH ROW EXECUTE FUNCTION guard_learning_write('user', 'user_id')
+verse_user_verse_stats|guard_learning_write|CREATE TRIGGER guard_learning_write BEFORE INSERT OR UPDATE ON public.verse_user_verse_stats FOR EACH ROW EXECUTE FUNCTION guard_learning_write('user', 'user_id')
+==resets in the wild (counts only)
+aesthetic_club|0|0
+aesthetics|1|1
+anime|0|0
+tech|0|0
+==roles
+postgres|f
+f
