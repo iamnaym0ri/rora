@@ -1,0 +1,12 @@
+SET
+2026-12-04 03:02:47.882038+00
+friend_activity_events | 6304 | 5815 | 2026-08-24T22:18:43.215761+00:00
+user_verse_activity_events | 2254 | 2076 | 2026-03-10T01:37:48.292995+00:00
+connector_activity | 0 | 0 | 
+verse_classification_tripwire | 157 | 4 | 2026-06-07T18:11:18.800594+00:00
+verse_taste_update_tripwire | 42 | 14 | 2026-09-01T21:19:31.700465+00:00
+verse_feed_score_tripwire | 13 | 13 | 2026-09-01T21:12:31.040514+00:00
+verse_tracker_tripwire | 2335 | 1622 | 2026-09-01T21:04:43.82707+00:00
+verse_explore_engagement_tripwire | 0 | 0 | 
+platform_process_runs | 27411 | 18434 | 2026-10-01 18:01:07.309+00
+platform_probe_observations | 57326 | 14201 | 2026-11-20 04:10:00+00

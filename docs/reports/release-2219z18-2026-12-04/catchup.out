@@ -1,0 +1,22 @@
+before | friend_activity_events | 495 | 0 | 2026-11-20T03:58:51.28571+00:00
+before | user_verse_activity_events | 179 | 0 | 2026-11-20T03:58:51.19995+00:00
+before | verse_classification_tripwire | 153 | 0 | 2026-10-05T17:27:38.972008+00:00
+before | verse_taste_update_tripwire | 28 | 0 | 2026-11-09T17:18:46.579066+00:00
+before | verse_feed_score_tripwire | 0 | 0 | 
+before | verse_tracker_tripwire | 2335 | 1622 | 2026-09-01T21:04:43.82707+00:00
+before | verse_explore_engagement_tripwire | 0 | 0 | 
+psql:<stdin>:28: NOTICE:  pruned friend_activity_events window=14d deleted=0 batches=1
+psql:<stdin>:28: NOTICE:  pruned user_verse_activity_events window=14d deleted=0 batches=1
+psql:<stdin>:28: NOTICE:  pruned verse_classification_tripwire window=60d deleted=0 batches=1
+psql:<stdin>:28: NOTICE:  pruned verse_taste_update_tripwire window=60d deleted=0 batches=1
+psql:<stdin>:28: NOTICE:  pruned verse_feed_score_tripwire window=60d deleted=0 batches=1
+psql:<stdin>:28: NOTICE:  pruned verse_tracker_tripwire window=60d deleted=1622 batches=2
+DO
+psql:<stdin>:28: NOTICE:  pruned verse_explore_engagement_tripwire window=60d deleted=0 batches=1
+after | friend_activity_events | 495 | 0 | 2026-11-20T03:58:51.28571+00:00 | 2026-11-20 03:17:22.735464+00
+after | user_verse_activity_events | 179 | 0 | 2026-11-20T03:58:51.19995+00:00 | 2026-11-20 03:17:22.735464+00
+after | verse_classification_tripwire | 153 | 0 | 2026-10-05T17:27:38.972008+00:00 | 2026-10-05 03:17:22.735464+00
+after | verse_taste_update_tripwire | 28 | 0 | 2026-11-09T17:18:46.579066+00:00 | 2026-10-05 03:17:22.735464+00
+after | verse_feed_score_tripwire | 0 | 0 |  | 2026-10-05 03:17:22.735464+00
+after | verse_tracker_tripwire | 713 | 0 | 2026-10-05T17:25:48.355005+00:00 | 2026-10-05 03:17:22.735464+00
+after | verse_explore_engagement_tripwire | 0 | 0 |  | 2026-10-05 03:17:22.735464+00

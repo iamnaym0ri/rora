@@ -1,0 +1,5 @@
+SET
+2026-12-04 03:06:26.011+00 | never_observed | seed_promotion=healthy impression_cleanup=healthy message_signal_cleanup=healthy taste_checkpoint_cleanup=healthy activity_retention=never_observed
+2026-12-04 03:02:28.767+00 | never_observed | seed_promotion=healthy impression_cleanup=healthy message_signal_cleanup=healthy taste_checkpoint_cleanup=healthy tripwire_cleanup=never_observed
+2026-12-04 02:57:28.765+00 | never_observed | seed_promotion=healthy impression_cleanup=healthy message_signal_cleanup=healthy taste_checkpoint_cleanup=healthy tripwire_cleanup=never_observed
+13

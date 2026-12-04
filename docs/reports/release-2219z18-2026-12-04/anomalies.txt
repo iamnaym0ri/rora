@@ -1,0 +1,4 @@
+SET
+candidate | moderate | system_health_degraded | 2026-12-04 03:16:12.265386+00 | 2026-12-04 03:21:12.224+00
+resolved | low | system_health_unknown | 2026-12-01 13:42:29.675412+00 | 2026-12-01 13:52:29.665+00
+resolved | low | system_health_unknown | 2026-11-23 20:42:53.187136+00 | 2026-11-23 20:52:53.283+00

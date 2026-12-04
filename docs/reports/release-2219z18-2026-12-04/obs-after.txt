@@ -1,0 +1,5 @@
+SET
+2026-12-04 03:21:11.019+00 | healthy | seed_promotion=healthy impression_cleanup=healthy message_signal_cleanup=healthy taste_checkpoint_cleanup=healthy activity_retention=healthy
+2026-12-04 03:16:11.009+00 | degraded | seed_promotion=healthy impression_cleanup=healthy message_signal_cleanup=healthy taste_checkpoint_cleanup=healthy activity_retention=degraded
+2026-12-04 03:11:11.01+00 | never_observed | seed_promotion=healthy impression_cleanup=healthy message_signal_cleanup=healthy taste_checkpoint_cleanup=healthy activity_retention=never_observed
+13

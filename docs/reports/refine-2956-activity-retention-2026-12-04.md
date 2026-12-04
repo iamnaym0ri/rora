@@ -162,3 +162,10 @@ the larger window count on re-runs); the `growth daily` cron repairs only the la
 - **`verseModel.cleanupOldImpressions`:** it logs a failure at warn and never fails the run, so a failure would not
   show on the observer.
 - **`verseModel.cleanupTripwireTables`:** now unused (left in place: `verseModel.js` is a bound file).
+
+## Outcome (4 Dec, #2959)
+- **Option A** was chosen by the coordinator, and the release went out as **2.2.19z.18**: `main`/tag `abcaf55fb`,
+  API `b90df727`.
+- The first run, the catch-up and the verification are in `release-2219z18-2026-12-04.md`.
+- **Removed:** 42,182 rows.
+- Every pruned table is now inside its window, and the observer reads `retention.logs` healthy.
