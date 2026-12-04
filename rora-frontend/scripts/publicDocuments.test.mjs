@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { renderPublicDocuments, publicDocumentRoutes } from './publicDocumentsPlugin.mjs';
+import { renderPublicDocuments, publicDocumentRoutes, assertPublicDocumentsPinCurrent, PUBLIC_DOCUMENTS_AS_OF, PUBLIC_DOCUMENTS_PINNED_FOR }
+  from './publicDocumentsPlugin.mjs';
 import { isInfoPath, infoOrigin } from '../src/pages/legal/infoNavigation.js';
 
 const root = new URL('../', import.meta.url);
@@ -83,4 +84,26 @@ test('hosting resolves every generated document before the SPA fallback and reta
     }
     assert.equal(target, `/${route.fileName}`, route.url);
   }
+});
+
+// #2956 (option A): the prerender is pinned to 2026-12-01; the pin must fail loudly the moment the catalog carries a
+// revision that takes effect after it, so the static pages can never silently keep serving an older revision.
+test('the prerender pin (2026-12-01) still covers every revision in the catalog', async () => {
+  const catalog = JSON.parse(await readFile(new URL('../shared/legal/catalog.json', root), 'utf8'));
+  assert.equal(PUBLIC_DOCUMENTS_AS_OF, '2026-12-01T12:00:00Z');
+  assert.doesNotThrow(() => assertPublicDocumentsPinCurrent(catalog),
+    'A legal revision takes effect after the public-documents pin (#2956): re-decide the pin before shipping this catalog');
+  const later = structuredClone(catalog);
+  later.documents['privacy:2027-01-15.r21:0000000000000000'] = { id: 'privacy:2027-01-15.r21:0000000000000000', effectiveDate: '2027-01-15' };
+  assert.throws(() => assertPublicDocumentsPinCurrent(later),
+    /prerendered as of 2026-12-01 \(pinned, #2956\), but privacy:2027-01-15\.r21:0000000000000000 takes effect 2027-01-15/);
+  // The pair the pin was set for (2 Dec) and anything already in effect at the pin pass.
+  assert.equal(PUBLIC_DOCUMENTS_PINNED_FOR, '2026-12-02');
+});
+
+test('the pin covers only the render: the build clock is untouched afterwards', async () => {
+  const before = Date.now();
+  await renderPublicDocuments(root, template);
+  assert.ok(Date.now() >= before && Date.now() - before < 120_000);
+  assert.notEqual(Date.now(), Date.parse(PUBLIC_DOCUMENTS_AS_OF));
 });
