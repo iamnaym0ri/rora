@@ -59,21 +59,31 @@ export const ACTIVITY_RETENTION_FIRST_RUN_MS = 10 * 60 * 1000;
 
 const bounded = (value, floor, ceiling, fallback) => Math.min(ceiling, Math.max(floor, Number(value) || fallback));
 
+// A failed read or delete keeps its HTTP status, so an error without a database code still names its cause
+// (the first production run's UUID id list answered without one: `delete_failed`).
+const failure = (result) => Object.assign(result.error, { httpStatus: result.status });
+
 async function pruneTable(db, { table, column }, cutoff, batchSize, maxBatches) {
   let deleted = 0;
   for (let batch = 0; batch < maxBatches; batch += 1) {
-    const read = await db.from(table).select("id").lt(column, cutoff).order(column, { ascending: true }).limit(batchSize);
-    if (read.error) throw read.error;
-    const ids = (read.data || []).map((row) => row.id);
-    if (ids.length === 0) break;
-    // The cutoff is repeated on the delete: a row is only ever removed while it is past its window.
-    const gone = await db.from(table).delete().in("id", ids).lt(column, cutoff).select("id");
-    if (gone.error) throw gone.error;
+    const read = await db.from(table).select(column).lt(column, cutoff).order(column, { ascending: true }).limit(batchSize);
+    if (read.error) throw failure(read);
+    const rows = read.data || [];
+    if (rows.length === 0) break;
+    // #2956 (first production run, 4 Dec): the batch is bounded by its last timestamp, never by an id list in the URL.
+    // 1,000 UUIDs (~37 KB) overflowed the gateway's URL limit. The cutoff is repeated: a row is only ever removed while
+    // it is past its window. Rows sharing the edge timestamp go together, so each batch always makes progress.
+    const edge = rows[rows.length - 1][column];
+    const gone = await db.from(table).delete().lte(column, edge).lt(column, cutoff).select("id");
+    if (gone.error) throw failure(gone);
     deleted += (gone.data || []).length;
-    if (ids.length < batchSize) break;
+    if (rows.length < batchSize) break;
   }
   return deleted;
 }
+
+const failureCode = (error) => (/^[A-Za-z0-9_]{1,40}$/.test(String(error?.code || "")) ? String(error.code)
+  : Number.isInteger(error?.httpStatus) && error.httpStatus >= 400 ? `http_${error.httpStatus}` : "delete_failed");
 
 /**
  * One pass over every table. A failing table never stops the others. Logs ONE
@@ -93,7 +103,7 @@ export async function pruneActivityRetention({
     try {
       results.push({ table: spec.table, days: spec.days, cutoff, deleted: await pruneTable(db, spec, cutoff, size, batches) });
     } catch (error) {
-      const code = /^[A-Za-z0-9_]{1,40}$/.test(String(error?.code || "")) ? String(error.code) : "delete_failed";
+      const code = failureCode(error);
       results.push({ table: spec.table, days: spec.days, cutoff, deleted: 0, failed: code });
     }
   }
@@ -102,7 +112,7 @@ export async function pruneActivityRetention({
     try {
       results.push({ table: pass.table, days: null, cutoff, deleted: Number(await pass.run(db, now)) || 0 });
     } catch (error) {
-      const code = /^[A-Za-z0-9_]{1,40}$/.test(String(error?.code || "")) ? String(error.code) : "delete_failed";
+      const code = failureCode(error);
       results.push({ table: pass.table, days: null, cutoff, deleted: 0, failed: code });
     }
   }

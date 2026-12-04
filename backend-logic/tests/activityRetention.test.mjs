@@ -63,6 +63,42 @@ describe("activity retention", () => {
     expect(fields.tables.map((row) => Object.keys(row).sort().join(","))).toEqual(Array(10).fill("cutoff,days,deleted,table"));
   });
 
+  test("batches are bounded by their last timestamp, never by an id list in the URL (1,000 UUIDs overflowed it in production)", async () => {
+    const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+    const tracker = [...Array.from({ length: 5 }, (_, i) => ({ id: uuid(i), timestamp: ago(90 - i) })), { id: uuid(9), timestamp: ago(61) },
+      { id: uuid(8), timestamp: ago(61) }, { id: uuid(7), timestamp: ago(3) }];
+    const memory = createMemoryTables({ ...seed(), verse_tracker_tripwire: tracker });
+    const chains = [];
+    const client = { from(name) {
+      const chain = { name, calls: [] };
+      chains.push(chain);
+      const target = memory.client.from(name);
+      const proxy = new Proxy(target, { get(t, prop) {
+        const value = t[prop];
+        if (typeof value !== "function" || prop === "then") return value;
+        return (...args) => { chain.calls.push(prop); const r = value.apply(t, args); return r === t ? proxy : r; };
+      } });
+      return proxy;
+    } };
+    const out = await pruneActivityRetention({ db: client, now: NOW, batchSize: 2, log: quietLog() });
+    expect(memory.tables.verse_tracker_tripwire.map((row) => row.id)).toEqual([uuid(7)]);
+    expect(out.tables.find((row) => row.table === "verse_tracker_tripwire").deleted).toBe(7);
+    const windowed = new Set(ACTIVITY_RETENTION_TABLES.map((spec) => spec.table));
+    const deletes = chains.filter((chain) => windowed.has(chain.name) && chain.calls.includes("delete"));
+    expect(deletes.length).toBeGreaterThan(0);
+    expect(deletes.every((chain) => !chain.calls.includes("in") && chain.calls.includes("lte") && chain.calls.includes("lt"))).toBe(true);
+  });
+
+  test("a failure without a database code keeps its HTTP status in the run's code", async () => {
+    const fail = { data: null, error: { message: "Request-URI Too Large" }, status: 414 };
+    const chain = { select: () => chain, lt: () => chain, order: () => chain, limit: () => chain, delete: () => chain, lte: () => chain,
+      then: (resolve) => resolve(fail) };
+    const log = quietLog();
+    const error = await pruneActivityRetention({ db: { from: () => chain }, now: NOW, retainUntilPasses: [], log }).catch((err) => err);
+    expect(error.code).toBe("activity_retention_failed");
+    expect(log.warn.mock.calls[0][0].tables.every((row) => row.failed === "http_414")).toBe(true);
+  });
+
   test("a second run deletes nothing", async () => {
     const memory = createMemoryTables(seed());
     await pruneActivityRetention({ db: memory.client, now: NOW, log: quietLog() });
