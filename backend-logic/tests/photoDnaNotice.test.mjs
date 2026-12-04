@@ -1,7 +1,7 @@
 // PhotoDNA switch-on Part 2 (owner brief, 11 Nov 2026): the licence-bound public notice is served by the API's public
 // legal catalog ONLY while PhotoDNA is configured (all three variables set and valid). It is never in
 // shared/legal/catalog.json, which every client build bundles (the phone builds are frozen at 2.2.13).
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import crypto from "node:crypto";
 import fs from "node:fs";
 
@@ -43,6 +43,10 @@ test("served only while PhotoDNA is configured: off, partial and malformed confi
 });
 
 test("GET /rora/main/legal/catalog: the catalog's own notices and the AI setup notice always, the PhotoDNA notice only while configured", async () => {
+  // #2956: read on the day before the bundled release takes effect (2 Dec 2026), when the bundled `current` is the one
+  // served; from that date the API serves the activated pair (legalReleaseBoundary), which made this fail by the clock.
+  vi.useFakeTimers({ now: new Date("2026-12-01T12:00:00Z"), toFake: ["Date"] });
+  onTestFinished(() => vi.useRealTimers());
   const { AI_SETUP_NOTICE } = await import("../roraArch/services/aiSetupNotice.js");
   const { PRIVATE_SPACES_NOTICES } = await import("../roraArch/services/privateSpacesNotice.js");
   const { COUNTRIES_NOTICES } = await import("../roraArch/services/countriesNotice.js");

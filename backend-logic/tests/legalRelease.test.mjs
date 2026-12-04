@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -123,6 +123,10 @@ test('a working account release does not wait for a policy that is not effective
 
 test('birthday collection is pinned to the document actually shown, never to a later one', async () => {
   const { catalog, release } = readLegalRelease();
+  // #2956: the day before the later pair takes effect, so it is still "not yet effective" (it failed by the clock
+  // from 2 Dec 2026, the recorded effective date).
+  vi.useFakeTimers({ now: new Date(Date.parse(`${release.effectiveDate}T12:00:00Z`) - 86_400_000), toFake: ['Date'] });
+  onTestFinished(() => vi.useRealTimers());
   const { app, reached } = boundaryApp(legalReleaseBoundary);
   for (const path of ['/rora/main/auth/signup/eligibility', '/rora/main/auth/complete-birthday']) {
     // No notice, a stranger's notice, and the not-yet-effective later notice
