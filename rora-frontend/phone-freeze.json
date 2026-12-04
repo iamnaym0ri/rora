@@ -185,8 +185,8 @@
         "VITE_RORA_DESKTOP": "0"
       },
       "approvedChange": {
-        "note": "owner #2909 (29 Nov 2026): assetlinks.json adds Google Play's app-signing SHA-256 C5:33...37:D4 (4th fingerprint; static association file, no UI change); app unchanged",
-        "baseCommit": "025e2582a8a1f7ca769cc0283c7f5abc34b82551",
+        "note": "legal pages + (c) year: the static legal pages render the pair in effect at build time, no clock year (owner, 4 Dec 2026, #2962)",
+        "baseCommit": "96d63578fbf05ca0c1c27345ee0226908296094e",
         "workingTreeDirty": false
       },
       "bundle": {
@@ -356,10 +356,10 @@
           "media-unavailable.svg": "fd68af28ed6c056db0ccc52b2467c210a05d57f00eb1bee7f8da3b350409903a",
           "public-documents.css": "b6fe20ef62ff29f9618d2032d8346d26a925ff3cbc6d62307a919e2e234b9288",
           "public-legal/child-safety.html": "6c5cbc65d1aac398fab510e03cd434b2f0eb4e290b09e61b69b234818ca8305d",
-          "public-legal/community-guidelines.html": "ebd9141c575b1b414c3f127834f73c0f7e265932ab33de1616ab07cd131fe479",
+          "public-legal/community-guidelines.html": "7a96276a5b7163e8728cea452a6837d6bbb28d3559b591faa4ce856ca6b41c10",
           "public-legal/contact.html": "d78bb5b54ce2a50e7fb31418284ef3b005c90fb9208c11c3b59ae05f7cd9f971",
           "public-legal/delete-account.html": "acafcabd0dcbc4b2159e5b28fd9c14e3cee1e7a27596bf657b7fa3c07b7abf79",
-          "public-legal/legal/history.html": "8f2473ab218753131fcc5410dff5dca66b12ff36b626c5e39696fa91a55c8595",
+          "public-legal/legal/history.html": "b5a2cd8cc57c4a6f16b7e422a38d547d2cd4cb564e83e346c3a5a0cffcf73d5e",
           "public-legal/legal/history/061447ce159b0e4f.html": "6863ed847bbcb920597f3091f0e3ce3b156723a796e588cb466ac972f1cedf0c",
           "public-legal/legal/history/067c5d437baa43d7.html": "48fe1420605f402fa9ee0c659f7341864c86f5364cb1fddc0b4e52c51544c260",
           "public-legal/legal/history/0fd2e027afe65b6a.html": "6b30ba56e0f18d082dfc342f9807efeae4d64faf89bf9ee184e67c812d67955c",
@@ -388,17 +388,17 @@
           "public-legal/legal/history/privacy-2026-09-05-source.html": "c9d90eeb7c8b238ab63f3b1199ef82daf920a7d563ae5d17b5aa82a3e4b79dbf",
           "public-legal/legal/history/terms-2026-03-12-observed.html": "a11c41e92404a6f4137af1471302171a9cb15524da111632bb12cff2a7001d62",
           "public-legal/legal/history/terms-2026-03-12-source.html": "cdac35b38ec5dd2f92a0f45a18fbe526d779fee02540a1d1312f32717752171e",
-          "public-legal/legal/upcoming.html": "b96e91c9ea63dd2e038fdba5e8782d70bdcd5b3b7fa6d5e098d3c58345249274",
-          "public-legal/legal/upcoming/11fe6c6431bf82a6.html": "3e52b3389fe989645c10c82f136533f241673df77f2291a103bffbd757c9b31c",
-          "public-legal/legal/upcoming/83469c3a9122a890.html": "0fd665e6875e99f8ad1b3248621d2ad900f7033ddb1b8340de819af1d0ab7de0",
-          "public-legal/privacy.html": "cfa300aae8e2eb3d3b29e18f80a9300d9ce85547e4b7fa139d5f9974fbab313c",
-          "public-legal/terms.html": "53847f9b955f320e564f84f73870d5286ea5940eb1b4b37576e531798c6028be",
+          "public-legal/legal/upcoming.html": "dc267702ac868ed61aa9fcd95e7891c3d0c9dbb74932288d27e64493a246dbe8",
+          "public-legal/legal/upcoming/11fe6c6431bf82a6.html": "dc267702ac868ed61aa9fcd95e7891c3d0c9dbb74932288d27e64493a246dbe8",
+          "public-legal/legal/upcoming/83469c3a9122a890.html": "dc267702ac868ed61aa9fcd95e7891c3d0c9dbb74932288d27e64493a246dbe8",
+          "public-legal/privacy.html": "08aa79f2539c45cedb6f5d27dcc0a93a5e6938711ffbc4e531b64bf6c0b11de6",
+          "public-legal/terms.html": "85d1eb2cef82a7e80a065c4801653709424fb2774d5fe4f133000156f7f18f2e",
           "rora-i.png": "0af815eeb89a05c1fb019cd2e710a64bec5fa3172314c1261f6da442635e9703",
           "rora-iconn.png": "7ca3447321ea2e75ffdfd5ff5f69aa078b28fc4d2242a1c8fd234f4b01a88f1e",
           "share-card-redirect.js": "df88005798e332c56a3c07f353bbfcd77c03aef336369f7e4a9b2bae23c67727",
           "vite.svg": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb"
         },
-        "combined": "4a546cf3fda02ed4b96e86319d71d3081993e31be183a33e72d34a48a9ba2749"
+        "combined": "e7b63f7ef68dc3094618c0bb40108d5385d07a0231d2b59a6d37729343d6cc6e"
       }
     }
   }
