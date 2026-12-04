@@ -1,0 +1,6 @@
+
+> rora-frontend@0.0.0 phone:freeze-record-web-phone
+> node scripts/mobile/phoneFreeze.mjs record-web-phone --approved-web-phone-change legal pages + (c) year: the static legal pages render the pair in effect at build time, no clock year (owner, 4 Dec 2026, #2962)
+
+public documents prerendered with the pair in effect: terms:2026-11-24.r13:83469c3a9122a890, privacy:2026-11-24.r20:11fe6c6431bf82a6 (in effect since 2026-12-02)
+Recorded the web-phone reference (legal pages + (c) year: the static legal pages render the pair in effect at build time, no clock year (owner, 4 Dec 2026, #2962)): 206 files e7b63f7ef68dc309. App unchanged: 59f3e3c688cdcc3b.

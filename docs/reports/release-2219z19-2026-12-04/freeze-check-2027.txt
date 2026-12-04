@@ -1,0 +1,13 @@
+
+> rora-frontend@0.0.0 phone:freeze-check
+> node scripts/mobile/phoneFreeze.mjs check
+
+public documents prerendered with the pair in effect: terms:2026-11-24.r13:83469c3a9122a890, privacy:2026-11-24.r20:11fe6c6431bf82a6 (in effect since 2026-12-02)
+PHONE UI FREEZE: PASS against release/2.2.19z.7 (8e4a50098b8c).
+  app        byte-identical: 151 files, 59f3e3c688cdcc3b; native shells and locked dependencies unchanged
+  web-phone  byte-identical: 206 files, e7b63f7ef68dc309
+npm notice
+npm notice New minor version of npm available! 11.11.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

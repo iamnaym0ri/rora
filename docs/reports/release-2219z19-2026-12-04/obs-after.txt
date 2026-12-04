@@ -1,0 +1,5 @@
+SET
+2026-12-04 10:22:43.851+00|healthy|seed_promotion=healthy impression_cleanup=healthy message_signal_cleanup=healthy taste_checkpoint_cleanup=healthy activity_retention=healthy
+2026-12-04 10:17:43.852+00|healthy|seed_promotion=healthy impression_cleanup=healthy message_signal_cleanup=healthy taste_checkpoint_cleanup=healthy activity_retention=healthy
+2026-12-04 10:12:58.85+00|healthy|seed_promotion=healthy impression_cleanup=healthy message_signal_cleanup=healthy taste_checkpoint_cleanup=healthy activity_retention=healthy
+13

@@ -1,0 +1,20 @@
+{
+  "sha": "1500470c0aab29a15e8450e985cb241d3c97afaa",
+  "passed": true,
+  "checks": {
+    "legalIntegrity": "PASS (verifySources); release.json re-hashed for accountDeletion.js",
+    "phoneFreezeCheck": "PASS at release/2.2.19z.7 (web-phone re-recorded for legal pages + (c) year, owner 4 Dec #2962; app 59f3e3c688cdcc3b unchanged); PASS with the clock at 2027-01-01",
+    "phoneFreezeGate": "PASS (pre-push hook)",
+    "prerenderTests": "scripts/publicDocuments.test.mjs 5/5",
+    "releaseHeadCI": [
+      47310378292,
+      47310378285,
+      47310378368
+    ],
+    "mainCI": [
+      47311789854,
+      47311789998,
+      47311789885
+    ]
+  }
+}

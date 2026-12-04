@@ -1,0 +1,305 @@
+{
+  "at": "2026-12-04T10:15:00.641Z",
+  "label": "after",
+  "production": {
+    "id": "dpl_6Uw6WAVpohQb7f4JABpHsTcyDpTJ",
+    "sha": "1500470c0aab29a15e8450e985cb241d3c97afaa",
+    "alias": [
+      "rorasocial.com",
+      "app.rorasocial.com",
+      "www.rorasocial.com",
+      "join.rorasocial.com",
+      "post.rorasocial.com",
+      "rora-iota.vercel.app",
+      "invite.rorasocial.com",
+      "landing.rorasocial.com",
+      "profile.rorasocial.com",
+      "rora-joshua-nyamoris-projects.vercel.app",
+      "rora-git-main-joshua-nyamoris-projects.vercel.app"
+    ]
+  },
+  "assoc": [
+    {
+      "host": "rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2"
+    },
+    {
+      "host": "rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2"
+    },
+    {
+      "host": "rorasocial.com",
+      "path": "/.well-known/assetlinks.json",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "8cdfd25033c94fa9859b64609a53b21eb89ad011e0efdb2666b2bcb2deec71c6"
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2"
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2"
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/.well-known/assetlinks.json",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "8cdfd25033c94fa9859b64609a53b21eb89ad011e0efdb2666b2bcb2deec71c6"
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2"
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2"
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/.well-known/assetlinks.json",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "8cdfd25033c94fa9859b64609a53b21eb89ad011e0efdb2666b2bcb2deec71c6"
+    },
+    {
+      "host": "post.rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "6661ebccdb947221ea4a55289e62ce3f9f3a83d19bb6efb14a7443a7f6a1581d"
+    },
+    {
+      "host": "post.rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "6661ebccdb947221ea4a55289e62ce3f9f3a83d19bb6efb14a7443a7f6a1581d"
+    },
+    {
+      "host": "post.rorasocial.com",
+      "path": "/.well-known/assetlinks.json",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "8cdfd25033c94fa9859b64609a53b21eb89ad011e0efdb2666b2bcb2deec71c6"
+    },
+    {
+      "host": "invite.rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "6661ebccdb947221ea4a55289e62ce3f9f3a83d19bb6efb14a7443a7f6a1581d"
+    },
+    {
+      "host": "invite.rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "6661ebccdb947221ea4a55289e62ce3f9f3a83d19bb6efb14a7443a7f6a1581d"
+    },
+    {
+      "host": "invite.rorasocial.com",
+      "path": "/.well-known/assetlinks.json",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "8cdfd25033c94fa9859b64609a53b21eb89ad011e0efdb2666b2bcb2deec71c6"
+    },
+    {
+      "host": "profile.rorasocial.com",
+      "path": "/.well-known/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "6661ebccdb947221ea4a55289e62ce3f9f3a83d19bb6efb14a7443a7f6a1581d"
+    },
+    {
+      "host": "profile.rorasocial.com",
+      "path": "/apple-app-site-association",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "6661ebccdb947221ea4a55289e62ce3f9f3a83d19bb6efb14a7443a7f6a1581d"
+    },
+    {
+      "host": "profile.rorasocial.com",
+      "path": "/.well-known/assetlinks.json",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "sha256": "8cdfd25033c94fa9859b64609a53b21eb89ad011e0efdb2666b2bcb2deec71c6"
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "title": "Rora",
+      "sha256": "cf6ad93cd2100001c4f9d365c8e27cc154c2d1c69ea918c2b0f7d963b9146562",
+      "csp": "dfc19e49d3933d1bf956b7c32caa7bae43d541c9f546db74b624a5c3f53c733a"
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "title": "Privacy Policy · Rora",
+      "sha256": "75a0cee719e4c4784f9fae3f9d6baf696e36eadca9e1a719c050524902dd07f4",
+      "csp": "dfc19e49d3933d1bf956b7c32caa7bae43d541c9f546db74b624a5c3f53c733a"
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "title": "Terms of Service · Rora",
+      "sha256": "c7643b2c2a00dbf7f436b2d14e331f36c7139c54778598c9484cd8bf77f0666a",
+      "csp": "dfc19e49d3933d1bf956b7c32caa7bae43d541c9f546db74b624a5c3f53c733a"
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "title": "Contact us · Rora",
+      "sha256": "a205d5f77dca03fc42a2543825e9be12fad14d325a02faa6acaa5e4c55701c45",
+      "csp": "dfc19e49d3933d1bf956b7c32caa7bae43d541c9f546db74b624a5c3f53c733a"
+    },
+    {
+      "path": "/child-safety",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "title": "Child safety standards · Rora",
+      "sha256": "5e77ae7a292e91b0994ad5bdd1f3d6d58a129c0b93231cb2930c661aeec22e45",
+      "csp": "dfc19e49d3933d1bf956b7c32caa7bae43d541c9f546db74b624a5c3f53c733a"
+    },
+    {
+      "path": "/delete-account",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "title": "Delete your Rora account · Rora",
+      "sha256": "fecc101886b22c47e99b3f713b76a3ba4db250450551aa9a65546b8e6119f69e",
+      "csp": "dfc19e49d3933d1bf956b7c32caa7bae43d541c9f546db74b624a5c3f53c733a"
+    }
+  ],
+  "entry": [
+    {
+      "host": "rorasocial.com",
+      "status": 200,
+      "entry": "assets/index-CCiykoBM.js",
+      "css": "assets/index-CVrraYcG.css"
+    },
+    {
+      "host": "www.rorasocial.com",
+      "status": 200,
+      "entry": "assets/index-CCiykoBM.js",
+      "css": "assets/index-CVrraYcG.css"
+    },
+    {
+      "host": "app.rorasocial.com",
+      "status": 200,
+      "entry": "assets/index-CCiykoBM.js",
+      "css": "assets/index-CVrraYcG.css"
+    }
+  ],
+  "shortHosts": [
+    {
+      "host": "post.rorasocial.com",
+      "path": "/",
+      "status": 308,
+      "location": "https://rorasocial.com/"
+    },
+    {
+      "host": "post.rorasocial.com",
+      "path": "/123",
+      "status": 308,
+      "location": "https://rorasocial.com/s/verse-post/123"
+    },
+    {
+      "host": "invite.rorasocial.com",
+      "path": "/",
+      "status": 308,
+      "location": "https://rorasocial.com/"
+    },
+    {
+      "host": "invite.rorasocial.com",
+      "path": "/somewhere",
+      "status": 308,
+      "location": "https://rorasocial.com/main/somewhere/preview"
+    },
+    {
+      "host": "profile.rorasocial.com",
+      "path": "/",
+      "status": 308,
+      "location": "https://rorasocial.com/"
+    },
+    {
+      "host": "profile.rorasocial.com",
+      "path": "/robots.txt",
+      "status": 200,
+      "location": null
+    }
+  ],
+  "newPaths": [
+    {
+      "path": "/landing",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "title": "Rora — Your people. Your place.",
+      "sha256": "85dfdf0b509b5c3ce46c23e06fbb3d6d1b125c498f98e9303267e15c8338b983"
+    },
+    {
+      "path": "/landing/",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "title": "Rora — Your people. Your place.",
+      "sha256": "85dfdf0b509b5c3ce46c23e06fbb3d6d1b125c498f98e9303267e15c8338b983"
+    },
+    {
+      "path": "/waitlist",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "title": "Join the waitlist · Rora",
+      "sha256": "f0461668410d0ba64449bbe14ebfbc9ed514d3a1f023479d130a38f1263918cb"
+    },
+    {
+      "path": "/waitlist/",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "title": "Join the waitlist · Rora",
+      "sha256": "f0461668410d0ba64449bbe14ebfbc9ed514d3a1f023479d130a38f1263918cb"
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "type": "text/plain; charset=utf-8",
+      "title": null,
+      "sha256": "f725400ecb9e054175da50a5145e08ac85857b75d10c245a86ed4a2d005c9dc3"
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "type": "text/xml; charset=utf-8",
+      "title": null,
+      "sha256": "2c5ec5af58acc93224fe0373d577f6caf844b329c5a5034c7c598a83d5f03628"
+    }
+  ],
+  "api": {
+    "status": 200,
+    "deployedSha": "1500470c0aab29a15e8450e985cb241d3c97afaa"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "at": "2026-12-04T10:16:12.259Z",
+  "results": [
+    {
+      "path": "/privacy",
+      "viewport": "390",
+      "http": 200,
+      "h1": "Privacy Policy",
+      "staticLine": "Version 2026-11-24.r20. Effective 2026-12-02.",
+      "rendered": "Version 2026-11-24.r20. Effective 2026-12-02.",
+      "loading": false,
+      "cspViolations": 0,
+      "violations": []
+    },
+    {
+      "path": "/privacy",
+      "viewport": "1440",
+      "http": 200,
+      "h1": "Privacy Policy",
+      "staticLine": "Version 2026-11-24.r20. Effective 2026-12-02.",
+      "rendered": "Version 2026-11-24.r20. Effective 2026-12-02.",
+      "loading": false,
+      "cspViolations": 0,
+      "violations": []
+    },
+    {
+      "path": "/terms",
+      "viewport": "390",
+      "http": 200,
+      "h1": "Terms of Service",
+      "staticLine": "Version 2026-11-24.r13. Effective 2026-12-02.",
+      "rendered": "Version 2026-11-24.r13. Effective 2026-12-02.",
+      "loading": false,
+      "cspViolations": 0,
+      "violations": []
+    },
+    {
+      "path": "/terms",
+      "viewport": "1440",
+      "http": 200,
+      "h1": "Terms of Service",
+      "staticLine": "Version 2026-11-24.r13. Effective 2026-12-02.",
+      "rendered": "Version 2026-11-24.r13. Effective 2026-12-02.",
+      "loading": false,
+      "cspViolations": 0,
+      "violations": []
+    },
+    {
+      "path": "/child-safety",
+      "viewport": "390",
+      "http": 200,
+      "h1": "Child safety standards",
+      "staticLine": null,
+      "rendered": null,
+      "loading": false,
+      "cspViolations": 0,
+      "violations": []
+    },
+    {
+      "path": "/child-safety",
+      "viewport": "1440",
+      "http": 200,
+      "h1": "Child safety standards",
+      "staticLine": null,
+      "rendered": null,
+      "loading": false,
+      "cspViolations": 0,
+      "violations": []
+    },
+    {
+      "path": "/contact",
+      "viewport": "390",
+      "http": 200,
+      "h1": "Contact us",
+      "staticLine": null,
+      "rendered": null,
+      "loading": false,
+      "cspViolations": 0,
+      "violations": []
+    },
+    {
+      "path": "/contact",
+      "viewport": "1440",
+      "http": 200,
+      "h1": "Contact us",
+      "staticLine": null,
+      "rendered": null,
+      "loading": false,
+      "cspViolations": 0,
+      "violations": []
+    }
+  ]
+}

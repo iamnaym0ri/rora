@@ -1,0 +1,19 @@
+
+> rora-frontend@0.0.0 phone:freeze-check
+> node scripts/mobile/phoneFreeze.mjs check
+
+public documents prerendered with the pair in effect: terms:2026-11-24.r13:83469c3a9122a890, privacy:2026-11-24.r20:11fe6c6431bf82a6 (in effect since 2026-12-02)
+PHONE UI FREEZE: FAIL. This change reaches the phones (reference release/2.2.19z.7, 8e4a50098b8c):
+  - web-phone (website on phones and tablets): file changed: public-legal/community-guidelines.html
+  - web-phone (website on phones and tablets): file changed: public-legal/legal/history.html
+  - web-phone (website on phones and tablets): file changed: public-legal/legal/upcoming.html
+  - web-phone (website on phones and tablets): file changed: public-legal/legal/upcoming/11fe6c6431bf82a6.html
+  - web-phone (website on phones and tablets): file changed: public-legal/legal/upcoming/83469c3a9122a890.html
+  - web-phone (website on phones and tablets): file changed: public-legal/privacy.html
+  - web-phone (website on phones and tablets): file changed: public-legal/terms.html
+
+Desktop-only code goes in rora-frontend/src/desktop/ and is entered only through the gate:
+  if (import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0'
+      && !matchMedia('(max-width: 599.98px)').matches && !matchMedia(MAIN_TABLET_MEDIA_QUERY).matches) import('./desktop/...');
+Shared files you changed: git diff --stat 8e4a50098b8c -- rora-frontend/src rora-frontend/public ':!rora-frontend/src/desktop'
+See rora-frontend/PHONE-FREEZE.md. Changing what phones show needs an owner-approved phone release.
