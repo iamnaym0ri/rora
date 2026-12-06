@@ -67,6 +67,10 @@ names, counts and times only, never secrets, object keys or row values.
      the repository: bindings, the IPv6 override, the private-DNS compose, Corefile and zone, and the upstream
      `self-hosted/v0.8.0` functions. All of them are byte-identical to the live host on 6 Dec. Only
      `RORA_TAILNET_IP` and the zone's A record change.
+     Modes are set as on the live host, because the point keeps none: files 0644, scripts 0755, directories 0755,
+     `.env` 0600. The containers read these files as their own users. With 0600, the image's init stopped at
+     `98-webhooks.sql` and its migrations never ran (#2977, caught by the fingerprint). `restore-db` now refuses a
+     database whose image init did not print `PostgreSQL init process complete`.
    - `images`: every image is pulled **by digest** and tagged as compose expects (`stack/images.lock`).
    - `restore-db`, the August lesson:
      - Roles are applied first: create-if-missing, then every attribute and membership.
@@ -97,8 +101,18 @@ names, counts and times only, never secrets, object keys or row values.
    - Once SSH over the tailnet is proved from the workstation, public SSH closes (marker
      `/etc/rora/public-ssh-closed`, which `bootstrap-host.sh` honours on a re-run).
 
-`--fresh` first wipes a **candidate**: stack, volumes and data. It refuses a host tagged `tag:rora-data-host`
-or marked anything but `candidate`.
+`--fresh` first wipes a **candidate**: stack, volumes and data, including any container or volume of a Rora
+compose project that `compose down` missed. It refuses a host tagged `tag:rora-data-host` or marked anything but
+`candidate`.
+
+**Ubuntu 24.04 (first use: Contabo, 6 Dec).** The same pinned stack runs unchanged. The noble repositories offer
+Docker 29.7.2, Compose 5.5.0 and Tailscale 1.104.6, and `rclone` is 1.60.1 as on the live host. The differences
+from 26.04:
+- Python 3.12 and OpenSSL 3.0.13 (the live host has 3.5.5). Both decrypt and verify the point.
+- `systemd-timesyncd` instead of chrony.
+- A static address instead of DHCP.
+- `ssh` is socket-activated.
+- The image's cloud-init drop-in turns SSH passwords on, which the `00-` drop-in overrides.
 
 ## promote
 

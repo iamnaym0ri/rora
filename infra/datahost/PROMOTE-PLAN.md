@@ -16,15 +16,18 @@ In the 14 days to 6 Dec, the quietest hours were 06Z-07Z and 14Z-16Z.
 |---|------|-------|--------|---------|
 | 0 | kit on both hosts, status; new host carries `tag:rora-data-host` (waits up to 10 min); the bridges answer the new host over the tailnet (latency recorded); API health | both | no | 1 min |
 | 1 | **freeze**: tailnet packets to :8000/:6543 dropped in `raw PREROUTING` (comment `rora-freeze`), envoy and supavisor restarted to cut open connections; uptime timer paused. Proved from rora-dev: both ports reachable before, unreachable after, or abort | old | **starts** | ~1 min |
-| 2 | fresh point: `rora-recovery.service` (sealed, copied off-site, verified) | old | yes | ~1.5 min |
-| 3 | wipe, fetch exactly that point, decrypt, census, configure, images, restore-db | new | yes | measured at install |
-| 4 | verifiers old to new; stack up; storage re-upload; verify | new | yes | measured at install |
+| 2 | fresh point: `rora-recovery.service` (sealed, copied off-site, verified) | old | yes | 1 min 47 s (6 Dec 04:16Z run) |
+| 3 | wipe, fetch exactly that point, decrypt, census, configure, images, restore-db | new | yes | ~1.5 min (install 6 Dec: fetch 18 s, decrypt 10 s, census 7 s, db 42 s) |
+| 4 | verifiers old to new; stack up; storage re-upload; verify | new | yes | ~2 min (storage 42 s, verify 40 s) |
 | 5 | catalog fingerprint equal; **exact counts of every table equal** (old is frozen) | both | yes | ~1 min |
 | 6 | old: timers off, stack stopped (not removed), freeze lifted, renamed `rora-data-old` | old | yes | ~1 min |
 | 7 | new: production role (its tag is already there from step 0) and the name `rora-data-vps` | new | yes | ~1 min |
 | 8 | API `/health`: Supabase and session store healthy through the bridges | API | **ends** | ~1 min |
 | 9 | new: timers on; decrypted point and the owner's secrets shredded | new | no | 1 min |
 | 10 | smoke: login, feed, image post, DM, Verse entry, realtime, the observer, uptime (account 28 only) | API | no | ~10 min |
+
+**Outage length** (steps 1 to 8): about 9 minutes expected; reserve 30. Measured on 6 Dec: restore and verify
+3 min 27 s with cached images, plus the old host's point at 1 min 47 s.
 
 **During the outage:** the API answers, but every database call fails. Apps show their error toasts. No write
 is accepted, so nothing is lost.
