@@ -6,7 +6,7 @@ works on any provider; the first use is OVH VPS-3 to VPS-2. It supersedes the Au
 recovery job, the uptime checker, and the bindings and private-DNS files.
 
 ```
-infra/datahost/rora-datahost install  <host> [--old <old-tailnet-ip>] [--fresh]
+infra/datahost/rora-datahost install  <host> [--old <old-tailnet-ip>] [--fresh] [--key-bundle <recovery-bundle.tar>]
 infra/datahost/rora-datahost promote  <new-tailnet-ip> <old-tailnet-ip> [--plan]
 infra/datahost/rora-datahost rollback <new-tailnet-ip> <old-tailnet-ip>
 ```
@@ -18,15 +18,24 @@ names, counts and times only, never secrets, object keys or row values.
 ## What the new host needs
 
 - A fresh Ubuntu LTS image.
-- SSH as `ubuntu` (any sudo user, set with `RORA_DH_USER`) or root, with the installer key
-  (`RORA_DH_KEY`, default `~/.ssh/rora-datahost`).
+- SSH with the installer key (`RORA_DH_KEY`, default `~/.ssh/rora-datahost`) as the operator (`RORA_DH_USER`,
+  default `ubuntu`, a sudo user), or as root on an image whose only login is root (Contabo). On first contact as
+  root, the installer creates or adopts the operator: key login only, no password, sudo without one. Then:
+  - a drop-in `/etc/ssh/sshd_config.d/00-rora-keys-only.conf` turns off password and keyboard-interactive login,
+    and root login. It sorts first, so it wins over a cloud image's own drop-in (Contabo's turns passwords on);
+  - the driver proves from the workstation that the server offers public keys only.
 - Outbound internet.
 - Two files the owner places. The installer checks them by mode and never prints them:
   - `/root/rora-secrets/tailnet-authkey`, root 0600: a tailnet auth key tagged `tag:rora-data-candidate`.
     It is not ephemeral and is pre-approved.
   - `/root/rora-secrets/recovery.key`, root 0600: the private key that opens recovery points (runbook §2).
-- At promote, optionally `/root/rora-secrets/tailnet-authkey-host`: a key tagged `tag:rora-data-host`.
-  Without it, the owner flips the tag in the admin console at the cut-over and promote waits for it.
+    With `--key-bundle`, the driver streams it from the recovery bundle instead (`recipient.key`), after
+    checking that it pairs with the bundle's certificate and, with `--old`, with the data host's
+    `recipient.crt`. It is never printed and never lands in a temporary file.
+- Before promote, the owner flips the candidate's tag to `tag:rora-data-host` in the admin console (or places
+  a key tagged `tag:rora-data-host` in `/root/rora-secrets/tailnet-authkey-host`). Promote checks it at step 0,
+  before any freeze, and measures the Railway bridges' latency from the new host (only a host-tagged node can
+  see them).
 - Tailnet policy: `tag:rora-data-candidate` in `tagOwners`, a `rora-wsl` grant on tcp:22, and an SSH accept rule
   for it. The candidate gets **no** data-port grant, so the Railway bridges cannot reach a half-restored node.
 - With `--old`, four files are piped from the old host, root 0600: the recovery config, the off-site (R2)
@@ -35,12 +44,15 @@ names, counts and times only, never secrets, object keys or row values.
 
 ## install
 
+0. **First contact** (above): the operator, keys-only SSH proved, the owner's key from the bundle.
 1. **Bootstrap.**
    - Docker at the live version where it is still offered (29.7.2, compose 5.5.0), held.
    - Tailscale 1.104.6, held.
    - `bootstrap-host.sh`: updates, keys-only sshd, Docker's IPv6 `daemon.json` as live, UFW
      (deny inbound, `tailscale0` allowed), unattended upgrades.
    - rclone, and 2 GB of swap.
+   - **Reboot** when the image or the upgrade left a kernel or libc pending, before the join and the restore.
+     The driver waits for a new boot id, then checks that the running kernel is the newest installed.
 2. **Join** the tailnet as `rora-data-candidate`, with `tag:rora-data-candidate` and Tailscale SSH (as live).
    The host is marked `candidate` in `/etc/rora/datahost-role`.
 3. **Host files and timers.**
