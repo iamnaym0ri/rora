@@ -17,7 +17,7 @@ ok() { printf '{"step":"%s","ok":true%s}\n' "$1" "${2:+,$2}"; }
 secret_ok() { [ -f "$1" ] && [ "$(stat -c '%a %u' "$1")" = "600 0" ]; }
 ts_json() { tailscale status --json 2>/dev/null || echo '{}'; }
 ts_self() { ts_json | python3 -c 'import json,sys; s=json.load(sys.stdin).get("Self") or {}; print(json.dumps({"name":(s.get("DNSName") or "").rstrip("."),"ips":s.get("TailscaleIPs"),"tags":s.get("Tags") or []}))'; }
-is_production() { ts_json | grep -q '"tag:rora-data-host"'; }
+is_production() { ts_json | python3 -c 'import json,sys; s=json.load(sys.stdin).get("Self") or {}; sys.exit(0 if "tag:rora-data-host" in (s.get("Tags") or []) else 1)'; }  # this node's own tags only, never a peer's
 role() { cat "$ROLE_FILE" 2>/dev/null || echo none; }
 set_role() { install -d -m 0755 /etc/rora; echo "$1" > "$ROLE_FILE"; }
 compose_dir() { (cd /opt/rora-data/supabase && sudo -u "$OPERATOR" docker compose "$@"); }
@@ -331,6 +331,8 @@ for p in peers:
     [ -n "$ms" ] || die bridge-latency "no_pong_from_${name//[^a-z-]/}"
     via=$(printf '%s\n' "$pongs" | grep -c 'via DERP' || true)
     stats=$(printf '%s\n' $ms | sort -n | awk '{a[NR]=$1} END {printf "\"pongs\":%d,\"minMs\":%s,\"medianMs\":%s,\"maxMs\":%s", NR, a[1], a[int((NR+1)/2)], a[NR]}')
+    median=$(printf '%s\n' $ms | sort -n | awk '{a[NR]=$1} END {print a[int((NR+1)/2)]}')
+    awk -v m="$median" -v max="${RORA_BRIDGE_MAX_MS:-40}" 'BEGIN {exit !(m < max)}' || die bridge-latency "median_over_${RORA_BRIDGE_MAX_MS:-40}ms_${name//[^a-z-]/}"
     out="$out{\"bridge\":\"$name\",$stats,\"viaRelay\":$via},"
   done < /run/rora-bridges
   rm -f /run/rora-bridges
