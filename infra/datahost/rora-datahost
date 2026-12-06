@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+# Rora data host installer v2 (#2968). Provider-neutral: any fresh Ubuntu LTS with SSH and outbound internet.
+# Run from the operator workstation (rora-dev). See infra/datahost/README.md.
+#
+#   rora-datahost install  <host> [--old <old-tailnet-ip>] [--fresh]
+#   rora-datahost promote  <new-tailnet-ip> <old-tailnet-ip> [--plan]
+#   rora-datahost rollback <new-tailnet-ip> <old-tailnet-ip>
+#
+# Environment: RORA_DH_USER (default ubuntu: a sudo user, or root), RORA_DH_KEY (default ~/.ssh/rora-datahost),
+# RORA_DH_OUT (run folder; default ~/rora-datahost-runs/<stamp>). Every step prints and records one JSON line.
+set -euo pipefail
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$HERE/../.." && pwd)
+KEY=${RORA_DH_KEY:-$HOME/.ssh/rora-datahost}
+RUSER=${RORA_DH_USER:-ubuntu}
+OUT=${RORA_DH_OUT:-$HOME/rora-datahost-runs/$(date -u +%Y%m%dT%H%M%SZ)}
+SSHO=(-o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 -o IdentitiesOnly=yes -i "$KEY"
+      -o UserKnownHostsFile="$HOME/.ssh/rora-datahost-known_hosts" -o StrictHostKeyChecking=accept-new)
+COMMIT=$(git -C "$REPO" rev-parse HEAD)
+mkdir -p "$OUT"
+
+log() { printf '%s\n' "$*" | tee -a "$OUT/steps.jsonl"; }
+note() { log "{\"driver\":\"$1\",\"at\":\"$(date -u +%FT%TZ)\"${2:+,$2}}"; }
+rsh() { local host=$1; shift; ssh "${SSHO[@]}" "$RUSER@$host" "$@"; }
+on() { local host=$1; shift; rsh "$host" "sudo -n RORA_OPERATOR=$RUSER bash /opt/rora-install/datahost/host/rora-host.sh $*" | tee -a "$OUT/steps.jsonl"; }
+fail() { note failed "\"code\":\"$1\""; exit 1; }
+
+push_kit() {
+  tar -C "$REPO/infra" --exclude=__pycache__ -czf - datahost supabase-bindings private-dns \
+      vps/bootstrap-host.sh vps/install-recovery.sh vps/recovery-backup.py vps/recovery-backup.config.example.json \
+      vps/rora-recovery.service vps/rora-recovery.timer vps/uptime-check.py vps/rora-uptime.service vps/rora-uptime.timer \
+    | rsh "$1" "sudo -n sh -c 'set -e; rm -rf /opt/rora-install.new; mkdir -p /opt/rora-install.new; tar -C /opt/rora-install.new -xzf -; rm -rf /opt/rora-install; mv /opt/rora-install.new /opt/rora-install; chown -R root:root /opt/rora-install; echo $COMMIT > /opt/rora-install/KIT_COMMIT'"
+  note kit "\"host\":\"$1\",\"commit\":\"$COMMIT\""
+}
+
+# old host -> new host, root 0600, through two pipes: the bytes never land on this workstation or a screen.
+pipe_file() { rsh "$1" "sudo -n cat $3" | rsh "$2" "sudo -n sh -c 'umask 077; mkdir -p \$(dirname $4); cat > $4; chmod 0600 $4'"; }
+
+verifiers() {  # every role password verifier, old -> new (the point carries none: --no-role-passwords)
+  echo "SET default_transaction_read_only = on; SELECT format('ALTER ROLE \"%s\" PASSWORD %L;', rolname, rolpassword) FROM pg_authid WHERE rolpassword IS NOT NULL ORDER BY 1;" \
+    | rsh "$1" "sudo -n docker exec -i supabase-db psql -X -q -At -U supabase_admin -d postgres" \
+    | rsh "$2" "sudo -n RORA_OPERATOR=$RUSER bash /opt/rora-install/datahost/host/rora-host.sh verifiers" | tee -a "$OUT/steps.jsonl"
+}
+
+fingerprints() {  # catalog: roles, memberships, verifiers, grants, RLS, policies, functions, default ACLs ...
+  rsh "$1" "sudo -n docker exec -i supabase-db psql -X -U supabase_admin -d postgres -At -v ON_ERROR_STOP=1" < "$HERE/host/fingerprint.sql" > "$OUT/fingerprint-old.txt"
+  rsh "$2" "sudo -n docker exec -i supabase-db psql -X -U supabase_admin -d postgres -At -v ON_ERROR_STOP=1" < "$HERE/host/fingerprint.sql" > "$OUT/fingerprint-new.txt"
+  local differ; differ=$(diff <(grep -v '^relations_realtime_partitions|' "$OUT/fingerprint-old.txt") <(grep -v '^relations_realtime_partitions|' "$OUT/fingerprint-new.txt") | grep -E '^[<>]' | cut -c3- | cut -d'|' -f1 | sort -u | tr '\n' ' ' || true)
+  note fingerprint "\"categories\":$(grep -vc '^relations_realtime_partitions|' "$OUT/fingerprint-old.txt"),\"differing\":\"${differ% }\""
+  [ -z "$differ" ] || fail "catalog_differs: $differ"
+}
+
+exact_counts() {  # every table, exact count (used while writes are frozen)
+  local sql="SET default_transaction_read_only = on; SELECT n.nspname||'.'||c.relname||'|'||(xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM ONLY %I.%I', n.nspname, c.relname), false, true, '')))[1]::text FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind='r' AND n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_%' AND NOT (n.nspname='realtime' AND c.relname ~ '^messages_[0-9]') ORDER BY 1;"
+  echo "$sql" | rsh "$1" "sudo -n docker exec -i supabase-db psql -X -q -At -U supabase_admin -d postgres" > "$2"
+}
+
+port_open() { timeout 6 bash -c "exec 3<>/dev/tcp/$1/$2" 2>/dev/null; }  # this workstation has the dev grant to :8000/:6543
+
+api_health() {  # the API's own view: Supabase and the session store reached through the Railway bridges
+  curl -s -m 15 https://api.rorasocial.com/health | python3 -c 'import json,sys; d=json.load(sys.stdin); c=d.get("checks",{}); print(json.dumps({"status":d.get("status"),"supabase":c.get("supabase"),"sessionStore":c.get("sessionStore"),"deployedSha":d.get("deployedSha")}))' 2>/dev/null || echo '{"status":"unreachable"}'
+}
+wait_api_healthy() {
+  for _ in $(seq 1 60); do h=$(api_health); echo "$h" | grep -q '"supabase": "healthy", "sessionStore": "healthy"' && { note api "\"health\":$h"; return 0; }; sleep 5; done
+  note api "\"health\":$h"; return 1
+}
+
+receipt() {  # the run's JSON lines -> one receipt (names, counts, times; no values)
+  python3 - "$OUT" "$1" "$COMMIT" <<'PY'
+import json, pathlib, sys
+out, kind, commit = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+steps = [json.loads(l) for l in (out / 'steps.jsonl').read_text().splitlines() if l.startswith('{')]
+receipt = {'kind': kind, 'kitCommit': commit, 'startedAt': steps[0].get('at') if steps else None, 'steps': steps}
+for name in ('host-state.json', 'host-verify.json'):
+    if (out / name).is_file(): receipt[name.split('.')[0]] = json.loads((out / name).read_text())
+(out / 'receipt.json').write_text(json.dumps(receipt, indent=1))
+print(json.dumps({'driver': 'receipt', 'path': str(out / 'receipt.json'), 'steps': len(steps)}))
+PY
+}
+
+# A promote that stops part-way must never leave production frozen or split: before the switch the old host
+# simply serves again; once the switch has begun, the full rollback runs.
+PHASE=none
+on_exit() {
+  local rc=$?
+  [ $rc -eq 0 ] && return 0
+  case "$PHASE" in
+    frozen) note abort "\"phase\":\"frozen\",\"action\":\"old host serves again\""; on "$OLD" unfreeze || true; on "$OLD" timers-on || true; wait_api_healthy || true ;;
+    switching) note abort "\"phase\":\"switching\",\"action\":\"rollback\""; "$0" rollback "$NEW" "$OLD" || true ;;
+  esac
+  return $rc
+}
+trap on_exit EXIT
+
+cmd=${1:-}; shift || true
+case "$cmd" in
+install)
+  HOST=${1:?host}; shift; OLD=; FRESH=
+  while [ $# -gt 0 ]; do case "$1" in --old) OLD=$2; shift 2 ;; --fresh) FRESH=1; shift ;; *) fail "unknown_option_$1" ;; esac; done
+  note install "\"host\":\"$HOST\",\"old\":\"$OLD\",\"fresh\":${FRESH:-0},\"out\":\"$OUT\""
+  rsh "$HOST" true || fail ssh_unreachable
+  push_kit "$HOST"
+  on "$HOST" preflight
+  [ -n "$FRESH" ] && on "$HOST" wipe
+  on "$HOST" bootstrap
+  on "$HOST" join
+  TS=$(rsh "$HOST" "tailscale ip -4 | head -1")
+  if [ -n "$OLD" ]; then
+    for f in /etc/rora-recovery/config.json /etc/rora-recovery/rclone.conf /etc/rora-recovery/recipient.crt /etc/rora-uptime/alert.env; do pipe_file "$OLD" "$HOST" "$f" "$f"; done
+    note host-files-copied "\"from\":\"$OLD\",\"files\":4"
+  fi
+  on "$HOST" host-files
+  on "$HOST" timers-install
+  on "$HOST" restore
+  [ -n "$OLD" ] && verifiers "$OLD" "$HOST"
+  on "$HOST" stack-up
+  on "$HOST" storage
+  on "$HOST" verify
+  [ -n "$OLD" ] && fingerprints "$OLD" "$HOST"
+  on "$HOST" key-recovery-tested "$OUT/receipt.json"
+  on "$HOST" cleanup
+  # Public SSH closes only after SSH over the tailnet is proved from here.
+  if [ "$HOST" != "$TS" ]; then
+    rsh "$TS" true || fail tailnet_ssh_not_proved_public_ssh_left_open
+    on "$TS" close-public-ssh
+    if timeout 8 bash -c "exec 3<>/dev/tcp/$HOST/22" 2>/dev/null; then fail public_ssh_still_reachable; fi
+    note public-ssh "\"closed\":true,\"tailnetSsh\":true"
+  fi
+  on "$TS" status
+  rsh "$TS" "sudo -n cat /var/lib/rora-restore/state.json" > "$OUT/host-state.json"
+  rsh "$TS" "sudo -n cat /var/lib/rora-restore/verify.json" > "$OUT/host-verify.json"
+  note done "\"tailnetIp\":\"$TS\",\"kit\":\"$COMMIT\""
+  receipt install
+  ;;
+
+promote)
+  NEW=${1:?new tailnet ip}; OLD=${2:?old tailnet ip}
+  if [ "${3:-}" = --plan ]; then cat "$HERE/PROMOTE-PLAN.md"; exit 0; fi
+  note promote "\"new\":\"$NEW\",\"old\":\"$OLD\",\"out\":\"$OUT\""
+  push_kit "$OLD"; push_kit "$NEW"
+  on "$NEW" status; on "$OLD" status
+  wait_api_healthy || fail api_not_healthy_before_promote
+  port_open "$OLD" 6543 || fail data_port_not_reachable_before_freeze   # proves the freeze check below means something
+  PHASE=frozen
+  on "$OLD" freeze                                   # outage starts: the API can neither read nor write
+  if port_open "$OLD" 6543 || port_open "$OLD" 8000; then fail freeze_not_effective; fi
+  note freeze-start "\"provedFromTailnet\":true"
+  P=$(on "$OLD" point | tail -1 | python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(d["point"] if d.get("ok") else "")')
+  [ -n "$P" ] || fail fresh_point_failed_run_rollback
+  on "$NEW" wipe
+  on "$NEW" restore "$P"
+  verifiers "$OLD" "$NEW"
+  on "$NEW" stack-up
+  on "$NEW" storage
+  on "$NEW" verify
+  fingerprints "$OLD" "$NEW"
+  exact_counts "$OLD" "$OUT/counts-old.txt"; exact_counts "$NEW" "$OUT/counts-new.txt"
+  if ! diff -q "$OUT/counts-old.txt" "$OUT/counts-new.txt" >/dev/null; then
+    note counts "\"tables\":$(wc -l < "$OUT/counts-old.txt"),\"differing\":$(diff "$OUT/counts-old.txt" "$OUT/counts-new.txt" | grep -c '^<' || true)"
+    fail counts_differ_under_freeze_run_rollback
+  fi
+  note counts "\"tables\":$(wc -l < "$OUT/counts-old.txt"),\"differing\":0"
+  # The switch: the old host steps aside (stopped, nothing deleted), the new one takes the tag and the name.
+  PHASE=switching
+  on "$OLD" timers-off
+  on "$OLD" stack-stop
+  on "$OLD" unfreeze
+  on "$OLD" rename rora-data-old
+  on "$NEW" retag-host
+  on "$NEW" rename rora-data-vps
+  [ "$(rsh "$NEW" "tailscale ip -4 | head -1")" = "$NEW" ] || fail new_tailnet_ip_changed_reconfigure
+  wait_api_healthy || fail api_not_healthy_after_switch_run_rollback
+  note freeze-end
+  PHASE=promoted
+  on "$NEW" timers-on
+  on "$NEW" cleanup
+  on "$NEW" shred-secrets
+  on "$NEW" status; on "$OLD" status
+  note done "\"point\":\"$P\",\"kit\":\"$COMMIT\""
+  receipt promote
+  ;;
+
+rollback)
+  NEW=${1:?new tailnet ip}; OLD=${2:?old tailnet ip}
+  note rollback "\"new\":\"$NEW\",\"old\":\"$OLD\",\"out\":\"$OUT\""
+  on "$NEW" freeze
+  if port_open "$NEW" 6543 || port_open "$NEW" 8000; then fail freeze_not_effective_on_new; fi
+  on "$NEW" timers-off
+  on "$NEW" stack-stop
+  on "$NEW" rename rora-data-retired
+  on "$OLD" unfreeze
+  on "$OLD" rename rora-data-vps
+  on "$OLD" stack-start
+  on "$OLD" timers-on
+  wait_api_healthy || fail api_not_healthy_after_rollback
+  on "$NEW" status; on "$OLD" status
+  note done
+  receipt rollback
+  ;;
+
+*)
+  sed -n '2,12p' "$0"; exit 2
+  ;;
+esac

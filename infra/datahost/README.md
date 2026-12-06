@@ -1,0 +1,122 @@
+# Rora data host installer v2
+
+Installer v2 (#2968, 6 Dec 2026) moves Rora's data plane to a new machine in one command run over SSH. It
+works on any provider; the first use is OVH VPS-3 to VPS-2. It supersedes the August kit
+(`infra/vps/install-rora-data.sh` and `restore-*.sh`). It reuses the reviewed pieces: `bootstrap-host.sh`, the
+recovery job, the uptime checker, and the bindings and private-DNS files.
+
+```
+infra/datahost/rora-datahost install  <host> [--old <old-tailnet-ip>] [--fresh]
+infra/datahost/rora-datahost promote  <new-tailnet-ip> <old-tailnet-ip> [--plan]
+infra/datahost/rora-datahost rollback <new-tailnet-ip> <old-tailnet-ip>
+```
+
+Run it from the operator workstation (rora-dev). Each step prints one JSON line and records it in the run
+folder (`~/rora-datahost-runs/<stamp>/`). A finished run also leaves `receipt.json` there. Output holds
+names, counts and times only, never secrets, object keys or row values.
+
+## What the new host needs
+
+- A fresh Ubuntu LTS image.
+- SSH as `ubuntu` (any sudo user, set with `RORA_DH_USER`) or root, with the installer key
+  (`RORA_DH_KEY`, default `~/.ssh/rora-datahost`).
+- Outbound internet.
+- Two files the owner places. The installer checks them by mode and never prints them:
+  - `/root/rora-secrets/tailnet-authkey`, root 0600: a tailnet auth key tagged `tag:rora-data-candidate`.
+    It is not ephemeral and is pre-approved.
+  - `/root/rora-secrets/recovery.key`, root 0600: the private key that opens recovery points (runbook §2).
+- At promote, optionally `/root/rora-secrets/tailnet-authkey-host`: a key tagged `tag:rora-data-host`.
+  Without it, the owner flips the tag in the admin console at the cut-over and promote waits for it.
+- Tailnet policy: `tag:rora-data-candidate` in `tagOwners`, a `rora-wsl` grant on tcp:22, and an SSH accept rule
+  for it. The candidate gets **no** data-port grant, so the Railway bridges cannot reach a half-restored node.
+- With `--old`, four files are piped from the old host, root 0600: the recovery config, the off-site (R2)
+  credential, the recipient certificate and the uptime alert file. They are never written to the workstation.
+  Without `--old`, the operator places them.
+
+## install
+
+1. **Bootstrap.**
+   - Docker at the live version where it is still offered (29.7.2, compose 5.5.0), held.
+   - Tailscale 1.104.6, held.
+   - `bootstrap-host.sh`: updates, keys-only sshd, Docker's IPv6 `daemon.json` as live, UFW
+     (deny inbound, `tailscale0` allowed), unattended upgrades.
+   - rclone, and 2 GB of swap.
+2. **Join** the tailnet as `rora-data-candidate`, with `tag:rora-data-candidate` and Tailscale SSH (as live).
+   The host is marked `candidate` in `/etc/rora/datahost-role`.
+3. **Host files and timers.**
+   - The recovery config points at this host's tailnet address.
+   - `rora-recovery.timer` and `rora-uptime.timer` are installed but stay **disabled until promote**.
+   - The data-plane units are installed and enabled, as live.
+4. **Restore** (`host/rora_restore.py`):
+   - `fetch`: the newest off-site point, by name.
+   - `decrypt`: with the owner's key. Every file is checked against `hashes.json`.
+   - `census`: per-table row counts read from the dump's own data.
+   - `configure`: `/opt/rora-data` from the point's configuration. The files the point does not carry come from
+     the repository: bindings, the IPv6 override, the private-DNS compose, Corefile and zone, and the upstream
+     `self-hosted/v0.8.0` functions. All of them are byte-identical to the live host on 6 Dec. Only
+     `RORA_TAILNET_IP` and the zone's A record change.
+   - `images`: every image is pulled **by digest** and tagged as compose expects (`stack/images.lock`).
+   - `restore-db`, the August lesson:
+     - Roles are applied first: create-if-missing, then every attribute and membership.
+     - The image's `postgres` database is dropped, and the point's is restored with
+       `pg_restore --create --exit-on-error`. That brings the database's own owner, ACL and settings too.
+     - No error is tolerated.
+5. **Verifiers.** Every role password verifier is piped from the old host. The point has none, by design
+   (`--no-role-passwords`). Without them `rora_session_store` and `rora_audit_ro` could not log in through
+   the pooler.
+6. **Stack up**, then **storage**:
+   - Every object is re-uploaded through the Storage API, so this host assigns its own `version`
+     (the version rule: never copy the volume, never reapply an old version).
+   - Each object keeps its Cache-Control.
+   - Every other column is then put back from a pre-upload snapshot: id, owner, times, metadata.
+7. **Verify** (all of these must pass):
+   - census = exact counts for every table;
+   - every object fetched byte-level (size and sha256), plus a Range request returning 206;
+   - no data port on a wildcard address;
+   - every container on its pinned digest;
+   - with `--old`, the catalog fingerprint (`host/fingerprint.sql`) equals the old host's in every category:
+     roles, memberships, password verifiers, schemas, relations, effective grants, column grants, RLS,
+     policies, functions, default privileges, triggers, event triggers, extensions, publications, the
+     database ACL and settings.
+8. **Key proof** (runbook §4). `keyRecoveryTested` is set in the recovery config with its evidence: point,
+   sha256, time, files verified.
+9. **Cleanup and SSH.**
+   - The decrypted point and the ciphertext are shredded.
+   - Once SSH over the tailnet is proved from the workstation, public SSH closes (marker
+     `/etc/rora/public-ssh-closed`, which `bootstrap-host.sh` honours on a re-run).
+
+`--fresh` first wipes a **candidate**: stack, volumes and data. It refuses a host tagged `tag:rora-data-host`
+or marked anything but `candidate`.
+
+## promote
+
+See `PROMOTE-PLAN.md` (`rora-datahost promote ... --plan` prints it). In short:
+
+1. Freeze writes on the old host. Tailnet clients get a reset on :8000 and :6543.
+2. Take a fresh point with the recovery job itself.
+3. Restore and verify it on the new host. Exact counts must equal the frozen old host's.
+4. Switch. The old host stops (nothing deleted) and is renamed `rora-data-old`. The new host takes
+   `tag:rora-data-host` and the name `rora-data-vps`.
+5. Timers switch over. The new host shreds the owner's key.
+
+The Railway bridges dial `rora-data-vps.tail3e8e6b.ts.net`, so nothing changes on Railway.
+
+If promote stops before the switch, the old host simply serves again. If it stops after the switch began,
+`rollback` runs on its own.
+
+## rollback
+
+- The new host is frozen, stopped (nothing deleted), renamed `rora-data-retired`, and its timers are disabled.
+- The old host takes the name `rora-data-vps` back, starts its stack, and re-enables its timers.
+- Writes made on the new host after the switch are **not** carried back. A rollback is meant for the
+  smoke-test minutes.
+
+## Not covered
+
+- Point-in-time recovery between points.
+- A restore from a point older than the old host's current state. That needs the privacy authority overlay
+  (`exportRestorePrivacy.mjs`, runbook §4). A planned move does not: its point is taken under the freeze.
+- Without `--old` (old host lost), the role password verifiers cannot be carried. Reset those roles and have
+  the owner update the matching Railway variables.
+- The tailnet split-DNS entry for `data.rorasocial.com` names the old host's address. Only operator machines
+  use it; the API does not.

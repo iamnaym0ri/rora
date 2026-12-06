@@ -1,0 +1,23 @@
+# Blocks until this host actually holds its Tailscale address.
+#
+# The private DNS container binds a SPECIFIC address (100.x:53). A bind to an
+# address the interface does not yet carry fails outright, and at boot Docker and
+# tailscaled start in parallel. `restart: unless-stopped` recovers it by retry,
+# but "eventually, by retry" is not a property a data host should rely on.
+#
+# No sleep: it polls for the actual condition and fails loudly if it never
+# arrives, which beats a data plane that is silently half-up.
+[Unit]
+Description=Wait for the Rora Tailscale address
+After=tailscaled.service network-online.target
+Wants=tailscaled.service
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'for i in $(seq 1 120); do ip -4 -o addr show tailscale0 2>/dev/null | grep -q "100\\." && exit 0; sleep 1; done; echo "tailscale0 never received an address" >&2; exit 1'
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target

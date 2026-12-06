@@ -1,0 +1,31 @@
+# Brings the Rora private data plane up in a defined order.
+#
+# Docker's restart policy is what keeps containers running; this unit provides a
+# deterministic start after the Tailscale address exists, and one place to ask
+# "is the data plane up?" rather than inferring it from eleven containers.
+[Unit]
+Description=Rora private data plane (self-hosted Supabase + private DNS)
+After=docker.service rora-tailscale-address.service
+Requires=docker.service
+# Requires, not Wants. Under Tailscale Serve the tailnet address was needed only
+# by the Serve unit, which waited for it itself, so a slow address was harmless
+# here. With the direct tailnet bind the address is load-bearing for CONTAINER
+# STARTUP: docker cannot publish 100.x:8000 before that address exists, and the
+# failure mode is a crash-looping gateway rather than a clear error. Requires
+# makes the data plane refuse to start rather than start broken.
+Requires=rora-tailscale-address.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=ubuntu
+Group=docker
+WorkingDirectory=/opt/rora-data/supabase
+ExecStart=/usr/bin/docker compose up -d
+ExecStart=/bin/sh -c 'cd /opt/rora-data/private-dns && RORA_DNS_BIND_IP=$(tailscale ip -4) /usr/bin/docker compose up -d'
+# No ExecStop on purpose: stopping the unit must not tear down the data plane,
+# so `systemctl restart` re-asserts desired state with no window where it is down.
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

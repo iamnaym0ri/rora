@@ -1,0 +1,34 @@
+# Promote plan: write-freeze and cut-over (installer v2)
+
+**When:** a quiet hour. It must avoid the 04:15Z recovery job (up to 04:22Z) and the ~10:22Z retention run.
+In the 14 days to 6 Dec, the quietest hours were 06Z-07Z and 14Z-16Z.
+
+**Before:**
+- The candidate passed `install` with its receipt.
+- The owner's key is still on the new host.
+- Optional: the host-tagged auth key is at `/root/rora-secrets/tailnet-authkey-host`.
+- The API `/health` reports Supabase and the session store healthy.
+
+| # | Step | Where | Outage | Typical |
+|---|------|-------|--------|---------|
+| 0 | kit on both hosts, status, API health | both | no | 1 min |
+| 1 | **freeze**: reset tailnet clients on :8000/:6543 (iptables DOCKER-USER + INPUT, comment `rora-freeze`); uptime timer paused | old | **starts** | seconds |
+| 2 | fresh point: `rora-recovery.service` (sealed, copied off-site, verified) | old | yes | ~1.5 min |
+| 3 | wipe, fetch exactly that point, decrypt, census, configure, images, restore-db | new | yes | measured at install |
+| 4 | verifiers old to new; stack up; storage re-upload; verify | new | yes | measured at install |
+| 5 | catalog fingerprint equal; **exact counts of every table equal** (old is frozen) | both | yes | ~1 min |
+| 6 | old: timers off, stack stopped (not removed), freeze lifted, renamed `rora-data-old` | old | yes | ~1 min |
+| 7 | new: `tag:rora-data-host` (key or console) and the name `rora-data-vps` | new | yes | ~1 min |
+| 8 | API `/health`: Supabase and session store healthy through the bridges | API | **ends** | ~1 min |
+| 9 | new: timers on; decrypted point and the owner's secrets shredded | new | no | 1 min |
+| 10 | smoke: login, feed, image post, DM, Verse entry, realtime, the observer, uptime (account 28 only) | API | no | ~10 min |
+
+**During the outage:** the API answers, but every database call fails. Apps show their error toasts. No write
+is accepted, so nothing is lost.
+
+**Abort before step 6:** the freeze is lifted and the old host serves again. The new host stays a candidate.
+
+**Abort at or after step 6:** run `rollback`. The old host takes the name back and starts again.
+
+**Railway:** nothing changes. The bridges' `TARGET_ADDR` is `rora-data-vps.tail3e8e6b.ts.net:{8000,6543}`
+(read 6 Dec), and that name moves to the new host.
