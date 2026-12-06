@@ -25,6 +25,64 @@ dns_dir() { (cd /opt/rora-data/private-dns && RORA_DNS_BIND_IP=$(tailscale ip -4
 
 step=${1:-}; shift || true
 case "$step" in
+operator)
+  # First contact as root, on an image with no usable sudo user (Contabo: root with a password; its `ubuntu` is
+  # locked and has no key). The operator logs in with the keys root has (the installer key the owner placed),
+  # has no password at all, and uses sudo without one. Any provider: run once, as root, before everything else.
+  op=${1:-}
+  [[ "$op" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] && [ "$op" != root ] || die operator operator_name_invalid
+  [ -s /root/.ssh/authorized_keys ] || die operator root_has_no_authorized_keys
+  id -u "$op" >/dev/null 2>&1 || adduser --disabled-password --gecos "" "$op" >/dev/null
+  passwd -l "$op" >/dev/null 2>&1 || true
+  [ "$(passwd -S "$op" | awk '{print $2}')" = L ] || die operator operator_password_not_locked
+  usermod -aG sudo "$op"
+  home=$(getent passwd "$op" | cut -d: -f6)
+  install -d -m 0700 -o "$op" -g "$op" "$home/.ssh"
+  touch "$home/.ssh/authorized_keys"
+  cat "$home/.ssh/authorized_keys" /root/.ssh/authorized_keys | awk 'NF && !seen[$0]++' > "$home/.ssh/authorized_keys.new"
+  install -m 0600 -o "$op" -g "$op" "$home/.ssh/authorized_keys.new" "$home/.ssh/authorized_keys"; rm -f "$home/.ssh/authorized_keys.new"
+  printf '%s ALL=(ALL) NOPASSWD:ALL\n' "$op" > /etc/sudoers.d/.rora-operator.tmp   # a dotted name is ignored by sudo
+  chmod 0440 /etc/sudoers.d/.rora-operator.tmp
+  visudo -cqf /etc/sudoers.d/.rora-operator.tmp || { rm -f /etc/sudoers.d/.rora-operator.tmp; die operator sudoers_invalid; }
+  mv /etc/sudoers.d/.rora-operator.tmp /etc/sudoers.d/90-rora-operator
+  ok operator "\"user\":\"$op\",\"passwordLocked\":true,\"keys\":$(grep -c '^ssh-' "$home/.ssh/authorized_keys"),\"sudo\":\"nopasswd\""
+  ;;
+
+ssh-keys-only)
+  # Keys only, and root does not log in over SSH (the operator uses sudo; the provider's console still works).
+  # A drop-in that sorts first: sshd keeps the first value it reads, and a cloud image's own drop-in may turn
+  # passwords ON (Contabo's 50-cloud-init.conf does), which an edit of sshd_config itself never overrides.
+  install -d -m 0755 /etc/ssh/sshd_config.d /run/sshd
+  printf '%s\n' '# Rora data host (installer v2): keys only; root does not log in over SSH.' \
+    'PasswordAuthentication no' 'KbdInteractiveAuthentication no' 'PermitRootLogin no' > /etc/ssh/sshd_config.d/00-rora-keys-only.conf
+  chmod 0644 /etc/ssh/sshd_config.d/00-rora-keys-only.conf
+  sshd -t || die ssh-keys-only sshd_config_invalid
+  systemctl reload ssh 2>/dev/null || systemctl reload sshd
+  eff=$(sshd -T -C user=root,host=check,addr=192.0.2.1 | grep -E '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin) ' | sort | tr '\n' ' ')
+  [ "$eff" = "kbdinteractiveauthentication no passwordauthentication no permitrootlogin no " ] || die ssh-keys-only effective_config_not_keys_only
+  ok ssh-keys-only "\"passwordAuthentication\":\"no\",\"kbdInteractiveAuthentication\":\"no\",\"permitRootLogin\":\"no\""
+  ;;
+
+reboot-if-required)
+  # A pending kernel or libc (the image's own, or bootstrap's upgrade) is booted before the tailnet join and the
+  # restore, so the data plane never starts on a kernel that is about to change.
+  if [ -e /var/run/reboot-required ]; then
+    pkgs=$(sort -u /var/run/reboot-required.pkgs 2>/dev/null | tr '\n' ' ' | tr -dc 'a-z0-9.+ -')
+    systemd-run --quiet --on-active=5 --unit=rora-reboot systemctl reboot
+    ok reboot-if-required "\"rebooting\":true,\"kernel\":\"$(uname -r)\",\"packages\":\"${pkgs% }\""
+  else
+    ok reboot-if-required "\"rebooting\":false,\"kernel\":\"$(uname -r)\""
+  fi
+  ;;
+
+boot-check)
+  newest=$(find /boot -maxdepth 1 -name 'vmlinuz-*' -printf '%f\n' | sed 's/^vmlinuz-//' | sort -V | tail -1)
+  [ "$(uname -r)" = "$newest" ] || die boot-check running_kernel_is_not_the_newest_installed
+  [ ! -e /var/run/reboot-required ] || die boot-check reboot_still_required
+  systemctl is-active --quiet docker || die boot-check docker_not_active
+  ok boot-check "\"kernel\":\"$(uname -r)\",\"swapMB\":$(free -m | awk '/Swap:/{print $2}'),\"held\":\"$(apt-mark showhold | sort | tr '\n' ' ' | sed 's/ $//')\""
+  ;;
+
 preflight)
   . /etc/os-release
   [ "$ID" = ubuntu ] && [[ "$VERSION" == *LTS* ]] || die preflight ubuntu_lts_required
@@ -36,6 +94,8 @@ preflight)
 
 bootstrap)
   export DEBIAN_FRONTEND=noninteractive
+  # A fresh image runs its own apt jobs at first boot: wait for the lock instead of failing on it.
+  echo 'DPkg::Lock::Timeout "600";' > /etc/apt/apt.conf.d/90rora-lock-timeout
   apt-get update -qq && apt-get install -y -qq ca-certificates curl gnupg >/dev/null
   if ! command -v docker >/dev/null; then
     # Docker from docker.com, at the live host's version when the repository still offers it.
@@ -183,7 +243,9 @@ close-public-ssh)
 
 wipe)
   # Candidate only. Removes the restored stack and data, keeps the host, the tailnet identity and the secrets.
-  is_production && die wipe refusing_a_production_host
+  # Never the serving host: it is the one named rora-data-vps, and its role is not candidate. A candidate the owner
+  # has already tagged tag:rora-data-host for promote (step 0) is still a candidate and may be wiped.
+  ts_self | grep -q '"name": "rora-data-vps\.' && die wipe refusing_the_serving_name
   [ "$(role)" = candidate ] || die wipe "host_role_is_$(role)"
   [ -d /opt/rora-data/supabase ] && compose_dir down -v --remove-orphans >/dev/null 2>&1 || true
   [ -d /opt/rora-data/private-dns ] && dns_dir down --remove-orphans >/dev/null 2>&1 || true
@@ -232,11 +294,47 @@ rename)
   ts_self | grep -q "\"name\": \"$name\." || die rename "tailnet_name_not_$name"
   ok rename "\"self\":$(ts_self)"
   ;;
+await-host-tag)
+  # Promote step 0: the owner has flipped this candidate's tag to tag:rora-data-host in the admin console (or a
+  # host-tagged key is in /root/rora-secrets/tailnet-authkey-host). Waits up to 10 minutes; the role stays candidate.
+  [ "$(role)" = candidate ] || die await-host-tag "host_role_is_$(role)"
+  if ! is_production && secret_ok "$SECRETS/tailnet-authkey-host"; then
+    sed -i 's/\r//g' "$SECRETS/tailnet-authkey-host"
+    tailscale up --force-reauth --auth-key="file:$SECRETS/tailnet-authkey-host" --hostname=rora-data-candidate --advertise-tags=tag:rora-data-host --ssh --operator="$OPERATOR" >/dev/null
+  fi
+  for _ in $(seq 1 200); do is_production && break; sleep 3; done
+  is_production || die await-host-tag tag_rora_data_host_not_present
+  ok await-host-tag "\"self\":$(ts_self),\"role\":\"$(role)\""
+  ;;
+
+bridge-latency)
+  # The Railway bridges (tag:rora-backend-egress) as this host sees them over the tailnet. Only a node tagged
+  # tag:rora-data-host can see them, so a candidate measures this at promote step 0, before any freeze.
+  ts_json | python3 -c '
+import json, sys
+peers = (json.load(sys.stdin).get("Peer") or {}).values()
+for p in peers:
+    if "tag:rora-backend-egress" in (p.get("Tags") or []) and p.get("TailscaleIPs"):
+        print(p["TailscaleIPs"][0], (p.get("HostName") or "bridge").replace(" ", "_"))' > /run/rora-bridges
+  [ -s /run/rora-bridges ] || die bridge-latency no_bridge_visible_tag_rora_data_host_missing
+  out='['
+  while read -r ip name; do
+    pongs=$(tailscale ping --until-direct=false -c 10 --timeout 3s "$ip" </dev/null 2>/dev/null || true)
+    ms=$(printf '%s\n' "$pongs" | sed -n 's/.* in \([0-9.]*\)ms.*/\1/p')
+    [ -n "$ms" ] || die bridge-latency "no_pong_from_${name//[^a-z-]/}"
+    via=$(printf '%s\n' "$pongs" | grep -c 'via DERP' || true)
+    stats=$(printf '%s\n' $ms | sort -n | awk '{a[NR]=$1} END {printf "\"pongs\":%d,\"minMs\":%s,\"medianMs\":%s,\"maxMs\":%s", NR, a[1], a[int((NR+1)/2)], a[NR]}')
+    out="$out{\"bridge\":\"$name\",$stats,\"viaRelay\":$via},"
+  done < /run/rora-bridges
+  rm -f /run/rora-bridges
+  ok bridge-latency "\"bridges\":${out%,}]"
+  ;;
+
 retag-host)
-  # The new host takes tag:rora-data-host and the production name. With a host-tagged key in
-  # /root/rora-secrets/tailnet-authkey-host this is a re-authentication; without one, the owner flips the tag in
-  # the admin console and this waits for it (up to 10 minutes).
-  if secret_ok "$SECRETS/tailnet-authkey-host"; then
+  # The new host becomes the production role. Its tag:rora-data-host is normally already there (the owner's
+  # console flip before promote, checked at step 0). With a host-tagged key in /root/rora-secrets/tailnet-authkey-host
+  # this is a re-authentication; otherwise it waits for the tag (up to 10 minutes).
+  if ! is_production && secret_ok "$SECRETS/tailnet-authkey-host"; then
     sed -i 's/\r//g' "$SECRETS/tailnet-authkey-host"
     tailscale up --force-reauth --auth-key="file:$SECRETS/tailnet-authkey-host" --hostname=rora-data-vps --advertise-tags=tag:rora-data-host --ssh --operator="$OPERATOR" >/dev/null
   fi

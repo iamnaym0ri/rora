@@ -2,18 +2,20 @@
 # Rora data host installer v2 (#2968). Provider-neutral: any fresh Ubuntu LTS with SSH and outbound internet.
 # Run from the operator workstation (rora-dev). See infra/datahost/README.md.
 #
-#   rora-datahost install  <host> [--old <old-tailnet-ip>] [--fresh]
+#   rora-datahost install  <host> [--old <old-tailnet-ip>] [--fresh] [--key-bundle <recovery-bundle.tar>]
 #   rora-datahost promote  <new-tailnet-ip> <old-tailnet-ip> [--plan]
 #   rora-datahost rollback <new-tailnet-ip> <old-tailnet-ip>
 #
-# Environment: RORA_DH_USER (default ubuntu: a sudo user, or root), RORA_DH_KEY (default ~/.ssh/rora-datahost),
+# Environment: RORA_DH_USER (default ubuntu: the operator, a sudo user; on an image whose only login is root the
+# installer creates or adopts it), RORA_DH_KEY (default ~/.ssh/rora-datahost),
 # RORA_DH_OUT (run folder; default ~/rora-datahost-runs/<stamp>). Every step prints and records one JSON line.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
 KEY=${RORA_DH_KEY:-$HOME/.ssh/rora-datahost}
-RUSER=${RORA_DH_USER:-ubuntu}
+OPERATOR=${RORA_DH_USER:-ubuntu}
+RUSER=$OPERATOR   # the SSH login: the operator, or root only for first contact
 OUT=${RORA_DH_OUT:-$HOME/rora-datahost-runs/$(date -u +%Y%m%dT%H%M%SZ)}
 SSHO=(-o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 -o IdentitiesOnly=yes -i "$KEY"
       -o UserKnownHostsFile="$HOME/.ssh/rora-datahost-known_hosts" -o StrictHostKeyChecking=accept-new)
@@ -23,7 +25,7 @@ mkdir -p "$OUT"
 log() { printf '%s\n' "$*" | tee -a "$OUT/steps.jsonl"; }
 note() { log "{\"driver\":\"$1\",\"at\":\"$(date -u +%FT%TZ)\"${2:+,$2}}"; }
 rsh() { local host=$1; shift; ssh "${SSHO[@]}" "$RUSER@$host" "$@"; }
-on() { local host=$1; shift; rsh "$host" "sudo -n RORA_OPERATOR=$RUSER bash /opt/rora-install/datahost/host/rora-host.sh $*" | tee -a "$OUT/steps.jsonl"; }
+on() { local host=$1; shift; rsh "$host" "sudo -n RORA_OPERATOR=$OPERATOR bash /opt/rora-install/datahost/host/rora-host.sh $*" | tee -a "$OUT/steps.jsonl"; }
 fail() { note failed "\"code\":\"$1\""; exit 1; }
 
 push_kit() {
@@ -40,7 +42,7 @@ pipe_file() { rsh "$1" "sudo -n cat $3" | rsh "$2" "sudo -n sh -c 'umask 077; mk
 verifiers() {  # every role password verifier, old -> new (the point carries none: --no-role-passwords)
   echo "SET default_transaction_read_only = on; SELECT format('ALTER ROLE \"%s\" PASSWORD %L;', rolname, rolpassword) FROM pg_authid WHERE rolpassword IS NOT NULL ORDER BY 1;" \
     | rsh "$1" "sudo -n docker exec -i supabase-db psql -X -q -At -U supabase_admin -d postgres" \
-    | rsh "$2" "sudo -n RORA_OPERATOR=$RUSER bash /opt/rora-install/datahost/host/rora-host.sh verifiers" | tee -a "$OUT/steps.jsonl"
+    | rsh "$2" "sudo -n RORA_OPERATOR=$OPERATOR bash /opt/rora-install/datahost/host/rora-host.sh verifiers" | tee -a "$OUT/steps.jsonl"
 }
 
 fingerprints() {  # catalog: roles, memberships, verifiers, grants, RLS, policies, functions, default ACLs ...
@@ -54,6 +56,57 @@ fingerprints() {  # catalog: roles, memberships, verifiers, grants, RLS, policie
 exact_counts() {  # every table, exact count (used while writes are frozen)
   local sql="SET default_transaction_read_only = on; SELECT n.nspname||'.'||c.relname||'|'||(xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM ONLY %I.%I', n.nspname, c.relname), false, true, '')))[1]::text FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind='r' AND n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_%' AND NOT (n.nspname='realtime' AND c.relname ~ '^messages_[0-9]') ORDER BY 1;"
   echo "$sql" | rsh "$1" "sudo -n docker exec -i supabase-db psql -X -q -At -U supabase_admin -d postgres" > "$2"
+}
+
+pubhash() { openssl pkey -pubout -outform DER 2>/dev/null | sha256sum | cut -c1-64; }            # private key on stdin
+crthash() { openssl x509 -pubkey -noout | openssl pkey -pubin -pubout -outform DER | sha256sum | cut -c1-64; }  # certificate on stdin
+
+first_contact() {  # an image whose only login is root: make the operator, prove it, close password login
+  if ! rsh "$1" true 2>/dev/null; then
+    RUSER=root rsh "$1" true || fail ssh_unreachable
+    RUSER=root push_kit "$1"
+    RUSER=root on "$1" operator "$OPERATOR"
+    rsh "$1" "sudo -n true" || fail operator_key_login_or_sudo_not_proved
+    note operator "\"user\":\"$OPERATOR\",\"keyLogin\":true,\"sudo\":\"nopasswd\""
+  fi
+  push_kit "$1"
+  on "$1" ssh-keys-only
+  # Proved from here as well: the server offers public keys only, to root too.
+  local offered; offered=$(ssh -o BatchMode=yes -o PubkeyAuthentication=no -o ConnectTimeout=20 -o UserKnownHostsFile="$HOME/.ssh/rora-datahost-known_hosts" \
+    -o StrictHostKeyChecking=accept-new "root@$1" true 2>&1 | grep -o 'Permission denied ([^)]*)' || true)
+  [ "$offered" = 'Permission denied (publickey)' ] || fail password_login_still_offered
+  note ssh-keys-only "\"offered\":\"publickey\",\"provedFrom\":\"workstation\""
+}
+
+key_from_bundle() {  # the owner's recovery key, streamed from the recovery bundle: never printed, never a temp file
+  local host=$1 bundle=$2 want key live onhost
+  [ -f "$bundle" ] || fail key_bundle_missing
+  want=$(tar -xOf "$bundle" recipient.crt | crthash)
+  key=$(tar -xOf "$bundle" recipient.key | pubhash)
+  [ -n "$want" ] && [ "$key" = "$want" ] || fail key_bundle_key_does_not_pair_with_its_certificate
+  if [ -n "$OLD" ]; then
+    live=$(rsh "$OLD" "sudo -n cat /etc/rora-recovery/recipient.crt" | crthash)
+    [ "$live" = "$want" ] || fail key_bundle_does_not_pair_with_the_data_host_certificate
+  fi
+  tar -xOf "$bundle" recipient.key | rsh "$host" "sudo -n sh -c 'umask 077; install -d -m 0700 /root/rora-secrets; cat > /root/rora-secrets/recovery.key; chmod 0600 /root/rora-secrets/recovery.key'"
+  onhost=$(rsh "$host" "sudo -n openssl pkey -in /root/rora-secrets/recovery.key -pubout -outform DER | sha256sum | cut -c1-64")
+  [ "$onhost" = "$want" ] || fail key_on_host_does_not_pair
+  note recovery-key "\"source\":\"bundle\",\"bundleSha256\":\"$(sha256sum "$bundle" | cut -c1-64)\",\"pairsWithBundleCertificate\":true,\"pairsWithDataHostCertificate\":$([ -n "$OLD" ] && echo true || echo null),\"certificateFingerprint\":\"$(tar -xOf "$bundle" recipient.crt | openssl x509 -noout -fingerprint -sha256 | cut -d= -f2)\""
+}
+
+reboot_if_required() {  # a pending kernel or libc is booted before the join and the restore
+  local host=$1 before now= r
+  before=$(rsh "$host" cat /proc/sys/kernel/random/boot_id)
+  r=$(on "$host" reboot-if-required | tail -1)
+  case "$r" in *'"rebooting":true'*) ;; *) return 0 ;; esac
+  local t0=$SECONDS
+  for _ in $(seq 1 90); do
+    sleep 5; now=$(rsh "$host" cat /proc/sys/kernel/random/boot_id 2>/dev/null || true)
+    [ -n "$now" ] && [ "$now" != "$before" ] && break
+  done
+  [ -n "$now" ] && [ "$now" != "$before" ] || fail reboot_not_observed
+  note rebooted "\"seconds\":$((SECONDS - t0))"
+  on "$host" boot-check
 }
 
 port_open() { timeout 6 bash -c "exec 3<>/dev/tcp/$1/$2" 2>/dev/null; }  # this workstation has the dev grant to :8000/:6543
@@ -96,14 +149,15 @@ trap on_exit EXIT
 cmd=${1:-}; shift || true
 case "$cmd" in
 install)
-  HOST=${1:?host}; shift; OLD=; FRESH=
-  while [ $# -gt 0 ]; do case "$1" in --old) OLD=$2; shift 2 ;; --fresh) FRESH=1; shift ;; *) fail "unknown_option_$1" ;; esac; done
-  note install "\"host\":\"$HOST\",\"old\":\"$OLD\",\"fresh\":${FRESH:-0},\"out\":\"$OUT\""
-  rsh "$HOST" true || fail ssh_unreachable
-  push_kit "$HOST"
+  HOST=${1:?host}; shift; OLD=; FRESH=; BUNDLE=
+  while [ $# -gt 0 ]; do case "$1" in --old) OLD=$2; shift 2 ;; --fresh) FRESH=1; shift ;; --key-bundle) BUNDLE=$2; shift 2 ;; *) fail "unknown_option_$1" ;; esac; done
+  note install "\"host\":\"$HOST\",\"old\":\"$OLD\",\"fresh\":${FRESH:-0},\"keyBundle\":$([ -n "$BUNDLE" ] && echo true || echo false),\"out\":\"$OUT\""
+  first_contact "$HOST"
+  [ -n "$BUNDLE" ] && key_from_bundle "$HOST" "$BUNDLE"
   on "$HOST" preflight
   [ -n "$FRESH" ] && on "$HOST" wipe
   on "$HOST" bootstrap
+  reboot_if_required "$HOST"
   on "$HOST" join
   TS=$(rsh "$HOST" "tailscale ip -4 | head -1")
   if [ -n "$OLD" ]; then
@@ -140,6 +194,8 @@ promote)
   note promote "\"new\":\"$NEW\",\"old\":\"$OLD\",\"out\":\"$OUT\""
   push_kit "$OLD"; push_kit "$NEW"
   on "$NEW" status; on "$OLD" status
+  on "$NEW" await-host-tag                           # the owner's console flip (or a host-tagged key), before any freeze
+  on "$NEW" bridge-latency || fail bridges_do_not_reach_the_new_host
   wait_api_healthy || fail api_not_healthy_before_promote
   port_open "$OLD" 6543 || fail data_port_not_reachable_before_freeze   # proves the freeze check below means something
   PHASE=frozen
