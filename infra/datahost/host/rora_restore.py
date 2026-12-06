@@ -218,6 +218,19 @@ def configure(tailnet_ip, operator):
         raise Stop('env_tailnet_ip_line_missing')
     (supabase / '.env').write_text('\n'.join('RORA_TAILNET_IP=' + tailnet_ip if line.startswith('RORA_TAILNET_IP=') else line for line in env) + '\n')
     run(['chown', '-R', operator + ':' + operator, str(DATA)], 'chown_failed')
+    # 4. Modes as on the live host. The point keeps none and this script runs under umask 077, but the containers
+    #    read these files as their own users: Postgres runs its mounted init SQL as uid 101. With 0600 the image's
+    #    migrate.sh stopped at 98-webhooks.sql and none of its migrations ran (#2977). Files 0644, scripts 0755,
+    #    directories 0755; only .env stays 0600. Data directories are never touched.
+    written = [DATA / item.relative_to(source) for item in source.rglob('*') if item.is_file()] + list(copies.values()) \
+        + [supabase / '.supabase-version', dns / 'db.data.rorasocial.com']
+    directories = {DATA, supabase, dns, supabase / 'volumes/snippets'}
+    for path in written:
+        if path.name != '.env':
+            os.chmod(path, 0o755 if path.suffix == '.sh' else 0o644)
+        directories.update(parent for parent in path.parents if DATA in parent.parents)
+    for directory in directories:
+        os.chmod(directory, 0o755)
     os.chmod(supabase / '.env', 0o600)
     state(configuredAt=now(), tailnetIp=tailnet_ip)
     say('configure', files=sum(1 for p in source.rglob('*') if p.is_file()) + len(copies) + 1, tailnetIp=tailnet_ip)
@@ -245,6 +258,11 @@ def restore_db():
     started = time.time()
     compose('up', '-d', 'db', code='db_start_failed')
     wait_healthy('supabase-db')
+    # The image's own init (init scripts, then its migrations) must have finished: a failed init leaves a half-made
+    # cluster that the next start keeps ("Skipping initialization"), healthy but wrong.
+    init_log = subprocess.run(['docker', 'logs', DB], stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.decode(errors='replace')
+    if 'PostgreSQL init process complete' not in init_log or 'psql: error' in init_log:
+        raise Stop('image_init_incomplete_see_docker_logs_supabase_db')
     restore_database(point, roles)
     tables = psql("SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind IN ('r','p') AND n.nspname NOT IN ('pg_catalog','information_schema');", 'count_failed').strip()
     size = psql("SELECT pg_database_size('postgres');", 'count_failed').strip()
