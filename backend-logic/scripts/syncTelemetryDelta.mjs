@@ -36,7 +36,7 @@ import pg from "pg";
 
 const DRY = process.argv.includes("--dry-run");
 const SSH_KEY = process.env.SSH_KEY || `${process.env.HOME}/.ssh/rora_vps_migration`;
-const VPS = process.env.VPS || "ubuntu@100.115.119.16";
+const VPS = process.env.VPS || "ubuntu@rora-data-vps.tail3e8e6b.ts.net";
 const APP_ENV = process.env.APP_ENV || "/home/iamnaym0ri/projects/rora/backend-logic/.env";
 
 const TABLES = [

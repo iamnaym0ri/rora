@@ -111,7 +111,7 @@ async function health() {
 }
 
 function vpsRecoveryStatus() {
-  const out = execFileSync("ssh", ["-o", "BatchMode=yes", "-o", "HostName=100.115.119.16", "rora-vps", "sudo -n cat /var/lib/rora-recovery/status.json; echo; sudo -n python3 -c \"import json;c=json.load(open('/etc/rora-recovery/config.json'));print(json.dumps({k:c.get(k) for k in ('approved','keyRecoveryTested','destinationMode','keepDaily')}))\""], { encoding: "utf8", timeout: 60_000 });
+  const out = execFileSync("ssh", ["-o", "BatchMode=yes", "-o", "HostName=rora-data-vps.tail3e8e6b.ts.net", "rora-vps", "sudo -n cat /var/lib/rora-recovery/status.json; echo; sudo -n python3 -c \"import json;c=json.load(open('/etc/rora-recovery/config.json'));print(json.dumps({k:c.get(k) for k in ('approved','keyRecoveryTested','destinationMode','keepDaily')}))\""], { encoding: "utf8", timeout: 60_000 });
   const [status, config] = out.trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
   return { status, config };
 }

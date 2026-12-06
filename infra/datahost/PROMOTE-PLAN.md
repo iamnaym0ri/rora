@@ -26,8 +26,15 @@ In the 14 days to 6 Dec, the quietest hours were 06Z-07Z and 14Z-16Z.
 | 9 | new: timers on; decrypted point and the owner's secrets shredded | new | no | 1 min |
 | 10 | smoke: login, feed, image post, DM, Verse entry, realtime, the observer, uptime (account 28 only) | API | no | ~10 min |
 
+Smoke notes (6 Dec): post the image as 28 into its channel-hub Verse with `visibility: "private"`; 28's
+invite-only test Verse is a Reader, which refuses a generic image post (`READER_METADATA_REQUIRED`). Deleting a
+post removes its bytes at once; the purge record closes within about 3 minutes, once the CDN revocation is
+confirmed. `messages/send` answers 201 without a top-level message id, so delete the test DM by its row
+(thread 214, sender 28, since the send). Message delete is a hard delete.
+
 **Outage length** (steps 1 to 8): about 9 minutes expected; reserve 30. Measured on 6 Dec: restore and verify
-3 min 27 s with cached images, plus the old host's point at 1 min 47 s.
+3 min 27 s with cached images, plus the old host's point at 1 min 47 s. **Promote on 6 Dec (#2980): 7 min 25 s**,
+from the freeze at 19:02:52Z to a healthy API on the new host at 19:10:17Z.
 
 **During the outage:** the API answers, but every database call fails. Apps show their error toasts. No write
 is accepted, so nothing is lost.
