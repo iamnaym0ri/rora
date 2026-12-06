@@ -1,0 +1,18 @@
+2026-12-06T04:32:49Z
+## top level
+f -rw-r--r-- ubuntu 2026-08-31 MIGRATION-MANIFEST.md
+f -rw-r--r-- ubuntu 2026-08-31 SHA256SUMS.txt
+d drwxr-xr-x ubuntu 2026-08-31 infra
+d drwxr-xr-x ubuntu 2026-08-31 manifests
+d drwxr-xr-x ubuntu 2026-08-31 scripts
+## du
+309336	/opt/rora-data/payload
+## database/ files
+## storage/ summary
+storage absent
+## kept dirs
+infra files=36 bytes=175248
+manifests files=3 bytes=15293
+scripts files=8 bytes=29721
+## open handles
+0

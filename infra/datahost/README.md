@@ -92,7 +92,8 @@ or marked anything but `candidate`.
 
 See `PROMOTE-PLAN.md` (`rora-datahost promote ... --plan` prints it). In short:
 
-1. Freeze writes on the old host. Tailnet clients get a reset on :8000 and :6543.
+1. Freeze writes on the old host. Tailnet packets to :8000 and :6543 are dropped in `raw PREROUTING`, ahead of
+   Tailscale's `ts-forward` (a `DOCKER-USER` rule would never see them). The driver proves the ports closed.
 2. Take a fresh point with the recovery job itself.
 3. Restore and verify it on the new host. Exact counts must equal the frozen old host's.
 4. Switch. The old host stops (nothing deleted) and is renamed `rora-data-old`. The new host takes

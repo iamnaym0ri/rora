@@ -12,7 +12,7 @@ In the 14 days to 6 Dec, the quietest hours were 06Z-07Z and 14Z-16Z.
 | # | Step | Where | Outage | Typical |
 |---|------|-------|--------|---------|
 | 0 | kit on both hosts, status, API health | both | no | 1 min |
-| 1 | **freeze**: reset tailnet clients on :8000/:6543 (iptables DOCKER-USER + INPUT, comment `rora-freeze`); uptime timer paused | old | **starts** | seconds |
+| 1 | **freeze**: tailnet packets to :8000/:6543 dropped in `raw PREROUTING` (comment `rora-freeze`), envoy and supavisor restarted to cut open connections; uptime timer paused. Proved from rora-dev: both ports reachable before, unreachable after, or abort | old | **starts** | ~1 min |
 | 2 | fresh point: `rora-recovery.service` (sealed, copied off-site, verified) | old | yes | ~1.5 min |
 | 3 | wipe, fetch exactly that point, decrypt, census, configure, images, restore-db | new | yes | measured at install |
 | 4 | verifiers old to new; stack up; storage re-upload; verify | new | yes | measured at install |

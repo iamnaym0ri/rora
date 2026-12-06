@@ -1,0 +1,27 @@
+2026-12-06T04:32:43Z
+## top level
+f -rw-r--r-- ubuntu 2026-08-31 MIGRATION-MANIFEST.md
+f -rw-r--r-- ubuntu 2026-08-31 SHA256SUMS.txt
+d drwxr-xr-x ubuntu 2026-08-31 database
+d drwxr-xr-x ubuntu 2026-08-31 infra
+d drwxr-xr-x ubuntu 2026-08-31 manifests
+d drwxr-xr-x ubuntu 2026-08-31 scripts
+d drwxr-xr-x ubuntu 2026-08-31 storage
+## du
+83854409	/opt/rora-data/payload
+## database/ files
+5831 2026-08-31 roles-20260831T202723Z.sql
+27797791 2026-08-31 rora-selfhosted-20260831T234901Z.dump
+6312 2026-08-31 row-counts-20260831T202723Z.csv
+## storage/ summary
+files 461 bytes 55735139
+buckets: rora-media rora-resource-private channel-hub-attachments 
+  rora-media files=448
+  rora-resource-private files=4
+  channel-hub-attachments files=8
+## kept dirs
+infra files=36 bytes=175248
+manifests files=3 bytes=15293
+scripts files=8 bytes=29721
+## open handles
+0
