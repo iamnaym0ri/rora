@@ -249,6 +249,13 @@ wipe)
   [ "$(role)" = candidate ] || die wipe "host_role_is_$(role)"
   [ -d /opt/rora-data/supabase ] && compose_dir down -v --remove-orphans >/dev/null 2>&1 || true
   [ -d /opt/rora-data/private-dns ] && dns_dir down --remove-orphans >/dev/null 2>&1 || true
+  # Whatever compose missed (a container in a restart loop, or a project whose directory is already gone): every
+  # container and volume of a Rora compose project. A container left behind recreates its bind sources as empty
+  # directories once they are removed below (a `Corefile` directory, #2977).
+  rora_containers() { for id in $(docker ps -aq); do case "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$id" 2>/dev/null)" in /opt/rora-data/*) echo "$id" ;; esac; done; }
+  for id in $(rora_containers); do docker rm -f -v "$id" >/dev/null; done
+  for project in supabase rora-private-dns; do docker volume ls -q --filter "label=com.docker.compose.project=$project" | xargs -r docker volume rm >/dev/null; done
+  [ -z "$(rora_containers)" ] || die wipe rora_containers_remain
   rm -rf /opt/rora-data/supabase /opt/rora-data/private-dns
   [ -d /var/lib/rora-restore ] && find /var/lib/rora-restore -type f -exec shred -n 1 -u {} + 2>/dev/null; rm -rf /var/lib/rora-restore
   ok wipe "\"containers\":$(docker ps -aq | wc -l)"
