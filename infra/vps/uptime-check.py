@@ -6,6 +6,8 @@ Runs on the data VPS, outside Railway and Vercel, once a minute (rora-uptime.tim
      agent from a datacenter address, which would read as an outage);
      plus one database check, `media-queue` (#2729): it fails `backlog_stale` when a media or embedding job has waited
      for the embed worker longer than 10 minutes (the worker sleeps between requests, so its heartbeat can't tell);
+     plus one local check, `recovery` (#2989): it fails when the nightly recovery point failed, its off-site copy
+     failed, or no good point was made within 26 hours (read from the recovery job's root-only status file);
   2. records each result in production (public.uptime_record_check_v1, migration 68) through
      `docker exec supabase-db psql -U postgres`; the database opens an incident on the 2nd failure in a row and closes
      it on the first pass;
@@ -39,6 +41,7 @@ LABELS = {
     'site': 'Website (rorasocial.com)',
     'admin': 'Admin portal (served by the API)',
     'media-queue': 'Media screening queue (embed worker)',
+    'recovery': 'Nightly backup (recovery point)',
     'test-dryrun': 'TEST target (dry run)',
 }
 
@@ -163,6 +166,61 @@ def check_backlog(db):
     ok = oldest <= BACKLOG_MAX_AGE_S
     return {'target': BACKLOG_TARGET['key'], 'ok': ok, 'http_status': None,
             'latency_ms': min(int((time.monotonic() - started) * 1000), 120000), 'error_code': None if ok else 'backlog_stale'}
+
+
+# ── Recovery point (#2989) ─────────────────────────────────────────────────────────────────────────────────────────
+# The nightly point (rora-recovery.timer, 04:15 UTC) writes its result to a root-only status file on this host. Until
+# #2989 a failed point showed only there (the new data host's first night failed unseen, #2986). Now a failed run, a
+# failed off-site copy or no good point within 26 hours fails this target; the database opens an incident on the 2nd
+# failing minute and the owner gets the same email as for an outage, then the close email once a point succeeds.
+# Constant codes only: point names and times never leave this host.
+RECOVERY_TARGET = {'key': 'recovery', 'kind': 'recovery'}
+RECOVERY_STATUS = '/var/lib/rora-recovery/status.json'
+RECOVERY_MAX_AGE = datetime.timedelta(hours=26)
+
+
+def _when(value):
+    try:
+        at = datetime.datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+        return at if at.tzinfo else None
+    except (TypeError, ValueError):
+        return None
+
+
+def recovery_error(status, now):
+    """None when the newest point is good and fresh, else one constant code."""
+    if not isinstance(status, dict):
+        return 'recovery_status_unreadable'
+    if status.get('state') != 'succeeded':
+        return 'backup_failed'
+    completed = _when(status.get('completedAt'))
+    if completed is None or now - completed > RECOVERY_MAX_AGE:
+        return 'point_stale'
+    offhost = status.get('offhost')
+    if offhost is not None:
+        if not isinstance(offhost, dict) or offhost.get('state') != 'copied':
+            return 'offhost_copy_failed'
+        copied = _when(offhost.get('lastCopiedAt'))
+        if copied is None or now - copied > RECOVERY_MAX_AGE:
+            return 'offhost_stale'
+    if (status.get('review') or {}).get('required'):
+        return 'review_required'
+    return None
+
+
+def check_recovery(path=RECOVERY_STATUS, now=None):
+    """The recovery check. Same result shape as fetch()."""
+    started = time.monotonic()
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    try:
+        with open(path, encoding='utf-8') as source:
+            code = recovery_error(json.load(source), now)
+    except FileNotFoundError:
+        code = 'recovery_status_missing'
+    except (OSError, ValueError):
+        code = 'recovery_status_unreadable'
+    return {'target': RECOVERY_TARGET['key'], 'ok': code is None, 'http_status': None,
+            'latency_ms': min(int((time.monotonic() - started) * 1000), 120000), 'error_code': code}
 
 
 # ── Database (docker exec psql as postgres; values are validated, then quoted) ──────────────────────────────────────
@@ -290,12 +348,13 @@ def deliver_alerts(secrets, db=psql, send=send_email, log=print):
 
 
 # ── Runs ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-def run_once(secrets, now=None, db=psql, check=fetch, send=send_email, log=print, backlog=check_backlog):
+def run_once(secrets, now=None, db=psql, check=fetch, send=send_email, log=print, backlog=check_backlog, recovery=check_recovery):
     checked_at = (now or datetime.datetime.now(datetime.timezone.utc)).replace(microsecond=0)
     plan = targets(secrets)
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(plan)) as pool:
         results = list(pool.map(check, plan))
     results.append(backlog(db))
+    results.append(recovery())
     rows = db('\n'.join(record_sql(result, checked_at) for result in results))
     transitions = [json.loads(row) for row in rows]
     summary = {'event': 'uptime.run', 'at': checked_at.isoformat(), 'checks': [
