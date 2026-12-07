@@ -12,6 +12,9 @@ export const UPTIME_TARGETS = Object.freeze([
   { target: "admin", label: "Admin portal", detail: "served by the API at its concealed path" },
   // #2729: a database check, not a URL: no media or embedding job waits for the embed worker longer than 10 minutes.
   { target: "media-queue", label: "Media queue", detail: "nothing waits for the embed worker over 10 min" },
+  // #2989: read on the data host from the recovery job's status: the nightly point succeeded and was copied off-site
+  // within 26 h (a failed point opens an incident and emails the owner, like an outage).
+  { target: "recovery", label: "Backups", detail: "nightly recovery point made and copied off-site within 26 h" },
 ]);
 const KNOWN = new Map(UPTIME_TARGETS.map((entry) => [entry.target, entry]));
 export const UPTIME_WINDOWS = Object.freeze(["h24", "d7", "d30"]);

@@ -4,7 +4,7 @@
 
 The database half (incidents, owed alerts, grants) is proven on PostgreSQL in backend-logic/tests/uptime2219z.pgproof.mjs.
 """
-import datetime, importlib.util, json, pathlib, unittest
+import datetime, importlib.util, json, pathlib, tempfile, unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('uptime', HERE / 'uptime-check.py')
@@ -120,10 +120,13 @@ class Run(unittest.TestCase):
                             'latency_ms': 50, 'error_code': 'http_503' if t['key'] == 'api' else None}
         mails, logs = [], []
         send = lambda secrets, subject, text: (mails.append(subject) or True, 'resend_200')
-        summary = uptime.run_once(SECRETS, now=datetime.datetime(2026, 11, 23, 20, 30, 12, tzinfo=UTC), db=db, check=checks, send=send, log=logs.append)
+        recovery = lambda: {'target': 'recovery', 'ok': True, 'http_status': None, 'latency_ms': 0, 'error_code': None}
+        summary = uptime.run_once(SECRETS, now=datetime.datetime(2026, 11, 23, 20, 30, 12, tzinfo=UTC), db=db, check=checks, send=send,
+                                  log=logs.append, recovery=recovery)
         self.assertEqual(db.statements[0], uptime.BACKLOG_SQL, 'the media queue is read first')
-        self.assertEqual(db.statements[1].count('uptime_record_check_v1'), 5, 'one statement, five checks')
+        self.assertEqual(db.statements[1].count('uptime_record_check_v1'), 6, 'one statement, six checks')
         self.assertIn("'media-queue'", db.statements[1])
+        self.assertIn("'recovery'", db.statements[1])
         self.assertEqual(summary['transitions'], [{'t': 'api', 'x': 'opened', 'id': 7}])
         self.assertEqual(mails, ['Rora is DOWN: API (api.rorasocial.com/health)'])
         self.assertEqual(db.marked, ["SELECT public.uptime_mark_alert_v1(7, 'open', true);"])
@@ -141,7 +144,7 @@ class Run(unittest.TestCase):
         db = FakeDb()
         uptime.run_once(SECRETS, now=datetime.datetime(2026, 11, 23, 21, 7, 0, tzinfo=UTC), db=db,
                         check=lambda t: {'target': t['key'], 'ok': True, 'http_status': 200, 'latency_ms': 1, 'error_code': None},
-                        send=lambda *a: (True, 'x'), log=lambda *_: None)
+                        send=lambda *a: (True, 'x'), log=lambda *_: None, recovery=lambda: uptime.check_recovery('/nonexistent/status.json'))
         self.assertTrue(any('uptime_prune_v1' in s for s in db.statements))
 
 
@@ -181,6 +184,75 @@ class MediaQueue(unittest.TestCase):
         self.assertIn({'t': 'media-queue', 'ok': False, 's': None, 'ms': summary['checks'][-1]['ms'], 'e': 'backlog_stale'}, summary['checks'])
         self.assertIn("'media-queue'", db.statements[1])
         self.assertIn("'backlog_stale'", db.statements[1])
+
+
+class Recovery(unittest.TestCase):
+    """#2989: a failed or missing nightly point reaches the owner through the uptime incident email."""
+    NOW = datetime.datetime(2026, 12, 7, 12, 0, 0, tzinfo=UTC)
+    GOOD = {'state': 'succeeded', 'completedAt': '2026-12-07T04:46:30.884338+00:00', 'point': 'rora-recovery-20261207T044558Z.cms',
+            'offhost': {'state': 'copied', 'lastCopiedAt': '2026-12-07T04:49:08.699147+00:00', 'verified': 'download'},
+            'retention': {'points': 1}, 'review': {'required': False, 'reasons': []}}
+    # The new host's first night, 7 Dec 04:17Z (#2986), as the job wrote it.
+    FAILED = {'state': 'failed', 'failedAt': '2026-12-07T04:17:11.404364+00:00', 'lastSucceededAt': None, 'errorType': 'OSError',
+              'errorCode': 'recovery_operation_failed', 'offhost': {'state': 'no_new_point', 'lastCopiedAt': None},
+              'retention': {'error': 'recovery_operation_failed'},
+              'review': {'required': True, 'escalated': True, 'reasons': ['backup_failed', 'retention_not_applied', 'no_offhost_copy']}}
+
+    def check(self, status, now=None, raw=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / 'status.json'
+            if status is not None or raw is not None:
+                path.write_text(raw if raw is not None else json.dumps(status))
+            return uptime.check_recovery(str(path), now=now or self.NOW)
+
+    def test_a_fresh_good_point_passes(self):
+        result = self.check(self.GOOD)
+        self.assertEqual((result['target'], result['ok'], result['error_code'], result['http_status']), ('recovery', True, None, None))
+
+    def test_the_first_night_failure_fails_backup_failed(self):
+        self.assertEqual(self.check(self.FAILED)['error_code'], 'backup_failed')
+
+    def test_no_good_point_within_26_hours_fails_point_stale(self):
+        self.assertIsNone(self.check(self.GOOD, now=datetime.datetime(2026, 12, 8, 6, 46, 0, tzinfo=UTC))['error_code'])
+        self.assertEqual(self.check(self.GOOD, now=datetime.datetime(2026, 12, 8, 6, 47, 0, tzinfo=UTC))['error_code'], 'point_stale')
+
+    def test_offsite_copy_failed_or_stale(self):
+        failed = {**self.GOOD, 'offhost': {'state': 'failed', 'errorCode': 'offhost_copy_failed', 'lastCopiedAt': '2026-12-06T04:18:00+00:00'}}
+        self.assertEqual(self.check(failed)['error_code'], 'offhost_copy_failed')
+        stale = {**self.GOOD, 'offhost': {**self.GOOD['offhost'], 'lastCopiedAt': '2026-12-05T04:18:00+00:00'}}
+        self.assertEqual(self.check(stale)['error_code'], 'offhost_stale')
+        no_offhost = {k: v for k, v in self.GOOD.items() if k != 'offhost'}
+        self.assertTrue(self.check(no_offhost)['ok'], 'a job without an off-site destination is judged on its local point')
+
+    def test_review_required_fails(self):
+        review = {**self.GOOD, 'review': {'required': True, 'reasons': ['unrecognized_files_in_destination']}}
+        self.assertEqual(self.check(review)['error_code'], 'review_required')
+
+    def test_missing_or_unreadable_status(self):
+        self.assertEqual(self.check(None)['error_code'], 'recovery_status_missing')
+        self.assertEqual(self.check(None, raw='{not json')['error_code'], 'recovery_status_unreadable')
+        self.assertEqual(self.check(None, raw='[]')['error_code'], 'recovery_status_unreadable')
+
+    def test_a_failed_point_is_recorded_and_its_incident_email_names_only_codes(self):
+        db = FakeDb(transitions=[{}, {}, {}, {}, {}, {'recorded': True, 'transition': 'opened', 'incidentId': 9}],
+                    due=[{**Email.ALERT, 'id': 9, 'target': 'recovery', 'first_error': 'backup_failed', 'last_error': 'backup_failed'}])
+        mails = []
+        summary = uptime.run_once(SECRETS, now=self.NOW, db=db, send=lambda s, subject, text: (mails.append((subject, text)) or True, 'resend_200'),
+                                  check=lambda t: {'target': t['key'], 'ok': True, 'http_status': 200, 'latency_ms': 1, 'error_code': None},
+                                  log=lambda *_: None, recovery=lambda: self.check(self.FAILED))
+        self.assertIn({'t': 'recovery', 'ok': False, 's': None, 'ms': summary['checks'][-1]['ms'], 'e': 'backup_failed'}, summary['checks'])
+        self.assertIn("'backup_failed'", db.statements[1])
+        self.assertEqual(summary['transitions'], [{'t': 'recovery', 'x': 'opened', 'id': 9}])
+        subject, text = mails[0]
+        self.assertEqual(subject, 'Rora is DOWN: Nightly backup (recovery point)')
+        self.assertIn('error backup_failed', text)
+        self.assertNotIn('rora-recovery-', text)
+
+    def test_the_unit_can_read_the_status_file(self):
+        unit = (HERE / 'rora-uptime.service').read_text()
+        self.assertIn('User=root', unit)  # the status file is root-only (0700 directory)
+        self.assertNotIn('InaccessiblePaths', unit)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)
