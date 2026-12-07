@@ -9,6 +9,7 @@ recovery job, the uptime checker, and the bindings and private-DNS files.
 infra/datahost/rora-datahost install  <host> [--old <old-tailnet-ip>] [--fresh] [--key-bundle <recovery-bundle.tar>]
 infra/datahost/rora-datahost promote  <new-tailnet-ip> <old-tailnet-ip> [--plan]
 infra/datahost/rora-datahost rollback <new-tailnet-ip> <old-tailnet-ip>
+infra/datahost/rora-datahost first-point <host>
 ```
 
 Run it from the operator workstation (rora-dev). Each step prints one JSON line and records it in the run
@@ -125,6 +126,9 @@ See `PROMOTE-PLAN.md` (`rora-datahost promote ... --plan` prints it). In short:
 4. Switch. The old host stops (nothing deleted) and is renamed `rora-data-old`. The new host takes
    `tag:rora-data-host` and the name `rora-data-vps`.
 5. Timers switch over. The new host shreds the owner's key.
+6. The new host's own recovery job makes one point (sealed, copied off-site, verified). The run reports done
+   only if it succeeds (#2989). A failure stops the run without a rollback: fix the point on the new host, then
+   run `rora-datahost first-point <new>`.
 
 The Railway bridges dial `rora-data-vps.tail3e8e6b.ts.net`, so nothing changes on Railway.
 

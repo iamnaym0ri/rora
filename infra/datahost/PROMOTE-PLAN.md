@@ -24,6 +24,7 @@ In the 14 days to 6 Dec, the quietest hours were 06Z-07Z and 14Z-16Z.
 | 7 | new: production role (its tag is already there from step 0) and the name `rora-data-vps` | new | yes | ~1 min |
 | 8 | API `/health`: Supabase and session store healthy through the bridges | API | **ends** | ~1 min |
 | 9 | new: timers on; decrypted point and the owner's secrets shredded | new | no | 1 min |
+| 9a | new: its own recovery job makes one point (sealed, copied off-site, verified by download); **the run reports done only if it succeeds** (#2989). A failure stops the run without a rollback: fix the point on the new host, then `rora-datahost first-point <new>` | new | no | ~4 min (7 Dec: 85 s point, copy and download check) |
 | 10 | smoke: login, feed, image post, DM, Verse entry, realtime, the observer, uptime (account 28 only) | API | no | ~10 min |
 
 Smoke notes (6 Dec): post the image as 28 into its channel-hub Verse with `visibility: "private"`; 28's

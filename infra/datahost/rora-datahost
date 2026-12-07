@@ -5,6 +5,7 @@
 #   rora-datahost install  <host> [--old <old-tailnet-ip>] [--fresh] [--key-bundle <recovery-bundle.tar>]
 #   rora-datahost promote  <new-tailnet-ip> <old-tailnet-ip> [--plan]
 #   rora-datahost rollback <new-tailnet-ip> <old-tailnet-ip>
+#   rora-datahost first-point <host>          # the host's own recovery job makes one point (sealed, copied, verified)
 #
 # Environment: RORA_DH_USER (default ubuntu: the operator, a sudo user; on an image whose only login is root the
 # installer creates or adopts it), RORA_DH_KEY (default ~/.ssh/rora-datahost),
@@ -30,7 +31,7 @@ fail() { note failed "\"code\":\"$1\""; exit 1; }
 
 push_kit() {
   tar -C "$REPO/infra" --exclude=__pycache__ -czf - datahost supabase-bindings private-dns \
-      vps/bootstrap-host.sh vps/install-recovery.sh vps/recovery-backup.py vps/recovery-backup.config.example.json \
+      vps/bootstrap-host.sh vps/install-recovery.sh vps/recovery-backup.py vps/recovery-paths.py vps/recovery-backup.config.example.json \
       vps/rora-recovery.service vps/rora-recovery.timer vps/uptime-check.py vps/rora-uptime.service vps/rora-uptime.timer \
     | rsh "$1" "sudo -n sh -c 'set -e; rm -rf /opt/rora-install.new; mkdir -p /opt/rora-install.new; tar -C /opt/rora-install.new -xzf -; rm -rf /opt/rora-install; mv /opt/rora-install.new /opt/rora-install; chown -R root:root /opt/rora-install; echo $COMMIT > /opt/rora-install/KIT_COMMIT'"
   note kit "\"host\":\"$1\",\"commit\":\"$COMMIT\""
@@ -130,6 +131,17 @@ for name in ('host-state.json', 'host-verify.json'):
 (out / 'receipt.json').write_text(json.dumps(receipt, indent=1))
 print(json.dumps({'driver': 'receipt', 'path': str(out / 'receipt.json'), 'steps': len(steps)}))
 PY
+}
+
+# #2989: a promote is clean only once the NEW host's own recovery job has made a good point (sealed, copied off-site and
+# verified by download). Its first night failed (#2986) because the promote's only point came from the old host. The
+# data plane has already switched when this runs, so a failure is NOT a rollback: the run stops and says so, and the
+# point is fixed on the new host (then `rora-datahost first-point <new>`). The old host stays stopped and intact.
+NP=
+first_point() {
+  NP=$(on "$1" point | tail -1 | python3 -c 'import json,sys; d=json.loads(sys.stdin.read() or "{}"); print(d["point"] if d.get("ok") else "")') || true
+  [ -n "$NP" ] || fail promoted_but_first_point_on_new_host_failed_fix_it_do_not_roll_back
+  note first-point "\"host\":\"$1\",\"point\":\"$NP\""
 }
 
 # A promote that stops part-way must never leave production frozen or split: before the switch the old host
@@ -232,9 +244,18 @@ promote)
   on "$NEW" timers-on
   on "$NEW" cleanup
   on "$NEW" shred-secrets
+  first_point "$NEW"                                 # required before the run reports done (#2989)
   on "$NEW" status; on "$OLD" status
-  note done "\"point\":\"$P\",\"kit\":\"$COMMIT\""
+  note done "\"point\":\"$P\",\"newHostPoint\":\"$NP\",\"kit\":\"$COMMIT\""
   receipt promote
+  ;;
+
+first-point)
+  HOST=${1:?host}
+  note first-point-run "\"host\":\"$HOST\",\"out\":\"$OUT\""
+  first_point "$HOST"
+  note done "\"newHostPoint\":\"$NP\""
+  receipt first-point
   ;;
 
 rollback)
