@@ -172,6 +172,16 @@ const slice = (from, to) => {
     !/await .*embedText|await .*computeEmbedding/.test(repair),
     "the read path must not compute the missing feature itself",
   );
+  // #2989: the repair wakes the sleeping embed worker after it queues the job, the way a create does; without it the
+  // job waited until the next upload (six hours on 6 Dec, #2986). Fire-and-forget: the kick is never awaited.
+  const queued = repair.indexOf("verseModel.upsertEmbeddingJob({");
+  const kick = repair.search(/triggerEmbedWorkerProcess\(\{ maxJobs: \d+, maxSeconds: \d+, traceId \}\)\s*\.catch\(/);
+  ok(kick > queued && queued >= 0, "repair must wake the embed worker after the upsert");
+  ok(!/await\s+triggerEmbedWorkerProcess/.test(repair), "the worker kick must not be awaited");
+  ok(
+    /async function triggerEmbedWorkerProcess\(/.test(service) && (service.match(/triggerEmbedWorkerProcess\(\{/g) || []).length >= 3,
+    "the repair reuses the create path's worker kick",
+  );
 }
 
 // ── 4. Board matches are deferred, not deleted ─────────────────────────────
