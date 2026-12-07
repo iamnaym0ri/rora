@@ -217,7 +217,7 @@
     "backend-logic/verseArch/translation/translationRoutes.js": "e45f570eb095201459a16bf36123eb515535477404ab1ef2487693bdc84aa678",
     "backend-logic/verseArch/verseController.js": "f37a066387e6f0e7b955c27394c380f7d22d22147a3d054b0d4ce822b0f527b6",
     "backend-logic/verseArch/verseModel.js": "22d44cdbc3c40c30574998f2967aa5eb98547e7d8eea9dcab0a7d657e1a2d010",
-    "backend-logic/verseArch/verseService.js": "c50305d5b1bbd4bd3460ceaa2ba94531468dd078254775b84e9b7f5c897130b6",
+    "backend-logic/verseArch/verseService.js": "eb3960b6a35a79e0e4794668d449cf074500b50246ebd29748499607605fa40f",
     "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md": "fdfed12a0d5cc371f479f2099cc6b0967846c2d5bf8a7045f918423dc7f1fd2f",
     "docs/reports/legal-final-repair-2026-09-07/readiness.json": "1b3ed0df755ecdeae79ed3d4a5f5e21add1217c6d5b18e30a9953dc1af68f52c",
     "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log": "a5ffada5c839d5ec618b1f377e85666fe8b2f73ea1e207d28ab85ebebecbb528",

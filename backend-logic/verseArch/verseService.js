@@ -13970,6 +13970,10 @@ function requestFeatureRepair({ postId, verseType, traceId, reason }) {
         { context: "featureRepair.enqueued", postId, verseType, reason, traceId },
         "Queued embedding repair for a post with no usable feature",
       );
+      // #2989: wake the worker the way a create does. The worker sleeps between requests and nothing else wakes it
+      // for an embedding job, so a repair queued with no upload after it waited six hours (6 Dec, #2986).
+      triggerEmbedWorkerProcess({ maxJobs: 3, maxSeconds: 25, traceId })
+        .catch((e) => logger.warn({ err: e, context: 'embedWorker' }, 'Embed worker kick failed'));
     } catch (err) {
       logger.warn(
         { err, context: "featureRepair.enqueue", postId, verseType, traceId },
