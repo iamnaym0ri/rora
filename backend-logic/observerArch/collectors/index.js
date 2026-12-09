@@ -1,5 +1,6 @@
 import { observerConfig } from "../config.js";
 import { collectorFailure } from "./helpers.js";
+import { runObserverRead } from "../../shared/observerReadRetry.js";
 import { postgresCollector } from "./postgresCollector.js";
 import { realtimeCollector } from "./realtimeCollector.js";
 import { workerCollector } from "./workerCollector.js";
@@ -44,7 +45,8 @@ export async function runCollector(collector, { now = new Date(), timeoutMs = ob
   let timer;
   try {
     const observations = await Promise.race([
-      collector.collect({ now, ...dependencies }),
+      // REFINEMENT #2998: the collector's database reads may retry once on Envoy's keep-alive reset.
+      runObserverRead(() => collector.collect({ now, ...dependencies })),
       new Promise((_, reject) => {
         timer = setTimeout(() => reject(Object.assign(new Error(`${collector.collectorId} exceeded ${effectiveTimeoutMs}ms`), { code: "collector_timeout" })), effectiveTimeoutMs);
       }),

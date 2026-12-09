@@ -4,6 +4,7 @@ dotenv.config();
 import { logger } from "./logger.js";
 import { boundedTimeoutMs, createBoundedFetch } from "./boundedFetch.js";
 import { attributeDatabaseFetch } from "./requestContext.js";
+import { retryObserverReads } from "./observerReadRetry.js";
 
 /**
  * 🔒 ENV VALIDATION (fail fast)
@@ -36,11 +37,12 @@ const SUPABASE_REQUEST_TIMEOUT_MS = boundedTimeoutMs(
 // Calls made while serving an HTTP request carry that request's opaque id, so
 // the media invalidation trigger can attribute its generation to the request
 // that caused it (shared/requestContext.js). Calls outside a request are
-// unchanged.
-const supabaseFetch = attributeDatabaseFetch(createBoundedFetch({
+// unchanged. The observer's collector reads retry once on Envoy's keep-alive reset (shared/observerReadRetry.js,
+// REFINEMENT #2998); every other call passes straight through. Each try keeps its own deadline.
+const supabaseFetch = attributeDatabaseFetch(retryObserverReads(createBoundedFetch({
   fetchImpl: globalThis.fetch,
   timeoutMs: SUPABASE_REQUEST_TIMEOUT_MS,
-}));
+})));
 
 /**
  * 🔗 Create Supabase server client (service_role)
