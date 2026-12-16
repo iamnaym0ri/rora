@@ -1,0 +1,5735 @@
+{
+ "unread-count": {
+  "path": "/rora/main/inbox/v2/unread-count",
+  "pgMsSumAtProductionMeans": {
+   "warm": 79.6,
+   "cold": 64.3,
+   "statementsMatchedPct": {
+    "warm": 100,
+    "cold": 92
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 115.8,
+    "calls": 31,
+    "rest": 28,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 13,
+    "bytes": 52905
+   },
+   {
+    "status": 200,
+    "ms": 125.5,
+    "calls": 31,
+    "rest": 28,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 13,
+    "bytes": 52905
+   },
+   {
+    "status": 200,
+    "ms": 115.5,
+    "calls": 32,
+    "rest": 29,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 14,
+    "bytes": 52938
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 112.8,
+    "calls": 36,
+    "rest": 31,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 17,
+    "bytes": 53643
+   },
+   {
+    "status": 200,
+    "ms": 104.2,
+    "calls": 36,
+    "rest": 31,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 17,
+    "bytes": 53643
+   },
+   {
+    "status": 200,
+    "ms": 85.1,
+    "calls": 36,
+    "rest": 31,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 17,
+    "bytes": 53643
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 633.5,
+    "calls": 32,
+    "rest": 28,
+    "rpc": 3,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 14,
+    "bytes": 52905
+   },
+   {
+    "status": 200,
+    "ms": 598.2,
+    "calls": 32,
+    "rest": 29,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 14,
+    "bytes": 52938
+   },
+   {
+    "status": 200,
+    "ms": 581.3,
+    "calls": 31,
+    "rest": 28,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 13,
+    "bytes": 52905
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 648.6,
+    "calls": 37,
+    "rest": 32,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 18,
+    "bytes": 53676
+   },
+   {
+    "status": 200,
+    "ms": 772.4,
+    "calls": 36,
+    "rest": 31,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 17,
+    "bytes": 53643
+   },
+   {
+    "status": 200,
+    "ms": 607.8,
+    "calls": 37,
+    "rest": 32,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 18,
+    "bytes": 53676
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 1776.1,
+    "calls": 33,
+    "rest": 29,
+    "rpc": 3,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 15,
+    "bytes": 52938
+   },
+   {
+    "status": 200,
+    "ms": 1591.1,
+    "calls": 32,
+    "rest": 29,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 14,
+    "bytes": 52938
+   },
+   {
+    "status": 200,
+    "ms": 1634.1,
+    "calls": 32,
+    "rest": 29,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 14,
+    "bytes": 52938
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 2053.4,
+    "calls": 37,
+    "rest": 32,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 18,
+    "bytes": 53676
+   },
+   {
+    "status": 200,
+    "ms": 2061.7,
+    "calls": 37,
+    "rest": 32,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 18,
+    "bytes": 53676
+   },
+   {
+    "status": 200,
+    "ms": 2089.4,
+    "calls": 37,
+    "rest": 32,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 18,
+    "bytes": 53676
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 39.4,
+    "end": 40.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 42.4,
+    "end": 48.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 43,
+    "end": 47.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 43.4,
+    "end": 49.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 43.9,
+    "end": 50.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 44.7,
+    "end": 50.9
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/inbox_conversation_snapshot_v2",
+    "bytes": 29385,
+    "start": 51.4,
+    "end": 66.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 178,
+    "start": 66.8,
+    "end": 69.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 160,
+    "start": 67.1,
+    "end": 69.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 8149,
+    "start": 70.2,
+    "end": 73.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 126,
+    "start": 73.9,
+    "end": 77.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 2994,
+    "start": 74.4,
+    "end": 77.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 78.1,
+    "end": 81.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 71,
+    "start": 78.4,
+    "end": 82.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_user_settings",
+    "bytes": 2,
+    "start": 78.7,
+    "end": 83
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_platform_containment",
+    "bytes": 2,
+    "start": 78.9,
+    "end": 82.2
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/allowed_contact_content_v1",
+    "bytes": 88,
+    "start": 83.5,
+    "end": 87.7
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/lifecycle_hidden_subjects",
+    "bytes": 2,
+    "start": 87.9,
+    "end": 95
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 95.2,
+    "end": 97.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /content_reports",
+    "bytes": 2,
+    "start": 97.9,
+    "end": 100
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 8846,
+    "start": 100.4,
+    "end": 105.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_platform_containment",
+    "bytes": 2,
+    "start": 105.6,
+    "end": 108.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 604,
+    "start": 105.9,
+    "end": 110.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 316,
+    "start": 106.1,
+    "end": 109.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /profile_verse_publications",
+    "bytes": 671,
+    "start": 106.3,
+    "end": 109.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_engagement_settings",
+    "bytes": 2,
+    "start": 106.5,
+    "end": 110.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 106.8,
+    "end": 110
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 107.1,
+    "end": 110.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 149,
+    "start": 107.4,
+    "end": 111.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_recipe_instances",
+    "bytes": 274,
+    "start": 107.7,
+    "end": 111.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 62,
+    "start": 111.9,
+    "end": 114.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 59,
+    "start": 112.1,
+    "end": 114.1
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 115.2,
+    "end": 115.7
+   }
+  ]
+ },
+ "inbox/v2": {
+  "path": "/rora/main/inbox/v2",
+  "pgMsSumAtProductionMeans": {
+   "warm": 19.6,
+   "cold": 65.6,
+   "statementsMatchedPct": {
+    "warm": 94,
+    "cold": 95
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 128.2,
+    "calls": 49,
+    "rest": 46,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 19,
+    "bytes": 53933
+   },
+   {
+    "status": 200,
+    "ms": 97.9,
+    "calls": 49,
+    "rest": 46,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 19,
+    "bytes": 53933
+   },
+   {
+    "status": 200,
+    "ms": 97.7,
+    "calls": 50,
+    "rest": 47,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 20,
+    "bytes": 53966
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 110.9,
+    "calls": 54,
+    "rest": 49,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 23,
+    "bytes": 54671
+   },
+   {
+    "status": 200,
+    "ms": 109.9,
+    "calls": 54,
+    "rest": 49,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 23,
+    "bytes": 54671
+   },
+   {
+    "status": 200,
+    "ms": 113.1,
+    "calls": 54,
+    "rest": 49,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 23,
+    "bytes": 54671
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 837.3,
+    "calls": 50,
+    "rest": 46,
+    "rpc": 3,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 20,
+    "bytes": 53933
+   },
+   {
+    "status": 200,
+    "ms": 792.2,
+    "calls": 50,
+    "rest": 47,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 20,
+    "bytes": 53966
+   },
+   {
+    "status": 200,
+    "ms": 697.4,
+    "calls": 49,
+    "rest": 46,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 19,
+    "bytes": 53933
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 935.7,
+    "calls": 55,
+    "rest": 50,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 24,
+    "bytes": 54704
+   },
+   {
+    "status": 200,
+    "ms": 917.9,
+    "calls": 55,
+    "rest": 50,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 24,
+    "bytes": 54704
+   },
+   {
+    "status": 200,
+    "ms": 949.5,
+    "calls": 55,
+    "rest": 50,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 24,
+    "bytes": 54704
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 2295.8,
+    "calls": 50,
+    "rest": 46,
+    "rpc": 3,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 20,
+    "bytes": 53933
+   },
+   {
+    "status": 200,
+    "ms": 2246.8,
+    "calls": 50,
+    "rest": 47,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 20,
+    "bytes": 53966
+   },
+   {
+    "status": 200,
+    "ms": 2249.7,
+    "calls": 50,
+    "rest": 47,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 20,
+    "bytes": 53966
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 2728,
+    "calls": 55,
+    "rest": 50,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 24,
+    "bytes": 54704
+   },
+   {
+    "status": 200,
+    "ms": 2688.5,
+    "calls": 55,
+    "rest": 50,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 24,
+    "bytes": 54704
+   },
+   {
+    "status": 200,
+    "ms": 2720.4,
+    "calls": 55,
+    "rest": 50,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 24,
+    "bytes": 54704
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 38.6,
+    "end": 39.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 41.8,
+    "end": 47.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 42.3,
+    "end": 47
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 42.9,
+    "end": 47.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 43.3,
+    "end": 48.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 43.9,
+    "end": 48.5
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/inbox_conversation_snapshot_v2",
+    "bytes": 29385,
+    "start": 48.9,
+    "end": 59.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 178,
+    "start": 59.5,
+    "end": 61.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 160,
+    "start": 59.8,
+    "end": 61.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 8149,
+    "start": 62,
+    "end": 64.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 126,
+    "start": 65.1,
+    "end": 67.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 2994,
+    "start": 65.3,
+    "end": 67.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 68.1,
+    "end": 70.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 71,
+    "start": 68.3,
+    "end": 70.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_user_settings",
+    "bytes": 2,
+    "start": 68.5,
+    "end": 71.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_platform_containment",
+    "bytes": 2,
+    "start": 68.7,
+    "end": 71.2
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/allowed_contact_content_v1",
+    "bytes": 88,
+    "start": 71.6,
+    "end": 74.4
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/lifecycle_hidden_subjects",
+    "bytes": 2,
+    "start": 74.6,
+    "end": 82.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 82.4,
+    "end": 85
+   },
+   {
+    "kind": "rest",
+    "name": "GET /content_reports",
+    "bytes": 2,
+    "start": 85.2,
+    "end": 87.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 8846,
+    "start": 87.7,
+    "end": 92.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_platform_containment",
+    "bytes": 2,
+    "start": 93.4,
+    "end": 97.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 604,
+    "start": 93.6,
+    "end": 96.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 316,
+    "start": 93.8,
+    "end": 97.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /profile_verse_publications",
+    "bytes": 671,
+    "start": 94,
+    "end": 97.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_engagement_settings",
+    "bytes": 2,
+    "start": 94.2,
+    "end": 98.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 94.4,
+    "end": 97.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 94.7,
+    "end": 98.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 149,
+    "start": 95,
+    "end": 99
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_recipe_instances",
+    "bytes": 274,
+    "start": 95.2,
+    "end": 98.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 62,
+    "start": 99.2,
+    "end": 101.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 59,
+    "start": 99.5,
+    "end": 101.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 242,
+    "start": 102.9,
+    "end": 105.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 254,
+    "start": 105.4,
+    "end": 107.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 108,
+    "end": 110.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 108.3,
+    "end": 111.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 108.5,
+    "end": 112.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 108.7,
+    "end": 113
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 127,
+    "start": 110.8,
+    "end": 113.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 127,
+    "start": 111.5,
+    "end": 114.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 127,
+    "start": 112.3,
+    "end": 115.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 127,
+    "start": 113.1,
+    "end": 116.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 114,
+    "end": 117.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 114.8,
+    "end": 117.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 115.7,
+    "end": 118.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 116.5,
+    "end": 119.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 117.2,
+    "end": 120.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 118,
+    "end": 120.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 118.7,
+    "end": 121.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 119.6,
+    "end": 121.9
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 124,
+    "end": 128
+   }
+  ]
+ },
+ "unread-summary": {
+  "path": "/rora/main/messages/unread-summary",
+  "pgMsSumAtProductionMeans": {
+   "warm": 15.1,
+   "cold": 16.9,
+   "statementsMatchedPct": {
+    "warm": 100,
+    "cold": 97
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 83.6,
+    "calls": 26,
+    "rest": 24,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 5,
+    "bytes": 109336
+   },
+   {
+    "status": 200,
+    "ms": 82.6,
+    "calls": 26,
+    "rest": 24,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 5,
+    "bytes": 109336
+   },
+   {
+    "status": 200,
+    "ms": 101.7,
+    "calls": 26,
+    "rest": 24,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 5,
+    "bytes": 109336
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 90,
+    "calls": 32,
+    "rest": 28,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 10,
+    "bytes": 110107
+   },
+   {
+    "status": 200,
+    "ms": 91.9,
+    "calls": 31,
+    "rest": 27,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 9,
+    "bytes": 110074
+   },
+   {
+    "status": 200,
+    "ms": 62.7,
+    "calls": 31,
+    "rest": 27,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 9,
+    "bytes": 110074
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 253.6,
+    "calls": 28,
+    "rest": 25,
+    "rpc": 2,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 7,
+    "bytes": 109369
+   },
+   {
+    "status": 200,
+    "ms": 197.4,
+    "calls": 26,
+    "rest": 24,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 5,
+    "bytes": 109336
+   },
+   {
+    "status": 200,
+    "ms": 218.6,
+    "calls": 26,
+    "rest": 24,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 5,
+    "bytes": 109336
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 475.9,
+    "calls": 32,
+    "rest": 28,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 10,
+    "bytes": 110107
+   },
+   {
+    "status": 200,
+    "ms": 328.6,
+    "calls": 31,
+    "rest": 27,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 9,
+    "bytes": 110074
+   },
+   {
+    "status": 200,
+    "ms": 388.1,
+    "calls": 32,
+    "rest": 28,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 10,
+    "bytes": 110107
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 804.8,
+    "calls": 28,
+    "rest": 25,
+    "rpc": 2,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 7,
+    "bytes": 109369
+   },
+   {
+    "status": 200,
+    "ms": 571.1,
+    "calls": 26,
+    "rest": 24,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 5,
+    "bytes": 109336
+   },
+   {
+    "status": 200,
+    "ms": 687,
+    "calls": 27,
+    "rest": 25,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 6,
+    "bytes": 109369
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 1046.4,
+    "calls": 31,
+    "rest": 27,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 9,
+    "bytes": 110074
+   },
+   {
+    "status": 200,
+    "ms": 1121.4,
+    "calls": 32,
+    "rest": 28,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 10,
+    "bytes": 110107
+   },
+   {
+    "status": 200,
+    "ms": 1155.4,
+    "calls": 32,
+    "rest": 28,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 10,
+    "bytes": 110107
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 45.6,
+    "end": 46.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 47.4,
+    "end": 51.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 47.8,
+    "end": 51.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 48.1,
+    "end": 52.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 48.3,
+    "end": 52.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 48.6,
+    "end": 52.8
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/main_unread_message_count_v1",
+    "bytes": 2,
+    "start": 53.4,
+    "end": 60.1
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/main_unread_alert_count_v1",
+    "bytes": 2,
+    "start": 53.8,
+    "end": 60.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 986,
+    "start": 54.5,
+    "end": 58.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 104161,
+    "start": 59.4,
+    "end": 66
+   },
+   {
+    "kind": "rest",
+    "name": "GET /dm_members",
+    "bytes": 2,
+    "start": 67.3,
+    "end": 71.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_rooms",
+    "bytes": 140,
+    "start": 72.4,
+    "end": 77.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_channels",
+    "bytes": 607,
+    "start": 72.7,
+    "end": 80.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_messages",
+    "bytes": 2,
+    "start": 72.8,
+    "end": 79.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 108,
+    "start": 73,
+    "end": 76.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_rooms",
+    "bytes": 140,
+    "start": 73.2,
+    "end": 79.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_channels",
+    "bytes": 607,
+    "start": 73.4,
+    "end": 80.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_messages",
+    "bytes": 2,
+    "start": 73.6,
+    "end": 77.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 109,
+    "start": 73.8,
+    "end": 81.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_rooms",
+    "bytes": 140,
+    "start": 74.1,
+    "end": 81
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_channels",
+    "bytes": 607,
+    "start": 74.3,
+    "end": 82.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_messages",
+    "bytes": 2,
+    "start": 74.5,
+    "end": 81.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 109,
+    "start": 74.8,
+    "end": 81.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_rooms",
+    "bytes": 140,
+    "start": 75.1,
+    "end": 82
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_channels",
+    "bytes": 607,
+    "start": 75.3,
+    "end": 81.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_chat_messages",
+    "bytes": 2,
+    "start": 75.5,
+    "end": 82.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 108,
+    "start": 75.9,
+    "end": 82.5
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 83.2,
+    "end": 83.5
+   }
+  ]
+ },
+ "threads": {
+  "path": "/rora/main/messages/threads",
+  "pgMsSumAtProductionMeans": {
+   "warm": 8.4,
+   "cold": 17.4,
+   "statementsMatchedPct": {
+    "warm": 88,
+    "cold": 87
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 105.5,
+    "calls": 17,
+    "rest": 14,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 13,
+    "bytes": 62700
+   },
+   {
+    "status": 200,
+    "ms": 57.6,
+    "calls": 18,
+    "rest": 15,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 14,
+    "bytes": 62702
+   },
+   {
+    "status": 200,
+    "ms": 63.6,
+    "calls": 17,
+    "rest": 14,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 13,
+    "bytes": 62700
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 75.3,
+    "calls": 23,
+    "rest": 18,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 18,
+    "bytes": 63471
+   },
+   {
+    "status": 200,
+    "ms": 101.3,
+    "calls": 22,
+    "rest": 17,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 17,
+    "bytes": 63438
+   },
+   {
+    "status": 200,
+    "ms": 85.9,
+    "calls": 22,
+    "rest": 17,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 17,
+    "bytes": 63438
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 578.6,
+    "calls": 19,
+    "rest": 15,
+    "rpc": 3,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 15,
+    "bytes": 62733
+   },
+   {
+    "status": 200,
+    "ms": 475.6,
+    "calls": 17,
+    "rest": 14,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 13,
+    "bytes": 62700
+   },
+   {
+    "status": 200,
+    "ms": 519.5,
+    "calls": 18,
+    "rest": 15,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 14,
+    "bytes": 62733
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 594.3,
+    "calls": 22,
+    "rest": 17,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 17,
+    "bytes": 63438
+   },
+   {
+    "status": 200,
+    "ms": 614.6,
+    "calls": 23,
+    "rest": 18,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 18,
+    "bytes": 63471
+   },
+   {
+    "status": 200,
+    "ms": 613.7,
+    "calls": 22,
+    "rest": 17,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 17,
+    "bytes": 63438
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 1571.5,
+    "calls": 18,
+    "rest": 14,
+    "rpc": 3,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 14,
+    "bytes": 62700
+   },
+   {
+    "status": 200,
+    "ms": 1568.6,
+    "calls": 18,
+    "rest": 15,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 14,
+    "bytes": 62733
+   },
+   {
+    "status": 200,
+    "ms": 1553.8,
+    "calls": 18,
+    "rest": 15,
+    "rpc": 3,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 14,
+    "bytes": 62733
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 1966,
+    "calls": 23,
+    "rest": 18,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 18,
+    "bytes": 63471
+   },
+   {
+    "status": 200,
+    "ms": 1972.6,
+    "calls": 23,
+    "rest": 18,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 18,
+    "bytes": 63471
+   },
+   {
+    "status": 200,
+    "ms": 1953.3,
+    "calls": 23,
+    "rest": 18,
+    "rpc": 3,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 18,
+    "bytes": 63471
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 45.9,
+    "end": 46.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 47.4,
+    "end": 51
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 47.8,
+    "end": 51.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 48,
+    "end": 51.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 48.3,
+    "end": 52.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 48.5,
+    "end": 52.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /main_message_participants",
+    "bytes": 1446,
+    "start": 52.8,
+    "end": 56.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /main_message_threads",
+    "bytes": 1144,
+    "start": 57.2,
+    "end": 60.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /main_message_participants",
+    "bytes": 2590,
+    "start": 61.1,
+    "end": 64.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /main_messages",
+    "bytes": 55294,
+    "start": 65.2,
+    "end": 70.9
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/main_thread_unread_counts_v1",
+    "bytes": 288,
+    "start": 71.5,
+    "end": 76.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 547,
+    "start": 76.7,
+    "end": 79.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 574,
+    "start": 79.7,
+    "end": 82.4
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/allowed_contact_content_v1",
+    "bytes": 56,
+    "start": 82.7,
+    "end": 87.1
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/lifecycle_hidden_subjects",
+    "bytes": 2,
+    "start": 87.3,
+    "end": 94.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 94.4,
+    "end": 98.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /content_reports",
+    "bytes": 2,
+    "start": 98.3,
+    "end": 101.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 101.5,
+    "end": 103.9
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 105,
+    "end": 105.5
+   }
+  ]
+ },
+ "one thread": {
+  "path": "/rora/main/messages/threads/2",
+  "pgMsSumAtProductionMeans": {
+   "warm": 23.8,
+   "cold": 20.1,
+   "statementsMatchedPct": {
+    "warm": 87,
+    "cold": 86
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 80.4,
+    "calls": 15,
+    "rest": 13,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 11,
+    "bytes": 20511
+   },
+   {
+    "status": 200,
+    "ms": 120.1,
+    "calls": 15,
+    "rest": 13,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 11,
+    "bytes": 20511
+   },
+   {
+    "status": 200,
+    "ms": 107.9,
+    "calls": 16,
+    "rest": 14,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 12,
+    "bytes": 20544
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 81.7,
+    "calls": 20,
+    "rest": 16,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 15,
+    "bytes": 21249
+   },
+   {
+    "status": 200,
+    "ms": 87.3,
+    "calls": 20,
+    "rest": 16,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 15,
+    "bytes": 21249
+   },
+   {
+    "status": 200,
+    "ms": 74.7,
+    "calls": 20,
+    "rest": 16,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 15,
+    "bytes": 21249
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 493.2,
+    "calls": 16,
+    "rest": 13,
+    "rpc": 2,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 12,
+    "bytes": 20511
+   },
+   {
+    "status": 200,
+    "ms": 501.5,
+    "calls": 16,
+    "rest": 14,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 12,
+    "bytes": 20544
+   },
+   {
+    "status": 200,
+    "ms": 436.6,
+    "calls": 15,
+    "rest": 13,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 11,
+    "bytes": 20511
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 647.8,
+    "calls": 21,
+    "rest": 17,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 16,
+    "bytes": 21282
+   },
+   {
+    "status": 200,
+    "ms": 526.9,
+    "calls": 20,
+    "rest": 16,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 15,
+    "bytes": 21249
+   },
+   {
+    "status": 200,
+    "ms": 609,
+    "calls": 21,
+    "rest": 17,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 16,
+    "bytes": 21282
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 1492.4,
+    "calls": 17,
+    "rest": 14,
+    "rpc": 2,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 13,
+    "bytes": 20544
+   },
+   {
+    "status": 200,
+    "ms": 1413.7,
+    "calls": 16,
+    "rest": 14,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 12,
+    "bytes": 20544
+   },
+   {
+    "status": 200,
+    "ms": 1409.8,
+    "calls": 16,
+    "rest": 14,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 12,
+    "bytes": 20544
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 1780.5,
+    "calls": 21,
+    "rest": 17,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 16,
+    "bytes": 21282
+   },
+   {
+    "status": 200,
+    "ms": 1799.8,
+    "calls": 21,
+    "rest": 17,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 16,
+    "bytes": 21282
+   },
+   {
+    "status": 200,
+    "ms": 1801.7,
+    "calls": 21,
+    "rest": 17,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 16,
+    "bytes": 21282
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 32.6,
+    "end": 33.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 33.9,
+    "end": 36.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 34.1,
+    "end": 36.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 34.3,
+    "end": 36.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 34.4,
+    "end": 37.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 34.6,
+    "end": 37.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /main_message_participants",
+    "bytes": 179,
+    "start": 37.6,
+    "end": 40.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /main_message_threads",
+    "bytes": 141,
+    "start": 40.4,
+    "end": 42.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /main_message_participants",
+    "bytes": 322,
+    "start": 42.9,
+    "end": 45.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /main_messages",
+    "bytes": 18304,
+    "start": 45.6,
+    "end": 48.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 120,
+    "start": 48.8,
+    "end": 51.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 126,
+    "start": 51.2,
+    "end": 53.2
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/allowed_contact_content_v1",
+    "bytes": 560,
+    "start": 53.4,
+    "end": 58.8
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/lifecycle_hidden_subjects",
+    "bytes": 2,
+    "start": 59,
+    "end": 73.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 74,
+    "end": 76.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /content_reports",
+    "bytes": 2,
+    "start": 76.3,
+    "end": 78.2
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 79.9,
+    "end": 80.3
+   }
+  ]
+ },
+ "joined-verses": {
+  "path": "/rora/main/feed/joined-verses",
+  "pgMsSumAtProductionMeans": {
+   "warm": 137.5,
+   "cold": 135.6,
+   "statementsMatchedPct": {
+    "warm": 90,
+    "cold": 79
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 217.6,
+    "calls": 60,
+    "rest": 47,
+    "rpc": 13,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 31,
+    "bytes": 233278
+   },
+   {
+    "status": 200,
+    "ms": 247.3,
+    "calls": 61,
+    "rest": 48,
+    "rpc": 13,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 32,
+    "bytes": 233311
+   },
+   {
+    "status": 200,
+    "ms": 236.1,
+    "calls": 60,
+    "rest": 47,
+    "rpc": 13,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 31,
+    "bytes": 233278
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 204.2,
+    "calls": 65,
+    "rest": 50,
+    "rpc": 13,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 35,
+    "bytes": 234016
+   },
+   {
+    "status": 200,
+    "ms": 216.5,
+    "calls": 66,
+    "rest": 51,
+    "rpc": 13,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 36,
+    "bytes": 234049
+   },
+   {
+    "status": 200,
+    "ms": 202.2,
+    "calls": 65,
+    "rest": 50,
+    "rpc": 13,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 35,
+    "bytes": 234016
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 1366.7,
+    "calls": 62,
+    "rest": 48,
+    "rpc": 13,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 33,
+    "bytes": 233311
+   },
+   {
+    "status": 200,
+    "ms": 1276.2,
+    "calls": 61,
+    "rest": 48,
+    "rpc": 13,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 32,
+    "bytes": 233311
+   },
+   {
+    "status": 200,
+    "ms": 1309.8,
+    "calls": 61,
+    "rest": 48,
+    "rpc": 13,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 32,
+    "bytes": 233311
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 1499.7,
+    "calls": 66,
+    "rest": 51,
+    "rpc": 13,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 36,
+    "bytes": 234049
+   },
+   {
+    "status": 200,
+    "ms": 1414.7,
+    "calls": 66,
+    "rest": 51,
+    "rpc": 13,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 36,
+    "bytes": 234049
+   },
+   {
+    "status": 200,
+    "ms": 1452.9,
+    "calls": 66,
+    "rest": 51,
+    "rpc": 13,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 36,
+    "bytes": 234049
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 3740,
+    "calls": 61,
+    "rest": 47,
+    "rpc": 13,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 32,
+    "bytes": 233278
+   },
+   {
+    "status": 200,
+    "ms": 3748,
+    "calls": 61,
+    "rest": 48,
+    "rpc": 13,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 32,
+    "bytes": 233311
+   },
+   {
+    "status": 200,
+    "ms": 3845.8,
+    "calls": 61,
+    "rest": 48,
+    "rpc": 13,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 32,
+    "bytes": 233311
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 4260.6,
+    "calls": 67,
+    "rest": 52,
+    "rpc": 13,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 37,
+    "bytes": 234051
+   },
+   {
+    "status": 200,
+    "ms": 4171.8,
+    "calls": 66,
+    "rest": 51,
+    "rpc": 13,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 36,
+    "bytes": 234049
+   },
+   {
+    "status": 200,
+    "ms": 4180.5,
+    "calls": 66,
+    "rest": 51,
+    "rpc": 13,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 36,
+    "bytes": 234049
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 36.1,
+    "end": 36.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 38.4,
+    "end": 43.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 38.8,
+    "end": 42.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 39.1,
+    "end": 43.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 39.4,
+    "end": 44.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 39.9,
+    "end": 44.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 1448,
+    "start": 45.2,
+    "end": 49.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 112808,
+    "start": 50,
+    "end": 55.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 29582,
+    "start": 55.7,
+    "end": 61.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 178,
+    "start": 61.5,
+    "end": 63.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 160,
+    "start": 61.7,
+    "end": 63.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 28894,
+    "start": 64,
+    "end": 66.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 939,
+    "start": 67.1,
+    "end": 69.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 5601,
+    "start": 67.3,
+    "end": 70.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 70.7,
+    "end": 73.1
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/account_content_hidden_v1",
+    "bytes": 5,
+    "start": 70.9,
+    "end": 75.3
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/account_content_hidden_v1",
+    "bytes": 5,
+    "start": 71.1,
+    "end": 74.1
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/account_content_hidden_v1",
+    "bytes": 5,
+    "start": 71.4,
+    "end": 75.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 517,
+    "start": 71.9,
+    "end": 74.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_user_settings",
+    "bytes": 2,
+    "start": 72.2,
+    "end": 74.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_platform_containment",
+    "bytes": 2,
+    "start": 72.4,
+    "end": 74.7
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/allowed_contact_content_v1",
+    "bytes": 334,
+    "start": 75.7,
+    "end": 88.2
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/lifecycle_hidden_subjects",
+    "bytes": 2,
+    "start": 88.4,
+    "end": 98.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 99.1,
+    "end": 101.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /content_reports",
+    "bytes": 2,
+    "start": 101.5,
+    "end": 103.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 2750,
+    "start": 103.7,
+    "end": 107.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 2754,
+    "start": 103.9,
+    "end": 106.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 2750,
+    "start": 104,
+    "end": 106.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 2754,
+    "start": 104.1,
+    "end": 107.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 2750,
+    "start": 104.3,
+    "end": 107.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 2958,
+    "start": 104.4,
+    "end": 108.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 2,
+    "start": 104.6,
+    "end": 108
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 2,
+    "start": 104.8,
+    "end": 107.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 2,
+    "start": 105,
+    "end": 108.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 2754,
+    "start": 105.1,
+    "end": 108.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 178,
+    "start": 108.9,
+    "end": 110.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 160,
+    "start": 109.1,
+    "end": 111
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 19482,
+    "start": 111.1,
+    "end": 113.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 939,
+    "start": 113.4,
+    "end": 115.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 3060,
+    "start": 113.6,
+    "end": 115.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 116.2,
+    "end": 118
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/account_content_hidden_v1",
+    "bytes": 5,
+    "start": 116.4,
+    "end": 119.4
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/account_content_hidden_v1",
+    "bytes": 5,
+    "start": 116.5,
+    "end": 120.1
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/account_content_hidden_v1",
+    "bytes": 5,
+    "start": 116.8,
+    "end": 120.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 517,
+    "start": 117.1,
+    "end": 119.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_user_settings",
+    "bytes": 2,
+    "start": 117.4,
+    "end": 120.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_platform_containment",
+    "bytes": 2,
+    "start": 117.5,
+    "end": 119.8
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/allowed_contact_content_v1",
+    "bytes": 248,
+    "start": 120.6,
+    "end": 137.8
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/lifecycle_hidden_subjects",
+    "bytes": 2,
+    "start": 138,
+    "end": 146.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 146.9,
+    "end": 149.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /content_reports",
+    "bytes": 2,
+    "start": 149.4,
+    "end": 151.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 178,
+    "start": 151.5,
+    "end": 153.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 778,
+    "start": 153.5,
+    "end": 156
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 1278,
+    "start": 156.1,
+    "end": 158.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /saved_content",
+    "bytes": 2,
+    "start": 158.3,
+    "end": 160.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_post_likes",
+    "bytes": 318,
+    "start": 160.5,
+    "end": 163.1
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/post_engagement_v2",
+    "bytes": 5118,
+    "start": 163.3,
+    "end": 184.6
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/allowed_contact_content_v1",
+    "bytes": 272,
+    "start": 185.6,
+    "end": 198.5
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/lifecycle_hidden_subjects",
+    "bytes": 2,
+    "start": 198.7,
+    "end": 208.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /moderation_subject_state",
+    "bytes": 2,
+    "start": 208.3,
+    "end": 210.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /content_reports",
+    "bytes": 2,
+    "start": 210.5,
+    "end": 212.3
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 217,
+    "end": 217.5
+   }
+  ]
+ },
+ "verses/hub": {
+  "path": "/rora/main/verses/hub",
+  "pgMsSumAtProductionMeans": {
+   "warm": 32.9,
+   "cold": 34.3,
+   "statementsMatchedPct": {
+    "warm": 100,
+    "cold": 98
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 142.8,
+    "calls": 39,
+    "rest": 38,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 20,
+    "bytes": 709821
+   },
+   {
+    "status": 200,
+    "ms": 138.7,
+    "calls": 39,
+    "rest": 38,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 20,
+    "bytes": 709821
+   },
+   {
+    "status": 200,
+    "ms": 138.1,
+    "calls": 40,
+    "rest": 39,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 21,
+    "bytes": 709854
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 119.6,
+    "calls": 44,
+    "rest": 41,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 24,
+    "bytes": 710559
+   },
+   {
+    "status": 200,
+    "ms": 106.8,
+    "calls": 44,
+    "rest": 41,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 24,
+    "bytes": 710559
+   },
+   {
+    "status": 200,
+    "ms": 119.7,
+    "calls": 44,
+    "rest": 41,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 24,
+    "bytes": 710559
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 746.9,
+    "calls": 40,
+    "rest": 38,
+    "rpc": 1,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 21,
+    "bytes": 709821
+   },
+   {
+    "status": 200,
+    "ms": 819.8,
+    "calls": 40,
+    "rest": 39,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 21,
+    "bytes": 709854
+   },
+   {
+    "status": 200,
+    "ms": 787,
+    "calls": 39,
+    "rest": 38,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 20,
+    "bytes": 709821
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 912.3,
+    "calls": 45,
+    "rest": 42,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 25,
+    "bytes": 710592
+   },
+   {
+    "status": 200,
+    "ms": 1044.5,
+    "calls": 45,
+    "rest": 42,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 25,
+    "bytes": 710592
+   },
+   {
+    "status": 200,
+    "ms": 928,
+    "calls": 45,
+    "rest": 42,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 25,
+    "bytes": 710592
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 2303.7,
+    "calls": 40,
+    "rest": 38,
+    "rpc": 1,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 21,
+    "bytes": 709821
+   },
+   {
+    "status": 200,
+    "ms": 2367,
+    "calls": 40,
+    "rest": 39,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 21,
+    "bytes": 709854
+   },
+   {
+    "status": 200,
+    "ms": 2341,
+    "calls": 40,
+    "rest": 39,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 21,
+    "bytes": 709854
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 2806.5,
+    "calls": 45,
+    "rest": 42,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 25,
+    "bytes": 710592
+   },
+   {
+    "status": 200,
+    "ms": 2844.9,
+    "calls": 45,
+    "rest": 42,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 25,
+    "bytes": 710592
+   },
+   {
+    "status": 200,
+    "ms": 2861.3,
+    "calls": 45,
+    "rest": 42,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 25,
+    "bytes": 710592
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 31,
+    "end": 31.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 33.2,
+    "end": 37.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 33.6,
+    "end": 38.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 33.9,
+    "end": 38.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 34.2,
+    "end": 39.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 34.5,
+    "end": 39.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 39.8,
+    "end": 42.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_age_signals",
+    "bytes": 2,
+    "start": 43.1,
+    "end": 45.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 43.3,
+    "end": 45.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 2408,
+    "start": 45.7,
+    "end": 48.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 139916,
+    "start": 48.7,
+    "end": 53.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_user_tag_weights",
+    "bytes": 2,
+    "start": 54.2,
+    "end": 56.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_global_stats_daily",
+    "bytes": 2,
+    "start": 54.4,
+    "end": 57
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_user_verse_stats",
+    "bytes": 2,
+    "start": 54.6,
+    "end": 56.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 745,
+    "start": 57.2,
+    "end": 59.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 905,
+    "start": 59.7,
+    "end": 62
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 1057,
+    "start": 62.2,
+    "end": 64.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_activity_events",
+    "bytes": 2,
+    "start": 64.7,
+    "end": 67.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 68.3,
+    "end": 70.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_support_service_policies",
+    "bytes": 145,
+    "start": 68.5,
+    "end": 71.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 2,
+    "start": 68.7,
+    "end": 72.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 9631,
+    "start": 68.8,
+    "end": 73.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 2076,
+    "start": 69,
+    "end": 72.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 63740,
+    "start": 69.1,
+    "end": 74
+   },
+   {
+    "kind": "rest",
+    "name": "GET /profile_verse_likes",
+    "bytes": 2,
+    "start": 69.3,
+    "end": 72.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /learning_cleanup_state",
+    "bytes": 2,
+    "start": 69.4,
+    "end": 73.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 69.6,
+    "end": 73
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_hub_events",
+    "bytes": 2,
+    "start": 73.3,
+    "end": 76
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_recipe_instances",
+    "bytes": 3802,
+    "start": 74.3,
+    "end": 77.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 76782,
+    "start": 74.4,
+    "end": 78.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /profile_verse_likes",
+    "bytes": 2,
+    "start": 78.7,
+    "end": 81
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 76998,
+    "start": 78.9,
+    "end": 85
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 3274,
+    "start": 79,
+    "end": 81.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 76998,
+    "start": 85.4,
+    "end": 91.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 76998,
+    "start": 91.9,
+    "end": 102.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 76998,
+    "start": 103.2,
+    "end": 112.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 76998,
+    "start": 113.3,
+    "end": 122.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_posts",
+    "bytes": 19171,
+    "start": 123.3,
+    "end": 132
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/persist_verse_user_taste_profile_v1",
+    "bytes": 51,
+    "start": 133.5,
+    "end": 139.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_platform_containment",
+    "bytes": 2,
+    "start": 139.6,
+    "end": 141.5
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 142.4,
+    "end": 142.7
+   }
+  ]
+ },
+ "profile/:id": {
+  "path": "/rora/main/profile/:id",
+  "pgMsSumAtProductionMeans": {
+   "warm": 11.5,
+   "cold": 12.8,
+   "statementsMatchedPct": {
+    "warm": 91,
+    "cold": 90
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 128.9,
+    "calls": 64,
+    "rest": 62,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 9,
+    "after": 0,
+    "chain": 19,
+    "bytes": 59746
+   },
+   {
+    "status": 200,
+    "ms": 98.4,
+    "calls": 64,
+    "rest": 62,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 9,
+    "after": 0,
+    "chain": 19,
+    "bytes": 59746
+   },
+   {
+    "status": 200,
+    "ms": 128.8,
+    "calls": 65,
+    "rest": 63,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 9,
+    "after": 0,
+    "chain": 20,
+    "bytes": 59779
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 110.7,
+    "calls": 69,
+    "rest": 65,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 23,
+    "bytes": 60484
+   },
+   {
+    "status": 200,
+    "ms": 103.9,
+    "calls": 69,
+    "rest": 65,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 23,
+    "bytes": 60484
+   },
+   {
+    "status": 200,
+    "ms": 90.5,
+    "calls": 69,
+    "rest": 65,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 23,
+    "bytes": 60484
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 714,
+    "calls": 65,
+    "rest": 62,
+    "rpc": 2,
+    "sql": 1,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 20,
+    "bytes": 59746
+   },
+   {
+    "status": 200,
+    "ms": 744.3,
+    "calls": 65,
+    "rest": 63,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 9,
+    "after": 0,
+    "chain": 20,
+    "bytes": 59779
+   },
+   {
+    "status": 200,
+    "ms": 689.6,
+    "calls": 64,
+    "rest": 62,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 9,
+    "after": 0,
+    "chain": 19,
+    "bytes": 59746
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 918.3,
+    "calls": 70,
+    "rest": 66,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 24,
+    "bytes": 60517
+   },
+   {
+    "status": 200,
+    "ms": 843.7,
+    "calls": 70,
+    "rest": 66,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 24,
+    "bytes": 60517
+   },
+   {
+    "status": 200,
+    "ms": 902.8,
+    "calls": 70,
+    "rest": 66,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 24,
+    "bytes": 60517
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 2269.1,
+    "calls": 65,
+    "rest": 62,
+    "rpc": 2,
+    "sql": 1,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 20,
+    "bytes": 59746
+   },
+   {
+    "status": 200,
+    "ms": 2313.1,
+    "calls": 65,
+    "rest": 63,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 9,
+    "after": 0,
+    "chain": 20,
+    "bytes": 59779
+   },
+   {
+    "status": 200,
+    "ms": 2300.9,
+    "calls": 65,
+    "rest": 63,
+    "rpc": 2,
+    "sql": 0,
+    "storage": 0,
+    "redis": 9,
+    "after": 0,
+    "chain": 20,
+    "bytes": 59779
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 2675.7,
+    "calls": 70,
+    "rest": 66,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 24,
+    "bytes": 60517
+   },
+   {
+    "status": 200,
+    "ms": 2662,
+    "calls": 70,
+    "rest": 66,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 24,
+    "bytes": 60517
+   },
+   {
+    "status": 200,
+    "ms": 2752.8,
+    "calls": 70,
+    "rest": 66,
+    "rpc": 2,
+    "sql": 2,
+    "storage": 0,
+    "redis": 10,
+    "after": 0,
+    "chain": 24,
+    "bytes": 60517
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 47.1,
+    "end": 47.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 49,
+    "end": 52.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 49.3,
+    "end": 53.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 49.6,
+    "end": 53.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 49.8,
+    "end": 53.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 50,
+    "end": 54.2
+   },
+   {
+    "kind": "redis",
+    "name": "incr",
+    "bytes": null,
+    "start": 54.5,
+    "end": 54.9
+   },
+   {
+    "kind": "redis",
+    "name": "expire",
+    "bytes": null,
+    "start": 54.9,
+    "end": 55.3
+   },
+   {
+    "kind": "redis",
+    "name": "ttl",
+    "bytes": null,
+    "start": 55.3,
+    "end": 55.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 151,
+    "start": 56.1,
+    "end": 59.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 178,
+    "start": 56.5,
+    "end": 60.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 160,
+    "start": 56.7,
+    "end": 60.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 60.7,
+    "end": 63.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_presence",
+    "bytes": 210,
+    "start": 64.8,
+    "end": 71.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 2,
+    "start": 65.1,
+    "end": 70.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 65.3,
+    "end": 70.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 65.6,
+    "end": 71.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 65.8,
+    "end": 70.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_presence",
+    "bytes": 1906,
+    "start": 66.2,
+    "end": 77.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /connector_activity",
+    "bytes": 2,
+    "start": 66.4,
+    "end": 72.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_verse_activity_events",
+    "bytes": 2,
+    "start": 66.7,
+    "end": 78.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 276,
+    "start": 67.1,
+    "end": 81.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 118,
+    "start": 67.4,
+    "end": 78.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 692,
+    "start": 67.7,
+    "end": 78.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_presence",
+    "bytes": 210,
+    "start": 68,
+    "end": 72.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friend_activity_events",
+    "bytes": 8590,
+    "start": 68.3,
+    "end": 79.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 178,
+    "start": 68.6,
+    "end": 78
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 798,
+    "start": 69.1,
+    "end": 81.2
+   },
+   {
+    "kind": "rest",
+    "name": "HEAD /verse_sub_accounts",
+    "bytes": 0,
+    "start": 69.3,
+    "end": 80.8
+   },
+   {
+    "kind": "redis",
+    "name": "mget",
+    "bytes": null,
+    "start": 71.3,
+    "end": 72.9
+   },
+   {
+    "kind": "redis",
+    "name": "mget",
+    "bytes": null,
+    "start": 72.8,
+    "end": 73
+   },
+   {
+    "kind": "redis",
+    "name": "mget",
+    "bytes": null,
+    "start": 77.4,
+    "end": 78.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 79.4,
+    "end": 82.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 2,
+    "start": 79.6,
+    "end": 82.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 358,
+    "start": 79.8,
+    "end": 82.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 160,
+    "start": 79.9,
+    "end": 82.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 80,
+    "end": 82.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 18144,
+    "start": 81.7,
+    "end": 85.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 258,
+    "start": 83.2,
+    "end": 85.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 1539,
+    "start": 83.3,
+    "end": 86.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 124,
+    "start": 86.3,
+    "end": 88.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 574,
+    "start": 88.5,
+    "end": 90.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 547,
+    "start": 88.7,
+    "end": 90.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 91,
+    "end": 93
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 91.2,
+    "end": 93.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 91.3,
+    "end": 93.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_presence",
+    "bytes": 1906,
+    "start": 91.5,
+    "end": 93.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 2,
+    "start": 91.6,
+    "end": 93.8
+   },
+   {
+    "kind": "redis",
+    "name": "mget",
+    "bytes": null,
+    "start": 93.9,
+    "end": 94.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 574,
+    "start": 94.7,
+    "end": 96.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 547,
+    "start": 95,
+    "end": 97
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/profile_verse_pins_v1",
+    "bytes": 2,
+    "start": 97.3,
+    "end": 99.7
+   },
+   {
+    "kind": "rest",
+    "name": "HEAD /verses",
+    "bytes": 0,
+    "start": 99.8,
+    "end": 102.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 8931,
+    "start": 100,
+    "end": 105.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 8846,
+    "start": 105.7,
+    "end": 110.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_platform_containment",
+    "bytes": 2,
+    "start": 110.7,
+    "end": 114.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 604,
+    "start": 110.9,
+    "end": 113.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 316,
+    "start": 111.1,
+    "end": 113.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /profile_verse_publications",
+    "bytes": 671,
+    "start": 111.2,
+    "end": 114.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_engagement_settings",
+    "bytes": 2,
+    "start": 111.4,
+    "end": 114.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 111.5,
+    "end": 113.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 111.7,
+    "end": 113.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 149,
+    "start": 111.9,
+    "end": 114.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_recipe_instances",
+    "bytes": 274,
+    "start": 112.1,
+    "end": 114.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 62,
+    "start": 115.1,
+    "end": 117
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 59,
+    "start": 115.3,
+    "end": 117.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 117.5,
+    "end": 119.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 117.7,
+    "end": 119.7
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/get_profile_verse_engagement_counts",
+    "bytes": 640,
+    "start": 117.9,
+    "end": 121
+   },
+   {
+    "kind": "rest",
+    "name": "GET /profile_verse_comments",
+    "bytes": 2,
+    "start": 119.8,
+    "end": 122.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /saved_content",
+    "bytes": 2,
+    "start": 122.8,
+    "end": 125.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /media_admissions",
+    "bytes": 2,
+    "start": 125.4,
+    "end": 128.1
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 128.5,
+    "end": 128.8
+   }
+  ]
+ },
+ "engagement": {
+  "path": "/rora/main/verses/engagement",
+  "pgMsSumAtProductionMeans": {
+   "warm": 5.1,
+   "cold": 6.5,
+   "statementsMatchedPct": {
+    "warm": 95,
+    "cold": 93
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 72.9,
+    "calls": 21,
+    "rest": 20,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 6,
+    "bytes": 25274
+   },
+   {
+    "status": 200,
+    "ms": 55.9,
+    "calls": 21,
+    "rest": 20,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 6,
+    "bytes": 25274
+   },
+   {
+    "status": 200,
+    "ms": 65.4,
+    "calls": 21,
+    "rest": 20,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 6,
+    "bytes": 25274
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 41.3,
+    "calls": 27,
+    "rest": 24,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 11,
+    "bytes": 26045
+   },
+   {
+    "status": 200,
+    "ms": 65.1,
+    "calls": 26,
+    "rest": 23,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 10,
+    "bytes": 26012
+   },
+   {
+    "status": 200,
+    "ms": 45.9,
+    "calls": 26,
+    "rest": 23,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 10,
+    "bytes": 26012
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 318,
+    "calls": 23,
+    "rest": 21,
+    "rpc": 1,
+    "sql": 1,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 8,
+    "bytes": 25307
+   },
+   {
+    "status": 200,
+    "ms": 245.2,
+    "calls": 21,
+    "rest": 20,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 6,
+    "bytes": 25274
+   },
+   {
+    "status": 200,
+    "ms": 209.9,
+    "calls": 21,
+    "rest": 20,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 6,
+    "bytes": 25274
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 397,
+    "calls": 27,
+    "rest": 24,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 11,
+    "bytes": 26045
+   },
+   {
+    "status": 200,
+    "ms": 332.8,
+    "calls": 26,
+    "rest": 23,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 10,
+    "bytes": 26012
+   },
+   {
+    "status": 200,
+    "ms": 450.3,
+    "calls": 27,
+    "rest": 24,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 11,
+    "bytes": 26045
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 927.3,
+    "calls": 23,
+    "rest": 21,
+    "rpc": 1,
+    "sql": 1,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 8,
+    "bytes": 25307
+   },
+   {
+    "status": 200,
+    "ms": 682.2,
+    "calls": 21,
+    "rest": 20,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 6,
+    "bytes": 25274
+   },
+   {
+    "status": 200,
+    "ms": 823.9,
+    "calls": 22,
+    "rest": 21,
+    "rpc": 1,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 7,
+    "bytes": 25307
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 1115.1,
+    "calls": 26,
+    "rest": 23,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 10,
+    "bytes": 26012
+   },
+   {
+    "status": 200,
+    "ms": 1345,
+    "calls": 28,
+    "rest": 25,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 12,
+    "bytes": 26047
+   },
+   {
+    "status": 200,
+    "ms": 1247.9,
+    "calls": 27,
+    "rest": 24,
+    "rpc": 1,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 11,
+    "bytes": 26045
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 39.3,
+    "end": 39.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 40.9,
+    "end": 44.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 41.2,
+    "end": 46
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 41.4,
+    "end": 45.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 41.7,
+    "end": 44.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 41.9,
+    "end": 45.7
+   },
+   {
+    "kind": "redis",
+    "name": "incr",
+    "bytes": null,
+    "start": 46.2,
+    "end": 46.7
+   },
+   {
+    "kind": "redis",
+    "name": "ttl",
+    "bytes": null,
+    "start": 46.7,
+    "end": 47
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verses",
+    "bytes": 19510,
+    "start": 47.3,
+    "end": 54.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_platform_containment",
+    "bytes": 2,
+    "start": 55.1,
+    "end": 60.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_sub_accounts",
+    "bytes": 1098,
+    "start": 55.4,
+    "end": 62.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_memberships",
+    "bytes": 746,
+    "start": 55.7,
+    "end": 59.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /profile_verse_publications",
+    "bytes": 671,
+    "start": 56,
+    "end": 62.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_engagement_settings",
+    "bytes": 2,
+    "start": 56.3,
+    "end": 62.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 56.6,
+    "end": 61.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_blocks",
+    "bytes": 2,
+    "start": 56.8,
+    "end": 60.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /friends",
+    "bytes": 124,
+    "start": 57.1,
+    "end": 62.7
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 149,
+    "start": 57.4,
+    "end": 61.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_recipe_instances",
+    "bytes": 597,
+    "start": 57.7,
+    "end": 61.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 62,
+    "start": 63.3,
+    "end": 66
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 59,
+    "start": 63.7,
+    "end": 66.2
+   },
+   {
+    "kind": "rpc",
+    "name": "POST /rpc/get_profile_verse_engagement_counts",
+    "bytes": 1495,
+    "start": 66.4,
+    "end": 69
+   },
+   {
+    "kind": "rest",
+    "name": "GET /verse_likes",
+    "bytes": 2,
+    "start": 69.3,
+    "end": 71.6
+   },
+   {
+    "kind": "rest",
+    "name": "HEAD /verse_likes",
+    "bytes": 0,
+    "start": 69.4,
+    "end": 71.9
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 72.5,
+    "end": 72.8
+   }
+  ]
+ },
+ "calls/incoming": {
+  "path": "/rora/main/calls/incoming",
+  "pgMsSumAtProductionMeans": {
+   "warm": 0.6,
+   "cold": 2.2,
+   "statementsMatchedPct": {
+    "warm": 100,
+    "cold": 93
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 27.5,
+    "calls": 7,
+    "rest": 7,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 3,
+    "bytes": 905
+   },
+   {
+    "status": 200,
+    "ms": 53,
+    "calls": 7,
+    "rest": 7,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 3,
+    "bytes": 905
+   },
+   {
+    "status": 200,
+    "ms": 64.9,
+    "calls": 7,
+    "rest": 7,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 3,
+    "bytes": 905
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 46.3,
+    "calls": 13,
+    "rest": 11,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 8,
+    "bytes": 1676
+   },
+   {
+    "status": 200,
+    "ms": 26.4,
+    "calls": 12,
+    "rest": 10,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 7,
+    "bytes": 1643
+   },
+   {
+    "status": 200,
+    "ms": 46.6,
+    "calls": 12,
+    "rest": 10,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 7,
+    "bytes": 1643
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 182.9,
+    "calls": 9,
+    "rest": 8,
+    "rpc": 0,
+    "sql": 1,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 5,
+    "bytes": 938
+   },
+   {
+    "status": 200,
+    "ms": 147.4,
+    "calls": 7,
+    "rest": 7,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 3,
+    "bytes": 905
+   },
+   {
+    "status": 200,
+    "ms": 125.3,
+    "calls": 7,
+    "rest": 7,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 3,
+    "bytes": 905
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 282.3,
+    "calls": 12,
+    "rest": 10,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 7,
+    "bytes": 1643
+   },
+   {
+    "status": 200,
+    "ms": 317.5,
+    "calls": 13,
+    "rest": 11,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 8,
+    "bytes": 1676
+   },
+   {
+    "status": 200,
+    "ms": 256.9,
+    "calls": 12,
+    "rest": 10,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 7,
+    "bytes": 1643
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 576.2,
+    "calls": 9,
+    "rest": 8,
+    "rpc": 0,
+    "sql": 1,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 5,
+    "bytes": 938
+   },
+   {
+    "status": 200,
+    "ms": 368,
+    "calls": 7,
+    "rest": 7,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 3,
+    "bytes": 905
+   },
+   {
+    "status": 200,
+    "ms": 454.5,
+    "calls": 8,
+    "rest": 8,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 4,
+    "after": 0,
+    "chain": 4,
+    "bytes": 938
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 792,
+    "calls": 12,
+    "rest": 10,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 7,
+    "bytes": 1643
+   },
+   {
+    "status": 200,
+    "ms": 895.7,
+    "calls": 13,
+    "rest": 11,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 8,
+    "bytes": 1676
+   },
+   {
+    "status": 200,
+    "ms": 770,
+    "calls": 12,
+    "rest": 10,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 5,
+    "after": 0,
+    "chain": 7,
+    "bytes": 1643
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 16.5,
+    "end": 16.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 17.7,
+    "end": 20.3
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 17.9,
+    "end": 20.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 18.1,
+    "end": 20.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 18.2,
+    "end": 20.8
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 18.4,
+    "end": 21
+   },
+   {
+    "kind": "redis",
+    "name": "incr",
+    "bytes": null,
+    "start": 21.1,
+    "end": 21.4
+   },
+   {
+    "kind": "redis",
+    "name": "ttl",
+    "bytes": null,
+    "start": 21.4,
+    "end": 21.6
+   },
+   {
+    "kind": "rest",
+    "name": "GET /main_message_participants",
+    "bytes": 150,
+    "start": 21.8,
+    "end": 23.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /call_sessions",
+    "bytes": 2,
+    "start": 24.1,
+    "end": 26.8
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 27,
+    "end": 27.4
+   }
+  ]
+ },
+ "me": {
+  "path": "/rora/main/me",
+  "pgMsSumAtProductionMeans": {
+   "warm": 0.2,
+   "cold": 1.5,
+   "statementsMatchedPct": {
+    "warm": 100,
+    "cold": 81
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 29.8,
+    "calls": 2,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 1,
+    "bytes": 736
+   },
+   {
+    "status": 200,
+    "ms": 44.1,
+    "calls": 2,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 1,
+    "bytes": 736
+   },
+   {
+    "status": 200,
+    "ms": 47.6,
+    "calls": 2,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 1,
+    "bytes": 736
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 37.9,
+    "calls": 4,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 3,
+    "bytes": 736
+   },
+   {
+    "status": 200,
+    "ms": 32.6,
+    "calls": 5,
+    "rest": 3,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 4,
+    "bytes": 769
+   },
+   {
+    "status": 200,
+    "ms": 27.9,
+    "calls": 4,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 3,
+    "bytes": 736
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 116,
+    "calls": 3,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 2,
+    "bytes": 736
+   },
+   {
+    "status": 200,
+    "ms": 88.3,
+    "calls": 3,
+    "rest": 3,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 2,
+    "bytes": 769
+   },
+   {
+    "status": 200,
+    "ms": 71.4,
+    "calls": 2,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 1,
+    "bytes": 736
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 112.9,
+    "calls": 4,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 3,
+    "bytes": 736
+   },
+   {
+    "status": 200,
+    "ms": 122.5,
+    "calls": 4,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 3,
+    "bytes": 736
+   },
+   {
+    "status": 200,
+    "ms": 154.3,
+    "calls": 5,
+    "rest": 3,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 4,
+    "bytes": 769
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 349,
+    "calls": 4,
+    "rest": 3,
+    "rpc": 0,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 3,
+    "bytes": 769
+   },
+   {
+    "status": 200,
+    "ms": 153.9,
+    "calls": 2,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 1,
+    "bytes": 736
+   },
+   {
+    "status": 200,
+    "ms": 126.3,
+    "calls": 2,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 1,
+    "bytes": 736
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 450.2,
+    "calls": 5,
+    "rest": 3,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 4,
+    "bytes": 769
+   },
+   {
+    "status": 200,
+    "ms": 334.9,
+    "calls": 4,
+    "rest": 2,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 3,
+    "bytes": 736
+   },
+   {
+    "status": 200,
+    "ms": 461.8,
+    "calls": 5,
+    "rest": 3,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 4,
+    "bytes": 769
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 22.9,
+    "end": 23.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /user_profiles",
+    "bytes": 95,
+    "start": 24.5,
+    "end": 28.1
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 641,
+    "start": 24.9,
+    "end": 28.6
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 29.1,
+    "end": 29.6
+   }
+  ]
+ },
+ "settings": {
+  "path": "/rora/main/settings",
+  "pgMsSumAtProductionMeans": {
+   "warm": 1,
+   "cold": 2.4,
+   "statementsMatchedPct": {
+    "warm": 100,
+    "cold": 93
+   }
+  },
+  "warm0": [
+   {
+    "status": 200,
+    "ms": 53.9,
+    "calls": 9,
+    "rest": 9,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 4,
+    "bytes": 1745
+   },
+   {
+    "status": 200,
+    "ms": 58.3,
+    "calls": 10,
+    "rest": 10,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 5,
+    "bytes": 1778
+   },
+   {
+    "status": 200,
+    "ms": 56.6,
+    "calls": 9,
+    "rest": 9,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 4,
+    "bytes": 1745
+   }
+  ],
+  "cold0": [
+   {
+    "status": 200,
+    "ms": 38.5,
+    "calls": 14,
+    "rest": 12,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 8,
+    "bytes": 2483
+   },
+   {
+    "status": 200,
+    "ms": 47.8,
+    "calls": 14,
+    "rest": 12,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 8,
+    "bytes": 2483
+   },
+   {
+    "status": 200,
+    "ms": 55.2,
+    "calls": 14,
+    "rest": 12,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 8,
+    "bytes": 2483
+   }
+  ],
+  "warm29": [
+   {
+    "status": 200,
+    "ms": 192.3,
+    "calls": 10,
+    "rest": 9,
+    "rpc": 0,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 5,
+    "bytes": 1745
+   },
+   {
+    "status": 200,
+    "ms": 167.8,
+    "calls": 9,
+    "rest": 9,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 4,
+    "bytes": 1745
+   },
+   {
+    "status": 200,
+    "ms": 201.2,
+    "calls": 10,
+    "rest": 10,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 5,
+    "bytes": 1778
+   }
+  ],
+  "cold29": [
+   {
+    "status": 200,
+    "ms": 310.5,
+    "calls": 14,
+    "rest": 12,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 8,
+    "bytes": 2483
+   },
+   {
+    "status": 200,
+    "ms": 326.6,
+    "calls": 14,
+    "rest": 12,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 8,
+    "bytes": 2483
+   },
+   {
+    "status": 200,
+    "ms": 316.3,
+    "calls": 15,
+    "rest": 13,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 9,
+    "bytes": 2516
+   }
+  ],
+  "warm100": [
+   {
+    "status": 200,
+    "ms": 699.1,
+    "calls": 11,
+    "rest": 10,
+    "rpc": 0,
+    "sql": 1,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 6,
+    "bytes": 1778
+   },
+   {
+    "status": 200,
+    "ms": 482.4,
+    "calls": 9,
+    "rest": 9,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 4,
+    "bytes": 1745
+   },
+   {
+    "status": 200,
+    "ms": 551.7,
+    "calls": 10,
+    "rest": 10,
+    "rpc": 0,
+    "sql": 0,
+    "storage": 0,
+    "redis": 2,
+    "after": 0,
+    "chain": 5,
+    "bytes": 1778
+   }
+  ],
+  "cold100": [
+   {
+    "status": 200,
+    "ms": 902.5,
+    "calls": 14,
+    "rest": 12,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 8,
+    "bytes": 2483
+   },
+   {
+    "status": 200,
+    "ms": 990,
+    "calls": 15,
+    "rest": 13,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 9,
+    "bytes": 2516
+   },
+   {
+    "status": 200,
+    "ms": 980.9,
+    "calls": 15,
+    "rest": 13,
+    "rpc": 0,
+    "sql": 2,
+    "storage": 0,
+    "redis": 3,
+    "after": 0,
+    "chain": 9,
+    "bytes": 2516
+   }
+  ],
+  "calls": [
+   {
+    "kind": "redis",
+    "name": "evalsha",
+    "bytes": null,
+    "start": 37.4,
+    "end": 37.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 38.9,
+    "end": 42.5
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_current_documents",
+    "bytes": 175,
+    "start": 39.2,
+    "end": 42.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /legal_acceptance_events",
+    "bytes": 227,
+    "start": 39.4,
+    "end": 43.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 39.6,
+    "end": 43.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_deletion_requests",
+    "bytes": 2,
+    "start": 39.8,
+    "end": 42.9
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 641,
+    "start": 43.7,
+    "end": 46.4
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora_main_settings",
+    "bytes": 197,
+    "start": 46.7,
+    "end": 49.2
+   },
+   {
+    "kind": "rest",
+    "name": "GET /account_age_signals",
+    "bytes": 2,
+    "start": 49.5,
+    "end": 53
+   },
+   {
+    "kind": "rest",
+    "name": "GET /rora",
+    "bytes": 152,
+    "start": 49.7,
+    "end": 52.6
+   },
+   {
+    "kind": "redis",
+    "name": "set",
+    "bytes": null,
+    "start": 53.3,
+    "end": 53.8
+   }
+  ]
+ }
+}

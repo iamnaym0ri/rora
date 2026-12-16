@@ -1,0 +1,16 @@
+{"driver":"install","at":"2026-12-06T09:22:16Z","host":"13.140.246.10","old":"100.115.119.16","fresh":1,"keyBundle":true,"out":"/home/iamnaym0ri/rora-datahost-runs/20261206T092216Z"}
+{"driver":"kit","at":"2026-12-06T09:22:20Z","host":"13.140.246.10","commit":"85d7b24380d847ca2bb0dea58a0b4928a80814ae"}
+{"step":"ssh-keys-only","ok":true,"passwordAuthentication":"no","kbdInteractiveAuthentication":"no","permitRootLogin":"no"}
+{"driver":"ssh-keys-only","at":"2026-12-06T09:22:22Z","offered":"publickey","provedFrom":"workstation"}
+{"driver":"recovery-key","at":"2026-12-06T09:22:26Z","source":"bundle","bundleSha256":"4d520b289ea67536172423ddfadc33bf849e6b6fc6bc4c3578b3ef951e3d7863","pairsWithBundleCertificate":true,"pairsWithDataHostCertificate":true,"certificateFingerprint":"0A:ED:5C:B3:62:F7:17:D2:0E:D9:01:F1:4F:D6:6B:20:8B:05:CC:4B:D5:CC:FE:6E:0D:BB:12:61:50:17:96:63"}
+{"step":"preflight","ok":true,"os":"Ubuntu 24.04.5 LTS","kernel":"6.8.0-155-generic","cpus":4,"memMB":7941,"diskGB":96}
+{"step":"wipe","ok":true,"containers":1}
+{"step":"bootstrap","ok":true,"docker":"29.7.2","compose":"5.5.0","tailscale":"1.104.6","rclone":"v1.60.1-DEV","swapMB":2047}
+{"step":"reboot-if-required","ok":true,"rebooting":false,"kernel":"6.8.0-155-generic"}
+{"step":"join","ok":true,"self":{"name": "rora-data-candidate.tail3e8e6b.ts.net", "ips": ["100.78.16.58", "fd7a:115c:a1e0::d632:103b"], "tags": ["tag:rora-data-candidate"]},"role":"candidate"}
+{"driver":"host-files-copied","at":"2026-12-06T09:23:38Z","from":"100.115.119.16","files":4}
+{"step": "host-files", "ok": true, "privateHost": "100.78.16.58", "approved": true, "keyRecoveryTested": true, "destinationMode": "same_host", "offhost": true, "uptimeSecrets": true}
+{"step":"timers-install","ok":true,"recoveryTimer":"disabled","uptimeTimer":"disabled","dataPlane":"enabled"}
+{"step": "fetch", "point": "rora-recovery-20261206T041711Z.cms", "bytes": 387477263, "sha256": "57fa7cf88d58a84bf3e49198fda710c20e7f78d05bea34ff0f29860495f0d465", "offhostPoints": 7, "seconds": 17.8}
+{"step": "decrypt", "hashesVerified": 806, "seconds": 12.1}
+{"step": "census", "tables": 350, "rows": 702996, "seconds": 7.6}

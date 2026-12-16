@@ -1,0 +1,171 @@
+{
+ "account": 28,
+ "never": "account 30 untouched; no block",
+ "runs": [
+  {
+   "step": "dry",
+   "at": "2026-12-06T19:14Z",
+   "deployedSha": "1500470c0aab",
+   "login": {
+    "sessionMinted": true,
+    "csrf": 200,
+    "me": 200,
+    "is28": true
+   },
+   "feed": {
+    "route": "GET /rora/main/feed/joined-verses?limit=20",
+    "status": 200,
+    "items": 34,
+    "ms": 1538
+   },
+   "verseEntry": {
+    "route": "GET /verses/mine",
+    "status": 200,
+    "keys": [
+     "invited",
+     "joined",
+     "owned"
+    ]
+   },
+   "dmRead": {
+    "route": "GET /rora/main/messages/threads/214",
+    "status": 200,
+    "messages": 45
+   },
+   "inbox": {
+    "route": "GET /rora/main/messages/threads",
+    "status": 200
+   },
+   "realtime": {
+    "route": "GET /rora/realtime/v1/stream + POST /rora/realtime/v1/subscriptions",
+    "status": 200,
+    "ready": true,
+    "subscribe": {
+     "status": 200,
+     "topics": 1,
+     "refused": 0
+    }
+   },
+   "sessionCleanup": 1
+  },
+  {
+   "step": "post (refused, nothing created)",
+   "at": "2026-12-06T19:18:08Z",
+   "target": "28's invite-only test Verse (Reader recipe)",
+   "verseType": "aesthetic_club",
+   "post": {
+    "status": 400,
+    "ok": false,
+    "hasPostId": false,
+    "code": "READER_METADATA_REQUIRED"
+   },
+   "sessionCleanup": 1,
+   "note": "A Reader Verse only accepts typed Reader works; the generic image post is refused before any write."
+  },
+  {
+   "step": "post",
+   "at": "2026-12-06T19:19:22Z",
+   "target": "28's channel-hub Verse (no other member is account 30)",
+   "verseType": "aesthetic_club",
+   "visibility": "private",
+   "login": {
+    "sessionMinted": true,
+    "csrf": 200,
+    "me": 200,
+    "is28": true
+   },
+   "post": {
+    "route": "POST /verses/aesthetic/posts/create (multipart meta + 96x96 PNG)",
+    "status": 200,
+    "ok": true,
+    "hasPostId": true,
+    "ms": 3251,
+    "keys": [
+     "ok",
+     "post",
+     "postId",
+     "review"
+    ]
+   },
+   "postRead": {
+    "route": "GET /verses/aesthetic/posts/get",
+    "status": 200,
+    "ms": 559
+   },
+   "postDelete": {
+    "route": "DELETE /verses/aesthetic/posts/:postId",
+    "status": 200,
+    "ok": true,
+    "deleted": true,
+    "ms": 481
+   },
+   "afterDelete": {
+    "rora_posts_rows": 0,
+    "storage_objects_total": 790,
+    "upload_stage": "published (consumed), expires 2026-12-07T19:19Z",
+    "media_object_cleanup": "attempt 1 media_purge_pending (CDN revocation), completed 19:22:04Z disposition removed"
+   },
+   "sessionCleanup": 1
+  },
+  {
+   "step": "dm",
+   "at": "2026-12-06T19:20:49Z",
+   "checkGo": "production-test-dm go=true",
+   "realtime": {
+    "status": 200,
+    "ready": true,
+    "subscribe": {
+     "status": 200,
+     "topics": 1,
+     "refused": 0
+    },
+    "eventOnThreadTopic": true,
+    "frames": [
+     "ready",
+     "subscribed",
+     "ev"
+    ]
+   },
+   "dm": {
+    "route": "POST /rora/main/messages/send {threadId:214,text:'Rora test'}",
+    "status": 201,
+    "ms": 670,
+    "idInResponse": false
+   },
+   "sessionCleanup": 1,
+   "note": "The script read the id from the wrong response key, so the delete ran as the next step."
+  },
+  {
+   "step": "dmdel",
+   "at": "2026-12-06T19:21:26Z",
+   "login": {
+    "is28": true
+   },
+   "dmCandidates": 1,
+   "dmDelete": {
+    "route": "DELETE /rora/main/messages/:messageId {threadId:214}",
+    "status": 200,
+    "deleted": true,
+    "ms": 351,
+    "keys": [
+     "deleted",
+     "message",
+     "messageId"
+    ]
+   },
+   "dmRowsAfter": 0,
+   "sessionCleanup": 1
+  }
+ ],
+ "leftovers": {
+  "checkedAt": "2026-12-06T19:22:47Z",
+  "rora_posts_created_since_switch": 0,
+  "main_messages_thread214_since_switch": 0,
+  "notifications_since_19_18Z": 0,
+  "main_message_notification_jobs_since_19_18Z": 0,
+  "smoke_sessions_left": 0,
+  "railwaySshKey": "rora-2980-ops removed (no keys registered)",
+  "containerTmp": "/tmp/s2980 removed",
+  "localKey": "shredded"
+ }
+}

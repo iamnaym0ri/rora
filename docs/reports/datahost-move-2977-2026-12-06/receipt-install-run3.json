@@ -1,0 +1,353 @@
+{
+ "kind": "install",
+ "kitCommit": "c4da0693f977406b94ca01aa3fff6e95d1735f5b",
+ "startedAt": "2026-12-06T09:25:24Z",
+ "steps": [
+  {
+   "driver": "install",
+   "at": "2026-12-06T09:25:24Z",
+   "host": "13.140.246.10",
+   "old": "100.115.119.16",
+   "fresh": 1,
+   "keyBundle": true,
+   "out": "/home/iamnaym0ri/rora-datahost-runs/20261206T092524Z"
+  },
+  {
+   "driver": "kit",
+   "at": "2026-12-06T09:25:27Z",
+   "host": "13.140.246.10",
+   "commit": "c4da0693f977406b94ca01aa3fff6e95d1735f5b"
+  },
+  {
+   "step": "ssh-keys-only",
+   "ok": true,
+   "passwordAuthentication": "no",
+   "kbdInteractiveAuthentication": "no",
+   "permitRootLogin": "no"
+  },
+  {
+   "driver": "ssh-keys-only",
+   "at": "2026-12-06T09:25:29Z",
+   "offered": "publickey",
+   "provedFrom": "workstation"
+  },
+  {
+   "driver": "recovery-key",
+   "at": "2026-12-06T09:25:34Z",
+   "source": "bundle",
+   "bundleSha256": "4d520b289ea67536172423ddfadc33bf849e6b6fc6bc4c3578b3ef951e3d7863",
+   "pairsWithBundleCertificate": true,
+   "pairsWithDataHostCertificate": true,
+   "certificateFingerprint": "0A:ED:5C:B3:62:F7:17:D2:0E:D9:01:F1:4F:D6:6B:20:8B:05:CC:4B:D5:CC:FE:6E:0D:BB:12:61:50:17:96:63"
+  },
+  {
+   "step": "preflight",
+   "ok": true,
+   "os": "Ubuntu 24.04.5 LTS",
+   "kernel": "6.8.0-155-generic",
+   "cpus": 4,
+   "memMB": 7941,
+   "diskGB": 96
+  },
+  {
+   "step": "wipe",
+   "ok": true,
+   "containers": 0
+  },
+  {
+   "step": "bootstrap",
+   "ok": true,
+   "docker": "29.7.2",
+   "compose": "5.5.0",
+   "tailscale": "1.104.6",
+   "rclone": "v1.60.1-DEV",
+   "swapMB": 2047
+  },
+  {
+   "step": "reboot-if-required",
+   "ok": true,
+   "rebooting": false,
+   "kernel": "6.8.0-155-generic"
+  },
+  {
+   "step": "join",
+   "ok": true,
+   "self": {
+    "name": "rora-data-candidate.tail3e8e6b.ts.net",
+    "ips": [
+     "100.78.16.58",
+     "fd7a:115c:a1e0::d632:103b"
+    ],
+    "tags": [
+     "tag:rora-data-candidate"
+    ]
+   },
+   "role": "candidate"
+  },
+  {
+   "driver": "host-files-copied",
+   "at": "2026-12-06T09:26:37Z",
+   "from": "100.115.119.16",
+   "files": 4
+  },
+  {
+   "step": "host-files",
+   "ok": true,
+   "privateHost": "100.78.16.58",
+   "approved": true,
+   "keyRecoveryTested": true,
+   "destinationMode": "same_host",
+   "offhost": true,
+   "uptimeSecrets": true
+  },
+  {
+   "step": "timers-install",
+   "ok": true,
+   "recoveryTimer": "disabled",
+   "uptimeTimer": "disabled",
+   "dataPlane": "enabled"
+  },
+  {
+   "step": "fetch",
+   "point": "rora-recovery-20261206T041711Z.cms",
+   "bytes": 387477263,
+   "sha256": "57fa7cf88d58a84bf3e49198fda710c20e7f78d05bea34ff0f29860495f0d465",
+   "offhostPoints": 7,
+   "seconds": 17.9
+  },
+  {
+   "step": "decrypt",
+   "hashesVerified": 806,
+   "seconds": 10.1
+  },
+  {
+   "step": "census",
+   "tables": 350,
+   "rows": 702996,
+   "seconds": 7.2
+  },
+  {
+   "step": "configure",
+   "files": 22,
+   "tailnetIp": "100.78.16.58"
+  },
+  {
+   "step": "images",
+   "ok": true,
+   "pinned": 12
+  },
+  {
+   "step": "restore-db",
+   "ok": true,
+   "tables": 353,
+   "bytes": 650300563,
+   "seconds": 41.7
+  },
+  {
+   "step": "verifiers",
+   "carried": 9,
+   "roles": [
+    "authenticator",
+    "pgbouncer",
+    "postgres",
+    "rora_audit_ro",
+    "rora_session_store",
+    "supabase_admin",
+    "supabase_auth_admin",
+    "supabase_functions_admin",
+    "supabase_storage_admin"
+   ]
+  },
+  {
+   "step": "stack-up",
+   "ok": true,
+   "containers": 12,
+   "healthy": 11
+  },
+  {
+   "step": "restore-storage",
+   "uploaded": 788,
+   "columnsRestored": true,
+   "seconds": 41.5
+  },
+  {
+   "step": "verify",
+   "checkedAt": "2026-12-06T09:29:27+00:00",
+   "point": "rora-recovery-20261206T041711Z.cms",
+   "census": {
+    "tables": 350,
+    "rows": 702996,
+    "matching": 350,
+    "differing": 0,
+    "differingTables": []
+   },
+   "storage": {
+    "objects": 788,
+    "buckets": 4,
+    "rows": 788,
+    "fetched": 788,
+    "byteMismatches": 0,
+    "rangeStatus": 206,
+    "rangeBytes": 100
+   },
+   "listeners": {
+    "wildcardDataPorts": [],
+    "dataPorts": [
+     "100.78.16.58:53",
+     "100.78.16.58:6543",
+     "100.78.16.58:8000",
+     "127.0.0.1:6543",
+     "127.0.0.1:8000",
+     "127.0.0.53%lo:53",
+     "127.0.0.54:53"
+    ]
+   },
+   "images": {
+    "pinned": 12,
+    "matching": 12,
+    "notMatching": []
+   },
+   "ok": true,
+   "seconds": 40.3
+  },
+  {
+   "driver": "fingerprint",
+   "at": "2026-12-06T09:30:11Z",
+   "categories": 16,
+   "differing": ""
+  },
+  {
+   "step": "key-recovery-tested",
+   "ok": true,
+   "proof": "runbook section 4, installer v2 install",
+   "point": "rora-recovery-20261206T041711Z.cms",
+   "pointSha256": "57fa7cf88d58a84bf3e49198fda710c20e7f78d05bea34ff0f29860495f0d465",
+   "offhost": true,
+   "decryptedAt": "2026-12-06T09:27:12+00:00",
+   "hashesVerified": 806,
+   "receipt": "/home/iamnaym0ri/rora-datahost-runs/20261206T092524Z/receipt.json"
+  },
+  {
+   "step": "cleanup",
+   "decryptedPointRemoved": true,
+   "ciphertextRemoved": true
+  },
+  {
+   "step": "close-public-ssh",
+   "ok": true,
+   "ufwAllowRules": 2,
+   "allTailscale0": true
+  },
+  {
+   "driver": "public-ssh",
+   "at": "2026-12-06T09:31:14Z",
+   "closed": true,
+   "tailnetSsh": true
+  },
+  {
+   "step": "status",
+   "ok": true,
+   "host": "vmi3820878",
+   "self": {
+    "name": "rora-data-candidate.tail3e8e6b.ts.net",
+    "ips": [
+     "100.78.16.58",
+     "fd7a:115c:a1e0::d632:103b"
+    ],
+    "tags": [
+     "tag:rora-data-candidate"
+    ]
+   },
+   "role": "candidate",
+   "running": 12,
+   "dataPlane": "enabled",
+   "recoveryTimer": "disabled",
+   "uptimeTimer": "disabled",
+   "freezeRules": 0,
+   "publicSshClosed": true
+  },
+  {
+   "driver": "done",
+   "at": "2026-12-06T09:31:16Z",
+   "tailnetIp": "100.78.16.58",
+   "kit": "c4da0693f977406b94ca01aa3fff6e95d1735f5b"
+  }
+ ],
+ "host-state": {
+  "point": "rora-recovery-20261206T041711Z.cms",
+  "pointStamp": "20261206T041711Z",
+  "pointSha256": "57fa7cf88d58a84bf3e49198fda710c20e7f78d05bea34ff0f29860495f0d465",
+  "pointBytes": 387477263,
+  "offhostPoints": 7,
+  "fetchedAt": "2026-12-06T09:27:02+00:00",
+  "fetchSeconds": 17.9,
+  "pointFile": null,
+  "pointDirectory": null,
+  "decryptedAt": "2026-12-06T09:27:12+00:00",
+  "decryptSeconds": 10.1,
+  "hashedFiles": 806,
+  "censusTables": 350,
+  "censusRows": 702996,
+  "censusSeconds": 7.2,
+  "configuredAt": "2026-12-06T09:27:19+00:00",
+  "tailnetIp": "100.78.16.58",
+  "dbRestoredAt": "2026-12-06T09:28:13+00:00",
+  "dbRestoreSeconds": 41.7,
+  "dbTables": 353,
+  "dbBytes": 650300563,
+  "verifiersCarried": 9,
+  "verifierRoles": [
+   "authenticator",
+   "pgbouncer",
+   "postgres",
+   "rora_audit_ro",
+   "rora_session_store",
+   "supabase_admin",
+   "supabase_auth_admin",
+   "supabase_functions_admin",
+   "supabase_storage_admin"
+  ],
+  "storageUploaded": 788,
+  "storageSeconds": 41.5,
+  "cleanedAt": "2026-12-06T09:31:03+00:00"
+ },
+ "host-verify": {
+  "checkedAt": "2026-12-06T09:29:27+00:00",
+  "point": "rora-recovery-20261206T041711Z.cms",
+  "census": {
+   "tables": 350,
+   "rows": 702996,
+   "matching": 350,
+   "differing": 0,
+   "differingTables": []
+  },
+  "storage": {
+   "objects": 788,
+   "buckets": 4,
+   "rows": 788,
+   "fetched": 788,
+   "byteMismatches": 0,
+   "rangeStatus": 206,
+   "rangeBytes": 100
+  },
+  "listeners": {
+   "wildcardDataPorts": [],
+   "dataPorts": [
+    "100.78.16.58:53",
+    "100.78.16.58:6543",
+    "100.78.16.58:8000",
+    "127.0.0.1:6543",
+    "127.0.0.1:8000",
+    "127.0.0.53%lo:53",
+    "127.0.0.54:53"
+   ]
+  },
+  "images": {
+   "pinned": 12,
+   "matching": 12,
+   "notMatching": []
+  },
+  "ok": true,
+  "seconds": 40.3
+ }
+}

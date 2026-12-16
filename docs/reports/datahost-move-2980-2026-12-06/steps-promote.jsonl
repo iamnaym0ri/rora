@@ -1,0 +1,38 @@
+{"driver":"promote","at":"2026-12-06T19:02:11Z","new":"100.78.16.58","old":"100.115.119.16","out":"/home/iamnaym0ri/rora-datahost-runs/promote-20261206T190211Z"}
+{"driver":"kit","at":"2026-12-06T19:02:13Z","host":"100.115.119.16","commit":"c1c47aeab77fe8e2ff876047edcbbfee2d7ef300"}
+{"driver":"kit","at":"2026-12-06T19:02:14Z","host":"100.78.16.58","commit":"c1c47aeab77fe8e2ff876047edcbbfee2d7ef300"}
+{"step":"status","ok":true,"host":"vmi3820878","self":{"name": "rora-data-candidate.tail3e8e6b.ts.net", "ips": ["100.78.16.58", "fd7a:115c:a1e0::d632:103b"], "tags": ["tag:rora-data-host"]},"role":"candidate","running":12,"dataPlane":"enabled","recoveryTimer":"disabled","uptimeTimer":"disabled","freezeRules":0,"publicSshClosed":true}
+{"step":"status","ok":true,"host":"vps-b16b28cb","self":{"name": "rora-data-vps.tail3e8e6b.ts.net", "ips": ["100.115.119.16", "fd7a:115c:a1e0::fa32:7711"], "tags": ["tag:rora-data-host"]},"role":"none","running":12,"dataPlane":"enabled","recoveryTimer":"enabled","uptimeTimer":"enabled","freezeRules":0,"publicSshClosed":true}
+{"step":"await-host-tag","ok":true,"self":{"name": "rora-data-candidate.tail3e8e6b.ts.net", "ips": ["100.78.16.58", "fd7a:115c:a1e0::d632:103b"], "tags": ["tag:rora-data-host"]},"role":"candidate"}
+{"step":"bridge-latency","ok":true,"bridges":[{"bridge":"rora-rail-pg","pongs":10,"minMs":20,"medianMs":20,"maxMs":72,"viaRelay":3},{"bridge":"rora-rail-gateway","pongs":10,"minMs":20,"medianMs":20,"maxMs":27,"viaRelay":3}]}
+{"driver":"api","at":"2026-12-06T19:02:39Z","health":{"status": "ok", "supabase": "healthy", "sessionStore": "healthy", "deployedSha": "1500470c0aab29a15e8450e985cb241d3c97afaa"}}
+{"step":"freeze","ok":true,"rules":1,"at":"2026-12-06T19:02:52Z"}
+{"driver":"freeze-start","at":"2026-12-06T19:03:04Z","provedFromTailnet":true}
+{"step": "point", "ok": true, "point": "rora-recovery-20261206T190345Z.cms", "bytes": 387806040, "objects": 790, "offhost": "copied", "verified": "download", "seconds": 79.78}
+{"step":"wipe","ok":true,"containers":0}
+{"step": "fetch", "point": "rora-recovery-20261206T190345Z.cms", "bytes": 387806040, "sha256": "b4820ae15311f41717376bd9cc224e27e4293094ae525b1fd11da3ff6ff80ebe", "offhostPoints": 8, "seconds": 18.4}
+{"step": "decrypt", "hashesVerified": 808, "seconds": 14.3}
+{"step": "census", "tables": 350, "rows": 709229, "seconds": 9.7}
+{"step": "configure", "files": 22, "tailnetIp": "100.78.16.58"}
+{"step":"images","ok":true,"pinned":12}
+{"step": "restore-db", "ok": true, "tables": 353, "bytes": 650210451, "seconds": 64.5}
+{"step": "verifiers", "carried": 9, "roles": ["authenticator", "pgbouncer", "postgres", "rora_audit_ro", "rora_session_store", "supabase_admin", "supabase_auth_admin", "supabase_functions_admin", "supabase_storage_admin"]}
+{"step":"stack-up","ok":true,"containers":12,"healthy":11}
+{"step": "restore-storage", "uploaded": 790, "columnsRestored": true, "seconds": 49.7}
+{"step": "verify", "checkedAt": "2026-12-06T19:09:01+00:00", "point": "rora-recovery-20261206T190345Z.cms", "census": {"tables": 350, "rows": 709229, "matching": 350, "differing": 0, "differingTables": []}, "storage": {"objects": 790, "buckets": 4, "rows": 790, "fetched": 790, "byteMismatches": 0, "rangeStatus": 206, "rangeBytes": 100}, "listeners": {"wildcardDataPorts": [], "dataPorts": ["100.78.16.58:53", "100.78.16.58:6543", "100.78.16.58:8000", "127.0.0.1:6543", "127.0.0.1:8000", "127.0.0.53%lo:53", "127.0.0.54:53"]}, "images": {"pinned": 12, "matching": 12, "notMatching": []}, "ok": true, "seconds": 42.8}
+{"driver":"fingerprint","at":"2026-12-06T19:09:47Z","categories":16,"differing":""}
+{"driver":"counts","at":"2026-12-06T19:09:50Z","tables":345,"differing":0}
+{"step":"timers-off","ok":true,"recovery":"inactive","uptime":"inactive"}
+{"step":"stack-stop","ok":true,"running":0,"stopped":12}
+{"step":"unfreeze","ok":true,"rules":0}
+{"step":"rename","ok":true,"self":{"name": "rora-data-old.tail3e8e6b.ts.net", "ips": ["100.115.119.16", "fd7a:115c:a1e0::fa32:7711"], "tags": ["tag:rora-data-host"]}}
+{"step":"retag-host","ok":true,"self":{"name": "rora-data-candidate.tail3e8e6b.ts.net", "ips": ["100.78.16.58", "fd7a:115c:a1e0::d632:103b"], "tags": ["tag:rora-data-host"]}}
+{"step":"rename","ok":true,"self":{"name": "rora-data-vps.tail3e8e6b.ts.net", "ips": ["100.78.16.58", "fd7a:115c:a1e0::d632:103b"], "tags": ["tag:rora-data-host"]}}
+{"driver":"api","at":"2026-12-06T19:10:17Z","health":{"status": "ok", "supabase": "healthy", "sessionStore": "healthy", "deployedSha": "1500470c0aab29a15e8450e985cb241d3c97afaa"}}
+{"driver":"freeze-end","at":"2026-12-06T19:10:17Z"}
+{"step":"timers-on","ok":true,"recovery":"active","uptime":"active"}
+{"step": "cleanup", "decryptedPointRemoved": true, "ciphertextRemoved": true}
+{"step":"shred-secrets","ok":true,"shredded":2}
+{"step":"status","ok":true,"host":"vmi3820878","self":{"name": "rora-data-vps.tail3e8e6b.ts.net", "ips": ["100.78.16.58", "fd7a:115c:a1e0::d632:103b"], "tags": ["tag:rora-data-host"]},"role":"production","running":12,"dataPlane":"enabled","recoveryTimer":"enabled","uptimeTimer":"enabled","freezeRules":0,"publicSshClosed":true}
+{"step":"status","ok":true,"host":"vps-b16b28cb","self":{"name": "rora-data-old.tail3e8e6b.ts.net", "ips": ["100.115.119.16", "fd7a:115c:a1e0::fa32:7711"], "tags": ["tag:rora-data-host"]},"role":"none","running":0,"dataPlane":"disabled","recoveryTimer":"disabled","uptimeTimer":"disabled","freezeRules":0,"publicSshClosed":true}
+{"driver":"done","at":"2026-12-06T19:10:53Z","point":"rora-recovery-20261206T190345Z.cms","kit":"c1c47aeab77fe8e2ff876047edcbbfee2d7ef300"}

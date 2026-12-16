@@ -1,0 +1,46 @@
+SET session_replication_role = replica;
+INSERT INTO rora(id,username,name,email,password,birth_date,created_at,email_verified) SELECT g,'synthetic_'||g,'Synthetic '||g,'s'||g||'@example.invalid','x','1990-01-01',now()-interval '200 days',true FROM generate_series(1,60) g ON CONFLICT DO NOTHING;
+INSERT INTO user_profiles(user_id,profile_picture,banner_picture,bio,privacy_settings) SELECT g,'/brand/default-avatar.png',NULL,'bio','{}' FROM generate_series(1,60) g;
+INSERT INTO rora_main_settings(user_id,settings) VALUES (28,'{"account":{},"privacy":{}}') ON CONFLICT DO NOTHING;
+INSERT INTO legal_acceptance_events(user_id,idempotency_key,terms_id,privacy_id,action) SELECT g,gen_random_uuid(),c.terms_id,c.privacy_id,'existing_user' FROM legal_current_documents c, generate_series(1,60) g;
+INSERT INTO friends(user_id,friend_id) SELECT 28,g FROM generate_series(40,48) g UNION ALL SELECT g,28 FROM generate_series(40,48) g;
+-- Verses: 4 predefined + 112 others; 28 joined verse 1 and 13 self verses (owner of 6)
+INSERT INTO verses(verse_id,owner_user_id,slug,template_key,visibility,status,is_predefined,compiled_payload,builder_config)
+ SELECT v, NULL, s, s, CASE v WHEN 1 THEN 'public' ELSE 'invite_only' END,'active',true, jsonb_build_object('name',s,'manifest','{}'::jsonb,'pad',repeat('x',2000)),'{}' FROM (VALUES(1,'aesthetics'),(2,'tech'),(3,'anime'),(4,'car')) t(v,s);
+INSERT INTO verses(verse_id,owner_user_id,slug,template_key,visibility,status,is_predefined,compiled_payload,builder_config)
+ SELECT g, CASE WHEN g<=106 THEN 28 ELSE 40+(g%9) END,'synthetic-verse-'||g,'aesthetic_club',CASE WHEN g%3=0 THEN 'invite_only' ELSE 'public' END, CASE WHEN g<=134 THEN 'active' ELSE 'archived' END,false,
+ jsonb_build_object('name','Synthetic verse '||g,'manifest',jsonb_build_object('recipe',jsonb_build_object('key',(ARRAY['reader','showcase_wall','channel_hub'])[1+g%3]),'configAuthority','canonical','builderSurface',jsonb_build_object('name','Synthetic verse '||g,'description','d','tagline','t','showcase','{}'::jsonb),'pad',repeat('x',9000))),
+ jsonb_build_object('name','Synthetic verse '||g,'slug','synthetic-verse-'||g,'recipe',(ARRAY['reader','showcase_wall','channel_hub'])[1+g%3],'description','d','pad',repeat('y',900)) FROM generate_series(101,212) g;
+INSERT INTO verse_recipe_instances(verse_id,archetype_key,recipe_key,status,created_by) SELECT g,(ARRAY['editorial_journal','gallery_showcase','chat_community'])[1+g%3],(ARRAY['reader','showcase_wall','channel_hub'])[1+g%3],'active',28 FROM generate_series(101,134) g;
+INSERT INTO verse_memberships(verse_id,user_id,role,status) SELECT 1,g,'member','active' FROM generate_series(19,60) g;
+INSERT INTO verse_memberships(verse_id,user_id,role,status) SELECT g,28,CASE WHEN g<=106 THEN 'owner' ELSE 'member' END,'active' FROM generate_series(101,113) g UNION ALL SELECT g,40+(g%9),CASE WHEN g<=106 THEN 'member' ELSE 'owner' END,'active' FROM generate_series(101,134) g;
+INSERT INTO verse_sub_accounts(user_id,versetype,profiledata,acc_settings,is_default,verse_id) SELECT 28,s,'{"name":"P"}'::jsonb,'{}'::jsonb,true,v FROM (VALUES(1,'aesthetics'),(2,'tech'),(3,'anime'),(4,'car')) t(v,s) UNION ALL SELECT 28,'synthetic-verse-'||g,'{"name":"P"}'::jsonb,'{}'::jsonb,true,g FROM generate_series(101,110) g;
+INSERT INTO profile_verse_publications(verse_id,owner_user_id,audience,status) SELECT g,28,CASE WHEN g=106 THEN 'friends' ELSE 'public' END,'published' FROM generate_series(101,106) g;
+INSERT INTO verse_config_revisions(verse_id,revision,actor_type,actor_id,mutation_class,after_config,after_config_hash,side_effect_class) SELECT v,r,'owner',28,'instant',jsonb_build_object('pad',repeat('z',3000)),repeat('a',64),'none' FROM generate_series(101,134) v, generate_series(1,3) r;
+INSERT INTO verse_chat_rooms(verse_id,name,created_by,status) SELECT g,'Room',28,'active' FROM generate_series(101,134) g;
+INSERT INTO verse_chat_channels(room_id,verse_id,slug,name,kind,status,created_by) SELECT r.id,r.verse_id,'general-'||k,'General','text','active',28 FROM verse_chat_rooms r, generate_series(1,2) k;
+-- posts: 5,249 in verse 1, ~50 across 28's verses, 32 shell
+INSERT INTO rora_posts(user_id,post_type,text_content,media,visibility,metadata,scope,verse_type,verse_id,created_at,like_count,comment_count,content_family,layout_family,focus_mode)
+ SELECT 19+(g%42),'post','Synthetic post '||g,jsonb_build_array(jsonb_build_object('url','https://i.pinimg.com/736x/aa/bb/cc/'||md5(g::text)||'.jpg','type','image')),'public','{}','verse','aesthetics','1',now()-g*interval '20 minutes',0,0,'image_dominant','masonry','gallery' FROM generate_series(1,5249) g;
+INSERT INTO rora_posts(user_id,post_type,text_content,media,visibility,metadata,scope,verse_type,verse_id,created_at,content_family,layout_family,focus_mode)
+ SELECT CASE WHEN g%2=0 THEN 28 ELSE 40+(v%9) END,'post','Synthetic self post','[]','public',CASE v%3 WHEN 0 THEN '{"reader":{"title":"t"},"primaryAesthetic":"x"}'::jsonb ELSE '{"showcase":{"title":"t"},"showcaseIntake":{}}'::jsonb END,'verse','self_verse',v::text,now()-g*interval '3 hours','text_only','column','reader' FROM generate_series(101,110) v, generate_series(1,6) g;
+INSERT INTO rora_posts(user_id,post_type,text_content,media,visibility,metadata,scope,created_at) SELECT CASE WHEN g%3=0 THEN 28 ELSE 40+(g%9) END,CASE WHEN g<20 THEN 'tweet' ELSE 'post' END,'Synthetic shell','[]','public','{}','shell',now()-g*interval '1 day' FROM generate_series(1,32) g;
+INSERT INTO verse_content_publications(verse_id,recipe_key,content_kind,content_id,user_id,published_at)
+ SELECT p.verse_id::int,CASE WHEN p.metadata?'reader' THEN 'reader' ELSE 'showcase_wall' END,CASE WHEN p.metadata?'reader' THEN 'reader_work' ELSE 'showcase_work' END,p.id::text,p.user_id,p.created_at FROM rora_posts p WHERE verse_type='self_verse';
+INSERT INTO rora_post_likes(post_id,user_id) SELECT id,28 FROM rora_posts ORDER BY id LIMIT 70;
+INSERT INTO rora_comments(post_id,user_id,text) SELECT id,28,'c' FROM rora_posts ORDER BY id LIMIT 46;
+-- messages: 8 threads, 7 dm + 1 group, 286 messages
+INSERT INTO main_message_threads(id,kind,title,meta,updated_at) OVERRIDING SYSTEM VALUE SELECT g,CASE WHEN g=8 THEN 'group' ELSE 'dm' END,CASE WHEN g=8 THEN 'G' END,'{}',now()-g*interval '1 hour' FROM generate_series(1,8) g;
+INSERT INTO main_message_participants(thread_id,user_id,last_read_at,role) SELECT g,28,now()-interval '1 day','member' FROM generate_series(1,8) g UNION ALL SELECT g,39+g,now(),'member' FROM generate_series(1,8) g;
+INSERT INTO main_messages(thread_id,sender_id,body,meta,attachments,created_at,visible_at) SELECT t.t,CASE WHEN g%2=0 THEN 28 ELSE 39+t.t END,'Synthetic message','{}','[]',now()-g*interval '1 hour',now()-g*interval '1 hour' FROM (VALUES(1,3),(2,216),(3,6),(4,45),(5,1),(6,3),(7,12),(8,2)) t(t,n), generate_series(1,t.n) g;
+-- inbox: 202 for 28
+INSERT INTO inbox_events(user_id,actor_id,event_type,status,message,target_type,target_id,nav_target,bucket,source_domain,created_at,read_at,idempotency_key,group_key)
+ SELECT 28,40+(g%4),'direct_message_received',CASE WHEN g<=12 THEN 'unread' ELSE 'read' END,'m','main_message',(SELECT id::text FROM main_messages WHERE thread_id=1+(g%8) LIMIT 1),jsonb_build_object('route','messages','threadId',1+(g%8)),'social','main',now()-g*interval '2 hours',CASE WHEN g>12 THEN now() END,'s-dm-'||g,'dm:'||(1+(g%8)) FROM generate_series(1,158) g;
+INSERT INTO inbox_events(user_id,actor_id,event_type,status,message,target_type,target_id,nav_target,bucket,source_domain,created_at,read_at,idempotency_key)
+ SELECT 28,40+(g%4),(ARRAY['verse_member_joined','verse_join_requested','post_liked','friend_request_accepted'])[1+g%4],CASE WHEN g<=6 THEN 'unread' ELSE 'read' END,'m',(ARRAY['verse','verse','post','user'])[1+g%4],CASE g%4 WHEN 2 THEN (SELECT (min(id)+g)::text FROM rora_posts WHERE user_id=28) WHEN 3 THEN (40+g%9)::text ELSE (101+g%6)::text END,
+ CASE g%4 WHEN 2 THEN jsonb_build_object('route','post','postId',(SELECT min(id)+g FROM rora_posts WHERE user_id=28)) WHEN 3 THEN jsonb_build_object('route','profile','userId',40+g%9) ELSE jsonb_build_object('route','verse','verseId',101+g%6,'verseSlug','synthetic-verse-'||(101+g%6)) END,(ARRAY['social','requests','content','social'])[1+g%4],'main',now()-g*interval '5 hours',CASE WHEN g>6 THEN now() END,'s-o-'||g FROM generate_series(1,44) g;
+INSERT INTO friend_activity_events(friend_user_id,actor_user_id,event_type,payload,created_at) SELECT 28,40+(g%9),'friend_entered_verse',jsonb_build_object('verseId',101+g%13,'verseSlug','synthetic-verse-'||(101+g%13)),now()-g*interval '6 hours' FROM generate_series(1,48) g;
+INSERT INTO user_presence(user_id,status,last_heartbeat_at,last_active_at) SELECT g,'active',now(),now() FROM generate_series(28,48) g ON CONFLICT DO NOTHING;
+SET session_replication_role = origin;
+DO $$ DECLARE r record; BEGIN FOR r IN SELECT s.oid::regclass sq,d.refobjid::regclass t,a.attname c FROM pg_class s JOIN pg_depend d ON d.objid=s.oid AND d.deptype IN('a','i') AND d.classid='pg_class'::regclass AND d.refclassid='pg_class'::regclass JOIN pg_attribute a ON a.attrelid=d.refobjid AND a.attnum=d.refobjsubid WHERE s.relkind='S' AND s.relnamespace='public'::regnamespace LOOP EXECUTE format('SELECT setval(%L,(SELECT coalesce(max(%I),0)+1 FROM %s),false)',r.sq,r.c,r.t); END LOOP; END $$;
+ANALYZE;
