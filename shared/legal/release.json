@@ -32,7 +32,7 @@
     "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs": "58799018141364f8ed3ab7dd24e8973a6fecc6f7600c7dc0518d465aa8f204f0",
     "backend-logic/intelligenceArch/execute.mjs": "d8e13ac4f8158176a5c331cc98f0b5c777dae74553c7fdbd9b9a394cb116aee4",
     "backend-logic/intelligenceArch/invoke.mjs": "c332f4fdcc722c8e91199736f810c8f0a9550796a17ffe6fcbeb1610a4b99ac3",
-    "backend-logic/mediaArch/cdnPurge.js": "f2d1b384b3e38c45bfdcd4c53a7efddb60d07b23ad5abf41cd75619b663c81af",
+    "backend-logic/mediaArch/cdnPurge.js": "2140280368fa19b760e73facbd4b54bb81409a113a5a04935221badc477a06c1",
     "backend-logic/mediaArch/historicalMediaOwnership.js": "5af1f47fc9f6ac14b1499d472011f71c59c1944d910a15ca38042e0e56c372a6",
     "backend-logic/mediaArch/mediaContract.js": "32986093bd7d5c511a044b92a0132e50055719e9b49e130059823ddb952a287d",
     "backend-logic/mediaArch/mediaDeliveryProgress.js": "84b886dd0d05f19dc20ce52dc35e1ebf4705a3714054263971c5e7fde8934cc4",

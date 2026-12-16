@@ -34,6 +34,22 @@ export function mediaNamespacePrefixes(env = process.env) {
   }
   return [...new Set(prefixes)];
 }
+// #3012: why a purge failed, as a bounded vocabulary only: the HTTP status, at most five of Cloudflare's numeric error
+// codes (its error_chain included) and one transport word. Nothing else of the answer or the exception leaves here.
+const TIMEOUT_CODES = new Set(['ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT']);
+const DNS_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'EAI_FAIL', 'EAI_NODATA', 'EAI_NONAME']);
+const MAX_PROVIDER_CODES = 5;
+function transportWord(error) {
+  const code = error?.cause?.code || error?.code;
+  if (error?.name === 'TimeoutError' || error?.name === 'AbortError' || TIMEOUT_CODES.has(code)) return 'timeout';
+  if (DNS_CODES.has(code)) return 'dns';
+  return error instanceof SyntaxError ? 'bad_json' : 'network';
+}
+function providerErrorCodes(body) {
+  const errors = Array.isArray(body?.errors) ? body.errors.slice(0, MAX_PROVIDER_CODES) : [];
+  const codes = errors.flatMap((e) => [e?.code, ...(Array.isArray(e?.error_chain) ? e.error_chain.slice(0, MAX_PROVIDER_CODES).map((c) => c?.code) : [])]);
+  return [...new Set(codes.filter((c) => Number.isInteger(c) && c > 0 && c < 1e8))].slice(0, MAX_PROVIDER_CODES);
+}
 export async function purgeMediaReferences(references, {
   env = process.env, fetchImpl = globalThis.fetch, context = 'cdnPurge', entireNamespace = false,
 } = {}) {
@@ -51,20 +67,22 @@ export async function purgeMediaReferences(references, {
     return { outcome: PURGE_OUTCOME.SKIPPED_UNCONFIGURED, prefixCount: prefixes.length };
   }
   for (let i = 0; i < prefixes.length; i += MAX_PREFIXES_PER_CALL) {
+    const failure = { httpStatus: null, providerCodes: [], transport: null };
     try {
       const response = await fetchImpl(`https://api.cloudflare.com/client/v4/zones/${env.CLOUDFLARE_ZONE_ID.trim()}/purge_cache`, {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15_000),
         headers: { Authorization: `Bearer ${env.CLOUDFLARE_PURGE_TOKEN.trim()}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ prefixes: prefixes.slice(i, i + MAX_PREFIXES_PER_CALL) }),
       });
-      const body = await response.json().catch(() => ({}));
-      if (!response.ok || body?.success !== true) throw new Error('purge_failed');
-    } catch {
-      // Provider messages, URLs, response bodies and exception text may echo
-      // secrets. Persist/log only this bounded vocabulary and counts.
-      logger.error({ context, prefixCount: prefixes.length, code: 'purge_failed' }, 'CDN purge will retry');
-      return { outcome: PURGE_OUTCOME.FAILED, code: 'purge_failed', prefixCount: prefixes.length };
-    }
+      failure.httpStatus = Number.isInteger(response.status) ? response.status : null;
+      const body = await response.json().catch((error) => { failure.transport = transportWord(error); return {}; });
+      if (response.ok && body?.success === true) continue;
+      failure.providerCodes = providerErrorCodes(body);
+    } catch (error) { failure.transport = transportWord(error); }
+    // Provider messages, URLs, response bodies and exception text may echo
+    // secrets. Persist/log only this bounded vocabulary and counts.
+    logger.error({ context, prefixCount: prefixes.length, code: 'purge_failed', ...failure }, 'CDN purge will retry');
+    return { outcome: PURGE_OUTCOME.FAILED, code: 'purge_failed', prefixCount: prefixes.length, ...failure };
   }
   logger.info({ context, prefixCount: prefixes.length }, 'CDN purge request accepted');
   return { outcome: PURGE_OUTCOME.ACCEPTED, prefixCount: prefixes.length };
